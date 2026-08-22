@@ -11,6 +11,10 @@
 | [ビジネスアーキテクチャ](business_architecture.md) | 経営戦略を To-Be の構造（プリンシプル・BMC・バリューストリーム・ケイパビリティ・組織・情報・シナリオ）として整理 | 作成済み |
 | [インセプションデッキ](inception-deck.md) | 販売管理システム構築プロジェクトの目的、スコープ、進め方を 10 の問いで共有 | 作成済み |
 
+## スライド
+
+- [インセプションデッキ（PowerPoint）](slide/sales-management-inception-deck_v0.1.0.pptx) — `generating-slides` で `inception-deck.md` から生成（12 枚構成）
+
 ## 補足
 
 - 実ドキュメントを追加したら、この一覧と `docs/index.md` を更新します。
