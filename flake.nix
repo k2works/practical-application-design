@@ -1,5 +1,5 @@
 {
-  description = "Development environments managed with Nix for claude-code-booster assets";
+  description = "Development environments managed with Nix for practical-application-design";
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
