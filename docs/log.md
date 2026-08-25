@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-08-25
+* **Create**: [ビジネスアーキテクチャ（C 社）](/strategy/business_architecture.md) を `analyzing-business-architecture` で作成。経営戦略を To-Be 構造（プリンシプル・BMC・VS1 製品供給 / VS2 新製品立ち上げ・ヒートマップ・組織変更点・情報マップ・シナリオ 4 件）として整理。`draft`。
 * **Create**: [C 社 ビジネスモデルキャンバス](/strategy/BMC.svg) を `generating-bmc` で `business_strategy.md` の BMC セクションから生成し、同文書と `strategy/index.md` から参照。
 * **Create**: [C 社の事例](/strategy/business_case.md)（令和 4 年度 事例 III の与件文、生産管理パターン）と [企業分析（C 社）](/strategy/business_strategy.md)（環境分析 → 企業・事業・機能戦略 → 業務分析）を `analyzing-business-strategy` で作成。エージェント生成のため `draft`。`strategy/index.md` を更新。
 * **Update**: リンク切れ 53 件を修正。`grokking-concurrency` のサンプルコード参照をインラインコード表記に統一、`functional-desgin-ppp/elixir` の目次 6〜10 章を実際の章構成に合わせて書き直し、[Codex CLI MCP アプリケーション開発フロー](/reference/CodexCLIMCPアプリケーション開発フロー.md) の関連ドキュメントを実在ガイドに付け替え、未執筆の付録は「未作成」と明記。`template/まずこれを読もうリスト.md` の 10 件はコピー先基準のパスのため据え置き。
