@@ -4,7 +4,7 @@ title: "ビジネスユースケース - C 社 生産管理システム"
 description: "C 社の業務として誰が何を達成するかをビジネスユースケース（BUC-01〜19）として、アクター・目的・流れ・成功時の状態で整理し、システムユースケースとユーザーストーリーの起点にする。"
 tags: [requirements, usecase]
 status: draft
-generated: { by: claude-code/claude-fable-5, at: 2026-08-25T13:00:00Z }
+generated: { by: claude-code/claude-fable-5, at: 2026-08-25T04:31:02Z }
 sources:
   - id: requirements
     resource: /requirements/requirements_definition.md
@@ -240,6 +240,8 @@ rectangle "受注・需要把握" {
   usecase "BUC-03 販売予測を取り込み需要計画を立てる" as B03
 }
 
+usecase "BUC-04 受注と製品在庫を突合する\n（生産計画・工程管理）" as B04
+
 卸 --> B01
 営業 --> B01
 X社 --> B02
@@ -247,9 +249,8 @@ X社 --> B02
 X社 --> B03
 営業 --> B03
 生産管理課 --> B03
-B02 ..> B04 : 続く
 B01 ..> B04 : 続く
-usecase "BUC-04" as B04
+B02 ..> B04 : 続く
 @enduml
 ```
 
