@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-08-25
+* **Create**: [インセプションデッキ（C 社 生産管理システム構築）](/strategy/inception-deck.md) を `analyzing-inception-deck` で作成。10 の問い、概念アーキテクチャ図、Phase 0〜3 の Gantt。`draft`。
 * **Create**: [ビジネスアーキテクチャ（C 社）](/strategy/business_architecture.md) を `analyzing-business-architecture` で作成。経営戦略を To-Be 構造（プリンシプル・BMC・VS1 製品供給 / VS2 新製品立ち上げ・ヒートマップ・組織変更点・情報マップ・シナリオ 4 件）として整理。`draft`。
 * **Create**: [C 社 ビジネスモデルキャンバス](/strategy/BMC.svg) を `generating-bmc` で `business_strategy.md` の BMC セクションから生成し、同文書と `strategy/index.md` から参照。
 * **Create**: [C 社の事例](/strategy/business_case.md)（令和 4 年度 事例 III の与件文、生産管理パターン）と [企業分析（C 社）](/strategy/business_strategy.md)（環境分析 → 企業・事業・機能戦略 → 業務分析）を `analyzing-business-strategy` で作成。エージェント生成のため `draft`。`strategy/index.md` を更新。
