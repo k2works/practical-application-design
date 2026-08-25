@@ -19,8 +19,8 @@ okf_version: "0.2"
 
 | カテゴリ | 概要                                  | 状況 |
 | :--- |:------------------------------------| :--- |
-| [戦略](./strategy/index.md) | 企業分析、経営戦略、ビジネスアーキテクチャ、インセプションデッキの整理 | `index.md` を整備済み |
-| [要件](./requirements/index.md) | RDRA 2.0 とユースケース整理の入口               | `index.md` を整備済み |
+| [戦略](./strategy/index.md) | 企業分析、経営戦略、ビジネスアーキテクチャ、インセプションデッキの整理 | 4 件のドキュメントと BMC 図・スライドを配置（C 社 生産管理システム） |
+| [要件](./requirements/index.md) | RDRA 2.0 とユースケース整理の入口               | 要件定義書・BUC・SUC・ユーザーストーリーの 4 件を配置 |
 | [設計](./design/index.md) | アーキテクチャ、モデル、テスト、非機能の整理              | `index.md` を整備済み |
 | [開発](./development/index.md) | リリース計画、イテレーション計画、進捗管理               | `index.md` を整備済み |
 | [運用](./operation/index.md) | 環境構築、デプロイ、運用手順の整理                   | `index.md` を整備済み |
@@ -32,6 +32,6 @@ okf_version: "0.2"
 
 ## 補足
 
-- `strategy/`、`requirements/`、`design/`、`development/`、`operation/` は現時点ではカテゴリ索引が中心です。
+- `strategy/` と `requirements/` は C 社 生産管理システム（令和 4 年度 事例 III）の分析成果物を配置済みです。`design/`、`development/`、`operation/` は現時点ではカテゴリ索引が中心です。
 - `journal/` は作業ログ用の予約ディレクトリです。
 - `assets/` は MkDocs 用のスタイル・スクリプトを格納しています。

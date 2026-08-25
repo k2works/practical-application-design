@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-08-25
+* **Update**: `operating-docs --update` で [docs/index.md](/index.md) の戦略・要件の状況と `mkdocs.yml` の nav（戦略 4 件・要件 4 件）を現在の構成に同期。
 * **Create**: [ビジネスユースケース](/requirements/business_usecase.md)（BUC-01〜19）、[システムユースケース](/requirements/system_usecase.md)（UC-01〜27、Phase 1 完全形式 16 件）、[ユーザーストーリー](/requirements/user_story.md)（US-01〜54、Phase 1 39 件）を `analyzing-usecases` で作成。`draft`。
 * **Create**: [要件定義書（C 社 生産管理システム）](/requirements/requirements_definition.md) を `analyzing-requirements` で作成。RDRA 4 層、要求 20・BUC 19・UC 26・エンティティ 25、状態モデル 5 件、未決事項 9 件。`draft`。
 * **Create**: インセプションデッキのスライド `strategy/slide/production-management-inception-deck_v0.1.0.pptx` を `generating-slides` で生成（12 枚）。生成スクリプトの SLIDE_DATA と出力先を本プロジェクト向けに更新。
