@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-08-25
+* **Create**: [要件定義書（C 社 生産管理システム）](/requirements/requirements_definition.md) を `analyzing-requirements` で作成。RDRA 4 層、要求 20・BUC 19・UC 26・エンティティ 25、状態モデル 5 件、未決事項 9 件。`draft`。
 * **Create**: インセプションデッキのスライド `strategy/slide/production-management-inception-deck_v0.1.0.pptx` を `generating-slides` で生成（12 枚）。生成スクリプトの SLIDE_DATA と出力先を本プロジェクト向けに更新。
 * **Create**: [インセプションデッキ（C 社 生産管理システム構築）](/strategy/inception-deck.md) を `analyzing-inception-deck` で作成。10 の問い、概念アーキテクチャ図、Phase 0〜3 の Gantt。`draft`。
 * **Create**: [ビジネスアーキテクチャ（C 社）](/strategy/business_architecture.md) を `analyzing-business-architecture` で作成。経営戦略を To-Be 構造（プリンシプル・BMC・VS1 製品供給 / VS2 新製品立ち上げ・ヒートマップ・組織変更点・情報マップ・シナリオ 4 件）として整理。`draft`。
