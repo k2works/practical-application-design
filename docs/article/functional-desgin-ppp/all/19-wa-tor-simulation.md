@@ -1,3 +1,12 @@
+---
+type: Article
+title: "第19章: Wa-Tor シミュレーション — 6言語統合ガイド"
+description: "Wa-Tor は、トーラス型の 2D グリッド上で魚とサメの生態系をシミュレートするセルオートマトンです。"
+tags: [article, functional-desgin-ppp, all]
+status: stable
+generated: { by: human:kakimomokuri, at: 2026-03-24T05:22:28Z }
+---
+
 # 第19章: Wa-Tor シミュレーション — 6言語統合ガイド
 
 ## 1. はじめに
@@ -283,4 +292,4 @@ Wa-Tor シミュレーションは、関数型プログラミングの総合力�
 
 ## 言語別個別記事
 
-- [Clojure](../clojure/19-wa-tor-simulation.md) | [Scala](../scala/19-wa-tor-simulation.md) | [Elixir](../elixir/19-wa-tor-simulation.md) | [F#](../fsharp/19-wa-tor-simulation.md) | [Haskell](../haskell/19-wa-tor-simulation.md) | [Rust](../rust/19-wa-tor-simulation.md)
+- [Clojure](../clojure/19-wator-simulation.md) | [Scala](../scala/19-wator-simulation.md) | [Elixir](../elixir/19-wator-simulation.md) | [F#](../fsharp/19-wator-simulation.md) | [Haskell](../haskell/19-wator-simulation.md) | [Rust](../rust/19-wator-simulation.md)

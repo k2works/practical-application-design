@@ -1,11 +1,10 @@
 ---
-title: Part II - プロセスとスレッド
-description: OS レベルの並行処理の基本単位を学ぶ
-published: true
-date: 2025-12-30T09:00:00.000Z
-tags: concurrency, process, thread, python
-editor: markdown
-dateCreated: 2025-12-30T09:00:00.000Z
+type: Article
+title: "Part II - プロセスとスレッド"
+description: "OS レベルの並行処理の基本単位を学ぶ"
+tags: [article, grokking-concurrency, python, concurrency, process, thread]
+status: stable
+generated: { by: human:kakimomokuri, at: 2026-03-24T05:22:28Z }
 ---
 
 # Part II: プロセスとスレッド
@@ -412,7 +411,7 @@ Part III では、マルチタスキングとスケジューリングの概念�
 
 ## 参考コード
 
-- [apps/python/Chapter 4/multithreading.py](../../../apps/python/Chapter%204/multithreading.py)
-- [apps/python/Chapter 4/process_lifecycle.py](../../../apps/python/Chapter%204/process_lifecycle.py)
-- [apps/python/Chapter 5/thread_pool.py](../../../apps/python/Chapter%205/thread_pool.py)
-- [apps/python/Chapter 5/password_cracking_parallel.py](../../../apps/python/Chapter%205/password_cracking_parallel.py)
+- `apps/python/Chapter 4/multithreading.py`
+- `apps/python/Chapter 4/process_lifecycle.py`
+- `apps/python/Chapter 5/thread_pool.py`
+- `apps/python/Chapter 5/password_cracking_parallel.py`

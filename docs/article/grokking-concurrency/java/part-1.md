@@ -1,11 +1,10 @@
 ---
-title: Part I - 並行処理の基礎
-description: 逐次処理と並行処理の違い、基本概念を学ぶ
-published: true
-date: 2025-12-30T09:00:00.000Z
-tags: concurrency, sequential, java
-editor: markdown
-dateCreated: 2025-12-30T09:00:00.000Z
+type: Article
+title: "Part I - 並行処理の基礎"
+description: "逐次処理と並行処理の違い、基本概念を学ぶ"
+tags: [article, grokking-concurrency, java, concurrency, sequential]
+status: stable
+generated: { by: human:kakimomokuri, at: 2026-03-24T05:22:28Z }
 ---
 
 # Part I: 並行処理の基礎
@@ -304,5 +303,5 @@ Part II では、スレッドとプロセスを使って並行処理を実装し
 
 ## 参考コード
 
-- [apps/java/src/main/java/concurrency/ch02/PasswordCracker.java](../../../apps/java/src/main/java/concurrency/ch02/PasswordCracker.java)
-- [apps/java/src/test/java/concurrency/ch02/PasswordCrackerTest.java](../../../apps/java/src/test/java/concurrency/ch02/PasswordCrackerTest.java)
+- `apps/java/src/main/java/concurrency/ch02/PasswordCracker.java`
+- `apps/java/src/test/java/concurrency/ch02/PasswordCrackerTest.java`

@@ -1,3 +1,12 @@
+---
+type: Article
+title: "第8章: Decorator パターン — 6言語統合ガイド"
+description: "Decorator パターンは、既存の機能に新しい振る舞いを動的に追加する GoF パターンです。"
+tags: [article, functional-desgin-ppp, all]
+status: stable
+generated: { by: human:kakimomokuri, at: 2026-03-24T05:22:28Z }
+---
+
 # 第8章: Decorator パターン — 6言語統合ガイド
 
 ## 1. はじめに
@@ -288,4 +297,4 @@ Decorator パターンは、関数型プログラミングで**高階関数**と
 
 ## 言語別個別記事
 
-- [Clojure](../clojure/08-decorator-pattern.md) | [Scala](../scala/08-decorator-pattern.md) | [Elixir](../elixir/08-error-handling.md) | [F#](../fsharp/08-decorator-pattern.md) | [Haskell](../haskell/08-decorator-pattern.md) | [Rust](../rust/08-decorator-pattern.md)
+- [Clojure](../clojure/08-decorator-pattern.md) | [Scala](../scala/08-decorator-pattern.md) | [Elixir](../elixir/08-error-handling-strategies.md) | [F#](../fsharp/08-decorator-pattern.md) | [Haskell](../haskell/08-decorator-pattern.md) | [Rust](../rust/08-decorator-pattern.md)
