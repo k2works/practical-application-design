@@ -1,11 +1,10 @@
 ---
-title: Part VII - 非同期プログラミング
-description: Python の asyncio を使った非同期プログラミングを学ぶ
-published: true
-date: 2025-12-30T09:00:00.000Z
-tags: concurrency, asyncio, coroutine, future, python
-editor: markdown
-dateCreated: 2025-12-30T09:00:00.000Z
+type: Article
+title: "Part VII - 非同期プログラミング"
+description: "Python の asyncio を使った非同期プログラミングを学ぶ"
+tags: [article, grokking-concurrency, python, concurrency, asyncio, coroutine, future]
+status: stable
+generated: { by: human:kakimomokuri, at: 2026-03-24T05:22:28Z }
 ---
 
 # Part VII: 非同期プログラミング
@@ -309,6 +308,6 @@ Part VIII では、MapReduce パターンと分散並列処理を学びます。
 
 ## 参考コード
 
-- [apps/python/Chapter 12/coroutine.py](../../../apps/python/Chapter%2012/coroutine.py)
-- [apps/python/Chapter 12/future_burger.py](../../../apps/python/Chapter%2012/future_burger.py)
-- [apps/python/Chapter 12/asynchronous_pizza/](../../../apps/python/Chapter%2012/asynchronous_pizza/)
+- `apps/python/Chapter 12/coroutine.py`
+- `apps/python/Chapter 12/future_burger.py`
+- `apps/python/Chapter 12/asynchronous_pizza/`
