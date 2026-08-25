@@ -1,3 +1,22 @@
+---
+type: Requirements
+title: "ユーザーストーリー - B 社 販売管理システム"
+description: "システムユースケースをイテレーションで実装・受け入れできる粒度に分解したユーザーストーリー（US-01〜46）と受入条件。MoSCoW で優先度付け。"
+tags: [requirements, user-story]
+status: stable
+generated: { by: human:kakimomokuri, at: 2026-08-22T02:07:15Z }
+sources:
+  - id: system-usecase
+    resource: /requirements/system_usecase.md
+    title: "システムユースケース"
+  - id: business-usecase
+    resource: /requirements/business_usecase.md
+    title: "ビジネスユースケース"
+  - id: requirements
+    resource: /requirements/requirements_definition.md
+    title: "要件定義書"
+---
+
 # ユーザーストーリー - B 社 販売管理システム
 
 [システムユースケース](system_usecase.md)を、イテレーションで実装・受け入れできる粒度のユーザーストーリーに分解します。Phase 1（MVP）はストーリー単位まで分解し、Phase 2・3 はユースケース単位の粗いストーリーとして定義します。リリース計画・イテレーション計画は `planning-releases` で別途作成します。

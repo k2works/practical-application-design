@@ -1,3 +1,16 @@
+---
+type: Strategy
+title: "企業分析（B 社：食肉・食肉加工品の製造・販売）"
+description: "B 社の与件文から環境分析（SWOT・VRIO・BMC）を経て企業戦略・事業戦略・機能戦略の 3 階層を導出し、卸売依存から最終消費者と直接結びつく事業領域の強化へという方向性を示す。"
+tags: [strategy, business-strategy]
+status: stable
+generated: { by: human:kakimomokuri, at: 2026-08-22T01:01:38Z }
+sources:
+  - id: business-case
+    resource: /strategy/business_case.md
+    title: "B 社の事例"
+---
+
 # 企業分析（B 社：食肉・食肉加工品の製造・販売）
 
 [B 社の事例](business_case.md)（与件文）を出発点として、環境分析 → 企業戦略 → 事業戦略 → 機能戦略の順に 3 階層の戦略を導出します。各図の後に「考察」として、与件のどの事実を根拠にその結論を導いたかを記述します。与件に明示されていない推定には「推定」と注記します。

@@ -1,3 +1,19 @@
+---
+type: Requirements
+title: "ビジネスユースケース - B 社 販売管理システム"
+description: "B 社の業務として誰が何を達成するかをビジネスユースケース（BUC-01〜17）としてアクター・目的・流れで整理する。"
+tags: [requirements, usecase]
+status: stable
+generated: { by: human:kakimomokuri, at: 2026-08-22T02:07:15Z }
+sources:
+  - id: requirements
+    resource: /requirements/requirements_definition.md
+    title: "要件定義書"
+  - id: business-architecture
+    resource: /strategy/business_architecture.md
+    title: "ビジネスアーキテクチャ"
+---
+
 # ビジネスユースケース - B 社 販売管理システム
 
 [要件定義書](requirements_definition.md)のシステム外部環境（層 2）で識別したビジネスユースケース（BUC）を、業務目標とアクターの関係として整理します。システムの詳細には踏み込まず、「B 社の業務として誰が何を達成するか」を定義します。ここで定めた BUC が、[システムユースケース](system_usecase.md)（システム境界の視点での詳細化）と[ユーザーストーリー](user_story.md)（実装単位）の起点になります。

@@ -1,3 +1,19 @@
+---
+type: Requirements
+title: "要件定義 - B 社 販売管理システム"
+description: "RDRA 2.0 の 4 層（システム価値・外部環境・境界・システム）で B 社 販売管理システムの要件を整理。要求 18 件、BUC 17 件、UC 31 件、情報 22 件。"
+tags: [requirements, rdra]
+status: stable
+generated: { by: human:kakimomokuri, at: 2026-08-22T01:50:47Z }
+sources:
+  - id: business-architecture
+    resource: /strategy/business_architecture.md
+    title: "ビジネスアーキテクチャ"
+  - id: inception-deck
+    resource: /strategy/inception-deck.md
+    title: "インセプションデッキ"
+---
+
 # 要件定義 - B 社 販売管理システム
 
 RDRA 2.0（リレーションシップ駆動要件分析）に基づき、B 社 販売管理システムの要件を「システム価値 → システム外部環境 → システム境界 → システム」の 4 層で整理します。各層の出力が次の層の入力になるため、要求からユースケース・情報・状態までを関連で追えるようにしています。

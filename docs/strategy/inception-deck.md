@@ -1,3 +1,19 @@
+---
+type: Strategy
+title: "インセプションデッキ - B 社 販売管理システム構築"
+description: "B 社 販売管理システム構築プロジェクトの目的・スコープ・リスク・トレードオフを 10 の問いで整理し、チームの認識を揃える。"
+tags: [strategy, inception-deck]
+status: stable
+generated: { by: human:kakimomokuri, at: 2026-08-22T01:18:22Z }
+sources:
+  - id: business-strategy
+    resource: /strategy/business_strategy.md
+    title: "経営戦略"
+  - id: business-architecture
+    resource: /strategy/business_architecture.md
+    title: "ビジネスアーキテクチャ"
+---
+
 # インセプションデッキ - B 社 販売管理システム構築
 
 [ビジネスアーキテクチャ分析書](business_architecture.md)をもとに、B 社の販売管理システム構築プロジェクトの方向性・スコープ・リスク・トレードオフを 10 の問いで整理します。チーム全員が同じ方向を向くための道具であり、完璧な計画書ではありません。不明点は「仮定」と明記し、ステークホルダーレビューで検証します。

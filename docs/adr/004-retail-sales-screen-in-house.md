@@ -1,3 +1,16 @@
+---
+type: ADR
+title: "ADR-004: 店頭販売の記録は本システムのタブレット画面で行い、POS は任意の連携とする"
+description: "直営小売店の販売記録は本システムのタブレット用店頭販売画面で行い、市販 POS を導入する場合は決済・レシートを任せて販売データを取り込む提案（Phase 0 レビューで確定）。"
+tags: [adr, retail]
+status: draft
+generated: { by: human:kakimomokuri, at: 2026-08-22T02:20:18Z }
+sources:
+  - id: requirements
+    resource: /requirements/requirements_definition.md
+    title: "要件定義書"
+---
+
 # ADR-004: 店頭販売の記録は本システムのタブレット画面で行い、POS は任意の連携とする
 
 直営小売店の販売記録（計量売り・顧客紐づけ・提案記録）は本システムのタブレット用「店頭販売画面」で行う。市販 POS・レジ SaaS を導入する場合は決済・レシートを任せ、販売データを本システムに取り込む（UC-07）。

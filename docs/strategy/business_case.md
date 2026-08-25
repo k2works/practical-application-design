@@ -1,3 +1,17 @@
+---
+type: Strategy
+title: "B 社の事例"
+description: "食肉・食肉加工品の製造・販売を行う B 社の与件文（令和 4 年度 中小企業診断士 第 2 次試験 事例 II）をマーケティング戦略パターンで整理した事例分析。"
+tags: [strategy, business-case]
+status: stable
+generated: { by: human:kakimomokuri, at: 2026-08-22T01:01:38Z }
+sources:
+  - id: shindanshi-r4
+    resource: 令和 4 年度 中小企業診断士 第 2 次試験 事例 II
+    title: "令和 4 年度 中小企業診断士 第 2 次試験 事例 II 問題"
+    author: org:中小企業診断協会
+---
+
 # B 社の事例
 
 食肉と食肉加工品の製造・販売を行う B 社の事例（与件文）です。事例分析テンプレートの**パターン 2（マーケティング戦略）**の段落構成で整理しています。本ドキュメントは [経営戦略](business_strategy.md)（`analyzing-business-strategy`）の入力となります。

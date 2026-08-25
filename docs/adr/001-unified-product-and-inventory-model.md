@@ -1,3 +1,16 @@
+---
+type: ADR
+title: "ADR-001: 商品と在庫を卸売・小売・EC をまたぐ一元モデルにする"
+description: "商品マスタと在庫を販路ごとに分けず、販売管理システム全体で一つのモデルとして設計し、売上だけを販路別に記録する決定。"
+tags: [adr, domain-model]
+status: stable
+generated: { by: human:kakimomokuri, at: 2026-08-22T02:20:18Z }
+sources:
+  - id: requirements
+    resource: /requirements/requirements_definition.md
+    title: "要件定義書"
+---
+
 # ADR-001: 商品と在庫を卸売・小売・EC をまたぐ一元モデルにする
 
 商品マスタと在庫（冷蔵・冷凍、原料・仕掛・製品、ロット・期限）を販路ごとに分けず、B 社 販売管理システム全体で一つのモデルとして設計し、売上だけを販路別に記録する。

@@ -1,3 +1,19 @@
+---
+type: Requirements
+title: "システムユースケース - B 社 販売管理システム"
+description: "ビジネスユースケースをシステムスコープで詳細化したシステムユースケース（UC-01〜31）。Phase 1 は完全形式、Phase 2・3 は略式で記述する。"
+tags: [requirements, usecase]
+status: stable
+generated: { by: human:kakimomokuri, at: 2026-08-22T02:07:15Z }
+sources:
+  - id: requirements
+    resource: /requirements/requirements_definition.md
+    title: "要件定義書"
+  - id: business-usecase
+    resource: /requirements/business_usecase.md
+    title: "ビジネスユースケース"
+---
+
 # システムユースケース - B 社 販売管理システム
 
 [ビジネスユースケース](business_usecase.md)を 🖥️ システムスコープ（B 社 販売管理システムをブラックボックスとして扱う）で詳細化し、「システムが何を提供するか」を定義します。Phase 1（MVP）のユースケースは完全形式、Phase 2・3 のユースケースは略式で記述し、後続のユーザーストーリー分解・受入テスト設計の基準にします。

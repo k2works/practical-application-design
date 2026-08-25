@@ -1,3 +1,19 @@
+---
+type: ADR
+title: "ADR-002: コアサブドメインは自社設計し、汎用・サポート領域は SaaS・パッケージと連携する"
+description: "商品・顧客・店頭販売・在庫・卸売受注は自社で設計・実装し、会計・EC 基盤・POS・配送・給与人事は SaaS・パッケージと疎結合に連携する決定。"
+tags: [adr, architecture]
+status: stable
+generated: { by: human:kakimomokuri, at: 2026-08-22T02:20:18Z }
+sources:
+  - id: requirements
+    resource: /requirements/requirements_definition.md
+    title: "要件定義書"
+  - id: inception-deck
+    resource: /strategy/inception-deck.md
+    title: "インセプションデッキ"
+---
+
 # ADR-002: コアサブドメインは自社設計し、汎用・サポート領域は SaaS・パッケージと連携する
 
 商品・顧客・店頭販売・在庫・卸売受注（コアサブドメイン）は B 社の業務に合わせて自社で設計・実装し、会計・EC 基盤・POS・配送・給与人事（汎用・サポートサブドメイン）は SaaS・パッケージを使って疎結合に連携する。

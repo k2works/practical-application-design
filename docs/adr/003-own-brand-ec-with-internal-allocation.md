@@ -1,3 +1,19 @@
+---
+type: ADR
+title: "ADR-003: EC はモール非依存の自社ブランド EC（SaaS）とし、在庫引当は本システム側で行う"
+description: "EC 販路はモールに再出店せず自社ブランド EC 基盤（SaaS）を使い、注文を取り込んで在庫引当・出荷指示・顧客統合は本システム側で行う決定。"
+tags: [adr, ec]
+status: stable
+generated: { by: human:kakimomokuri, at: 2026-08-22T02:20:18Z }
+sources:
+  - id: requirements
+    resource: /requirements/requirements_definition.md
+    title: "要件定義書"
+  - id: business-strategy
+    resource: /strategy/business_strategy.md
+    title: "経営戦略"
+---
+
 # ADR-003: EC はモール非依存の自社ブランド EC（SaaS）とし、在庫引当は本システム側で行う
 
 EC 販路は大手ネットショッピングモールに再出店せず、自社ブランドを発信できる EC 基盤（SaaS）を使う。EC 基盤には商品情報を連携して注文を取り込み、在庫引当・出荷指示・顧客統合は本システム側で行い、EC 基盤と在庫数を連動させない。

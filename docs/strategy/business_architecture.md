@@ -1,3 +1,16 @@
+---
+type: Strategy
+title: "ビジネスアーキテクチャ - B 社（食肉・食肉加工品の製造・販売）"
+description: "経営戦略を To-Be のビジネス構造（プリンシプル・BMC・バリューストリーム・ケイパビリティ・組織・情報・ビジネスシナリオ）として整理し、要件定義の入力とする。"
+tags: [strategy, business-architecture]
+status: stable
+generated: { by: human:kakimomokuri, at: 2026-08-22T01:12:34Z }
+sources:
+  - id: business-strategy
+    resource: /strategy/business_strategy.md
+    title: "経営戦略"
+---
+
 # ビジネスアーキテクチャ - B 社（食肉・食肉加工品の製造・販売）
 
 [経営戦略](business_strategy.md)（`analyzing-business-strategy` の成果物）で決めた方向性「卸売依存から、最終消費者と直接結びつく事業領域の強化へ」を、ビジネスの**構造**として再整理します。戦略分析が「なぜ（why）」を論じたのに対し、本書は「どのような構造で（how / what）」価値を生み、届けるかを文書化し、後続の要件定義（RDRA）・ユースケース分析の入力とします。
