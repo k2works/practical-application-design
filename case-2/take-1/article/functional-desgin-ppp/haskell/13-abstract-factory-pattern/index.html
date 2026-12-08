@@ -1,0 +1,4490 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Abstract Factory パターンは、関連するオブジェクトの家族を、その具体的なクラスを指定せずに生成するためのインターフェースを提供するパターンです。">
+      
+      
+        <meta name="author" content="k2works">
+      
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>第13章: Abstract Factory パターン - 実践アプリケーション設計</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../../assets/css/extra.css">
+    
+    <script>__md_scope=new URL("../../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#13-abstract-factory" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../../.." title="実践アプリケーション設計" class="md-header__button md-logo" aria-label="実践アプリケーション設計" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            実践アプリケーション設計
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              第13章: Abstract Factory パターン
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/k2works/practical-application-design" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    practical-application-design
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../strategy/" class="md-tabs__link">
+          
+  
+  
+  戦略
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../requirements/" class="md-tabs__link">
+          
+  
+  
+  要件
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../design/" class="md-tabs__link">
+          
+  
+  
+  設計
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../development/" class="md-tabs__link">
+          
+  
+  
+  開発
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../operation/" class="md-tabs__link">
+          
+  
+  
+  運用
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../review/" class="md-tabs__link">
+          
+  
+  
+  レビュー
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../adr/" class="md-tabs__link">
+          
+  
+  
+  ADR
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../" class="md-tabs__link">
+          
+  
+  
+  記事
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../reference/" class="md-tabs__link">
+          
+  
+  
+  リファレンス
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../template/" class="md-tabs__link">
+          
+  
+  
+  テンプレート
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../../.." title="実践アプリケーション設計" class="md-nav__button md-logo" aria-label="実践アプリケーション設計" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    実践アプリケーション設計
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/k2works/practical-application-design" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    practical-application-design
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    戦略
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    戦略
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../strategy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../strategy/business_case/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    企業分析（C 社の事例）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../strategy/business_strategy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    経営戦略
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../strategy/business_architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ビジネスアーキテクチャ
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../strategy/inception-deck/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    インセプションデッキ
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    要件
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    要件
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../requirements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../requirements/requirements_definition/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    要件定義書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../requirements/business_usecase/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ビジネスユースケース
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../requirements/system_usecase/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    システムユースケース
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../requirements/user_story/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ユーザーストーリー
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    設計
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    設計
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    開発
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    開発
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../development/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    運用
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    運用
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../operation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    レビュー
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    レビュー
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../review/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    ADR
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../adr/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    記事
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    記事
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../getting-start-tdd/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    テスト駆動開発から始めるプログラミング入門
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../grokkingfp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Grokking Functional Programming
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../grokking-concurrency/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Grokking Concurrency
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    関数型デザイン - 原則、パターン、実践
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../practical-database-design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    実践データベース設計：基幹業務システム編
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../getting-start-docker-kubernetes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docker/Kubernetes 実践コンテナ解説
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10" >
+        
+          
+          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    リファレンス
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    リファレンス
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E3%82%88%E3%81%84%E3%82%BD%E3%83%95%E3%83%88%E3%82%A6%E3%82%A7%E3%82%A2%E3%81%A8%E3%81%AF/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    よいソフトウェアとは
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E3%83%AD%E3%82%B8%E3%82%AB%E3%83%AB%E3%82%B7%E3%83%B3%E3%82%AD%E3%83%B3%E3%82%B0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ロジカルシンキング
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E9%96%8B%E7%99%BA%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    開発ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E9%96%8B%E7%99%BA%E3%82%AC%E3%82%A4%E3%83%89_AI-DLC%E7%89%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    開発ガイド（AI-DLC 版）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/AI-DLC%E5%B0%8E%E5%85%A5%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI-DLC 導入ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/AI-DLC%E7%94%A8%E8%AA%9E%E9%9B%86/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI-DLC 用語集
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E7%B5%8C%E5%96%B6%E6%88%A6%E7%95%A5%E5%88%86%E6%9E%90%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    経営戦略分析ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E3%83%93%E3%82%B8%E3%83%8D%E3%82%B9%E3%82%A2%E3%83%BC%E3%82%AD%E3%83%86%E3%82%AF%E3%83%81%E3%83%A3%E5%88%86%E6%9E%90%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ビジネスアーキテクチャ分析ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E8%A6%81%E4%BB%B6%E5%AE%9A%E7%BE%A9%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    要件定義ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E3%83%A6%E3%83%BC%E3%82%B9%E3%82%B1%E3%83%BC%E3%82%B9%E4%BD%9C%E6%88%90%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ユースケース作成ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E3%83%A6%E3%83%BC%E3%82%B9%E3%82%B1%E3%83%BC%E3%82%B9%E4%BD%9C%E6%88%90%E3%82%AC%E3%82%A4%E3%83%89_AI-DLC%E7%89%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ユースケース作成ガイド（AI-DLC 版）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E3%82%A2%E3%83%BC%E3%82%AD%E3%83%86%E3%82%AF%E3%83%81%E3%83%A3%E8%A8%AD%E8%A8%88%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    アーキテクチャ設計ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E3%83%87%E3%83%BC%E3%82%BF%E3%83%A2%E3%83%87%E3%83%AB%E8%A8%AD%E8%A8%88%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    データモデル設計ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E3%83%89%E3%83%A1%E3%82%A4%E3%83%B3%E3%83%A2%E3%83%87%E3%83%AB%E8%A8%AD%E8%A8%88%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ドメインモデル設計ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/UI%E8%A8%AD%E8%A8%88%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UI 設計ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E3%83%86%E3%82%B9%E3%83%88%E6%88%A6%E7%95%A5%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    テスト戦略ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E9%9D%9E%E6%A9%9F%E8%83%BD%E8%A6%81%E4%BB%B6%E5%AE%9A%E7%BE%A9%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    非機能要件定義ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E9%81%8B%E7%94%A8%E8%A6%81%E4%BB%B6%E5%AE%9A%E7%BE%A9%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    運用要件定義ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E3%82%A4%E3%83%B3%E3%83%95%E3%83%A9%E8%A8%AD%E8%A8%88%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    インフラ設計ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E3%82%B3%E3%83%BC%E3%83%87%E3%82%A3%E3%83%B3%E3%82%B0%E3%81%A8%E3%83%86%E3%82%B9%E3%83%88%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    コーディングとテストガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E3%82%B3%E3%83%BC%E3%83%87%E3%82%A3%E3%83%B3%E3%82%B0%E3%81%A8%E3%83%86%E3%82%B9%E3%83%88%E3%82%AC%E3%82%A4%E3%83%89_AI-DLC%E7%89%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    コーディングとテストガイド（AI-DLC 版）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/BDD%E5%B0%8E%E5%85%A5%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    BDD 導入ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E3%82%A8%E3%82%AF%E3%82%B9%E3%83%88%E3%83%AA%E3%83%BC%E3%83%A0%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    エクストリームプログラミング
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E3%83%AA%E3%83%AA%E3%83%BC%E3%82%B9%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    リリースガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E3%83%AA%E3%83%AA%E3%83%BC%E3%82%B9%E3%83%BB%E3%82%A4%E3%83%86%E3%83%AC%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E8%A8%88%E7%94%BB%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    リリース・イテレーション計画ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E3%83%AA%E3%83%AA%E3%83%BC%E3%82%B9%E3%83%BB%E3%82%A4%E3%83%86%E3%83%AC%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E8%A8%88%E7%94%BB%E3%82%AC%E3%82%A4%E3%83%89_AI-DLC%E7%89%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    リリース・イテレーション計画ガイド（AI-DLC 版）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E7%92%B0%E5%A2%83%E5%A4%89%E6%95%B0%E7%AE%A1%E7%90%86%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    環境変数管理ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E8%A8%80%E8%AA%9E%E5%88%A5%E9%96%8B%E7%99%BA%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    言語別開発ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E9%96%A2%E6%95%B0%E5%9E%8B%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%E3%82%AC%E3%82%A4%E3%83%89_Kotlin%E7%B7%A8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    関数型プログラミングガイド（Kotlin 編）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E9%96%A2%E6%95%B0%E5%9E%8B%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%E3%82%AC%E3%82%A4%E3%83%89_Rust%E7%B7%A8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    関数型プログラミングガイド（Rust 編）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E9%96%A2%E6%95%B0%E5%9E%8B%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%E3%82%AC%E3%82%A4%E3%83%89_Scala%E7%B7%A8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    関数型プログラミングガイド（Scala 編）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E9%96%A2%E6%95%B0%E5%9E%8B%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%E3%82%AC%E3%82%A4%E3%83%89_TypeScript%E7%B7%A8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    関数型プログラミングガイド（TypeScript 編）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/Java%E3%82%A2%E3%83%97%E3%83%AA%E3%82%B1%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E7%92%B0%E5%A2%83%E6%A7%8B%E7%AF%89%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Java アプリケーション環境構築ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/Java%E3%82%A2%E3%83%97%E3%83%AA%E3%82%B1%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E3%83%87%E3%83%A2%E7%92%B0%E5%A2%83%E6%A7%8B%E7%AF%89%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Java アプリケーションデモ環境構築ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/TypeScript%E3%82%A2%E3%83%97%E3%83%AA%E3%82%B1%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E7%92%B0%E5%A2%83%E6%A7%8B%E7%AF%89%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TypeScript アプリケーション環境構築ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E9%81%8B%E7%94%A8%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%97%E3%83%88%E4%BD%9C%E6%88%90%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    運用スクリプト作成ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/CodexCLIMCP%E3%82%A2%E3%83%97%E3%83%AA%E3%82%B1%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E9%96%8B%E7%99%BA%E3%83%95%E3%83%AD%E3%83%BC/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Codex CLI MCP アプリケーション開発フロー
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/CodexCLIMCP%E3%82%B5%E3%83%BC%E3%83%90%E3%83%BC%E8%A8%AD%E5%AE%9A%E6%89%8B%E9%A0%86/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Codex CLI MCP サーバー設定手順
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/SonarQube%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%AB%E7%92%B0%E5%A2%83%E3%82%BB%E3%83%83%E3%83%88%E3%82%A2%E3%83%83%E3%83%97%E6%89%8B%E9%A0%86%E6%9B%B8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SonarQube ローカル環境セットアップ手順書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/Vim%E6%93%8D%E4%BD%9C%E3%83%9E%E3%83%8B%E3%83%A5%E3%82%A2%E3%83%AB/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vim 操作マニュアル
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E3%83%89%E3%82%AD%E3%83%A5%E3%83%A1%E3%83%B3%E3%83%88%E6%A7%8B%E6%88%90%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ドキュメント構成ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/LivingDocumentation%E5%B0%8E%E5%85%A5%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Living Documentation 導入ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E3%82%A2%E3%83%8E%E3%83%86%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E5%B0%8E%E5%85%A5%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    アノテーション導入ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E3%82%AC%E3%82%A4%E3%83%89%E3%83%84%E3%82%A2%E3%83%BC%E3%83%BB%E3%82%B5%E3%82%A4%E3%83%88%E3%82%B7%E3%83%BC%E3%82%A4%E3%83%B3%E3%82%B0%E5%B0%8E%E5%85%A5%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ガイドツアー・サイトシーイング導入ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E3%83%80%E3%82%A4%E3%83%8A%E3%83%9F%E3%83%83%E3%82%AF%E3%82%AD%E3%83%A5%E3%83%AC%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E5%B0%8E%E5%85%A5%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ダイナミックキュレーション導入ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E3%83%A1%E3%83%B3%E3%82%BF%E3%83%AB%E3%83%A2%E3%83%87%E3%83%AB%E6%A7%8B%E7%AF%89%E3%82%AC%E3%82%A4%E3%83%89_%E6%B1%8E%E7%94%A8%E7%89%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    メンタルモデル構築ガイド（汎用版）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/OKF%E5%B0%8E%E5%85%A5%E3%82%AC%E3%82%A4%E3%83%89_V0.2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OKF 導入ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E4%BC%81%E6%A5%AD%E7%B5%8C%E5%96%B6%E8%AB%96/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    企業経営論
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E9%81%8B%E5%96%B6%E7%AE%A1%E7%90%86/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    運営管理
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_11" >
+        
+          
+          <label class="md-nav__link" for="__nav_11" id="__nav_11_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    テンプレート
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    テンプレート
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../template/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../template/%E3%81%BE%E3%81%9A%E3%81%93%E3%82%8C%E3%82%92%E8%AA%AD%E3%82%82%E3%81%86%E3%83%AA%E3%82%B9%E3%83%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    まずこれを読もうリスト
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../template/%E3%83%93%E3%82%B8%E3%83%8D%E3%82%B9%E3%82%A2%E3%83%BC%E3%82%AD%E3%83%86%E3%82%AF%E3%83%81%E3%83%A3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ビジネスアーキテクチャ
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../template/%E8%A6%81%E4%BB%B6%E5%AE%9A%E7%BE%A9/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    要件定義
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../template/%E5%AE%8C%E5%85%A8%E5%BD%A2%E5%BC%8F%E3%81%AE%E3%83%A6%E3%83%BC%E3%82%B9%E3%82%B1%E3%83%BC%E3%82%B9/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    完全形式のユースケース
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../template/%E8%A8%AD%E8%A8%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    設計
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../template/ADR/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../template/%E3%82%A4%E3%83%B3%E3%82%BB%E3%83%97%E3%82%B7%E3%83%A7%E3%83%B3%E3%83%87%E3%83%83%E3%82%AD/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    インセプションデッキ
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../template/%E3%82%A4%E3%83%86%E3%83%AC%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E8%A8%88%E7%94%BB/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    イテレーション計画
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../template/%E3%82%A4%E3%83%86%E3%83%AC%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E5%AE%8C%E4%BA%86%E5%A0%B1%E5%91%8A%E6%9B%B8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    イテレーション完了報告書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../template/%E3%83%AA%E3%83%AA%E3%83%BC%E3%82%B9%E8%A8%88%E7%94%BB/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    リリース計画
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../template/%E3%83%AA%E3%83%AA%E3%83%BC%E3%82%B9%E5%AE%8C%E4%BA%86%E5%A0%B1%E5%91%8A%E6%9B%B8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    リリース完了報告書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../template/%E3%82%A2%E3%83%97%E3%83%AA%E3%82%B1%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E9%96%8B%E7%99%BA%E7%92%B0%E5%A2%83%E3%82%BB%E3%83%83%E3%83%88%E3%82%A2%E3%83%83%E3%83%97%E6%89%8B%E9%A0%86%E6%9B%B8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    アプリケーション開発環境セットアップ手順書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../template/%E9%96%8B%E7%99%BA%E7%92%B0%E5%A2%83%E3%82%BB%E3%83%83%E3%83%88%E3%82%A2%E3%83%83%E3%83%97%E6%89%8B%E9%A0%86%E6%9B%B8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    開発環境セットアップ手順書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../template/AWS%E3%82%B9%E3%83%86%E3%83%BC%E3%82%B8%E3%83%B3%E3%82%B0%E7%92%B0%E5%A2%83%E3%82%BB%E3%83%83%E3%83%88%E3%82%A2%E3%83%83%E3%83%97%E6%89%8B%E9%A0%86%E6%9B%B8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS ステージング環境セットアップ手順書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../template/AWS%E3%83%97%E3%83%AD%E3%83%80%E3%82%AF%E3%82%B7%E3%83%A7%E3%83%B3%E7%92%B0%E5%A2%83%E3%82%BB%E3%83%83%E3%83%88%E3%82%A2%E3%83%83%E3%83%97%E6%89%8B%E9%A0%86%E6%9B%B8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS プロダクション環境セットアップ手順書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../template/%E4%BC%81%E6%A5%AD%E5%88%86%E6%9E%90/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    企業分析
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../template/%E4%BA%8B%E4%BE%8B%E5%88%86%E6%9E%90/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    事例分析
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../template/README.md" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    README
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="13-abstract-factory">第13章: Abstract Factory パターン<a class="headerlink" href="#13-abstract-factory" title="Permanent link">&para;</a></h1>
+<h2 id="_1">はじめに<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
+<p>Abstract Factory パターンは、関連するオブジェクトの家族を、その具体的なクラスを指定せずに生成するためのインターフェースを提供するパターンです。</p>
+<p>本章では、図形ファクトリー（標準、アウトライン、塗りつぶし）と UI ファクトリー（Windows、MacOS、Linux）を通じて Abstract Factory パターンの実装を学びます。</p>
+<h2 id="1">1. パターンの構造<a class="headerlink" href="#1" title="Permanent link">&para;</a></h2>
+<p>Abstract Factory パターンは以下の要素で構成されます：</p>
+<ul>
+<li><strong>AbstractFactory</strong>: 製品群を生成するインターフェース</li>
+<li><strong>ConcreteFactory</strong>: 具体的な製品群を生成するファクトリー</li>
+<li><strong>AbstractProduct</strong>: 製品の抽象インターフェース</li>
+<li><strong>ConcreteProduct</strong>: 具体的な製品</li>
+</ul>
+<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2ZXJzaW9uPSIxLjEiIGRhdGEtZGlhZ3JhbS10eXBlPSJDTEFTUyIgc3R5bGU9IndpZHRoOjc0OHB4O2hlaWdodDozNTFweDtiYWNrZ3JvdW5kOiNGRkZGRkY7IiB3aWR0aD0iNzQ4cHgiIGhlaWdodD0iMzUxcHgiIHZpZXdCb3g9IjAgMCA3NDggMzUxIiB6b29tQW5kUGFuPSJtYWduaWZ5IiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBjb250ZW50U3R5bGVUeXBlPSJ0ZXh0L2NzcyI+PD9wbGFudHVtbCAxLjIwMjYuMTA/PjxkZWZzLz48ZyBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgbGVuZ3RoQWRqdXN0PSJzcGFjaW5nIj48IS0tY2xhc3MgQWJzdHJhY3RGYWN0b3J5LS0+PGcgY2xhc3M9ImVudGl0eSIgZGF0YS1xdWFsaWZpZWQtbmFtZT0iQWJzdHJhY3RGYWN0b3J5IiBpZD0iZW50MDAwMSIgZGF0YS1zb3VyY2UtbGluZT0iMyI+PHJlY3QgeD0iMjYzLjUiIHk9IjciIHdpZHRoPSIyMTUuMTk4IiBoZWlnaHQ9IjgwLjU5NCIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiByeD0iMi41IiByeT0iMi41Ii8+PGVsbGlwc2UgY3g9IjMxMS4yNTIiIGN5PSIyMyIgcng9IjExIiByeT0iMTEiIGZpbGw9IiNCNEE3RTUiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiLz48cGF0aCBkPSJNMzA3LjE3NCwxOC43NjYgTDMwNy4xNzQsMTYuNjA5IEwzMTQuNTY1LDE2LjYwOSBMMzE0LjU2NSwxOC43NjYgTDMxMi4wOTYsMTguNzY2IEwzMTIuMDk2LDI2Ljg0NCBMMzE0LjU2NSwyNi44NDQgTDMxNC41NjUsMjkgTDMwNy4xNzQsMjkgTDMwNy4xNzQsMjYuODQ0IEwzMDkuNjQzLDI2Ljg0NCBMMzA5LjY0MywxOC43NjYgTDMwNy4xNzQsMTguNzY2IFogIiBmaWxsPSIjMDAwIi8+PHRleHQgeD0iMzMxLjc1MiIgeT0iMjcuODQ3IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIxMTEuMTkzIiBmb250LXN0eWxlPSJpdGFsaWMiPkFic3RyYWN0RmFjdG9yeTwvdGV4dD48bGluZSB4MT0iMjY0LjUiIHkxPSIzOSIgeDI9IjQ3Ny42OTgiIHkyPSIzOSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PGxpbmUgeDE9IjI2NC41IiB5MT0iNDciIHgyPSI0NzcuNjk4IiB5Mj0iNDciIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIvPjx0ZXh0IHg9IjI2OS41IiB5PSI2My45OTUiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjIwMy4xNDQiPitjcmVhdGVQcm9kdWN0QSgpOiBQcm9kdWN0QTwvdGV4dD48dGV4dCB4PSIyNjkuNSIgeT0iODAuMjkyIiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIyMDMuMTk4Ij4rY3JlYXRlUHJvZHVjdEIoKTogUHJvZHVjdEI8L3RleHQ+PC9nPjwhLS1jbGFzcyBDb25jcmV0ZUZhY3RvcnkxLS0+PGcgY2xhc3M9ImVudGl0eSIgZGF0YS1xdWFsaWZpZWQtbmFtZT0iQ29uY3JldGVGYWN0b3J5MSIgaWQ9ImVudDAwMDIiIGRhdGEtc291cmNlLWxpbmU9IjgiPjxyZWN0IHg9IjEzOC41IiB5PSIxNDcuNiIgd2lkdGg9IjIxNS4xOTgiIGhlaWdodD0iODAuNTk0IiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIHJ4PSIyLjUiIHJ5PSIyLjUiLz48ZWxsaXBzZSBjeD0iMTc5LjgxOCIgY3k9IjE2My42IiByeD0iMTEiIHJ5PSIxMSIgZmlsbD0iI0FERDFCMiIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxwYXRoIGQ9Ik0xODIuNzg2LDE2OS4yNDEgUTE4Mi4yMDgsMTY5LjUzOCAxODEuNTY4LDE2OS42NzggUTE4MC45MjcsMTY5LjgzNCAxODAuMjI0LDE2OS44MzQgUTE3Ny43MjQsMTY5LjgzNCAxNzYuMzk2LDE2OC4xOTQgUTE3NS4wODMsMTY2LjUzOCAxNzUuMDgzLDE2My40MTMgUTE3NS4wODMsMTYwLjI4OCAxNzYuMzk2LDE1OC42MzEgUTE3Ny43MjQsMTU2Ljk3NSAxODAuMjI0LDE1Ni45NzUgUTE4MC45MjcsMTU2Ljk3NSAxODEuNTY4LDE1Ny4xMzEgUTE4Mi4yMjQsMTU3LjI4OCAxODIuNzg2LDE1Ny41ODQgTDE4Mi43ODYsMTYwLjMwMyBRMTgyLjE2MSwxNTkuNzI1IDE4MS41NjgsMTU5LjQ1OSBRMTgwLjk3NCwxNTkuMTc4IDE4MC4zNDksMTU5LjE3OCBRMTc5LjAwNSwxNTkuMTc4IDE3OC4zMTgsMTYwLjI1NiBRMTc3LjYzLDE2MS4zMTkgMTc3LjYzLDE2My40MTMgUTE3Ny42MywxNjUuNTA2IDE3OC4zMTgsMTY2LjU4NCBRMTc5LjAwNSwxNjcuNjQ3IDE4MC4zNDksMTY3LjY0NyBRMTgwLjk3NCwxNjcuNjQ3IDE4MS41NjgsMTY3LjM4MSBRMTgyLjE2MSwxNjcuMSAxODIuNzg2LDE2Ni41MjIgTDE4Mi43ODYsMTY5LjI0MSBaICIgZmlsbD0iIzAwMCIvPjx0ZXh0IHg9IjE5OS42NjYiIHk9IjE2OC40NDciIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjEyNC43MTUiPkNvbmNyZXRlRmFjdG9yeTE8L3RleHQ+PGxpbmUgeDE9IjEzOS41IiB5MT0iMTc5LjYiIHgyPSIzNTIuNjk4IiB5Mj0iMTc5LjYiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIvPjxsaW5lIHgxPSIxMzkuNSIgeTE9IjE4Ny42IiB4Mj0iMzUyLjY5OCIgeTI9IjE4Ny42IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiLz48dGV4dCB4PSIxNDQuNSIgeT0iMjA0LjU5NSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMjAzLjE0NCI+K2NyZWF0ZVByb2R1Y3RBKCk6IFByb2R1Y3RBPC90ZXh0Pjx0ZXh0IHg9IjE0NC41IiB5PSIyMjAuODkyIiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIyMDMuMTk4Ij4rY3JlYXRlUHJvZHVjdEIoKTogUHJvZHVjdEI8L3RleHQ+PC9nPjwhLS1jbGFzcyBDb25jcmV0ZUZhY3RvcnkyLS0+PGcgY2xhc3M9ImVudGl0eSIgZGF0YS1xdWFsaWZpZWQtbmFtZT0iQ29uY3JldGVGYWN0b3J5MiIgaWQ9ImVudDAwMDMiIGRhdGEtc291cmNlLWxpbmU9IjEzIj48cmVjdCB4PSIzODguNSIgeT0iMTQ3LjYiIHdpZHRoPSIyMTUuMTk4IiBoZWlnaHQ9IjgwLjU5NCIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiByeD0iMi41IiByeT0iMi41Ii8+PGVsbGlwc2UgY3g9IjQyOS44MTgiIGN5PSIxNjMuNiIgcng9IjExIiByeT0iMTEiIGZpbGw9IiNBREQxQjIiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiLz48cGF0aCBkPSJNNDMyLjc4NiwxNjkuMjQxIFE0MzIuMjA4LDE2OS41MzggNDMxLjU2OCwxNjkuNjc4IFE0MzAuOTI3LDE2OS44MzQgNDMwLjIyNCwxNjkuODM0IFE0MjcuNzI0LDE2OS44MzQgNDI2LjM5NiwxNjguMTk0IFE0MjUuMDgzLDE2Ni41MzggNDI1LjA4MywxNjMuNDEzIFE0MjUuMDgzLDE2MC4yODggNDI2LjM5NiwxNTguNjMxIFE0MjcuNzI0LDE1Ni45NzUgNDMwLjIyNCwxNTYuOTc1IFE0MzAuOTI3LDE1Ni45NzUgNDMxLjU2OCwxNTcuMTMxIFE0MzIuMjI0LDE1Ny4yODggNDMyLjc4NiwxNTcuNTg0IEw0MzIuNzg2LDE2MC4zMDMgUTQzMi4xNjEsMTU5LjcyNSA0MzEuNTY4LDE1OS40NTkgUTQzMC45NzQsMTU5LjE3OCA0MzAuMzQ5LDE1OS4xNzggUTQyOS4wMDUsMTU5LjE3OCA0MjguMzE4LDE2MC4yNTYgUTQyNy42MywxNjEuMzE5IDQyNy42MywxNjMuNDEzIFE0MjcuNjMsMTY1LjUwNiA0MjguMzE4LDE2Ni41ODQgUTQyOS4wMDUsMTY3LjY0NyA0MzAuMzQ5LDE2Ny42NDcgUTQzMC45NzQsMTY3LjY0NyA0MzEuNTY4LDE2Ny4zODEgUTQzMi4xNjEsMTY3LjEgNDMyLjc4NiwxNjYuNTIyIEw0MzIuNzg2LDE2OS4yNDEgWiAiIGZpbGw9IiMwMDAiLz48dGV4dCB4PSI0NDkuNjY2IiB5PSIxNjguNDQ3IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIxMjQuNzE1Ij5Db25jcmV0ZUZhY3RvcnkyPC90ZXh0PjxsaW5lIHgxPSIzODkuNSIgeTE9IjE3OS42IiB4Mj0iNjAyLjY5OCIgeTI9IjE3OS42IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiLz48bGluZSB4MT0iMzg5LjUiIHkxPSIxODcuNiIgeDI9IjYwMi42OTgiIHkyPSIxODcuNiIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PHRleHQgeD0iMzk0LjUiIHk9IjIwNC41OTUiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjIwMy4xNDQiPitjcmVhdGVQcm9kdWN0QSgpOiBQcm9kdWN0QTwvdGV4dD48dGV4dCB4PSIzOTQuNSIgeT0iMjIwLjg5MiIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMjAzLjE5OCI+K2NyZWF0ZVByb2R1Y3RCKCk6IFByb2R1Y3RCPC90ZXh0PjwvZz48IS0tY2xhc3MgUHJvZHVjdEEtLT48ZyBjbGFzcz0iZW50aXR5IiBkYXRhLXF1YWxpZmllZC1uYW1lPSJQcm9kdWN0QSIgaWQ9ImVudDAwMDQiIGRhdGEtc291cmNlLWxpbmU9IjE4Ij48cmVjdCB4PSI4LjQ1IiB5PSIxNjMuODkiIHdpZHRoPSI5NS4yODciIGhlaWdodD0iNDgiIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgcng9IjIuNSIgcnk9IjIuNSIvPjxlbGxpcHNlIGN4PSIyMy40NSIgY3k9IjE3OS44OSIgcng9IjExIiByeT0iMTEiIGZpbGw9IiNCNEE3RTUiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiLz48cGF0aCBkPSJNMTkuMzcyLDE3NS42NTYgTDE5LjM3MiwxNzMuNDk5IEwyNi43NjMsMTczLjQ5OSBMMjYuNzYzLDE3NS42NTYgTDI0LjI5NCwxNzUuNjU2IEwyNC4yOTQsMTgzLjczNCBMMjYuNzYzLDE4My43MzQgTDI2Ljc2MywxODUuODkgTDE5LjM3MiwxODUuODkgTDE5LjM3MiwxODMuNzM0IEwyMS44NDEsMTgzLjczNCBMMjEuODQxLDE3NS42NTYgTDE5LjM3MiwxNzUuNjU2IFogIiBmaWxsPSIjMDAwIi8+PHRleHQgeD0iMzcuNDUiIHk9IjE4NC43MzciIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjYzLjI4NyIgZm9udC1zdHlsZT0iaXRhbGljIj5Qcm9kdWN0QTwvdGV4dD48bGluZSB4MT0iOS40NSIgeTE9IjE5NS44OSIgeDI9IjEwMi43MzciIHkyPSIxOTUuODkiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIvPjxsaW5lIHgxPSI5LjQ1IiB5MT0iMjAzLjg5IiB4Mj0iMTAyLjczNyIgeTI9IjIwMy44OSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PC9nPjwhLS1jbGFzcyBQcm9kdWN0Qi0tPjxnIGNsYXNzPSJlbnRpdHkiIGRhdGEtcXVhbGlmaWVkLW5hbWU9IlByb2R1Y3RCIiBpZD0iZW50MDAwNSIgZGF0YS1zb3VyY2UtbGluZT0iMTkiPjxyZWN0IHg9IjYzOC40NCIgeT0iMTYzLjg5IiB3aWR0aD0iOTUuMzE0IiBoZWlnaHQ9IjQ4IiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIHJ4PSIyLjUiIHJ5PSIyLjUiLz48ZWxsaXBzZSBjeD0iNjUzLjQ0IiBjeT0iMTc5Ljg5IiByeD0iMTEiIHJ5PSIxMSIgZmlsbD0iI0I0QTdFNSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxwYXRoIGQ9Ik02NDkuMzYyLDE3NS42NTYgTDY0OS4zNjIsMTczLjQ5OSBMNjU2Ljc1MywxNzMuNDk5IEw2NTYuNzUzLDE3NS42NTYgTDY1NC4yODQsMTc1LjY1NiBMNjU0LjI4NCwxODMuNzM0IEw2NTYuNzUzLDE4My43MzQgTDY1Ni43NTMsMTg1Ljg5IEw2NDkuMzYyLDE4NS44OSBMNjQ5LjM2MiwxODMuNzM0IEw2NTEuODMxLDE4My43MzQgTDY1MS44MzEsMTc1LjY1NiBMNjQ5LjM2MiwxNzUuNjU2IFogIiBmaWxsPSIjMDAwIi8+PHRleHQgeD0iNjY3LjQ0IiB5PSIxODQuNzM3IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSI2My4zMTQiIGZvbnQtc3R5bGU9Iml0YWxpYyI+UHJvZHVjdEI8L3RleHQ+PGxpbmUgeDE9IjYzOS40NCIgeTE9IjE5NS44OSIgeDI9IjczMi43NTQiIHkyPSIxOTUuODkiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIvPjxsaW5lIHgxPSI2MzkuNDQiIHkxPSIyMDMuODkiIHgyPSI3MzIuNzU0IiB5Mj0iMjAzLjg5IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiLz48L2c+PCEtLWNsYXNzIFByb2R1Y3RBMS0tPjxnIGNsYXNzPSJlbnRpdHkiIGRhdGEtcXVhbGlmaWVkLW5hbWU9IlByb2R1Y3RBMSIgaWQ9ImVudDAwMDYiIGRhdGEtc291cmNlLWxpbmU9IjIxIj48cmVjdCB4PSI3IiB5PSIyODguMTkiIHdpZHRoPSIxMDQuMTk0IiBoZWlnaHQ9IjQ4IiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIHJ4PSIyLjUiIHJ5PSIyLjUiLz48ZWxsaXBzZSBjeD0iMjIiIGN5PSIzMDQuMTkiIHJ4PSIxMSIgcnk9IjExIiBmaWxsPSIjQUREMUIyIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PHBhdGggZD0iTTI0Ljk2OSwzMDkuODMxIFEyNC4zOTEsMzEwLjEyOCAyMy43NSwzMTAuMjY4IFEyMy4xMDksMzEwLjQyNCAyMi40MDYsMzEwLjQyNCBRMTkuOTA2LDMxMC40MjQgMTguNTc4LDMwOC43ODQgUTE3LjI2NiwzMDcuMTI4IDE3LjI2NiwzMDQuMDAzIFExNy4yNjYsMzAwLjg3OCAxOC41NzgsMjk5LjIyMSBRMTkuOTA2LDI5Ny41NjUgMjIuNDA2LDI5Ny41NjUgUTIzLjEwOSwyOTcuNTY1IDIzLjc1LDI5Ny43MjEgUTI0LjQwNiwyOTcuODc4IDI0Ljk2OSwyOTguMTc0IEwyNC45NjksMzAwLjg5MyBRMjQuMzQ0LDMwMC4zMTUgMjMuNzUsMzAwLjA0OSBRMjMuMTU2LDI5OS43NjggMjIuNTMxLDI5OS43NjggUTIxLjE4OCwyOTkuNzY4IDIwLjUsMzAwLjg0NiBRMTkuODEzLDMwMS45MDkgMTkuODEzLDMwNC4wMDMgUTE5LjgxMywzMDYuMDk2IDIwLjUsMzA3LjE3NCBRMjEuMTg4LDMwOC4yMzcgMjIuNTMxLDMwOC4yMzcgUTIzLjE1NiwzMDguMjM3IDIzLjc1LDMwNy45NzEgUTI0LjM0NCwzMDcuNjkgMjQuOTY5LDMwNy4xMTIgTDI0Ljk2OSwzMDkuODMxIFogIiBmaWxsPSIjMDAwIi8+PHRleHQgeD0iMzYiIHk9IjMwOS4wMzciIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjcyLjE5NCI+UHJvZHVjdEExPC90ZXh0PjxsaW5lIHgxPSI4IiB5MT0iMzIwLjE5IiB4Mj0iMTEwLjE5NCIgeTI9IjMyMC4xOSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PGxpbmUgeDE9IjgiIHkxPSIzMjguMTkiIHgyPSIxMTAuMTk0IiB5Mj0iMzI4LjE5IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiLz48L2c+PCEtLWNsYXNzIFByb2R1Y3RBMi0tPjxnIGNsYXNzPSJlbnRpdHkiIGRhdGEtcXVhbGlmaWVkLW5hbWU9IlByb2R1Y3RBMiIgaWQ9ImVudDAwMDciIGRhdGEtc291cmNlLWxpbmU9IjIyIj48cmVjdCB4PSIxNTIiIHk9IjI4OC4xOSIgd2lkdGg9IjEwNC4xOTQiIGhlaWdodD0iNDgiIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgcng9IjIuNSIgcnk9IjIuNSIvPjxlbGxpcHNlIGN4PSIxNjciIGN5PSIzMDQuMTkiIHJ4PSIxMSIgcnk9IjExIiBmaWxsPSIjQUREMUIyIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PHBhdGggZD0iTTE2OS45NjksMzA5LjgzMSBRMTY5LjM5MSwzMTAuMTI4IDE2OC43NSwzMTAuMjY4IFExNjguMTA5LDMxMC40MjQgMTY3LjQwNiwzMTAuNDI0IFExNjQuOTA2LDMxMC40MjQgMTYzLjU3OCwzMDguNzg0IFExNjIuMjY2LDMwNy4xMjggMTYyLjI2NiwzMDQuMDAzIFExNjIuMjY2LDMwMC44NzggMTYzLjU3OCwyOTkuMjIxIFExNjQuOTA2LDI5Ny41NjUgMTY3LjQwNiwyOTcuNTY1IFExNjguMTA5LDI5Ny41NjUgMTY4Ljc1LDI5Ny43MjEgUTE2OS40MDYsMjk3Ljg3OCAxNjkuOTY5LDI5OC4xNzQgTDE2OS45NjksMzAwLjg5MyBRMTY5LjM0NCwzMDAuMzE1IDE2OC43NSwzMDAuMDQ5IFExNjguMTU2LDI5OS43NjggMTY3LjUzMSwyOTkuNzY4IFExNjYuMTg4LDI5OS43NjggMTY1LjUsMzAwLjg0NiBRMTY0LjgxMywzMDEuOTA5IDE2NC44MTMsMzA0LjAwMyBRMTY0LjgxMywzMDYuMDk2IDE2NS41LDMwNy4xNzQgUTE2Ni4xODgsMzA4LjIzNyAxNjcuNTMxLDMwOC4yMzcgUTE2OC4xNTYsMzA4LjIzNyAxNjguNzUsMzA3Ljk3MSBRMTY5LjM0NCwzMDcuNjkgMTY5Ljk2OSwzMDcuMTEyIEwxNjkuOTY5LDMwOS44MzEgWiAiIGZpbGw9IiMwMDAiLz48dGV4dCB4PSIxODEiIHk9IjMwOS4wMzciIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjcyLjE5NCI+UHJvZHVjdEEyPC90ZXh0PjxsaW5lIHgxPSIxNTMiIHkxPSIzMjAuMTkiIHgyPSIyNTUuMTk0IiB5Mj0iMzIwLjE5IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiLz48bGluZSB4MT0iMTUzIiB5MT0iMzI4LjE5IiB4Mj0iMjU1LjE5NCIgeTI9IjMyOC4xOSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PC9nPjwhLS1jbGFzcyBQcm9kdWN0QjEtLT48ZyBjbGFzcz0iZW50aXR5IiBkYXRhLXF1YWxpZmllZC1uYW1lPSJQcm9kdWN0QjEiIGlkPSJlbnQwMDA4IiBkYXRhLXNvdXJjZS1saW5lPSIyMyI+PHJlY3QgeD0iMzAxLjk5IiB5PSIyODguMTkiIHdpZHRoPSIxMDQuMjIyIiBoZWlnaHQ9IjQ4IiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIHJ4PSIyLjUiIHJ5PSIyLjUiLz48ZWxsaXBzZSBjeD0iMzE2Ljk5IiBjeT0iMzA0LjE5IiByeD0iMTEiIHJ5PSIxMSIgZmlsbD0iI0FERDFCMiIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxwYXRoIGQ9Ik0zMTkuOTU5LDMwOS44MzEgUTMxOS4zODEsMzEwLjEyOCAzMTguNzQsMzEwLjI2OCBRMzE4LjA5OSwzMTAuNDI0IDMxNy4zOTYsMzEwLjQyNCBRMzE0Ljg5NiwzMTAuNDI0IDMxMy41NjgsMzA4Ljc4NCBRMzEyLjI1NiwzMDcuMTI4IDMxMi4yNTYsMzA0LjAwMyBRMzEyLjI1NiwzMDAuODc4IDMxMy41NjgsMjk5LjIyMSBRMzE0Ljg5NiwyOTcuNTY1IDMxNy4zOTYsMjk3LjU2NSBRMzE4LjA5OSwyOTcuNTY1IDMxOC43NCwyOTcuNzIxIFEzMTkuMzk2LDI5Ny44NzggMzE5Ljk1OSwyOTguMTc0IEwzMTkuOTU5LDMwMC44OTMgUTMxOS4zMzQsMzAwLjMxNSAzMTguNzQsMzAwLjA0OSBRMzE4LjE0NiwyOTkuNzY4IDMxNy41MjEsMjk5Ljc2OCBRMzE2LjE3OCwyOTkuNzY4IDMxNS40OSwzMDAuODQ2IFEzMTQuODAzLDMwMS45MDkgMzE0LjgwMywzMDQuMDAzIFEzMTQuODAzLDMwNi4wOTYgMzE1LjQ5LDMwNy4xNzQgUTMxNi4xNzgsMzA4LjIzNyAzMTcuNTIxLDMwOC4yMzcgUTMxOC4xNDYsMzA4LjIzNyAzMTguNzQsMzA3Ljk3MSBRMzE5LjMzNCwzMDcuNjkgMzE5Ljk1OSwzMDcuMTEyIEwzMTkuOTU5LDMwOS44MzEgWiAiIGZpbGw9IiMwMDAiLz48dGV4dCB4PSIzMzAuOTkiIHk9IjMwOS4wMzciIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjcyLjIyMiI+UHJvZHVjdEIxPC90ZXh0PjxsaW5lIHgxPSIzMDIuOTkiIHkxPSIzMjAuMTkiIHgyPSI0MDUuMjEyIiB5Mj0iMzIwLjE5IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiLz48bGluZSB4MT0iMzAyLjk5IiB5MT0iMzI4LjE5IiB4Mj0iNDA1LjIxMiIgeTI9IjMyOC4xOSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PC9nPjwhLS1jbGFzcyBQcm9kdWN0QjItLT48ZyBjbGFzcz0iZW50aXR5IiBkYXRhLXF1YWxpZmllZC1uYW1lPSJQcm9kdWN0QjIiIGlkPSJlbnQwMDA5IiBkYXRhLXNvdXJjZS1saW5lPSIyNCI+PHJlY3QgeD0iNTM4Ljk5IiB5PSIyODguMTkiIHdpZHRoPSIxMDQuMjIyIiBoZWlnaHQ9IjQ4IiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIHJ4PSIyLjUiIHJ5PSIyLjUiLz48ZWxsaXBzZSBjeD0iNTUzLjk5IiBjeT0iMzA0LjE5IiByeD0iMTEiIHJ5PSIxMSIgZmlsbD0iI0FERDFCMiIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxwYXRoIGQ9Ik01NTYuOTU5LDMwOS44MzEgUTU1Ni4zODEsMzEwLjEyOCA1NTUuNzQsMzEwLjI2OCBRNTU1LjA5OSwzMTAuNDI0IDU1NC4zOTYsMzEwLjQyNCBRNTUxLjg5NiwzMTAuNDI0IDU1MC41NjgsMzA4Ljc4NCBRNTQ5LjI1NiwzMDcuMTI4IDU0OS4yNTYsMzA0LjAwMyBRNTQ5LjI1NiwzMDAuODc4IDU1MC41NjgsMjk5LjIyMSBRNTUxLjg5NiwyOTcuNTY1IDU1NC4zOTYsMjk3LjU2NSBRNTU1LjA5OSwyOTcuNTY1IDU1NS43NCwyOTcuNzIxIFE1NTYuMzk2LDI5Ny44NzggNTU2Ljk1OSwyOTguMTc0IEw1NTYuOTU5LDMwMC44OTMgUTU1Ni4zMzQsMzAwLjMxNSA1NTUuNzQsMzAwLjA0OSBRNTU1LjE0NiwyOTkuNzY4IDU1NC41MjEsMjk5Ljc2OCBRNTUzLjE3OCwyOTkuNzY4IDU1Mi40OSwzMDAuODQ2IFE1NTEuODAzLDMwMS45MDkgNTUxLjgwMywzMDQuMDAzIFE1NTEuODAzLDMwNi4wOTYgNTUyLjQ5LDMwNy4xNzQgUTU1My4xNzgsMzA4LjIzNyA1NTQuNTIxLDMwOC4yMzcgUTU1NS4xNDYsMzA4LjIzNyA1NTUuNzQsMzA3Ljk3MSBRNTU2LjMzNCwzMDcuNjkgNTU2Ljk1OSwzMDcuMTEyIEw1NTYuOTU5LDMwOS44MzEgWiAiIGZpbGw9IiMwMDAiLz48dGV4dCB4PSI1NjcuOTkiIHk9IjMwOS4wMzciIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjcyLjIyMiI+UHJvZHVjdEIyPC90ZXh0PjxsaW5lIHgxPSI1MzkuOTkiIHkxPSIzMjAuMTkiIHgyPSI2NDIuMjEyIiB5Mj0iMzIwLjE5IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiLz48bGluZSB4MT0iNTM5Ljk5IiB5MT0iMzI4LjE5IiB4Mj0iNjQyLjIxMiIgeTI9IjMyOC4xOSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PC9nPjwhLS1yZXZlcnNlIGxpbmsgQWJzdHJhY3RGYWN0b3J5IHRvIENvbmNyZXRlRmFjdG9yeTEtLT48ZyBjbGFzcz0ibGluayIgZGF0YS1lbnRpdHktMT0iZW50MDAwMSIgZGF0YS1lbnRpdHktMj0iZW50MDAwMiIgaWQ9ImxuazEwIiBkYXRhLXNvdXJjZS1saW5lPSIyNiIgZGF0YS1saW5rLXR5cGU9ImV4dGVuc2lvbiI+PHBhdGggZD0iTTMyMy4yMjQsMTAxLjM3NiBDMzA2LjQ4NCwxMTkuOTM2IDI5OC42NiwxMjguNjEgMjgxLjkyLDE0Ny4xNyIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1kYXNoYXJyYXk6Nyw3OyIgZmlsbD0ibm9uZSIgaWQ9IkFic3RyYWN0RmFjdG9yeS1iYWNrdG8tQ29uY3JldGVGYWN0b3J5MSIgY29kZUxpbmU9IjI2Ii8+PHBvbHlnb24gcG9pbnRzPSIzMzUuMjgsODguMDEsMzE4Ljc2OSw5Ny4zNTgsMzI3LjY4LDEwNS4zOTUsMzM1LjI4LDg4LjAxIiBmaWxsPSJub25lIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjwvZz48IS0tcmV2ZXJzZSBsaW5rIEFic3RyYWN0RmFjdG9yeSB0byBDb25jcmV0ZUZhY3RvcnkyLS0+PGcgY2xhc3M9ImxpbmsiIGRhdGEtZW50aXR5LTE9ImVudDAwMDEiIGRhdGEtZW50aXR5LTI9ImVudDAwMDMiIGlkPSJsbmsxMSIgZGF0YS1zb3VyY2UtbGluZT0iMjciIGRhdGEtbGluay10eXBlPSJleHRlbnNpb24iPjxwYXRoIGQ9Ik00MTguOTcyLDEwMS4zOCBDNDM1LjcwMiwxMTkuOTQgNDQzLjUzLDEyOC42MSA0NjAuMjcsMTQ3LjE3IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWRhc2hhcnJheTo3LDc7IiBmaWxsPSJub25lIiBpZD0iQWJzdHJhY3RGYWN0b3J5LWJhY2t0by1Db25jcmV0ZUZhY3RvcnkyIiBjb2RlTGluZT0iMjciLz48cG9seWdvbiBwb2ludHM9IjQwNi45Miw4OC4wMSw0MTQuNTE1LDEwNS4zOTcsNDIzLjQyOCw5Ny4zNjMsNDA2LjkyLDg4LjAxIiBmaWxsPSJub25lIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjwvZz48IS0tcmV2ZXJzZSBsaW5rIFByb2R1Y3RBIHRvIFByb2R1Y3RBMS0tPjxnIGNsYXNzPSJsaW5rIiBkYXRhLWVudGl0eS0xPSJlbnQwMDA0IiBkYXRhLWVudGl0eS0yPSJlbnQwMDA2IiBpZD0ibG5rMTIiIGRhdGEtc291cmNlLWxpbmU9IjI4IiBkYXRhLWxpbmstdHlwZT0iZXh0ZW5zaW9uIj48cGF0aCBkPSJNNTcuMTA4LDIzMC4xNzUgQzU3LjYzOCwyNTEuOTQ1IDU3Ljk5LDI2Ni4yNSA1OC41MywyODcuOTkiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtZGFzaGFycmF5OjcsNzsiIGZpbGw9Im5vbmUiIGlkPSJQcm9kdWN0QS1iYWNrdG8tUHJvZHVjdEExIiBjb2RlTGluZT0iMjgiLz48cG9seWdvbiBwb2ludHM9IjU2LjY3LDIxMi4xOCw1MS4xMSwyMzAuMzIxLDYzLjEwNiwyMzAuMDI5LDU2LjY3LDIxMi4xOCIgZmlsbD0ibm9uZSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48L2c+PCEtLXJldmVyc2UgbGluayBQcm9kdWN0QSB0byBQcm9kdWN0QTItLT48ZyBjbGFzcz0ibGluayIgZGF0YS1lbnRpdHktMT0iZW50MDAwNCIgZGF0YS1lbnRpdHktMj0iZW50MDAwNyIgaWQ9ImxuazEzIiBkYXRhLXNvdXJjZS1saW5lPSIyOSIgZGF0YS1saW5rLXR5cGU9ImV4dGVuc2lvbiI+PHBhdGggZD0iTTk4LjE1MywyMjMuNjQ5IEMxMjQuNDAzLDI0NS4zNDkgMTQ5LjQ3LDI2Ni4wNSAxNzUuNzYsMjg3Ljc4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWRhc2hhcnJheTo3LDc7IiBmaWxsPSJub25lIiBpZD0iUHJvZHVjdEEtYmFja3RvLVByb2R1Y3RBMiIgY29kZUxpbmU9IjI5Ii8+PHBvbHlnb24gcG9pbnRzPSI4NC4yOCwyMTIuMTgsOTQuMzMsMjI4LjI3MywxMDEuOTc2LDIxOS4wMjQsODQuMjgsMjEyLjE4IiBmaWxsPSJub25lIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjwvZz48IS0tcmV2ZXJzZSBsaW5rIFByb2R1Y3RCIHRvIFByb2R1Y3RCMS0tPjxnIGNsYXNzPSJsaW5rIiBkYXRhLWVudGl0eS0xPSJlbnQwMDA1IiBkYXRhLWVudGl0eS0yPSJlbnQwMDA4IiBpZD0ibG5rMTQiIGRhdGEtc291cmNlLWxpbmU9IjMwIiBkYXRhLWxpbmstdHlwZT0iZXh0ZW5zaW9uIj48cGF0aCBkPSJNNjM1LjQxMSwyMjEuNjAxIEM2MjUuOTkxLDIyNy4yNjEgNjMxLjA4LDIyMy43IDYyMS4xLDIyOC4xOSBDNTQ5LjM4LDI2MC40NCA0NjEuNTEsMjg1LjExIDQwNi42NSwyOTguODgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtZGFzaGFycmF5OjcsNzsiIGZpbGw9Im5vbmUiIGlkPSJQcm9kdWN0Qi1iYWNrdG8tUHJvZHVjdEIxIiBjb2RlTGluZT0iMzAiLz48cG9seWdvbiBwb2ludHM9IjY1MC44NCwyMTIuMzMsNjMyLjMyMSwyMTYuNDU4LDYzOC41MDEsMjI2Ljc0NCw2NTAuODQsMjEyLjMzIiBmaWxsPSJub25lIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjwvZz48IS0tcmV2ZXJzZSBsaW5rIFByb2R1Y3RCIHRvIFByb2R1Y3RCMi0tPjxnIGNsYXNzPSJsaW5rIiBkYXRhLWVudGl0eS0xPSJlbnQwMDA1IiBkYXRhLWVudGl0eS0yPSJlbnQwMDA5IiBpZD0ibG5rMTUiIGRhdGEtc291cmNlLWxpbmU9IjMxIiBkYXRhLWxpbmstdHlwZT0iZXh0ZW5zaW9uIj48cGF0aCBkPSJNNjU2Ljk2MiwyMjYuMzk5IEM2NDAuMDYyLDI0OC4xNjkgNjI2LDI2Ni4yNSA2MDkuMTIsMjg3Ljk5IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWRhc2hhcnJheTo3LDc7IiBmaWxsPSJub25lIiBpZD0iUHJvZHVjdEItYmFja3RvLVByb2R1Y3RCMiIgY29kZUxpbmU9IjMxIi8+PHBvbHlnb24gcG9pbnRzPSI2NjgsMjEyLjE4LDY1Mi4yMjMsMjIyLjcxOSw2NjEuNzAyLDIzMC4wNzgsNjY4LDIxMi4xOCIgZmlsbD0ibm9uZSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48L2c+PCEtLWxpbmsgQ29uY3JldGVGYWN0b3J5MSB0byBQcm9kdWN0QTEtLT48ZyBjbGFzcz0ibGluayIgZGF0YS1lbnRpdHktMT0iZW50MDAwMiIgZGF0YS1lbnRpdHktMj0iZW50MDAwNiIgaWQ9ImxuazE2IiBkYXRhLXNvdXJjZS1saW5lPSIzMyIgZGF0YS1saW5rLXR5cGU9ImRlcGVuZGVuY3kiPjxwYXRoIGQ9Ik0xODUuMzgsMjI4LjYgQzE1NS41MiwyNDguMTMgMTI0LjczNSwyNjguMjY0IDk5LjE3NSwyODQuOTc0IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWRhc2hhcnJheTo3LDc7IiBmaWxsPSJub25lIiBpZD0iQ29uY3JldGVGYWN0b3J5MS10by1Qcm9kdWN0QTEiIGNvZGVMaW5lPSIzMyIvPjxwb2x5Z29uIHBvaW50cz0iOTQuOTksMjg3LjcxLDEwNC43MTIsMjg2LjEzMyw5OS4xNzUsMjg0Ljk3NCwxMDAuMzM0LDI3OS40MzcsOTQuOTksMjg3LjcxIiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjwvZz48IS0tbGluayBDb25jcmV0ZUZhY3RvcnkxIHRvIFByb2R1Y3RCMS0tPjxnIGNsYXNzPSJsaW5rIiBkYXRhLWVudGl0eS0xPSJlbnQwMDAyIiBkYXRhLWVudGl0eS0yPSJlbnQwMDA4IiBpZD0ibG5rMTciIGRhdGEtc291cmNlLWxpbmU9IjM0IiBkYXRhLWxpbmstdHlwZT0iZGVwZW5kZW5jeSI+PHBhdGggZD0iTTI4MS4xNiwyMjguNiBDMjk4LjQxLDI0OC4xMyAzMTUuMjg5LDI2Ny4yNTQgMzMwLjA1OSwyODMuOTY0IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWRhc2hhcnJheTo3LDc7IiBmaWxsPSJub25lIiBpZD0iQ29uY3JldGVGYWN0b3J5MS10by1Qcm9kdWN0QjEiIGNvZGVMaW5lPSIzNCIvPjxwb2x5Z29uIHBvaW50cz0iMzMzLjM3LDI4Ny43MSwzMzAuNDA3LDI3OC4zMTgsMzMwLjA1OSwyODMuOTY0LDMyNC40MTIsMjgzLjYxNiwzMzMuMzcsMjg3LjcxIiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjwvZz48IS0tbGluayBDb25jcmV0ZUZhY3RvcnkyIHRvIFByb2R1Y3RBMi0tPjxnIGNsYXNzPSJsaW5rIiBkYXRhLWVudGl0eS0xPSJlbnQwMDAzIiBkYXRhLWVudGl0eS0yPSJlbnQwMDA3IiBpZD0ibG5rMTgiIGRhdGEtc291cmNlLWxpbmU9IjM1IiBkYXRhLWxpbmstdHlwZT0iZGVwZW5kZW5jeSI+PHBhdGggZD0iTTQwMS4yOSwyMjguNiBDMzUzLjE3LDI0OC43NiAzMDEuMTUyLDI3MC41MzggMjYwLjk2MiwyODcuMzc4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWRhc2hhcnJheTo3LDc7IiBmaWxsPSJub25lIiBpZD0iQ29uY3JldGVGYWN0b3J5Mi10by1Qcm9kdWN0QTIiIGNvZGVMaW5lPSIzNSIvPjxwb2x5Z29uIHBvaW50cz0iMjU2LjM1LDI4OS4zMSwyNjYuMTk3LDI4OS41MjEsMjYwLjk2MiwyODcuMzc4LDI2My4xMDUsMjgyLjE0MywyNTYuMzUsMjg5LjMxIiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjwvZz48IS0tbGluayBDb25jcmV0ZUZhY3RvcnkyIHRvIFByb2R1Y3RCMi0tPjxnIGNsYXNzPSJsaW5rIiBkYXRhLWVudGl0eS0xPSJlbnQwMDAzIiBkYXRhLWVudGl0eS0yPSJlbnQwMDA5IiBpZD0ibG5rMTkiIGRhdGEtc291cmNlLWxpbmU9IjM2IiBkYXRhLWxpbmstdHlwZT0iZGVwZW5kZW5jeSI+PHBhdGggZD0iTTUyNi45NCwyMjguNiBDNTQyLjExLDI0OC4xMyA1NTYuODEzLDI2Ny4wNTEgNTY5Ljc5MywyODMuNzYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWRhc2hhcnJheTo3LDc7IiBmaWxsPSJub25lIiBpZD0iQ29uY3JldGVGYWN0b3J5Mi10by1Qcm9kdWN0QjIiIGNvZGVMaW5lPSIzNiIvPjxwb2x5Z29uIHBvaW50cz0iNTcyLjg2LDI4Ny43MSw1NzAuNDk4LDI3OC4xNDksNTY5Ljc5MywyODMuNzYxLDU2NC4xOCwyODMuMDU2LDU3Mi44NiwyODcuNzEiIGZpbGw9IiMxODE4MTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PC9nPjw/cGxhbnR1bWwtc3JjIGpMN0IyaThtNEJwbEwtSWUyQ05jQTI5cTFTNlJ1MVVhQ0s5RzRxY3Qxcl9fUmI3Skh3OTU0MC0xeENwaXA2UEp4Qkd2MllTRUpFdjVLTUg0SmtTYmdRTXFQZ3RGWWVxMWoyN2JqYThnYmtLNUVJNWZLSHRoSmttMjgtY0s4QkxvVGJEQW9XUjMyVkZ0V0NDTVh0MDNVMElva0pNTFpESkJDbHMzOV9fRGl0Yi10SDUxd0FFejkwcmd0Z3FudTk0M1hDa1ROZkNhTWl6TkFXdS16YWF0R3h0N1FwcnNTNG1fdURNbXFSU2JvUW9McXFUWkhGREVELS1iYVR5MT8+PC9nPjwvc3ZnPg==" class="uml" alt="uml diagram" title="" /></p>
+<h2 id="2">2. 図形ファクトリー<a class="headerlink" href="#2" title="Permanent link">&para;</a></h2>
+<h3 id="_2">製品の定義<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="c1">-- | 2D Point</span>
+<span class="kr">data</span><span class="w"> </span><span class="kt">Point</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="kt">Point</span><span class="w"> </span><span class="kt">Double</span><span class="w"> </span><span class="kt">Double</span>
+<span class="w">  </span><span class="kr">deriving</span><span class="w"> </span><span class="p">(</span><span class="kt">Show</span><span class="p">,</span><span class="w"> </span><span class="kt">Eq</span><span class="p">)</span>
+
+<span class="c1">-- | Shape style</span>
+<span class="kr">data</span><span class="w"> </span><span class="kt">ShapeStyle</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="kt">ShapeStyle</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="n">styleOutlineColor</span><span class="w"> </span><span class="ow">::</span><span class="w"> </span><span class="kt">Maybe</span><span class="w"> </span><span class="kt">String</span>
+<span class="w">  </span><span class="p">,</span><span class="w"> </span><span class="n">styleOutlineWidth</span><span class="w"> </span><span class="ow">::</span><span class="w"> </span><span class="kt">Maybe</span><span class="w"> </span><span class="kt">Double</span>
+<span class="w">  </span><span class="p">,</span><span class="w"> </span><span class="n">styleFillColor</span><span class="w"> </span><span class="ow">::</span><span class="w"> </span><span class="kt">Maybe</span><span class="w"> </span><span class="kt">String</span>
+<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="kr">deriving</span><span class="w"> </span><span class="p">(</span><span class="kt">Show</span><span class="p">,</span><span class="w"> </span><span class="kt">Eq</span><span class="p">)</span>
+
+<span class="c1">-- | Default (empty) style</span>
+<span class="nf">defaultStyle</span><span class="w"> </span><span class="ow">::</span><span class="w"> </span><span class="kt">ShapeStyle</span>
+<span class="nf">defaultStyle</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="kt">ShapeStyle</span><span class="w"> </span><span class="kt">Nothing</span><span class="w"> </span><span class="kt">Nothing</span><span class="w"> </span><span class="kt">Nothing</span>
+
+<span class="c1">-- | Shape with style</span>
+<span class="kr">data</span><span class="w"> </span><span class="kt">Shape</span>
+<span class="w">  </span><span class="ow">=</span><span class="w"> </span><span class="kt">Circle</span><span class="w"> </span><span class="kt">Point</span><span class="w"> </span><span class="kt">Double</span><span class="w"> </span><span class="kt">ShapeStyle</span>
+<span class="w">  </span><span class="o">|</span><span class="w"> </span><span class="kt">Square</span><span class="w"> </span><span class="kt">Point</span><span class="w"> </span><span class="kt">Double</span><span class="w"> </span><span class="kt">ShapeStyle</span>
+<span class="w">  </span><span class="o">|</span><span class="w"> </span><span class="kt">Rectangle</span><span class="w"> </span><span class="kt">Point</span><span class="w"> </span><span class="kt">Double</span><span class="w"> </span><span class="kt">Double</span><span class="w"> </span><span class="kt">ShapeStyle</span>
+<span class="w">  </span><span class="kr">deriving</span><span class="w"> </span><span class="p">(</span><span class="kt">Show</span><span class="p">,</span><span class="w"> </span><span class="kt">Eq</span><span class="p">)</span>
+</code></pre></div>
+<h3 id="_3">型クラスによるファクトリーの定義<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="c1">-- | Abstract factory for creating shapes</span>
+<span class="kr">class</span><span class="w"> </span><span class="kt">ShapeFactory</span><span class="w"> </span><span class="n">f</span><span class="w"> </span><span class="kr">where</span>
+<span class="w">  </span><span class="n">createCircle</span><span class="w"> </span><span class="ow">::</span><span class="w"> </span><span class="n">f</span><span class="w"> </span><span class="ow">-&gt;</span><span class="w"> </span><span class="kt">Point</span><span class="w"> </span><span class="ow">-&gt;</span><span class="w"> </span><span class="kt">Double</span><span class="w"> </span><span class="ow">-&gt;</span><span class="w"> </span><span class="kt">Shape</span>
+<span class="w">  </span><span class="n">createSquare</span><span class="w"> </span><span class="ow">::</span><span class="w"> </span><span class="n">f</span><span class="w"> </span><span class="ow">-&gt;</span><span class="w"> </span><span class="kt">Point</span><span class="w"> </span><span class="ow">-&gt;</span><span class="w"> </span><span class="kt">Double</span><span class="w"> </span><span class="ow">-&gt;</span><span class="w"> </span><span class="kt">Shape</span>
+<span class="w">  </span><span class="n">createRectangle</span><span class="w"> </span><span class="ow">::</span><span class="w"> </span><span class="n">f</span><span class="w"> </span><span class="ow">-&gt;</span><span class="w"> </span><span class="kt">Point</span><span class="w"> </span><span class="ow">-&gt;</span><span class="w"> </span><span class="kt">Double</span><span class="w"> </span><span class="ow">-&gt;</span><span class="w"> </span><span class="kt">Double</span><span class="w"> </span><span class="ow">-&gt;</span><span class="w"> </span><span class="kt">Shape</span>
+</code></pre></div>
+<h3 id="_4">標準ファクトリー<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="c1">-- | Standard shape factory (no styling)</span>
+<span class="kr">data</span><span class="w"> </span><span class="kt">StandardFactory</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="kt">StandardFactory</span>
+<span class="w">  </span><span class="kr">deriving</span><span class="w"> </span><span class="p">(</span><span class="kt">Show</span><span class="p">,</span><span class="w"> </span><span class="kt">Eq</span><span class="p">)</span>
+
+<span class="kr">instance</span><span class="w"> </span><span class="kt">ShapeFactory</span><span class="w"> </span><span class="kt">StandardFactory</span><span class="w"> </span><span class="kr">where</span>
+<span class="w">  </span><span class="n">createCircle</span><span class="w"> </span><span class="kr">_</span><span class="w"> </span><span class="n">center</span><span class="w"> </span><span class="n">radius</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="kt">Circle</span><span class="w"> </span><span class="n">center</span><span class="w"> </span><span class="n">radius</span><span class="w"> </span><span class="n">defaultStyle</span>
+<span class="w">  </span><span class="n">createSquare</span><span class="w"> </span><span class="kr">_</span><span class="w"> </span><span class="n">topLeft</span><span class="w"> </span><span class="n">side</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="kt">Square</span><span class="w"> </span><span class="n">topLeft</span><span class="w"> </span><span class="n">side</span><span class="w"> </span><span class="n">defaultStyle</span>
+<span class="w">  </span><span class="n">createRectangle</span><span class="w"> </span><span class="kr">_</span><span class="w"> </span><span class="n">topLeft</span><span class="w"> </span><span class="n">width</span><span class="w"> </span><span class="n">height</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="kt">Rectangle</span><span class="w"> </span><span class="n">topLeft</span><span class="w"> </span><span class="n">width</span><span class="w"> </span><span class="n">height</span><span class="w"> </span><span class="n">defaultStyle</span>
+</code></pre></div>
+<h3 id="_5">アウトラインファクトリー<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="c1">-- | Factory that creates shapes with outline</span>
+<span class="kr">data</span><span class="w"> </span><span class="kt">OutlinedFactory</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="kt">OutlinedFactory</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="n">ofOutlineColor</span><span class="w"> </span><span class="ow">::</span><span class="w"> </span><span class="kt">String</span>
+<span class="w">  </span><span class="p">,</span><span class="w"> </span><span class="n">ofOutlineWidth</span><span class="w"> </span><span class="ow">::</span><span class="w"> </span><span class="kt">Double</span>
+<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="kr">deriving</span><span class="w"> </span><span class="p">(</span><span class="kt">Show</span><span class="p">,</span><span class="w"> </span><span class="kt">Eq</span><span class="p">)</span>
+
+<span class="c1">-- | Create an outlined factory</span>
+<span class="nf">makeOutlinedFactory</span><span class="w"> </span><span class="ow">::</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="ow">-&gt;</span><span class="w"> </span><span class="kt">Double</span><span class="w"> </span><span class="ow">-&gt;</span><span class="w"> </span><span class="kt">OutlinedFactory</span>
+<span class="nf">makeOutlinedFactory</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="kt">OutlinedFactory</span>
+
+<span class="kr">instance</span><span class="w"> </span><span class="kt">ShapeFactory</span><span class="w"> </span><span class="kt">OutlinedFactory</span><span class="w"> </span><span class="kr">where</span>
+<span class="w">  </span><span class="n">createCircle</span><span class="w"> </span><span class="n">f</span><span class="w"> </span><span class="n">center</span><span class="w"> </span><span class="n">radius</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="kt">Circle</span><span class="w"> </span><span class="n">center</span><span class="w"> </span><span class="n">radius</span><span class="w"> </span><span class="n">style</span>
+<span class="w">    </span><span class="kr">where</span><span class="w"> </span><span class="n">style</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="n">defaultStyle</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">styleOutlineColor</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="kt">Just</span><span class="w"> </span><span class="p">(</span><span class="n">ofOutlineColor</span><span class="w"> </span><span class="n">f</span><span class="p">)</span>
+<span class="w">                                </span><span class="p">,</span><span class="w"> </span><span class="n">styleOutlineWidth</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="kt">Just</span><span class="w"> </span><span class="p">(</span><span class="n">ofOutlineWidth</span><span class="w"> </span><span class="n">f</span><span class="p">)</span><span class="w"> </span><span class="p">}</span>
+
+<span class="w">  </span><span class="n">createSquare</span><span class="w"> </span><span class="n">f</span><span class="w"> </span><span class="n">topLeft</span><span class="w"> </span><span class="n">side</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="kt">Square</span><span class="w"> </span><span class="n">topLeft</span><span class="w"> </span><span class="n">side</span><span class="w"> </span><span class="n">style</span>
+<span class="w">    </span><span class="kr">where</span><span class="w"> </span><span class="n">style</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="n">defaultStyle</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">styleOutlineColor</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="kt">Just</span><span class="w"> </span><span class="p">(</span><span class="n">ofOutlineColor</span><span class="w"> </span><span class="n">f</span><span class="p">)</span>
+<span class="w">                                </span><span class="p">,</span><span class="w"> </span><span class="n">styleOutlineWidth</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="kt">Just</span><span class="w"> </span><span class="p">(</span><span class="n">ofOutlineWidth</span><span class="w"> </span><span class="n">f</span><span class="p">)</span><span class="w"> </span><span class="p">}</span>
+
+<span class="w">  </span><span class="n">createRectangle</span><span class="w"> </span><span class="n">f</span><span class="w"> </span><span class="n">topLeft</span><span class="w"> </span><span class="n">width</span><span class="w"> </span><span class="n">height</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="kt">Rectangle</span><span class="w"> </span><span class="n">topLeft</span><span class="w"> </span><span class="n">width</span><span class="w"> </span><span class="n">height</span><span class="w"> </span><span class="n">style</span>
+<span class="w">    </span><span class="kr">where</span><span class="w"> </span><span class="n">style</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="n">defaultStyle</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">styleOutlineColor</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="kt">Just</span><span class="w"> </span><span class="p">(</span><span class="n">ofOutlineColor</span><span class="w"> </span><span class="n">f</span><span class="p">)</span>
+<span class="w">                                </span><span class="p">,</span><span class="w"> </span><span class="n">styleOutlineWidth</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="kt">Just</span><span class="w"> </span><span class="p">(</span><span class="n">ofOutlineWidth</span><span class="w"> </span><span class="n">f</span><span class="p">)</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<h3 id="_6">塗りつぶしファクトリー<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="c1">-- | Factory that creates shapes with fill color</span>
+<span class="kr">data</span><span class="w"> </span><span class="kt">FilledFactory</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="kt">FilledFactory</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="n">ffFillColor</span><span class="w"> </span><span class="ow">::</span><span class="w"> </span><span class="kt">String</span>
+<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="kr">deriving</span><span class="w"> </span><span class="p">(</span><span class="kt">Show</span><span class="p">,</span><span class="w"> </span><span class="kt">Eq</span><span class="p">)</span>
+
+<span class="c1">-- | Create a filled factory</span>
+<span class="nf">makeFilledFactory</span><span class="w"> </span><span class="ow">::</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="ow">-&gt;</span><span class="w"> </span><span class="kt">FilledFactory</span>
+<span class="nf">makeFilledFactory</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="kt">FilledFactory</span>
+
+<span class="kr">instance</span><span class="w"> </span><span class="kt">ShapeFactory</span><span class="w"> </span><span class="kt">FilledFactory</span><span class="w"> </span><span class="kr">where</span>
+<span class="w">  </span><span class="n">createCircle</span><span class="w"> </span><span class="n">f</span><span class="w"> </span><span class="n">center</span><span class="w"> </span><span class="n">radius</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="kt">Circle</span><span class="w"> </span><span class="n">center</span><span class="w"> </span><span class="n">radius</span><span class="w"> </span><span class="n">style</span>
+<span class="w">    </span><span class="kr">where</span><span class="w"> </span><span class="n">style</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="n">defaultStyle</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">styleFillColor</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="kt">Just</span><span class="w"> </span><span class="p">(</span><span class="n">ffFillColor</span><span class="w"> </span><span class="n">f</span><span class="p">)</span><span class="w"> </span><span class="p">}</span>
+
+<span class="w">  </span><span class="n">createSquare</span><span class="w"> </span><span class="n">f</span><span class="w"> </span><span class="n">topLeft</span><span class="w"> </span><span class="n">side</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="kt">Square</span><span class="w"> </span><span class="n">topLeft</span><span class="w"> </span><span class="n">side</span><span class="w"> </span><span class="n">style</span>
+<span class="w">    </span><span class="kr">where</span><span class="w"> </span><span class="n">style</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="n">defaultStyle</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">styleFillColor</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="kt">Just</span><span class="w"> </span><span class="p">(</span><span class="n">ffFillColor</span><span class="w"> </span><span class="n">f</span><span class="p">)</span><span class="w"> </span><span class="p">}</span>
+
+<span class="w">  </span><span class="n">createRectangle</span><span class="w"> </span><span class="n">f</span><span class="w"> </span><span class="n">topLeft</span><span class="w"> </span><span class="n">width</span><span class="w"> </span><span class="n">height</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="kt">Rectangle</span><span class="w"> </span><span class="n">topLeft</span><span class="w"> </span><span class="n">width</span><span class="w"> </span><span class="n">height</span><span class="w"> </span><span class="n">style</span>
+<span class="w">    </span><span class="kr">where</span><span class="w"> </span><span class="n">style</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="n">defaultStyle</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">styleFillColor</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="kt">Just</span><span class="w"> </span><span class="p">(</span><span class="n">ffFillColor</span><span class="w"> </span><span class="n">f</span><span class="p">)</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<h2 id="3-ui">3. UI ファクトリー<a class="headerlink" href="#3-ui" title="Permanent link">&para;</a></h2>
+<h3 id="ui">UI コンポーネントの定義<a class="headerlink" href="#ui" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="c1">-- | Button component</span>
+<span class="kr">data</span><span class="w"> </span><span class="kt">Button</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="kt">Button</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="n">buttonLabel</span><span class="w"> </span><span class="ow">::</span><span class="w"> </span><span class="kt">String</span>
+<span class="w">  </span><span class="p">,</span><span class="w"> </span><span class="n">buttonPlatform</span><span class="w"> </span><span class="ow">::</span><span class="w"> </span><span class="kt">String</span>
+<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="kr">deriving</span><span class="w"> </span><span class="p">(</span><span class="kt">Show</span><span class="p">,</span><span class="w"> </span><span class="kt">Eq</span><span class="p">)</span>
+
+<span class="c1">-- | Text field component</span>
+<span class="kr">data</span><span class="w"> </span><span class="kt">TextField</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="kt">TextField</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="n">textFieldPlaceholder</span><span class="w"> </span><span class="ow">::</span><span class="w"> </span><span class="kt">String</span>
+<span class="w">  </span><span class="p">,</span><span class="w"> </span><span class="n">textFieldPlatform</span><span class="w"> </span><span class="ow">::</span><span class="w"> </span><span class="kt">String</span>
+<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="kr">deriving</span><span class="w"> </span><span class="p">(</span><span class="kt">Show</span><span class="p">,</span><span class="w"> </span><span class="kt">Eq</span><span class="p">)</span>
+
+<span class="c1">-- | Check box component</span>
+<span class="kr">data</span><span class="w"> </span><span class="kt">CheckBox</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="kt">CheckBox</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="n">checkBoxLabel</span><span class="w"> </span><span class="ow">::</span><span class="w"> </span><span class="kt">String</span>
+<span class="w">  </span><span class="p">,</span><span class="w"> </span><span class="n">checkBoxChecked</span><span class="w"> </span><span class="ow">::</span><span class="w"> </span><span class="kt">Bool</span>
+<span class="w">  </span><span class="p">,</span><span class="w"> </span><span class="n">checkBoxPlatform</span><span class="w"> </span><span class="ow">::</span><span class="w"> </span><span class="kt">String</span>
+<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="kr">deriving</span><span class="w"> </span><span class="p">(</span><span class="kt">Show</span><span class="p">,</span><span class="w"> </span><span class="kt">Eq</span><span class="p">)</span>
+</code></pre></div>
+<h3 id="ui_1">UI ファクトリーの型クラス<a class="headerlink" href="#ui_1" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="c1">-- | Abstract factory for creating UI components</span>
+<span class="kr">class</span><span class="w"> </span><span class="kt">UIFactory</span><span class="w"> </span><span class="n">f</span><span class="w"> </span><span class="kr">where</span>
+<span class="w">  </span><span class="n">createButton</span><span class="w"> </span><span class="ow">::</span><span class="w"> </span><span class="n">f</span><span class="w"> </span><span class="ow">-&gt;</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="ow">-&gt;</span><span class="w"> </span><span class="kt">Button</span>
+<span class="w">  </span><span class="n">createTextField</span><span class="w"> </span><span class="ow">::</span><span class="w"> </span><span class="n">f</span><span class="w"> </span><span class="ow">-&gt;</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="ow">-&gt;</span><span class="w"> </span><span class="kt">TextField</span>
+<span class="w">  </span><span class="n">createCheckBox</span><span class="w"> </span><span class="ow">::</span><span class="w"> </span><span class="n">f</span><span class="w"> </span><span class="ow">-&gt;</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="ow">-&gt;</span><span class="w"> </span><span class="kt">Bool</span><span class="w"> </span><span class="ow">-&gt;</span><span class="w"> </span><span class="kt">CheckBox</span>
+</code></pre></div>
+<h3 id="_7">プラットフォーム別ファクトリー<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="c1">-- | Windows UI factory</span>
+<span class="kr">data</span><span class="w"> </span><span class="kt">WindowsFactory</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="kt">WindowsFactory</span>
+<span class="w">  </span><span class="kr">deriving</span><span class="w"> </span><span class="p">(</span><span class="kt">Show</span><span class="p">,</span><span class="w"> </span><span class="kt">Eq</span><span class="p">)</span>
+
+<span class="kr">instance</span><span class="w"> </span><span class="kt">UIFactory</span><span class="w"> </span><span class="kt">WindowsFactory</span><span class="w"> </span><span class="kr">where</span>
+<span class="w">  </span><span class="n">createButton</span><span class="w"> </span><span class="kr">_</span><span class="w"> </span><span class="n">label</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="kt">Button</span><span class="w"> </span><span class="n">label</span><span class="w"> </span><span class="s">"windows"</span>
+<span class="w">  </span><span class="n">createTextField</span><span class="w"> </span><span class="kr">_</span><span class="w"> </span><span class="n">placeholder</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="kt">TextField</span><span class="w"> </span><span class="n">placeholder</span><span class="w"> </span><span class="s">"windows"</span>
+<span class="w">  </span><span class="n">createCheckBox</span><span class="w"> </span><span class="kr">_</span><span class="w"> </span><span class="n">label</span><span class="w"> </span><span class="n">checked</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="kt">CheckBox</span><span class="w"> </span><span class="n">label</span><span class="w"> </span><span class="n">checked</span><span class="w"> </span><span class="s">"windows"</span>
+
+<span class="c1">-- | MacOS UI factory</span>
+<span class="kr">data</span><span class="w"> </span><span class="kt">MacOSFactory</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="kt">MacOSFactory</span>
+<span class="w">  </span><span class="kr">deriving</span><span class="w"> </span><span class="p">(</span><span class="kt">Show</span><span class="p">,</span><span class="w"> </span><span class="kt">Eq</span><span class="p">)</span>
+
+<span class="kr">instance</span><span class="w"> </span><span class="kt">UIFactory</span><span class="w"> </span><span class="kt">MacOSFactory</span><span class="w"> </span><span class="kr">where</span>
+<span class="w">  </span><span class="n">createButton</span><span class="w"> </span><span class="kr">_</span><span class="w"> </span><span class="n">label</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="kt">Button</span><span class="w"> </span><span class="n">label</span><span class="w"> </span><span class="s">"macos"</span>
+<span class="w">  </span><span class="n">createTextField</span><span class="w"> </span><span class="kr">_</span><span class="w"> </span><span class="n">placeholder</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="kt">TextField</span><span class="w"> </span><span class="n">placeholder</span><span class="w"> </span><span class="s">"macos"</span>
+<span class="w">  </span><span class="n">createCheckBox</span><span class="w"> </span><span class="kr">_</span><span class="w"> </span><span class="n">label</span><span class="w"> </span><span class="n">checked</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="kt">CheckBox</span><span class="w"> </span><span class="n">label</span><span class="w"> </span><span class="n">checked</span><span class="w"> </span><span class="s">"macos"</span>
+
+<span class="c1">-- | Linux UI factory</span>
+<span class="kr">data</span><span class="w"> </span><span class="kt">LinuxFactory</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="kt">LinuxFactory</span>
+<span class="w">  </span><span class="kr">deriving</span><span class="w"> </span><span class="p">(</span><span class="kt">Show</span><span class="p">,</span><span class="w"> </span><span class="kt">Eq</span><span class="p">)</span>
+
+<span class="kr">instance</span><span class="w"> </span><span class="kt">UIFactory</span><span class="w"> </span><span class="kt">LinuxFactory</span><span class="w"> </span><span class="kr">where</span>
+<span class="w">  </span><span class="n">createButton</span><span class="w"> </span><span class="kr">_</span><span class="w"> </span><span class="n">label</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="kt">Button</span><span class="w"> </span><span class="n">label</span><span class="w"> </span><span class="s">"linux"</span>
+<span class="w">  </span><span class="n">createTextField</span><span class="w"> </span><span class="kr">_</span><span class="w"> </span><span class="n">placeholder</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="kt">TextField</span><span class="w"> </span><span class="n">placeholder</span><span class="w"> </span><span class="s">"linux"</span>
+<span class="w">  </span><span class="n">createCheckBox</span><span class="w"> </span><span class="kr">_</span><span class="w"> </span><span class="n">label</span><span class="w"> </span><span class="n">checked</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="kt">CheckBox</span><span class="w"> </span><span class="n">label</span><span class="w"> </span><span class="n">checked</span><span class="w"> </span><span class="s">"linux"</span>
+</code></pre></div>
+<h2 id="4">4. レンダリング<a class="headerlink" href="#4" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><span class="c1">-- | Render a button to string</span>
+<span class="nf">renderButton</span><span class="w"> </span><span class="ow">::</span><span class="w"> </span><span class="kt">Button</span><span class="w"> </span><span class="ow">-&gt;</span><span class="w"> </span><span class="kt">String</span>
+<span class="nf">renderButton</span><span class="w"> </span><span class="n">btn</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="kr">case</span><span class="w"> </span><span class="n">buttonPlatform</span><span class="w"> </span><span class="n">btn</span><span class="w"> </span><span class="kr">of</span>
+<span class="w">  </span><span class="s">"windows"</span><span class="w"> </span><span class="ow">-&gt;</span><span class="w"> </span><span class="s">"["</span><span class="w"> </span><span class="o">++</span><span class="w"> </span><span class="n">buttonLabel</span><span class="w"> </span><span class="n">btn</span><span class="w"> </span><span class="o">++</span><span class="w"> </span><span class="s">"]"</span>
+<span class="w">  </span><span class="s">"macos"</span><span class="w">   </span><span class="ow">-&gt;</span><span class="w"> </span><span class="s">"("</span><span class="w"> </span><span class="o">++</span><span class="w"> </span><span class="n">buttonLabel</span><span class="w"> </span><span class="n">btn</span><span class="w"> </span><span class="o">++</span><span class="w"> </span><span class="s">")"</span>
+<span class="w">  </span><span class="s">"linux"</span><span class="w">   </span><span class="ow">-&gt;</span><span class="w"> </span><span class="s">"&lt;"</span><span class="w"> </span><span class="o">++</span><span class="w"> </span><span class="n">buttonLabel</span><span class="w"> </span><span class="n">btn</span><span class="w"> </span><span class="o">++</span><span class="w"> </span><span class="s">"&gt;"</span>
+<span class="w">  </span><span class="kr">_</span><span class="w">         </span><span class="ow">-&gt;</span><span class="w"> </span><span class="n">buttonLabel</span><span class="w"> </span><span class="n">btn</span>
+
+<span class="c1">-- | Render a text field to string</span>
+<span class="nf">renderTextField</span><span class="w"> </span><span class="ow">::</span><span class="w"> </span><span class="kt">TextField</span><span class="w"> </span><span class="ow">-&gt;</span><span class="w"> </span><span class="kt">String</span>
+<span class="nf">renderTextField</span><span class="w"> </span><span class="n">tf</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="kr">case</span><span class="w"> </span><span class="n">textFieldPlatform</span><span class="w"> </span><span class="n">tf</span><span class="w"> </span><span class="kr">of</span>
+<span class="w">  </span><span class="s">"windows"</span><span class="w"> </span><span class="ow">-&gt;</span><span class="w"> </span><span class="s">"[____"</span><span class="w"> </span><span class="o">++</span><span class="w"> </span><span class="n">textFieldPlaceholder</span><span class="w"> </span><span class="n">tf</span><span class="w"> </span><span class="o">++</span><span class="w"> </span><span class="s">"____]"</span>
+<span class="w">  </span><span class="s">"macos"</span><span class="w">   </span><span class="ow">-&gt;</span><span class="w"> </span><span class="s">"(____"</span><span class="w"> </span><span class="o">++</span><span class="w"> </span><span class="n">textFieldPlaceholder</span><span class="w"> </span><span class="n">tf</span><span class="w"> </span><span class="o">++</span><span class="w"> </span><span class="s">"____)"</span>
+<span class="w">  </span><span class="s">"linux"</span><span class="w">   </span><span class="ow">-&gt;</span><span class="w"> </span><span class="s">"&lt;____"</span><span class="w"> </span><span class="o">++</span><span class="w"> </span><span class="n">textFieldPlaceholder</span><span class="w"> </span><span class="n">tf</span><span class="w"> </span><span class="o">++</span><span class="w"> </span><span class="s">"____&gt;"</span>
+<span class="w">  </span><span class="kr">_</span><span class="w">         </span><span class="ow">-&gt;</span><span class="w"> </span><span class="n">textFieldPlaceholder</span><span class="w"> </span><span class="n">tf</span>
+
+<span class="c1">-- | Render a check box to string</span>
+<span class="nf">renderCheckBox</span><span class="w"> </span><span class="ow">::</span><span class="w"> </span><span class="kt">CheckBox</span><span class="w"> </span><span class="ow">-&gt;</span><span class="w"> </span><span class="kt">String</span>
+<span class="nf">renderCheckBox</span><span class="w"> </span><span class="n">cb</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span>
+<span class="w">  </span><span class="kr">let</span><span class="w"> </span><span class="n">mark</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="kr">if</span><span class="w"> </span><span class="n">checkBoxChecked</span><span class="w"> </span><span class="n">cb</span><span class="w"> </span><span class="kr">then</span><span class="w"> </span><span class="s">"X"</span><span class="w"> </span><span class="kr">else</span><span class="w"> </span><span class="s">" "</span>
+<span class="w">  </span><span class="kr">in</span><span class="w"> </span><span class="kr">case</span><span class="w"> </span><span class="n">checkBoxPlatform</span><span class="w"> </span><span class="n">cb</span><span class="w"> </span><span class="kr">of</span>
+<span class="w">    </span><span class="s">"windows"</span><span class="w"> </span><span class="ow">-&gt;</span><span class="w"> </span><span class="s">"["</span><span class="w"> </span><span class="o">++</span><span class="w"> </span><span class="n">mark</span><span class="w"> </span><span class="o">++</span><span class="w"> </span><span class="s">"] "</span><span class="w"> </span><span class="o">++</span><span class="w"> </span><span class="n">checkBoxLabel</span><span class="w"> </span><span class="n">cb</span>
+<span class="w">    </span><span class="s">"macos"</span><span class="w">   </span><span class="ow">-&gt;</span><span class="w"> </span><span class="s">"("</span><span class="w"> </span><span class="o">++</span><span class="w"> </span><span class="n">mark</span><span class="w"> </span><span class="o">++</span><span class="w"> </span><span class="s">") "</span><span class="w"> </span><span class="o">++</span><span class="w"> </span><span class="n">checkBoxLabel</span><span class="w"> </span><span class="n">cb</span>
+<span class="w">    </span><span class="s">"linux"</span><span class="w">   </span><span class="ow">-&gt;</span><span class="w"> </span><span class="s">"&lt;"</span><span class="w"> </span><span class="o">++</span><span class="w"> </span><span class="n">mark</span><span class="w"> </span><span class="o">++</span><span class="w"> </span><span class="s">"&gt; "</span><span class="w"> </span><span class="o">++</span><span class="w"> </span><span class="n">checkBoxLabel</span><span class="w"> </span><span class="n">cb</span>
+<span class="w">    </span><span class="kr">_</span><span class="w">         </span><span class="ow">-&gt;</span><span class="w"> </span><span class="s">"["</span><span class="w"> </span><span class="o">++</span><span class="w"> </span><span class="n">mark</span><span class="w"> </span><span class="o">++</span><span class="w"> </span><span class="s">"] "</span><span class="w"> </span><span class="o">++</span><span class="w"> </span><span class="n">checkBoxLabel</span><span class="w"> </span><span class="n">cb</span>
+</code></pre></div>
+<h2 id="5">5. ファクトリーを使用するコード<a class="headerlink" href="#5" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><span class="c1">-- | Form containing UI components</span>
+<span class="kr">data</span><span class="w"> </span><span class="kt">Form</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="kt">Form</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="n">formButton</span><span class="w"> </span><span class="ow">::</span><span class="w"> </span><span class="kt">Button</span>
+<span class="w">  </span><span class="p">,</span><span class="w"> </span><span class="n">formTextField</span><span class="w"> </span><span class="ow">::</span><span class="w"> </span><span class="kt">TextField</span>
+<span class="w">  </span><span class="p">,</span><span class="w"> </span><span class="n">formCheckBox</span><span class="w"> </span><span class="ow">::</span><span class="w"> </span><span class="kt">CheckBox</span>
+<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="kr">deriving</span><span class="w"> </span><span class="p">(</span><span class="kt">Show</span><span class="p">,</span><span class="w"> </span><span class="kt">Eq</span><span class="p">)</span>
+
+<span class="c1">-- | Create a form using a factory</span>
+<span class="nf">createForm</span><span class="w"> </span><span class="ow">::</span><span class="w"> </span><span class="kt">UIFactory</span><span class="w"> </span><span class="n">f</span><span class="w"> </span><span class="ow">=&gt;</span><span class="w"> </span><span class="n">f</span><span class="w"> </span><span class="ow">-&gt;</span><span class="w"> </span><span class="kt">Form</span>
+<span class="nf">createForm</span><span class="w"> </span><span class="n">factory</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="kt">Form</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="n">formButton</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="n">createButton</span><span class="w"> </span><span class="n">factory</span><span class="w"> </span><span class="s">"Submit"</span>
+<span class="w">  </span><span class="p">,</span><span class="w"> </span><span class="n">formTextField</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="n">createTextField</span><span class="w"> </span><span class="n">factory</span><span class="w"> </span><span class="s">"Email"</span>
+<span class="w">  </span><span class="p">,</span><span class="w"> </span><span class="n">formCheckBox</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="n">createCheckBox</span><span class="w"> </span><span class="n">factory</span><span class="w"> </span><span class="s">"Subscribe"</span><span class="w"> </span><span class="kt">False</span>
+<span class="w">  </span><span class="p">}</span>
+</code></pre></div>
+<h3 id="_8">使用例<a class="headerlink" href="#_8" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="c1">-- Windows フォーム</span>
+<span class="kr">let</span><span class="w"> </span><span class="n">windowsForm</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="n">createForm</span><span class="w"> </span><span class="kt">WindowsFactory</span>
+<span class="nf">renderButton</span><span class="w"> </span><span class="p">(</span><span class="n">formButton</span><span class="w"> </span><span class="n">windowsForm</span><span class="p">)</span><span class="w">  </span><span class="c1">-- "[Submit]"</span>
+
+<span class="c1">-- MacOS フォーム</span>
+<span class="kr">let</span><span class="w"> </span><span class="n">macForm</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="n">createForm</span><span class="w"> </span><span class="kt">MacOSFactory</span>
+<span class="nf">renderButton</span><span class="w"> </span><span class="p">(</span><span class="n">formButton</span><span class="w"> </span><span class="n">macForm</span><span class="p">)</span><span class="w">  </span><span class="c1">-- "(Submit)"</span>
+
+<span class="c1">-- Linux フォーム</span>
+<span class="kr">let</span><span class="w"> </span><span class="n">linuxForm</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="n">createForm</span><span class="w"> </span><span class="kt">LinuxFactory</span>
+<span class="nf">renderButton</span><span class="w"> </span><span class="p">(</span><span class="n">formButton</span><span class="w"> </span><span class="n">linuxForm</span><span class="p">)</span><span class="w">  </span><span class="c1">-- "&lt;Submit&gt;"</span>
+</code></pre></div>
+<h2 id="6">6. テスト<a class="headerlink" href="#6" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><span class="nf">describe</span><span class="w"> </span><span class="s">"Shape Factory"</span><span class="w"> </span><span class="o">$</span><span class="w"> </span><span class="kr">do</span>
+<span class="w">  </span><span class="n">describe</span><span class="w"> </span><span class="s">"StandardFactory"</span><span class="w"> </span><span class="o">$</span><span class="w"> </span><span class="kr">do</span>
+<span class="w">    </span><span class="n">it</span><span class="w"> </span><span class="s">"creates shapes without style"</span><span class="w"> </span><span class="o">$</span><span class="w"> </span><span class="kr">do</span>
+<span class="w">      </span><span class="kr">let</span><span class="w"> </span><span class="n">factory</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="kt">StandardFactory</span>
+<span class="w">          </span><span class="n">circle</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="n">createCircle</span><span class="w"> </span><span class="n">factory</span><span class="w"> </span><span class="p">(</span><span class="kt">Point</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="mi">10</span>
+<span class="w">      </span><span class="kr">case</span><span class="w"> </span><span class="n">circle</span><span class="w"> </span><span class="kr">of</span>
+<span class="w">        </span><span class="kt">Circle</span><span class="w"> </span><span class="kr">_</span><span class="w"> </span><span class="kr">_</span><span class="w"> </span><span class="n">style</span><span class="w"> </span><span class="ow">-&gt;</span><span class="w"> </span><span class="kr">do</span>
+<span class="w">          </span><span class="n">styleOutlineColor</span><span class="w"> </span><span class="n">style</span><span class="w"> </span><span class="p">`</span><span class="n">shouldBe</span><span class="p">`</span><span class="w"> </span><span class="kt">Nothing</span>
+<span class="w">          </span><span class="n">styleFillColor</span><span class="w"> </span><span class="n">style</span><span class="w"> </span><span class="p">`</span><span class="n">shouldBe</span><span class="p">`</span><span class="w"> </span><span class="kt">Nothing</span>
+<span class="w">        </span><span class="kr">_</span><span class="w"> </span><span class="ow">-&gt;</span><span class="w"> </span><span class="n">expectationFailure</span><span class="w"> </span><span class="s">"Expected Circle"</span>
+
+<span class="w">  </span><span class="n">describe</span><span class="w"> </span><span class="s">"OutlinedFactory"</span><span class="w"> </span><span class="o">$</span><span class="w"> </span><span class="kr">do</span>
+<span class="w">    </span><span class="n">it</span><span class="w"> </span><span class="s">"creates shapes with outline"</span><span class="w"> </span><span class="o">$</span><span class="w"> </span><span class="kr">do</span>
+<span class="w">      </span><span class="kr">let</span><span class="w"> </span><span class="n">factory</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="n">makeOutlinedFactory</span><span class="w"> </span><span class="s">"black"</span><span class="w"> </span><span class="mf">2.0</span>
+<span class="w">          </span><span class="n">circle</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="n">createCircle</span><span class="w"> </span><span class="n">factory</span><span class="w"> </span><span class="p">(</span><span class="kt">Point</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="mi">10</span>
+<span class="w">      </span><span class="kr">case</span><span class="w"> </span><span class="n">circle</span><span class="w"> </span><span class="kr">of</span>
+<span class="w">        </span><span class="kt">Circle</span><span class="w"> </span><span class="kr">_</span><span class="w"> </span><span class="kr">_</span><span class="w"> </span><span class="n">style</span><span class="w"> </span><span class="ow">-&gt;</span><span class="w"> </span><span class="kr">do</span>
+<span class="w">          </span><span class="n">styleOutlineColor</span><span class="w"> </span><span class="n">style</span><span class="w"> </span><span class="p">`</span><span class="n">shouldBe</span><span class="p">`</span><span class="w"> </span><span class="kt">Just</span><span class="w"> </span><span class="s">"black"</span>
+<span class="w">          </span><span class="n">styleOutlineWidth</span><span class="w"> </span><span class="n">style</span><span class="w"> </span><span class="p">`</span><span class="n">shouldBe</span><span class="p">`</span><span class="w"> </span><span class="kt">Just</span><span class="w"> </span><span class="mf">2.0</span>
+<span class="w">        </span><span class="kr">_</span><span class="w"> </span><span class="ow">-&gt;</span><span class="w"> </span><span class="n">expectationFailure</span><span class="w"> </span><span class="s">"Expected Circle"</span>
+
+<span class="nf">describe</span><span class="w"> </span><span class="s">"UI Factory"</span><span class="w"> </span><span class="o">$</span><span class="w"> </span><span class="kr">do</span>
+<span class="w">  </span><span class="n">it</span><span class="w"> </span><span class="s">"creates platform-specific components"</span><span class="w"> </span><span class="o">$</span><span class="w"> </span><span class="kr">do</span>
+<span class="w">    </span><span class="kr">let</span><span class="w"> </span><span class="n">form</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="n">createForm</span><span class="w"> </span><span class="kt">WindowsFactory</span>
+<span class="w">    </span><span class="n">buttonPlatform</span><span class="w"> </span><span class="p">(</span><span class="n">formButton</span><span class="w"> </span><span class="n">form</span><span class="p">)</span><span class="w"> </span><span class="p">`</span><span class="n">shouldBe</span><span class="p">`</span><span class="w"> </span><span class="s">"windows"</span>
+
+<span class="w">    </span><span class="kr">let</span><span class="w"> </span><span class="n">macForm</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="n">createForm</span><span class="w"> </span><span class="kt">MacOSFactory</span>
+<span class="w">    </span><span class="n">buttonPlatform</span><span class="w"> </span><span class="p">(</span><span class="n">formButton</span><span class="w"> </span><span class="n">macForm</span><span class="p">)</span><span class="w"> </span><span class="p">`</span><span class="n">shouldBe</span><span class="p">`</span><span class="w"> </span><span class="s">"macos"</span>
+</code></pre></div>
+<h2 id="_9">まとめ<a class="headerlink" href="#_9" title="Permanent link">&para;</a></h2>
+<p>Abstract Factory パターンの Haskell における実装のポイント：</p>
+<ol>
+<li><strong>型クラスによる抽象化</strong>: ファクトリーインターフェースを型クラスで定義</li>
+<li><strong>インスタンスによる具象化</strong>: 各具象ファクトリーを型クラスのインスタンスとして実装</li>
+<li><strong>多態的な使用</strong>: <code>UIFactory f =&gt; f -&gt; ...</code> のような制約付きの型で抽象ファクトリーを使用</li>
+<li><strong>製品の一貫性</strong>: 同じファクトリーから生成される製品は一貫したスタイル/プラットフォームを持つ</li>
+<li><strong>テスト容易性</strong>: ファクトリーを差し替えることでテストが容易</li>
+</ol>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="https://github.com/k2works" target="_blank" rel="noopener" title="GitHub Repository/practical-application-design" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../../..", "features": ["navigation.tabs", "navigation.sections", "toc.integrate", "search.suggest", "search.highlight"], "search": "../../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mermaid@10.6.1/dist/mermaid.min.js"></script>
+      
+        <script src="../../../../assets/js/extra.js"></script>
+      
+        <script src="../../../../assets/js/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

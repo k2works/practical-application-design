@@ -1,0 +1,4925 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="前章まででは、単一のコンテナを作り、動かし、イメージとして配布する方法を学びました。">
+      
+      
+        <meta name="author" content="k2works">
+      
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>第 4 章 複数コンテナ構成でのアプリケーション構築 - 実践アプリケーション設計</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/css/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#4" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../.." title="実践アプリケーション設計" class="md-header__button md-logo" aria-label="実践アプリケーション設計" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            実践アプリケーション設計
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              第 4 章 複数コンテナ構成でのアプリケーション構築
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/k2works/practical-application-design" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    practical-application-design
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../strategy/" class="md-tabs__link">
+          
+  
+  
+  戦略
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../requirements/" class="md-tabs__link">
+          
+  
+  
+  要件
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../design/" class="md-tabs__link">
+          
+  
+  
+  設計
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../development/" class="md-tabs__link">
+          
+  
+  
+  開発
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../operation/" class="md-tabs__link">
+          
+  
+  
+  運用
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../review/" class="md-tabs__link">
+          
+  
+  
+  レビュー
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../adr/" class="md-tabs__link">
+          
+  
+  
+  ADR
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../" class="md-tabs__link">
+          
+  
+  
+  記事
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../reference/" class="md-tabs__link">
+          
+  
+  
+  リファレンス
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../template/" class="md-tabs__link">
+          
+  
+  
+  テンプレート
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="実践アプリケーション設計" class="md-nav__button md-logo" aria-label="実践アプリケーション設計" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    実践アプリケーション設計
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/k2works/practical-application-design" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    practical-application-design
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    戦略
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    戦略
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../strategy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../strategy/business_case/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    企業分析（C 社の事例）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../strategy/business_strategy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    経営戦略
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../strategy/business_architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ビジネスアーキテクチャ
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../strategy/inception-deck/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    インセプションデッキ
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    要件
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    要件
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../requirements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../requirements/requirements_definition/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    要件定義書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../requirements/business_usecase/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ビジネスユースケース
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../requirements/system_usecase/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    システムユースケース
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../requirements/user_story/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ユーザーストーリー
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    設計
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    設計
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    開発
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    開発
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../development/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    運用
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    運用
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../operation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    レビュー
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    レビュー
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../review/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    ADR
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../adr/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    記事
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    記事
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-start-tdd/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    テスト駆動開発から始めるプログラミング入門
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../grokkingfp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Grokking Functional Programming
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../grokking-concurrency/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Grokking Concurrency
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional-desgin-ppp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    関数型デザイン - 原則、パターン、実践
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practical-database-design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    実践データベース設計：基幹業務システム編
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docker/Kubernetes 実践コンテナ解説
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10" >
+        
+          
+          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    リファレンス
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    リファレンス
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E3%82%88%E3%81%84%E3%82%BD%E3%83%95%E3%83%88%E3%82%A6%E3%82%A7%E3%82%A2%E3%81%A8%E3%81%AF/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    よいソフトウェアとは
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E3%83%AD%E3%82%B8%E3%82%AB%E3%83%AB%E3%82%B7%E3%83%B3%E3%82%AD%E3%83%B3%E3%82%B0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ロジカルシンキング
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E9%96%8B%E7%99%BA%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    開発ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E9%96%8B%E7%99%BA%E3%82%AC%E3%82%A4%E3%83%89_AI-DLC%E7%89%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    開発ガイド（AI-DLC 版）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/AI-DLC%E5%B0%8E%E5%85%A5%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI-DLC 導入ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/AI-DLC%E7%94%A8%E8%AA%9E%E9%9B%86/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI-DLC 用語集
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E7%B5%8C%E5%96%B6%E6%88%A6%E7%95%A5%E5%88%86%E6%9E%90%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    経営戦略分析ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E3%83%93%E3%82%B8%E3%83%8D%E3%82%B9%E3%82%A2%E3%83%BC%E3%82%AD%E3%83%86%E3%82%AF%E3%83%81%E3%83%A3%E5%88%86%E6%9E%90%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ビジネスアーキテクチャ分析ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E8%A6%81%E4%BB%B6%E5%AE%9A%E7%BE%A9%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    要件定義ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E3%83%A6%E3%83%BC%E3%82%B9%E3%82%B1%E3%83%BC%E3%82%B9%E4%BD%9C%E6%88%90%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ユースケース作成ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E3%83%A6%E3%83%BC%E3%82%B9%E3%82%B1%E3%83%BC%E3%82%B9%E4%BD%9C%E6%88%90%E3%82%AC%E3%82%A4%E3%83%89_AI-DLC%E7%89%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ユースケース作成ガイド（AI-DLC 版）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E3%82%A2%E3%83%BC%E3%82%AD%E3%83%86%E3%82%AF%E3%83%81%E3%83%A3%E8%A8%AD%E8%A8%88%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    アーキテクチャ設計ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E3%83%87%E3%83%BC%E3%82%BF%E3%83%A2%E3%83%87%E3%83%AB%E8%A8%AD%E8%A8%88%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    データモデル設計ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E3%83%89%E3%83%A1%E3%82%A4%E3%83%B3%E3%83%A2%E3%83%87%E3%83%AB%E8%A8%AD%E8%A8%88%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ドメインモデル設計ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/UI%E8%A8%AD%E8%A8%88%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UI 設計ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E3%83%86%E3%82%B9%E3%83%88%E6%88%A6%E7%95%A5%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    テスト戦略ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E9%9D%9E%E6%A9%9F%E8%83%BD%E8%A6%81%E4%BB%B6%E5%AE%9A%E7%BE%A9%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    非機能要件定義ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E9%81%8B%E7%94%A8%E8%A6%81%E4%BB%B6%E5%AE%9A%E7%BE%A9%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    運用要件定義ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E3%82%A4%E3%83%B3%E3%83%95%E3%83%A9%E8%A8%AD%E8%A8%88%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    インフラ設計ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E3%82%B3%E3%83%BC%E3%83%87%E3%82%A3%E3%83%B3%E3%82%B0%E3%81%A8%E3%83%86%E3%82%B9%E3%83%88%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    コーディングとテストガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E3%82%B3%E3%83%BC%E3%83%87%E3%82%A3%E3%83%B3%E3%82%B0%E3%81%A8%E3%83%86%E3%82%B9%E3%83%88%E3%82%AC%E3%82%A4%E3%83%89_AI-DLC%E7%89%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    コーディングとテストガイド（AI-DLC 版）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/BDD%E5%B0%8E%E5%85%A5%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    BDD 導入ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E3%82%A8%E3%82%AF%E3%82%B9%E3%83%88%E3%83%AA%E3%83%BC%E3%83%A0%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    エクストリームプログラミング
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E3%83%AA%E3%83%AA%E3%83%BC%E3%82%B9%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    リリースガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E3%83%AA%E3%83%AA%E3%83%BC%E3%82%B9%E3%83%BB%E3%82%A4%E3%83%86%E3%83%AC%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E8%A8%88%E7%94%BB%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    リリース・イテレーション計画ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E3%83%AA%E3%83%AA%E3%83%BC%E3%82%B9%E3%83%BB%E3%82%A4%E3%83%86%E3%83%AC%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E8%A8%88%E7%94%BB%E3%82%AC%E3%82%A4%E3%83%89_AI-DLC%E7%89%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    リリース・イテレーション計画ガイド（AI-DLC 版）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E7%92%B0%E5%A2%83%E5%A4%89%E6%95%B0%E7%AE%A1%E7%90%86%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    環境変数管理ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E8%A8%80%E8%AA%9E%E5%88%A5%E9%96%8B%E7%99%BA%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    言語別開発ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E9%96%A2%E6%95%B0%E5%9E%8B%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%E3%82%AC%E3%82%A4%E3%83%89_Kotlin%E7%B7%A8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    関数型プログラミングガイド（Kotlin 編）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E9%96%A2%E6%95%B0%E5%9E%8B%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%E3%82%AC%E3%82%A4%E3%83%89_Rust%E7%B7%A8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    関数型プログラミングガイド（Rust 編）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E9%96%A2%E6%95%B0%E5%9E%8B%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%E3%82%AC%E3%82%A4%E3%83%89_Scala%E7%B7%A8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    関数型プログラミングガイド（Scala 編）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E9%96%A2%E6%95%B0%E5%9E%8B%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%E3%82%AC%E3%82%A4%E3%83%89_TypeScript%E7%B7%A8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    関数型プログラミングガイド（TypeScript 編）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/Java%E3%82%A2%E3%83%97%E3%83%AA%E3%82%B1%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E7%92%B0%E5%A2%83%E6%A7%8B%E7%AF%89%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Java アプリケーション環境構築ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/Java%E3%82%A2%E3%83%97%E3%83%AA%E3%82%B1%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E3%83%87%E3%83%A2%E7%92%B0%E5%A2%83%E6%A7%8B%E7%AF%89%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Java アプリケーションデモ環境構築ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/TypeScript%E3%82%A2%E3%83%97%E3%83%AA%E3%82%B1%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E7%92%B0%E5%A2%83%E6%A7%8B%E7%AF%89%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TypeScript アプリケーション環境構築ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E9%81%8B%E7%94%A8%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%97%E3%83%88%E4%BD%9C%E6%88%90%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    運用スクリプト作成ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/CodexCLIMCP%E3%82%A2%E3%83%97%E3%83%AA%E3%82%B1%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E9%96%8B%E7%99%BA%E3%83%95%E3%83%AD%E3%83%BC/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Codex CLI MCP アプリケーション開発フロー
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/CodexCLIMCP%E3%82%B5%E3%83%BC%E3%83%90%E3%83%BC%E8%A8%AD%E5%AE%9A%E6%89%8B%E9%A0%86/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Codex CLI MCP サーバー設定手順
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/SonarQube%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%AB%E7%92%B0%E5%A2%83%E3%82%BB%E3%83%83%E3%83%88%E3%82%A2%E3%83%83%E3%83%97%E6%89%8B%E9%A0%86%E6%9B%B8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SonarQube ローカル環境セットアップ手順書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/Vim%E6%93%8D%E4%BD%9C%E3%83%9E%E3%83%8B%E3%83%A5%E3%82%A2%E3%83%AB/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vim 操作マニュアル
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E3%83%89%E3%82%AD%E3%83%A5%E3%83%A1%E3%83%B3%E3%83%88%E6%A7%8B%E6%88%90%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ドキュメント構成ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/LivingDocumentation%E5%B0%8E%E5%85%A5%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Living Documentation 導入ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E3%82%A2%E3%83%8E%E3%83%86%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E5%B0%8E%E5%85%A5%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    アノテーション導入ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E3%82%AC%E3%82%A4%E3%83%89%E3%83%84%E3%82%A2%E3%83%BC%E3%83%BB%E3%82%B5%E3%82%A4%E3%83%88%E3%82%B7%E3%83%BC%E3%82%A4%E3%83%B3%E3%82%B0%E5%B0%8E%E5%85%A5%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ガイドツアー・サイトシーイング導入ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E3%83%80%E3%82%A4%E3%83%8A%E3%83%9F%E3%83%83%E3%82%AF%E3%82%AD%E3%83%A5%E3%83%AC%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E5%B0%8E%E5%85%A5%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ダイナミックキュレーション導入ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E3%83%A1%E3%83%B3%E3%82%BF%E3%83%AB%E3%83%A2%E3%83%87%E3%83%AB%E6%A7%8B%E7%AF%89%E3%82%AC%E3%82%A4%E3%83%89_%E6%B1%8E%E7%94%A8%E7%89%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    メンタルモデル構築ガイド（汎用版）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/OKF%E5%B0%8E%E5%85%A5%E3%82%AC%E3%82%A4%E3%83%89_V0.2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OKF 導入ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E4%BC%81%E6%A5%AD%E7%B5%8C%E5%96%B6%E8%AB%96/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    企業経営論
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E9%81%8B%E5%96%B6%E7%AE%A1%E7%90%86/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    運営管理
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_11" >
+        
+          
+          <label class="md-nav__link" for="__nav_11" id="__nav_11_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    テンプレート
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    テンプレート
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../template/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../template/%E3%81%BE%E3%81%9A%E3%81%93%E3%82%8C%E3%82%92%E8%AA%AD%E3%82%82%E3%81%86%E3%83%AA%E3%82%B9%E3%83%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    まずこれを読もうリスト
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../template/%E3%83%93%E3%82%B8%E3%83%8D%E3%82%B9%E3%82%A2%E3%83%BC%E3%82%AD%E3%83%86%E3%82%AF%E3%83%81%E3%83%A3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ビジネスアーキテクチャ
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../template/%E8%A6%81%E4%BB%B6%E5%AE%9A%E7%BE%A9/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    要件定義
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../template/%E5%AE%8C%E5%85%A8%E5%BD%A2%E5%BC%8F%E3%81%AE%E3%83%A6%E3%83%BC%E3%82%B9%E3%82%B1%E3%83%BC%E3%82%B9/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    完全形式のユースケース
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../template/%E8%A8%AD%E8%A8%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    設計
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../template/ADR/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../template/%E3%82%A4%E3%83%B3%E3%82%BB%E3%83%97%E3%82%B7%E3%83%A7%E3%83%B3%E3%83%87%E3%83%83%E3%82%AD/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    インセプションデッキ
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../template/%E3%82%A4%E3%83%86%E3%83%AC%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E8%A8%88%E7%94%BB/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    イテレーション計画
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../template/%E3%82%A4%E3%83%86%E3%83%AC%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E5%AE%8C%E4%BA%86%E5%A0%B1%E5%91%8A%E6%9B%B8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    イテレーション完了報告書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../template/%E3%83%AA%E3%83%AA%E3%83%BC%E3%82%B9%E8%A8%88%E7%94%BB/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    リリース計画
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../template/%E3%83%AA%E3%83%AA%E3%83%BC%E3%82%B9%E5%AE%8C%E4%BA%86%E5%A0%B1%E5%91%8A%E6%9B%B8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    リリース完了報告書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../template/%E3%82%A2%E3%83%97%E3%83%AA%E3%82%B1%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E9%96%8B%E7%99%BA%E7%92%B0%E5%A2%83%E3%82%BB%E3%83%83%E3%83%88%E3%82%A2%E3%83%83%E3%83%97%E6%89%8B%E9%A0%86%E6%9B%B8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    アプリケーション開発環境セットアップ手順書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../template/%E9%96%8B%E7%99%BA%E7%92%B0%E5%A2%83%E3%82%BB%E3%83%83%E3%83%88%E3%82%A2%E3%83%83%E3%83%97%E6%89%8B%E9%A0%86%E6%9B%B8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    開発環境セットアップ手順書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../template/AWS%E3%82%B9%E3%83%86%E3%83%BC%E3%82%B8%E3%83%B3%E3%82%B0%E7%92%B0%E5%A2%83%E3%82%BB%E3%83%83%E3%83%88%E3%82%A2%E3%83%83%E3%83%97%E6%89%8B%E9%A0%86%E6%9B%B8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS ステージング環境セットアップ手順書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../template/AWS%E3%83%97%E3%83%AD%E3%83%80%E3%82%AF%E3%82%B7%E3%83%A7%E3%83%B3%E7%92%B0%E5%A2%83%E3%82%BB%E3%83%83%E3%83%88%E3%82%A2%E3%83%83%E3%83%97%E6%89%8B%E9%A0%86%E6%9B%B8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS プロダクション環境セットアップ手順書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../template/%E4%BC%81%E6%A5%AD%E5%88%86%E6%9E%90/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    企業分析
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../template/%E4%BA%8B%E4%BE%8B%E5%88%86%E6%9E%90/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    事例分析
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../template/README.md" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    README
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="4">第 4 章 複数コンテナ構成でのアプリケーション構築<a class="headerlink" href="#4" title="Permanent link">&para;</a></h1>
+<p><img alt="複数コンテナ構成のアプリケーションを説明する 4 コマ漫画" src="../images/chapter-04-comic.png" /></p>
+<p><em>Web、API、データベース、キャッシュ、プロキシを分け、ネットワークと永続化で 1 つのアプリケーションにします。</em></p>
+<h2 id="_1">はじめに<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
+<p>前章まででは、単一のコンテナを作り、動かし、イメージとして配布する方法を学びました。しかし、実際の Web アプリケーションは、データベース、API サーバ、Web サーバ、リバースプロキシなど、役割の異なる複数のプロセスが連携して初めて動作します。これらをすべて 1 つのコンテナに詰め込んでしまうと、「1 コンテナ 1 プロセス」というコンテナの原則から外れ、スケールやデプロイ、障害の切り分けが難しくなります。</p>
+<p>この章では、シンプルなタスク管理アプリケーション（taskapp）を題材に、役割ごとに分割した複数のコンテナを Docker Compose（<code>compose.yaml</code>）で 1 つのシステムとして組み上げる方法を学びます。題材のコードはすべて <code>taskapp</code> リポジトリ（本記事では <code>apps/taskapp</code> 配下）の実ファイルを引用しています。</p>
+<p>この章で扱う内容は次の通りです。</p>
+<ul>
+<li>taskapp 全体のアーキテクチャと各サービスの役割</li>
+<li>MySQL コンテナの構築</li>
+<li>データベースマイグレータの構築</li>
+<li>API サーバ・Web サーバの構築（Go アプリケーション）</li>
+<li>リバースプロキシ（nginx）の構築</li>
+<li><code>docker compose up</code> による全体起動の流れ（<code>depends_on</code> / <code>healthcheck</code> / <code>secrets</code> / <code>volumes</code>）</li>
+<li>Tilt による開発体験の向上</li>
+<li>手動運用の限界と、第 5 章の Kubernetes への橋渡し</li>
+</ul>
+<h3 id="_2">目次<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h3>
+<ol>
+<li><a href="#41-web-アプリケーションの構成">4.1 Web アプリケーションの構成</a></li>
+<li><a href="#42-mysql-の構築">4.2 MySQL の構築</a></li>
+<li><a href="#43-データベースマイグレータの構築">4.3 データベースマイグレータの構築</a></li>
+<li><a href="#44-api-サーバと-web-サーバの構築">4.4 API サーバと Web サーバの構築</a></li>
+<li><a href="#45-リバースプロキシの構築">4.5 リバースプロキシの構築</a></li>
+<li><a href="#46-複数コンテナ構成でタスクアプリを実行する">4.6 複数コンテナ構成でタスクアプリを実行する</a></li>
+<li><a href="#47-tilt-で複数コンテナ構成の開発体験を向上させる">4.7 Tilt で複数コンテナ構成の開発体験を向上させる</a></li>
+<li><a href="#48-コンテナオーケストレーションの基礎を経て">4.8 コンテナオーケストレーションの基礎を経て</a></li>
+</ol>
+<hr />
+<h2 id="41-web">4.1 Web アプリケーションの構成<a class="headerlink" href="#41-web" title="Permanent link">&para;</a></h2>
+<p>taskapp は、ULID をキーに持つタスク（<code>task</code>）を BACKLOG / PROGRESS / DONE の 3 状態で管理する、シンプルなタスク管理アプリケーションです。アプリケーションは「役割」ごとに 6 つのサービス（コンテナ）に分割されています。</p>
+<h3 id="_3">全体アーキテクチャ<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h3>
+<p>ブラウザからのリクエストは、外側のリバースプロキシ（nginx-web）から順に内側へ流れ、最終的に MySQL に到達します。マイグレータ（migrator）はアプリケーションの起動経路には含まれず、初回にスキーマを整えるための初期化ジョブとして一度だけ実行されます。</p>
+<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2ZXJzaW9uPSIxLjEiIGRhdGEtZGlhZ3JhbS10eXBlPSJERVNDUklQVElPTiIgc3R5bGU9IndpZHRoOjU1N3B4O2hlaWdodDo5MzdweDtiYWNrZ3JvdW5kOiNGRkZGRkY7IiB3aWR0aD0iNTU3cHgiIGhlaWdodD0iOTM3cHgiIHZpZXdCb3g9IjAgMCA1NTcgOTM3IiB6b29tQW5kUGFuPSJtYWduaWZ5IiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBjb250ZW50U3R5bGVUeXBlPSJ0ZXh0L2NzcyI+PD9wbGFudHVtbCAxLjIwMjYuMTA/PjxkZWZzLz48ZyBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgbGVuZ3RoQWRqdXN0PSJzcGFjaW5nIj48ZyBjbGFzcz0idGl0bGUiIGRhdGEtc291cmNlLWxpbmU9IjEiPjx0ZXh0IHg9IjE3OC4yMjgiIHk9IjIyLjk5NSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMTk0LjE0NyIgZm9udC13ZWlnaHQ9IjcwMCI+dGFza2FwcCDjga7opIfmlbDjgrPjg7Pjg4bjg4rmp4vmiJA8L3RleHQ+PC9nPjwhLS1lbnRpdHkgQnJvd3Nlci0tPjxnIGNsYXNzPSJlbnRpdHkiIGRhdGEtcXVhbGlmaWVkLW5hbWU9IkJyb3dzZXIiIGlkPSJlbnQwMDAxIiBkYXRhLXNvdXJjZS1saW5lPSIzIj48ZWxsaXBzZSBjeD0iMjUzLjQ2IiBjeT0iNTEuMjk3IiByeD0iOCIgcnk9IjgiIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIvPjxwYXRoIGQ9Ik0yNTMuNDYsNTkuMjk3IEwyNTMuNDYsODYuMjk3IE0yNDAuNDYsNjcuMjk3IEwyNjYuNDYsNjcuMjk3IE0yNTMuNDYsODYuMjk3IEwyNDAuNDYsMTAxLjI5NyBNMjUzLjQ2LDg2LjI5NyBMMjY2LjQ2LDEwMS4yOTciIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgZmlsbD0ibm9uZSIvPjx0ZXh0IHg9IjIyNS40NiIgeT0iMTE1Ljc5MiIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iNTYiPuODluODqeOCpuOCtjwvdGV4dD48L2c+PCEtLWVudGl0eSBOZ2lueFdlYi0tPjxnIGNsYXNzPSJlbnRpdHkiIGRhdGEtcXVhbGlmaWVkLW5hbWU9Ik5naW54V2ViIiBpZD0iZW50MDAwMiIgZGF0YS1zb3VyY2UtbGluZT0iNSI+PHJlY3QgeD0iMTcyIiB5PSIxOTYuMDk3IiB3aWR0aD0iMTYyLjkyMyIgaGVpZ2h0PSI3OC44OTEiIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgcng9IjIuNSIgcnk9IjIuNSIvPjxyZWN0IHg9IjMxNC45MjMiIHk9IjIwMS4wOTciIHdpZHRoPSIxNSIgaGVpZ2h0PSIxMCIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PHJlY3QgeD0iMzEyLjkyMyIgeT0iMjAzLjA5NyIgd2lkdGg9IjQiIGhlaWdodD0iMiIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PHJlY3QgeD0iMzEyLjkyMyIgeT0iMjA3LjA5NyIgd2lkdGg9IjQiIGhlaWdodD0iMiIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PHRleHQgeD0iMTg3IiB5PSIyMjkuMDkyIiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSI3Mi44MSI+bmdpbngtd2ViPC90ZXh0Pjx0ZXh0IHg9IjE4NyIgeT0iMjQ1LjM4OSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMTIyLjkyMyI+KOODquODkOODvOOCueODl+ODreOCreOCtyk8L3RleHQ+PHRleHQgeD0iMTg3IiB5PSIyNjEuNjg2IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSI2OS44OTEiPjo5Mjgw4oaSODA8L3RleHQ+PC9nPjwhLS1lbnRpdHkgV2ViLS0+PGcgY2xhc3M9ImVudGl0eSIgZGF0YS1xdWFsaWZpZWQtbmFtZT0iV2ViIiBpZD0iZW50MDAwMyIgZGF0YS1zb3VyY2UtbGluZT0iNiI+PHJlY3QgeD0iMTcyLjU5IiB5PSIzNTEuOTg3IiB3aWR0aD0iMTYxLjc0OCIgaGVpZ2h0PSI3OC44OTEiIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgcng9IjIuNSIgcnk9IjIuNSIvPjxyZWN0IHg9IjMxNC4zMzgiIHk9IjM1Ni45ODciIHdpZHRoPSIxNSIgaGVpZ2h0PSIxMCIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PHJlY3QgeD0iMzEyLjMzOCIgeT0iMzU4Ljk4NyIgd2lkdGg9IjQiIGhlaWdodD0iMiIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PHJlY3QgeD0iMzEyLjMzOCIgeT0iMzYyLjk4NyIgd2lkdGg9IjQiIGhlaWdodD0iMiIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PHRleHQgeD0iMTg3LjU5IiB5PSIzODQuOTgyIiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIyOC45NSI+d2ViPC90ZXh0Pjx0ZXh0IHg9IjE4Ny41OSIgeT0iNDAxLjI3OSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMTIxLjc0OCI+KFdlYiDjgrXjg7zjg5AgLyBHbyk8L3RleHQ+PHRleHQgeD0iMTg3LjU5IiB5PSI0MTcuNTc2IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSI0MC4zNDYiPjo4MjgwPC90ZXh0PjwvZz48IS0tZW50aXR5IE5naW54QXBpLS0+PGcgY2xhc3M9ImVudGl0eSIgZGF0YS1xdWFsaWZpZWQtbmFtZT0iTmdpbnhBcGkiIGlkPSJlbnQwMDA0IiBkYXRhLXNvdXJjZS1saW5lPSI3Ij48cmVjdCB4PSIxNzIiIHk9IjUwNy44NzciIHdpZHRoPSIxNjIuOTIzIiBoZWlnaHQ9Ijc4Ljg5MSIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiByeD0iMi41IiByeT0iMi41Ii8+PHJlY3QgeD0iMzE0LjkyMyIgeT0iNTEyLjg3NyIgd2lkdGg9IjE1IiBoZWlnaHQ9IjEwIiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiLz48cmVjdCB4PSIzMTIuOTIzIiB5PSI1MTQuODc3IiB3aWR0aD0iNCIgaGVpZ2h0PSIyIiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiLz48cmVjdCB4PSIzMTIuOTIzIiB5PSI1MTguODc3IiB3aWR0aD0iNCIgaGVpZ2h0PSIyIiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiLz48dGV4dCB4PSIxODciIHk9IjU0MC44NzIiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjY1LjIxNSI+bmdpbngtYXBpPC90ZXh0Pjx0ZXh0IHg9IjE4NyIgeT0iNTU3LjE2OSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMTIyLjkyMyI+KOODquODkOODvOOCueODl+ODreOCreOCtyk8L3RleHQ+PHRleHQgeD0iMTg3IiB5PSI1NzMuNDY2IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSI2OS44OTEiPjo5MTgw4oaSODA8L3RleHQ+PC9nPjwhLS1lbnRpdHkgQXBpLS0+PGcgY2xhc3M9ImVudGl0eSIgZGF0YS1xdWFsaWZpZWQtbmFtZT0iQXBpIiBpZD0iZW50MDAwNSIgZGF0YS1zb3VyY2UtbGluZT0iOCI+PHJlY3QgeD0iMTc3LjE4IiB5PSI2NjMuNzY3IiB3aWR0aD0iMTUyLjU1NCIgaGVpZ2h0PSI3OC44OTEiIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgcng9IjIuNSIgcnk9IjIuNSIvPjxyZWN0IHg9IjMwOS43MzQiIHk9IjY2OC43NjciIHdpZHRoPSIxNSIgaGVpZ2h0PSIxMCIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PHJlY3QgeD0iMzA3LjczNCIgeT0iNjcwLjc2NyIgd2lkdGg9IjQiIGhlaWdodD0iMiIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PHJlY3QgeD0iMzA3LjczNCIgeT0iNjc0Ljc2NyIgd2lkdGg9IjQiIGhlaWdodD0iMiIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PHRleHQgeD0iMTkyLjE4IiB5PSI2OTYuNzYyIiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIyMS4zNTUiPmFwaTwvdGV4dD48dGV4dCB4PSIxOTIuMTgiIHk9IjcxMy4wNTkiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjExMi41NTQiPihBUEkg44K144O844OQIC8gR28pPC90ZXh0Pjx0ZXh0IHg9IjE5Mi4xOCIgeT0iNzI5LjM1NiIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iNDAuMzQ2Ij46ODE4MDwvdGV4dD48L2c+PCEtLWVudGl0eSBNeXNxbC0tPjxnIGNsYXNzPSJlbnRpdHkiIGRhdGEtcXVhbGlmaWVkLW5hbWU9Ik15c3FsIiBpZD0iZW50MDAwNiIgZGF0YS1zb3VyY2UtbGluZT0iOSI+PHBhdGggZD0iTTc3LjYxLDg0NC42NTcgQzc3LjYxLDgzNC42NTcgMTMwLjQ2NCw4MzQuNjU3IDEzMC40NjQsODM0LjY1NyBDMTMwLjQ2NCw4MzQuNjU3IDE4My4zMTksODM0LjY1NyAxODMuMzE5LDg0NC42NTcgTDE4My4zMTksOTAyLjU0OCBDMTgzLjMxOSw5MTIuNTQ4IDEzMC40NjQsOTEyLjU0OCAxMzAuNDY0LDkxMi41NDggQzEzMC40NjQsOTEyLjU0OCA3Ny42MSw5MTIuNTQ4IDc3LjYxLDkwMi41NDggTDc3LjYxLDg0NC42NTciIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgZmlsbD0iI0YxRjFGMSIvPjxwYXRoIGQ9Ik03Ny42MSw4NDQuNjU3IEM3Ny42MSw4NTQuNjU3IDEzMC40NjQsODU0LjY1NyAxMzAuNDY0LDg1NC42NTcgQzEzMC40NjQsODU0LjY1NyAxODMuMzE5LDg1NC42NTcgMTgzLjMxOSw4NDQuNjU3IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIGZpbGw9Im5vbmUiLz48dGV4dCB4PSI4Ny42MSIgeT0iODcxLjY1MiIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iNDEuOTkzIj5teXNxbDwvdGV4dD48dGV4dCB4PSI4Ny42MSIgeT0iODg3Ljk0OSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iODUuNzA5Ij4oTXlTUUwgOC4wKTwvdGV4dD48dGV4dCB4PSI4Ny42MSIgeT0iOTA0LjI0NiIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iNDAuMzQ2Ij46MzMwNjwvdGV4dD48L2c+PCEtLWVudGl0eSBNaWdyYXRvci0tPjxnIGNsYXNzPSJlbnRpdHkiIGRhdGEtcXVhbGlmaWVkLW5hbWU9Ik1pZ3JhdG9yIiBpZD0iZW50MDAwNyIgZGF0YS1zb3VyY2UtbGluZT0iMTAiPjxyZWN0IHg9IjciIHk9IjY3MS45MTciIHdpZHRoPSIxMzQuOTIzIiBoZWlnaHQ9IjYyLjU5NCIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiByeD0iMi41IiByeT0iMi41Ii8+PHJlY3QgeD0iMTIxLjkyMyIgeT0iNjc2LjkxNyIgd2lkdGg9IjE1IiBoZWlnaHQ9IjEwIiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiLz48cmVjdCB4PSIxMTkuOTIzIiB5PSI2NzguOTE3IiB3aWR0aD0iNCIgaGVpZ2h0PSIyIiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiLz48cmVjdCB4PSIxMTkuOTIzIiB5PSI2ODIuOTE3IiB3aWR0aD0iNCIgaGVpZ2h0PSIyIiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiLz48dGV4dCB4PSIyMiIgeT0iNzA0LjkxMiIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iNjAuNTYiPm1pZ3JhdG9yPC90ZXh0Pjx0ZXh0IHg9IjIyIiB5PSI3MjEuMjA5IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSI5NC45MjMiPijliJ3mnJ/ljJbjgrjjg6fjg5YpPC90ZXh0PjwvZz48ZyBjbGFzcz0iZW50aXR5IiBkYXRhLXF1YWxpZmllZC1uYW1lPSJHTU4xNCIgaWQ9ImVudDAwMTUiIGRhdGEtc291cmNlLWxpbmU9IjIwIj48cGF0aCBkPSJNMzcwLjMyLDIxNS40MDcgTDM3MC4zMiwyMzEuNTM3IEwzMzUuMTQsMjM1LjUzNyBMMzcwLjMyLDIzOS41MzcgTDM3MC4zMiwyNTUuNjczIEEwLDAgMCAwIDAgMzcwLjMyLDI1NS42NzMgTDU0Mi42MDQsMjU1LjY3MyBBMCwwIDAgMCAwIDU0Mi42MDQsMjU1LjY3MyBMNTQyLjYwNCwyMjUuNDA3IEw1MzIuNjA0LDIxNS40MDcgTDM3MC4zMiwyMTUuNDA3IEEwLDAgMCAwIDAgMzcwLjMyLDIxNS40MDciIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgZmlsbD0iI0ZFRkZERCIvPjxwYXRoIGQ9Ik01MzIuNjA0LDIxNS40MDcgTDUzMi42MDQsMjI1LjQwNyBMNTQyLjYwNCwyMjUuNDA3IEw1MzIuNjA0LDIxNS40MDciIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgZmlsbD0iI0ZFRkZERCIvPjx0ZXh0IHg9IjM3Ni4zMiIgeT0iMjMyLjQ3NCIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMyIgdGV4dExlbmd0aD0iMTUxLjI4NCI+6Z2Z55qE44OV44Kh44Kk44OrKC9hc3NldHMvKeOBrzwvdGV4dD48dGV4dCB4PSIzNzYuMzIiIHk9IjI0Ny42MDciIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTMiIHRleHRMZW5ndGg9IjEzNi43NDEiPm5naW54LXdlYiDjgYznm7TmjqXphY3kv6E8L3RleHQ+PC9nPjwhLS1saW5rIEJyb3dzZXIgdG8gTmdpbnhXZWItLT48ZyBjbGFzcz0ibGluayIgZGF0YS1lbnRpdHktMT0iZW50MDAwMSIgZGF0YS1lbnRpdHktMj0iZW50MDAwMiIgaWQ9ImxuazgiIGRhdGEtc291cmNlLWxpbmU9IjEyIiBkYXRhLWxpbmstdHlwZT0iZGVwZW5kZW5jeSI+PHBhdGggZD0iTTI1My40NiwxMTkuMjc3IEMyNTMuNDYsMTQyLjQ3NyAyNTMuNDYsMTY3LjI1NyAyNTMuNDYsMTkwLjczNyIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIgZmlsbD0ibm9uZSIgaWQ9IkJyb3dzZXItdG8tTmdpbnhXZWIiLz48cG9seWdvbiBwb2ludHM9IjI1My40NiwxOTUuNzM3LDI1Ny40NiwxODYuNzM3LDI1My40NiwxOTAuNzM3LDI0OS40NiwxODYuNzM3LDI1My40NiwxOTUuNzM3IiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjx0ZXh0IHg9IjI1NC40NiIgeT0iMTYyLjE2NCIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMyIgdGV4dExlbmd0aD0iMzMuNDk3Ij5IVFRQPC90ZXh0PjwvZz48IS0tbGluayBOZ2lueFdlYiB0byBXZWItLT48ZyBjbGFzcz0ibGluayIgZGF0YS1lbnRpdHktMT0iZW50MDAwMiIgZGF0YS1lbnRpdHktMj0iZW50MDAwMyIgaWQ9ImxuazkiIGRhdGEtc291cmNlLWxpbmU9IjEzIiBkYXRhLWxpbmstdHlwZT0iZGVwZW5kZW5jeSI+PHBhdGggZD0iTTI1My40NiwyNzUuMzc3IEMyNTMuNDYsMjk4LjY5NyAyNTMuNDYsMzIzLjI4NyAyNTMuNDYsMzQ2LjYwNyIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIgZmlsbD0ibm9uZSIgaWQ9Ik5naW54V2ViLXRvLVdlYiIvPjxwb2x5Z29uIHBvaW50cz0iMjUzLjQ2LDM1MS42MDcsMjU3LjQ2LDM0Mi42MDcsMjUzLjQ2LDM0Ni42MDcsMjQ5LjQ2LDM0Mi42MDcsMjUzLjQ2LDM1MS42MDciIGZpbGw9IiMxODE4MTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PHRleHQgeD0iMjU0LjQ2IiB5PSIzMTguMDU0IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjEzIiB0ZXh0TGVuZ3RoPSI3My4yMDEiPnByb3h5X3Bhc3M8L3RleHQ+PC9nPjwhLS1saW5rIFdlYiB0byBOZ2lueEFwaS0tPjxnIGNsYXNzPSJsaW5rIiBkYXRhLWVudGl0eS0xPSJlbnQwMDAzIiBkYXRhLWVudGl0eS0yPSJlbnQwMDA0IiBpZD0ibG5rMTAiIGRhdGEtc291cmNlLWxpbmU9IjE0IiBkYXRhLWxpbmstdHlwZT0iZGVwZW5kZW5jeSI+PHBhdGggZD0iTTI1My40Niw0MzEuMjY3IEMyNTMuNDYsNDU0LjU4NyAyNTMuNDYsNDc5LjE3NyAyNTMuNDYsNTAyLjQ5NyIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIgZmlsbD0ibm9uZSIgaWQ9IldlYi10by1OZ2lueEFwaSIvPjxwb2x5Z29uIHBvaW50cz0iMjUzLjQ2LDUwNy40OTcsMjU3LjQ2LDQ5OC40OTcsMjUzLjQ2LDUwMi40OTcsMjQ5LjQ2LDQ5OC40OTcsMjUzLjQ2LDUwNy40OTciIGZpbGw9IiMxODE4MTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PHRleHQgeD0iMjU0LjQ2IiB5PSI0NzMuOTQ0IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjEzIiB0ZXh0TGVuZ3RoPSI4NS4yNjIiPi0tYXBpLWFkZHJlc3M8L3RleHQ+PC9nPjwhLS1saW5rIE5naW54QXBpIHRvIEFwaS0tPjxnIGNsYXNzPSJsaW5rIiBkYXRhLWVudGl0eS0xPSJlbnQwMDA0IiBkYXRhLWVudGl0eS0yPSJlbnQwMDA1IiBpZD0ibG5rMTEiIGRhdGEtc291cmNlLWxpbmU9IjE1IiBkYXRhLWxpbmstdHlwZT0iZGVwZW5kZW5jeSI+PHBhdGggZD0iTTI1My40Niw1ODcuMTU3IEMyNTMuNDYsNjEwLjQ4NyAyNTMuNDYsNjM1LjA2NyAyNTMuNDYsNjU4LjM4NyIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIgZmlsbD0ibm9uZSIgaWQ9Ik5naW54QXBpLXRvLUFwaSIvPjxwb2x5Z29uIHBvaW50cz0iMjUzLjQ2LDY2My4zODcsMjU3LjQ2LDY1NC4zODcsMjUzLjQ2LDY1OC4zODcsMjQ5LjQ2LDY1NC4zODcsMjUzLjQ2LDY2My4zODciIGZpbGw9IiMxODE4MTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PHRleHQgeD0iMjU0LjQ2IiB5PSI2MjkuODM0IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjEzIiB0ZXh0TGVuZ3RoPSI3My4yMDEiPnByb3h5X3Bhc3M8L3RleHQ+PC9nPjwhLS1saW5rIEFwaSB0byBNeXNxbC0tPjxnIGNsYXNzPSJsaW5rIiBkYXRhLWVudGl0eS0xPSJlbnQwMDA1IiBkYXRhLWVudGl0eS0yPSJlbnQwMDA2IiBpZD0ibG5rMTIiIGRhdGEtc291cmNlLWxpbmU9IjE2IiBkYXRhLWxpbmstdHlwZT0iZGVwZW5kZW5jeSI+PHBhdGggZD0iTTIyNS45Niw3NDIuOTg3IEMyMTIuNjMsNzYxLjY5NyAxOTYuMzEsNzg0LjQxNyAxODEuNDYsODA0LjY1NyBDMTc0LjQsODE0LjI4NyAxNjkuNjg3LDgyMC42MjUgMTYyLjQ2Nyw4MzAuMjY1IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7IiBmaWxsPSJub25lIiBpZD0iQXBpLXRvLU15c3FsIi8+PHBvbHlnb24gcG9pbnRzPSIxNTkuNDcsODM0LjI2NywxNjguMDY3LDgyOS40NjEsMTYyLjQ2Nyw4MzAuMjY1LDE2MS42NjQsODI0LjY2NSwxNTkuNDcsODM0LjI2NyIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48dGV4dCB4PSIyMDQuNDMiIHk9Ijc5My4yMjQiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTMiIHRleHRMZW5ndGg9IjI1LjcyNyI+U1FMPC90ZXh0PjwvZz48IS0tbGluayBNaWdyYXRvciB0byBNeXNxbC0tPjxnIGNsYXNzPSJsaW5rIiBkYXRhLWVudGl0eS0xPSJlbnQwMDA3IiBkYXRhLWVudGl0eS0yPSJlbnQwMDA2IiBpZD0ibG5rMTMiIGRhdGEtc291cmNlLWxpbmU9IjE3IiBkYXRhLWxpbmstdHlwZT0iZGVwZW5kZW5jeSI+PHBhdGggZD0iTTgyLjkzLDczNC43MjcgQzg4LjY0LDc1NC43MzcgOTYuNTUsNzgxLjM5NyAxMDQuNDYsODA0LjY1NyBDMTA3Ljc2LDgxNC4zMzcgMTA5Ljc5MSw4MjAuMDI0IDExMy40NjEsODI5LjY2NCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1kYXNoYXJyYXk6Nyw3OyIgZmlsbD0ibm9uZSIgaWQ9Ik1pZ3JhdG9yLXRvLU15c3FsIi8+PHBvbHlnb24gcG9pbnRzPSIxMTUuMjQsODM0LjMzNywxMTUuNzc2LDgyNC41MDMsMTEzLjQ2MSw4MjkuNjY0LDEwOC4zLDgyNy4zNDksMTE1LjI0LDgzNC4zMzciIGZpbGw9IiMxODE4MTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PHRleHQgeD0iMTA1LjQ2IiB5PSI3ODUuNzI0IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjEzIiB0ZXh0TGVuZ3RoPSI3MS41NTciPm1pZ3JhdGUgdXA8L3RleHQ+PHRleHQgeD0iMTEwLjE2NyIgeT0iODAwLjg1NyIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMyIgdGV4dExlbmd0aD0iNjIuMTQ0Ij4o5Yid5Zue44Gu44G/KTwvdGV4dD48L2c+PD9wbGFudHVtbC1zcmMgWEw5OUl5RDA1QnhGaHRacVAwX2ZlWTNMV3IwbEFnV2UyYnU0Y1RnbjFqaWE5WDdqaUpEa2s1NDRBb3ZMMll3ZWs4MHgyRnVOZHV0d0J2bW5SSXFnMjdGOVZEa3lCeV9MdEpHM2JwZUpyQjgwU25WbDFtbFVuWE5vUW5Kb3BBRE95ZXdObFNLeThOSktETXIwS0sxbldsbTgtSHJHMXpmalN6ZlhEWTZaUGlPbzNNUXU0MzFJa1o2WkpSRjRpRDYwdVhINTdpS0p5YVNLY29aRWFTanA3bm1zTWJpUU92Nk4tVkxPOUEyU1VmTGdZMk5nZE5tRlVHZDhSdk05bzRDT0Vhb2JaWkxNWDN5cVZaZ3J6Rl9JZXhfSXV2UFV4LUh4bkZrd19hZ0ZMZUhBYXdHa0pMMjdHSTJKVElSSktqSUo3VVpsWGJXZWVoWERKUDdjQnN3RkdraUpDZGhBZmg5TWdJV2w1aHRUX1Y5QTBWYTNZY0ZQU3ozTkwyWTRMQWU2Sk1raGJHTWpxM2F1czRUZ3RtaHF4b3RSZENjRU1ESG5JMU1lM1liSEpKTWFxTUpJUGY5RzBuSkI5eko5Z3kzTnlvS2FIb0ZMUHE0ZXowdHV1cDJPaWxvMW9aanhTZ0ttem5tYW4zMGJPRWtmU0hWQ2lVLVZfTDdTVWprVUhSNjFsOEp5MENMUEdyWGNDalM5MXA1dElNZ3g5OVRwdk10ZG5iaXhfOVhSVk5xazRNT2FHUGItMFcwMD8+PC9nPjwvc3ZnPg==" class="uml" alt="uml diagram" title="" /></p>
+<h3 id="_4">各サービスの役割<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h3>
+<p><code>apps/taskapp/compose.yaml</code> で定義されている 6 つのサービスの役割を整理します。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">サービス</th>
+<th style="text-align: left;">役割</th>
+<th style="text-align: left;">公開ポート（ホスト→コンテナ）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>mysql</code></td>
+<td style="text-align: left;">データの永続化を担う MySQL データベース</td>
+<td style="text-align: left;">3306→3306</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>migrator</code></td>
+<td style="text-align: left;">スキーマ作成・初期データ投入を行う初期化ジョブ</td>
+<td style="text-align: left;">なし</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>api</code></td>
+<td style="text-align: left;">タスクの CRUD を提供する API サーバ（Go）</td>
+<td style="text-align: left;">なし（内部 8180）</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>nginx-api</code></td>
+<td style="text-align: left;">api への振り分けを行うリバースプロキシ</td>
+<td style="text-align: left;">9180→80</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>web</code></td>
+<td style="text-align: left;">画面を生成する Web サーバ（Go）</td>
+<td style="text-align: left;">なし（内部 8280）</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>nginx-web</code></td>
+<td style="text-align: left;">web への振り分けと静的ファイル配信を行うリバースプロキシ</td>
+<td style="text-align: left;">9280→80</td>
+</tr>
+</tbody>
+</table>
+<p>この「役割ごとにコンテナを分ける」という設計が、複数コンテナ構成の出発点です。各コンテナは単一の責務を持ち、それぞれ独立してビルド・起動・スケールできます。以降の節では、内側のデータベースから外側のリバースプロキシへ向かって、1 つずつコンテナを構築していきます。</p>
+<hr />
+<h2 id="42-mysql">4.2 MySQL の構築<a class="headerlink" href="#42-mysql" title="Permanent link">&para;</a></h2>
+<p>最初に、システムの一番奥にあるデータストア、MySQL コンテナを構築します。MySQL は公式イメージがそのまま使えますが、taskapp ではスロークエリログの設定を追加するため、独自の Dockerfile でイメージをビルドしています。</p>
+<h3 id="dockerfile">Dockerfile<a class="headerlink" href="#dockerfile" title="Permanent link">&para;</a></h3>
+<p><code>apps/taskapp/containers/mysql/Dockerfile</code> は、公式の <code>mysql:8.0.33</code> をベースに、設定ファイルをコピーするだけのシンプルな構成です。</p>
+<div class="highlight"><pre><span></span><code><span class="k">FROM</span><span class="w"> </span><span class="s">mysql:8.0.33</span>
+
+<span class="k">COPY</span><span class="w"> </span>./etc/mysql/conf.d<span class="w"> </span>/etc/mysql/conf.d
+</code></pre></div>
+<p>MySQL 公式イメージは、<code>/etc/mysql/conf.d</code> 配下に置かれた <code>.cnf</code> ファイルを起動時に読み込みます。この仕組みを利用して、設定ファイルを後から「足す」だけでチューニングできるようにしています。</p>
+<h3 id="_5">スロークエリログの設定<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h3>
+<p><code>apps/taskapp/containers/mysql/etc/mysql/conf.d/slowlog.cnf</code> で、実行に時間のかかったクエリを記録するスロークエリログを有効化しています。</p>
+<div class="highlight"><pre><span></span><code><span class="k">[mysqld]</span>
+<span class="na">slow_query_log</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">on</span>
+<span class="na">slow_query_log_file</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">/var/log/mysql/mysql-slow.log</span>
+<span class="na">long_query_time</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">1</span>
+<span class="na">log_queries_not_using_indexes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">on</span>
+</code></pre></div>
+<p>各設定の意味は次の通りです。</p>
+<ul>
+<li><code>slow_query_log = on</code> — スロークエリログを有効にします。</li>
+<li><code>slow_query_log_file</code> — ログの出力先ファイルを指定します。</li>
+<li><code>long_query_time = 1</code> — 実行に 1 秒以上かかったクエリを「遅い」とみなして記録します。</li>
+<li><code>log_queries_not_using_indexes = on</code> — インデックスを使わずに実行されたクエリも記録します。</li>
+</ul>
+<p>開発段階からスロークエリログを有効にしておくことで、後述する <code>idx_status</code> インデックスのような性能改善の必要性に早く気付けます。「動く」だけでなく「変更を楽に安全にできる」状態を保つための、ささやかですが重要な仕込みです。</p>
+<h3 id="composeyaml">環境変数とデータの永続化（compose.yaml の抜粋）<a class="headerlink" href="#composeyaml" title="Permanent link">&para;</a></h3>
+<p><code>apps/taskapp/compose.yaml</code> での <code>mysql</code> サービスの定義は次の通りです。</p>
+<div class="highlight"><pre><span></span><code><span class="w">  </span><span class="nt">mysql</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">build</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">context</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./containers/mysql</span>
+<span class="w">    </span><span class="nt">environment</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">MYSQL_ROOT_PASSWORD_FILE</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/run/secrets/mysql_root_password</span>
+<span class="w">      </span><span class="nt">MYSQL_DATABASE</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">taskapp</span>
+<span class="w">      </span><span class="nt">MYSQL_USER</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">taskapp_user</span>
+<span class="w">      </span><span class="nt">MYSQL_PASSWORD_FILE</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/run/secrets/mysql_user_password</span>
+<span class="w">    </span><span class="nt">secrets</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mysql_root_password</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mysql_user_password</span>
+<span class="w">    </span><span class="nt">volumes</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mysql_data:/var/lib/mysql</span>
+<span class="w">    </span><span class="nt">ports</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"3306:3306"</span>
+</code></pre></div>
+<p>ここで注目すべき点が 3 つあります。</p>
+<ol>
+<li><strong>パスワードをファイルで渡す</strong> — <code>MYSQL_ROOT_PASSWORD</code> に直接値を書くのではなく、<code>MYSQL_ROOT_PASSWORD_FILE</code> で <code>/run/secrets/...</code> のパスを指定しています。パスワードの実体は後述の <code>secrets</code> で安全に注入されます。</li>
+<li><strong>データの永続化</strong> — <code>mysql_data</code> という名前付きボリュームを <code>/var/lib/mysql</code> にマウントしています。これにより、コンテナを作り直してもデータベースの中身が消えません。</li>
+<li><strong>データベースとユーザーの自動作成</strong> — <code>MYSQL_DATABASE</code> と <code>MYSQL_USER</code> を指定することで、初回起動時に <code>taskapp</code> データベースと <code>taskapp_user</code> ユーザーが自動的に作られます。</li>
+</ol>
+<p><code>secrets</code> と <code>volumes</code> の全体定義は <a href="#46-複数コンテナ構成でタスクアプリを実行する">4.6</a> でまとめて扱います。</p>
+<hr />
+<h2 id="43">4.3 データベースマイグレータの構築<a class="headerlink" href="#43" title="Permanent link">&para;</a></h2>
+<p>MySQL コンテナが起動しただけでは、まだ空のデータベースがあるにすぎません。アプリケーションが必要とするテーブルやインデックスを用意するのが、マイグレータ（migrator）の役割です。マイグレータは常駐するサービスではなく、起動して仕事を終えたら停止する「初期化ジョブ」として動きます。</p>
+<h3 id="dockerfile_1">Dockerfile<a class="headerlink" href="#dockerfile_1" title="Permanent link">&para;</a></h3>
+<p><code>apps/taskapp/containers/migrator/Dockerfile</code> は、Go のイメージをベースに、MySQL クライアントとマイグレーションツール <code>golang-migrate</code> をインストールしています。</p>
+<div class="highlight"><pre><span></span><code><span class="k">FROM</span><span class="w"> </span><span class="s">golang:1.21.6</span>
+
+<span class="k">WORKDIR</span><span class="w"> </span><span class="s">/migrator</span>
+
+<span class="k">RUN</span><span class="w"> </span>apt<span class="w"> </span>update
+<span class="k">RUN</span><span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>default-mysql-client
+<span class="k">RUN</span><span class="w"> </span>go<span class="w"> </span>install<span class="w"> </span>-tags<span class="w"> </span><span class="s1">'mysql'</span><span class="w"> </span>github.com/golang-migrate/migrate/v4/cmd/migrate@v4.17.0
+
+<span class="k">COPY</span><span class="w"> </span>.<span class="w"> </span>.
+</code></pre></div>
+<ul>
+<li><code>default-mysql-client</code> — MySQL の起動待ち確認（後述の <code>migrate.sh</code>）に使う <code>mysql</code> コマンドを導入します。</li>
+<li><code>golang-migrate</code> — バージョン番号付きの SQL ファイルを順に適用する、デファクトスタンダードのマイグレーションツールです。</li>
+<li><code>COPY . .</code> — <code>history/</code> 配下のマイグレーション SQL や <code>migrate.sh</code> をイメージに取り込みます。</li>
+</ul>
+<h3 id="sqlhistory">マイグレーション SQL（history/）<a class="headerlink" href="#sqlhistory" title="Permanent link">&para;</a></h3>
+<p>マイグレーションは <code>apps/taskapp/containers/migrator/history/</code> に、<code>&lt;連番&gt;_&lt;名前&gt;.up.sql</code> / <code>.down.sql</code> のペアで配置されています。<code>up</code> は適用（前進）、<code>down</code> は取り消し（後退）を表します。</p>
+<p>まず <code>1001_init.up.sql</code> で、アプリケーションの中心となる <code>task</code> テーブルを作成します。</p>
+<div class="highlight"><pre><span></span><code><span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">task</span>
+<span class="p">(</span>
+<span class="w">    </span><span class="o">`</span><span class="n">id</span><span class="o">`</span><span class="w">      </span><span class="nb">CHAR</span><span class="p">(</span><span class="mi">26</span><span class="p">)</span><span class="w">     </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="w"> </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'ULID 26bytes'</span><span class="p">,</span>
+<span class="w">    </span><span class="o">`</span><span class="n">title</span><span class="o">`</span><span class="w">   </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">191</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="w"> </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'タイトル'</span><span class="p">,</span>
+<span class="w">    </span><span class="o">`</span><span class="n">content</span><span class="o">`</span><span class="w"> </span><span class="nb">TEXT</span><span class="w">         </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="w"> </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'内容'</span><span class="p">,</span>
+<span class="w">    </span><span class="o">`</span><span class="n">status</span><span class="o">`</span><span class="w">  </span><span class="n">ENUM</span><span class="p">(</span><span class="s1">'BACKLOG'</span><span class="p">,</span><span class="w"> </span><span class="s1">'PROGRESS'</span><span class="p">,</span><span class="w"> </span><span class="s1">'DONE'</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="w"> </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'ステータス'</span><span class="p">,</span>
+<span class="w">    </span><span class="o">`</span><span class="n">created</span><span class="o">`</span><span class="w"> </span><span class="n">DATETIME</span><span class="w">     </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="w"> </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'作成時間'</span><span class="p">,</span>
+<span class="w">    </span><span class="o">`</span><span class="n">updated</span><span class="o">`</span><span class="w"> </span><span class="n">DATETIME</span><span class="w">     </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="w"> </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'更新時間'</span><span class="p">,</span>
+<span class="w">    </span><span class="k">PRIMARY</span><span class="w"> </span><span class="k">KEY</span><span class="w"> </span><span class="p">(</span><span class="o">`</span><span class="n">id</span><span class="o">`</span><span class="p">)</span>
+<span class="p">)</span><span class="w"> </span><span class="n">ENGINE</span><span class="o">=</span><span class="n">InnoDB</span><span class="w"> </span><span class="k">DEFAULT</span><span class="w"> </span><span class="n">CHARSET</span><span class="o">=</span><span class="n">utf8mb4</span><span class="w"> </span><span class="k">COLLATE</span><span class="o">=</span><span class="n">utf8mb4_unicode_ci</span><span class="p">;</span>
+</code></pre></div>
+<p><code>id</code> は ULID（26 文字）を主キーとし、<code>status</code> はタスクの状態を表す ENUM 型です。対応する <code>1001_init.down.sql</code> は、このテーブルを削除します。</p>
+<div class="highlight"><pre><span></span><code><span class="k">DROP</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="k">IF</span><span class="w"> </span><span class="k">EXISTS</span><span class="w"> </span><span class="o">`</span><span class="n">task</span><span class="o">`</span><span class="p">;</span>
+</code></pre></div>
+<p>次の <code>1002_index_status.up.sql</code> では、状態での絞り込みを高速化するため <code>status</code> 列にインデックスを追加します。4.2 で有効化したスロークエリログの <code>log_queries_not_using_indexes</code> が、このインデックスの必要性に気付くきっかけになります。</p>
+<div class="highlight"><pre><span></span><code><span class="k">ALTER</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">task</span><span class="w"> </span><span class="k">ADD</span><span class="w"> </span><span class="k">INDEX</span><span class="w"> </span><span class="n">idx_status</span><span class="w"> </span><span class="p">(</span><span class="o">`</span><span class="n">status</span><span class="o">`</span><span class="p">);</span>
+</code></pre></div>
+<p><code>1002_index_status.down.sql</code> はこのインデックスを取り消します。</p>
+<div class="highlight"><pre><span></span><code><span class="k">ALTER</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">task</span><span class="w"> </span><span class="k">DROP</span><span class="w"> </span><span class="k">INDEX</span><span class="w"> </span><span class="n">idx_status</span><span class="p">;</span>
+</code></pre></div>
+<p>最後に <code>1003_test_data.up.sql</code> で、開発・動作確認用のテストデータを投入します。</p>
+<div class="highlight"><pre><span></span><code><span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">task</span><span class="w"> </span><span class="p">(</span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">title</span><span class="p">,</span><span class="w"> </span><span class="n">content</span><span class="p">,</span><span class="w"> </span><span class="n">status</span><span class="p">,</span><span class="w"> </span><span class="n">created</span><span class="p">,</span><span class="w"> </span><span class="n">updated</span><span class="p">)</span>
+<span class="k">VALUES</span><span class="w"> </span><span class="p">(</span><span class="s1">'01H4QEZ39FBP67SS9V042ZJ5H1'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Dockerのインストール'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Docker Desktopでのローカル開発環境準備'</span><span class="p">,</span><span class="w"> </span><span class="s1">'DONE'</span><span class="p">,</span><span class="w"> </span><span class="n">NOW</span><span class="p">(),</span><span class="w"> </span><span class="n">NOW</span><span class="p">()),</span>
+<span class="w">       </span><span class="p">(</span><span class="s1">'01H4QEZ39FZVW6Y6HVQDHQ192K'</span><span class="p">,</span><span class="w"> </span><span class="s1">'asdfのインストール'</span><span class="p">,</span><span class="w"> </span><span class="s1">'asdfでのツールの管理'</span><span class="p">,</span><span class="w"> </span><span class="s1">'DONE'</span><span class="p">,</span><span class="w"> </span><span class="n">NOW</span><span class="p">(),</span><span class="w"> </span><span class="n">NOW</span><span class="p">()),</span>
+<span class="w">       </span><span class="p">(</span><span class="s1">'01H4QEZ39F0MCJERZ7BFHSG92E'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Kubernetesの検証'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Kubernetesをどのように導入するか'</span><span class="p">,</span><span class="w"> </span><span class="s1">'PROGRESS'</span><span class="p">,</span><span class="w"> </span><span class="n">NOW</span><span class="p">(),</span><span class="w"> </span><span class="n">NOW</span><span class="p">()),</span>
+<span class="w">       </span><span class="c1">-- ... 以下、テストデータが続く（apps/taskapp/containers/migrator/history/1003_test_data.up.sql 参照）</span>
+<span class="w">       </span><span class="p">(</span><span class="s1">'01H4QEZ39FKNA78DZQ6CGSCJJM'</span><span class="p">,</span><span class="w"> </span><span class="s1">'OrbStackの検証'</span><span class="p">,</span><span class="w"> </span><span class="s1">'OrbStackでの開発環境を検証'</span><span class="p">,</span><span class="w"> </span><span class="s1">'BACKLOG'</span><span class="p">,</span><span class="w"> </span><span class="n">NOW</span><span class="p">(),</span><span class="w"> </span><span class="n">NOW</span><span class="p">());</span>
+</code></pre></div>
+<p>このように、スキーマの変更を「足し算」できる SQL ファイルの積み重ねとして管理することで、データベースの変更履歴がコードとして残り、誰がいつ実行しても同じ状態を再現できます。</p>
+<h3 id="migratesh">migrate.sh<a class="headerlink" href="#migratesh" title="Permanent link">&para;</a></h3>
+<p>マイグレーションの実行手順は <code>apps/taskapp/containers/migrator/migrate.sh</code> にまとめられています。</p>
+<div class="highlight"><pre><span></span><code><span class="ch">#!/usr/bin/env bash</span>
+
+<span class="nb">set</span><span class="w"> </span>-o<span class="w"> </span>errexit
+<span class="nb">set</span><span class="w"> </span>-o<span class="w"> </span>nounset
+<span class="nb">set</span><span class="w"> </span>-o<span class="w"> </span>pipefail
+
+<span class="k">if</span><span class="w"> </span><span class="o">[</span><span class="w"> </span><span class="s2">"</span><span class="nv">$#</span><span class="s2">"</span><span class="w"> </span>-ne<span class="w"> </span><span class="m">6</span><span class="w"> </span><span class="o">]</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
+<span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"usage: </span><span class="nv">$0</span><span class="s2"> &lt;db_host&gt; &lt;db_port&gt; &lt;db_name&gt; &lt;username&gt; &lt;password&gt; &lt;command&gt;"</span>
+<span class="w">  </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span>
+<span class="k">fi</span>
+
+<span class="nv">db_host</span><span class="o">=</span><span class="nv">$1</span>
+<span class="nv">db_port</span><span class="o">=</span><span class="nv">$2</span>
+<span class="nv">db_name</span><span class="o">=</span><span class="nv">$3</span>
+<span class="nv">db_username</span><span class="o">=</span><span class="nv">$4</span>
+
+<span class="k">if</span><span class="w"> </span><span class="o">[</span><span class="w"> </span>-e<span class="w"> </span><span class="s2">"</span><span class="nv">$5</span><span class="s2">"</span><span class="w"> </span><span class="o">]</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
+<span class="w">  </span><span class="nv">db_password</span><span class="o">=</span><span class="sb">`</span>cat<span class="w"> </span><span class="nv">$5</span><span class="sb">`</span>
+<span class="k">else</span>
+<span class="w">  </span><span class="nv">db_password</span><span class="o">=</span><span class="nv">$5</span>
+<span class="k">fi</span>
+
+<span class="nv">command</span><span class="o">=</span><span class="nv">$6</span>
+
+<span class="nb">echo</span><span class="w"> </span><span class="s2">"Waiting for MySQL to start..."</span>
+<span class="k">until</span><span class="w"> </span>mysql<span class="w"> </span>-h<span class="w"> </span><span class="nv">$db_host</span><span class="w"> </span>-P<span class="w"> </span><span class="nv">$db_port</span><span class="w"> </span>-u<span class="w"> </span><span class="nv">$db_username</span><span class="w"> </span>-p<span class="nv">$db_password</span><span class="w"> </span>-e<span class="w"> </span><span class="s2">"show databases;"</span><span class="w"> </span><span class="p">&amp;</span>&gt;<span class="w"> </span>/dev/null<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">  </span>&gt;<span class="p">&amp;</span><span class="m">2</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"MySQL is unavailable - sleeping"</span>
+<span class="w">  </span>sleep<span class="w"> </span><span class="m">1</span>
+<span class="k">done</span>
+<span class="nb">echo</span><span class="w"> </span><span class="s2">"MySQL is up - executing command"</span>
+
+migrate<span class="w"> </span>-path<span class="w"> </span>./history<span class="w"> </span>-database<span class="w"> </span>mysql://<span class="nv">$db_username</span>:<span class="nv">$db_password</span>@tcp<span class="se">\(</span><span class="nv">$db_host</span>:<span class="nv">$db_port</span><span class="se">\)</span>/<span class="nv">$db_name</span><span class="w"> </span><span class="nv">$command</span>
+</code></pre></div>
+<p>このスクリプトには、初期化ジョブを安全に実行するための工夫が詰まっています。</p>
+<ul>
+<li><code>set -o errexit / nounset / pipefail</code> — エラーや未定義変数があれば即座に失敗させ、問題を握りつぶしません。</li>
+<li><strong>パスワードのファイル対応</strong> — 第 5 引数がファイルパスとして存在すれば、その中身をパスワードとして読み込みます（<code>/run/secrets/...</code> を渡すケース）。これにより 4.6 の <code>secrets</code> と連携できます。</li>
+<li><strong>MySQL の起動待ち</strong> — <code>until mysql ... ; do sleep 1; done</code> のループで、MySQL が応答するまで待ってからマイグレーションを実行します。コンテナの起動順序だけでは「起動済み」と「受付可能」のズレが残るため、このリトライが信頼性を支えます。</li>
+<li><code>migrate -path ./history</code> — <code>history/</code> 配下の SQL を連番順に適用します。最後の <code>$command</code>（<code>up</code> など）で前進・後退を切り替えます。</li>
+</ul>
+<p><code>compose.yaml</code> 側では、この <code>migrate.sh</code> を <code>up</code> コマンドで呼び出しています（抜粋）。</p>
+<div class="highlight"><pre><span></span><code><span class="w">  </span><span class="nt">migrator</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">build</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">context</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./containers/migrator</span>
+<span class="w">    </span><span class="nt">depends_on</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mysql</span>
+<span class="w">    </span><span class="nt">environment</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">DB_HOST</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mysql</span>
+<span class="w">      </span><span class="nt">DB_NAME</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">taskapp</span>
+<span class="w">      </span><span class="nt">DB_PORT</span><span class="p">:</span><span class="w"> </span><span class="s">"3306"</span>
+<span class="w">      </span><span class="nt">DB_USERNAME</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">taskapp_user</span>
+<span class="w">    </span><span class="nt">command</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">&gt;</span>
+<span class="w">        </span><span class="no">sh -c '</span>
+<span class="w">            </span><span class="no">bash /migrator/migrate.sh $$DB_HOST $$DB_PORT $$DB_NAME $$DB_USERNAME /run/secrets/mysql_user_password up</span>
+<span class="w">        </span><span class="no">'</span>
+<span class="w">    </span><span class="nt">secrets</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mysql_user_password</span>
+</code></pre></div>
+<p><code>DB_HOST: mysql</code> のように、接続先をサービス名で指定している点に注目してください。Docker Compose は、同じネットワーク上のサービス名を名前解決できるため、IP アドレスを知らなくても <code>mysql</code> という名前で MySQL コンテナに接続できます。これが複数コンテナ間連携の基本です。</p>
+<hr />
+<h2 id="44-api-web">4.4 API サーバと Web サーバの構築<a class="headerlink" href="#44-api-web" title="Permanent link">&para;</a></h2>
+<p>データベースの準備ができたら、その上で動くアプリケーション本体、API サーバと Web サーバを構築します。taskapp はモノレポ構成で、Go で書かれた複数のアプリケーションを 1 つのコードベースから個別のバイナリとしてビルドします。</p>
+<h3 id="go">Go アプリケーションの構成<a class="headerlink" href="#go" title="Permanent link">&para;</a></h3>
+<p>エントリポイントは <code>apps/taskapp/cmd/</code> 配下に、<code>api</code> / <code>web</code> / <code>tools</code> の 3 つが用意されています。いずれも共通の CLI フレームワーク（<code>pkg/cli</code>）を使い、サブコマンドを登録する形になっています。</p>
+<p>API サーバ（<code>apps/taskapp/cmd/api/main.go</code>）は、<code>server</code> と <code>config</code> のサブコマンドを持ちます。</p>
+<div class="highlight"><pre><span></span><code><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="s">"log"</span>
+
+<span class="w">    </span><span class="s">"github.com/gihyodocker/taskapp/pkg/app/api/cmd/config"</span>
+<span class="w">    </span><span class="s">"github.com/gihyodocker/taskapp/pkg/app/api/cmd/server"</span>
+<span class="w">    </span><span class="s">"github.com/gihyodocker/taskapp/pkg/cli"</span>
+<span class="p">)</span>
+
+<span class="kd">func</span><span class="w"> </span><span class="nx">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">c</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">cli</span><span class="p">.</span><span class="nx">NewCLI</span><span class="p">(</span><span class="s">"taskapp-api"</span><span class="p">,</span><span class="w"> </span><span class="s">"The API application of taskapp"</span><span class="p">)</span>
+<span class="w">    </span><span class="nx">c</span><span class="p">.</span><span class="nx">AddCommands</span><span class="p">(</span>
+<span class="w">        </span><span class="nx">server</span><span class="p">.</span><span class="nx">NewCommand</span><span class="p">(),</span>
+<span class="w">        </span><span class="nx">config</span><span class="p">.</span><span class="nx">NewCommand</span><span class="p">(),</span>
+<span class="w">    </span><span class="p">)</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">c</span><span class="p">.</span><span class="nx">Execute</span><span class="p">();</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nx">log</span><span class="p">.</span><span class="nx">Fatal</span><span class="p">(</span><span class="nx">err</span><span class="p">)</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>Web サーバ（<code>apps/taskapp/cmd/web/main.go</code>）は <code>server</code> サブコマンドのみを持つ、よりシンプルな構成です。</p>
+<div class="highlight"><pre><span></span><code><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="s">"log"</span>
+
+<span class="w">    </span><span class="s">"github.com/gihyodocker/taskapp/pkg/app/web/cmd/server"</span>
+<span class="w">    </span><span class="s">"github.com/gihyodocker/taskapp/pkg/cli"</span>
+<span class="p">)</span>
+
+<span class="kd">func</span><span class="w"> </span><span class="nx">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">c</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">cli</span><span class="p">.</span><span class="nx">NewCLI</span><span class="p">(</span><span class="s">"taskapp-web"</span><span class="p">,</span><span class="w"> </span><span class="s">"The web application of taskapp"</span><span class="p">)</span>
+<span class="w">    </span><span class="nx">c</span><span class="p">.</span><span class="nx">AddCommands</span><span class="p">(</span>
+<span class="w">        </span><span class="nx">server</span><span class="p">.</span><span class="nx">NewCommand</span><span class="p">(),</span>
+<span class="w">    </span><span class="p">)</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">c</span><span class="p">.</span><span class="nx">Execute</span><span class="p">();</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nx">log</span><span class="p">.</span><span class="nx">Fatal</span><span class="p">(</span><span class="nx">err</span><span class="p">)</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>なお、<code>apps/taskapp/cmd/tools/main.go</code> は MySQL 関連のユーティリティをまとめた補助ツールで、開発時のメンテナンス作業に使います。</p>
+<div class="highlight"><pre><span></span><code><span class="kn">package</span><span class="w"> </span><span class="nx">main</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="s">"log"</span>
+
+<span class="w">    </span><span class="s">"github.com/gihyodocker/taskapp/pkg/app/tools/cmd/mysql"</span>
+<span class="w">    </span><span class="s">"github.com/gihyodocker/taskapp/pkg/cli"</span>
+<span class="p">)</span>
+
+<span class="kd">func</span><span class="w"> </span><span class="nx">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">c</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">cli</span><span class="p">.</span><span class="nx">NewCLI</span><span class="p">(</span><span class="s">"taskapp-tools"</span><span class="p">,</span><span class="w"> </span><span class="s">"The utility tools of taskapp"</span><span class="p">)</span>
+<span class="w">    </span><span class="nx">c</span><span class="p">.</span><span class="nx">AddCommands</span><span class="p">(</span>
+<span class="w">        </span><span class="nx">mysql</span><span class="p">.</span><span class="nx">NewCommand</span><span class="p">(),</span>
+<span class="w">    </span><span class="p">)</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">c</span><span class="p">.</span><span class="nx">Execute</span><span class="p">();</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nx">log</span><span class="p">.</span><span class="nx">Fatal</span><span class="p">(</span><span class="nx">err</span><span class="p">)</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<h3 id="api-dockerfile">API サーバの Dockerfile<a class="headerlink" href="#api-dockerfile" title="Permanent link">&para;</a></h3>
+<p><code>apps/taskapp/containers/api/Dockerfile</code> は、Go のソースをコンテナ内でビルドして実行する構成です。</p>
+<div class="highlight"><pre><span></span><code><span class="k">FROM</span><span class="w"> </span><span class="s">golang:1.21.6</span>
+
+<span class="k">WORKDIR</span><span class="w"> </span><span class="s">/go/src/github.com/gihyodocker/taskapp</span>
+
+<span class="k">COPY</span><span class="w"> </span>./cmd<span class="w"> </span>./cmd
+<span class="k">COPY</span><span class="w"> </span>./pkg<span class="w"> </span>./pkg
+<span class="k">COPY</span><span class="w"> </span>go.mod<span class="w"> </span>.
+<span class="k">COPY</span><span class="w"> </span>go.sum<span class="w"> </span>.
+<span class="k">COPY</span><span class="w"> </span>Makefile<span class="w"> </span>.
+
+<span class="k">RUN</span><span class="w"> </span>make<span class="w"> </span>mod
+<span class="k">RUN</span><span class="w"> </span>make<span class="w"> </span>vendor
+<span class="k">RUN</span><span class="w"> </span>make<span class="w"> </span>build-api
+
+<span class="k">ENTRYPOINT</span><span class="w"> </span><span class="p">[</span><span class="s2">"./bin/api"</span><span class="p">]</span>
+</code></pre></div>
+<p>必要なソース（<code>cmd</code> / <code>pkg</code> / <code>go.mod</code> / <code>go.sum</code> / <code>Makefile</code>）だけをコピーし、<code>make</code> 経由で依存解決とビルドを行い、生成した <code>./bin/api</code> を <code>ENTRYPOINT</code> に設定しています。<code>compose.yaml</code> の <code>command</code> で <code>server --config-file=...</code> を渡すことで、<code>ENTRYPOINT</code>（バイナリ）＋ <code>command</code>（引数）の形で API サーバが起動します。</p>
+<h3 id="web-dockerfile">Web サーバの Dockerfile<a class="headerlink" href="#web-dockerfile" title="Permanent link">&para;</a></h3>
+<p><code>apps/taskapp/containers/web/Dockerfile</code> は API とほぼ同じですが、画面用の静的ファイルである <code>assets</code> を追加でコピーする点が異なります。</p>
+<div class="highlight"><pre><span></span><code><span class="k">FROM</span><span class="w"> </span><span class="s">golang:1.21.6</span>
+
+<span class="k">WORKDIR</span><span class="w"> </span><span class="s">/go/src/github.com/gihyodocker/taskapp</span>
+
+<span class="k">COPY</span><span class="w"> </span>./cmd<span class="w"> </span>./cmd
+<span class="k">COPY</span><span class="w"> </span>./pkg<span class="w"> </span>./pkg
+<span class="k">COPY</span><span class="w"> </span>go.mod<span class="w"> </span>.
+<span class="k">COPY</span><span class="w"> </span>go.sum<span class="w"> </span>.
+<span class="k">COPY</span><span class="w"> </span>Makefile<span class="w"> </span>.
+<span class="k">COPY</span><span class="w"> </span>./assets<span class="w"> </span>./assets
+
+<span class="k">RUN</span><span class="w"> </span>make<span class="w"> </span>mod
+<span class="k">RUN</span><span class="w"> </span>make<span class="w"> </span>vendor
+<span class="k">RUN</span><span class="w"> </span>make<span class="w"> </span>build-web
+
+<span class="k">ENTRYPOINT</span><span class="w"> </span><span class="p">[</span><span class="s2">"./bin/web"</span><span class="p">]</span>
+</code></pre></div>
+<p>この <code>assets</code> は後ほど名前付きボリューム経由で nginx-web と共有され、静的ファイルを nginx 側から直接配信できるようにします（<a href="#45-リバースプロキシの構築">4.5</a> / <a href="#46-複数コンテナ構成でタスクアプリを実行する">4.6</a> 参照）。</p>
+<h3 id="_6">サービス間の接続<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h3>
+<p><code>compose.yaml</code> における api / web の定義（抜粋）を見ると、サービス同士がサービス名で接続していることがわかります。</p>
+<div class="highlight"><pre><span></span><code><span class="w">  </span><span class="nt">api</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">build</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">context</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">.</span>
+<span class="w">      </span><span class="nt">dockerfile</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./containers/api/Dockerfile</span>
+<span class="w">    </span><span class="nt">depends_on</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mysql</span>
+<span class="w">    </span><span class="nt">command</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"server"</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"--config-file=/run/secrets/api_config"</span>
+<span class="w">    </span><span class="nt">secrets</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">api_config</span>
+
+<span class="w">  </span><span class="nt">web</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">build</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">context</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">.</span>
+<span class="w">      </span><span class="nt">dockerfile</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./containers/web/Dockerfile</span>
+<span class="w">    </span><span class="nt">depends_on</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">nginx-api</span>
+<span class="w">    </span><span class="nt">command</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"server"</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"--api-address=http://nginx-api:80"</span>
+<span class="w">    </span><span class="nt">volumes</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">assets_data:/go/src/github.com/gihyodocker/taskapp/assets</span>
+</code></pre></div>
+<p>ここで重要なのは、web が API に直接つながるのではなく、<code>--api-address=http://nginx-api:80</code> のように <strong>nginx-api（リバースプロキシ）経由で接続している</strong> 点です。アプリケーションは「具体的な API インスタンス」ではなく「プロキシという窓口」を相手にするため、API 側を増減させてもクライアントの設定を変える必要がありません。この間接化が、次節のリバースプロキシの存在意義につながります。</p>
+<p>なお、api は接続情報などを <code>--config-file=/run/secrets/api_config</code> から読み込みます。設定ファイルもパスワードと同様に <code>secrets</code> として安全に注入されます。</p>
+<hr />
+<h2 id="45">4.5 リバースプロキシの構築<a class="headerlink" href="#45" title="Permanent link">&para;</a></h2>
+<p>taskapp には、<code>nginx-api</code> と <code>nginx-web</code> という 2 つのリバースプロキシがあります。リバースプロキシは、クライアントとアプリケーションサーバの間に立ち、リクエストを適切なバックエンドへ振り分ける役割を担います。これにより、バックエンドの台数や配置を隠蔽し、ロードバランスやアクセスログの一元管理が可能になります。</p>
+<h3 id="dockerfile_2">Dockerfile<a class="headerlink" href="#dockerfile_2" title="Permanent link">&para;</a></h3>
+<p><code>apps/taskapp/containers/nginx-api/Dockerfile</code> と <code>apps/taskapp/containers/nginx-web/Dockerfile</code> は同一で、公式 nginx イメージに設定ファイルをコピーし、不要なデフォルト設定を削除するだけです。</p>
+<div class="highlight"><pre><span></span><code><span class="k">FROM</span><span class="w"> </span><span class="s">nginx:1.25.1</span>
+
+<span class="k">COPY</span><span class="w"> </span>./etc/nginx<span class="w"> </span>/etc/nginx
+<span class="k">RUN</span><span class="w"> </span>rm<span class="w"> </span>/etc/nginx/conf.d/default.conf
+</code></pre></div>
+<h3 id="_7">テンプレートによる設定<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h3>
+<p>nginx 公式イメージには、起動時に <code>/etc/nginx/templates/*.template</code> 内の <code>${VAR}</code> を環境変数で置換し、<code>/etc/nginx/conf.d/</code> に展開する仕組みがあります。taskapp はこれを活用し、設定を「ログ定義」「アップストリーム定義」「バーチャルホスト定義」の 3 つのテンプレートに分けています。ファイル名の連番（10 / 20 / 30）は展開・読み込み順を表します。</p>
+<h4 id="10-logconftemplate">10-log.conf.template（ログ定義）<a class="headerlink" href="#10-logconftemplate" title="Permanent link">&para;</a></h4>
+<p><code>apps/taskapp/containers/nginx-api/etc/nginx/templates/10-log.conf.template</code>（nginx-web 側も同一）では、構造化された JSON 形式のアクセスログを定義しています。</p>
+<div class="highlight"><pre><span></span><code><span class="k">log_format</span><span class="w"> </span><span class="s">json</span><span class="w"> </span><span class="s">escape=json</span><span class="w"> </span><span class="s">'</span><span class="p">{</span><span class="kn">'</span>
+<span class="w">    </span><span class="s">'"time":</span><span class="w"> </span><span class="s">"</span><span class="nv">$time_local",'</span>
+<span class="w">    </span><span class="s">'"remote_addr":</span><span class="w"> </span><span class="s">"</span><span class="nv">$remote_addr",'</span>
+<span class="w">    </span><span class="s">'"host":</span><span class="w"> </span><span class="s">"</span><span class="nv">$host",'</span>
+<span class="w">    </span><span class="s">'"status":</span><span class="w"> </span><span class="s">"</span><span class="nv">$status",'</span>
+<span class="w">    </span><span class="s">'"request_method":</span><span class="w"> </span><span class="s">"</span><span class="nv">$request_method",'</span>
+<span class="w">    </span><span class="s">'"request_uri":</span><span class="w"> </span><span class="s">"</span><span class="nv">$request_uri",'</span>
+<span class="w">    </span><span class="s">'"request_time":</span><span class="w"> </span><span class="s">"</span><span class="nv">$request_time",'</span>
+<span class="w">    </span><span class="s">'"upstream_response_time":</span><span class="w"> </span><span class="s">"</span><span class="nv">$upstream_response_time",'</span>
+<span class="w">    </span><span class="s">'"http_user_agent":</span><span class="w"> </span><span class="s">"</span><span class="nv">$http_user_agent"'</span>
+<span class="w">    </span><span class="s">//</span><span class="w"> </span><span class="s">...</span><span class="w"> </span><span class="s">実際のフィールドはより多い（テンプレート全文を参照）</span>
+<span class="s">'</span><span class="err">}</span><span class="s">'</span><span class="p">;</span>
+</code></pre></div>
+<p>ログを JSON で出力しておくと、ログ収集基盤での解析やフィルタリングが容易になります。<code>upstream_response_time</code> を含めることで、バックエンドの応答性能も追跡できます。</p>
+<h4 id="20-upstreamconftemplate">20-upstream.conf.template（アップストリーム定義）<a class="headerlink" href="#20-upstreamconftemplate" title="Permanent link">&para;</a></h4>
+<p><code>apps/taskapp/containers/nginx-api/etc/nginx/templates/20-upstream.conf.template</code>（nginx-web 側も同一）では、振り分け先のバックエンドを環境変数で定義しています。</p>
+<div class="highlight"><pre><span></span><code><span class="k">upstream</span><span class="w"> </span><span class="s">backend</span><span class="w"> </span><span class="p">{</span>
+<span class="w">   </span><span class="kn">server</span><span class="w"> </span><span class="nv">${BACKEND_HOST}</span><span class="w"> </span><span class="s">max_fails=</span><span class="nv">${BACKEND_MAX_FAILS}</span><span class="w"> </span><span class="s">fail_timeout=</span><span class="nv">${BACKEND_FAIL_TIMEOUT}</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+<p><code>max_fails</code> と <code>fail_timeout</code> により、バックエンドが連続して失敗した場合に一時的に振り分けから外す、簡易的なヘルスチェックとフェイルオーバーが効きます。<code>${BACKEND_HOST}</code> は <code>compose.yaml</code> の環境変数（nginx-api なら <code>api:8180</code>、nginx-web なら <code>web:8280</code>）で注入されます。</p>
+<h4 id="30-vhostconftemplate">30-vhost.conf.template（バーチャルホスト定義）<a class="headerlink" href="#30-vhostconftemplate" title="Permanent link">&para;</a></h4>
+<p>API 用の <code>apps/taskapp/containers/nginx-api/etc/nginx/templates/30-vhost.conf.template</code> は、すべてのリクエストを <code>backend</code>（= api）へ転送します。</p>
+<div class="highlight"><pre><span></span><code><span class="k">server</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kn">listen</span><span class="w"> </span><span class="nv">${NGINX_PORT}</span><span class="p">;</span>
+<span class="w">    </span><span class="kn">server_name</span><span class="w"> </span><span class="nv">${SERVER_NAME}</span><span class="p">;</span>
+
+<span class="w">    </span><span class="kn">location</span><span class="w"> </span><span class="s">/</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kn">proxy_pass</span><span class="w"> </span><span class="s">http://backend</span><span class="p">;</span>
+<span class="w">        </span><span class="kn">proxy_set_header</span><span class="w"> </span><span class="s">Host</span><span class="w"> </span><span class="nv">$host</span><span class="p">;</span>
+<span class="w">        </span><span class="kn">proxy_set_header</span><span class="w"> </span><span class="s">X-Forwarded-For</span><span class="w"> </span><span class="nv">$remote_addr</span><span class="p">;</span>
+<span class="w">        </span><span class="kn">access_log</span><span class="w"> </span><span class="s">/dev/stdout</span><span class="w"> </span><span class="s">json</span><span class="p">;</span>
+<span class="w">        </span><span class="kn">error_log</span><span class="w">  </span><span class="s">/dev/stderr</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>一方、Web 用の <code>apps/taskapp/containers/nginx-web/etc/nginx/templates/30-vhost.conf.template</code> には、静的ファイルを nginx が直接配信する <code>location /assets/</code> が追加されています。</p>
+<div class="highlight"><pre><span></span><code><span class="k">server</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kn">listen</span><span class="w"> </span><span class="nv">${NGINX_PORT}</span><span class="p">;</span>
+<span class="w">    </span><span class="kn">server_name</span><span class="w"> </span><span class="nv">${SERVER_NAME}</span><span class="p">;</span>
+
+<span class="w">    </span><span class="kn">location</span><span class="w"> </span><span class="s">/assets/</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kn">alias</span><span class="w"> </span><span class="nv">${ASSETS_DIR}/</span><span class="p">;</span>
+<span class="w">        </span><span class="kn">access_log</span><span class="w"> </span><span class="s">/dev/stdout</span><span class="w"> </span><span class="s">json</span><span class="p">;</span>
+<span class="w">        </span><span class="kn">error_log</span><span class="w">  </span><span class="s">/dev/stderr</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kn">location</span><span class="w"> </span><span class="s">/</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kn">proxy_pass</span><span class="w"> </span><span class="s">http://backend</span><span class="p">;</span>
+<span class="w">        </span><span class="kn">proxy_set_header</span><span class="w"> </span><span class="s">Host</span><span class="w"> </span><span class="nv">$host</span><span class="p">;</span>
+<span class="w">        </span><span class="kn">proxy_set_header</span><span class="w"> </span><span class="s">X-Forwarded-For</span><span class="w"> </span><span class="nv">$remote_addr</span><span class="p">;</span>
+<span class="w">        </span><span class="kn">access_log</span><span class="w"> </span><span class="s">/dev/stdout</span><span class="w"> </span><span class="s">json</span><span class="p">;</span>
+<span class="w">        </span><span class="kn">error_log</span><span class="w">  </span><span class="s">/dev/stderr</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p><code>/assets/</code> 以下へのリクエストは Web サーバ（Go）まで届かせず、nginx-web が <code>${ASSETS_DIR}</code>（= 共有ボリューム <code>assets_data</code>）から直接返します。画像や CSS のような静的ファイルはアプリケーションを通さない方が高速で、アプリケーションサーバの負荷も下がります。アクセスログ・エラーログは標準出力・標準エラー（<code>/dev/stdout</code> / <code>/dev/stderr</code>）に流しているため、<code>docker compose logs</code> でそのまま確認できます。</p>
+<hr />
+<h2 id="46">4.6 複数コンテナ構成でタスクアプリを実行する<a class="headerlink" href="#46" title="Permanent link">&para;</a></h2>
+<p>ここまでで 6 つのコンテナの中身が揃いました。最後に、それらを 1 つのシステムとして束ねる <code>apps/taskapp/compose.yaml</code> の全体像を確認し、<code>docker compose up</code> で起動する流れを追います。</p>
+<h3 id="composeyaml_1">compose.yaml の全体<a class="headerlink" href="#composeyaml_1" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="nt">version</span><span class="p">:</span><span class="w"> </span><span class="s">'3.9'</span>
+<span class="nt">services</span><span class="p">:</span>
+
+<span class="w">  </span><span class="nt">mysql</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">build</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">context</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./containers/mysql</span>
+<span class="w">    </span><span class="nt">environment</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">MYSQL_ROOT_PASSWORD_FILE</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/run/secrets/mysql_root_password</span>
+<span class="w">      </span><span class="nt">MYSQL_DATABASE</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">taskapp</span>
+<span class="w">      </span><span class="nt">MYSQL_USER</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">taskapp_user</span>
+<span class="w">      </span><span class="nt">MYSQL_PASSWORD_FILE</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/run/secrets/mysql_user_password</span>
+<span class="w">    </span><span class="nt">secrets</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mysql_root_password</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mysql_user_password</span>
+<span class="w">    </span><span class="nt">volumes</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mysql_data:/var/lib/mysql</span>
+<span class="w">    </span><span class="nt">ports</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"3306:3306"</span>
+
+<span class="w">  </span><span class="nt">migrator</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">build</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">context</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./containers/migrator</span>
+<span class="w">    </span><span class="nt">depends_on</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mysql</span>
+<span class="w">    </span><span class="nt">environment</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">DB_HOST</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mysql</span>
+<span class="w">      </span><span class="nt">DB_NAME</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">taskapp</span>
+<span class="w">      </span><span class="nt">DB_PORT</span><span class="p">:</span><span class="w"> </span><span class="s">"3306"</span>
+<span class="w">      </span><span class="nt">DB_USERNAME</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">taskapp_user</span>
+<span class="w">    </span><span class="nt">command</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">&gt;</span>
+<span class="w">        </span><span class="no">sh -c '</span>
+<span class="w">            </span><span class="no">bash /migrator/migrate.sh $$DB_HOST $$DB_PORT $$DB_NAME $$DB_USERNAME /run/secrets/mysql_user_password up</span>
+<span class="w">        </span><span class="no">'</span>
+<span class="w">    </span><span class="nt">secrets</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mysql_user_password</span>
+
+<span class="w">  </span><span class="nt">api</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">build</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">context</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">.</span>
+<span class="w">      </span><span class="nt">dockerfile</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./containers/api/Dockerfile</span>
+<span class="w">    </span><span class="nt">depends_on</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mysql</span>
+<span class="w">    </span><span class="nt">healthcheck</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">test</span><span class="p">:</span><span class="w"> </span><span class="s">"curl</span><span class="nv"> </span><span class="s">-f</span><span class="nv"> </span><span class="s">http://localhost:8180/healthz</span><span class="nv"> </span><span class="s">||</span><span class="nv"> </span><span class="s">exit</span><span class="nv"> </span><span class="s">1"</span>
+<span class="w">      </span><span class="nt">interval</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10s</span>
+<span class="w">      </span><span class="nt">timeout</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10s</span>
+<span class="w">      </span><span class="nt">retries</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3</span>
+<span class="w">      </span><span class="nt">start_period</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">30s</span>
+<span class="w">    </span><span class="nt">command</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"server"</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"--config-file=/run/secrets/api_config"</span>
+<span class="w">    </span><span class="nt">secrets</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">api_config</span>
+
+<span class="w">  </span><span class="nt">nginx-api</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">build</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">context</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./containers/nginx-api</span>
+<span class="w">    </span><span class="nt">depends_on</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">api</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">condition</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">service_healthy</span>
+<span class="w">    </span><span class="nt">healthcheck</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">test</span><span class="p">:</span><span class="w"> </span><span class="s">"curl</span><span class="nv"> </span><span class="s">-H</span><span class="nv"> </span><span class="s">'Host:</span><span class="nv"> </span><span class="s">api'</span><span class="nv"> </span><span class="s">-f</span><span class="nv"> </span><span class="s">http://localhost:80/healthz</span><span class="nv"> </span><span class="s">||</span><span class="nv"> </span><span class="s">exit</span><span class="nv"> </span><span class="s">1"</span>
+<span class="w">      </span><span class="nt">interval</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10s</span>
+<span class="w">      </span><span class="nt">timeout</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10s</span>
+<span class="w">      </span><span class="nt">retries</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3</span>
+<span class="w">      </span><span class="nt">start_period</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">30s</span>
+<span class="w">    </span><span class="nt">environment</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">NGINX_PORT</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">80</span>
+<span class="w">      </span><span class="nt">SERVER_NAME</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">api</span>
+<span class="w">      </span><span class="nt">BACKEND_HOST</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">api:8180</span>
+<span class="w">      </span><span class="nt">BACKEND_MAX_FAILS</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3</span>
+<span class="w">      </span><span class="nt">BACKEND_FAIL_TIMEOUT</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10s</span>
+<span class="w">    </span><span class="nt">ports</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"9180:80"</span>
+
+<span class="w">  </span><span class="nt">web</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">build</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">context</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">.</span>
+<span class="w">      </span><span class="nt">dockerfile</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./containers/web/Dockerfile</span>
+<span class="w">    </span><span class="nt">depends_on</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">nginx-api</span>
+<span class="w">    </span><span class="nt">healthcheck</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">test</span><span class="p">:</span><span class="w"> </span><span class="s">"curl</span><span class="nv"> </span><span class="s">-f</span><span class="nv"> </span><span class="s">http://localhost:8280/healthz</span><span class="nv"> </span><span class="s">||</span><span class="nv"> </span><span class="s">exit</span><span class="nv"> </span><span class="s">1"</span>
+<span class="w">      </span><span class="nt">interval</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10s</span>
+<span class="w">      </span><span class="nt">timeout</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10s</span>
+<span class="w">      </span><span class="nt">retries</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3</span>
+<span class="w">      </span><span class="nt">start_period</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">30s</span>
+<span class="w">    </span><span class="nt">command</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"server"</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"--api-address=http://nginx-api:80"</span>
+<span class="w">    </span><span class="nt">volumes</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">assets_data:/go/src/github.com/gihyodocker/taskapp/assets</span>
+
+<span class="w">  </span><span class="nt">nginx-web</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">build</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">context</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./containers/nginx-web</span>
+<span class="w">    </span><span class="nt">depends_on</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">web</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">condition</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">service_healthy</span>
+<span class="w">    </span><span class="nt">healthcheck</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">test</span><span class="p">:</span><span class="w"> </span><span class="s">"curl</span><span class="nv"> </span><span class="s">-f</span><span class="nv"> </span><span class="s">http://localhost:80/healthz</span><span class="nv"> </span><span class="s">||</span><span class="nv"> </span><span class="s">exit</span><span class="nv"> </span><span class="s">1"</span>
+<span class="w">      </span><span class="nt">interval</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10s</span>
+<span class="w">      </span><span class="nt">timeout</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10s</span>
+<span class="w">      </span><span class="nt">retries</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3</span>
+<span class="w">      </span><span class="nt">start_period</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">30s</span>
+<span class="w">    </span><span class="nt">environment</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">NGINX_PORT</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">80</span>
+<span class="w">      </span><span class="nt">SERVER_NAME</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">localhost</span>
+<span class="w">      </span><span class="nt">ASSETS_DIR</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/var/www/assets</span>
+<span class="w">      </span><span class="nt">BACKEND_HOST</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">web:8280</span>
+<span class="w">      </span><span class="nt">BACKEND_MAX_FAILS</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3</span>
+<span class="w">      </span><span class="nt">BACKEND_FAIL_TIMEOUT</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10s</span>
+<span class="w">    </span><span class="nt">ports</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"9280:80"</span>
+<span class="w">    </span><span class="nt">volumes</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">assets_data:/var/www/assets</span>
+
+<span class="nt">secrets</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">mysql_root_password</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">file</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./secrets/mysql_root_password</span>
+<span class="w">  </span><span class="nt">mysql_user_password</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">file</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./secrets/mysql_user_password</span>
+<span class="w">  </span><span class="nt">api_config</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">file</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./api-config.yaml</span>
+
+<span class="nt">volumes</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">mysql_data</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">assets_data</span><span class="p">:</span>
+</code></pre></div>
+<h3 id="depends_on-healthcheck">depends_on と healthcheck で起動順序を制御する<a class="headerlink" href="#depends_on-healthcheck" title="Permanent link">&para;</a></h3>
+<p>複数コンテナ構成で厄介なのが「起動順序」です。MySQL が受付可能になる前に api が接続しようとすると失敗します。taskapp はこの問題を <code>depends_on</code> と <code>healthcheck</code> の組み合わせで解決しています。</p>
+<ul>
+<li>単純な <code>depends_on:</code>（リスト形式）は「コンテナの起動」までしか待ちません。<code>migrator</code> と <code>api</code> は <code>mysql</code> に対してこの形を使い、実際の受付可能の保証は <code>migrate.sh</code> のリトライや api 側の接続リトライに委ねています。</li>
+<li>一方、<code>nginx-api</code> は次のように <strong>ヘルスチェックの成功</strong> を待ってから起動します。</li>
+</ul>
+<div class="highlight"><pre><span></span><code><span class="w">  </span><span class="nt">nginx-api</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">depends_on</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">api</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">condition</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">service_healthy</span>
+</code></pre></div>
+<p>api 側には、応答可能かを確認する <code>healthcheck</code> が定義されています。</p>
+<div class="highlight"><pre><span></span><code><span class="w">    </span><span class="nt">healthcheck</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">test</span><span class="p">:</span><span class="w"> </span><span class="s">"curl</span><span class="nv"> </span><span class="s">-f</span><span class="nv"> </span><span class="s">http://localhost:8180/healthz</span><span class="nv"> </span><span class="s">||</span><span class="nv"> </span><span class="s">exit</span><span class="nv"> </span><span class="s">1"</span>
+<span class="w">      </span><span class="nt">interval</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10s</span>
+<span class="w">      </span><span class="nt">timeout</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10s</span>
+<span class="w">      </span><span class="nt">retries</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3</span>
+<span class="w">      </span><span class="nt">start_period</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">30s</span>
+</code></pre></div>
+<p><code>start_period: 30s</code> は起動直後の猶予期間で、この間の失敗はリトライ回数に数えません。<code>/healthz</code> への <code>curl</code> が成功して初めて「healthy」と判定され、<code>nginx-api</code> の起動が始まります。同様に web は nginx-api の healthy を、nginx-web は web の healthy を待ちます。こうして「内側から外側へ、準備ができたものから順に」起動する連鎖が組み上がります。</p>
+<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2ZXJzaW9uPSIxLjEiIGRhdGEtZGlhZ3JhbS10eXBlPSJDTEFTUyIgc3R5bGU9IndpZHRoOjM1N3B4O2hlaWdodDo2MjJweDtiYWNrZ3JvdW5kOiNGRkZGRkY7IiB3aWR0aD0iMzU3cHgiIGhlaWdodD0iNjIycHgiIHZpZXdCb3g9IjAgMCAzNTcgNjIyIiB6b29tQW5kUGFuPSJtYWduaWZ5IiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBjb250ZW50U3R5bGVUeXBlPSJ0ZXh0L2NzcyI+PD9wbGFudHVtbCAxLjIwMjYuMTA/PjxkZWZzLz48ZyBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgbGVuZ3RoQWRqdXN0PSJzcGFjaW5nIj48ZyBjbGFzcz0idGl0bGUiIGRhdGEtc291cmNlLWxpbmU9IjEiPjx0ZXh0IHg9IjEwIiB5PSIyMi45OTUiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjMzMC41MzgiIGZvbnQtd2VpZ2h0PSI3MDAiPui1t+WLlemghuW6j+OBrumAo+mOlu+8iGRlcGVuZHNfb24gLyBoZWFsdGhjaGVja++8iTwvdGV4dD48L2c+PCEtLWNsYXNzIG15c3FsLS0+PGcgY2xhc3M9ImVudGl0eSIgZGF0YS1xdWFsaWZpZWQtbmFtZT0ibXlzcWwiIGlkPSJlbnQwMDAxIiBkYXRhLXNvdXJjZS1saW5lPSIzIj48cmVjdCB4PSI5NC45NTMiIHk9IjQ0LjI5NyIgd2lkdGg9IjczLjk5MyIgaGVpZ2h0PSI0OCIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiByeD0iMi41IiByeT0iMi41Ii8+PGVsbGlwc2UgY3g9IjEwOS45NTMiIGN5PSI2MC4yOTciIHJ4PSIxMSIgcnk9IjExIiBmaWxsPSIjQUREMUIyIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PHBhdGggZD0iTTExMi45MjIsNjUuOTM4IFExMTIuMzQ0LDY2LjIzNCAxMTEuNzAzLDY2LjM3NSBRMTExLjA2Miw2Ni41MzEgMTEwLjM1OSw2Ni41MzEgUTEwNy44NTksNjYuNTMxIDEwNi41MzEsNjQuODkxIFExMDUuMjE5LDYzLjIzNCAxMDUuMjE5LDYwLjEwOSBRMTA1LjIxOSw1Ni45ODQgMTA2LjUzMSw1NS4zMjggUTEwNy44NTksNTMuNjcyIDExMC4zNTksNTMuNjcyIFExMTEuMDYyLDUzLjY3MiAxMTEuNzAzLDUzLjgyOCBRMTEyLjM1OSw1My45ODQgMTEyLjkyMiw1NC4yODEgTDExMi45MjIsNTcgUTExMi4yOTcsNTYuNDIyIDExMS43MDMsNTYuMTU2IFExMTEuMTA5LDU1Ljg3NSAxMTAuNDg0LDU1Ljg3NSBRMTA5LjE0LDU1Ljg3NSAxMDguNDUzLDU2Ljk1MyBRMTA3Ljc2NSw1OC4wMTYgMTA3Ljc2NSw2MC4xMDkgUTEwNy43NjUsNjIuMjAzIDEwOC40NTMsNjMuMjgxIFExMDkuMTQsNjQuMzQ0IDExMC40ODQsNjQuMzQ0IFExMTEuMTA5LDY0LjM0NCAxMTEuNzAzLDY0LjA3OCBRMTEyLjI5Nyw2My43OTcgMTEyLjkyMiw2My4yMTkgTDExMi45MjIsNjUuOTM4IFogIiBmaWxsPSIjMDAwIi8+PHRleHQgeD0iMTIzLjk1MyIgeT0iNjUuMTQ0IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSI0MS45OTMiPm15c3FsPC90ZXh0PjxsaW5lIHgxPSI5NS45NTMiIHkxPSI3Ni4yOTciIHgyPSIxNjcuOTQ2IiB5Mj0iNzYuMjk3IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiLz48bGluZSB4MT0iOTUuOTUzIiB5MT0iODQuMjk3IiB4Mj0iMTY3Ljk0NiIgeTI9Ijg0LjI5NyIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PC9nPjwhLS1jbGFzcyBtaWdyYXRvci0tPjxnIGNsYXNzPSJlbnRpdHkiIGRhdGEtcXVhbGlmaWVkLW5hbWU9Im1pZ3JhdG9yIiBpZD0iZW50MDAwMiIgZGF0YS1zb3VyY2UtbGluZT0iMyI+PHJlY3QgeD0iNDUuNjczIiB5PSIxODQuMjk3IiB3aWR0aD0iOTIuNTYiIGhlaWdodD0iNDgiIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgcng9IjIuNSIgcnk9IjIuNSIvPjxlbGxpcHNlIGN4PSI2MC42NzMiIGN5PSIyMDAuMjk3IiByeD0iMTEiIHJ5PSIxMSIgZmlsbD0iI0FERDFCMiIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxwYXRoIGQ9Ik02My42NDIsMjA1LjkzOCBRNjMuMDY0LDIwNi4yMzQgNjIuNDIzLDIwNi4zNzUgUTYxLjc4MiwyMDYuNTMxIDYxLjA3OSwyMDYuNTMxIFE1OC41NzksMjA2LjUzMSA1Ny4yNTEsMjA0Ljg5MSBRNTUuOTM5LDIwMy4yMzQgNTUuOTM5LDIwMC4xMDkgUTU1LjkzOSwxOTYuOTg0IDU3LjI1MSwxOTUuMzI4IFE1OC41NzksMTkzLjY3MiA2MS4wNzksMTkzLjY3MiBRNjEuNzgyLDE5My42NzIgNjIuNDIzLDE5My44MjggUTYzLjA3OSwxOTMuOTg0IDYzLjY0MiwxOTQuMjgxIEw2My42NDIsMTk3IFE2My4wMTcsMTk2LjQyMiA2Mi40MjMsMTk2LjE1NiBRNjEuODI5LDE5NS44NzUgNjEuMjA0LDE5NS44NzUgUTU5Ljg2LDE5NS44NzUgNTkuMTczLDE5Ni45NTMgUTU4LjQ4NSwxOTguMDE2IDU4LjQ4NSwyMDAuMTA5IFE1OC40ODUsMjAyLjIwMyA1OS4xNzMsMjAzLjI4MSBRNTkuODYsMjA0LjM0NCA2MS4yMDQsMjA0LjM0NCBRNjEuODI5LDIwNC4zNDQgNjIuNDIzLDIwNC4wNzggUTYzLjAxNywyMDMuNzk3IDYzLjY0MiwyMDMuMjE5IEw2My42NDIsMjA1LjkzOCBaICIgZmlsbD0iIzAwMCIvPjx0ZXh0IHg9Ijc0LjY3MyIgeT0iMjA1LjE0NCIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iNjAuNTYiPm1pZ3JhdG9yPC90ZXh0PjxsaW5lIHgxPSI0Ni42NzMiIHkxPSIyMTYuMjk3IiB4Mj0iMTM3LjIzMyIgeTI9IjIxNi4yOTciIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIvPjxsaW5lIHgxPSI0Ni42NzMiIHkxPSIyMjQuMjk3IiB4Mj0iMTM3LjIzMyIgeTI9IjIyNC4yOTciIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIvPjwvZz48IS0tY2xhc3MgYXBpLS0+PGcgY2xhc3M9ImVudGl0eSIgZGF0YS1xdWFsaWZpZWQtbmFtZT0iYXBpIiBpZD0iZW50MDAwNCIgZGF0YS1zb3VyY2UtbGluZT0iNCI+PHJlY3QgeD0iMTczLjI3MyIgeT0iMTg0LjI5NyIgd2lkdGg9IjUzLjM1NSIgaGVpZ2h0PSI0OCIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiByeD0iMi41IiByeT0iMi41Ii8+PGVsbGlwc2UgY3g9IjE4OC4yNzMiIGN5PSIyMDAuMjk3IiByeD0iMTEiIHJ5PSIxMSIgZmlsbD0iI0FERDFCMiIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxwYXRoIGQ9Ik0xOTEuMjQyLDIwNS45MzggUTE5MC42NjQsMjA2LjIzNCAxOTAuMDIzLDIwNi4zNzUgUTE4OS4zODIsMjA2LjUzMSAxODguNjc5LDIwNi41MzEgUTE4Ni4xNzksMjA2LjUzMSAxODQuODUxLDIwNC44OTEgUTE4My41MzksMjAzLjIzNCAxODMuNTM5LDIwMC4xMDkgUTE4My41MzksMTk2Ljk4NCAxODQuODUxLDE5NS4zMjggUTE4Ni4xNzksMTkzLjY3MiAxODguNjc5LDE5My42NzIgUTE4OS4zODIsMTkzLjY3MiAxOTAuMDIzLDE5My44MjggUTE5MC42NzksMTkzLjk4NCAxOTEuMjQyLDE5NC4yODEgTDE5MS4yNDIsMTk3IFExOTAuNjE3LDE5Ni40MjIgMTkwLjAyMywxOTYuMTU2IFExODkuNDI5LDE5NS44NzUgMTg4LjgwNCwxOTUuODc1IFExODcuNDYsMTk1Ljg3NSAxODYuNzczLDE5Ni45NTMgUTE4Ni4wODUsMTk4LjAxNiAxODYuMDg1LDIwMC4xMDkgUTE4Ni4wODUsMjAyLjIwMyAxODYuNzczLDIwMy4yODEgUTE4Ny40NiwyMDQuMzQ0IDE4OC44MDQsMjA0LjM0NCBRMTg5LjQyOSwyMDQuMzQ0IDE5MC4wMjMsMjA0LjA3OCBRMTkwLjYxNywyMDMuNzk3IDE5MS4yNDIsMjAzLjIxOSBMMTkxLjI0MiwyMDUuOTM4IFogIiBmaWxsPSIjMDAwIi8+PHRleHQgeD0iMjAyLjI3MyIgeT0iMjA1LjE0NCIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMjEuMzU1Ij5hcGk8L3RleHQ+PGxpbmUgeDE9IjE3NC4yNzMiIHkxPSIyMTYuMjk3IiB4Mj0iMjI1LjYyOCIgeTI9IjIxNi4yOTciIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIvPjxsaW5lIHgxPSIxNzQuMjczIiB5MT0iMjI0LjI5NyIgeDI9IjIyNS42MjgiIHkyPSIyMjQuMjk3IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiLz48L2c+PCEtLWNsYXNzIG5naW54LWFwaS0tPjxnIGNsYXNzPSJlbnRpdHkiIGRhdGEtcXVhbGlmaWVkLW5hbWU9Im5naW54LWFwaSIgaWQ9ImVudDAwMDYiIGRhdGEtc291cmNlLWxpbmU9IjUiPjxyZWN0IHg9IjE1MS4zNDMiIHk9IjMwOS4yOTciIHdpZHRoPSI5Ny4yMTUiIGhlaWdodD0iNDgiIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgcng9IjIuNSIgcnk9IjIuNSIvPjxlbGxpcHNlIGN4PSIxNjYuMzQzIiBjeT0iMzI1LjI5NyIgcng9IjExIiByeT0iMTEiIGZpbGw9IiNBREQxQjIiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiLz48cGF0aCBkPSJNMTY5LjMxMiwzMzAuOTM4IFExNjguNzM0LDMzMS4yMzQgMTY4LjA5MywzMzEuMzc1IFExNjcuNDUyLDMzMS41MzEgMTY2Ljc0OSwzMzEuNTMxIFExNjQuMjQ5LDMzMS41MzEgMTYyLjkyMSwzMjkuODkxIFExNjEuNjA5LDMyOC4yMzQgMTYxLjYwOSwzMjUuMTA5IFExNjEuNjA5LDMyMS45ODQgMTYyLjkyMSwzMjAuMzI4IFExNjQuMjQ5LDMxOC42NzIgMTY2Ljc0OSwzMTguNjcyIFExNjcuNDUyLDMxOC42NzIgMTY4LjA5MywzMTguODI4IFExNjguNzQ5LDMxOC45ODQgMTY5LjMxMiwzMTkuMjgxIEwxNjkuMzEyLDMyMiBRMTY4LjY4NywzMjEuNDIyIDE2OC4wOTMsMzIxLjE1NiBRMTY3LjQ5OSwzMjAuODc1IDE2Ni44NzQsMzIwLjg3NSBRMTY1LjUzLDMyMC44NzUgMTY0Ljg0MywzMjEuOTUzIFExNjQuMTU1LDMyMy4wMTYgMTY0LjE1NSwzMjUuMTA5IFExNjQuMTU1LDMyNy4yMDMgMTY0Ljg0MywzMjguMjgxIFExNjUuNTMsMzI5LjM0NCAxNjYuODc0LDMyOS4zNDQgUTE2Ny40OTksMzI5LjM0NCAxNjguMDkzLDMyOS4wNzggUTE2OC42ODcsMzI4Ljc5NyAxNjkuMzEyLDMyOC4yMTkgTDE2OS4zMTIsMzMwLjkzOCBaICIgZmlsbD0iIzAwMCIvPjx0ZXh0IHg9IjE4MC4zNDMiIHk9IjMzMC4xNDQiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjY1LjIxNSI+bmdpbngtYXBpPC90ZXh0PjxsaW5lIHgxPSIxNTIuMzQzIiB5MT0iMzQxLjI5NyIgeDI9IjI0Ny41NTgiIHkyPSIzNDEuMjk3IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiLz48bGluZSB4MT0iMTUyLjM0MyIgeTE9IjM0OS4yOTciIHgyPSIyNDcuNTU4IiB5Mj0iMzQ5LjI5NyIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PC9nPjwhLS1jbGFzcyB3ZWItLT48ZyBjbGFzcz0iZW50aXR5IiBkYXRhLXF1YWxpZmllZC1uYW1lPSJ3ZWIiIGlkPSJlbnQwMDA4IiBkYXRhLXNvdXJjZS1saW5lPSI2Ij48cmVjdCB4PSIxNjkuNDczIiB5PSI0MzQuMjk3IiB3aWR0aD0iNjAuOTUiIGhlaWdodD0iNDgiIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgcng9IjIuNSIgcnk9IjIuNSIvPjxlbGxpcHNlIGN4PSIxODQuNDczIiBjeT0iNDUwLjI5NyIgcng9IjExIiByeT0iMTEiIGZpbGw9IiNBREQxQjIiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiLz48cGF0aCBkPSJNMTg3LjQ0Miw0NTUuOTM4IFExODYuODY0LDQ1Ni4yMzQgMTg2LjIyMyw0NTYuMzc1IFExODUuNTgyLDQ1Ni41MzEgMTg0Ljg3OSw0NTYuNTMxIFExODIuMzc5LDQ1Ni41MzEgMTgxLjA1MSw0NTQuODkxIFExNzkuNzM5LDQ1My4yMzQgMTc5LjczOSw0NTAuMTA5IFExNzkuNzM5LDQ0Ni45ODQgMTgxLjA1MSw0NDUuMzI4IFExODIuMzc5LDQ0My42NzIgMTg0Ljg3OSw0NDMuNjcyIFExODUuNTgyLDQ0My42NzIgMTg2LjIyMyw0NDMuODI4IFExODYuODc5LDQ0My45ODQgMTg3LjQ0Miw0NDQuMjgxIEwxODcuNDQyLDQ0NyBRMTg2LjgxNyw0NDYuNDIyIDE4Ni4yMjMsNDQ2LjE1NiBRMTg1LjYyOSw0NDUuODc1IDE4NS4wMDQsNDQ1Ljg3NSBRMTgzLjY2LDQ0NS44NzUgMTgyLjk3Myw0NDYuOTUzIFExODIuMjg1LDQ0OC4wMTYgMTgyLjI4NSw0NTAuMTA5IFExODIuMjg1LDQ1Mi4yMDMgMTgyLjk3Myw0NTMuMjgxIFExODMuNjYsNDU0LjM0NCAxODUuMDA0LDQ1NC4zNDQgUTE4NS42MjksNDU0LjM0NCAxODYuMjIzLDQ1NC4wNzggUTE4Ni44MTcsNDUzLjc5NyAxODcuNDQyLDQ1My4yMTkgTDE4Ny40NDIsNDU1LjkzOCBaICIgZmlsbD0iIzAwMCIvPjx0ZXh0IHg9IjE5OC40NzMiIHk9IjQ1NS4xNDQiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjI4Ljk1Ij53ZWI8L3RleHQ+PGxpbmUgeDE9IjE3MC40NzMiIHkxPSI0NjYuMjk3IiB4Mj0iMjI5LjQyMyIgeTI9IjQ2Ni4yOTciIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIvPjxsaW5lIHgxPSIxNzAuNDczIiB5MT0iNDc0LjI5NyIgeDI9IjIyOS40MjMiIHkyPSI0NzQuMjk3IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiLz48L2c+PCEtLWNsYXNzIG5naW54LXdlYi0tPjxnIGNsYXNzPSJlbnRpdHkiIGRhdGEtcXVhbGlmaWVkLW5hbWU9Im5naW54LXdlYiIgaWQ9ImVudDAwMTAiIGRhdGEtc291cmNlLWxpbmU9IjciPjxyZWN0IHg9IjE0Ny41NTMiIHk9IjU1OS4yOTciIHdpZHRoPSIxMDQuODEiIGhlaWdodD0iNDgiIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgcng9IjIuNSIgcnk9IjIuNSIvPjxlbGxpcHNlIGN4PSIxNjIuNTUzIiBjeT0iNTc1LjI5NyIgcng9IjExIiByeT0iMTEiIGZpbGw9IiNBREQxQjIiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiLz48cGF0aCBkPSJNMTY1LjUyMiw1ODAuOTM4IFExNjQuOTQ0LDU4MS4yMzQgMTY0LjMwMyw1ODEuMzc1IFExNjMuNjYyLDU4MS41MzEgMTYyLjk1OSw1ODEuNTMxIFExNjAuNDU5LDU4MS41MzEgMTU5LjEzMSw1NzkuODkxIFExNTcuODE5LDU3OC4yMzQgMTU3LjgxOSw1NzUuMTA5IFExNTcuODE5LDU3MS45ODQgMTU5LjEzMSw1NzAuMzI4IFExNjAuNDU5LDU2OC42NzIgMTYyLjk1OSw1NjguNjcyIFExNjMuNjYyLDU2OC42NzIgMTY0LjMwMyw1NjguODI4IFExNjQuOTU5LDU2OC45ODQgMTY1LjUyMiw1NjkuMjgxIEwxNjUuNTIyLDU3MiBRMTY0Ljg5Nyw1NzEuNDIyIDE2NC4zMDMsNTcxLjE1NiBRMTYzLjcwOSw1NzAuODc1IDE2My4wODQsNTcwLjg3NSBRMTYxLjc0LDU3MC44NzUgMTYxLjA1Myw1NzEuOTUzIFExNjAuMzY1LDU3My4wMTYgMTYwLjM2NSw1NzUuMTA5IFExNjAuMzY1LDU3Ny4yMDMgMTYxLjA1Myw1NzguMjgxIFExNjEuNzQsNTc5LjM0NCAxNjMuMDg0LDU3OS4zNDQgUTE2My43MDksNTc5LjM0NCAxNjQuMzAzLDU3OS4wNzggUTE2NC44OTcsNTc4Ljc5NyAxNjUuNTIyLDU3OC4yMTkgTDE2NS41MjIsNTgwLjkzOCBaICIgZmlsbD0iIzAwMCIvPjx0ZXh0IHg9IjE3Ni41NTMiIHk9IjU4MC4xNDQiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjcyLjgxIj5uZ2lueC13ZWI8L3RleHQ+PGxpbmUgeDE9IjE0OC41NTMiIHkxPSI1OTEuMjk3IiB4Mj0iMjUxLjM2MyIgeTI9IjU5MS4yOTciIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIvPjxsaW5lIHgxPSIxNDguNTUzIiB5MT0iNTk5LjI5NyIgeDI9IjI1MS4zNjMiIHkyPSI1OTkuMjk3IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiLz48L2c+PCEtLWxpbmsgbXlzcWwgdG8gbWlncmF0b3ItLT48ZyBjbGFzcz0ibGluayIgZGF0YS1lbnRpdHktMT0iZW50MDAwMSIgZGF0YS1lbnRpdHktMj0iZW50MDAwMiIgaWQ9ImxuazMiIGRhdGEtc291cmNlLWxpbmU9IjMiIGRhdGEtbGluay10eXBlPSJkZXBlbmRlbmN5Ij48cGF0aCBkPSJNMTE2LjA4Myw5Mi42MjcgQzExMC43NTMsMTAxLjU0NyAxMDUuMzAzLDExMi4wNDcgMTAxLjk1MywxMjIuMjk3IEM5NS4zNDMsMTQyLjQ5NyA5My4yMywxNjEuNjUyIDkyLjQ0LDE3OS4wNDIiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiIGZpbGw9Im5vbmUiIGlkPSJteXNxbC10by1taWdyYXRvciIgY29kZUxpbmU9IjMiLz48cG9seWdvbiBwb2ludHM9IjkyLjIxMywxODQuMDM3LDk2LjYxNywxNzUuMjI4LDkyLjQ0LDE3OS4wNDIsODguNjI2LDE3NC44NjUsOTIuMjEzLDE4NC4wMzciIGZpbGw9IiMxODE4MTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PHRleHQgeD0iMTAyLjk1MyIgeT0iMTQyLjg2NCIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMyIgdGV4dExlbmd0aD0iMzkiPui1t+WLleW+jDwvdGV4dD48L2c+PCEtLWxpbmsgbXlzcWwgdG8gYXBpLS0+PGcgY2xhc3M9ImxpbmsiIGRhdGEtZW50aXR5LTE9ImVudDAwMDEiIGRhdGEtZW50aXR5LTI9ImVudDAwMDQiIGlkPSJsbms1IiBkYXRhLXNvdXJjZS1saW5lPSI0IiBkYXRhLWxpbmstdHlwZT0iZGVwZW5kZW5jeSI+PHBhdGggZD0iTTE0My40OTMsOTIuNzA3IEMxNTYuMDczLDExOC4yMzcgMTczLjg2NCwxNTQuMzUxIDE4Ni4zNzQsMTc5Ljc1MSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIgZmlsbD0ibm9uZSIgaWQ9Im15c3FsLXRvLWFwaSIgY29kZUxpbmU9IjQiLz48cG9seWdvbiBwb2ludHM9IjE4OC41ODMsMTg0LjIzNywxODguMTk1LDE3NC4zOTYsMTg2LjM3NCwxNzkuNzUxLDE4MS4wMTgsMTc3LjkzLDE4OC41ODMsMTg0LjIzNyIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48dGV4dCB4PSIxOTcuNjE1IiB5PSIxMzUuMzY0IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjEzIiB0ZXh0TGVuZ3RoPSIzOSI+6LW35YuV5b6MPC90ZXh0Pjx0ZXh0IHg9IjE3My4wNDMiIHk9IjE1MC40OTciIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTMiIHRleHRMZW5ndGg9Ijg4LjE0NCI+KOaOpee2muODquODiOODqeOCpCk8L3RleHQ+PC9nPjwhLS1saW5rIGFwaSB0byBuZ2lueC1hcGktLT48ZyBjbGFzcz0ibGluayIgZGF0YS1lbnRpdHktMT0iZW50MDAwNCIgZGF0YS1lbnRpdHktMj0iZW50MDAwNiIgaWQ9ImxuazciIGRhdGEtc291cmNlLWxpbmU9IjUiIGRhdGEtbGluay10eXBlPSJkZXBlbmRlbmN5Ij48cGF0aCBkPSJNMTk5Ljk1MywyMzIuNzE3IEMxOTkuOTUzLDI1NC42MDcgMTk5Ljk1MywyODIuMDk3IDE5OS45NTMsMzAzLjk1NyIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIgZmlsbD0ibm9uZSIgaWQ9ImFwaS10by1uZ2lueC1hcGkiIGNvZGVMaW5lPSI1Ii8+PHBvbHlnb24gcG9pbnRzPSIxOTkuOTUzLDMwOC45NTcsMjAzLjk1MywyOTkuOTU3LDE5OS45NTMsMzAzLjk1NywxOTUuOTUzLDI5OS45NTcsMTk5Ljk1MywzMDguOTU3IiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjx0ZXh0IHg9IjIwMC45NTMiIHk9IjI3NS4zNjQiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTMiIHRleHRMZW5ndGg9IjEwMS45MTIiPnNlcnZpY2VfaGVhbHRoeTwvdGV4dD48L2c+PCEtLWxpbmsgbmdpbngtYXBpIHRvIHdlYi0tPjxnIGNsYXNzPSJsaW5rIiBkYXRhLWVudGl0eS0xPSJlbnQwMDA2IiBkYXRhLWVudGl0eS0yPSJlbnQwMDA4IiBpZD0ibG5rOSIgZGF0YS1zb3VyY2UtbGluZT0iNiIgZGF0YS1saW5rLXR5cGU9ImRlcGVuZGVuY3kiPjxwYXRoIGQ9Ik0xOTkuOTUzLDM1Ny43MTcgQzE5OS45NTMsMzc5LjYwNyAxOTkuOTUzLDQwNy4wOTcgMTk5Ljk1Myw0MjguOTU3IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7IiBmaWxsPSJub25lIiBpZD0ibmdpbngtYXBpLXRvLXdlYiIgY29kZUxpbmU9IjYiLz48cG9seWdvbiBwb2ludHM9IjE5OS45NTMsNDMzLjk1NywyMDMuOTUzLDQyNC45NTcsMTk5Ljk1Myw0MjguOTU3LDE5NS45NTMsNDI0Ljk1NywxOTkuOTUzLDQzMy45NTciIGZpbGw9IiMxODE4MTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PHRleHQgeD0iMjAwLjk1MyIgeT0iNDAwLjM2NCIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMyIgdGV4dExlbmd0aD0iMzkiPui1t+WLleW+jDwvdGV4dD48L2c+PCEtLWxpbmsgd2ViIHRvIG5naW54LXdlYi0tPjxnIGNsYXNzPSJsaW5rIiBkYXRhLWVudGl0eS0xPSJlbnQwMDA4IiBkYXRhLWVudGl0eS0yPSJlbnQwMDEwIiBpZD0ibG5rMTEiIGRhdGEtc291cmNlLWxpbmU9IjciIGRhdGEtbGluay10eXBlPSJkZXBlbmRlbmN5Ij48cGF0aCBkPSJNMTk5Ljk1Myw0ODIuNzE3IEMxOTkuOTUzLDUwNC42MDcgMTk5Ljk1Myw1MzIuMDk3IDE5OS45NTMsNTUzLjk1NyIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIgZmlsbD0ibm9uZSIgaWQ9IndlYi10by1uZ2lueC13ZWIiIGNvZGVMaW5lPSI3Ii8+PHBvbHlnb24gcG9pbnRzPSIxOTkuOTUzLDU1OC45NTcsMjAzLjk1Myw1NDkuOTU3LDE5OS45NTMsNTUzLjk1NywxOTUuOTUzLDU0OS45NTcsMTk5Ljk1Myw1NTguOTU3IiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjx0ZXh0IHg9IjIwMC45NTMiIHk9IjUyNS4zNjQiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTMiIHRleHRMZW5ndGg9IjEwMS45MTIiPnNlcnZpY2VfaGVhbHRoeTwvdGV4dD48L2c+PD9wbGFudHVtbC1zcmMgQXlhaW9LYkxVQjVyLXpGa2dJeU5qM3RUclYtdVNUdEJYaUtsLXdRenR6RUhhYmdHY2ZUSTc5LVZmdzJsYTk2UWM1RUlhUG9IY2ZwelZheWQ1clRrUE41WFplOWtJZHZ2ZGd3VEdjdmNVYjVZSU53SFdYTktqQVZ4VWoySzkxUGE4aWw2djZheXdybHdWRGtpbnlzaDdaVHRGNnZVLVJYZllJT05JMUxDSHJ2d1BidzVCYUhWU01mSE1NUG9RWnA0NlBMUzIzY093bEJLOTFKUkdObkthbzBncTRtMjAwMDA/PjwvZz48L3N2Zz4=" class="uml" alt="uml diagram" title="" /></p>
+<h3 id="secrets">secrets で機密情報を安全に渡す<a class="headerlink" href="#secrets" title="Permanent link">&para;</a></h3>
+<p>パスワードや設定ファイルは、イメージや環境変数に直接埋め込むと漏洩リスクが高まります。taskapp は Compose の <code>secrets</code> を使い、ホスト上のファイルをコンテナ内の <code>/run/secrets/</code> にマウントします。</p>
+<div class="highlight"><pre><span></span><code><span class="nt">secrets</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">mysql_root_password</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">file</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./secrets/mysql_root_password</span>
+<span class="w">  </span><span class="nt">mysql_user_password</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">file</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./secrets/mysql_user_password</span>
+<span class="w">  </span><span class="nt">api_config</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">file</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./api-config.yaml</span>
+</code></pre></div>
+<p>各サービスは必要な secret だけを参照します。たとえば mysql は 2 つのパスワード、migrator は <code>mysql_user_password</code>、api は <code>api_config</code> を参照します。MySQL の <code>..._PASSWORD_FILE</code> や migrate.sh の「ファイルなら中身を読む」処理は、この secrets と噛み合うように設計されています。なお、<code>./secrets/...</code> や <code>./api-config.yaml</code> といったファイルの実体は環境ごとに用意するものであり、リポジトリには含めず別途配置します。</p>
+<h3 id="volumes">volumes でデータと静的ファイルを扱う<a class="headerlink" href="#volumes" title="Permanent link">&para;</a></h3>
+<p>ボリュームは 2 種類使われています。</p>
+<ul>
+<li><code>mysql_data</code> — MySQL のデータを永続化します（コンテナを作り直しても消えない）。</li>
+<li><code>assets_data</code> — web がビルド時に持つ <code>assets</code> を、nginx-web と共有するために使います。web 側は <code>/go/src/.../assets</code>、nginx-web 側は <code>/var/www/assets</code> にマウントし、同じボリュームを介して静的ファイルを受け渡します。これが <a href="#45-リバースプロキシの構築">4.5</a> の <code>location /assets/</code> を成立させる仕組みです。</li>
+</ul>
+<h3 id="_8">起動と動作確認<a class="headerlink" href="#_8" title="Permanent link">&para;</a></h3>
+<p>すべての準備が整ったら、<code>taskapp</code> ディレクトリで次のコマンドを実行します（出力は環境により異なります）。</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># イメージをビルドして全サービスを起動する（例）</span>
+$<span class="w"> </span>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>--build
+
+<span class="c1"># 起動状況を別ターミナルで確認する（例）</span>
+$<span class="w"> </span>docker<span class="w"> </span>compose<span class="w"> </span>ps
+</code></pre></div>
+<p>起動が完了すると、外側のリバースプロキシ nginx-web がホストの 9280 番ポートで待ち受けています。ブラウザで <code>http://localhost:9280</code> を開くと、4.3 で投入したテストデータを含むタスク一覧が表示されます。リクエストは <code>nginx-web → web → nginx-api → api → mysql</code> の順に流れ、これまで構築してきた 6 つのコンテナが 1 つのアプリケーションとして連携していることが確認できます。停止と後始末は次の通りです。</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># 停止のみ（ボリュームは残る）</span>
+$<span class="w"> </span>docker<span class="w"> </span>compose<span class="w"> </span>down
+
+<span class="c1"># ボリュームも含めて削除する（データを完全に消す）</span>
+$<span class="w"> </span>docker<span class="w"> </span>compose<span class="w"> </span>down<span class="w"> </span>-v
+</code></pre></div>
+<hr />
+<h2 id="47-tilt">4.7 Tilt で複数コンテナ構成の開発体験を向上させる<a class="headerlink" href="#47-tilt" title="Permanent link">&para;</a></h2>
+<p><code>docker compose up</code> だけでも開発はできますが、ソースを変更するたびに手動で再ビルド・再起動するのは手間です。taskapp では、開発体験を向上させるツールとして Tilt を併用しています。</p>
+<h3 id="tiltfile">Tiltfile<a class="headerlink" href="#tiltfile" title="Permanent link">&para;</a></h3>
+<p><code>apps/taskapp/Tiltfile</code> は非常に簡潔で、既存の <code>compose.yaml</code> をそのまま取り込む構成になっています。</p>
+<div class="highlight"><pre><span></span><code><span class="n">config</span><span class="o">.</span><span class="n">define_string_list</span><span class="p">(</span><span class="s2">"to-run"</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">cfg</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">parse</span><span class="p">()</span>
+
+<span class="n">docker_compose</span><span class="p">(</span><span class="s2">"./compose.yaml"</span><span class="p">)</span>
+</code></pre></div>
+<p><code>docker_compose("./compose.yaml")</code> の一行で、Compose で定義した 6 サービスをすべて Tilt の管理下に置けます。既存の Compose 定義を捨てずに、その上に開発支援を重ねられるのが利点です。<code>config.define_string_list("to-run", ...)</code> は、起動対象のサービスを引数で絞り込めるようにするための定義です。</p>
+<h3 id="tilt">Tilt の利点<a class="headerlink" href="#tilt" title="Permanent link">&para;</a></h3>
+<p>Tilt を <code>tilt up</code> で起動すると、次のような開発支援が得られます。</p>
+<ul>
+<li><strong>ライブリロード</strong> — ソースコードの変更を検知し、対象サービスだけを自動で再ビルド・再起動します。手動の <code>docker compose up --build</code> を繰り返す必要がなくなります。</li>
+<li><strong>Web ダッシュボード</strong> — ブラウザ上の UI で、各サービスの起動状態・ビルド状況・ログを一覧できます。どのコンテナでエラーが起きているかを素早く把握できます。</li>
+<li><strong>ログの集約</strong> — 6 つのコンテナのログがサービスごとに整理されて表示され、問題の切り分けが容易になります。</li>
+</ul>
+<p>複数コンテナ構成では、変更のたびに全体を作り直すと待ち時間が積み上がります。Tilt によって「変更したものだけを素早く反映する」フィードバックループを短くすることは、まさに「変更を楽にできる」開発環境を整えることに直結します。</p>
+<hr />
+<h2 id="48">4.8 コンテナオーケストレーションの基礎を経て<a class="headerlink" href="#48" title="Permanent link">&para;</a></h2>
+<p>この章では、6 つのコンテナを Docker Compose で 1 つのアプリケーションとして組み上げました。役割ごとの分割、サービス名による接続、<code>depends_on</code> / <code>healthcheck</code> による起動順序の制御、<code>secrets</code> / <code>volumes</code> による機密情報とデータの扱い、そして Tilt による開発体験の向上まで、複数コンテナ構成の基礎を一通り体験しました。</p>
+<p>しかし、ここで構築したのはあくまで「1 台のマシン上で、開発者が手動で立ち上げる」構成です。実運用を見据えると、Docker Compose による手動運用には次のような限界があります。</p>
+<ul>
+<li><strong>スケール</strong> — アクセスが増えても、api や web のインスタンス数を自動で増減できません。負荷に応じた水平スケールは手作業になります。</li>
+<li><strong>自己修復</strong> — コンテナが異常終了したとき、Compose は健全な状態へ自動で戻してはくれません。誰かが気付いて再起動する必要があります。</li>
+<li><strong>ロードバランス</strong> — nginx の <code>upstream</code> で簡易的な振り分けはできますが、複数台のホストにまたがってインスタンスを分散配置し、その増減に追随する仕組みはありません。</li>
+<li><strong>マルチホスト</strong> — <code>compose.yaml</code> は基本的に 1 ホストを前提とします。複数サーバへコンテナを分散して配置する運用には向きません。</li>
+</ul>
+<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2ZXJzaW9uPSIxLjEiIGRhdGEtZGlhZ3JhbS10eXBlPSJERVNDUklQVElPTiIgc3R5bGU9IndpZHRoOjMzNXB4O2hlaWdodDoyNTVweDtiYWNrZ3JvdW5kOiNGRkZGRkY7IiB3aWR0aD0iMzM1cHgiIGhlaWdodD0iMjU1cHgiIHZpZXdCb3g9IjAgMCAzMzUgMjU1IiB6b29tQW5kUGFuPSJtYWduaWZ5IiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBjb250ZW50U3R5bGVUeXBlPSJ0ZXh0L2NzcyI+PD9wbGFudHVtbCAxLjIwMjYuMTA/PjxkZWZzLz48ZyBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgbGVuZ3RoQWRqdXN0PSJzcGFjaW5nIj48ZyBjbGFzcz0idGl0bGUiIGRhdGEtc291cmNlLWxpbmU9IjEiPjx0ZXh0IHg9IjM1LjIxNSIgeT0iMjIuOTk1IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIyNTguMDciIGZvbnQtd2VpZ2h0PSI3MDAiPkRvY2tlciBDb21wb3Nl77yI5omL5YuV6YGL55So77yJ44Gu6ZmQ55WMPC90ZXh0PjwvZz48IS0tY2x1c3RlciAxIOODm+OCueODiOS4iuOBriBEb2NrZXIgQ29tcG9zZS0tPjxnIGNsYXNzPSJjbHVzdGVyIiBkYXRhLXF1YWxpZmllZC1uYW1lPSIxIC4uLi4uIERvY2tlciBDb21wb3NlIiBpZD0iZW50MDAwMSIgZGF0YS1zb3VyY2UtbGluZT0iMyI+PHJlY3QgeD0iNzQuNSIgeT0iNDQuMjk3IiB3aWR0aD0iMjQ3IiBoZWlnaHQ9Ijk3LjMiIGZpbGw9Im5vbmUiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiIHJ4PSIyLjUiIHJ5PSIyLjUiLz48dGV4dCB4PSI4Ny4yMiIgeT0iNTkuMjkyIiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIyMjEuNTU5IiBmb250LXdlaWdodD0iNzAwIj4xIOODm+OCueODiOS4iuOBriBEb2NrZXIgQ29tcG9zZTwvdGV4dD48L2c+PCEtLWVudGl0eSBBLS0+PGcgY2xhc3M9ImVudGl0eSIgZGF0YS1xdWFsaWZpZWQtbmFtZT0iMSAuLi4uLiBEb2NrZXIgQ29tcG9zZS5BIiBpZD0iZW50MDAwMiIgZGF0YS1zb3VyY2UtbGluZT0iNCI+PHJlY3QgeD0iOTAuMjgiIHk9Ijc5LjI5NyIgd2lkdGg9Ijg2LjQ0MyIgaGVpZ2h0PSI0Ni4yOTciIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgcng9IjIuNSIgcnk9IjIuNSIvPjxyZWN0IHg9IjE1Ni43MjMiIHk9Ijg0LjI5NyIgd2lkdGg9IjE1IiBoZWlnaHQ9IjEwIiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiLz48cmVjdCB4PSIxNTQuNzIzIiB5PSI4Ni4yOTciIHdpZHRoPSI0IiBoZWlnaHQ9IjIiIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIvPjxyZWN0IHg9IjE1NC43MjMiIHk9IjkwLjI5NyIgd2lkdGg9IjQiIGhlaWdodD0iMiIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PHRleHQgeD0iMTA1LjI4IiB5PSIxMTIuMjkyIiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSI0Ni40NDMiPmFwaSDDlzE8L3RleHQ+PC9nPjwhLS1lbnRpdHkgVy0tPjxnIGNsYXNzPSJlbnRpdHkiIGRhdGEtcXVhbGlmaWVkLW5hbWU9IjEgLi4uLi4gRG9ja2VyIENvbXBvc2UuVyIgaWQ9ImVudDAwMDMiIGRhdGEtc291cmNlLWxpbmU9IjUiPjxyZWN0IHg9IjIxMS40OCIgeT0iNzkuMjk3IiB3aWR0aD0iOTQuMDM4IiBoZWlnaHQ9IjQ2LjI5NyIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiByeD0iMi41IiByeT0iMi41Ii8+PHJlY3QgeD0iMjg1LjUxOCIgeT0iODQuMjk3IiB3aWR0aD0iMTUiIGhlaWdodD0iMTAiIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIvPjxyZWN0IHg9IjI4My41MTgiIHk9Ijg2LjI5NyIgd2lkdGg9IjQiIGhlaWdodD0iMiIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PHJlY3QgeD0iMjgzLjUxOCIgeT0iOTAuMjk3IiB3aWR0aD0iNCIgaGVpZ2h0PSIyIiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiLz48dGV4dCB4PSIyMjYuNDgiIHk9IjExMi4yOTIiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjU0LjAzOCI+d2ViIMOXMTwvdGV4dD48L2c+PGcgY2xhc3M9ImVudGl0eSIgZGF0YS1xdWFsaWZpZWQtbmFtZT0iR01ONCIgaWQ9ImVudDAwMDUiIGRhdGEtc291cmNlLWxpbmU9IjkiPjxwYXRoIGQ9Ik02LDE4NS41OTcgTDYsMjQwLjk5NSBBMCwwIDAgMCAwIDYsMjQwLjk5NSBMMjYxLDI0MC45OTUgQTAsMCAwIDAgMCAyNjEsMjQwLjk5NSBMMjYxLDE5NS41OTcgTDI1MSwxODUuNTk3IEwxMzcuNSwxODUuNTk3IEwxMzMuNSwxMjYuMDA3IEwxMjkuNSwxODUuNTk3IEw2LDE4NS41OTcgQTAsMCAwIDAgMCA2LDE4NS41OTciIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgZmlsbD0iI0ZFRkZERCIvPjxwYXRoIGQ9Ik0yNTEsMTg1LjU5NyBMMjUxLDE5NS41OTcgTDI2MSwxOTUuNTk3IEwyNTEsMTg1LjU5NyIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiBmaWxsPSIjRkVGRkREIi8+PHRleHQgeD0iMTIiIHk9IjIwMi42NjQiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTMiIHRleHRMZW5ndGg9IjIzNCI+44O76LKg6I2344GM5aKX44GI44Gm44KC6Ieq5YuV44Gn44K544Kx44O844Or44GX44Gq44GEPC90ZXh0Pjx0ZXh0IHg9IjEyIiB5PSIyMTcuNzk3IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjEzIiB0ZXh0TGVuZ3RoPSIxNjkiPuODu+iQveOBoeOBpuOCguiHquWLleOBp+W+qeaXp+OBl+OBquOBhDwvdGV4dD48dGV4dCB4PSIxMiIgeT0iMjMyLjkyOSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMyIgdGV4dExlbmd0aD0iMTY5Ij7jg7vopIfmlbDjg5vjgrnjg4jjgbjliIbmlaPjgafjgY3jgarjgYQ8L3RleHQ+PC9nPjw/cGxhbnR1bWwtc3JjIEF5YWlvS2JMU0NiRnBhdWpLZDNFcG90OEJxdnpsd1ZaTU1WdHEtd2ZCbmt4ZHF6UHlOdkZ2LUY2VEl6ZEpkVy1qT1VCZ29XcmtJR25CbnNlSVNiR3VON3B4Q1RERW55dFRwcFBxR0xLV3NRRWFhOHJMcEE4Y1BVUUx3QVdiNVlHZ04xdWtnNklHY0FuV1lFb0g3Ymc0Ym1ZZEFrTVlvaWxsb0hMOEljX2YyR19MbzRfM1FadVNWRms1dmlNbEVaVF9oWW52LWNZd095UkVudXRCZGxTckZJWVZITkdjT3lSYnVEU3FSSm5TVkVVbnlzaDdwUzI1UW53dERXMnJaUFh4LUY2WE1ZZ2QtdlItTXB3U2JIckl6Z1ZKVHEwenlfWm5YckZFemdVSkxxQ0Noa241d2VrREl6NTBVR3MwMDAwPz48L2c+PC9zdmc+" class="uml" alt="uml diagram" title="" /></p>
+<p>これらの課題、すなわち<strong>宣言的な望ましい状態の維持、自動スケール、自己修復、ロードバランス、マルチホストへの分散配置</strong>を引き受けるのが、コンテナオーケストレーションツールである Kubernetes です。本章で組み上げた taskapp の各コンテナ（mysql / migrator / api / nginx-api / web / nginx-web）は、次章でそのまま Kubernetes 上のリソースへとマッピングされていきます。Compose で「何が」「どう連携するか」を理解した今、その知識は Kubernetes を学ぶ確かな足場になります。</p>
+<p>次章では、いよいよ Kubernetes に入り、ここで作ったアプリケーションをオーケストレーションする方法を学んでいきましょう。</p>
+<hr />
+<h2 id="_9">まとめ<a class="headerlink" href="#_9" title="Permanent link">&para;</a></h2>
+<p>この章では、複数コンテナで構成される Web アプリケーション taskapp を、Docker Compose で組み上げる方法を学びました。</p>
+<ol>
+<li><strong>役割ごとの分割</strong> — mysql / migrator / api / nginx-api / web / nginx-web の 6 サービスに分け、それぞれを単一責務のコンテナとして構築しました。</li>
+<li><strong>MySQL の構築</strong> — 公式イメージに設定を足し、スロークエリログ（<code>slowlog.cnf</code>）を有効化しました。</li>
+<li><strong>マイグレータ</strong> — <code>golang-migrate</code> と <code>migrate.sh</code>、<code>history/</code> の <code>up</code> / <code>down</code> SQL によって、スキーマ変更をコードとして管理する初期化ジョブを構築しました。</li>
+<li><strong>API / Web サーバ</strong> — Go のモノレポからバイナリをビルドし、web は nginx-api 経由で api に接続することで疎結合を保ちました。</li>
+<li><strong>リバースプロキシ</strong> — nginx のテンプレート（10-log / 20-upstream / 30-vhost）で、JSON ログ・アップストリーム・静的ファイル配信を構成しました。</li>
+<li><strong>全体の起動</strong> — <code>compose.yaml</code> の <code>depends_on</code> / <code>healthcheck</code> / <code>secrets</code> / <code>volumes</code> を使い、内側から外側へ安全に起動する仕組みを作りました。</li>
+<li><strong>Tilt</strong> — 既存の Compose 定義を取り込み、ライブリロードとダッシュボードで開発のフィードバックループを短縮しました。</li>
+<li><strong>手動運用の限界</strong> — スケール・自己修復・ロードバランス・マルチホストの課題を整理し、次章の Kubernetes への橋渡しを行いました。</li>
+</ol>
+<p>本章で扱ったコードはすべて <code>taskapp</code> リポジトリ（<code>compose.yaml</code>、<code>Tiltfile</code>、<code>containers/</code>、<code>cmd/</code> 配下）の実ファイルです。複数コンテナ構成の「型」を手で組み上げた経験は、コンテナオーケストレーションを理解するうえで欠かせない土台になります。</p>
+<hr />
+<ul>
+<li>前の章: <a href="../03-practical-container-build-deploy/">第 3 章 実用的なコンテナの構築とデプロイ</a></li>
+<li>次の章: <a href="../05-kubernetes-introduction/">第 5 章 Kubernetes 入門</a></li>
+</ul>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="https://github.com/k2works" target="_blank" rel="noopener" title="GitHub Repository/practical-application-design" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.tabs", "navigation.sections", "toc.integrate", "search.suggest", "search.highlight"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mermaid@10.6.1/dist/mermaid.min.js"></script>
+      
+        <script src="../../../assets/js/extra.js"></script>
+      
+        <script src="../../../assets/js/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>
