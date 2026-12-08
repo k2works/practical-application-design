@@ -4,7 +4,7 @@ title: "プロジェクト名"
 description: "docs/template 配下のテンプレート一覧と使い方。"
 tags: [template]
 status: stable
-generated: { by: human:kakimomokuri, at: 2025-09-03T06:27:58Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-01T04:40:27Z }
 ---
 
 # プロジェクト名
@@ -17,7 +17,7 @@ generated: { by: human:kakimomokuri, at: 2025-09-03T06:27:58Z }
 
 | ソフトウェア | バージョン | 備考 |
 | :----------- | :--------- | :--- |
-| nodejs       | 12.12.0    |      |
+| nodejs       | 26.x       |      |
 
 ## 構成
 
