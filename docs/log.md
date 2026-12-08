@@ -1,5 +1,8 @@
 # Docs Update Log
 
+## 2026-12-08
+* **Update**: [リファレンス索引](/reference/index.md) と MkDocs のナビゲーションに未登録のガイドを追加し、数式表示（arithmatex と MathJax）を設定（claude-code/claude-sonnet-5-5）
+
 ## 2026-12-01
 * **Update**: [テンプレートの README](/template/README.md) と [アプリケーション開発環境セットアップ手順書](/template/アプリケーション開発環境セットアップ手順書.md) の Node.js の前提バージョンを 26 に更新（claude-code/claude-sonnet-5-5）
 
