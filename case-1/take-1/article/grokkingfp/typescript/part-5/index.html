@@ -1,0 +1,4229 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="本章では、関数型プログラミングにおける並行処理を学びます。">
+      
+      
+        <meta name="author" content="k2works">
+      
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Part V: 並行処理 - 実践アプリケーション設計</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../../assets/css/extra.css">
+    
+    <script>__md_scope=new URL("../../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#part-v" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../../.." title="実践アプリケーション設計" class="md-header__button md-logo" aria-label="実践アプリケーション設計" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            実践アプリケーション設計
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Part V: 並行処理
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/k2works/practical-application-design" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    practical-application-design
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../strategy/" class="md-tabs__link">
+          
+  
+  
+  戦略
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../requirements/" class="md-tabs__link">
+          
+  
+  
+  要件
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../design/" class="md-tabs__link">
+          
+  
+  
+  設計
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../development/" class="md-tabs__link">
+          
+  
+  
+  開発
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../operation/" class="md-tabs__link">
+          
+  
+  
+  運用
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../review/" class="md-tabs__link">
+          
+  
+  
+  レビュー
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../adr/" class="md-tabs__link">
+          
+  
+  
+  ADR
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../" class="md-tabs__link">
+          
+  
+  
+  記事
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../reference/" class="md-tabs__link">
+          
+  
+  
+  リファレンス
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../template/" class="md-tabs__link">
+          
+  
+  
+  テンプレート
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../../.." title="実践アプリケーション設計" class="md-nav__button md-logo" aria-label="実践アプリケーション設計" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    実践アプリケーション設計
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/k2works/practical-application-design" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    practical-application-design
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    戦略
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    戦略
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../strategy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../strategy/business_case/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    企業分析（B 社の事例）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../strategy/business_strategy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    経営戦略
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../strategy/business_architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ビジネスアーキテクチャ
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../strategy/inception-deck/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    インセプションデッキ
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    要件
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    要件
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../requirements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../requirements/requirements_definition/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    要件定義
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../requirements/business_usecase/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ビジネスユースケース
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../requirements/system_usecase/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    システムユースケース
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../requirements/user_story/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ユーザーストーリー
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    設計
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    設計
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    開発
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    開発
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../development/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    運用
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    運用
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../operation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    レビュー
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    レビュー
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../review/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    ADR
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../adr/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../adr/001-unified-product-and-inventory-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR-001 商品・在庫の一元モデル
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../adr/002-build-core-buy-generic/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR-002 コアは自社設計・汎用は SaaS
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../adr/003-own-brand-ec-with-internal-allocation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR-003 自社ブランド EC と内部引当
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../adr/004-retail-sales-screen-in-house/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR-004 店頭販売は自前画面
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    記事
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    記事
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../getting-start-tdd/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    テスト駆動開発から始めるプログラミング入門
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Grokking Functional Programming
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../grokking-concurrency/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Grokking Concurrency
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../functional-desgin-ppp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    関数型デザイン - 原則、パターン、実践
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../practical-database-design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    実践データベース設計：基幹業務システム編
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../getting-start-docker-kubernetes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docker/Kubernetes 実践コンテナ解説
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10" >
+        
+          
+          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    リファレンス
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    リファレンス
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E3%82%88%E3%81%84%E3%82%BD%E3%83%95%E3%83%88%E3%82%A6%E3%82%A7%E3%82%A2%E3%81%A8%E3%81%AF/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    よいソフトウェアとは
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E3%83%AD%E3%82%B8%E3%82%AB%E3%83%AB%E3%82%B7%E3%83%B3%E3%82%AD%E3%83%B3%E3%82%B0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ロジカルシンキング
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E9%96%8B%E7%99%BA%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    開発ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E7%B5%8C%E5%96%B6%E6%88%A6%E7%95%A5%E5%88%86%E6%9E%90%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    経営戦略分析ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E3%83%93%E3%82%B8%E3%83%8D%E3%82%B9%E3%82%A2%E3%83%BC%E3%82%AD%E3%83%86%E3%82%AF%E3%83%81%E3%83%A3%E5%88%86%E6%9E%90%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ビジネスアーキテクチャ分析ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E8%A6%81%E4%BB%B6%E5%AE%9A%E7%BE%A9%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    要件定義ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E3%83%A6%E3%83%BC%E3%82%B9%E3%82%B1%E3%83%BC%E3%82%B9%E4%BD%9C%E6%88%90%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ユースケース作成ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E3%82%A2%E3%83%BC%E3%82%AD%E3%83%86%E3%82%AF%E3%83%81%E3%83%A3%E8%A8%AD%E8%A8%88%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    アーキテクチャ設計ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E3%83%87%E3%83%BC%E3%82%BF%E3%83%A2%E3%83%87%E3%83%AB%E8%A8%AD%E8%A8%88%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    データモデル設計ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E3%83%89%E3%83%A1%E3%82%A4%E3%83%B3%E3%83%A2%E3%83%87%E3%83%AB%E8%A8%AD%E8%A8%88%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ドメインモデル設計ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/UI%E8%A8%AD%E8%A8%88%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UI 設計ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E3%83%86%E3%82%B9%E3%83%88%E6%88%A6%E7%95%A5%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    テスト戦略ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E9%9D%9E%E6%A9%9F%E8%83%BD%E8%A6%81%E4%BB%B6%E5%AE%9A%E7%BE%A9%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    非機能要件定義ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E9%81%8B%E7%94%A8%E8%A6%81%E4%BB%B6%E5%AE%9A%E7%BE%A9%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    運用要件定義ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E3%82%A4%E3%83%B3%E3%83%95%E3%83%A9%E8%A8%AD%E8%A8%88%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    インフラ設計ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E3%82%B3%E3%83%BC%E3%83%87%E3%82%A3%E3%83%B3%E3%82%B0%E3%81%A8%E3%83%86%E3%82%B9%E3%83%88%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    コーディングとテストガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E3%82%A8%E3%82%AF%E3%82%B9%E3%83%88%E3%83%AA%E3%83%BC%E3%83%A0%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    エクストリームプログラミング
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E3%83%AA%E3%83%AA%E3%83%BC%E3%82%B9%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    リリースガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E3%83%AA%E3%83%AA%E3%83%BC%E3%82%B9%E3%83%BB%E3%82%A4%E3%83%86%E3%83%AC%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E8%A8%88%E7%94%BB%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    リリース・イテレーション計画ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E7%92%B0%E5%A2%83%E5%A4%89%E6%95%B0%E7%AE%A1%E7%90%86%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    環境変数管理ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E8%A8%80%E8%AA%9E%E5%88%A5%E9%96%8B%E7%99%BA%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    言語別開発ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/Java%E3%82%A2%E3%83%97%E3%83%AA%E3%82%B1%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E7%92%B0%E5%A2%83%E6%A7%8B%E7%AF%89%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Java アプリケーション環境構築ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/TypeScript%E3%82%A2%E3%83%97%E3%83%AA%E3%82%B1%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E7%92%B0%E5%A2%83%E6%A7%8B%E7%AF%89%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TypeScript アプリケーション環境構築ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E9%81%8B%E7%94%A8%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%97%E3%83%88%E4%BD%9C%E6%88%90%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    運用スクリプト作成ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/CodexCLIMCP%E3%82%A2%E3%83%97%E3%83%AA%E3%82%B1%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E9%96%8B%E7%99%BA%E3%83%95%E3%83%AD%E3%83%BC/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Codex CLI MCP アプリケーション開発フロー
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/CodexCLIMCP%E3%82%B5%E3%83%BC%E3%83%90%E3%83%BC%E8%A8%AD%E5%AE%9A%E6%89%8B%E9%A0%86/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Codex CLI MCP サーバー設定手順
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/SonarQube%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%AB%E7%92%B0%E5%A2%83%E3%82%BB%E3%83%83%E3%83%88%E3%82%A2%E3%83%83%E3%83%97%E6%89%8B%E9%A0%86%E6%9B%B8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SonarQube ローカル環境セットアップ手順書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/Vim%E6%93%8D%E4%BD%9C%E3%83%9E%E3%83%8B%E3%83%A5%E3%82%A2%E3%83%AB/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vim 操作マニュアル
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E4%BC%81%E6%A5%AD%E7%B5%8C%E5%96%B6%E8%AB%96/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    企業経営論
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E9%81%8B%E5%96%B6%E7%AE%A1%E7%90%86/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    運営管理
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_11" >
+        
+          
+          <label class="md-nav__link" for="__nav_11" id="__nav_11_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    テンプレート
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    テンプレート
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../template/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../template/%E3%81%BE%E3%81%9A%E3%81%93%E3%82%8C%E3%82%92%E8%AA%AD%E3%82%82%E3%81%86%E3%83%AA%E3%82%B9%E3%83%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    まずこれを読もうリスト
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../template/%E3%83%93%E3%82%B8%E3%83%8D%E3%82%B9%E3%82%A2%E3%83%BC%E3%82%AD%E3%83%86%E3%82%AF%E3%83%81%E3%83%A3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ビジネスアーキテクチャ
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../template/%E8%A6%81%E4%BB%B6%E5%AE%9A%E7%BE%A9/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    要件定義
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../template/%E5%AE%8C%E5%85%A8%E5%BD%A2%E5%BC%8F%E3%81%AE%E3%83%A6%E3%83%BC%E3%82%B9%E3%82%B1%E3%83%BC%E3%82%B9/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    完全形式のユースケース
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../template/%E8%A8%AD%E8%A8%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    設計
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../template/ADR/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../template/%E3%82%A4%E3%83%B3%E3%82%BB%E3%83%97%E3%82%B7%E3%83%A7%E3%83%B3%E3%83%87%E3%83%83%E3%82%AD/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    インセプションデッキ
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../template/%E3%82%A4%E3%83%86%E3%83%AC%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E8%A8%88%E7%94%BB/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    イテレーション計画
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../template/%E3%82%A4%E3%83%86%E3%83%AC%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E5%AE%8C%E4%BA%86%E5%A0%B1%E5%91%8A%E6%9B%B8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    イテレーション完了報告書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../template/%E3%83%AA%E3%83%AA%E3%83%BC%E3%82%B9%E8%A8%88%E7%94%BB/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    リリース計画
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../template/%E3%83%AA%E3%83%AA%E3%83%BC%E3%82%B9%E5%AE%8C%E4%BA%86%E5%A0%B1%E5%91%8A%E6%9B%B8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    リリース完了報告書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../template/%E3%82%A2%E3%83%97%E3%83%AA%E3%82%B1%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E9%96%8B%E7%99%BA%E7%92%B0%E5%A2%83%E3%82%BB%E3%83%83%E3%83%88%E3%82%A2%E3%83%83%E3%83%97%E6%89%8B%E9%A0%86%E6%9B%B8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    アプリケーション開発環境セットアップ手順書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../template/%E9%96%8B%E7%99%BA%E7%92%B0%E5%A2%83%E3%82%BB%E3%83%83%E3%83%88%E3%82%A2%E3%83%83%E3%83%97%E6%89%8B%E9%A0%86%E6%9B%B8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    開発環境セットアップ手順書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../template/AWS%E3%82%B9%E3%83%86%E3%83%BC%E3%82%B8%E3%83%B3%E3%82%B0%E7%92%B0%E5%A2%83%E3%82%BB%E3%83%83%E3%83%88%E3%82%A2%E3%83%83%E3%83%97%E6%89%8B%E9%A0%86%E6%9B%B8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS ステージング環境セットアップ手順書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../template/AWS%E3%83%97%E3%83%AD%E3%83%80%E3%82%AF%E3%82%B7%E3%83%A7%E3%83%B3%E7%92%B0%E5%A2%83%E3%82%BB%E3%83%83%E3%83%88%E3%82%A2%E3%83%83%E3%83%97%E6%89%8B%E9%A0%86%E6%9B%B8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS プロダクション環境セットアップ手順書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../template/%E4%BC%81%E6%A5%AD%E5%88%86%E6%9E%90/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    企業分析
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../template/%E4%BA%8B%E4%BE%8B%E5%88%86%E6%9E%90/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    事例分析
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../template/README.md" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    README
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="part-v">Part V: 並行処理<a class="headerlink" href="#part-v" title="Permanent link">&para;</a></h1>
+<p>本章では、関数型プログラミングにおける並行処理を学びます。Ref による安全な共有状態管理、並列実行パターン、そして Fiber によるバックグラウンド処理の構築方法を習得します。</p>
+<hr />
+<h2 id="10">第10章: 並行・並列処理<a class="headerlink" href="#10" title="Permanent link">&para;</a></h2>
+<h3 id="101">10.1 並行処理の課題<a class="headerlink" href="#101" title="Permanent link">&para;</a></h3>
+<p>従来の並行処理には多くの課題があります:</p>
+<ul>
+<li>デッドロック</li>
+<li>競合状態（Race Condition）</li>
+<li>共有状態の管理の複雑さ</li>
+<li>スレッドのオーバーヘッド</li>
+</ul>
+<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2ZXJzaW9uPSIxLjEiIGRhdGEtZGlhZ3JhbS10eXBlPSJERVNDUklQVElPTiIgc3R5bGU9IndpZHRoOjg3NXB4O2hlaWdodDo0MzVweDtiYWNrZ3JvdW5kOiNGRkZGRkY7IiB3aWR0aD0iODc1cHgiIGhlaWdodD0iNDM1cHgiIHZpZXdCb3g9IjAgMCA4NzUgNDM1IiB6b29tQW5kUGFuPSJtYWduaWZ5IiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBjb250ZW50U3R5bGVUeXBlPSJ0ZXh0L2NzcyI+PD9wbGFudHVtbCAxLjIwMjYuMTA/PjxkZWZzLz48ZyBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgbGVuZ3RoQWRqdXN0PSJzcGFjaW5nIj48IS0tY2x1c3RlciDlvpPmnaXjga7kuKbooYzlh6bnkIbjga7llY/poYwtLT48ZyBjbGFzcz0iY2x1c3RlciIgZGF0YS1xdWFsaWZpZWQtbmFtZT0iLi4uLi4uLi4uLiIgaWQ9ImVudDAwMDEiIGRhdGEtc291cmNlLWxpbmU9IjMiPjxyZWN0IHg9IjEyIiB5PSIxMiIgd2lkdGg9Ijg0OSIgaGVpZ2h0PSI0MDkuODkiIGZpbGw9IiNGRkYiIHN0eWxlPSJzdHJva2U6IzAwMDtzdHJva2Utd2lkdGg6MTsiIHJ4PSIyLjUiIHJ5PSIyLjUiLz48dGV4dCB4PSIzNjYuNSIgeT0iMjYuOTk1IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIxMzkuOTk5IiBmb250LXdlaWdodD0iNzAwIiBmb250LWZhbWlseT0iVmVyZGFuYSI+5b6T5p2l44Gu5Lim6KGM5Yem55CG44Gu5ZWP6aGMPC90ZXh0PjwvZz48IS0tY2x1c3RlciBwcm9ibGVtcy0tPjxnIGNsYXNzPSJjbHVzdGVyIiBkYXRhLXF1YWxpZmllZC1uYW1lPSIuLi4uLi4uLi4uLnByb2JsZW1zIiBpZD0iZW50MDAwMiIgZGF0YS1zb3VyY2UtbGluZT0iNCI+PHJlY3QgeD0iNDQiIHk9IjYzIiB3aWR0aD0iMzEzIiBoZWlnaHQ9IjIyNS41OSIgZmlsbD0iI0ZGRiIgc3R5bGU9InN0cm9rZTojMDAwO3N0cm9rZS13aWR0aDoxOyIgcng9IjIuNSIgcnk9IjIuNSIvPjx0ZXh0IHg9IjE4Ni41IiB5PSI3Ny45OTUiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjI4IiBmb250LXdlaWdodD0iNzAwIiBmb250LWZhbWlseT0iVmVyZGFuYSI+5ZWP6aGMPC90ZXh0PjwvZz48IS0tY2x1c3RlciBzb2x1dGlvbnMtLT48ZyBjbGFzcz0iY2x1c3RlciIgZGF0YS1xdWFsaWZpZWQtbmFtZT0iLi4uLi4uLi4uLi5zb2x1dGlvbnMiIGlkPSJlbnQwMDA3IiBkYXRhLXNvdXJjZS1saW5lPSIxMSI+PHJlY3QgeD0iMzk3IiB5PSIxOTkuMyIgd2lkdGg9IjQzMiIgaGVpZ2h0PSIxOTAuNTkiIGZpbGw9IiNGRkYiIHN0eWxlPSJzdHJva2U6IzAwMDtzdHJva2Utd2lkdGg6MTsiIHJ4PSIyLjUiIHJ5PSIyLjUiLz48dGV4dCB4PSI1NjQiIHk9IjIxNC4yOTUiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9Ijk4IiBmb250LXdlaWdodD0iNzAwIiBmb250LWZhbWlseT0iVmVyZGFuYSI+6Zai5pWw5Z6L44Gu6Kej5rG6562WPC90ZXh0PjwvZz48IS0tZW50aXR5IOODh+ODg+ODieODreODg+OCry0tPjxnIGNsYXNzPSJlbnRpdHkiIGRhdGEtcXVhbGlmaWVkLW5hbWU9Ii4uLi4uLi4uLi4ucHJvYmxlbXMuLi4uLi4uIiBpZD0iZW50MDAwMyIgZGF0YS1zb3VyY2UtbGluZT0iNSI+PHJlY3QgeD0iNzUiIHk9IjEwNiIgd2lkdGg9IjEwNCIgaGVpZ2h0PSIyMi4yOTciIGZpbGw9IiNGRkYiIHN0eWxlPSJzdHJva2U6IzAwMDtzdHJva2Utd2lkdGg6MTsiIHJ4PSIyLjUiIHJ5PSIyLjUiLz48dGV4dCB4PSI4NSIgeT0iMTIxLjk5NSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iODQiIGZvbnQtZmFtaWx5PSJWZXJkYW5hIj7jg4fjg4Pjg4njg63jg4Pjgq88L3RleHQ+PC9nPjwhLS1lbnRpdHkg56u25ZCI54q25oWLLS0+PGcgY2xhc3M9ImVudGl0eSIgZGF0YS1xdWFsaWZpZWQtbmFtZT0iLi4uLi4uLi4uLi5wcm9ibGVtcy4uLi4uIiBpZD0iZW50MDAwNCIgZGF0YS1zb3VyY2UtbGluZT0iNiI+PHJlY3QgeD0iMjE0IiB5PSIxMDYiIHdpZHRoPSI3NiIgaGVpZ2h0PSIyMi4yOTciIGZpbGw9IiNGRkYiIHN0eWxlPSJzdHJva2U6IzAwMDtzdHJva2Utd2lkdGg6MTsiIHJ4PSIyLjUiIHJ5PSIyLjUiLz48dGV4dCB4PSIyMjQiIHk9IjEyMS45OTUiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjU2IiBmb250LWZhbWlseT0iVmVyZGFuYSI+56u25ZCI54q25oWLPC90ZXh0PjwvZz48IS0tZW50aXR5IOWPr+WkieeKtuaFi+OBruWFseaciS0tPjxnIGNsYXNzPSJlbnRpdHkiIGRhdGEtcXVhbGlmaWVkLW5hbWU9Ii4uLi4uLi4uLi4ucHJvYmxlbXMuLi4uLi4uLiIgaWQ9ImVudDAwMDUiIGRhdGEtc291cmNlLWxpbmU9IjciPjxyZWN0IHg9IjY4IiB5PSIyNDIuMyIgd2lkdGg9IjExOCIgaGVpZ2h0PSIyMi4yOTciIGZpbGw9IiNGRkYiIHN0eWxlPSJzdHJva2U6IzAwMDtzdHJva2Utd2lkdGg6MTsiIHJ4PSIyLjUiIHJ5PSIyLjUiLz48dGV4dCB4PSI3OCIgeT0iMjU4LjI5NSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iOTgiIGZvbnQtZmFtaWx5PSJWZXJkYW5hIj7lj6/lpInnirbmhYvjga7lhbHmnIk8L3RleHQ+PC9nPjwhLS1lbnRpdHkg44K544Os44OD44OJ566h55CGLS0+PGcgY2xhc3M9ImVudGl0eSIgZGF0YS1xdWFsaWZpZWQtbmFtZT0iLi4uLi4uLi4uLi5wcm9ibGVtcy4uLi4uLi4iIGlkPSJlbnQwMDA2IiBkYXRhLXNvdXJjZS1saW5lPSI4Ij48cmVjdCB4PSIyMjEiIHk9IjI0Mi4zIiB3aWR0aD0iMTA0IiBoZWlnaHQ9IjIyLjI5NyIgZmlsbD0iI0ZGRiIgc3R5bGU9InN0cm9rZTojMDAwO3N0cm9rZS13aWR0aDoxOyIgcng9IjIuNSIgcnk9IjIuNSIvPjx0ZXh0IHg9IjIzMSIgeT0iMjU4LjI5NSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iODQiIGZvbnQtZmFtaWx5PSJWZXJkYW5hIj7jgrnjg6zjg4Pjg4nnrqHnkIY8L3RleHQ+PC9nPjwhLS1lbnRpdHkg44Kk44Of44Ol44O844K/44OW44Or44OH44O844K/LS0+PGcgY2xhc3M9ImVudGl0eSIgZGF0YS1xdWFsaWZpZWQtbmFtZT0iLi4uLi4uLi4uLi5zb2x1dGlvbnMuLi4uLi4uLi4uLiIgaWQ9ImVudDAwMDgiIGRhdGEtc291cmNlLWxpbmU9IjEyIj48cmVjdCB4PSI0MjEiIHk9IjI0Mi4zIiB3aWR0aD0iMTU5Ljk5OSIgaGVpZ2h0PSIyMi4yOTciIGZpbGw9IiNGRkYiIHN0eWxlPSJzdHJva2U6IzAwMDtzdHJva2Utd2lkdGg6MTsiIHJ4PSIyLjUiIHJ5PSIyLjUiLz48dGV4dCB4PSI0MzEiIHk9IjI1OC4yOTUiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjEzOS45OTkiIGZvbnQtZmFtaWx5PSJWZXJkYW5hIj7jgqTjg5/jg6Xjg7zjgr/jg5bjg6vjg4fjg7zjgr88L3RleHQ+PC9nPjwhLS1lbnRpdHkgUmVm77yI44Ki44OI44Of44OD44Kv5Y+C54Wn77yJLS0+PGcgY2xhc3M9ImVudGl0eSIgZGF0YS1xdWFsaWZpZWQtbmFtZT0iLi4uLi4uLi4uLi5zb2x1dGlvbnMuUmVmLi4uLi4uLi4uIiBpZD0iZW50MDAwOSIgZGF0YS1zb3VyY2UtbGluZT0iMTMiPjxyZWN0IHg9IjYxNi4zNyIgeT0iMjQyLjMiIHdpZHRoPSIxNjkuMjY5IiBoZWlnaHQ9IjIyLjI5NyIgZmlsbD0iI0ZGRiIgc3R5bGU9InN0cm9rZTojMDAwO3N0cm9rZS13aWR0aDoxOyIgcng9IjIuNSIgcnk9IjIuNSIvPjx0ZXh0IHg9IjYyNi4zNyIgeT0iMjU4LjI5NSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMTQ5LjI2OSIgZm9udC1mYW1pbHk9IlZlcmRhbmEiPlJlZu+8iOOCouODiOODn+ODg+OCr+WPgueFp++8iTwvdGV4dD48L2c+PCEtLWVudGl0eSBGaWJlcu+8iOi7vemHj+OCueODrOODg+ODie+8iS0tPjxnIGNsYXNzPSJlbnRpdHkiIGRhdGEtcXVhbGlmaWVkLW5hbWU9Ii4uLi4uLi4uLi4uc29sdXRpb25zLkZpYmVyLi4uLi4uLi4iIGlkPSJlbnQwMDEwIiBkYXRhLXNvdXJjZS1saW5lPSIxNCI+PHJlY3QgeD0iNDIxLjQiIHk9IjM0My41OSIgd2lkdGg9IjE2Ny4xOTgiIGhlaWdodD0iMjIuMjk3IiBmaWxsPSIjRkZGIiBzdHlsZT0ic3Ryb2tlOiMwMDA7c3Ryb2tlLXdpZHRoOjE7IiByeD0iMi41IiByeT0iMi41Ii8+PHRleHQgeD0iNDMxLjQiIHk9IjM1OS41ODUiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjE0Ny4xOTgiIGZvbnQtZmFtaWx5PSJWZXJkYW5hIj5GaWJlcu+8iOi7vemHj+OCueODrOODg+ODie+8iTwvdGV4dD48L2c+PCEtLWVudGl0eSDlrqPoqIDnmoTjgarkuKbooYzlh6bnkIYtLT48ZyBjbGFzcz0iZW50aXR5IiBkYXRhLXF1YWxpZmllZC1uYW1lPSIuLi4uLi4uLi4uLnNvbHV0aW9ucy4uLi4uLi4uLiIgaWQ9ImVudDAwMTEiIGRhdGEtc291cmNlLWxpbmU9IjE1Ij48cmVjdCB4PSI2MjQiIHk9IjM0My41OSIgd2lkdGg9IjEzMiIgaGVpZ2h0PSIyMi4yOTciIGZpbGw9IiNGRkYiIHN0eWxlPSJzdHJva2U6IzAwMDtzdHJva2Utd2lkdGg6MTsiIHJ4PSIyLjUiIHJ5PSIyLjUiLz48dGV4dCB4PSI2MzQiIHk9IjM1OS41ODUiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjExMiIgZm9udC1mYW1pbHk9IlZlcmRhbmEiPuWuo+iogOeahOOBquS4puihjOWHpueQhjwvdGV4dD48L2c+PCEtLWxpbmsgcHJvYmxlbXMgdG8gc29sdXRpb25zLS0+PGcgY2xhc3M9ImxpbmsiIGRhdGEtZW50aXR5LTE9ImVudDAwMDIiIGRhdGEtZW50aXR5LTI9ImVudDAwMDciIGlkPSJsbmsxMiIgZGF0YS1zb3VyY2UtbGluZT0iMTkiIGRhdGEtbGluay10eXBlPSJkZXBlbmRlbmN5Ij48cGF0aCBkPSJNMzU3LjQzOSwxMTkuMjk5IEMzNTcuNjk5LDExOS4zMzQgMzU3Ljk2NCwxMTkuMzcgMzU4LjIzNiwxMTkuNDA3IEMzNTkuMzIxLDExOS41NTUgMzYwLjQ5NiwxMTkuNzE1IDM2MS43NTcsMTE5Ljg4NyBDMzY0LjI3OCwxMjAuMjMxIDM2Ny4xNDQsMTIwLjYyMyAzNzAuMzI4LDEyMS4wNTcgQzM4My4wNjUsMTIyLjc5NyA0MDAuODg3LDEyNS4yMzUgNDIyLjA5NSwxMjguMTQ3IEM0NjQuNTEsMTMzLjk3MSA1MjAuNDY2LDE0MS42OTMgNTc2LjM1NCwxNDkuNTE1IEM2ODguMTMsMTY1LjE2IDc5OS42MzUsMTgxLjIxIDgwMiwxODMuMyBDODA0Ljg5NSwxODUuODUyIDgwNy4zNjgsMTg4LjgwMSA4MDkuNDc3LDE5Mi4wMTIgQzgxMC41MzIsMTkzLjYxNyA4MTEuNDk3LDE5NS4yODggODEyLjM3OCwxOTcuMDA4IEM4MTIuNTk4LDE5Ny40MzggODEyLjgxMywxOTcuODcxIDgxMy4wMjMsMTk4LjMwNyBDODEzLjEyOCwxOTguNTI1IDgxMy4yMzIsMTk4Ljc0MyA4MTMuMzM0LDE5OC45NjMgQzgxMy4zODUsMTk5LjA3MiA4MTEuMzQ2LDE5NC42NCA4MTEuMzk3LDE5NC43NSIgc3R5bGU9InN0cm9rZTojMDAwO3N0cm9rZS13aWR0aDoxOyIgZmlsbD0ibm9uZSIgaWQ9InByb2JsZW1zLXRvLXNvbHV0aW9ucyIvPjxwb2x5Z29uIHBvaW50cz0iODEzLjQ4NywxOTkuMjkyLDgxMy4zNTgsMTg5LjQ0NCw4MTEuMzk3LDE5NC43NSw4MDYuMDkxLDE5Mi43ODgsODEzLjQ4NywxOTkuMjkyIiBmaWxsPSIjMDAwIiBzdHlsZT0ic3Ryb2tlOiMwMDA7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjx0ZXh0IHg9Ijc1NC4wNiIgeT0iMTcxLjM2NyIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMyIgdGV4dExlbmd0aD0iMTA0IiBmb250LWZhbWlseT0iVmVyZGFuYSI+6Zai5pWw5Z6L44Ki44OX44Ot44O844OBPC90ZXh0PjwvZz48P3BsYW50dW1sLXNyYyBMUDE5SmlEMDQ0TnRFS05aVkl4MFdZSzd1MFBFUTIySUN5VzlBdUk0a3AyRThQOFplSFc5Q1NXUDRJNEVzS0dDMVd2SmpEalB2R2d1ZEc1ZHJyTnJnLWx6bHJLeGVhTEFBZmZRQTZLb0VpdE5yREFYSGVkMmx3XzMtbnVRX2t6UkZfOFF0RWdCdmFMU3lmT3B5bmVBRVRhR0J2amdiTEpxU2F3Wm5NZWlvQWx3RmI0R0IwSDBpMTU2eWk3Nm9kOFlYYkZVaDhsQlFNWFVoTmhTNlZFa2xVWjlRLU9hbEJETkdzSmwyMi1CdHVKbG5LMUF2ZEkzVWtRc216T2hWdjJ4cVEwSkpaeDRvNHN1Z2NOams1T2VicjlXaDhsbVlEMTMyOTN6OEJXOG11SE1iZ2tSVV9IVzdqSUhqSDdnWUxtd3UwdUp2YzBVaENiczJwY2dueGhleXNqY0VNZEViOFp4ZFVaZkpEb1VlXzZTSmJNUVk2c2lheWpjVHJBdXMtSlZiQUl1SU44QzQ4bV8/PjwvZz48L3N2Zz4=" class="uml" alt="uml diagram" title="" /></p>
+<h3 id="102-ref-">10.2 Ref - アトミックな共有状態<a class="headerlink" href="#102-ref-" title="Permanent link">&para;</a></h3>
+<p><strong>ソースファイル</strong>: <code>app/typescript/src/ch10_concurrent.ts</code></p>
+<p><strong>Ref</strong> は、複数の非同期処理から安全にアクセスできる参照です。</p>
+<div class="highlight"><pre><span></span><code><span class="kd">interface</span><span class="w"> </span><span class="nx">Ref</span><span class="o">&lt;</span><span class="nx">A</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">readonly</span><span class="w"> </span><span class="nx">get</span><span class="o">:</span><span class="w"> </span><span class="kt">Task</span><span class="o">&lt;</span><span class="nx">A</span><span class="o">&gt;</span><span class="w">           </span><span class="c1">// 現在の値を取得</span>
+<span class="w">  </span><span class="k">readonly</span><span class="w"> </span><span class="nx">set</span><span class="o">:</span><span class="w"> </span><span class="p">(</span><span class="nx">value</span><span class="o">:</span><span class="w"> </span><span class="kt">A</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">Task</span><span class="o">&lt;</span><span class="ow">void</span><span class="o">&gt;</span><span class="w">  </span><span class="c1">// 値を設定</span>
+<span class="w">  </span><span class="k">readonly</span><span class="w"> </span><span class="nx">update</span><span class="o">:</span><span class="w"> </span><span class="p">(</span><span class="nx">f</span><span class="o">:</span><span class="w"> </span><span class="p">(</span><span class="nx">a</span><span class="o">:</span><span class="w"> </span><span class="kt">A</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">A</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">Task</span><span class="o">&lt;</span><span class="ow">void</span><span class="o">&gt;</span><span class="w">  </span><span class="c1">// アトミックに更新</span>
+<span class="w">  </span><span class="k">readonly</span><span class="w"> </span><span class="nx">getAndUpdate</span><span class="o">:</span><span class="w"> </span><span class="p">(</span><span class="nx">f</span><span class="o">:</span><span class="w"> </span><span class="p">(</span><span class="nx">a</span><span class="o">:</span><span class="w"> </span><span class="kt">A</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">A</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">Task</span><span class="o">&lt;</span><span class="nx">A</span><span class="o">&gt;</span><span class="w">  </span><span class="c1">// 更新前の値を取得</span>
+<span class="w">  </span><span class="k">readonly</span><span class="w"> </span><span class="nx">updateAndGet</span><span class="o">:</span><span class="w"> </span><span class="p">(</span><span class="nx">f</span><span class="o">:</span><span class="w"> </span><span class="p">(</span><span class="nx">a</span><span class="o">:</span><span class="w"> </span><span class="kt">A</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">A</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">Task</span><span class="o">&lt;</span><span class="nx">A</span><span class="o">&gt;</span><span class="w">  </span><span class="c1">// 更新後の値を取得</span>
+<span class="w">  </span><span class="k">readonly</span><span class="w"> </span><span class="nx">modify</span><span class="o">:</span><span class="w"> </span><span class="o">&lt;</span><span class="nx">B</span><span class="o">&gt;</span><span class="p">(</span><span class="nx">f</span><span class="o">:</span><span class="w"> </span><span class="p">(</span><span class="nx">a</span><span class="o">:</span><span class="w"> </span><span class="kt">A</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="k">readonly</span><span class="w"> </span><span class="p">[</span><span class="nx">A</span><span class="p">,</span><span class="w"> </span><span class="nx">B</span><span class="p">])</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">Task</span><span class="o">&lt;</span><span class="nx">B</span><span class="o">&gt;</span><span class="w">  </span><span class="c1">// 更新と結果</span>
+<span class="p">}</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">createRef</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./ch10_concurrent'</span>
+
+<span class="c1">// Ref の作成と使用</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">counter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">createRef</span><span class="p">(</span><span class="mf">0</span><span class="p">)</span>
+
+<span class="k">await</span><span class="w"> </span><span class="nx">counter</span><span class="p">.</span><span class="nx">update</span><span class="p">(</span><span class="nx">n</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">n</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">1</span><span class="p">)()</span><span class="w">  </span><span class="c1">// カウンターを +1</span>
+<span class="k">await</span><span class="w"> </span><span class="nx">counter</span><span class="p">.</span><span class="nx">update</span><span class="p">(</span><span class="nx">n</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">n</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">1</span><span class="p">)()</span><span class="w">  </span><span class="c1">// カウンターを +1</span>
+<span class="k">await</span><span class="w"> </span><span class="nx">counter</span><span class="p">.</span><span class="nx">update</span><span class="p">(</span><span class="nx">n</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">n</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">1</span><span class="p">)()</span><span class="w">  </span><span class="c1">// カウンターを +1</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">counter</span><span class="p">.</span><span class="nx">get</span><span class="p">()</span><span class="w">  </span><span class="c1">// 3</span>
+</code></pre></div>
+<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2ZXJzaW9uPSIxLjEiIGRhdGEtZGlhZ3JhbS10eXBlPSJERVNDUklQVElPTiIgc3R5bGU9IndpZHRoOjQ0NHB4O2hlaWdodDozMDZweDtiYWNrZ3JvdW5kOiNGRkZGRkY7IiB3aWR0aD0iNDQ0cHgiIGhlaWdodD0iMzA2cHgiIHZpZXdCb3g9IjAgMCA0NDQgMzA2IiB6b29tQW5kUGFuPSJtYWduaWZ5IiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBjb250ZW50U3R5bGVUeXBlPSJ0ZXh0L2NzcyI+PD9wbGFudHVtbCAxLjIwMjYuMTA/PjxkZWZzLz48ZyBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgbGVuZ3RoQWRqdXN0PSJzcGFjaW5nIj48IS0tY2x1c3RlciBSZWYg44Gu5pON5L2cLS0+PGcgY2xhc3M9ImNsdXN0ZXIiIGRhdGEtcXVhbGlmaWVkLW5hbWU9IlJlZiAuLi4iIGlkPSJlbnQwMDAxIiBkYXRhLXNvdXJjZS1saW5lPSIzIj48cmVjdCB4PSIxMiIgeT0iMTIiIHdpZHRoPSIyNTAiIGhlaWdodD0iMjgwLjg4IiBmaWxsPSIjRkZGIiBzdHlsZT0ic3Ryb2tlOiMwMDA7c3Ryb2tlLXdpZHRoOjE7IiByeD0iMi41IiByeT0iMi41Ii8+PHRleHQgeD0iMTAwLjM4IiB5PSIyNi45OTUiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjczLjI0IiBmb250LXdlaWdodD0iNzAwIiBmb250LWZhbWlseT0iVmVyZGFuYSI+UmVmIOOBruaTjeS9nDwvdGV4dD48L2c+PCEtLWVudGl0eSBjcmVhdGUtLT48ZyBjbGFzcz0iZW50aXR5IiBkYXRhLXF1YWxpZmllZC1uYW1lPSJSZWYgLi4uLmNyZWF0ZSIgaWQ9ImVudDAwMDIiIGRhdGEtc291cmNlLWxpbmU9IjQiPjxyZWN0IHg9IjgzLjA4IiB5PSI0NyIgd2lkdGg9IjEwNy44NDkiIGhlaWdodD0iMjIuMjk3IiBmaWxsPSIjRkZGIiBzdHlsZT0ic3Ryb2tlOiMwMDA7c3Ryb2tlLXdpZHRoOjE7IiByeD0iMi41IiByeT0iMi41Ii8+PHRleHQgeD0iOTMuMDgiIHk9IjYyLjk5NSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iODcuODQ5IiBmb250LWZhbWlseT0iVmVyZGFuYSI+Y3JlYXRlUmVmKDApPC90ZXh0PjwvZz48IS0tZW50aXR5IHVwZGF0ZS0tPjxnIGNsYXNzPSJlbnRpdHkiIGRhdGEtcXVhbGlmaWVkLW5hbWU9IlJlZiAuLi4udXBkYXRlIiBpZD0iZW50MDAwMyIgZGF0YS1zb3VyY2UtbGluZT0iNSI+PHJlY3QgeD0iMjcuODkiIHk9IjE0Ni4zIiB3aWR0aD0iMjE4LjIxNSIgaGVpZ2h0PSIyMi4yOTciIGZpbGw9IiNGRkYiIHN0eWxlPSJzdHJva2U6IzAwMDtzdHJva2Utd2lkdGg6MTsiIHJ4PSIyLjUiIHJ5PSIyLjUiLz48dGV4dCB4PSIzNy44OSIgeT0iMTYyLjI5NSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMTk4LjIxNSIgZm9udC1mYW1pbHk9IlZlcmRhbmEiPmNvdW50ZXIudXBkYXRlKG4gPT4gbiArIDEpPC90ZXh0PjwvZz48IS0tZW50aXR5IGdldC0tPjxnIGNsYXNzPSJlbnRpdHkiIGRhdGEtcXVhbGlmaWVkLW5hbWU9IlJlZiAuLi4uZ2V0IiBpZD0iZW50MDAwNCIgZGF0YS1zb3VyY2UtbGluZT0iNiI+PHJlY3QgeD0iODYuMzUiIHk9IjI1NC41OCIgd2lkdGg9IjEwMS4zMDciIGhlaWdodD0iMjIuMjk3IiBmaWxsPSIjRkZGIiBzdHlsZT0ic3Ryb2tlOiMwMDA7c3Ryb2tlLXdpZHRoOjE7IiByeD0iMi41IiByeT0iMi41Ii8+PHRleHQgeD0iOTYuMzUiIHk9IjI3MC41NzUiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjgxLjMwNyIgZm9udC1mYW1pbHk9IlZlcmRhbmEiPmNvdW50ZXIuZ2V0PC90ZXh0PjwvZz48ZyBjbGFzcz0iZW50aXR5IiBkYXRhLXF1YWxpZmllZC1uYW1lPSJHTU43IiBpZD0iZW50MDAwOCIgZGF0YS1zb3VyY2UtbGluZT0iMTMiPjxwYXRoIGQ9Ik0yNzguNSwyNDUuNiBMMjc4LjUsMjg1Ljg2NiBBMCwwIDAgMCAwIDI3OC41LDI4NS44NjYgTDQyOS41LDI4NS44NjYgQTAsMCAwIDAgMCA0MjkuNSwyODUuODY2IEw0MjkuNSwyNTUuNiBMNDE5LjUsMjQ1LjYgTDMxOC4xOSwyNDUuNiBMMTU4LjYsMTY5LjAzIEwzMTAuMTksMjQ1LjYgTDI3OC41LDI0NS42IEEwLDAgMCAwIDAgMjc4LjUsMjQ1LjYiIHN0eWxlPSJzdHJva2U6IzAwMDtzdHJva2Utd2lkdGg6MTsiIGZpbGw9IiNGRkYiLz48cGF0aCBkPSJNNDE5LjUsMjQ1LjYgTDQxOS41LDI1NS42IEw0MjkuNSwyNTUuNiBMNDE5LjUsMjQ1LjYiIHN0eWxlPSJzdHJva2U6IzAwMDtzdHJva2Utd2lkdGg6MTsiIGZpbGw9IiNGRkYiLz48dGV4dCB4PSIyODQuNSIgeT0iMjYyLjY2NyIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMyIgdGV4dExlbmd0aD0iMTI3LjkzNyIgZm9udC1mYW1pbHk9IlZlcmRhbmEiPnVwZGF0ZSDjga/jgqLjg4jjg5/jg4Pjgq88L3RleHQ+PHRleHQgeD0iMjg0LjUiIHk9IjI3Ny44IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjEzIiB0ZXh0TGVuZ3RoPSIxMzAiIGZvbnQtZmFtaWx5PSJWZXJkYW5hIj7ku5bjga7lh6bnkIbjgajnq7blkIjjgZfjgarjgYQ8L3RleHQ+PC9nPjwhLS1saW5rIGNyZWF0ZSB0byB1cGRhdGUtLT48ZyBjbGFzcz0ibGluayIgZGF0YS1lbnRpdHktMT0iZW50MDAwMiIgZGF0YS1lbnRpdHktMj0iZW50MDAwMyIgaWQ9ImxuazUiIGRhdGEtc291cmNlLWxpbmU9IjgiIGRhdGEtbGluay10eXBlPSJkZXBlbmRlbmN5Ij48cGF0aCBkPSJNMTM3LDY5LjU3IEMxMzcsODguMTkgMTM3LDEyMi4wMyAxMzcsMTQwLjgyIiBzdHlsZT0ic3Ryb2tlOiMwMDA7c3Ryb2tlLXdpZHRoOjE7IiBmaWxsPSJub25lIiBpZD0iY3JlYXRlLXRvLXVwZGF0ZSIvPjxwb2x5Z29uIHBvaW50cz0iMTM3LDE0NS44MiwxNDEsMTM2LjgyLDEzNywxNDAuODIsMTMzLDEzNi44MiwxMzcsMTQ1LjgyIiBmaWxsPSIjMDAwIiBzdHlsZT0ic3Ryb2tlOiMwMDA7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjx0ZXh0IHg9IjEzOCIgeT0iMTEyLjM2NyIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMyIgdGV4dExlbmd0aD0iMjYiIGZvbnQtZmFtaWx5PSJWZXJkYW5hIj7kvZzmiJA8L3RleHQ+PC9nPjwhLS1saW5rIHVwZGF0ZSB0byBnZXQtLT48ZyBjbGFzcz0ibGluayIgZGF0YS1lbnRpdHktMT0iZW50MDAwMyIgZGF0YS1lbnRpdHktMj0iZW50MDAwNCIgaWQ9ImxuazYiIGRhdGEtc291cmNlLWxpbmU9IjkiIGRhdGEtbGluay10eXBlPSJkZXBlbmRlbmN5Ij48cGF0aCBkPSJNMTM3LDE2OS4wMyBDMTM3LDE4OS40IDEzNywyMjguODYgMTM3LDI0OS4yIiBzdHlsZT0ic3Ryb2tlOiMwMDA7c3Ryb2tlLXdpZHRoOjE7IiBmaWxsPSJub25lIiBpZD0idXBkYXRlLXRvLWdldCIvPjxwb2x5Z29uIHBvaW50cz0iMTM3LDI1NC4yLDE0MSwyNDUuMiwxMzcsMjQ5LjIsMTMzLDI0NS4yLDEzNywyNTQuMiIgZmlsbD0iIzAwMCIgc3R5bGU9InN0cm9rZTojMDAwO3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48dGV4dCB4PSIxMzgiIHk9IjIxMS42NjciIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTMiIHRleHRMZW5ndGg9IjI2IiBmb250LWZhbWlseT0iVmVyZGFuYSI+5pu05pawPC90ZXh0PjwvZz48P3BsYW50dW1sLXNyYyBLb3A5SUNyRExJWjhJU3BDdS04Z0lhcWtJU25CcHFiTEswZkFKTER1dEJaa3NVSlU5dGxkQTJiS1NvS2Q1Z0tlQTJLTmZJUU1mMDhiREdtcWJIR0lZbktXMFozUF9EQXlhakdZbFRBMjVBMldIZncyaFByMmRlQXNXWTU0QktHT0pNcndRV2JPNGFYcFNLNUNLejNMak9DZ0xoMUkwRGhfaDZDMjV2R0ZhVzhnMU9lX2N4dGJzUkdETkJMU043ZHZHOGNhXzlBSV81bzVfM0lPREwwRFpubE5Gc3ZRekJZdnV0N3BfQ1ZEcE8tUnJkQ3pzSnFEd0JNZHhTa1VKc1h4dEJaWS1VZmpKb1RxRjZ3U19oWG5yVUY2NWd4S2wxRzVhOTQwPz48L2c+PC9zdmc+" class="uml" alt="uml diagram" title="" /></p>
+<h4 id="ref">Ref の主要メソッド<a class="headerlink" href="#ref" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>メソッド</th>
+<th>説明</th>
+<th>例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>createRef(initial)</code></td>
+<td>初期値で Ref を作成</td>
+<td><code>createRef(0)</code></td>
+</tr>
+<tr>
+<td><code>ref.get</code></td>
+<td>現在の値を取得</td>
+<td><code>counter.get()</code></td>
+</tr>
+<tr>
+<td><code>ref.set(value)</code></td>
+<td>値を設定</td>
+<td><code>counter.set(10)()</code></td>
+</tr>
+<tr>
+<td><code>ref.update(f)</code></td>
+<td>アトミックに更新</td>
+<td><code>counter.update(n =&gt; n + 1)()</code></td>
+</tr>
+<tr>
+<td><code>ref.modify(f)</code></td>
+<td>更新して結果を返す</td>
+<td><code>counter.modify(n =&gt; [n + 1, n])()</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="103-parsequence-">10.3 parSequence - 並列実行<a class="headerlink" href="#103-parsequence-" title="Permanent link">&para;</a></h3>
+<p><code>parSequence</code> は複数の Task を並列実行します。</p>
+<div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">parSequence</span><span class="p">,</span><span class="w"> </span><span class="nx">delay</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./ch10_concurrent'</span>
+<span class="k">import</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="kr">as</span><span class="w"> </span><span class="nx">T</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'fp-ts/Task'</span>
+
+<span class="c1">// 順次実行の場合（合計 3 秒）</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">sequential</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">delay</span><span class="p">(</span><span class="mf">1000</span><span class="p">,</span><span class="w"> </span><span class="mf">1</span><span class="p">)()</span>
+<span class="w">                  </span><span class="p">.</span><span class="nx">then</span><span class="p">(()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">delay</span><span class="p">(</span><span class="mf">1000</span><span class="p">,</span><span class="w"> </span><span class="mf">2</span><span class="p">)())</span>
+<span class="w">                  </span><span class="p">.</span><span class="nx">then</span><span class="p">(()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">delay</span><span class="p">(</span><span class="mf">1000</span><span class="p">,</span><span class="w"> </span><span class="mf">3</span><span class="p">)())</span>
+
+<span class="c1">// 並列実行の場合（合計 約1 秒）</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">parallel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">parSequence</span><span class="p">([</span>
+<span class="w">  </span><span class="nx">delay</span><span class="p">(</span><span class="mf">1000</span><span class="p">,</span><span class="w"> </span><span class="mf">1</span><span class="p">),</span>
+<span class="w">  </span><span class="nx">delay</span><span class="p">(</span><span class="mf">1000</span><span class="p">,</span><span class="w"> </span><span class="mf">2</span><span class="p">),</span>
+<span class="w">  </span><span class="nx">delay</span><span class="p">(</span><span class="mf">1000</span><span class="p">,</span><span class="w"> </span><span class="mf">3</span><span class="p">)</span>
+<span class="p">])()</span><span class="w">  </span><span class="c1">// =&gt; [1, 2, 3]</span>
+</code></pre></div>
+<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2ZXJzaW9uPSIxLjEiIGRhdGEtZGlhZ3JhbS10eXBlPSJERVNDUklQVElPTiIgc3R5bGU9IndpZHRoOjEwNDRweDtoZWlnaHQ6MzY1cHg7YmFja2dyb3VuZDojRkZGRkZGOyIgd2lkdGg9IjEwNDRweCIgaGVpZ2h0PSIzNjVweCIgdmlld0JveD0iMCAwIDEwNDQgMzY1IiB6b29tQW5kUGFuPSJtYWduaWZ5IiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBjb250ZW50U3R5bGVUeXBlPSJ0ZXh0L2NzcyI+PD9wbGFudHVtbCAxLjIwMjYuMTA/PjxkZWZzLz48ZyBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgbGVuZ3RoQWRqdXN0PSJzcGFjaW5nIj48IS0tY2x1c3RlciBzZXF1ZW5jZSB2cyBwYXJTZXF1ZW5jZS0tPjxnIGNsYXNzPSJjbHVzdGVyIiBkYXRhLXF1YWxpZmllZC1uYW1lPSJzZXF1ZW5jZSB2cyBwYXJTZXF1ZW5jZSIgaWQ9ImVudDAwMDEiIGRhdGEtc291cmNlLWxpbmU9IjMiPjxyZWN0IHg9IjEyIiB5PSIxMiIgd2lkdGg9IjQ1OCIgaGVpZ2h0PSIzMzkuNzMiIGZpbGw9IiNGRkYiIHN0eWxlPSJzdHJva2U6IzAwMDtzdHJva2Utd2lkdGg6MTsiIHJ4PSIyLjUiIHJ5PSIyLjUiLz48dGV4dCB4PSIxMzguMjYzIiB5PSIyNi45OTUiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjIwNS40NzUiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtZmFtaWx5PSJWZXJkYW5hIj5zZXF1ZW5jZSB2cyBwYXJTZXF1ZW5jZTwvdGV4dD48L2c+PCEtLWNsdXN0ZXIgc2VxLS0+PGcgY2xhc3M9ImNsdXN0ZXIiIGRhdGEtcXVhbGlmaWVkLW5hbWU9InNlcXVlbmNlIHZzIHBhclNlcXVlbmNlLnNlcSIgaWQ9ImVudDAwMDIiIGRhdGEtc291cmNlLWxpbmU9IjQiPjxyZWN0IHg9IjQ0IiB5PSI2MyIgd2lkdGg9IjEyOSIgaGVpZ2h0PSIyNTYuNzMiIGZpbGw9IiNGRkYiIHN0eWxlPSJzdHJva2U6IzAwMDtzdHJva2Utd2lkdGg6MTsiIHJ4PSIyLjUiIHJ5PSIyLjUiLz48dGV4dCB4PSI4MC41IiB5PSI3Ny45OTUiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjU2IiBmb250LXdlaWdodD0iNzAwIiBmb250LWZhbWlseT0iVmVyZGFuYSI+6aCG5qyh5a6f6KGMPC90ZXh0PjwvZz48IS0tY2x1c3RlciBwYXItLT48ZyBjbGFzcz0iY2x1c3RlciIgZGF0YS1xdWFsaWZpZWQtbmFtZT0ic2VxdWVuY2UgdnMgcGFyU2VxdWVuY2UucGFyIiBpZD0iZW50MDAwOCIgZGF0YS1zb3VyY2UtbGluZT0iMTIiPjxyZWN0IHg9IjIxMyIgeT0iNjMiIHdpZHRoPSIyMjUiIGhlaWdodD0iMTczLjAyIiBmaWxsPSIjRkZGIiBzdHlsZT0ic3Ryb2tlOiMwMDA7c3Ryb2tlLXdpZHRoOjE7IiByeD0iMi41IiByeT0iMi41Ii8+PHRleHQgeD0iMjM3LjA2NyIgeT0iNzcuOTk1IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIxNzYuODY2IiBmb250LXdlaWdodD0iNzAwIiBmb250LWZhbWlseT0iVmVyZGFuYSI+5Lim5YiX5a6f6KGMIChwYXJTZXF1ZW5jZSk8L3RleHQ+PC9nPjwhLS1lbnRpdHkgczEtLT48ZyBjbGFzcz0iZW50aXR5IiBkYXRhLXF1YWxpZmllZC1uYW1lPSJzZXF1ZW5jZSB2cyBwYXJTZXF1ZW5jZS5zZXEuczEiIGlkPSJlbnQwMDAzIiBkYXRhLXNvdXJjZS1saW5lPSI1Ij48cmVjdCB4PSI2OC4yOCIgeT0iMTA2IiB3aWR0aD0iNjEuNDM5IiBoZWlnaHQ9IjIyLjI5NyIgZmlsbD0iI0ZGRiIgc3R5bGU9InN0cm9rZTojMDAwO3N0cm9rZS13aWR0aDoxOyIgcng9IjIuNSIgcnk9IjIuNSIvPjx0ZXh0IHg9Ijc4LjI4IiB5PSIxMjEuOTk1IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSI0MS40MzkiIGZvbnQtZmFtaWx5PSJWZXJkYW5hIj5UYXNrMTwvdGV4dD48L2c+PCEtLWVudGl0eSBzMi0tPjxnIGNsYXNzPSJlbnRpdHkiIGRhdGEtcXVhbGlmaWVkLW5hbWU9InNlcXVlbmNlIHZzIHBhclNlcXVlbmNlLnNlcS5zMiIgaWQ9ImVudDAwMDQiIGRhdGEtc291cmNlLWxpbmU9IjYiPjxyZWN0IHg9IjY4LjI4IiB5PSIxODkuNzIiIHdpZHRoPSI2MS40MzkiIGhlaWdodD0iMjIuMjk3IiBmaWxsPSIjRkZGIiBzdHlsZT0ic3Ryb2tlOiMwMDA7c3Ryb2tlLXdpZHRoOjE7IiByeD0iMi41IiByeT0iMi41Ii8+PHRleHQgeD0iNzguMjgiIHk9IjIwNS43MTUiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjQxLjQzOSIgZm9udC1mYW1pbHk9IlZlcmRhbmEiPlRhc2syPC90ZXh0PjwvZz48IS0tZW50aXR5IHMzLS0+PGcgY2xhc3M9ImVudGl0eSIgZGF0YS1xdWFsaWZpZWQtbmFtZT0ic2VxdWVuY2UgdnMgcGFyU2VxdWVuY2Uuc2VxLnMzIiBpZD0iZW50MDAwNSIgZGF0YS1zb3VyY2UtbGluZT0iNyI+PHJlY3QgeD0iNjguMjgiIHk9IjI3My40MyIgd2lkdGg9IjYxLjQzOSIgaGVpZ2h0PSIyMi4yOTciIGZpbGw9IiNGRkYiIHN0eWxlPSJzdHJva2U6IzAwMDtzdHJva2Utd2lkdGg6MTsiIHJ4PSIyLjUiIHJ5PSIyLjUiLz48dGV4dCB4PSI3OC4yOCIgeT0iMjg5LjQyNSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iNDEuNDM5IiBmb250LWZhbWlseT0iVmVyZGFuYSI+VGFzazM8L3RleHQ+PC9nPjwhLS1lbnRpdHkgcDEtLT48ZyBjbGFzcz0iZW50aXR5IiBkYXRhLXF1YWxpZmllZC1uYW1lPSJzZXF1ZW5jZSB2cyBwYXJTZXF1ZW5jZS5wYXIucDEiIGlkPSJlbnQwMDA5IiBkYXRhLXNvdXJjZS1saW5lPSIxMyI+PHJlY3QgeD0iMjM3LjI4IiB5PSIxMDYiIHdpZHRoPSI2MS40MzkiIGhlaWdodD0iMjIuMjk3IiBmaWxsPSIjRkZGIiBzdHlsZT0ic3Ryb2tlOiMwMDA7c3Ryb2tlLXdpZHRoOjE7IiByeD0iMi41IiByeT0iMi41Ii8+PHRleHQgeD0iMjQ3LjI4IiB5PSIxMjEuOTk1IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSI0MS40MzkiIGZvbnQtZmFtaWx5PSJWZXJkYW5hIj5UYXNrMTwvdGV4dD48L2c+PCEtLWVudGl0eSBwMi0tPjxnIGNsYXNzPSJlbnRpdHkiIGRhdGEtcXVhbGlmaWVkLW5hbWU9InNlcXVlbmNlIHZzIHBhclNlcXVlbmNlLnBhci5wMiIgaWQ9ImVudDAwMTAiIGRhdGEtc291cmNlLWxpbmU9IjE0Ij48cmVjdCB4PSIzMzMuMjgiIHk9IjEwNiIgd2lkdGg9IjYxLjQzOSIgaGVpZ2h0PSIyMi4yOTciIGZpbGw9IiNGRkYiIHN0eWxlPSJzdHJva2U6IzAwMDtzdHJva2Utd2lkdGg6MTsiIHJ4PSIyLjUiIHJ5PSIyLjUiLz48dGV4dCB4PSIzNDMuMjgiIHk9IjEyMS45OTUiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjQxLjQzOSIgZm9udC1mYW1pbHk9IlZlcmRhbmEiPlRhc2syPC90ZXh0PjwvZz48IS0tZW50aXR5IHAzLS0+PGcgY2xhc3M9ImVudGl0eSIgZGF0YS1xdWFsaWZpZWQtbmFtZT0ic2VxdWVuY2UgdnMgcGFyU2VxdWVuY2UucGFyLnAzIiBpZD0iZW50MDAxMSIgZGF0YS1zb3VyY2UtbGluZT0iMTUiPjxyZWN0IHg9IjIzNy4yOCIgeT0iMTg5LjcyIiB3aWR0aD0iNjEuNDM5IiBoZWlnaHQ9IjIyLjI5NyIgZmlsbD0iI0ZGRiIgc3R5bGU9InN0cm9rZTojMDAwO3N0cm9rZS13aWR0aDoxOyIgcng9IjIuNSIgcnk9IjIuNSIvPjx0ZXh0IHg9IjI0Ny4yOCIgeT0iMjA1LjcxNSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iNDEuNDM5IiBmb250LWZhbWlseT0iVmVyZGFuYSI+VGFzazM8L3RleHQ+PC9nPjxnIGNsYXNzPSJlbnRpdHkiIGRhdGEtcXVhbGlmaWVkLW5hbWU9IkdNTjEyIiBpZD0iZW50MDAxMyIgZGF0YS1zb3VyY2UtbGluZT0iMjAiPjxwYXRoIGQ9Ik00ODYuMDQsMTg4LjMgTDQ4Ni4wNCwyMTMuNDMzIEw3MzEuOTUsMjEzLjQzMyBMNzMxLjk1LDE5OC4zIEw3MjEuOTUsMTg4LjMgTDQ4Ni4wNCwxODguMyIgc3R5bGU9InN0cm9rZTojMDAwO3N0cm9rZS13aWR0aDoxOyIgZmlsbD0iI0ZGRiIvPjxwYXRoIGQ9Ik03MjEuOTUsMTg4LjMgTDcyMS45NSwxOTguMyBMNzMxLjk1LDE5OC4zIEw3MjEuOTUsMTg4LjMiIHN0eWxlPSJzdHJva2U6IzAwMDtzdHJva2Utd2lkdGg6MTsiIGZpbGw9IiNGRkYiLz48dGV4dCB4PSI0OTIuMDQiIHk9IjIwNS4zNjciIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTMiIHRleHRMZW5ndGg9IjIyNC45MSIgZm9udC1mYW1pbHk9IlZlcmRhbmEiPuWQiOioiOaZgumWkyA9IFRhc2sxICsgVGFzazIgKyBUYXNrMzwvdGV4dD48L2c+PGcgY2xhc3M9ImVudGl0eSIgZGF0YS1xdWFsaWZpZWQtbmFtZT0iR01OMTUiIGlkPSJlbnQwMDE2IiBkYXRhLXNvdXJjZS1saW5lPSIyNCI+PHBhdGggZD0iTTc2Ni43LDE4OC4zIEw3NjYuNywyMTMuNDMzIEwxMDI5LjI5MiwyMTMuNDMzIEwxMDI5LjI5MiwxOTguMyBMMTAxOS4yOTIsMTg4LjMgTDc2Ni43LDE4OC4zIiBzdHlsZT0ic3Ryb2tlOiMwMDA7c3Ryb2tlLXdpZHRoOjE7IiBmaWxsPSIjRkZGIi8+PHBhdGggZD0iTTEwMTkuMjkyLDE4OC4zIEwxMDE5LjI5MiwxOTguMyBMMTAyOS4yOTIsMTk4LjMgTDEwMTkuMjkyLDE4OC4zIiBzdHlsZT0ic3Ryb2tlOiMwMDA7c3Ryb2tlLXdpZHRoOjE7IiBmaWxsPSIjRkZGIi8+PHRleHQgeD0iNzcyLjciIHk9IjIwNS4zNjciIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTMiIHRleHRMZW5ndGg9IjI0MS41OTIiIGZvbnQtZmFtaWx5PSJWZXJkYW5hIj7lkIjoqIjmmYLplpMg4omIIG1heChUYXNrMSwgVGFzazIsIFRhc2szKTwvdGV4dD48L2c+PCEtLWxpbmsgczEgdG8gczItLT48ZyBjbGFzcz0ibGluayIgZGF0YS1lbnRpdHktMT0iZW50MDAwMyIgZGF0YS1lbnRpdHktMj0iZW50MDAwNCIgaWQ9ImxuazYiIGRhdGEtc291cmNlLWxpbmU9IjgiIGRhdGEtbGluay10eXBlPSJkZXBlbmRlbmN5Ij48cGF0aCBkPSJNOTksMTI4LjUgQzk5LDE0NC4xMyA5OSwxNjguNjEgOTksMTg0LjM0IiBzdHlsZT0ic3Ryb2tlOiMwMDA7c3Ryb2tlLXdpZHRoOjE7IiBmaWxsPSJub25lIiBpZD0iczEtdG8tczIiLz48cG9seWdvbiBwb2ludHM9Ijk5LDE4OS4zNCwxMDMsMTgwLjM0LDk5LDE4NC4zNCw5NSwxODAuMzQsOTksMTg5LjM0IiBmaWxsPSIjMDAwIiBzdHlsZT0ic3Ryb2tlOiMwMDA7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjwvZz48IS0tbGluayBzMiB0byBzMy0tPjxnIGNsYXNzPSJsaW5rIiBkYXRhLWVudGl0eS0xPSJlbnQwMDA0IiBkYXRhLWVudGl0eS0yPSJlbnQwMDA1IiBpZD0ibG5rNyIgZGF0YS1zb3VyY2UtbGluZT0iOSIgZGF0YS1saW5rLXR5cGU9ImRlcGVuZGVuY3kiPjxwYXRoIGQ9Ik05OSwyMTIuMjIgQzk5LDIyNy44NSA5OSwyNTIuMzIgOTksMjY4LjA2IiBzdHlsZT0ic3Ryb2tlOiMwMDA7c3Ryb2tlLXdpZHRoOjE7IiBmaWxsPSJub25lIiBpZD0iczItdG8tczMiLz48cG9seWdvbiBwb2ludHM9Ijk5LDI3My4wNiwxMDMsMjY0LjA2LDk5LDI2OC4wNiw5NSwyNjQuMDYsOTksMjczLjA2IiBmaWxsPSIjMDAwIiBzdHlsZT0ic3Ryb2tlOiMwMDA7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjwvZz48IS0tbGluayBzZXEgdG8gR01OMTItLT48ZyBjbGFzcz0ibGluayIgZGF0YS1lbnRpdHktMT0iZW50MDAwMiIgZGF0YS1lbnRpdHktMj0iZW50MDAxMyIgaWQ9ImxuazE0IiBkYXRhLXNvdXJjZS1saW5lPSIyMCIgZGF0YS1saW5rLXR5cGU9ImFzc29jaWF0aW9uIj48cGF0aCBkPSJNMTczLjI3NiwxMTkuNjc4IEMxNzMuNDcsMTE5LjcxNCAxNzMuNjY3LDExOS43NSAxNzMuODY3LDExOS43ODcgQzE3NC4yNjcsMTE5Ljg2MSAxNzQuNjgsMTE5LjkzNyAxNzUuMTA1LDEyMC4wMTUgQzE3NS45NTYsMTIwLjE3MiAxNzYuODU3LDEyMC4zMzggMTc3LjgwNiwxMjAuNTEyIEMxODUuNDAyLDEyMS45MSAxOTYuMTA2LDEyMy44OCAyMDkuMTg5LDEyNi4yODggQzIzNS4zNTQsMTMxLjEwMyAyNzEuMDMsMTM3LjY2OSAzMTAuMzY1LDE0NC45MDkgQzM4OS4wMzUsMTU5LjM4OCA0ODIuMzQsMTc2LjU2IDU0My40NiwxODcuODEiIHN0eWxlPSJzdHJva2U6IzAwMDtzdHJva2Utd2lkdGg6MTtzdHJva2UtZGFzaGFycmF5OjcsNzsiIGZpbGw9Im5vbmUiIGlkPSJzZXEtR01OMTIiLz48L2c+PCEtLWxpbmsgcGFyIHRvIEdNTjE1LS0+PGcgY2xhc3M9ImxpbmsiIGRhdGEtZW50aXR5LTE9ImVudDAwMDgiIGRhdGEtZW50aXR5LTI9ImVudDAwMTYiIGlkPSJsbmsxNyIgZGF0YS1zb3VyY2UtbGluZT0iMjQiIGRhdGEtbGluay10eXBlPSJhc3NvY2lhdGlvbiI+PHBhdGggZD0iTTQzOC4xMjYsMTE5LjU3MyBDNDM5LjcwNiwxMTkuODQ5IDQ0MS41MDMsMTIwLjE2MyA0NDMuNTA0LDEyMC41MTIgQzQ1MS41MSwxMjEuOTEgNDYyLjc5MywxMjMuODggNDc2LjU4MywxMjYuMjg4IEM1MDQuMTYyLDEzMS4xMDMgNTQxLjc2NiwxMzcuNjY5IDU4My4yMjYsMTQ0LjkwOSBDNjY2LjE0OCwxNTkuMzg4IDc2NC40OTUsMTc2LjU2IDgyOC45MiwxODcuODEiIHN0eWxlPSJzdHJva2U6IzAwMDtzdHJva2Utd2lkdGg6MTtzdHJva2UtZGFzaGFycmF5OjcsNzsiIGZpbGw9Im5vbmUiIGlkPSJwYXItR01OMTUiLz48L2c+PD9wbGFudHVtbC1zcmMgS29wOUlDckRMSVo4SVNwQ3UtOGdJYXFrSVNuQnBxYkxLMmZFQkluRHBLakVMSVdoTFlYOEIwZzZTZktLZ2Y1TGxMcEd6Y3BEbWdWaHZoek9zQUVhYTVZaTBERzZMOTZTTTlJWWUxSUlNOW5qMjE0ckgxOG9XV1dQOEdhUEd1SUNrT2VENU5IcnhLMkluS09HYlo1TkJPZ3hka25PemhIWkVpSDYxR3FhYnNjMnBHMEFPQjZfMERGLTBhcHgycTFzME10Qm9vejlMS1pBQm9kOXByTjhKbUR2WVVsZlg4dU5BcGdVcE1ud0VNc29XZ3EyczZHNVJKMWoxQU1Ea0xCcEtYSDBVWjVDMDNlQXJPSDdkSHFBa09hTDZjMXBUMjM2RzJYWkpSV24wMDAwPz48L2c+PC9zdmc+" class="uml" alt="uml diagram" title="" /></p>
+<h4 id="partraverse-">parTraverse - 配列を並列処理<a class="headerlink" href="#partraverse-" title="Permanent link">&para;</a></h4>
+<div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">parTraverse</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./ch10_concurrent'</span>
+
+<span class="c1">// 各要素に対して Task を適用し、並列実行</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">parTraverse</span><span class="p">(</span>
+<span class="w">  </span><span class="p">[</span><span class="mf">1</span><span class="p">,</span><span class="w"> </span><span class="mf">2</span><span class="p">,</span><span class="w"> </span><span class="mf">3</span><span class="p">],</span>
+<span class="w">  </span><span class="nx">n</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">T</span><span class="p">.</span><span class="k">of</span><span class="p">(</span><span class="nx">n</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">2</span><span class="p">)</span>
+<span class="p">)()</span><span class="w">  </span><span class="c1">// =&gt; [2, 4, 6]</span>
+</code></pre></div>
+<h3 id="104">10.4 遅延とスリープ<a class="headerlink" href="#104" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">delay</span><span class="p">,</span><span class="w"> </span><span class="nx">sleep</span><span class="p">,</span><span class="w"> </span><span class="nx">after</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./ch10_concurrent'</span>
+
+<span class="c1">// 指定ミリ秒後に値を返す</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">delayedValue</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">delay</span><span class="p">(</span><span class="mf">1000</span><span class="p">,</span><span class="w"> </span><span class="mf">42</span><span class="p">)()</span><span class="w">  </span><span class="c1">// 1秒後に 42</span>
+
+<span class="c1">// 指定ミリ秒スリープ</span>
+<span class="k">await</span><span class="w"> </span><span class="nx">sleep</span><span class="p">(</span><span class="mf">1000</span><span class="p">)()</span><span class="w">  </span><span class="c1">// 1秒スリープ</span>
+
+<span class="c1">// 指定ミリ秒後に Task を実行</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">afterResult</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">after</span><span class="p">(</span><span class="mf">1000</span><span class="p">,</span><span class="w"> </span><span class="nx">T</span><span class="p">.</span><span class="k">of</span><span class="p">(</span><span class="mf">42</span><span class="p">))()</span><span class="w">  </span><span class="c1">// 1秒後に 42</span>
+</code></pre></div>
+<h3 id="105-fiber-">10.5 Fiber - 軽量スレッドのシミュレーション<a class="headerlink" href="#105-fiber-" title="Permanent link">&para;</a></h3>
+<p><strong>Fiber</strong> はバックグラウンドで実行される計算を表します。</p>
+<div class="highlight"><pre><span></span><code><span class="kd">interface</span><span class="w"> </span><span class="nx">Fiber</span><span class="o">&lt;</span><span class="nx">A</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">readonly</span><span class="w"> </span><span class="nx">join</span><span class="o">:</span><span class="w"> </span><span class="kt">Task</span><span class="o">&lt;</span><span class="nx">A</span><span class="o">&gt;</span><span class="w">           </span><span class="c1">// 結果を待機して取得</span>
+<span class="w">  </span><span class="k">readonly</span><span class="w"> </span><span class="nx">cancel</span><span class="o">:</span><span class="w"> </span><span class="kt">Task</span><span class="o">&lt;</span><span class="ow">void</span><span class="o">&gt;</span><span class="w">      </span><span class="c1">// 実行をキャンセル</span>
+<span class="w">  </span><span class="k">readonly</span><span class="w"> </span><span class="nx">isCancelled</span><span class="o">:</span><span class="w"> </span><span class="kt">IO</span><span class="o">&lt;</span><span class="kt">boolean</span><span class="o">&gt;</span><span class="w">  </span><span class="c1">// キャンセル状態を確認</span>
+<span class="p">}</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">start</span><span class="p">,</span><span class="w"> </span><span class="nx">delay</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./ch10_concurrent'</span>
+
+<span class="c1">// Fiber を起動</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">fiber</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">start</span><span class="p">(</span><span class="nx">delay</span><span class="p">(</span><span class="mf">1000</span><span class="p">,</span><span class="w"> </span><span class="mf">42</span><span class="p">))</span>
+
+<span class="c1">// バックグラウンドで実行中...</span>
+
+<span class="c1">// 結果を待機</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">fiber</span><span class="p">.</span><span class="nx">join</span><span class="p">()</span><span class="w">  </span><span class="c1">// 42</span>
+
+<span class="c1">// または、キャンセル</span>
+<span class="k">await</span><span class="w"> </span><span class="nx">fiber</span><span class="p">.</span><span class="nx">cancel</span><span class="p">()</span>
+</code></pre></div>
+<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2ZXJzaW9uPSIxLjEiIGRhdGEtZGlhZ3JhbS10eXBlPSJERVNDUklQVElPTiIgc3R5bGU9IndpZHRoOjM4OHB4O2hlaWdodDoyOTdweDtiYWNrZ3JvdW5kOiNGRkZGRkY7IiB3aWR0aD0iMzg4cHgiIGhlaWdodD0iMjk3cHgiIHZpZXdCb3g9IjAgMCAzODggMjk3IiB6b29tQW5kUGFuPSJtYWduaWZ5IiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBjb250ZW50U3R5bGVUeXBlPSJ0ZXh0L2NzcyI+PD9wbGFudHVtbCAxLjIwMjYuMTA/PjxkZWZzLz48ZyBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgbGVuZ3RoQWRqdXN0PSJzcGFjaW5nIj48IS0tY2x1c3RlciBGaWJlciDjga7jg6njgqTjg5XjgrXjgqTjgq/jg6stLT48ZyBjbGFzcz0iY2x1c3RlciIgZGF0YS1xdWFsaWZpZWQtbmFtZT0iRmliZXIgLi4uLi4uLi4iIGlkPSJlbnQwMDAxIiBkYXRhLXNvdXJjZS1saW5lPSIzIj48cmVjdCB4PSIxMiIgeT0iMTIiIHdpZHRoPSIzNjIiIGhlaWdodD0iMjcxLjg5IiBmaWxsPSIjRkZGIiBzdHlsZT0ic3Ryb2tlOiMwMDA7c3Ryb2tlLXdpZHRoOjE7IiByeD0iMi41IiByeT0iMi41Ii8+PHRleHQgeD0iMTE0LjE3MiIgeT0iMjYuOTk1IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIxNTcuNjU3IiBmb250LXdlaWdodD0iNzAwIiBmb250LWZhbWlseT0iVmVyZGFuYSI+RmliZXIg44Gu44Op44Kk44OV44K144Kk44Kv44OrPC90ZXh0PjwvZz48IS0tZW50aXR5IHN0YXJ0LS0+PGcgY2xhc3M9ImVudGl0eSIgZGF0YS1xdWFsaWZpZWQtbmFtZT0iRmliZXIgLi4uLi4uLi4uc3RhcnQiIGlkPSJlbnQwMDAyIiBkYXRhLXNvdXJjZS1saW5lPSI0Ij48cmVjdCB4PSIxMDAuNSIgeT0iNDciIHdpZHRoPSI5My4wMDEiIGhlaWdodD0iMjIuMjk3IiBmaWxsPSIjRkZGIiBzdHlsZT0ic3Ryb2tlOiMwMDA7c3Ryb2tlLXdpZHRoOjE7IiByeD0iMi41IiByeT0iMi41Ii8+PHRleHQgeD0iMTEwLjUiIHk9IjYyLjk5NSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iNzMuMDAxIiBmb250LWZhbWlseT0iVmVyZGFuYSI+c3RhcnQodGFzayk8L3RleHQ+PC9nPjwhLS1lbnRpdHkgcnVubmluZy0tPjxnIGNsYXNzPSJlbnRpdHkiIGRhdGEtcXVhbGlmaWVkLW5hbWU9IkZpYmVyIC4uLi4uLi4uLnJ1bm5pbmciIGlkPSJlbnQwMDAzIiBkYXRhLXNvdXJjZS1saW5lPSI1Ij48cmVjdCB4PSI2NyIgeT0iMTQ2LjMiIHdpZHRoPSIxNTkuOTk5IiBoZWlnaHQ9IjIyLjI5NyIgZmlsbD0iI0ZGRiIgc3R5bGU9InN0cm9rZTojMDAwO3N0cm9rZS13aWR0aDoxOyIgcng9IjIuNSIgcnk9IjIuNSIvPjx0ZXh0IHg9Ijc3IiB5PSIxNjIuMjk1IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIxMzkuOTk5IiBmb250LWZhbWlseT0iVmVyZGFuYSI+44OQ44OD44Kv44Kw44Op44Km44Oz44OJ5a6f6KGMPC90ZXh0PjwvZz48IS0tZW50aXR5IGpvaW4tLT48ZyBjbGFzcz0iZW50aXR5IiBkYXRhLXF1YWxpZmllZC1uYW1lPSJGaWJlciAuLi4uLi4uLi5qb2luIiBpZD0iZW50MDAwNCIgZGF0YS1zb3VyY2UtbGluZT0iNiI+PHJlY3QgeD0iMjcuNyIgeT0iMjQ1LjU5IiB3aWR0aD0iMTMwLjU5MSIgaGVpZ2h0PSIyMi4yOTciIGZpbGw9IiNGRkYiIHN0eWxlPSJzdHJva2U6IzAwMDtzdHJva2Utd2lkdGg6MTsiIHJ4PSIyLjUiIHJ5PSIyLjUiLz48dGV4dCB4PSIzNy43IiB5PSIyNjEuNTg1IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIxMTAuNTkxIiBmb250LWZhbWlseT0iVmVyZGFuYSI+am9pbigpIOOBp+e1kOaenOWPluW+lzwvdGV4dD48L2c+PCEtLWVudGl0eSBjYW5jZWwtLT48ZyBjbGFzcz0iZW50aXR5IiBkYXRhLXF1YWxpZmllZC1uYW1lPSJGaWJlciAuLi4uLi4uLi5jYW5jZWwiIGlkPSJlbnQwMDA1IiBkYXRhLXNvdXJjZS1saW5lPSI3Ij48cmVjdCB4PSIxOTMuNjQiIHk9IjI0NS41OSIgd2lkdGg9IjE2NC43MjMiIGhlaWdodD0iMjIuMjk3IiBmaWxsPSIjRkZGIiBzdHlsZT0ic3Ryb2tlOiMwMDA7c3Ryb2tlLXdpZHRoOjE7IiByeD0iMi41IiByeT0iMi41Ii8+PHRleHQgeD0iMjAzLjY0IiB5PSIyNjEuNTg1IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIxNDQuNzIzIiBmb250LWZhbWlseT0iVmVyZGFuYSI+Y2FuY2VsKCkg44Gn44Kt44Oj44Oz44K744OrPC90ZXh0PjwvZz48IS0tbGluayBzdGFydCB0byBydW5uaW5nLS0+PGcgY2xhc3M9ImxpbmsiIGRhdGEtZW50aXR5LTE9ImVudDAwMDIiIGRhdGEtZW50aXR5LTI9ImVudDAwMDMiIGlkPSJsbms2IiBkYXRhLXNvdXJjZS1saW5lPSI5IiBkYXRhLWxpbmstdHlwZT0iZGVwZW5kZW5jeSI+PHBhdGggZD0iTTE0Nyw2OS41NiBDMTQ3LDg4LjE5IDE0NywxMjIuMDMgMTQ3LDE0MC44MSIgc3R5bGU9InN0cm9rZTojMDAwO3N0cm9rZS13aWR0aDoxOyIgZmlsbD0ibm9uZSIgaWQ9InN0YXJ0LXRvLXJ1bm5pbmciLz48cG9seWdvbiBwb2ludHM9IjE0NywxNDUuODEsMTUxLDEzNi44MSwxNDcsMTQwLjgxLDE0MywxMzYuODEsMTQ3LDE0NS44MSIgZmlsbD0iIzAwMCIgc3R5bGU9InN0cm9rZTojMDAwO3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48dGV4dCB4PSIxNDgiIHk9IjExMi4zNjciIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTMiIHRleHRMZW5ndGg9IjI2IiBmb250LWZhbWlseT0iVmVyZGFuYSI+6LW35YuVPC90ZXh0PjwvZz48IS0tbGluayBydW5uaW5nIHRvIGpvaW4tLT48ZyBjbGFzcz0ibGluayIgZGF0YS1lbnRpdHktMT0iZW50MDAwMyIgZGF0YS1lbnRpdHktMj0iZW50MDAwNCIgaWQ9ImxuazciIGRhdGEtc291cmNlLWxpbmU9IjEwIiBkYXRhLWxpbmstdHlwZT0iZGVwZW5kZW5jeSI+PHBhdGggZD0iTTE0MS4yMiwxNjguODYgQzEzMC44OCwxODcuNDkgMTExLjc1NywyMjEuOTQ4IDEwMS4zMjcsMjQwLjczOCIgc3R5bGU9InN0cm9rZTojMDAwO3N0cm9rZS13aWR0aDoxOyIgZmlsbD0ibm9uZSIgaWQ9InJ1bm5pbmctdG8tam9pbiIvPjxwb2x5Z29uIHBvaW50cz0iOTguOSwyNDUuMTEsMTA2Ljc2NSwyMzkuMTgyLDEwMS4zMjcsMjQwLjczOCw5OS43NzEsMjM1LjMsOTguOSwyNDUuMTEiIGZpbGw9IiMwMDAiIHN0eWxlPSJzdHJva2U6IzAwMDtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PHRleHQgeD0iMTI0LjIzIiB5PSIyMTEuNjU3IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjEzIiB0ZXh0TGVuZ3RoPSI1MiIgZm9udC1mYW1pbHk9IlZlcmRhbmEiPuWujOS6huW+heapnzwvdGV4dD48L2c+PCEtLWxpbmsgcnVubmluZyB0byBjYW5jZWwtLT48ZyBjbGFzcz0ibGluayIgZGF0YS1lbnRpdHktMT0iZW50MDAwMyIgZGF0YS1lbnRpdHktMj0iZW50MDAwNSIgaWQ9ImxuazgiIGRhdGEtc291cmNlLWxpbmU9IjExIiBkYXRhLWxpbmstdHlwZT0iZGVwZW5kZW5jeSI+PHBhdGggZD0iTTE2MC44MSwxNjguODYgQzE4NS41LDE4Ny40OSAyMzIuOTk4LDIyMy4zMDkgMjU3LjkwOCwyNDIuMDk5IiBzdHlsZT0ic3Ryb2tlOiMwMDA7c3Ryb2tlLXdpZHRoOjE7IiBmaWxsPSJub25lIiBpZD0icnVubmluZy10by1jYW5jZWwiLz48cG9seWdvbiBwb2ludHM9IjI2MS45LDI0NS4xMSwyNTcuMTI0LDIzNi40OTcsMjU3LjkwOCwyNDIuMDk5LDI1Mi4zMDYsMjQyLjg4NCwyNjEuOSwyNDUuMTEiIGZpbGw9IiMwMDAiIHN0eWxlPSJzdHJva2U6IzAwMDtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PHRleHQgeD0iMjIwLjIyIiB5PSIyMTEuNjU3IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjEzIiB0ZXh0TGVuZ3RoPSI2NSIgZm9udC1mYW1pbHk9IlZlcmRhbmEiPuOCreODo+ODs+OCu+ODqzwvdGV4dD48L2c+PD9wbGFudHVtbC1zcmMgS29wOUlDckRMSVo4SVNwQ3UtOGdJYXFrSVNuQnBxYkxLN0JCSjRlaktkWlNrRXZueXloN0pLaVVEcXp6dEJHTG42WFFfeFh2alA5MkRMVG9PYjZBV2I5bklNOUhZS1A5T2Q2c2ZmOTJPaDQyYzAtTFV6bXl1TjVwQ3FYN3FtUW1DU2lVRHN6LXREcHZURHR5NW1qeG1DZ0JJbEZvQ2xGSWVIZ295WkZwRDNJMWpZdl9sZE4yaXRicGRsUEZVeGZsRWJXWEkwZ2dBWmFuQnBhcjF3QmtTVEZRbnlzQkdTT3N4R1F4MndXSzhpXzUxTlFBV2d3azdTbU0xSWs1NXJrdEYtc1VvV0tKMDRjMkowUkFGNXROeXNITnN6RHpoU3pNcGFVSFhuVzdMODVjNXJTajAwMDA/PjwvZz48L3N2Zz4=" class="uml" alt="uml diagram" title="" /></p>
+<h3 id="106">10.6 永続的な実行<a class="headerlink" href="#106" title="Permanent link">&para;</a></h3>
+<h4 id="repeatn-">repeatN - 指定回数繰り返し<a class="headerlink" href="#repeatn-" title="Permanent link">&para;</a></h4>
+<div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">repeatN</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./ch10_concurrent'</span>
+
+<span class="kd">let</span><span class="w"> </span><span class="nx">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0</span>
+<span class="k">await</span><span class="w"> </span><span class="nx">repeatN</span><span class="p">(</span>
+<span class="w">  </span><span class="k">async</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">count</span><span class="o">++</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="mf">5</span>
+<span class="p">)()</span>
+
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">count</span><span class="p">)</span><span class="w">  </span><span class="c1">// 5</span>
+</code></pre></div>
+<h4 id="startforever-">startForever - キャンセル可能な永続実行<a class="headerlink" href="#startforever-" title="Permanent link">&para;</a></h4>
+<div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">startForever</span><span class="p">,</span><span class="w"> </span><span class="nx">sleep</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./ch10_concurrent'</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">cancel</span><span class="p">,</span><span class="w"> </span><span class="nx">isCancelled</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">startForever</span><span class="p">(</span>
+<span class="w">  </span><span class="k">async</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s1">'tick'</span><span class="p">)</span>
+<span class="w">    </span><span class="k">await</span><span class="w"> </span><span class="nx">sleep</span><span class="p">(</span><span class="mf">1000</span><span class="p">)()</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">)</span>
+
+<span class="c1">// 5秒後にキャンセル</span>
+<span class="k">await</span><span class="w"> </span><span class="nx">sleep</span><span class="p">(</span><span class="mf">5000</span><span class="p">)()</span>
+<span class="nx">cancel</span><span class="p">()</span>
+
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">isCancelled</span><span class="p">())</span><span class="w">  </span><span class="c1">// true</span>
+</code></pre></div>
+<h3 id="107">10.7 チェックインのリアルタイム集計<a class="headerlink" href="#107" title="Permanent link">&para;</a></h3>
+<p>より実践的な例として、都市へのチェックインをリアルタイムで集計する例を見てみましょう。</p>
+<div class="highlight"><pre><span></span><code><span class="kd">interface</span><span class="w"> </span><span class="nx">City</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">readonly</span><span class="w"> </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span>
+<span class="p">}</span>
+
+<span class="kd">interface</span><span class="w"> </span><span class="nx">CityStats</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">readonly</span><span class="w"> </span><span class="nx">city</span><span class="o">:</span><span class="w"> </span><span class="kt">City</span>
+<span class="w">  </span><span class="k">readonly</span><span class="w"> </span><span class="nx">checkIns</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span>
+<span class="p">}</span>
+</code></pre></div>
+<h4 id="n">トップ N 都市の計算（純粋関数）<a class="headerlink" href="#n" title="Permanent link">&para;</a></h4>
+<div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">topCities</span><span class="p">,</span><span class="w"> </span><span class="nx">createCity</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./ch10_concurrent'</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">map</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nb">Map</span><span class="p">([</span>
+<span class="w">  </span><span class="p">[</span><span class="s1">'Tokyo'</span><span class="p">,</span><span class="w"> </span><span class="mf">100</span><span class="p">],</span>
+<span class="w">  </span><span class="p">[</span><span class="s1">'Osaka'</span><span class="p">,</span><span class="w"> </span><span class="mf">50</span><span class="p">],</span>
+<span class="w">  </span><span class="p">[</span><span class="s1">'Kyoto'</span><span class="p">,</span><span class="w"> </span><span class="mf">30</span><span class="p">],</span>
+<span class="w">  </span><span class="p">[</span><span class="s1">'Yokohama'</span><span class="p">,</span><span class="w"> </span><span class="mf">80</span><span class="p">],</span>
+<span class="p">])</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">top3</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">topCities</span><span class="p">(</span><span class="nx">map</span><span class="p">,</span><span class="w"> </span><span class="mf">3</span><span class="p">)</span>
+<span class="c1">// [</span>
+<span class="c1">//   { city: { name: 'Tokyo' }, checkIns: 100 },</span>
+<span class="c1">//   { city: { name: 'Yokohama' }, checkIns: 80 },</span>
+<span class="c1">//   { city: { name: 'Osaka' }, checkIns: 50 }</span>
+<span class="c1">// ]</span>
+</code></pre></div>
+<h4 id="_1">チェックインの保存<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h4>
+<div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">createRef</span><span class="p">,</span><span class="w"> </span><span class="nx">storeCheckIn</span><span class="p">,</span><span class="w"> </span><span class="nx">createCity</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./ch10_concurrent'</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">storedCheckIns</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">createRef</span><span class="o">&lt;</span><span class="nx">ReadonlyMap</span><span class="o">&lt;</span><span class="kt">string</span><span class="p">,</span><span class="w"> </span><span class="kt">number</span><span class="o">&gt;&gt;</span><span class="p">(</span><span class="ow">new</span><span class="w"> </span><span class="nb">Map</span><span class="p">())</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">tokyo</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">createCity</span><span class="p">(</span><span class="s1">'Tokyo'</span><span class="p">)</span>
+
+<span class="k">await</span><span class="w"> </span><span class="nx">storeCheckIn</span><span class="p">(</span><span class="nx">storedCheckIns</span><span class="p">)(</span><span class="nx">tokyo</span><span class="p">)()</span>
+<span class="k">await</span><span class="w"> </span><span class="nx">storeCheckIn</span><span class="p">(</span><span class="nx">storedCheckIns</span><span class="p">)(</span><span class="nx">tokyo</span><span class="p">)()</span>
+<span class="k">await</span><span class="w"> </span><span class="nx">storeCheckIn</span><span class="p">(</span><span class="nx">storedCheckIns</span><span class="p">)(</span><span class="nx">tokyo</span><span class="p">)()</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">map</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">storedCheckIns</span><span class="p">.</span><span class="nx">get</span><span class="p">()</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">map</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s1">'Tokyo'</span><span class="p">))</span><span class="w">  </span><span class="c1">// 3</span>
+</code></pre></div>
+<h4 id="_2">バックグラウンドでの処理<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h4>
+<div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">startProcessingCheckIns</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./ch10_concurrent'</span>
+
+<span class="c1">// 処理を開始（バックグラウンドでランキングを更新）</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">processing</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">startProcessingCheckIns</span><span class="p">(</span><span class="mf">3</span><span class="p">)</span>
+
+<span class="c1">// 現在のランキングを取得</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">ranking</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">processing</span><span class="p">.</span><span class="nx">currentRanking</span><span class="p">()</span>
+
+<span class="c1">// 処理を停止</span>
+<span class="nx">processing</span><span class="p">.</span><span class="nx">stop</span><span class="p">()</span>
+</code></pre></div>
+<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2ZXJzaW9uPSIxLjEiIGRhdGEtZGlhZ3JhbS10eXBlPSJERVNDUklQVElPTiIgc3R5bGU9IndpZHRoOjc1NXB4O2hlaWdodDo0MjVweDtiYWNrZ3JvdW5kOiNGRkZGRkY7IiB3aWR0aD0iNzU1cHgiIGhlaWdodD0iNDI1cHgiIHZpZXdCb3g9IjAgMCA3NTUgNDI1IiB6b29tQW5kUGFuPSJtYWduaWZ5IiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBjb250ZW50U3R5bGVUeXBlPSJ0ZXh0L2NzcyI+PD9wbGFudHVtbCAxLjIwMjYuMTA/PjxkZWZzLz48ZyBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgbGVuZ3RoQWRqdXN0PSJzcGFjaW5nIj48IS0tY2x1c3RlciDkuKbooYzlh6bnkIbjga7mp4vpgKAtLT48ZyBjbGFzcz0iY2x1c3RlciIgZGF0YS1xdWFsaWZpZWQtbmFtZT0iLi4uLi4uLiIgaWQ9ImVudDAwMDEiIGRhdGEtc291cmNlLWxpbmU9IjMiPjxyZWN0IHg9IjEyIiB5PSIxMiIgd2lkdGg9IjcyMyIgaGVpZ2h0PSIzMjYuNiIgZmlsbD0iI0ZGRiIgc3R5bGU9InN0cm9rZTojMDAwO3N0cm9rZS13aWR0aDoxOyIgcng9IjIuNSIgcnk9IjIuNSIvPjx0ZXh0IHg9IjMyNC41IiB5PSIyNi45OTUiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9Ijk4IiBmb250LXdlaWdodD0iNzAwIiBmb250LWZhbWlseT0iVmVyZGFuYSI+5Lim6KGM5Yem55CG44Gu5qeL6YCgPC90ZXh0PjwvZz48IS0tY2x1c3RlciBjaGVja2luLS0+PGcgY2xhc3M9ImNsdXN0ZXIiIGRhdGEtcXVhbGlmaWVkLW5hbWU9Ii4uLi4uLi4uY2hlY2tpbiIgaWQ9ImVudDAwMDIiIGRhdGEtc291cmNlLWxpbmU9IjQiPjxyZWN0IHg9IjQwOCIgeT0iNjMiIHdpZHRoPSIyNTMiIGhlaWdodD0iODkuMyIgZmlsbD0iI0ZGRiIgc3R5bGU9InN0cm9rZTojMDAwO3N0cm9rZS13aWR0aDoxOyIgcng9IjIuNSIgcnk9IjIuNSIvPjx0ZXh0IHg9IjQ3OC41IiB5PSI3Ny45OTUiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjExMiIgZm9udC13ZWlnaHQ9IjcwMCIgZm9udC1mYW1pbHk9IlZlcmRhbmEiPuODgeOCp+ODg+OCr+OCpOODs+WHpueQhjwvdGV4dD48L2c+PCEtLWNsdXN0ZXIgcmFua2luZy0tPjxnIGNsYXNzPSJjbHVzdGVyIiBkYXRhLXF1YWxpZmllZC1uYW1lPSIuLi4uLi4uLnJhbmtpbmciIGlkPSJlbnQwMDA0IiBkYXRhLXNvdXJjZS1saW5lPSI4Ij48cmVjdCB4PSI0NCIgeT0iMjE3LjMiIHdpZHRoPSI2NTkiIGhlaWdodD0iODkuMyIgZmlsbD0iI0ZGRiIgc3R5bGU9InN0cm9rZTojMDAwO3N0cm9rZS13aWR0aDoxOyIgcng9IjIuNSIgcnk9IjIuNSIvPjx0ZXh0IHg9IjMyNC41IiB5PSIyMzIuMjk1IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSI5OCIgZm9udC13ZWlnaHQ9IjcwMCIgZm9udC1mYW1pbHk9IlZlcmRhbmEiPuODqeODs+OCreODs+OCsOabtOaWsDwvdGV4dD48L2c+PCEtLWVudGl0eSBzdG9yZUNoZWNrSW4g44Gn44Kr44Km44Oz44OILS0+PGcgY2xhc3M9ImVudGl0eSIgZGF0YS1xdWFsaWZpZWQtbmFtZT0iLi4uLi4uLi5jaGVja2luLnN0b3JlQ2hlY2tJbiAuLi4uLiIgaWQ9ImVudDAwMDMiIGRhdGEtc291cmNlLWxpbmU9IjUiPjxyZWN0IHg9IjQzMS44OCIgeT0iMTA2IiB3aWR0aD0iMTg2LjIzNiIgaGVpZ2h0PSIyMi4yOTciIGZpbGw9IiNGRkYiIHN0eWxlPSJzdHJva2U6IzAwMDtzdHJva2Utd2lkdGg6MTsiIHJ4PSIyLjUiIHJ5PSIyLjUiLz48dGV4dCB4PSI0NDEuODgiIHk9IjEyMS45OTUiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjE2Ni4yMzYiIGZvbnQtZmFtaWx5PSJWZXJkYW5hIj5zdG9yZUNoZWNrSW4g44Gn44Kr44Km44Oz44OIPC90ZXh0PjwvZz48IS0tZW50aXR5IFJlZiDjgYvjgonjg4fjg7zjgr/jgpLoqq3jgb/lj5bjgootLT48ZyBjbGFzcz0iZW50aXR5IiBkYXRhLXF1YWxpZmllZC1uYW1lPSIuLi4uLi4uLnJhbmtpbmcuUmVmIC4uLi4uLi4uLi4iIGlkPSJlbnQwMDA1IiBkYXRhLXNvdXJjZS1saW5lPSI5Ij48cmVjdCB4PSI2OC4xNCIgeT0iMjYwLjMiIHdpZHRoPSIxODcuNzE5IiBoZWlnaHQ9IjIyLjI5NyIgZmlsbD0iI0ZGRiIgc3R5bGU9InN0cm9rZTojMDAwO3N0cm9rZS13aWR0aDoxOyIgcng9IjIuNSIgcnk9IjIuNSIvPjx0ZXh0IHg9Ijc4LjE0IiB5PSIyNzYuMjk1IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIxNjcuNzE5IiBmb250LWZhbWlseT0iVmVyZGFuYSI+UmVmIOOBi+OCieODh+ODvOOCv+OCkuiqreOBv+WPluOCijwvdGV4dD48L2c+PCEtLWVudGl0eSB0b3BDaXRpZXMg44Gn44Op44Oz44Kt44Oz44Kw6KiI566XLS0+PGcgY2xhc3M9ImVudGl0eSIgZGF0YS1xdWFsaWZpZWQtbmFtZT0iLi4uLi4uLi5yYW5raW5nLnRvcENpdGllcyAuLi4uLi4uLiIgaWQ9ImVudDAwMDYiIGRhdGEtc291cmNlLWxpbmU9IjEwIj48cmVjdCB4PSIyOTAuODMiIHk9IjI2MC4zIiB3aWR0aD0iMTk4LjM0MiIgaGVpZ2h0PSIyMi4yOTciIGZpbGw9IiNGRkYiIHN0eWxlPSJzdHJva2U6IzAwMDtzdHJva2Utd2lkdGg6MTsiIHJ4PSIyLjUiIHJ5PSIyLjUiLz48dGV4dCB4PSIzMDAuODMiIHk9IjI3Ni4yOTUiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjE3OC4zNDIiIGZvbnQtZmFtaWx5PSJWZXJkYW5hIj50b3BDaXRpZXMg44Gn44Op44Oz44Kt44Oz44Kw6KiI566XPC90ZXh0PjwvZz48IS0tZW50aXR5IOe1kOaenOOCkiBSZWYg44Gr5L+d5a2YLS0+PGcgY2xhc3M9ImVudGl0eSIgZGF0YS1xdWFsaWZpZWQtbmFtZT0iLi4uLi4uLi5yYW5raW5nLi4uLiBSZWYgLi4uIiBpZD0iZW50MDAwNyIgZGF0YS1zb3VyY2UtbGluZT0iMTEiPjxyZWN0IHg9IjUyMy45MiIgeT0iMjYwLjMiIHdpZHRoPSIxMzYuMTciIGhlaWdodD0iMjIuMjk3IiBmaWxsPSIjRkZGIiBzdHlsZT0ic3Ryb2tlOiMwMDA7c3Ryb2tlLXdpZHRoOjE7IiByeD0iMi41IiByeT0iMi41Ii8+PHRleHQgeD0iNTMzLjkyIiB5PSIyNzYuMjk1IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIxMTYuMTciIGZvbnQtZmFtaWx5PSJWZXJkYW5hIj7ntZDmnpzjgpIgUmVmIOOBq+S/neWtmDwvdGV4dD48L2c+PGcgY2xhc3M9ImVudGl0eSIgZGF0YS1xdWFsaWZpZWQtbmFtZT0iR01OOSIgaWQ9ImVudDAwMTAiIGRhdGEtc291cmNlLWxpbmU9IjE4Ij48cGF0aCBkPSJNNDg2LjM2LDM4NS42IEw0ODYuMzYsNDEwLjczMyBBMCwwIDAgMCAwIDQ4Ni4zNiw0MTAuNzMzIEw2OTcuNjMxLDQxMC43MzMgQTAsMCAwIDAgMCA2OTcuNjMxLDQxMC43MzMgTDY5Ny42MzEsMzk1LjYgTDY4Ny42MzEsMzg1LjYgTDU5NiwzODUuNiBMNTkyLDI4My4wOCBMNTg4LDM4NS42IEw0ODYuMzYsMzg1LjYgQTAsMCAwIDAgMCA0ODYuMzYsMzg1LjYiIHN0eWxlPSJzdHJva2U6IzAwMDtzdHJva2Utd2lkdGg6MTsiIGZpbGw9IiNGRkYiLz48cGF0aCBkPSJNNjg3LjYzMSwzODUuNiBMNjg3LjYzMSwzOTUuNiBMNjk3LjYzMSwzOTUuNiBMNjg3LjYzMSwzODUuNiIgc3R5bGU9InN0cm9rZTojMDAwO3N0cm9rZS13aWR0aDoxOyIgZmlsbD0iI0ZGRiIvPjx0ZXh0IHg9IjQ5Mi4zNiIgeT0iNDAyLjY2NyIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMyIgdGV4dExlbmd0aD0iMTkwLjI3MSIgZm9udC1mYW1pbHk9IlZlcmRhbmEiPjLjgaTjga7lh6bnkIbjgYzkuKbooYzjgZfjgablrp/ooYzjgZXjgozjgos8L3RleHQ+PC9nPjwhLS1saW5rIGNoZWNraW4gdG8gcmFua2luZy0tPjxnIGNsYXNzPSJsaW5rIiBkYXRhLWVudGl0eS0xPSJlbnQwMDAyIiBkYXRhLWVudGl0eS0yPSJlbnQwMDA0IiBpZD0ibG5rOCIgZGF0YS1zb3VyY2UtbGluZT0iMTUiIGRhdGEtbGluay10eXBlPSJkZXBlbmRlbmN5Ij48cGF0aCBkPSJNNjYxLjAwMSwxNDcuMDIxIEM2NjEuMDM1LDE0Ny4xNDUgNjYxLjA2OSwxNDcuMjY5IDY2MS4xMDQsMTQ3LjM5NCBDNjY1LjUxNSwxNjMuMzI4IDY3MS4wNjUsMTgzLjM5NSA2NzYsMjAxLjMgQzY3Ny4wMjYsMjA1LjAyMSA2NzguMDgzLDIwOC44NTUgNjc5LjE0NiwyMTIuNzIgQzY3OS40MTIsMjEzLjY4NiA2NzkuNjc5LDIxNC42NTQgNjc5Ljk0NSwyMTUuNjIzIEM2ODAuMDc5LDIxNi4xMDcgNjc4Ljg4NiwyMTEuNzcxIDY3OS4wMTksMjEyLjI1NiIgc3R5bGU9InN0cm9rZTojMDAwO3N0cm9rZS13aWR0aDoxOyIgZmlsbD0ibm9uZSIgaWQ9ImNoZWNraW4tdG8tcmFua2luZyIvPjxwb2x5Z29uIHBvaW50cz0iNjgwLjM0NSwyMTcuMDc2LDY4MS44MTQsMjA3LjMzOCw2NzkuMDE5LDIxMi4yNTYsNjc0LjEwMSwyMDkuNDYsNjgwLjM0NSwyMTcuMDc2IiBmaWxsPSIjMDAwIiBzdHlsZT0ic3Ryb2tlOiMwMDA7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjx0ZXh0IHg9IjY3NC41MSIgeT0iMTg5LjM2NyIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMyIgdGV4dExlbmd0aD0iNjQuNzQiIGZvbnQtZmFtaWx5PSJWZXJkYW5hIj5SZWYg44Gn5YWx5pyJPC90ZXh0PjwvZz48P3BsYW50dW1sLXNyYyBMUDNESWlEMDU4TnR5bkhaempzdVRFNmNBeFUtR0twN0RqWEVJWjh4NFBtUGpBcTlNMEhSbVZlNzlMNUJPYUs1NXE4VXZaUGZWMGlkSUxGaVBYWmNkbEZUQ3NVQmpLWTd1NnZSRG9iMkRaNk9KZmpqV2hONWp2eXpVS2RGTm14RldLVGZ1RndVRmNodS1CeTY5MFNIVzlHV3RhMUNHTndLVVd0aDNaUFFuM1dvZ044T2tqdDBjaUNpY3pKcG5wc0FXR1NXUFkxeXZHN1ByejA5c1dJX3YwQ0g1a1N5bFZyQ0hfRTJRa2pLR1BqaHdadXZMMzBObjAxYTMtR0ZZMVo0TFZPUTBlLUpvbjY4MnNzYlA1UXRSWkFKRUNOb3BHTlBTdHlQWklsYnlja090YXlLMWZWcXNJQS1JeUFSRkFJQU1Wc2hMampUZnpiUEFPRmF4M3NUMzEyWTVZRnVtNkJDd2cxanU1RkxPNU1iTHBPQlYwcFNKd0E3dWR1RG1XRlg4YThSRUZWLTBHMDA/PjwvZz48L3N2Zz4=" class="uml" alt="uml diagram" title="" /></p>
+<h3 id="108">10.8 並列サイコロ<a class="headerlink" href="#108" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">castDiceParallel</span><span class="p">,</span><span class="w"> </span><span class="nx">castDiceParallelSum</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./ch10_concurrent'</span>
+
+<span class="c1">// 5個のサイコロを並列に振る</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">results</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">castDiceParallel</span><span class="p">(</span><span class="mf">5</span><span class="p">)()</span>
+<span class="c1">// =&gt; [3, 1, 6, 2, 4] (ランダム)</span>
+
+<span class="c1">// 合計を計算</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">sum</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">castDiceParallelSum</span><span class="p">(</span><span class="mf">3</span><span class="p">)()</span>
+<span class="c1">// =&gt; 12 (3-18 のランダム)</span>
+</code></pre></div>
+<h3 id="109">10.9 タイムアウトと競争<a class="headerlink" href="#109" title="Permanent link">&para;</a></h3>
+<h4 id="timeout-">timeout - タイムアウト設定<a class="headerlink" href="#timeout-" title="Permanent link">&para;</a></h4>
+<div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">timeout</span><span class="p">,</span><span class="w"> </span><span class="nx">delay</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./ch10_concurrent'</span>
+<span class="k">import</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="kr">as</span><span class="w"> </span><span class="nx">O</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'fp-ts/Option'</span>
+
+<span class="c1">// タイムアウト前に完了</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">success</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">timeout</span><span class="p">(</span><span class="nx">delay</span><span class="p">(</span><span class="mf">10</span><span class="p">,</span><span class="w"> </span><span class="mf">42</span><span class="p">),</span><span class="w"> </span><span class="mf">100</span><span class="p">)()</span>
+<span class="c1">// =&gt; some(42)</span>
+
+<span class="c1">// タイムアウト</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">timedOut</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">timeout</span><span class="p">(</span><span class="nx">delay</span><span class="p">(</span><span class="mf">100</span><span class="p">,</span><span class="w"> </span><span class="mf">42</span><span class="p">),</span><span class="w"> </span><span class="mf">10</span><span class="p">)()</span>
+<span class="c1">// =&gt; none</span>
+</code></pre></div>
+<h4 id="race-">race - 最初に完了した方を採用<a class="headerlink" href="#race-" title="Permanent link">&para;</a></h4>
+<div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">race</span><span class="p">,</span><span class="w"> </span><span class="nx">raceTwo</span><span class="p">,</span><span class="w"> </span><span class="nx">delay</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./ch10_concurrent'</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">raceTwo</span><span class="p">(</span>
+<span class="w">  </span><span class="nx">delay</span><span class="p">(</span><span class="mf">100</span><span class="p">,</span><span class="w"> </span><span class="s1">'slow'</span><span class="p">),</span>
+<span class="w">  </span><span class="nx">delay</span><span class="p">(</span><span class="mf">10</span><span class="p">,</span><span class="w"> </span><span class="s1">'fast'</span><span class="p">)</span>
+<span class="p">)()</span>
+<span class="c1">// =&gt; 'fast'</span>
+</code></pre></div>
+<h3 id="1010-mapreduce">10.10 並列 Map/Reduce<a class="headerlink" href="#1010-mapreduce" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">parMapReduce</span><span class="p">,</span><span class="w"> </span><span class="nx">parFilter</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./ch10_concurrent'</span>
+<span class="k">import</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="kr">as</span><span class="w"> </span><span class="nx">T</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'fp-ts/Task'</span>
+
+<span class="c1">// 並列に処理して結果を集約</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">sum</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">parMapReduce</span><span class="p">(</span>
+<span class="w">  </span><span class="p">[</span><span class="mf">1</span><span class="p">,</span><span class="w"> </span><span class="mf">2</span><span class="p">,</span><span class="w"> </span><span class="mf">3</span><span class="p">,</span><span class="w"> </span><span class="mf">4</span><span class="p">,</span><span class="w"> </span><span class="mf">5</span><span class="p">],</span>
+<span class="w">  </span><span class="nx">n</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">T</span><span class="p">.</span><span class="k">of</span><span class="p">(</span><span class="nx">n</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">2</span><span class="p">),</span>
+<span class="w">  </span><span class="mf">0</span><span class="p">,</span>
+<span class="w">  </span><span class="p">(</span><span class="nx">a</span><span class="p">,</span><span class="w"> </span><span class="nx">b</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">a</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">b</span>
+<span class="p">)()</span><span class="w">  </span><span class="c1">// =&gt; 30</span>
+
+<span class="c1">// 並列にフィルタリング</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">evens</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">parFilter</span><span class="p">(</span>
+<span class="w">  </span><span class="p">[</span><span class="mf">1</span><span class="p">,</span><span class="w"> </span><span class="mf">2</span><span class="p">,</span><span class="w"> </span><span class="mf">3</span><span class="p">,</span><span class="w"> </span><span class="mf">4</span><span class="p">,</span><span class="w"> </span><span class="mf">5</span><span class="p">],</span>
+<span class="w">  </span><span class="nx">n</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">T</span><span class="p">.</span><span class="k">of</span><span class="p">(</span><span class="nx">n</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mf">2</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="mf">0</span><span class="p">)</span>
+<span class="p">)()</span><span class="w">  </span><span class="c1">// =&gt; [2, 4]</span>
+</code></pre></div>
+<h3 id="1011-semaphore-">10.11 Semaphore - 同時実行数の制限<a class="headerlink" href="#1011-semaphore-" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">createSemaphore</span><span class="p">,</span><span class="w"> </span><span class="nx">parSequenceN</span><span class="p">,</span><span class="w"> </span><span class="nx">sleep</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./ch10_concurrent'</span>
+
+<span class="c1">// 同時に2つまで実行</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">sem</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">createSemaphore</span><span class="p">(</span><span class="mf">2</span><span class="p">)</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">task</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="c1">// 重い処理</span>
+<span class="w">  </span><span class="k">await</span><span class="w"> </span><span class="nx">sleep</span><span class="p">(</span><span class="mf">100</span><span class="p">)()</span>
+<span class="p">}</span>
+
+<span class="c1">// セマフォで制御</span>
+<span class="k">await</span><span class="w"> </span><span class="nb">Promise</span><span class="p">.</span><span class="nx">all</span><span class="p">([</span>
+<span class="w">  </span><span class="nx">sem</span><span class="p">.</span><span class="nx">withPermit</span><span class="p">(</span><span class="nx">task</span><span class="p">)(),</span>
+<span class="w">  </span><span class="nx">sem</span><span class="p">.</span><span class="nx">withPermit</span><span class="p">(</span><span class="nx">task</span><span class="p">)(),</span>
+<span class="w">  </span><span class="nx">sem</span><span class="p">.</span><span class="nx">withPermit</span><span class="p">(</span><span class="nx">task</span><span class="p">)(),</span><span class="w">  </span><span class="c1">// 前の2つのいずれかが終わるまで待機</span>
+<span class="p">])</span>
+
+<span class="c1">// または parSequenceN を使用</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">tasks</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Array</span><span class="p">.</span><span class="kr">from</span><span class="p">({</span><span class="w"> </span><span class="nx">length</span><span class="o">:</span><span class="w"> </span><span class="kt">10</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">task</span><span class="p">)</span>
+<span class="k">await</span><span class="w"> </span><span class="nx">parSequenceN</span><span class="p">(</span><span class="nx">tasks</span><span class="p">,</span><span class="w"> </span><span class="mf">3</span><span class="p">)()</span><span class="w">  </span><span class="c1">// 同時に3つまで実行</span>
+</code></pre></div>
+<hr />
+<h2 id="_3">まとめ<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
+<h3 id="part-v_1">Part V で学んだこと<a class="headerlink" href="#part-v_1" title="Permanent link">&para;</a></h3>
+<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2ZXJzaW9uPSIxLjEiIGRhdGEtZGlhZ3JhbS10eXBlPSJERVNDUklQVElPTiIgc3R5bGU9IndpZHRoOjcyNHB4O2hlaWdodDoyNDhweDtiYWNrZ3JvdW5kOiNGRkZGRkY7IiB3aWR0aD0iNzI0cHgiIGhlaWdodD0iMjQ4cHgiIHZpZXdCb3g9IjAgMCA3MjQgMjQ4IiB6b29tQW5kUGFuPSJtYWduaWZ5IiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBjb250ZW50U3R5bGVUeXBlPSJ0ZXh0L2NzcyI+PD9wbGFudHVtbCAxLjIwMjYuMTA/PjxkZWZzLz48ZyBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgbGVuZ3RoQWRqdXN0PSJzcGFjaW5nIj48IS0tY2x1c3RlciBQYXJ0IFY6IOS4puihjOWHpueQhi0tPjxnIGNsYXNzPSJjbHVzdGVyIiBkYXRhLXF1YWxpZmllZC1uYW1lPSJQYXJ0IFYuIC4uLi4iIGlkPSJlbnQwMDAxIiBkYXRhLXNvdXJjZS1saW5lPSIzIj48cmVjdCB4PSIxMiIgeT0iMTIiIHdpZHRoPSI2OTgiIGhlaWdodD0iMjIyLjU5IiBmaWxsPSIjRkZGIiBzdHlsZT0ic3Ryb2tlOiMwMDA7c3Ryb2tlLXdpZHRoOjE7IiByeD0iMi41IiByeT0iMi41Ii8+PHRleHQgeD0iMzAzLjI1NyIgeT0iMjYuOTk1IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIxMTUuNDg2IiBmb250LXdlaWdodD0iNzAwIiBmb250LWZhbWlseT0iVmVyZGFuYSI+UGFydCBWOiDkuKbooYzlh6bnkIY8L3RleHQ+PC9nPjwhLS1jbHVzdGVyIGNoMTAtLT48ZyBjbGFzcz0iY2x1c3RlciIgZGF0YS1xdWFsaWZpZWQtbmFtZT0iUGFydCBWLiAuLi4uLmNoMTAiIGlkPSJlbnQwMDAyIiBkYXRhLXNvdXJjZS1saW5lPSI0Ij48cmVjdCB4PSIzNiIgeT0iNTUiIHdpZHRoPSI2NTAiIGhlaWdodD0iMTU1LjU5IiBmaWxsPSIjRkZGIiBzdHlsZT0ic3Ryb2tlOiMwMDA7c3Ryb2tlLXdpZHRoOjE7IiByeD0iMi41IiByeT0iMi41Ii8+PHRleHQgeD0iMzM3LjI1OSIgeT0iNjkuOTk1IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSI0Ny40ODIiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtZmFtaWx5PSJWZXJkYW5hIj7nrKwxMOeroDwvdGV4dD48L2c+PCEtLWVudGl0eSBSZWbvvIjlhbHmnInnirbmhYvvvIktLT48ZyBjbGFzcz0iZW50aXR5IiBkYXRhLXF1YWxpZmllZC1uYW1lPSJQYXJ0IFYuIC4uLi4uY2gxMC5SZWYuLi4uLi4iIGlkPSJlbnQwMDAzIiBkYXRhLXNvdXJjZS1saW5lPSI1Ij48cmVjdCB4PSI1Mi4zNyIgeT0iOTAiIHdpZHRoPSIxMjcuMjY5IiBoZWlnaHQ9IjIyLjI5NyIgZmlsbD0iI0ZGRiIgc3R5bGU9InN0cm9rZTojMDAwO3N0cm9rZS13aWR0aDoxOyIgcng9IjIuNSIgcnk9IjIuNSIvPjx0ZXh0IHg9IjYyLjM3IiB5PSIxMDUuOTk1IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIxMDcuMjY5IiBmb250LWZhbWlseT0iVmVyZGFuYSI+UmVm77yI5YWx5pyJ54q25oWL77yJPC90ZXh0PjwvZz48IS0tZW50aXR5IHBhclNlcXVlbmNl77yI5Lim5YiX5a6f6KGM77yJLS0+PGcgY2xhc3M9ImVudGl0eSIgZGF0YS1xdWFsaWZpZWQtbmFtZT0iUGFydCBWLiAuLi4uLmNoMTAucGFyU2VxdWVuY2UuLi4uLi4iIGlkPSJlbnQwMDA0IiBkYXRhLXNvdXJjZS1saW5lPSI2Ij48cmVjdCB4PSIyMTQuODYiIHk9IjkwIiB3aWR0aD0iMTk2LjI3OCIgaGVpZ2h0PSIyMi4yOTciIGZpbGw9IiNGRkYiIHN0eWxlPSJzdHJva2U6IzAwMDtzdHJva2Utd2lkdGg6MTsiIHJ4PSIyLjUiIHJ5PSIyLjUiLz48dGV4dCB4PSIyMjQuODYiIHk9IjEwNS45OTUiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjE3Ni4yNzgiIGZvbnQtZmFtaWx5PSJWZXJkYW5hIj5wYXJTZXF1ZW5jZe+8iOS4puWIl+Wun+ihjO+8iTwvdGV4dD48L2c+PCEtLWVudGl0eSBGaWJlcu+8iOODkOODg+OCr+OCsOODqeOCpuODs+ODieWun+ihjO+8iS0tPjxnIGNsYXNzPSJlbnRpdHkiIGRhdGEtcXVhbGlmaWVkLW5hbWU9IlBhcnQgVi4gLi4uLi5jaDEwLkZpYmVyLi4uLi4uLi4uLi4uIiBpZD0iZW50MDAwNSIgZGF0YS1zb3VyY2UtbGluZT0iNyI+PHJlY3QgeD0iNDQ2LjQiIHk9IjkwIiB3aWR0aD0iMjIzLjE5OCIgaGVpZ2h0PSIyMi4yOTciIGZpbGw9IiNGRkYiIHN0eWxlPSJzdHJva2U6IzAwMDtzdHJva2Utd2lkdGg6MTsiIHJ4PSIyLjUiIHJ5PSIyLjUiLz48dGV4dCB4PSI0NTYuNCIgeT0iMTA1Ljk5NSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMjAzLjE5OCIgZm9udC1mYW1pbHk9IlZlcmRhbmEiPkZpYmVy77yI44OQ44OD44Kv44Kw44Op44Km44Oz44OJ5a6f6KGM77yJPC90ZXh0PjwvZz48IS0tZW50aXR5IHRpbWVvdXQgLyByYWNlLS0+PGcgY2xhc3M9ImVudGl0eSIgZGF0YS1xdWFsaWZpZWQtbmFtZT0iUGFydCBWLiAuLi4uLmNoMTAudGltZW91dCAuIHJhY2UiIGlkPSJlbnQwMDA2IiBkYXRhLXNvdXJjZS1saW5lPSI4Ij48cmVjdCB4PSI1Ni41OSIgeT0iMTcyLjI5IiB3aWR0aD0iMTE4LjgyIiBoZWlnaHQ9IjIyLjI5NyIgZmlsbD0iI0ZGRiIgc3R5bGU9InN0cm9rZTojMDAwO3N0cm9rZS13aWR0aDoxOyIgcng9IjIuNSIgcnk9IjIuNSIvPjx0ZXh0IHg9IjY2LjU5IiB5PSIxODguMjg1IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSI5OC44MiIgZm9udC1mYW1pbHk9IlZlcmRhbmEiPnRpbWVvdXQgLyByYWNlPC90ZXh0PjwvZz48IS0tZW50aXR5IFNlbWFwaG9yZe+8iOWQjOaZguWun+ihjOWItumZkO+8iS0tPjxnIGNsYXNzPSJlbnRpdHkiIGRhdGEtcXVhbGlmaWVkLW5hbWU9IlBhcnQgVi4gLi4uLi5jaDEwLlNlbWFwaG9yZS4uLi4uLi4uIiBpZD0iZW50MDAwNyIgZGF0YS1zb3VyY2UtbGluZT0iOSI+PHJlY3QgeD0iMjEwLjc5IiB5PSIxNzIuMjkiIHdpZHRoPSIyMTIuNDExIiBoZWlnaHQ9IjIyLjI5NyIgZmlsbD0iI0ZGRiIgc3R5bGU9InN0cm9rZTojMDAwO3N0cm9rZS13aWR0aDoxOyIgcng9IjIuNSIgcnk9IjIuNSIvPjx0ZXh0IHg9IjIyMC43OSIgeT0iMTg4LjI4NSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMTkyLjQxMSIgZm9udC1mYW1pbHk9IlZlcmRhbmEiPlNlbWFwaG9yZe+8iOWQjOaZguWun+ihjOWItumZkO+8iTwvdGV4dD48L2c+PD9wbGFudHVtbC1zcmMgS29wOUlDckRMSVo4SVNwQ3UtOGdJYXFrSVNuQnBxYkxLMGY4QjJmSDJCRElVQjlac09rNUZLX1JicHNWcUFRYUs4c2l2RmNRRE9PNnByU2xLNTk4QjVQOHBaMHEwNGVkOW5RYkEyVzVmUVF6dHpGbmo3TlppcGNUcHhrc0ZNbGpWaC1kS21hZ01QMU81OW5RTTlnUWJ2bUFMMEdxX3NkN3pBVmh2V0RqR0xCYWJmY0tNV0lLVmpteXVONXB5LUVjek8tUkRabmtObGN1UVRkWnZpc0ZjcGluRDlIYXZnUmNidk9ldzJpSzlJUWRtYUkzS3RDSjJwQm9ZcTBzRlB0R3lzbmM0cUpacXV2akJzVEUwNmtsdlFlNTAwMDA/PjwvZz48L3N2Zz4=" class="uml" alt="uml diagram" title="" /></p>
+<h3 id="_4">主要コンポーネント<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>コンポーネント</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Ref&lt;A&gt;</code></td>
+<td>スレッドセーフな共有状態</td>
+</tr>
+<tr>
+<td><code>parSequence</code></td>
+<td>Task のリストを並列実行</td>
+</tr>
+<tr>
+<td><code>Fiber</code></td>
+<td>バックグラウンド実行単位</td>
+</tr>
+<tr>
+<td><code>start</code></td>
+<td>Fiber をバックグラウンドで起動</td>
+</tr>
+<tr>
+<td><code>timeout</code></td>
+<td>Task にタイムアウトを設定</td>
+</tr>
+<tr>
+<td><code>Semaphore</code></td>
+<td>同時実行数を制限</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_5">キーポイント<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h3>
+<ol>
+<li><strong>Ref</strong>: 複数の非同期処理から安全にアクセスできる参照</li>
+<li><strong>parSequence</strong>: Task のリストを並列実行して結果を集約</li>
+<li><strong>Fiber</strong>: バックグラウンドで実行し、後で結果を取得またはキャンセル</li>
+<li><strong>timeout</strong>: 一定時間内に完了しない場合は諦める</li>
+<li><strong>Semaphore</strong>: 同時実行数を制限してリソースを保護</li>
+</ol>
+<h3 id="_6">設計パターン<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h3>
+<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2ZXJzaW9uPSIxLjEiIGRhdGEtZGlhZ3JhbS10eXBlPSJERVNDUklQVElPTiIgc3R5bGU9IndpZHRoOjEwNDNweDtoZWlnaHQ6MjQ4cHg7YmFja2dyb3VuZDojRkZGRkZGOyIgd2lkdGg9IjEwNDNweCIgaGVpZ2h0PSIyNDhweCIgdmlld0JveD0iMCAwIDEwNDMgMjQ4IiB6b29tQW5kUGFuPSJtYWduaWZ5IiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBjb250ZW50U3R5bGVUeXBlPSJ0ZXh0L2NzcyI+PD9wbGFudHVtbCAxLjIwMjYuMTA/PjxkZWZzLz48ZyBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgbGVuZ3RoQWRqdXN0PSJzcGFjaW5nIj48IS0tY2x1c3RlciDkuKbooYzlh6bnkIbjga7oqK3oqIjjg5Hjgr/jg7zjg7MtLT48ZyBjbGFzcz0iY2x1c3RlciIgZGF0YS1xdWFsaWZpZWQtbmFtZT0iLi4uLi4uLi4uLi4iIGlkPSJlbnQwMDAxIiBkYXRhLXNvdXJjZS1saW5lPSIzIj48cmVjdCB4PSIxMiIgeT0iMTIiIHdpZHRoPSIxMDE3IiBoZWlnaHQ9IjIyMi41OSIgZmlsbD0iI0ZGRiIgc3R5bGU9InN0cm9rZTojMDAwO3N0cm9rZS13aWR0aDoxOyIgcng9IjIuNSIgcnk9IjIuNSIvPjx0ZXh0IHg9IjQ0My41IiB5PSIyNi45OTUiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjE1My45OTkiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtZmFtaWx5PSJWZXJkYW5hIj7kuKbooYzlh6bnkIbjga7oqK3oqIjjg5Hjgr/jg7zjg7M8L3RleHQ+PC9nPjwhLS1jbHVzdGVyIHAxLS0+PGcgY2xhc3M9ImNsdXN0ZXIiIGRhdGEtcXVhbGlmaWVkLW5hbWU9Ii4uLi4uLi4uLi4uLnAxIiBpZD0iZW50MDAwMiIgZGF0YS1zb3VyY2UtbGluZT0iNCI+PHJlY3QgeD0iMzYiIHk9IjU1IiB3aWR0aD0iMzMxIiBoZWlnaHQ9IjczLjI5IiBmaWxsPSIjRkZGIiBzdHlsZT0ic3Ryb2tlOiMwMDA7c3Ryb2tlLXdpZHRoOjE7IiByeD0iMi41IiByeT0iMi41Ii8+PHRleHQgeD0iMTM1LjM5MyIgeT0iNjkuOTk1IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIxMzIuMjEzIiBmb250LXdlaWdodD0iNzAwIiBmb250LWZhbWlseT0iVmVyZGFuYSI+44OR44K/44O844OzMTog5Lim5YiX6ZuG57SEPC90ZXh0PjwvZz48IS0tY2x1c3RlciBwMi0tPjxnIGNsYXNzPSJjbHVzdGVyIiBkYXRhLXF1YWxpZmllZC1uYW1lPSIuLi4uLi4uLi4uLi5wMiIgaWQ9ImVudDAwMDUiIGRhdGEtc291cmNlLWxpbmU9IjkiPjxyZWN0IHg9IjM5MSIgeT0iNTUiIHdpZHRoPSIzMzEiIGhlaWdodD0iNzMuMjkiIGZpbGw9IiNGRkYiIHN0eWxlPSJzdHJva2U6IzAwMDtzdHJva2Utd2lkdGg6MTsiIHJ4PSIyLjUiIHJ5PSIyLjUiLz48dGV4dCB4PSI0OTAuMzkzIiB5PSI2OS45OTUiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjEzMi4yMTMiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtZmFtaWx5PSJWZXJkYW5hIj7jg5Hjgr/jg7zjg7MyOiDlhbHmnInnirbmhYs8L3RleHQ+PC9nPjwhLS1jbHVzdGVyIHAzLS0+PGcgY2xhc3M9ImNsdXN0ZXIiIGRhdGEtcXVhbGlmaWVkLW5hbWU9Ii4uLi4uLi4uLi4uLnAzIiBpZD0iZW50MDAwOCIgZGF0YS1zb3VyY2UtbGluZT0iMTQiPjxyZWN0IHg9Ijc0NiIgeT0iNTUiIHdpZHRoPSIyNTkiIGhlaWdodD0iMTU1LjU5IiBmaWxsPSIjRkZGIiBzdHlsZT0ic3Ryb2tlOiMwMDA7c3Ryb2tlLXdpZHRoOjE7IiByeD0iMi41IiByeT0iMi41Ii8+PHRleHQgeD0iNzY3LjM5MyIgeT0iNjkuOTk1IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIyMTYuMjEzIiBmb250LXdlaWdodD0iNzAwIiBmb250LWZhbWlseT0iVmVyZGFuYSI+44OR44K/44O844OzMzog44OQ44OD44Kv44Kw44Op44Km44Oz44OJ5Yem55CGPC90ZXh0PjwvZz48IS0tZW50aXR5IOikh+aVsOOBriBUYXNrIOOCkuS4puWIl+Wun+ihjC0tPjxnIGNsYXNzPSJlbnRpdHkiIGRhdGEtcXVhbGlmaWVkLW5hbWU9Ii4uLi4uLi4uLi4uLnAxLi4uLiBUYXNrIC4uLi4uIiBpZD0iZW50MDAwMyIgZGF0YS1zb3VyY2UtbGluZT0iNSI+PHJlY3QgeD0iNTIuMjgiIHk9IjkwIiB3aWR0aD0iMTczLjQzMiIgaGVpZ2h0PSIyMi4yOTciIGZpbGw9IiNGRkYiIHN0eWxlPSJzdHJva2U6IzAwMDtzdHJva2Utd2lkdGg6MTsiIHJ4PSIyLjUiIHJ5PSIyLjUiLz48dGV4dCB4PSI2Mi4yOCIgeT0iMTA1Ljk5NSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMTUzLjQzMiIgZm9udC1mYW1pbHk9IlZlcmRhbmEiPuikh+aVsOOBriBUYXNrIOOCkuS4puWIl+Wun+ihjDwvdGV4dD48L2c+PCEtLWVudGl0eSDntZDmnpzjgpLpm4bntIQtLT48ZyBjbGFzcz0iZW50aXR5IiBkYXRhLXF1YWxpZmllZC1uYW1lPSIuLi4uLi4uLi4uLi5wMS4uLi4uLiIgaWQ9ImVudDAwMDQiIGRhdGEtc291cmNlLWxpbmU9IjYiPjxyZWN0IHg9IjI2MSIgeT0iOTAiIHdpZHRoPSI5MCIgaGVpZ2h0PSIyMi4yOTciIGZpbGw9IiNGRkYiIHN0eWxlPSJzdHJva2U6IzAwMDtzdHJva2Utd2lkdGg6MTsiIHJ4PSIyLjUiIHJ5PSIyLjUiLz48dGV4dCB4PSIyNzEiIHk9IjEwNS45OTUiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjcwIiBmb250LWZhbWlseT0iVmVyZGFuYSI+57WQ5p6c44KS6ZuG57SEPC90ZXh0PjwvZz48IS0tZW50aXR5IFJlZiDjgafnirbmhYvjgpLlhbHmnIktLT48ZyBjbGFzcz0iZW50aXR5IiBkYXRhLXF1YWxpZmllZC1uYW1lPSIuLi4uLi4uLi4uLi5wMi5SZWYgLi4uLi4uIiBpZD0iZW50MDAwNiIgZGF0YS1zb3VyY2UtbGluZT0iMTAiPjxyZWN0IHg9IjQwNy4xNCIgeT0iOTAiIHdpZHRoPSIxMzEuNzE5IiBoZWlnaHQ9IjIyLjI5NyIgZmlsbD0iI0ZGRiIgc3R5bGU9InN0cm9rZTojMDAwO3N0cm9rZS13aWR0aDoxOyIgcng9IjIuNSIgcnk9IjIuNSIvPjx0ZXh0IHg9IjQxNy4xNCIgeT0iMTA1Ljk5NSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMTExLjcxOSIgZm9udC1mYW1pbHk9IlZlcmRhbmEiPlJlZiDjgafnirbmhYvjgpLlhbHmnIk8L3RleHQ+PC9nPjwhLS1lbnRpdHkg6KSH5pWw44Gu5Yem55CG44GM5pu05pawLS0+PGcgY2xhc3M9ImVudGl0eSIgZGF0YS1xdWFsaWZpZWQtbmFtZT0iLi4uLi4uLi4uLi4ucDIuLi4uLi4uLi4iIGlkPSJlbnQwMDA3IiBkYXRhLXNvdXJjZS1saW5lPSIxMSI+PHJlY3QgeD0iNTc0IiB5PSI5MCIgd2lkdGg9IjEzMiIgaGVpZ2h0PSIyMi4yOTciIGZpbGw9IiNGRkYiIHN0eWxlPSJzdHJva2U6IzAwMDtzdHJva2Utd2lkdGg6MTsiIHJ4PSIyLjUiIHJ5PSIyLjUiLz48dGV4dCB4PSI1ODQiIHk9IjEwNS45OTUiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjExMiIgZm9udC1mYW1pbHk9IlZlcmRhbmEiPuikh+aVsOOBruWHpueQhuOBjOabtOaWsDwvdGV4dD48L2c+PCEtLWVudGl0eSBGaWJlciDjgafotbfli5UtLT48ZyBjbGFzcz0iZW50aXR5IiBkYXRhLXF1YWxpZmllZC1uYW1lPSIuLi4uLi4uLi4uLi5wMy5GaWJlciAuLi4iIGlkPSJlbnQwMDA5IiBkYXRhLXNvdXJjZS1saW5lPSIxNSI+PHJlY3QgeD0iNzYyLjE4IiB5PSI5MCIgd2lkdGg9IjEwMS42NDgiIGhlaWdodD0iMjIuMjk3IiBmaWxsPSIjRkZGIiBzdHlsZT0ic3Ryb2tlOiMwMDA7c3Ryb2tlLXdpZHRoOjE7IiByeD0iMi41IiByeT0iMi41Ii8+PHRleHQgeD0iNzcyLjE4IiB5PSIxMDUuOTk1IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSI4MS42NDgiIGZvbnQtZmFtaWx5PSJWZXJkYW5hIj5GaWJlciDjgafotbfli5U8L3RleHQ+PC9nPjwhLS1lbnRpdHkg5Yi25b6h44KS6L+U44GZLS0+PGcgY2xhc3M9ImVudGl0eSIgZGF0YS1xdWFsaWZpZWQtbmFtZT0iLi4uLi4uLi4uLi4ucDMuLi4uLi4iIGlkPSJlbnQwMDEwIiBkYXRhLXNvdXJjZS1saW5lPSIxNiI+PHJlY3QgeD0iODk5IiB5PSI5MCIgd2lkdGg9IjkwIiBoZWlnaHQ9IjIyLjI5NyIgZmlsbD0iI0ZGRiIgc3R5bGU9InN0cm9rZTojMDAwO3N0cm9rZS13aWR0aDoxOyIgcng9IjIuNSIgcnk9IjIuNSIvPjx0ZXh0IHg9IjkwOSIgeT0iMTA1Ljk5NSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iNzAiIGZvbnQtZmFtaWx5PSJWZXJkYW5hIj7liLblvqHjgpLov5TjgZk8L3RleHQ+PC9nPjwhLS1lbnRpdHkg5b6M44Gn57WQ5p6c44KS5Y+W5b6XL+WBnOatoi0tPjxnIGNsYXNzPSJlbnRpdHkiIGRhdGEtcXVhbGlmaWVkLW5hbWU9Ii4uLi4uLi4uLi4uLnAzLi4uLi4uLi4uLi4iIGlkPSJlbnQwMDExIiBkYXRhLXNvdXJjZS1saW5lPSIxNyI+PHJlY3QgeD0iNzYxLjY0IiB5PSIxNzIuMjkiIHdpZHRoPSIxNTAuNzE2IiBoZWlnaHQ9IjIyLjI5NyIgZmlsbD0iI0ZGRiIgc3R5bGU9InN0cm9rZTojMDAwO3N0cm9rZS13aWR0aDoxOyIgcng9IjIuNSIgcnk9IjIuNSIvPjx0ZXh0IHg9Ijc3MS42NCIgeT0iMTg4LjI4NSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMTMwLjcxNiIgZm9udC1mYW1pbHk9IlZlcmRhbmEiPuW+jOOBp+e1kOaenOOCkuWPluW+ly/lgZzmraI8L3RleHQ+PC9nPjw/cGxhbnR1bWwtc3JjIFZQMTFKaTkwNThSdEZTTHBCYzIwTkdfVzBPbU5nNVlMWThHS1RlUDVFbTk1Y2JZREcwb0QxY0NnQmkwUTBMcU9FQ25wZmtDamQ2UGVHcW5xLXp1X19fVXpzUWVWY3dTY0xDajZnUTlmYmJjaTZ2TVppV2Rhd29DSzh1LXJtelhsZUpxTHV1YU9rcVlscTVhWF9LSndIazFpQ3gtdm9rYVdkcER0eTNyaW5SRHAwYU9EZ1pjUEJuaE0wSDNuc0VRekk5UjJkYjR4ME5Ja0xQZkR4b01JaDVGbnRFVHRXTG9rSXhJNnpYU2xobURobGxBVzRyeWlVQkVoVUZjQ2pzaVUwamZGUVlhQkxQUnlqYWJselZYbW5sbEhWeTIyM2FYemYxSVQ1dEdZZkNfZVg3QUVqQURRYjQ4WEt6V2Z4UGpNOFk3Y3h3cFJJemRDTlIzYkkyZzlyR3RRanpidXdJTS13R1Vtb3B2UjNoUVA3VjM5R3dCTC0wNDA/PjwvZz48L3N2Zz4=" class="uml" alt="uml diagram" title="" /></p>
+<h3 id="_7">次のステップ<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h3>
+<p>Part VI では、以下のトピックを学びます:</p>
+<ul>
+<li>実践的なアプリケーション構築</li>
+<li>外部 API との連携</li>
+<li>テスト戦略</li>
+</ul>
+<hr />
+<h2 id="_8">演習問題<a class="headerlink" href="#_8" title="Permanent link">&para;</a></h2>
+<h3 id="1-ref">問題 1: Ref の基本<a class="headerlink" href="#1-ref" title="Permanent link">&para;</a></h3>
+<p>以下のプログラムを実装してください。カウンターを 0 から始めて、3回インクリメントした結果を返します。</p>
+<div class="highlight"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">incrementThreeTimes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">()</span><span class="o">:</span><span class="w"> </span><span class="nx">Task</span><span class="o">&lt;</span><span class="kt">number</span><span class="o">&gt;</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="o">???</span>
+
+<span class="c1">// 期待される動作</span>
+<span class="k">await</span><span class="w"> </span><span class="nx">incrementThreeTimes</span><span class="p">()()</span><span class="w">  </span><span class="c1">// 3</span>
+</code></pre></div>
+<details>
+<summary>解答</summary>
+
+<div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">createRef</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./ch10_concurrent'</span>
+<span class="k">import</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="kr">as</span><span class="w"> </span><span class="nx">T</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'fp-ts/Task'</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">incrementThreeTimes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">()</span><span class="o">:</span><span class="w"> </span><span class="nx">T</span><span class="p">.</span><span class="nx">Task</span><span class="o">&lt;</span><span class="kt">number</span><span class="o">&gt;</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">counter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">createRef</span><span class="p">(</span><span class="mf">0</span><span class="p">)</span>
+<span class="w">  </span><span class="k">await</span><span class="w"> </span><span class="nx">counter</span><span class="p">.</span><span class="nx">update</span><span class="p">(</span><span class="nx">n</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">n</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">1</span><span class="p">)()</span>
+<span class="w">  </span><span class="k">await</span><span class="w"> </span><span class="nx">counter</span><span class="p">.</span><span class="nx">update</span><span class="p">(</span><span class="nx">n</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">n</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">1</span><span class="p">)()</span>
+<span class="w">  </span><span class="k">await</span><span class="w"> </span><span class="nx">counter</span><span class="p">.</span><span class="nx">update</span><span class="p">(</span><span class="nx">n</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">n</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">1</span><span class="p">)()</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="nx">counter</span><span class="p">.</span><span class="nx">get</span><span class="p">()</span>
+<span class="p">}</span>
+</code></pre></div>
+
+</details>
+
+<h3 id="2">問題 2: 並列実行<a class="headerlink" href="#2" title="Permanent link">&para;</a></h3>
+<p>以下のプログラムを実装してください。3つの Task を並列実行し、結果の合計を返します。</p>
+<div class="highlight"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">sumParallel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span>
+<span class="w">  </span><span class="nx">task1</span><span class="o">:</span><span class="w"> </span><span class="kt">Task</span><span class="o">&lt;</span><span class="kt">number</span><span class="o">&gt;</span><span class="p">,</span>
+<span class="w">  </span><span class="nx">task2</span><span class="o">:</span><span class="w"> </span><span class="kt">Task</span><span class="o">&lt;</span><span class="kt">number</span><span class="o">&gt;</span><span class="p">,</span>
+<span class="w">  </span><span class="nx">task3</span><span class="o">:</span><span class="w"> </span><span class="kt">Task</span><span class="o">&lt;</span><span class="kt">number</span><span class="o">&gt;</span>
+<span class="p">)</span><span class="o">:</span><span class="w"> </span><span class="nx">Task</span><span class="o">&lt;</span><span class="kt">number</span><span class="o">&gt;</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="o">???</span>
+
+<span class="c1">// 期待される動作</span>
+<span class="k">await</span><span class="w"> </span><span class="nx">sumParallel</span><span class="p">(</span><span class="nx">T</span><span class="p">.</span><span class="k">of</span><span class="p">(</span><span class="mf">1</span><span class="p">),</span><span class="w"> </span><span class="nx">T</span><span class="p">.</span><span class="k">of</span><span class="p">(</span><span class="mf">2</span><span class="p">),</span><span class="w"> </span><span class="nx">T</span><span class="p">.</span><span class="k">of</span><span class="p">(</span><span class="mf">3</span><span class="p">))()</span><span class="w">  </span><span class="c1">// 6</span>
+</code></pre></div>
+<details>
+<summary>解答</summary>
+
+<div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">parSequence</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./ch10_concurrent'</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">pipe</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'fp-ts/function'</span>
+<span class="k">import</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="kr">as</span><span class="w"> </span><span class="nx">T</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'fp-ts/Task'</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">sumParallel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span>
+<span class="w">  </span><span class="nx">task1</span><span class="o">:</span><span class="w"> </span><span class="kt">T.Task</span><span class="o">&lt;</span><span class="kt">number</span><span class="o">&gt;</span><span class="p">,</span>
+<span class="w">  </span><span class="nx">task2</span><span class="o">:</span><span class="w"> </span><span class="kt">T.Task</span><span class="o">&lt;</span><span class="kt">number</span><span class="o">&gt;</span><span class="p">,</span>
+<span class="w">  </span><span class="nx">task3</span><span class="o">:</span><span class="w"> </span><span class="kt">T.Task</span><span class="o">&lt;</span><span class="kt">number</span><span class="o">&gt;</span>
+<span class="p">)</span><span class="o">:</span><span class="w"> </span><span class="nx">T</span><span class="p">.</span><span class="nx">Task</span><span class="o">&lt;</span><span class="kt">number</span><span class="o">&gt;</span><span class="w"> </span><span class="p">=&gt;</span>
+<span class="w">  </span><span class="nx">pipe</span><span class="p">(</span>
+<span class="w">    </span><span class="nx">parSequence</span><span class="p">([</span><span class="nx">task1</span><span class="p">,</span><span class="w"> </span><span class="nx">task2</span><span class="p">,</span><span class="w"> </span><span class="nx">task3</span><span class="p">]),</span>
+<span class="w">    </span><span class="nx">T</span><span class="p">.</span><span class="nx">map</span><span class="p">(</span><span class="nx">results</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">results</span><span class="p">.</span><span class="nx">reduce</span><span class="p">((</span><span class="nx">a</span><span class="p">,</span><span class="w"> </span><span class="nx">b</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">a</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">b</span><span class="p">,</span><span class="w"> </span><span class="mf">0</span><span class="p">))</span>
+<span class="w">  </span><span class="p">)</span>
+</code></pre></div>
+
+</details>
+
+<h3 id="3">問題 3: タイムアウト付き実行<a class="headerlink" href="#3" title="Permanent link">&para;</a></h3>
+<p>以下のプログラムを実装してください。指定時間後にキャンセルし、それまでに蓄積された結果を返します。</p>
+<div class="highlight"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">collectFor</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="nx">durationMs</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span><span class="p">)</span><span class="o">:</span><span class="w"> </span><span class="nx">Task</span><span class="o">&lt;</span><span class="k">readonly</span><span class="w"> </span><span class="kt">number</span><span class="p">[]</span><span class="o">&gt;</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="o">???</span>
+
+<span class="c1">// 期待される動作</span>
+<span class="c1">// 100ms間、ランダムな数を収集</span>
+<span class="k">await</span><span class="w"> </span><span class="nx">collectFor</span><span class="p">(</span><span class="mf">100</span><span class="p">)()</span><span class="w">  </span><span class="c1">// [random numbers...]</span>
+</code></pre></div>
+<details>
+<summary>解答</summary>
+
+<div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">createRef</span><span class="p">,</span><span class="w"> </span><span class="nx">sleep</span><span class="p">,</span><span class="w"> </span><span class="nx">startForever</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./ch10_concurrent'</span>
+<span class="k">import</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="kr">as</span><span class="w"> </span><span class="nx">T</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'fp-ts/Task'</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">collectFor</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="nx">durationMs</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span><span class="p">)</span><span class="o">:</span><span class="w"> </span><span class="nx">T</span><span class="p">.</span><span class="nx">Task</span><span class="o">&lt;</span><span class="k">readonly</span><span class="w"> </span><span class="kt">number</span><span class="p">[]</span><span class="o">&gt;</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">collected</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">createRef</span><span class="o">&lt;</span><span class="k">readonly</span><span class="w"> </span><span class="kt">number</span><span class="p">[]</span><span class="o">&gt;</span><span class="p">([])</span>
+
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">cancel</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">startForever</span><span class="p">(</span><span class="k">async</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">await</span><span class="w"> </span><span class="nx">collected</span><span class="p">.</span><span class="nx">update</span><span class="p">(</span><span class="nx">arr</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">[...</span><span class="nx">arr</span><span class="p">,</span><span class="w"> </span><span class="nb">Math</span><span class="p">.</span><span class="nx">random</span><span class="p">()])()</span>
+<span class="w">    </span><span class="k">await</span><span class="w"> </span><span class="nx">sleep</span><span class="p">(</span><span class="mf">10</span><span class="p">)()</span>
+<span class="w">  </span><span class="p">})</span>
+
+<span class="w">  </span><span class="k">await</span><span class="w"> </span><span class="nx">sleep</span><span class="p">(</span><span class="nx">durationMs</span><span class="p">)()</span>
+<span class="w">  </span><span class="nx">cancel</span><span class="p">()</span>
+
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="nx">collected</span><span class="p">.</span><span class="nx">get</span><span class="p">()</span>
+<span class="p">}</span>
+</code></pre></div>
+
+</details>
+
+<h3 id="4">問題 4: 並行カウント<a class="headerlink" href="#4" title="Permanent link">&para;</a></h3>
+<p>以下のプログラムを実装してください。複数の Task を並行実行し、そのうち偶数を返した回数をカウントします。</p>
+<div class="highlight"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">countEvens</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="nx">tasks</span><span class="o">:</span><span class="w"> </span><span class="kt">readonly</span><span class="w"> </span><span class="nx">Task</span><span class="o">&lt;</span><span class="kt">number</span><span class="o">&gt;</span><span class="p">[])</span><span class="o">:</span><span class="w"> </span><span class="nx">Task</span><span class="o">&lt;</span><span class="kt">number</span><span class="o">&gt;</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="o">???</span>
+
+<span class="c1">// 使用例</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">tasks</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Array</span><span class="p">.</span><span class="kr">from</span><span class="p">({</span><span class="w"> </span><span class="nx">length</span><span class="o">:</span><span class="w"> </span><span class="kt">100</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span>
+<span class="w">  </span><span class="nx">T</span><span class="p">.</span><span class="k">of</span><span class="p">(</span><span class="nb">Math</span><span class="p">.</span><span class="nx">floor</span><span class="p">(</span><span class="nb">Math</span><span class="p">.</span><span class="nx">random</span><span class="p">()</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">10</span><span class="p">))</span>
+<span class="p">)</span>
+<span class="k">await</span><span class="w"> </span><span class="nx">countEvens</span><span class="p">(</span><span class="nx">tasks</span><span class="p">)()</span><span class="w">  </span><span class="c1">// 約50（ランダム）</span>
+</code></pre></div>
+<details>
+<summary>解答</summary>
+
+<div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">createRef</span><span class="p">,</span><span class="w"> </span><span class="nx">parSequence</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./ch10_concurrent'</span>
+<span class="k">import</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="kr">as</span><span class="w"> </span><span class="nx">T</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'fp-ts/Task'</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">countEvens</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="nx">tasks</span><span class="o">:</span><span class="w"> </span><span class="kt">readonly</span><span class="w"> </span><span class="nx">T</span><span class="p">.</span><span class="nx">Task</span><span class="o">&lt;</span><span class="kt">number</span><span class="o">&gt;</span><span class="p">[])</span><span class="o">:</span><span class="w"> </span><span class="nx">T</span><span class="p">.</span><span class="nx">Task</span><span class="o">&lt;</span><span class="kt">number</span><span class="o">&gt;</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">counter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">createRef</span><span class="p">(</span><span class="mf">0</span><span class="p">)</span>
+
+<span class="w">  </span><span class="k">await</span><span class="w"> </span><span class="nx">parSequence</span><span class="p">(</span>
+<span class="w">    </span><span class="nx">tasks</span><span class="p">.</span><span class="nx">map</span><span class="p">(</span><span class="nx">task</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="kd">const</span><span class="w"> </span><span class="nx">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">task</span><span class="p">()</span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">n</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mf">2</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="mf">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">await</span><span class="w"> </span><span class="nx">counter</span><span class="p">.</span><span class="nx">update</span><span class="p">(</span><span class="nx">c</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">c</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">1</span><span class="p">)()</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">})</span>
+<span class="w">  </span><span class="p">)()</span>
+
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="nx">counter</span><span class="p">.</span><span class="nx">get</span><span class="p">()</span>
+<span class="p">}</span>
+</code></pre></div>
+
+</details>
+
+<h3 id="5">問題 5: 並行マップ更新<a class="headerlink" href="#5" title="Permanent link">&para;</a></h3>
+<p>以下のプログラムを実装してください。複数の更新を並行して Map に適用し、最終的な Map を返します。</p>
+<div class="highlight"><pre><span></span><code><span class="kd">interface</span><span class="w"> </span><span class="nx">Update</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">readonly</span><span class="w"> </span><span class="nx">key</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span>
+<span class="w">  </span><span class="k">readonly</span><span class="w"> </span><span class="nx">value</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span>
+<span class="p">}</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">applyUpdates</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span>
+<span class="w">  </span><span class="nx">updates</span><span class="o">:</span><span class="w"> </span><span class="kt">readonly</span><span class="w"> </span><span class="nx">Update</span><span class="p">[]</span>
+<span class="p">)</span><span class="o">:</span><span class="w"> </span><span class="nx">Task</span><span class="o">&lt;</span><span class="nx">ReadonlyMap</span><span class="o">&lt;</span><span class="kt">string</span><span class="p">,</span><span class="w"> </span><span class="kt">number</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="o">???</span>
+
+<span class="c1">// 期待される動作</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">updates</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nx">key</span><span class="o">:</span><span class="w"> </span><span class="s1">'a'</span><span class="p">,</span><span class="w"> </span><span class="nx">value</span><span class="o">:</span><span class="w"> </span><span class="kt">1</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nx">key</span><span class="o">:</span><span class="w"> </span><span class="s1">'b'</span><span class="p">,</span><span class="w"> </span><span class="nx">value</span><span class="o">:</span><span class="w"> </span><span class="kt">2</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nx">key</span><span class="o">:</span><span class="w"> </span><span class="s1">'a'</span><span class="p">,</span><span class="w"> </span><span class="nx">value</span><span class="o">:</span><span class="w"> </span><span class="kt">3</span><span class="w"> </span><span class="p">},</span><span class="w">  </span><span class="c1">// "a" を上書き</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nx">key</span><span class="o">:</span><span class="w"> </span><span class="s1">'c'</span><span class="p">,</span><span class="w"> </span><span class="nx">value</span><span class="o">:</span><span class="w"> </span><span class="kt">4</span><span class="w"> </span><span class="p">}</span>
+<span class="p">]</span>
+<span class="k">await</span><span class="w"> </span><span class="nx">applyUpdates</span><span class="p">(</span><span class="nx">updates</span><span class="p">)()</span><span class="w">  </span><span class="c1">// Map { 'a' =&gt; 3, 'b' =&gt; 2, 'c' =&gt; 4 }</span>
+</code></pre></div>
+<details>
+<summary>解答</summary>
+
+<div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">createRef</span><span class="p">,</span><span class="w"> </span><span class="nx">parSequence</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./ch10_concurrent'</span>
+<span class="k">import</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="kr">as</span><span class="w"> </span><span class="nx">T</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'fp-ts/Task'</span>
+
+<span class="kd">interface</span><span class="w"> </span><span class="nx">Update</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">readonly</span><span class="w"> </span><span class="nx">key</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span>
+<span class="w">  </span><span class="k">readonly</span><span class="w"> </span><span class="nx">value</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span>
+<span class="p">}</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">applyUpdates</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span>
+<span class="w">  </span><span class="nx">updates</span><span class="o">:</span><span class="w"> </span><span class="kt">readonly</span><span class="w"> </span><span class="nx">Update</span><span class="p">[]</span>
+<span class="p">)</span><span class="o">:</span><span class="w"> </span><span class="nx">T</span><span class="p">.</span><span class="nx">Task</span><span class="o">&lt;</span><span class="nx">ReadonlyMap</span><span class="o">&lt;</span><span class="kt">string</span><span class="p">,</span><span class="w"> </span><span class="kt">number</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">mapRef</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">createRef</span><span class="o">&lt;</span><span class="nx">ReadonlyMap</span><span class="o">&lt;</span><span class="kt">string</span><span class="p">,</span><span class="w"> </span><span class="kt">number</span><span class="o">&gt;&gt;</span><span class="p">(</span><span class="ow">new</span><span class="w"> </span><span class="nb">Map</span><span class="p">())</span>
+
+<span class="w">  </span><span class="k">await</span><span class="w"> </span><span class="nx">parSequence</span><span class="p">(</span>
+<span class="w">    </span><span class="nx">updates</span><span class="p">.</span><span class="nx">map</span><span class="p">(</span><span class="nx">update</span><span class="w"> </span><span class="p">=&gt;</span>
+<span class="w">      </span><span class="nx">mapRef</span><span class="p">.</span><span class="nx">update</span><span class="p">(</span><span class="nx">map</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nb">Map</span><span class="p">([...</span><span class="nx">map</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="nx">update</span><span class="p">.</span><span class="nx">key</span><span class="p">,</span><span class="w"> </span><span class="nx">update</span><span class="p">.</span><span class="nx">value</span><span class="p">]]))</span>
+<span class="w">    </span><span class="p">)</span>
+<span class="w">  </span><span class="p">)()</span>
+
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="nx">mapRef</span><span class="p">.</span><span class="nx">get</span><span class="p">()</span>
+<span class="p">}</span>
+</code></pre></div>
+
+注意: 並行実行なので、同じキーへの複数の更新がある場合、最終的な値は実行順序に依存します。
+
+</details>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="https://github.com/k2works" target="_blank" rel="noopener" title="GitHub Repository/practical-application-design" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../../..", "features": ["navigation.tabs", "navigation.sections", "toc.integrate", "search.suggest", "search.highlight"], "search": "../../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mermaid@10.6.1/dist/mermaid.min.js"></script>
+      
+        <script src="../../../../assets/js/extra.js"></script>
+      
+    
+  </body>
+</html>

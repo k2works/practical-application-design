@@ -1,0 +1,3996 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Visitor パターンは、データ構造と操作を分離し、既存のデータ構造を変更することなく新しい操作を追加できるようにするパターンです。">
+      
+      
+        <meta name="author" content="k2works">
+      
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>第12章: Visitor パターン - 実践アプリケーション設計</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../../assets/css/extra.css">
+    
+    <script>__md_scope=new URL("../../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#12-visitor" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../../.." title="実践アプリケーション設計" class="md-header__button md-logo" aria-label="実践アプリケーション設計" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            実践アプリケーション設計
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              第12章: Visitor パターン
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/k2works/practical-application-design" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    practical-application-design
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../strategy/" class="md-tabs__link">
+          
+  
+  
+  戦略
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../requirements/" class="md-tabs__link">
+          
+  
+  
+  要件
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../design/" class="md-tabs__link">
+          
+  
+  
+  設計
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../development/" class="md-tabs__link">
+          
+  
+  
+  開発
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../operation/" class="md-tabs__link">
+          
+  
+  
+  運用
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../review/" class="md-tabs__link">
+          
+  
+  
+  レビュー
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../adr/" class="md-tabs__link">
+          
+  
+  
+  ADR
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../" class="md-tabs__link">
+          
+  
+  
+  記事
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../reference/" class="md-tabs__link">
+          
+  
+  
+  リファレンス
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../template/" class="md-tabs__link">
+          
+  
+  
+  テンプレート
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../../.." title="実践アプリケーション設計" class="md-nav__button md-logo" aria-label="実践アプリケーション設計" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    実践アプリケーション設計
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/k2works/practical-application-design" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    practical-application-design
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    戦略
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    戦略
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../strategy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../strategy/business_case/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    企業分析（B 社の事例）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../strategy/business_strategy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    経営戦略
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../strategy/business_architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ビジネスアーキテクチャ
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../strategy/inception-deck/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    インセプションデッキ
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    要件
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    要件
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../requirements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../requirements/requirements_definition/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    要件定義
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../requirements/business_usecase/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ビジネスユースケース
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../requirements/system_usecase/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    システムユースケース
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../requirements/user_story/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ユーザーストーリー
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    設計
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    設計
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    開発
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    開発
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../development/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    運用
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    運用
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../operation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    レビュー
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    レビュー
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../review/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    ADR
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../adr/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../adr/001-unified-product-and-inventory-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR-001 商品・在庫の一元モデル
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../adr/002-build-core-buy-generic/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR-002 コアは自社設計・汎用は SaaS
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../adr/003-own-brand-ec-with-internal-allocation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR-003 自社ブランド EC と内部引当
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../adr/004-retail-sales-screen-in-house/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR-004 店頭販売は自前画面
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    記事
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    記事
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../getting-start-tdd/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    テスト駆動開発から始めるプログラミング入門
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../grokkingfp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Grokking Functional Programming
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../grokking-concurrency/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Grokking Concurrency
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    関数型デザイン - 原則、パターン、実践
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../practical-database-design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    実践データベース設計：基幹業務システム編
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../getting-start-docker-kubernetes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docker/Kubernetes 実践コンテナ解説
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10" >
+        
+          
+          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    リファレンス
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    リファレンス
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E3%82%88%E3%81%84%E3%82%BD%E3%83%95%E3%83%88%E3%82%A6%E3%82%A7%E3%82%A2%E3%81%A8%E3%81%AF/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    よいソフトウェアとは
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E3%83%AD%E3%82%B8%E3%82%AB%E3%83%AB%E3%82%B7%E3%83%B3%E3%82%AD%E3%83%B3%E3%82%B0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ロジカルシンキング
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E9%96%8B%E7%99%BA%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    開発ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E7%B5%8C%E5%96%B6%E6%88%A6%E7%95%A5%E5%88%86%E6%9E%90%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    経営戦略分析ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E3%83%93%E3%82%B8%E3%83%8D%E3%82%B9%E3%82%A2%E3%83%BC%E3%82%AD%E3%83%86%E3%82%AF%E3%83%81%E3%83%A3%E5%88%86%E6%9E%90%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ビジネスアーキテクチャ分析ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E8%A6%81%E4%BB%B6%E5%AE%9A%E7%BE%A9%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    要件定義ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E3%83%A6%E3%83%BC%E3%82%B9%E3%82%B1%E3%83%BC%E3%82%B9%E4%BD%9C%E6%88%90%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ユースケース作成ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E3%82%A2%E3%83%BC%E3%82%AD%E3%83%86%E3%82%AF%E3%83%81%E3%83%A3%E8%A8%AD%E8%A8%88%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    アーキテクチャ設計ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E3%83%87%E3%83%BC%E3%82%BF%E3%83%A2%E3%83%87%E3%83%AB%E8%A8%AD%E8%A8%88%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    データモデル設計ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E3%83%89%E3%83%A1%E3%82%A4%E3%83%B3%E3%83%A2%E3%83%87%E3%83%AB%E8%A8%AD%E8%A8%88%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ドメインモデル設計ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/UI%E8%A8%AD%E8%A8%88%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UI 設計ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E3%83%86%E3%82%B9%E3%83%88%E6%88%A6%E7%95%A5%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    テスト戦略ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E9%9D%9E%E6%A9%9F%E8%83%BD%E8%A6%81%E4%BB%B6%E5%AE%9A%E7%BE%A9%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    非機能要件定義ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E9%81%8B%E7%94%A8%E8%A6%81%E4%BB%B6%E5%AE%9A%E7%BE%A9%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    運用要件定義ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E3%82%A4%E3%83%B3%E3%83%95%E3%83%A9%E8%A8%AD%E8%A8%88%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    インフラ設計ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E3%82%B3%E3%83%BC%E3%83%87%E3%82%A3%E3%83%B3%E3%82%B0%E3%81%A8%E3%83%86%E3%82%B9%E3%83%88%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    コーディングとテストガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E3%82%A8%E3%82%AF%E3%82%B9%E3%83%88%E3%83%AA%E3%83%BC%E3%83%A0%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    エクストリームプログラミング
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E3%83%AA%E3%83%AA%E3%83%BC%E3%82%B9%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    リリースガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E3%83%AA%E3%83%AA%E3%83%BC%E3%82%B9%E3%83%BB%E3%82%A4%E3%83%86%E3%83%AC%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E8%A8%88%E7%94%BB%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    リリース・イテレーション計画ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E7%92%B0%E5%A2%83%E5%A4%89%E6%95%B0%E7%AE%A1%E7%90%86%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    環境変数管理ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E8%A8%80%E8%AA%9E%E5%88%A5%E9%96%8B%E7%99%BA%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    言語別開発ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/Java%E3%82%A2%E3%83%97%E3%83%AA%E3%82%B1%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E7%92%B0%E5%A2%83%E6%A7%8B%E7%AF%89%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Java アプリケーション環境構築ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/TypeScript%E3%82%A2%E3%83%97%E3%83%AA%E3%82%B1%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E7%92%B0%E5%A2%83%E6%A7%8B%E7%AF%89%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TypeScript アプリケーション環境構築ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E9%81%8B%E7%94%A8%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%97%E3%83%88%E4%BD%9C%E6%88%90%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    運用スクリプト作成ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/CodexCLIMCP%E3%82%A2%E3%83%97%E3%83%AA%E3%82%B1%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E9%96%8B%E7%99%BA%E3%83%95%E3%83%AD%E3%83%BC/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Codex CLI MCP アプリケーション開発フロー
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/CodexCLIMCP%E3%82%B5%E3%83%BC%E3%83%90%E3%83%BC%E8%A8%AD%E5%AE%9A%E6%89%8B%E9%A0%86/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Codex CLI MCP サーバー設定手順
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/SonarQube%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%AB%E7%92%B0%E5%A2%83%E3%82%BB%E3%83%83%E3%83%88%E3%82%A2%E3%83%83%E3%83%97%E6%89%8B%E9%A0%86%E6%9B%B8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SonarQube ローカル環境セットアップ手順書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/Vim%E6%93%8D%E4%BD%9C%E3%83%9E%E3%83%8B%E3%83%A5%E3%82%A2%E3%83%AB/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vim 操作マニュアル
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E4%BC%81%E6%A5%AD%E7%B5%8C%E5%96%B6%E8%AB%96/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    企業経営論
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../reference/%E9%81%8B%E5%96%B6%E7%AE%A1%E7%90%86/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    運営管理
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_11" >
+        
+          
+          <label class="md-nav__link" for="__nav_11" id="__nav_11_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    テンプレート
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    テンプレート
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../template/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../template/%E3%81%BE%E3%81%9A%E3%81%93%E3%82%8C%E3%82%92%E8%AA%AD%E3%82%82%E3%81%86%E3%83%AA%E3%82%B9%E3%83%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    まずこれを読もうリスト
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../template/%E3%83%93%E3%82%B8%E3%83%8D%E3%82%B9%E3%82%A2%E3%83%BC%E3%82%AD%E3%83%86%E3%82%AF%E3%83%81%E3%83%A3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ビジネスアーキテクチャ
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../template/%E8%A6%81%E4%BB%B6%E5%AE%9A%E7%BE%A9/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    要件定義
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../template/%E5%AE%8C%E5%85%A8%E5%BD%A2%E5%BC%8F%E3%81%AE%E3%83%A6%E3%83%BC%E3%82%B9%E3%82%B1%E3%83%BC%E3%82%B9/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    完全形式のユースケース
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../template/%E8%A8%AD%E8%A8%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    設計
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../template/ADR/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../template/%E3%82%A4%E3%83%B3%E3%82%BB%E3%83%97%E3%82%B7%E3%83%A7%E3%83%B3%E3%83%87%E3%83%83%E3%82%AD/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    インセプションデッキ
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../template/%E3%82%A4%E3%83%86%E3%83%AC%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E8%A8%88%E7%94%BB/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    イテレーション計画
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../template/%E3%82%A4%E3%83%86%E3%83%AC%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E5%AE%8C%E4%BA%86%E5%A0%B1%E5%91%8A%E6%9B%B8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    イテレーション完了報告書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../template/%E3%83%AA%E3%83%AA%E3%83%BC%E3%82%B9%E8%A8%88%E7%94%BB/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    リリース計画
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../template/%E3%83%AA%E3%83%AA%E3%83%BC%E3%82%B9%E5%AE%8C%E4%BA%86%E5%A0%B1%E5%91%8A%E6%9B%B8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    リリース完了報告書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../template/%E3%82%A2%E3%83%97%E3%83%AA%E3%82%B1%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E9%96%8B%E7%99%BA%E7%92%B0%E5%A2%83%E3%82%BB%E3%83%83%E3%83%88%E3%82%A2%E3%83%83%E3%83%97%E6%89%8B%E9%A0%86%E6%9B%B8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    アプリケーション開発環境セットアップ手順書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../template/%E9%96%8B%E7%99%BA%E7%92%B0%E5%A2%83%E3%82%BB%E3%83%83%E3%83%88%E3%82%A2%E3%83%83%E3%83%97%E6%89%8B%E9%A0%86%E6%9B%B8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    開発環境セットアップ手順書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../template/AWS%E3%82%B9%E3%83%86%E3%83%BC%E3%82%B8%E3%83%B3%E3%82%B0%E7%92%B0%E5%A2%83%E3%82%BB%E3%83%83%E3%83%88%E3%82%A2%E3%83%83%E3%83%97%E6%89%8B%E9%A0%86%E6%9B%B8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS ステージング環境セットアップ手順書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../template/AWS%E3%83%97%E3%83%AD%E3%83%80%E3%82%AF%E3%82%B7%E3%83%A7%E3%83%B3%E7%92%B0%E5%A2%83%E3%82%BB%E3%83%83%E3%83%88%E3%82%A2%E3%83%83%E3%83%97%E6%89%8B%E9%A0%86%E6%9B%B8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS プロダクション環境セットアップ手順書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../template/%E4%BC%81%E6%A5%AD%E5%88%86%E6%9E%90/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    企業分析
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../template/%E4%BA%8B%E4%BE%8B%E5%88%86%E6%9E%90/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    事例分析
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../template/README.md" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    README
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="12-visitor">第12章: Visitor パターン<a class="headerlink" href="#12-visitor" title="Permanent link">&para;</a></h1>
+<h2 id="_1">はじめに<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
+<p>Visitor パターンは、データ構造と操作を分離し、既存のデータ構造を変更することなく新しい操作を追加できるようにするパターンです。</p>
+<p>本章では、図形（Shape）に対する様々な操作（JSON 変換、XML 変換、面積計算、周囲長計算）を通じて、マルチメソッドによる Visitor パターンの実装を学びます。</p>
+<h2 id="1">1. パターンの構造<a class="headerlink" href="#1" title="Permanent link">&para;</a></h2>
+<p>Visitor パターンは以下の要素で構成されます：</p>
+<ul>
+<li><strong>Visitor</strong>: 操作のインターフェース</li>
+<li><strong>ConcreteVisitor</strong>: 具体的な操作の実装</li>
+<li><strong>Element</strong>: 訪問される要素のインターフェース</li>
+<li><strong>ConcreteElement</strong>: 具体的な要素</li>
+</ul>
+<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2ZXJzaW9uPSIxLjEiIGRhdGEtZGlhZ3JhbS10eXBlPSJDTEFTUyIgc3R5bGU9IndpZHRoOjc4OXB4O2hlaWdodDo0MThweDtiYWNrZ3JvdW5kOiNGRkZGRkY7IiB3aWR0aD0iNzg5cHgiIGhlaWdodD0iNDE4cHgiIHZpZXdCb3g9IjAgMCA3ODkgNDE4IiB6b29tQW5kUGFuPSJtYWduaWZ5IiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBjb250ZW50U3R5bGVUeXBlPSJ0ZXh0L2NzcyI+PD9wbGFudHVtbCAxLjIwMjYuMTA/PjxkZWZzLz48ZyBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgbGVuZ3RoQWRqdXN0PSJzcGFjaW5nIj48IS0tY2xhc3MgdmlzaXRvci0tPjxnIGNsYXNzPSJlbnRpdHkiIGRhdGEtcXVhbGlmaWVkLW5hbWU9InZpc2l0b3IiIGlkPSJlbnQwMDAxIiBkYXRhLXNvdXJjZS1saW5lPSIzIj48cmVjdCB4PSIzMzMuMjciIHk9IjE2NC44OSIgd2lkdGg9IjIwMC4yNjkiIGhlaWdodD0iOTYuODkxIiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIHJ4PSIyLjUiIHJ5PSIyLjUiLz48ZWxsaXBzZSBjeD0iNDA2LjkyNCIgY3k9IjE4MC44OSIgcng9IjExIiByeT0iMTEiIGZpbGw9IiNCNEE3RTUiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiLz48cGF0aCBkPSJNNDAyLjg0NiwxNzYuNjU2IEw0MDIuODQ2LDE3NC40OTkgTDQxMC4yMzYsMTc0LjQ5OSBMNDEwLjIzNiwxNzYuNjU2IEw0MDcuNzY4LDE3Ni42NTYgTDQwNy43NjgsMTg0LjczNCBMNDEwLjIzNiwxODQuNzM0IEw0MTAuMjM2LDE4Ni44OSBMNDAyLjg0NiwxODYuODkgTDQwMi44NDYsMTg0LjczNCBMNDA1LjMxNCwxODQuNzM0IEw0MDUuMzE0LDE3Ni42NTYgTDQwMi44NDYsMTc2LjY1NiBaICIgZmlsbD0iIzAwMCIvPjx0ZXh0IHg9IjQyNy40MjQiIHk9IjE4NS43MzciIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjQ0LjQ2MSIgZm9udC1zdHlsZT0iaXRhbGljIj5WaXNpdG9yPC90ZXh0PjxsaW5lIHgxPSIzMzQuMjciIHkxPSIxOTYuODkiIHgyPSI1MzIuNTM5IiB5Mj0iMTk2Ljg5IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiLz48bGluZSB4MT0iMzM0LjI3IiB5MT0iMjA0Ljg5IiB4Mj0iNTMyLjUzOSIgeTI9IjIwNC44OSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PHRleHQgeD0iMzM5LjI3IiB5PSIyMjEuODg1IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIxMjguNjY2Ij4rdmlzaXRDaXJjbGUoY2lyY2xlKTwvdGV4dD48dGV4dCB4PSIzMzkuMjciIHk9IjIzOC4xODIiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjE0OS4wOTkiPit2aXNpdFNxdWFyZShzcXVhcmUpPC90ZXh0Pjx0ZXh0IHg9IjMzOS4yNyIgeT0iMjU0LjQ3OSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMTg4LjI2OSI+K3Zpc2l0UmVjdGFuZ2xlKHJlY3RhbmdsZSk8L3RleHQ+PC9nPjwhLS1jbGFzcyBqc29uVmlzaXRvci0tPjxnIGNsYXNzPSJlbnRpdHkiIGRhdGEtcXVhbGlmaWVkLW5hbWU9Impzb25WaXNpdG9yIiBpZD0iZW50MDAwMiIgZGF0YS1zb3VyY2UtbGluZT0iOSI+PHJlY3QgeD0iMjE1LjI3IiB5PSI3IiB3aWR0aD0iMjAwLjI2OSIgaGVpZ2h0PSI5Ni44OTEiIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgcng9IjIuNSIgcnk9IjIuNSIvPjxlbGxpcHNlIGN4PSIyNzQuNDkzIiBjeT0iMjMiIHJ4PSIxMSIgcnk9IjExIiBmaWxsPSIjQUREMUIyIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PHBhdGggZD0iTTI3Ny40NjIsMjguNjQxIFEyNzYuODg0LDI4LjkzOCAyNzYuMjQzLDI5LjA3OCBRMjc1LjYwMywyOS4yMzQgMjc0Ljg5OSwyOS4yMzQgUTI3Mi4zOTksMjkuMjM0IDI3MS4wNzEsMjcuNTk0IFEyNjkuNzU5LDI1LjkzOCAyNjkuNzU5LDIyLjgxMyBRMjY5Ljc1OSwxOS42ODggMjcxLjA3MSwxOC4wMzEgUTI3Mi4zOTksMTYuMzc1IDI3NC44OTksMTYuMzc1IFEyNzUuNjAzLDE2LjM3NSAyNzYuMjQzLDE2LjUzMSBRMjc2Ljg5OSwxNi42ODggMjc3LjQ2MiwxNi45ODQgTDI3Ny40NjIsMTkuNzAzIFEyNzYuODM3LDE5LjEyNSAyNzYuMjQzLDE4Ljg1OSBRMjc1LjY0OSwxOC41NzggMjc1LjAyNCwxOC41NzggUTI3My42ODEsMTguNTc4IDI3Mi45OTMsMTkuNjU2IFEyNzIuMzA2LDIwLjcxOSAyNzIuMzA2LDIyLjgxMyBRMjcyLjMwNiwyNC45MDYgMjcyLjk5MywyNS45ODQgUTI3My42ODEsMjcuMDQ3IDI3NS4wMjQsMjcuMDQ3IFEyNzUuNjQ5LDI3LjA0NyAyNzYuMjQzLDI2Ljc4MSBRMjc2LjgzNywyNi41IDI3Ny40NjIsMjUuOTIyIEwyNzcuNDYyLDI4LjY0MSBaICIgZmlsbD0iIzAwMCIvPjx0ZXh0IHg9IjI5NC45OTMiIHk9IjI3Ljg0NyIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iNzMuMzIyIj5Kc29uVmlzaXRvcjwvdGV4dD48bGluZSB4MT0iMjE2LjI3IiB5MT0iMzkiIHgyPSI0MTQuNTM5IiB5Mj0iMzkiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIvPjxsaW5lIHgxPSIyMTYuMjciIHkxPSI0NyIgeDI9IjQxNC41MzkiIHkyPSI0NyIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PHRleHQgeD0iMjIxLjI3IiB5PSI2My45OTUiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjEyOC42NjYiPit2aXNpdENpcmNsZShjaXJjbGUpPC90ZXh0Pjx0ZXh0IHg9IjIyMS4yNyIgeT0iODAuMjkyIiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIxNDkuMDk5Ij4rdmlzaXRTcXVhcmUoc3F1YXJlKTwvdGV4dD48dGV4dCB4PSIyMjEuMjciIHk9Ijk2LjU4OSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMTg4LjI2OSI+K3Zpc2l0UmVjdGFuZ2xlKHJlY3RhbmdsZSk8L3RleHQ+PC9nPjwhLS1jbGFzcyBhcmVhVmlzaXRvci0tPjxnIGNsYXNzPSJlbnRpdHkiIGRhdGEtcXVhbGlmaWVkLW5hbWU9ImFyZWFWaXNpdG9yIiBpZD0iZW50MDAwMyIgZGF0YS1zb3VyY2UtbGluZT0iMTUiPjxyZWN0IHg9IjQ1MC4yNyIgeT0iNyIgd2lkdGg9IjIwMC4yNjkiIGhlaWdodD0iOTYuODkxIiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIHJ4PSIyLjUiIHJ5PSIyLjUiLz48ZWxsaXBzZSBjeD0iNTA3LjY2MSIgY3k9IjIzIiByeD0iMTEiIHJ5PSIxMSIgZmlsbD0iI0FERDFCMiIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxwYXRoIGQ9Ik01MTAuNjMsMjguNjQxIFE1MTAuMDUyLDI4LjkzOCA1MDkuNDExLDI5LjA3OCBRNTA4Ljc3LDI5LjIzNCA1MDguMDY3LDI5LjIzNCBRNTA1LjU2NywyOS4yMzQgNTA0LjIzOSwyNy41OTQgUTUwMi45MjcsMjUuOTM4IDUwMi45MjcsMjIuODEzIFE1MDIuOTI3LDE5LjY4OCA1MDQuMjM5LDE4LjAzMSBRNTA1LjU2NywxNi4zNzUgNTA4LjA2NywxNi4zNzUgUTUwOC43NywxNi4zNzUgNTA5LjQxMSwxNi41MzEgUTUxMC4wNjcsMTYuNjg4IDUxMC42MywxNi45ODQgTDUxMC42MywxOS43MDMgUTUxMC4wMDUsMTkuMTI1IDUwOS40MTEsMTguODU5IFE1MDguODE3LDE4LjU3OCA1MDguMTkyLDE4LjU3OCBRNTA2Ljg0OSwxOC41NzggNTA2LjE2MSwxOS42NTYgUTUwNS40NzQsMjAuNzE5IDUwNS40NzQsMjIuODEzIFE1MDUuNDc0LDI0LjkwNiA1MDYuMTYxLDI1Ljk4NCBRNTA2Ljg0OSwyNy4wNDcgNTA4LjE5MiwyNy4wNDcgUTUwOC44MTcsMjcuMDQ3IDUwOS40MTEsMjYuNzgxIFE1MTAuMDA1LDI2LjUgNTEwLjYzLDI1LjkyMiBMNTEwLjYzLDI4LjY0MSBaICIgZmlsbD0iIzAwMCIvPjx0ZXh0IHg9IjUyOC4xNjEiIHk9IjI3Ljg0NyIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iNzYuOTg2Ij5BcmVhVmlzaXRvcjwvdGV4dD48bGluZSB4MT0iNDUxLjI3IiB5MT0iMzkiIHgyPSI2NDkuNTM5IiB5Mj0iMzkiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIvPjxsaW5lIHgxPSI0NTEuMjciIHkxPSI0NyIgeDI9IjY0OS41MzkiIHkyPSI0NyIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PHRleHQgeD0iNDU2LjI3IiB5PSI2My45OTUiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjEyOC42NjYiPit2aXNpdENpcmNsZShjaXJjbGUpPC90ZXh0Pjx0ZXh0IHg9IjQ1Ni4yNyIgeT0iODAuMjkyIiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIxNDkuMDk5Ij4rdmlzaXRTcXVhcmUoc3F1YXJlKTwvdGV4dD48dGV4dCB4PSI0NTYuMjciIHk9Ijk2LjU4OSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMTg4LjI2OSI+K3Zpc2l0UmVjdGFuZ2xlKHJlY3RhbmdsZSk8L3RleHQ+PC9nPjwhLS1jbGFzcyBlbGVtZW50LS0+PGcgY2xhc3M9ImVudGl0eSIgZGF0YS1xdWFsaWZpZWQtbmFtZT0iZWxlbWVudCIgaWQ9ImVudDAwMDQiIGRhdGEtc291cmNlLWxpbmU9IjIxIj48cmVjdCB4PSIxNzMuMDEiIHk9IjMzOC43OCIgd2lkdGg9IjEyNC43ODYiIGhlaWdodD0iNjQuMjk3IiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIHJ4PSIyLjUiIHJ5PSIyLjUiLz48ZWxsaXBzZSBjeD0iMjAzLjY4MSIgY3k9IjM1NC43OCIgcng9IjExIiByeT0iMTEiIGZpbGw9IiNCNEE3RTUiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiLz48cGF0aCBkPSJNMTk5LjYwMywzNTAuNTQ2IEwxOTkuNjAzLDM0OC4zODkgTDIwNi45OTMsMzQ4LjM4OSBMMjA2Ljk5MywzNTAuNTQ2IEwyMDQuNTI1LDM1MC41NDYgTDIwNC41MjUsMzU4LjYyNCBMMjA2Ljk5MywzNTguNjI0IEwyMDYuOTkzLDM2MC43OCBMMTk5LjYwMywzNjAuNzggTDE5OS42MDMsMzU4LjYyNCBMMjAyLjA3MiwzNTguNjI0IEwyMDIuMDcyLDM1MC41NDYgTDE5OS42MDMsMzUwLjU0NiBaICIgZmlsbD0iIzAwMCIvPjx0ZXh0IHg9IjIyMS4xNjMiIHk9IjM1OS42MjciIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjU3Ljk2MiIgZm9udC1zdHlsZT0iaXRhbGljIj5FbGVtZW50PC90ZXh0PjxsaW5lIHgxPSIxNzQuMDEiIHkxPSIzNzAuNzgiIHgyPSIyOTYuNzk2IiB5Mj0iMzcwLjc4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiLz48bGluZSB4MT0iMTc0LjAxIiB5MT0iMzc4Ljc4IiB4Mj0iMjk2Ljc5NiIgeTI9IjM3OC43OCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PHRleHQgeD0iMTc5LjAxIiB5PSIzOTUuNzc1IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIxMTIuNzg2Ij4rYWNjZXB0KHZpc2l0b3IpPC90ZXh0PjwvZz48IS0tY2xhc3MgY2lyY2xlLS0+PGcgY2xhc3M9ImVudGl0eSIgZGF0YS1xdWFsaWZpZWQtbmFtZT0iY2lyY2xlIiBpZD0iZW50MDAwNSIgZGF0YS1zb3VyY2UtbGluZT0iMjUiPjxyZWN0IHg9IjciIHk9IjE2NC44OSIgd2lkdGg9IjEzMC44MTUiIGhlaWdodD0iOTYuODkxIiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIHJ4PSIyLjUiIHJ5PSIyLjUiLz48ZWxsaXBzZSBjeD0iNDguNjM3IiBjeT0iMTgwLjg5IiByeD0iMTEiIHJ5PSIxMSIgZmlsbD0iI0FERDFCMiIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxwYXRoIGQ9Ik01MS42MDYsMTg2LjUzMSBRNTEuMDI4LDE4Ni44MjggNTAuMzg3LDE4Ni45NjggUTQ5Ljc0NywxODcuMTI0IDQ5LjA0NCwxODcuMTI0IFE0Ni41NDQsMTg3LjEyNCA0NS4yMTYsMTg1LjQ4NCBRNDMuOTAzLDE4My44MjggNDMuOTAzLDE4MC43MDMgUTQzLjkwMywxNzcuNTc4IDQ1LjIxNiwxNzUuOTIxIFE0Ni41NDQsMTc0LjI2NSA0OS4wNDQsMTc0LjI2NSBRNDkuNzQ3LDE3NC4yNjUgNTAuMzg3LDE3NC40MjEgUTUxLjA0NCwxNzQuNTc4IDUxLjYwNiwxNzQuODc0IEw1MS42MDYsMTc3LjU5MyBRNTAuOTgxLDE3Ny4wMTUgNTAuMzg3LDE3Ni43NDkgUTQ5Ljc5NCwxNzYuNDY4IDQ5LjE2OSwxNzYuNDY4IFE0Ny44MjUsMTc2LjQ2OCA0Ny4xMzcsMTc3LjU0NiBRNDYuNDUsMTc4LjYwOSA0Ni40NSwxODAuNzAzIFE0Ni40NSwxODIuNzk2IDQ3LjEzNywxODMuODc0IFE0Ny44MjUsMTg0LjkzNyA0OS4xNjksMTg0LjkzNyBRNDkuNzk0LDE4NC45MzcgNTAuMzg3LDE4NC42NzEgUTUwLjk4MSwxODQuMzkgNTEuNjA2LDE4My44MTIgTDUxLjYwNiwxODYuNTMxIFogIiBmaWxsPSIjMDAwIi8+PHRleHQgeD0iNjguNTU3IiB5PSIxODUuNzM3IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIzOS42MjEiPkNpcmNsZTwvdGV4dD48bGluZSB4MT0iOCIgeTE9IjE5Ni44OSIgeDI9IjEzNi44MTUiIHkyPSIxOTYuODkiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIvPjx0ZXh0IHg9IjEzIiB5PSIyMTMuODg1IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIxMDIuMzM0Ij4rY2VudGVyOiBbeCwgeV08L3RleHQ+PHRleHQgeD0iMTMiIHk9IjIzMC4xODIiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjExOC44MTUiPityYWRpdXM6IG51bWJlcjwvdGV4dD48bGluZSB4MT0iOCIgeTE9IjIzNy40ODQiIHgyPSIxMzYuODE1IiB5Mj0iMjM3LjQ4NCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PHRleHQgeD0iMTMiIHk9IjI1NC40NzkiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjExMi43ODYiPithY2NlcHQodmlzaXRvcik8L3RleHQ+PC9nPjwhLS1jbGFzcyBzcXVhcmUtLT48ZyBjbGFzcz0iZW50aXR5IiBkYXRhLXF1YWxpZmllZC1uYW1lPSJzcXVhcmUiIGlkPSJlbnQwMDA2IiBkYXRhLXNvdXJjZS1saW5lPSIzMSI+PHJlY3QgeD0iMTczLjAxIiB5PSIxNjQuODkiIHdpZHRoPSIxMjQuNzg2IiBoZWlnaHQ9Ijk2Ljg5MSIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiByeD0iMi41IiByeT0iMi41Ii8+PGVsbGlwc2UgY3g9IjIwNy40NDYiIGN5PSIxODAuODkiIHJ4PSIxMSIgcnk9IjExIiBmaWxsPSIjQUREMUIyIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PHBhdGggZD0iTTIxMC40MTUsMTg2LjUzMSBRMjA5LjgzNywxODYuODI4IDIwOS4xOTYsMTg2Ljk2OCBRMjA4LjU1NiwxODcuMTI0IDIwNy44NTIsMTg3LjEyNCBRMjA1LjM1MiwxODcuMTI0IDIwNC4wMjQsMTg1LjQ4NCBRMjAyLjcxMiwxODMuODI4IDIwMi43MTIsMTgwLjcwMyBRMjAyLjcxMiwxNzcuNTc4IDIwNC4wMjQsMTc1LjkyMSBRMjA1LjM1MiwxNzQuMjY1IDIwNy44NTIsMTc0LjI2NSBRMjA4LjU1NiwxNzQuMjY1IDIwOS4xOTYsMTc0LjQyMSBRMjA5Ljg1MiwxNzQuNTc4IDIxMC40MTUsMTc0Ljg3NCBMMjEwLjQxNSwxNzcuNTkzIFEyMDkuNzksMTc3LjAxNSAyMDkuMTk2LDE3Ni43NDkgUTIwOC42MDIsMTc2LjQ2OCAyMDcuOTc3LDE3Ni40NjggUTIwNi42MzQsMTc2LjQ2OCAyMDUuOTQ2LDE3Ny41NDYgUTIwNS4yNTksMTc4LjYwOSAyMDUuMjU5LDE4MC43MDMgUTIwNS4yNTksMTgyLjc5NiAyMDUuOTQ2LDE4My44NzQgUTIwNi42MzQsMTg0LjkzNyAyMDcuOTc3LDE4NC45MzcgUTIwOC42MDIsMTg0LjkzNyAyMDkuMTk2LDE4NC42NzEgUTIwOS43OSwxODQuMzkgMjEwLjQxNSwxODMuODEyIEwyMTAuNDE1LDE4Ni41MzEgWiAiIGZpbGw9IiMwMDAiLz48dGV4dCB4PSIyMjUuNzY1IiB5PSIxODUuNzM3IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSI0OS41OTUiPlNxdWFyZTwvdGV4dD48bGluZSB4MT0iMTc0LjAxIiB5MT0iMTk2Ljg5IiB4Mj0iMjk2Ljc5NiIgeTI9IjE5Ni44OSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PHRleHQgeD0iMTc5LjAxIiB5PSIyMTMuODg1IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIxMDguMjA2Ij4rdG9wLWxlZnQ6IFt4LCB5XTwvdGV4dD48dGV4dCB4PSIxNzkuMDEiIHk9IjIzMC4xODIiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjEwNC4yMjEiPitzaWRlOiBudW1iZXI8L3RleHQ+PGxpbmUgeDE9IjE3NC4wMSIgeTE9IjIzNy40ODQiIHgyPSIyOTYuNzk2IiB5Mj0iMjM3LjQ4NCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PHRleHQgeD0iMTc5LjAxIiB5PSIyNTQuNDc5IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIxMTIuNzg2Ij4rYWNjZXB0KHZpc2l0b3IpPC90ZXh0PjwvZz48ZyBjbGFzcz0iZW50aXR5IiBkYXRhLXF1YWxpZmllZC1uYW1lPSJHTU4xMiIgaWQ9ImVudDAwMTMiIGRhdGEtc291cmNlLWxpbmU9IjQ1Ij48cGF0aCBkPSJNNTY4Ljc3LDE4NS42NCBMNTY4Ljc3LDIwOS4zNCBMNTMzLjgxLDIxMy4zNCBMNTY4Ljc3LDIxNy4zNCBMNTY4Ljc3LDI0MS4wMzggQTAsMCAwIDAgMCA1NjguNzcsMjQxLjAzOCBMNzc0LjA1NSwyNDEuMDM4IEEwLDAgMCAwIDAgNzc0LjA1NSwyNDEuMDM4IEw3NzQuMDU1LDE5NS42NCBMNzY0LjA1NSwxODUuNjQgTDU2OC43NywxODUuNjQgQTAsMCAwIDAgMCA1NjguNzcsMTg1LjY0IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIGZpbGw9IiNGRUZGREQiLz48cGF0aCBkPSJNNzY0LjA1NSwxODUuNjQgTDc2NC4wNTUsMTk1LjY0IEw3NzQuMDU1LDE5NS42NCBMNzY0LjA1NSwxODUuNjQiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgZmlsbD0iI0ZFRkZERCIvPjx0ZXh0IHg9IjU3NC43NyIgeT0iMjAyLjcwNyIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMyIgdGV4dExlbmd0aD0iMTg0LjI4NSI+VmlzaXRvcuOBr+WQhOimgee0oOOCv+OCpOODl+OBq+WvvuOBmeOCizwvdGV4dD48dGV4dCB4PSI1NzQuNzciIHk9IjIxNy44NCIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMyIgdGV4dExlbmd0aD0iMTE3Ij7mk43kvZzjgpLlrprnvqnjgZfjgb7jgZnjgII8L3RleHQ+PHRleHQgeD0iNTc0Ljc3IiB5PSIyMzIuOTczIiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjEzIiB0ZXh0TGVuZ3RoPSIxODIiPuaWsOOBl+OBhOaTjeS9nOOBrui/veWKoOOBjOWuueaYk+OBp+OBmeOAgjwvdGV4dD48L2c+PGcgY2xhc3M9ImVudGl0eSIgZGF0YS1xdWFsaWZpZWQtbmFtZT0iR01OMTUiIGlkPSJlbnQwMDE2IiBkYXRhLXNvdXJjZS1saW5lPSI1MSI+PHBhdGggZD0iTTMzMi40NSwzNTAuOCBMMzMyLjQ1LDM2Ni45MyBMMjk4LjMsMzcwLjkzIEwzMzIuNDUsMzc0LjkzIEwzMzIuNDUsMzkxLjA2NiBBMCwwIDAgMCAwIDMzMi40NSwzOTEuMDY2IEw1MzguMzU3LDM5MS4wNjYgQTAsMCAwIDAgMCA1MzguMzU3LDM5MS4wNjYgTDUzOC4zNTcsMzYwLjggTDUyOC4zNTcsMzUwLjggTDMzMi40NSwzNTAuOCBBMCwwIDAgMCAwIDMzMi40NSwzNTAuOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiBmaWxsPSIjRkVGRkREIi8+PHBhdGggZD0iTTUyOC4zNTcsMzUwLjggTDUyOC4zNTcsMzYwLjggTDUzOC4zNTcsMzYwLjggTDUyOC4zNTcsMzUwLjgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgZmlsbD0iI0ZFRkZERCIvPjx0ZXh0IHg9IjMzOC40NSIgeT0iMzY3Ljg2NyIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMyIgdGV4dExlbmd0aD0iMTg0LjkwNyI+RWxlbWVudOOBr3Zpc2l0b3LjgpLlj5fjgZHlhaXjgozjgos8L3RleHQ+PHRleHQgeD0iMzM4LjQ1IiB5PSIzODMiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTMiIHRleHRMZW5ndGg9IjE4MiI+44Kk44Oz44K/44O844OV44Kn44O844K544KS5oyB44Gh44G+44GZ44CCPC90ZXh0PjwvZz48IS0tbGluayBqc29uVmlzaXRvciB0byB2aXNpdG9yLS0+PGcgY2xhc3M9ImxpbmsiIGRhdGEtZW50aXR5LTE9ImVudDAwMDIiIGRhdGEtZW50aXR5LTI9ImVudDAwMDEiIGlkPSJsbms3IiBkYXRhLXNvdXJjZS1saW5lPSIzNyIgZGF0YS1saW5rLXR5cGU9ImV4dGVuc2lvbiI+PHBhdGggZD0iTTM1MS40NSwxMDQuMDcgQzM2NS45NiwxMjMuMjMgMzcxLjc4MSwxMzAuOTQyIDM4Ni4zMTEsMTUwLjEyMiIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1kYXNoYXJyYXk6Nyw3OyIgZmlsbD0ibm9uZSIgaWQ9Impzb25WaXNpdG9yLXRvLXZpc2l0b3IiIGNvZGVMaW5lPSIzNyIvPjxwb2x5Z29uIHBvaW50cz0iMzk3LjE4LDE2NC40NywzOTEuMDkzLDE0Ni40OTksMzgxLjUyOCwxNTMuNzQ1LDM5Ny4xOCwxNjQuNDciIGZpbGw9Im5vbmUiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PC9nPjwhLS1saW5rIGFyZWFWaXNpdG9yIHRvIHZpc2l0b3ItLT48ZyBjbGFzcz0ibGluayIgZGF0YS1lbnRpdHktMT0iZW50MDAwMyIgZGF0YS1lbnRpdHktMj0iZW50MDAwMSIgaWQ9ImxuazgiIGRhdGEtc291cmNlLWxpbmU9IjM4IiBkYXRhLWxpbmstdHlwZT0iZXh0ZW5zaW9uIj48cGF0aCBkPSJNNTE0LjY3LDEwNC4wNyBDNTAwLjI5LDEyMy4yMyA0OTQuNTM3LDEzMC44OTUgNDgwLjEzNywxNTAuMDc1IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWRhc2hhcnJheTo3LDc7IiBmaWxsPSJub25lIiBpZD0iYXJlYVZpc2l0b3ItdG8tdmlzaXRvciIgY29kZUxpbmU9IjM4Ii8+PHBvbHlnb24gcG9pbnRzPSI0NjkuMzMsMTY0LjQ3LDQ4NC45MzUsMTUzLjY3OCw0NzUuMzM5LDE0Ni40NzMsNDY5LjMzLDE2NC40NyIgZmlsbD0ibm9uZSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48L2c+PCEtLWxpbmsgY2lyY2xlIHRvIGVsZW1lbnQtLT48ZyBjbGFzcz0ibGluayIgZGF0YS1lbnRpdHktMT0iZW50MDAwNSIgZGF0YS1lbnRpdHktMj0iZW50MDAwNCIgaWQ9ImxuazkiIGRhdGEtc291cmNlLWxpbmU9IjM5IiBkYXRhLWxpbmstdHlwZT0iZXh0ZW5zaW9uIj48cGF0aCBkPSJNMTIyLjIsMjYxLjg3IEMxNDguMjMsMjg2LjcxIDE2Ni4zNTEsMzA0LjAxIDE4OS4zNzEsMzI1Ljk5IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWRhc2hhcnJheTo3LDc7IiBmaWxsPSJub25lIiBpZD0iY2lyY2xlLXRvLWVsZW1lbnQiIGNvZGVMaW5lPSIzOSIvPjxwb2x5Z29uIHBvaW50cz0iMjAyLjM5LDMzOC40MiwxOTMuNTE1LDMyMS42NSwxODUuMjI4LDMzMC4zMjksMjAyLjM5LDMzOC40MiIgZmlsbD0ibm9uZSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48L2c+PCEtLWxpbmsgc3F1YXJlIHRvIGVsZW1lbnQtLT48ZyBjbGFzcz0ibGluayIgZGF0YS1lbnRpdHktMT0iZW50MDAwNiIgZGF0YS1lbnRpdHktMj0iZW50MDAwNCIgaWQ9ImxuazEwIiBkYXRhLXNvdXJjZS1saW5lPSI0MCIgZGF0YS1saW5rLXR5cGU9ImV4dGVuc2lvbiI+PHBhdGggZD0iTTIzNS40MSwyNjEuODcgQzIzNS40MSwyODYuNzEgMjM1LjQxLDI5OC40NCAyMzUuNDEsMzIwLjQyIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWRhc2hhcnJheTo3LDc7IiBmaWxsPSJub25lIiBpZD0ic3F1YXJlLXRvLWVsZW1lbnQiIGNvZGVMaW5lPSI0MCIvPjxwb2x5Z29uIHBvaW50cz0iMjM1LjQxLDMzOC40MiwyNDEuNDEsMzIwLjQyLDIyOS40MSwzMjAuNDIsMjM1LjQxLDMzOC40MiIgZmlsbD0ibm9uZSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48L2c+PCEtLWxpbmsgdmlzaXRvciB0byBlbGVtZW50LS0+PGcgY2xhc3M9ImxpbmsiIGRhdGEtZW50aXR5LTE9ImVudDAwMDEiIGRhdGEtZW50aXR5LTI9ImVudDAwMDQiIGlkPSJsbmsxMSIgZGF0YS1zb3VyY2UtbGluZT0iNDIiIGRhdGEtbGluay10eXBlPSJkZXBlbmRlbmN5Ij48cGF0aCBkPSJNMzcyLjY2LDI2Mi4wOCBDMzQxLjA1LDI4Ni45MSAzMDcuMjQyLDMxMy40OTIgMjc5LjMzMiwzMzUuNDEyIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7IiBmaWxsPSJub25lIiBpZD0idmlzaXRvci10by1lbGVtZW50IiBjb2RlTGluZT0iNDIiLz48cG9seWdvbiBwb2ludHM9IjI3NS40LDMzOC41LDI4NC45NDksMzM2LjA4NywyNzkuMzMyLDMzNS40MTIsMjgwLjAwNywzMjkuNzk1LDI3NS40LDMzOC41IiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjx0ZXh0IHg9IjMzNS40MSIgeT0iMzA0Ljg0NyIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMyIgdGV4dExlbmd0aD0iMzMuNTYiPnZpc2l0czwvdGV4dD48L2c+PD9wbGFudHVtbC1zcmMgaFA4X0puaW42Q1B0Vm1laEt3OHE0TkU2SWdaZ0dDVDZPYTRDbmRhSkoxRFZRWmpMZUkzTDV4ZjBBYmVZSWJqcklBTDJMNUxBQWo0YkthYS1aQmQwbi1aUHZvRDcxb09jbF9fcUYzLV9qZHAxVTlpOHFpQXFJUUhTTGFnbVpPdzI1SGhtQWppMWw4R0d1bWY0ZEwzMGtMS2NjR2Y0M1hFOU5vS25WZUVBQmRwMjE2cjJkaGdadThsTGJucVk4Ml9UYUhRVjByTTRELTlYYUtPNWo4VUdHeTJ2UHBCV01RRWpIVnhtUGlpMklEUUNCRjg3RENraXk2YUpNaTJMQ3VDYWphUTRLY1lobDV6Z2JaMW5UX0M5V0hzZE8xS2hVRXRyOHhvelplZzJyNVg3TFozbGozUDB0MlVOUzNrdlhEdEFnUTFUUWE5VEJHR2JneTZ6U2piTkFQVHQ3d1ZfME1LdFVBVlh3THREdG5udlgzaXJiRndpS2tjc1kyazlaNEk4MW1nbU84ckRYT0Z3aFJYdEQ3ZVNWVFlfRVRWTlZtT2NkOWRtWC1jVTZscWg2YS1EX2NCMkdwSmxseC13XzZSMnVzWnF6Tmh3cS1ZdXhOZmxHcEpfekRsYi10djhac3ZjYno3MW1FWFVEOWhDRl9VRDdsZkh1M0xpSVZ4ZElJX1hkcGRjeU9KTXlJWk1fWFl6RXBEWHB3OHVrV2tCc1ZyaGtZU2M3RGVXZENJWnl2dXMtbGsyQkJOeDFtMDA/PjwvZz48L3N2Zz4=" class="uml" alt="uml diagram" title="" /></p>
+<h2 id="2-element">2. Element: 図形の定義<a class="headerlink" href="#2-element" title="Permanent link">&para;</a></h2>
+<h3 id="shape">Shape インターフェース<a class="headerlink" href="#shape" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="p">(</span><span class="kd">ns </span><span class="nv">visitor-pattern.shape</span><span class="p">)</span>
+
+<span class="p">(</span><span class="kd">defmulti </span><span class="nv">translate</span>
+<span class="w">  </span><span class="s">"図形を移動する"</span>
+<span class="w">  </span><span class="p">(</span><span class="k">fn </span><span class="p">[</span><span class="nv">shape</span><span class="w"> </span><span class="nv">_dx</span><span class="w"> </span><span class="nv">_dy</span><span class="p">]</span><span class="w"> </span><span class="p">(</span><span class="ss">::type</span><span class="w"> </span><span class="nv">shape</span><span class="p">)))</span>
+
+<span class="p">(</span><span class="kd">defmulti </span><span class="nv">scale</span>
+<span class="w">  </span><span class="s">"図形を拡大/縮小する"</span>
+<span class="w">  </span><span class="p">(</span><span class="k">fn </span><span class="p">[</span><span class="nv">shape</span><span class="w"> </span><span class="nv">_factor</span><span class="p">]</span><span class="w"> </span><span class="p">(</span><span class="ss">::type</span><span class="w"> </span><span class="nv">shape</span><span class="p">)))</span>
+</code></pre></div>
+<h3 id="circle">Circle<a class="headerlink" href="#circle" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="p">(</span><span class="kd">ns </span><span class="nv">visitor-pattern.circle</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">:require</span><span class="w"> </span><span class="p">[</span><span class="nv">visitor-pattern.shape</span><span class="w"> </span><span class="ss">:as</span><span class="w"> </span><span class="nv">shape</span><span class="p">]))</span>
+
+<span class="p">(</span><span class="kd">defn </span><span class="nv">make</span>
+<span class="w">  </span><span class="s">"円を作成"</span>
+<span class="w">  </span><span class="p">[</span><span class="nv">center</span><span class="w"> </span><span class="nv">radius</span><span class="p">]</span>
+<span class="w">  </span><span class="p">{</span><span class="ss">::shape/type</span><span class="w"> </span><span class="ss">::circle</span>
+<span class="w">   </span><span class="ss">::center</span><span class="w"> </span><span class="nv">center</span>
+<span class="w">   </span><span class="ss">::radius</span><span class="w"> </span><span class="nv">radius</span><span class="p">})</span>
+
+<span class="p">(</span><span class="kd">defmethod </span><span class="nv">shape/translate</span><span class="w"> </span><span class="ss">::circle</span><span class="w"> </span><span class="p">[</span><span class="nv">circle</span><span class="w"> </span><span class="nv">dx</span><span class="w"> </span><span class="nv">dy</span><span class="p">]</span>
+<span class="w">  </span><span class="p">(</span><span class="k">let </span><span class="p">[[</span><span class="nv">x</span><span class="w"> </span><span class="nv">y</span><span class="p">]</span><span class="w"> </span><span class="p">(</span><span class="ss">::center</span><span class="w"> </span><span class="nv">circle</span><span class="p">)]</span>
+<span class="w">    </span><span class="p">(</span><span class="nb">assoc </span><span class="nv">circle</span><span class="w"> </span><span class="ss">::center</span><span class="w"> </span><span class="p">[(</span><span class="nb">+ </span><span class="nv">x</span><span class="w"> </span><span class="nv">dx</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="nb">+ </span><span class="nv">y</span><span class="w"> </span><span class="nv">dy</span><span class="p">)])))</span>
+
+<span class="p">(</span><span class="kd">defmethod </span><span class="nv">shape/scale</span><span class="w"> </span><span class="ss">::circle</span><span class="w"> </span><span class="p">[</span><span class="nv">circle</span><span class="w"> </span><span class="nv">factor</span><span class="p">]</span>
+<span class="w">  </span><span class="p">(</span><span class="k">let </span><span class="p">[</span><span class="nv">radius</span><span class="w"> </span><span class="p">(</span><span class="ss">::radius</span><span class="w"> </span><span class="nv">circle</span><span class="p">)]</span>
+<span class="w">    </span><span class="p">(</span><span class="nb">assoc </span><span class="nv">circle</span><span class="w"> </span><span class="ss">::radius</span><span class="w"> </span><span class="p">(</span><span class="nb">* </span><span class="nv">radius</span><span class="w"> </span><span class="nv">factor</span><span class="p">))))</span>
+</code></pre></div>
+<h3 id="square">Square<a class="headerlink" href="#square" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="p">(</span><span class="kd">ns </span><span class="nv">visitor-pattern.square</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">:require</span><span class="w"> </span><span class="p">[</span><span class="nv">visitor-pattern.shape</span><span class="w"> </span><span class="ss">:as</span><span class="w"> </span><span class="nv">shape</span><span class="p">]))</span>
+
+<span class="p">(</span><span class="kd">defn </span><span class="nv">make</span>
+<span class="w">  </span><span class="s">"正方形を作成"</span>
+<span class="w">  </span><span class="p">[</span><span class="nv">top-left</span><span class="w"> </span><span class="nv">side</span><span class="p">]</span>
+<span class="w">  </span><span class="p">{</span><span class="ss">::shape/type</span><span class="w"> </span><span class="ss">::square</span>
+<span class="w">   </span><span class="ss">::top-left</span><span class="w"> </span><span class="nv">top-left</span>
+<span class="w">   </span><span class="ss">::side</span><span class="w"> </span><span class="nv">side</span><span class="p">})</span>
+
+<span class="p">(</span><span class="kd">defmethod </span><span class="nv">shape/translate</span><span class="w"> </span><span class="ss">::square</span><span class="w"> </span><span class="p">[</span><span class="nv">square</span><span class="w"> </span><span class="nv">dx</span><span class="w"> </span><span class="nv">dy</span><span class="p">]</span>
+<span class="w">  </span><span class="p">(</span><span class="k">let </span><span class="p">[[</span><span class="nv">x</span><span class="w"> </span><span class="nv">y</span><span class="p">]</span><span class="w"> </span><span class="p">(</span><span class="ss">::top-left</span><span class="w"> </span><span class="nv">square</span><span class="p">)]</span>
+<span class="w">    </span><span class="p">(</span><span class="nb">assoc </span><span class="nv">square</span><span class="w"> </span><span class="ss">::top-left</span><span class="w"> </span><span class="p">[(</span><span class="nb">+ </span><span class="nv">x</span><span class="w"> </span><span class="nv">dx</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="nb">+ </span><span class="nv">y</span><span class="w"> </span><span class="nv">dy</span><span class="p">)])))</span>
+
+<span class="p">(</span><span class="kd">defmethod </span><span class="nv">shape/scale</span><span class="w"> </span><span class="ss">::square</span><span class="w"> </span><span class="p">[</span><span class="nv">square</span><span class="w"> </span><span class="nv">factor</span><span class="p">]</span>
+<span class="w">  </span><span class="p">(</span><span class="k">let </span><span class="p">[</span><span class="nv">side</span><span class="w"> </span><span class="p">(</span><span class="ss">::side</span><span class="w"> </span><span class="nv">square</span><span class="p">)]</span>
+<span class="w">    </span><span class="p">(</span><span class="nb">assoc </span><span class="nv">square</span><span class="w"> </span><span class="ss">::side</span><span class="w"> </span><span class="p">(</span><span class="nb">* </span><span class="nv">side</span><span class="w"> </span><span class="nv">factor</span><span class="p">))))</span>
+</code></pre></div>
+<h3 id="rectangle">Rectangle<a class="headerlink" href="#rectangle" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="p">(</span><span class="kd">ns </span><span class="nv">visitor-pattern.rectangle</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">:require</span><span class="w"> </span><span class="p">[</span><span class="nv">visitor-pattern.shape</span><span class="w"> </span><span class="ss">:as</span><span class="w"> </span><span class="nv">shape</span><span class="p">]))</span>
+
+<span class="p">(</span><span class="kd">defn </span><span class="nv">make</span>
+<span class="w">  </span><span class="s">"長方形を作成"</span>
+<span class="w">  </span><span class="p">[</span><span class="nv">top-left</span><span class="w"> </span><span class="nv">width</span><span class="w"> </span><span class="nv">height</span><span class="p">]</span>
+<span class="w">  </span><span class="p">{</span><span class="ss">::shape/type</span><span class="w"> </span><span class="ss">::rectangle</span>
+<span class="w">   </span><span class="ss">::top-left</span><span class="w"> </span><span class="nv">top-left</span>
+<span class="w">   </span><span class="ss">::width</span><span class="w"> </span><span class="nv">width</span>
+<span class="w">   </span><span class="ss">::height</span><span class="w"> </span><span class="nv">height</span><span class="p">})</span>
+
+<span class="p">(</span><span class="kd">defmethod </span><span class="nv">shape/translate</span><span class="w"> </span><span class="ss">::rectangle</span><span class="w"> </span><span class="p">[</span><span class="nv">rect</span><span class="w"> </span><span class="nv">dx</span><span class="w"> </span><span class="nv">dy</span><span class="p">]</span>
+<span class="w">  </span><span class="p">(</span><span class="k">let </span><span class="p">[[</span><span class="nv">x</span><span class="w"> </span><span class="nv">y</span><span class="p">]</span><span class="w"> </span><span class="p">(</span><span class="ss">::top-left</span><span class="w"> </span><span class="nv">rect</span><span class="p">)]</span>
+<span class="w">    </span><span class="p">(</span><span class="nb">assoc </span><span class="nv">rect</span><span class="w"> </span><span class="ss">::top-left</span><span class="w"> </span><span class="p">[(</span><span class="nb">+ </span><span class="nv">x</span><span class="w"> </span><span class="nv">dx</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="nb">+ </span><span class="nv">y</span><span class="w"> </span><span class="nv">dy</span><span class="p">)])))</span>
+
+<span class="p">(</span><span class="kd">defmethod </span><span class="nv">shape/scale</span><span class="w"> </span><span class="ss">::rectangle</span><span class="w"> </span><span class="p">[</span><span class="nv">rect</span><span class="w"> </span><span class="nv">factor</span><span class="p">]</span>
+<span class="w">  </span><span class="p">(</span><span class="nb">-&gt; </span><span class="nv">rect</span>
+<span class="w">      </span><span class="p">(</span><span class="nf">update</span><span class="w"> </span><span class="ss">::width</span><span class="w"> </span><span class="nb">* </span><span class="nv">factor</span><span class="p">)</span>
+<span class="w">      </span><span class="p">(</span><span class="nf">update</span><span class="w"> </span><span class="ss">::height</span><span class="w"> </span><span class="nb">* </span><span class="nv">factor</span><span class="p">)))</span>
+</code></pre></div>
+<h3 id="_2">クラス図<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h3>
+<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2ZXJzaW9uPSIxLjEiIGRhdGEtZGlhZ3JhbS10eXBlPSJDTEFTUyIgc3R5bGU9IndpZHRoOjcwMXB4O2hlaWdodDozMjRweDtiYWNrZ3JvdW5kOiNGRkZGRkY7IiB3aWR0aD0iNzAxcHgiIGhlaWdodD0iMzI0cHgiIHZpZXdCb3g9IjAgMCA3MDEgMzI0IiB6b29tQW5kUGFuPSJtYWduaWZ5IiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBjb250ZW50U3R5bGVUeXBlPSJ0ZXh0L2NzcyI+PD9wbGFudHVtbCAxLjIwMjYuMTA/PjxkZWZzLz48ZyBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgbGVuZ3RoQWRqdXN0PSJzcGFjaW5nIj48IS0tY2xhc3Mgc2hhcGUtLT48ZyBjbGFzcz0iZW50aXR5IiBkYXRhLXF1YWxpZmllZC1uYW1lPSJzaGFwZSIgaWQ9ImVudDAwMDEiIGRhdGEtc291cmNlLWxpbmU9IjMiPjxyZWN0IHg9IjIzMS42NSIgeT0iMjEyLjc4IiB3aWR0aD0iMTkxLjYwNyIgaGVpZ2h0PSI5Ni44OTEiIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgcng9IjIuNSIgcnk9IjIuNSIvPjxlbGxpcHNlIGN4PSIzMDEuMjg0IiBjeT0iMjI4Ljc4IiByeD0iMTEiIHJ5PSIxMSIgZmlsbD0iI0I0QTdFNSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxwYXRoIGQ9Ik0yOTcuMjA2LDIyNC41NDYgTDI5Ny4yMDYsMjIyLjM4OSBMMzA0LjU5NywyMjIuMzg5IEwzMDQuNTk3LDIyNC41NDYgTDMwMi4xMjgsMjI0LjU0NiBMMzAyLjEyOCwyMzIuNjI0IEwzMDQuNTk3LDIzMi42MjQgTDMwNC41OTcsMjM0Ljc4IEwyOTcuMjA2LDIzNC43OCBMMjk3LjIwNiwyMzIuNjI0IEwyOTkuNjc1LDIzMi42MjQgTDI5OS42NzUsMjI0LjU0NiBMMjk3LjIwNiwyMjQuNTQ2IFogIiBmaWxsPSIjMDAwIi8+PHRleHQgeD0iMzIxLjc4NCIgeT0iMjMzLjYyNyIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iNDMuODM5IiBmb250LXN0eWxlPSJpdGFsaWMiPlNoYXBlPC90ZXh0PjxsaW5lIHgxPSIyMzIuNjUiIHkxPSIyNDQuNzgiIHgyPSI0MjIuMjU3IiB5Mj0iMjQ0Ljc4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiLz48dGV4dCB4PSIyMzcuNjUiIHk9IjI2MS43NzUiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjUyLjQzOCI+Kzo6dHlwZTwvdGV4dD48bGluZSB4MT0iMjMyLjY1IiB5MT0iMjY5LjA3NyIgeDI9IjQyMi4yNTciIHkyPSIyNjkuMDc3IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiLz48dGV4dCB4PSIyMzcuNjUiIHk9IjI4Ni4wNzIiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjE3OS42MDciPit0cmFuc2xhdGUoc2hhcGUsIGR4LCBkeSk8L3RleHQ+PHRleHQgeD0iMjM3LjY1IiB5PSIzMDIuMzY5IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIxNTAuODkiPitzY2FsZShzaGFwZSwgZmFjdG9yKTwvdGV4dD48L2c+PCEtLWNsYXNzIGNpcmNsZS0tPjxnIGNsYXNzPSJlbnRpdHkiIGRhdGEtcXVhbGlmaWVkLW5hbWU9ImNpcmNsZSIgaWQ9ImVudDAwMDIiIGRhdGEtc291cmNlLWxpbmU9IjkiPjxyZWN0IHg9IjciIHk9IjE1LjE1IiB3aWR0aD0iMTg2LjkwNCIgaGVpZ2h0PSIxMjkuNDg0IiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIHJ4PSIyLjUiIHJ5PSIyLjUiLz48ZWxsaXBzZSBjeD0iNzYuMzkyIiBjeT0iMzEuMTUiIHJ4PSIxMSIgcnk9IjExIiBmaWxsPSIjQUREMUIyIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PHBhdGggZD0iTTc5LjM2LDM2Ljc5MSBRNzguNzgyLDM3LjA4OCA3OC4xNDIsMzcuMjI4IFE3Ny41MDEsMzcuMzg0IDc2Ljc5OCwzNy4zODQgUTc0LjI5OCwzNy4zODQgNzIuOTcsMzUuNzQ0IFE3MS42NTcsMzQuMDg4IDcxLjY1NywzMC45NjMgUTcxLjY1NywyNy44MzggNzIuOTcsMjYuMTgxIFE3NC4yOTgsMjQuNTI1IDc2Ljc5OCwyNC41MjUgUTc3LjUwMSwyNC41MjUgNzguMTQyLDI0LjY4MSBRNzguNzk4LDI0LjgzOCA3OS4zNiwyNS4xMzQgTDc5LjM2LDI3Ljg1MyBRNzguNzM1LDI3LjI3NSA3OC4xNDIsMjcuMDA5IFE3Ny41NDgsMjYuNzI4IDc2LjkyMywyNi43MjggUTc1LjU3OSwyNi43MjggNzQuODkyLDI3LjgwNiBRNzQuMjA0LDI4Ljg2OSA3NC4yMDQsMzAuOTYzIFE3NC4yMDQsMzMuMDU2IDc0Ljg5MiwzNC4xMzQgUTc1LjU3OSwzNS4xOTcgNzYuOTIzLDM1LjE5NyBRNzcuNTQ4LDM1LjE5NyA3OC4xNDIsMzQuOTMxIFE3OC43MzUsMzQuNjUgNzkuMzYsMzQuMDcyIEw3OS4zNiwzNi43OTEgWiAiIGZpbGw9IiMwMDAiLz48dGV4dCB4PSI5Ni44OTIiIHk9IjM1Ljk5NyIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMzkuNjIxIj5DaXJjbGU8L3RleHQ+PGxpbmUgeDE9IjgiIHkxPSI0Ny4xNSIgeDI9IjE5Mi45MDQiIHkyPSI0Ny4xNSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PHRleHQgeD0iMTMiIHk9IjY0LjE0NSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMTA4LjU4MiI+Kzo6dHlwZTogOjpjaXJjbGU8L3RleHQ+PHRleHQgeD0iMTMiIHk9IjgwLjQ0MiIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMTExLjc2OCI+Kzo6Y2VudGVyOiBbeCwgeV08L3RleHQ+PHRleHQgeD0iMTMiIHk9Ijk2LjczOSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMTI4LjI0OSI+Kzo6cmFkaXVzOiBudW1iZXI8L3RleHQ+PGxpbmUgeDE9IjgiIHkxPSIxMDQuMDQxIiB4Mj0iMTkyLjkwNCIgeTI9IjEwNC4wNDEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIvPjx0ZXh0IHg9IjEzIiB5PSIxMjEuMDM2IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIxNzQuOTA0Ij4rdHJhbnNsYXRlKGNpcmNsZSwgZHgsIGR5KTwvdGV4dD48dGV4dCB4PSIxMyIgeT0iMTM3LjMzMyIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMTQ2LjE4NyI+K3NjYWxlKGNpcmNsZSwgZmFjdG9yKTwvdGV4dD48L2c+PCEtLWNsYXNzIHNxdWFyZS0tPjxnIGNsYXNzPSJlbnRpdHkiIGRhdGEtcXVhbGlmaWVkLW5hbWU9InNxdWFyZSIgaWQ9ImVudDAwMDMiIGRhdGEtc291cmNlLWxpbmU9IjE3Ij48cmVjdCB4PSIyMjguNzciIHk9IjE1LjE1IiB3aWR0aD0iMTk3LjM2MyIgaGVpZ2h0PSIxMjkuNDg0IiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIHJ4PSIyLjUiIHJ5PSIyLjUiLz48ZWxsaXBzZSBjeD0iMjk4LjQwNCIgY3k9IjMxLjE1IiByeD0iMTEiIHJ5PSIxMSIgZmlsbD0iI0FERDFCMiIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxwYXRoIGQ9Ik0zMDEuMzczLDM2Ljc5MSBRMzAwLjc5NSwzNy4wODggMzAwLjE1NCwzNy4yMjggUTI5OS41MTQsMzcuMzg0IDI5OC44MTEsMzcuMzg0IFEyOTYuMzExLDM3LjM4NCAyOTQuOTgyLDM1Ljc0NCBRMjkzLjY3LDM0LjA4OCAyOTMuNjcsMzAuOTYzIFEyOTMuNjcsMjcuODM4IDI5NC45ODIsMjYuMTgxIFEyOTYuMzExLDI0LjUyNSAyOTguODExLDI0LjUyNSBRMjk5LjUxNCwyNC41MjUgMzAwLjE1NCwyNC42ODEgUTMwMC44MTEsMjQuODM4IDMwMS4zNzMsMjUuMTM0IEwzMDEuMzczLDI3Ljg1MyBRMzAwLjc0OCwyNy4yNzUgMzAwLjE1NCwyNy4wMDkgUTI5OS41NjEsMjYuNzI4IDI5OC45MzYsMjYuNzI4IFEyOTcuNTkyLDI2LjcyOCAyOTYuOTA0LDI3LjgwNiBRMjk2LjIxNywyOC44NjkgMjk2LjIxNywzMC45NjMgUTI5Ni4yMTcsMzMuMDU2IDI5Ni45MDQsMzQuMTM0IFEyOTcuNTkyLDM1LjE5NyAyOTguOTM2LDM1LjE5NyBRMjk5LjU2MSwzNS4xOTcgMzAwLjE1NCwzNC45MzEgUTMwMC43NDgsMzQuNjUgMzAxLjM3MywzNC4wNzIgTDMwMS4zNzMsMzYuNzkxIFogIiBmaWxsPSIjMDAwIi8+PHRleHQgeD0iMzE4LjkwNCIgeT0iMzUuOTk3IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSI0OS41OTUiPlNxdWFyZTwvdGV4dD48bGluZSB4MT0iMjI5Ljc3IiB5MT0iNDcuMTUiIHgyPSI0MjUuMTMzIiB5Mj0iNDcuMTUiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIvPjx0ZXh0IHg9IjIzNC43NyIgeT0iNjQuMTQ1IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIxMTkuMDQxIj4rOjp0eXBlOiA6OnNxdWFyZTwvdGV4dD48dGV4dCB4PSIyMzQuNzciIHk9IjgwLjQ0MiIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMTE3LjY0Ij4rOjp0b3AtbGVmdDogW3gsIHldPC90ZXh0Pjx0ZXh0IHg9IjIzNC43NyIgeT0iOTYuNzM5IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIxMTMuNjU0Ij4rOjpzaWRlOiBudW1iZXI8L3RleHQ+PGxpbmUgeDE9IjIyOS43NyIgeTE9IjEwNC4wNDEiIHgyPSI0MjUuMTMzIiB5Mj0iMTA0LjA0MSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PHRleHQgeD0iMjM0Ljc3IiB5PSIxMjEuMDM2IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIxODUuMzYzIj4rdHJhbnNsYXRlKHNxdWFyZSwgZHgsIGR5KTwvdGV4dD48dGV4dCB4PSIyMzQuNzciIHk9IjEzNy4zMzMiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjE1Ni42NDYiPitzY2FsZShzcXVhcmUsIGZhY3Rvcik8L3RleHQ+PC9nPjwhLS1jbGFzcyByZWN0YW5nbGUtLT48ZyBjbGFzcz0iZW50aXR5IiBkYXRhLXF1YWxpZmllZC1uYW1lPSJyZWN0YW5nbGUiIGlkPSJlbnQwMDA0IiBkYXRhLXNvdXJjZS1saW5lPSIyNSI+PHJlY3QgeD0iNDYxLjU3IiB5PSI3IiB3aWR0aD0iMjE1Ljc1OSIgaGVpZ2h0PSIxNDUuNzgxIiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIHJ4PSIyLjUiIHJ5PSIyLjUiLz48ZWxsaXBzZSBjeD0iNTMwLjAxNSIgY3k9IjIzIiByeD0iMTEiIHJ5PSIxMSIgZmlsbD0iI0FERDFCMiIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxwYXRoIGQ9Ik01MzIuOTg0LDI4LjY0MSBRNTMyLjQwNSwyOC45MzggNTMxLjc2NSwyOS4wNzggUTUzMS4xMjQsMjkuMjM0IDUzMC40MjEsMjkuMjM0IFE1MjcuOTIxLDI5LjIzNCA1MjYuNTkzLDI3LjU5NCBRNTI1LjI4LDI1LjkzOCA1MjUuMjgsMjIuODEzIFE1MjUuMjgsMTkuNjg4IDUyNi41OTMsMTguMDMxIFE1MjcuOTIxLDE2LjM3NSA1MzAuNDIxLDE2LjM3NSBRNTMxLjEyNCwxNi4zNzUgNTMxLjc2NSwxNi41MzEgUTUzMi40MjEsMTYuNjg4IDUzMi45ODQsMTYuOTg0IEw1MzIuOTg0LDE5LjcwMyBRNTMyLjM1OSwxOS4xMjUgNTMxLjc2NSwxOC44NTkgUTUzMS4xNzEsMTguNTc4IDUzMC41NDYsMTguNTc4IFE1MjkuMjAyLDE4LjU3OCA1MjguNTE1LDE5LjY1NiBRNTI3LjgyNywyMC43MTkgNTI3LjgyNywyMi44MTMgUTUyNy44MjcsMjQuOTA2IDUyOC41MTUsMjUuOTg0IFE1MjkuMjAyLDI3LjA0NyA1MzAuNTQ2LDI3LjA0NyBRNTMxLjE3MSwyNy4wNDcgNTMxLjc2NSwyNi43ODEgUTUzMi4zNTksMjYuNSA1MzIuOTg0LDI1LjkyMiBMNTMyLjk4NCwyOC42NDEgWiAiIGZpbGw9IiMwMDAiLz48dGV4dCB4PSI1NTAuNTE1IiB5PSIyNy44NDciIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjcwLjM2OSI+UmVjdGFuZ2xlPC90ZXh0PjxsaW5lIHgxPSI0NjIuNTciIHkxPSIzOSIgeDI9IjY3Ni4zMjkiIHkyPSIzOSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PHRleHQgeD0iNDY3LjU3IiB5PSI1NS45OTUiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjEzNy40MzciPis6OnR5cGU6IDo6cmVjdGFuZ2xlPC90ZXh0Pjx0ZXh0IHg9IjQ2Ny41NyIgeT0iNzIuMjkyIiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIxMTcuNjQiPis6OnRvcC1sZWZ0OiBbeCwgeV08L3RleHQ+PHRleHQgeD0iNDY3LjU3IiB5PSI4OC41ODkiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjEyMy41NiI+Kzo6d2lkdGg6IG51bWJlcjwvdGV4dD48dGV4dCB4PSI0NjcuNTciIHk9IjEwNC44ODYiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjEyOS41OTYiPis6OmhlaWdodDogbnVtYmVyPC90ZXh0PjxsaW5lIHgxPSI0NjIuNTciIHkxPSIxMTIuMTg4IiB4Mj0iNjc2LjMyOSIgeTI9IjExMi4xODgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIvPjx0ZXh0IHg9IjQ2Ny41NyIgeT0iMTI5LjE4MyIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMjAzLjc1OSI+K3RyYW5zbGF0ZShyZWN0YW5nbGUsIGR4LCBkeSk8L3RleHQ+PHRleHQgeD0iNDY3LjU3IiB5PSIxNDUuNDc5IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIxNzUuMDQxIj4rc2NhbGUocmVjdGFuZ2xlLCBmYWN0b3IpPC90ZXh0PjwvZz48ZyBjbGFzcz0iZW50aXR5IiBkYXRhLXF1YWxpZmllZC1uYW1lPSJHTU44IiBpZD0iZW50MDAwOSIgZGF0YS1zb3VyY2UtbGluZT0iMzkiPjxwYXRoIGQ9Ik00NTcuOTUsMjMzLjUzIEw0NTcuOTUsMjU3LjIyIEw0MjMuNjMsMjYxLjIyIEw0NTcuOTUsMjY1LjIyIEw0NTcuOTUsMjg4LjkyOCBBMCwwIDAgMCAwIDQ1Ny45NSwyODguOTI4IEw2ODYuOTUsMjg4LjkyOCBBMCwwIDAgMCAwIDY4Ni45NSwyODguOTI4IEw2ODYuOTUsMjQzLjUzIEw2NzYuOTUsMjMzLjUzIEw0NTcuOTUsMjMzLjUzIEEwLDAgMCAwIDAgNDU3Ljk1LDIzMy41MyIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiBmaWxsPSIjRkVGRkREIi8+PHBhdGggZD0iTTY3Ni45NSwyMzMuNTMgTDY3Ni45NSwyNDMuNTMgTDY4Ni45NSwyNDMuNTMgTDY3Ni45NSwyMzMuNTMiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgZmlsbD0iI0ZFRkZERCIvPjx0ZXh0IHg9IjQ2My45NSIgeT0iMjUwLjU5NyIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMyIgdGV4dExlbmd0aD0iMTY5Ij7jg57jg6vjg4Hjg6Hjgr3jg4Pjg4njgaflrprnvqnjgZXjgozjgZ88L3RleHQ+PHRleHQgeD0iNDYzLjk1IiB5PSIyNjUuNzMiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTMiIHRleHRMZW5ndGg9IjIwOCI+5Zuz5b2i44Gu5YWx6YCa44Kk44Oz44K/44O844OV44Kn44O844K544Gn44GZ44CCPC90ZXh0Pjx0ZXh0IHg9IjQ2My45NSIgeT0iMjgwLjg2MyIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMyIgdGV4dExlbmd0aD0iMTgwLjgiPjo6dHlwZeOBp+ODh+OCo+OCueODkeODg+ODgeOBl+OBvuOBmeOAgjwvdGV4dD48L2c+PCEtLWxpbmsgY2lyY2xlIHRvIHNoYXBlLS0+PGcgY2xhc3M9ImxpbmsiIGRhdGEtZW50aXR5LTE9ImVudDAwMDIiIGRhdGEtZW50aXR5LTI9ImVudDAwMDEiIGlkPSJsbms1IiBkYXRhLXNvdXJjZS1saW5lPSIzNCIgZGF0YS1saW5rLXR5cGU9ImV4dGVuc2lvbiI+PHBhdGggZD0iTTE4MS43NiwxNDUuMTMgQzIwOS44OCwxNjcuMzQgMjI2Ljc0NiwxODAuNjYyIDI1Mi44ODYsMjAxLjMxMiIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1kYXNoYXJyYXk6Nyw3OyIgZmlsbD0ibm9uZSIgaWQ9ImNpcmNsZS10by1zaGFwZSIgY29kZUxpbmU9IjM0Ii8+PHBvbHlnb24gcG9pbnRzPSIyNjcuMDEsMjEyLjQ3LDI1Ni42MDUsMTk2LjYwNCwyNDkuMTY2LDIwNi4wMiwyNjcuMDEsMjEyLjQ3IiBmaWxsPSJub25lIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjwvZz48IS0tbGluayBzcXVhcmUgdG8gc2hhcGUtLT48ZyBjbGFzcz0ibGluayIgZGF0YS1lbnRpdHktMT0iZW50MDAwMyIgZGF0YS1lbnRpdHktMj0iZW50MDAwMSIgaWQ9ImxuazYiIGRhdGEtc291cmNlLWxpbmU9IjM1IiBkYXRhLWxpbmstdHlwZT0iZXh0ZW5zaW9uIj48cGF0aCBkPSJNMzI3LjQ1LDE0NS4xMyBDMzI3LjQ1LDE2Ny4zNCAzMjcuNDUsMTczLjgyIDMyNy40NSwxOTQuNDciIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtZGFzaGFycmF5OjcsNzsiIGZpbGw9Im5vbmUiIGlkPSJzcXVhcmUtdG8tc2hhcGUiIGNvZGVMaW5lPSIzNSIvPjxwb2x5Z29uIHBvaW50cz0iMzI3LjQ1LDIxMi40NywzMzMuNDUsMTk0LjQ3LDMyMS40NSwxOTQuNDcsMzI3LjQ1LDIxMi40NyIgZmlsbD0ibm9uZSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48L2c+PCEtLWxpbmsgcmVjdGFuZ2xlIHRvIHNoYXBlLS0+PGcgY2xhc3M9ImxpbmsiIGRhdGEtZW50aXR5LTE9ImVudDAwMDQiIGRhdGEtZW50aXR5LTI9ImVudDAwMDEiIGlkPSJsbms3IiBkYXRhLXNvdXJjZS1saW5lPSIzNiIgZGF0YS1saW5rLXR5cGU9ImV4dGVuc2lvbiI+PHBhdGggZD0iTTQ3Mi4wNywxNTMuMDYgQzQ0NS4xNCwxNzMuMDEgNDMxLjA2MiwxODMuNDQzIDQwNi41MDIsMjAxLjY0MyIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1kYXNoYXJyYXk6Nyw3OyIgZmlsbD0ibm9uZSIgaWQ9InJlY3RhbmdsZS10by1zaGFwZSIgY29kZUxpbmU9IjM2Ii8+PHBvbHlnb24gcG9pbnRzPSIzOTIuMDQsMjEyLjM2LDQxMC4wNzQsMjA2LjQ2NCw0MDIuOTMsMTk2LjgyMiwzOTIuMDQsMjEyLjM2IiBmaWxsPSJub25lIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjwvZz48P3BsYW50dW1sLXNyYyBUUDlESXlDbTZDVmwtSEhYOXlUcVVDdjE0NHpVdEw0eVA2c3MxUmpzOVhhd05zMWY0MTZ5VTExbldrOEIzMTQ2aWZGV3ZlVHY2RUF0aTZjeGhRRnBLN1pvSXZ2X1ZkclFrU196NVhNcVlIc0ZJaGNmYkUzTGpjQlJKazFOLTM3M3dtWG5OcDVIZW14M1hLZzNqYlcxS3VjYmhWMDlBWDZZRVlzNklhZkdOdGZLaVBMdVFuTXhIejdKQVFBSVRBV3RlcjZFMmFHSGRJNEt0dVdCTXJtdU5YQmduRUt5Yk0xMjRjUTltd204bVJqSFM2VkY0YTVUdGZPNC0tcmNiT2NpR3pBTGF2WllsNE5iZTRyNS1jZm5rTVlIaTlXNGhKTUZyTEpNR3RBTkJSRDhrbEFaSTc3VU9lU3ZZbGhyVDFuWWtiZnFjVTdfVDB3dmduZnA3cThRWkRTUlFmZFhCMmlkY1RkOVVZUFZnNW0tdEtYLTBQSEVBcUZjc1hjOF80MG5CQW03M2NlZjFGQzB2WHNDMWxDNHVHWUMwTkM5a1p5UHo3eDZSdzFsOEJtMl9PV2N6eUY5dzFkcU83Qi15VGxqR1ZXQVBXWlhEdldsQ0Q2WGxZdDJwd1dKejFycUd2R0Nvd3hEMU9HbFRpelNuXzRRejJ0ZVNOZ0UtSXdzT2R5MD8+PC9nPjwvc3ZnPg==" class="uml" alt="uml diagram" title="" /></p>
+<h2 id="3-visitor-json">3. Visitor: JSON 変換<a class="headerlink" href="#3-visitor-json" title="Permanent link">&para;</a></h2>
+<h3 id="json-visitor">JSON Visitor の実装<a class="headerlink" href="#json-visitor" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="p">(</span><span class="kd">ns </span><span class="nv">visitor-pattern.json-visitor</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">:require</span><span class="w"> </span><span class="p">[</span><span class="nv">visitor-pattern.shape</span><span class="w"> </span><span class="ss">:as</span><span class="w"> </span><span class="nv">shape</span><span class="p">]</span>
+<span class="w">            </span><span class="p">[</span><span class="nv">visitor-pattern.circle</span><span class="w"> </span><span class="ss">:as</span><span class="w"> </span><span class="nv">circle</span><span class="p">]</span>
+<span class="w">            </span><span class="p">[</span><span class="nv">visitor-pattern.square</span><span class="w"> </span><span class="ss">:as</span><span class="w"> </span><span class="nv">square</span><span class="p">]</span>
+<span class="w">            </span><span class="p">[</span><span class="nv">visitor-pattern.rectangle</span><span class="w"> </span><span class="ss">:as</span><span class="w"> </span><span class="nv">rectangle</span><span class="p">]))</span>
+
+<span class="p">(</span><span class="kd">defmulti </span><span class="nv">to-json</span>
+<span class="w">  </span><span class="s">"図形を JSON 文字列に変換"</span>
+<span class="w">  </span><span class="ss">::shape/type</span><span class="p">)</span>
+
+<span class="p">(</span><span class="kd">defmethod </span><span class="nv">to-json</span><span class="w"> </span><span class="ss">::circle/circle</span><span class="w"> </span><span class="p">[</span><span class="nv">circle</span><span class="p">]</span>
+<span class="w">  </span><span class="p">(</span><span class="k">let </span><span class="p">[{</span><span class="ss">:keys</span><span class="w"> </span><span class="p">[</span><span class="ss">::circle/center</span><span class="w"> </span><span class="ss">::circle/radius</span><span class="p">]}</span><span class="w"> </span><span class="nv">circle</span>
+<span class="w">        </span><span class="p">[</span><span class="nv">x</span><span class="w"> </span><span class="nv">y</span><span class="p">]</span><span class="w"> </span><span class="nv">center</span><span class="p">]</span>
+<span class="w">    </span><span class="p">(</span><span class="nf">format</span><span class="w"> </span><span class="s">"{\"type\":\"circle\",\"center\":[%s,%s],\"radius\":%s}"</span>
+<span class="w">            </span><span class="nv">x</span><span class="w"> </span><span class="nv">y</span><span class="w"> </span><span class="nv">radius</span><span class="p">)))</span>
+
+<span class="p">(</span><span class="kd">defmethod </span><span class="nv">to-json</span><span class="w"> </span><span class="ss">::square/square</span><span class="w"> </span><span class="p">[</span><span class="nv">square</span><span class="p">]</span>
+<span class="w">  </span><span class="p">(</span><span class="k">let </span><span class="p">[{</span><span class="ss">:keys</span><span class="w"> </span><span class="p">[</span><span class="ss">::square/top-left</span><span class="w"> </span><span class="ss">::square/side</span><span class="p">]}</span><span class="w"> </span><span class="nv">square</span>
+<span class="w">        </span><span class="p">[</span><span class="nv">x</span><span class="w"> </span><span class="nv">y</span><span class="p">]</span><span class="w"> </span><span class="nv">top-left</span><span class="p">]</span>
+<span class="w">    </span><span class="p">(</span><span class="nf">format</span><span class="w"> </span><span class="s">"{\"type\":\"square\",\"topLeft\":[%s,%s],\"side\":%s}"</span>
+<span class="w">            </span><span class="nv">x</span><span class="w"> </span><span class="nv">y</span><span class="w"> </span><span class="nv">side</span><span class="p">)))</span>
+
+<span class="p">(</span><span class="kd">defmethod </span><span class="nv">to-json</span><span class="w"> </span><span class="ss">::rectangle/rectangle</span><span class="w"> </span><span class="p">[</span><span class="nv">rect</span><span class="p">]</span>
+<span class="w">  </span><span class="p">(</span><span class="k">let </span><span class="p">[{</span><span class="ss">:keys</span><span class="w"> </span><span class="p">[</span><span class="ss">::rectangle/top-left</span><span class="w"> </span><span class="ss">::rectangle/width</span><span class="w"> </span><span class="ss">::rectangle/height</span><span class="p">]}</span><span class="w"> </span><span class="nv">rect</span>
+<span class="w">        </span><span class="p">[</span><span class="nv">x</span><span class="w"> </span><span class="nv">y</span><span class="p">]</span><span class="w"> </span><span class="nv">top-left</span><span class="p">]</span>
+<span class="w">    </span><span class="p">(</span><span class="nf">format</span><span class="w"> </span><span class="s">"{\"type\":\"rectangle\",\"topLeft\":[%s,%s],\"width\":%s,\"height\":%s}"</span>
+<span class="w">            </span><span class="nv">x</span><span class="w"> </span><span class="nv">y</span><span class="w"> </span><span class="nv">width</span><span class="w"> </span><span class="nv">height</span><span class="p">)))</span>
+</code></pre></div>
+<h3 id="_3">使用例<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="p">(</span><span class="nf">require</span><span class="w"> </span><span class="o">'</span><span class="p">[</span><span class="nv">visitor-pattern.json-visitor</span><span class="w"> </span><span class="ss">:as</span><span class="w"> </span><span class="nv">json</span><span class="p">])</span>
+<span class="p">(</span><span class="nf">require</span><span class="w"> </span><span class="o">'</span><span class="p">[</span><span class="nv">visitor-pattern.circle</span><span class="w"> </span><span class="ss">:as</span><span class="w"> </span><span class="nv">circle</span><span class="p">])</span>
+
+<span class="p">(</span><span class="k">def </span><span class="nv">c</span><span class="w"> </span><span class="p">(</span><span class="nf">circle/make</span><span class="w"> </span><span class="p">[</span><span class="mi">10</span><span class="w"> </span><span class="mi">20</span><span class="p">]</span><span class="w"> </span><span class="mi">5</span><span class="p">))</span>
+<span class="p">(</span><span class="nf">json/to-json</span><span class="w"> </span><span class="nv">c</span><span class="p">)</span>
+<span class="c1">;; =&gt; "{\"type\":\"circle\",\"center\":[10,20],\"radius\":5}"</span>
+</code></pre></div>
+<h2 id="4-visitor-xml">4. Visitor: XML 変換<a class="headerlink" href="#4-visitor-xml" title="Permanent link">&para;</a></h2>
+<h3 id="xml-visitor">XML Visitor の実装<a class="headerlink" href="#xml-visitor" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="p">(</span><span class="kd">ns </span><span class="nv">visitor-pattern.xml-visitor</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">:require</span><span class="w"> </span><span class="p">[</span><span class="nv">visitor-pattern.shape</span><span class="w"> </span><span class="ss">:as</span><span class="w"> </span><span class="nv">shape</span><span class="p">]</span>
+<span class="w">            </span><span class="p">[</span><span class="nv">visitor-pattern.circle</span><span class="w"> </span><span class="ss">:as</span><span class="w"> </span><span class="nv">circle</span><span class="p">]</span>
+<span class="w">            </span><span class="p">[</span><span class="nv">visitor-pattern.square</span><span class="w"> </span><span class="ss">:as</span><span class="w"> </span><span class="nv">square</span><span class="p">]</span>
+<span class="w">            </span><span class="p">[</span><span class="nv">visitor-pattern.rectangle</span><span class="w"> </span><span class="ss">:as</span><span class="w"> </span><span class="nv">rectangle</span><span class="p">]))</span>
+
+<span class="p">(</span><span class="kd">defmulti </span><span class="nv">to-xml</span>
+<span class="w">  </span><span class="s">"図形を XML 文字列に変換"</span>
+<span class="w">  </span><span class="ss">::shape/type</span><span class="p">)</span>
+
+<span class="p">(</span><span class="kd">defmethod </span><span class="nv">to-xml</span><span class="w"> </span><span class="ss">::circle/circle</span><span class="w"> </span><span class="p">[</span><span class="nv">circle</span><span class="p">]</span>
+<span class="w">  </span><span class="p">(</span><span class="k">let </span><span class="p">[{</span><span class="ss">:keys</span><span class="w"> </span><span class="p">[</span><span class="ss">::circle/center</span><span class="w"> </span><span class="ss">::circle/radius</span><span class="p">]}</span><span class="w"> </span><span class="nv">circle</span>
+<span class="w">        </span><span class="p">[</span><span class="nv">x</span><span class="w"> </span><span class="nv">y</span><span class="p">]</span><span class="w"> </span><span class="nv">center</span><span class="p">]</span>
+<span class="w">    </span><span class="p">(</span><span class="nf">format</span><span class="w"> </span><span class="s">"&lt;circle&gt;&lt;center x=\"%s\" y=\"%s\"/&gt;&lt;radius&gt;%s&lt;/radius&gt;&lt;/circle&gt;"</span>
+<span class="w">            </span><span class="nv">x</span><span class="w"> </span><span class="nv">y</span><span class="w"> </span><span class="nv">radius</span><span class="p">)))</span>
+
+<span class="p">(</span><span class="kd">defmethod </span><span class="nv">to-xml</span><span class="w"> </span><span class="ss">::square/square</span><span class="w"> </span><span class="p">[</span><span class="nv">square</span><span class="p">]</span>
+<span class="w">  </span><span class="p">(</span><span class="k">let </span><span class="p">[{</span><span class="ss">:keys</span><span class="w"> </span><span class="p">[</span><span class="ss">::square/top-left</span><span class="w"> </span><span class="ss">::square/side</span><span class="p">]}</span><span class="w"> </span><span class="nv">square</span>
+<span class="w">        </span><span class="p">[</span><span class="nv">x</span><span class="w"> </span><span class="nv">y</span><span class="p">]</span><span class="w"> </span><span class="nv">top-left</span><span class="p">]</span>
+<span class="w">    </span><span class="p">(</span><span class="nf">format</span><span class="w"> </span><span class="s">"&lt;square&gt;&lt;topLeft x=\"%s\" y=\"%s\"/&gt;&lt;side&gt;%s&lt;/side&gt;&lt;/square&gt;"</span>
+<span class="w">            </span><span class="nv">x</span><span class="w"> </span><span class="nv">y</span><span class="w"> </span><span class="nv">side</span><span class="p">)))</span>
+
+<span class="p">(</span><span class="kd">defmethod </span><span class="nv">to-xml</span><span class="w"> </span><span class="ss">::rectangle/rectangle</span><span class="w"> </span><span class="p">[</span><span class="nv">rect</span><span class="p">]</span>
+<span class="w">  </span><span class="p">(</span><span class="k">let </span><span class="p">[{</span><span class="ss">:keys</span><span class="w"> </span><span class="p">[</span><span class="ss">::rectangle/top-left</span><span class="w"> </span><span class="ss">::rectangle/width</span><span class="w"> </span><span class="ss">::rectangle/height</span><span class="p">]}</span><span class="w"> </span><span class="nv">rect</span>
+<span class="w">        </span><span class="p">[</span><span class="nv">x</span><span class="w"> </span><span class="nv">y</span><span class="p">]</span><span class="w"> </span><span class="nv">top-left</span><span class="p">]</span>
+<span class="w">    </span><span class="p">(</span><span class="nf">format</span><span class="w"> </span><span class="s">"&lt;rectangle&gt;&lt;topLeft x=\"%s\" y=\"%s\"/&gt;&lt;width&gt;%s&lt;/width&gt;&lt;height&gt;%s&lt;/height&gt;&lt;/rectangle&gt;"</span>
+<span class="w">            </span><span class="nv">x</span><span class="w"> </span><span class="nv">y</span><span class="w"> </span><span class="nv">width</span><span class="w"> </span><span class="nv">height</span><span class="p">)))</span>
+</code></pre></div>
+<h2 id="5-visitor">5. Visitor: 面積計算<a class="headerlink" href="#5-visitor" title="Permanent link">&para;</a></h2>
+<h3 id="area-visitor">Area Visitor の実装<a class="headerlink" href="#area-visitor" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="p">(</span><span class="kd">ns </span><span class="nv">visitor-pattern.area-visitor</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">:require</span><span class="w"> </span><span class="p">[</span><span class="nv">visitor-pattern.shape</span><span class="w"> </span><span class="ss">:as</span><span class="w"> </span><span class="nv">shape</span><span class="p">]</span>
+<span class="w">            </span><span class="p">[</span><span class="nv">visitor-pattern.circle</span><span class="w"> </span><span class="ss">:as</span><span class="w"> </span><span class="nv">circle</span><span class="p">]</span>
+<span class="w">            </span><span class="p">[</span><span class="nv">visitor-pattern.square</span><span class="w"> </span><span class="ss">:as</span><span class="w"> </span><span class="nv">square</span><span class="p">]</span>
+<span class="w">            </span><span class="p">[</span><span class="nv">visitor-pattern.rectangle</span><span class="w"> </span><span class="ss">:as</span><span class="w"> </span><span class="nv">rectangle</span><span class="p">]))</span>
+
+<span class="p">(</span><span class="kd">defmulti </span><span class="nv">calculate-area</span>
+<span class="w">  </span><span class="s">"図形の面積を計算"</span>
+<span class="w">  </span><span class="ss">::shape/type</span><span class="p">)</span>
+
+<span class="p">(</span><span class="kd">defmethod </span><span class="nv">calculate-area</span><span class="w"> </span><span class="ss">::circle/circle</span><span class="w"> </span><span class="p">[</span><span class="nv">circle</span><span class="p">]</span>
+<span class="w">  </span><span class="p">(</span><span class="k">let </span><span class="p">[</span><span class="nv">radius</span><span class="w"> </span><span class="p">(</span><span class="ss">::circle/radius</span><span class="w"> </span><span class="nv">circle</span><span class="p">)]</span>
+<span class="w">    </span><span class="p">(</span><span class="nb">* </span><span class="nv">Math/PI</span><span class="w"> </span><span class="nv">radius</span><span class="w"> </span><span class="nv">radius</span><span class="p">)))</span>
+
+<span class="p">(</span><span class="kd">defmethod </span><span class="nv">calculate-area</span><span class="w"> </span><span class="ss">::square/square</span><span class="w"> </span><span class="p">[</span><span class="nv">square</span><span class="p">]</span>
+<span class="w">  </span><span class="p">(</span><span class="k">let </span><span class="p">[</span><span class="nv">side</span><span class="w"> </span><span class="p">(</span><span class="ss">::square/side</span><span class="w"> </span><span class="nv">square</span><span class="p">)]</span>
+<span class="w">    </span><span class="p">(</span><span class="nb">* </span><span class="nv">side</span><span class="w"> </span><span class="nv">side</span><span class="p">)))</span>
+
+<span class="p">(</span><span class="kd">defmethod </span><span class="nv">calculate-area</span><span class="w"> </span><span class="ss">::rectangle/rectangle</span><span class="w"> </span><span class="p">[</span><span class="nv">rect</span><span class="p">]</span>
+<span class="w">  </span><span class="p">(</span><span class="k">let </span><span class="p">[</span><span class="nv">width</span><span class="w"> </span><span class="p">(</span><span class="ss">::rectangle/width</span><span class="w"> </span><span class="nv">rect</span><span class="p">)</span>
+<span class="w">        </span><span class="nv">height</span><span class="w"> </span><span class="p">(</span><span class="ss">::rectangle/height</span><span class="w"> </span><span class="nv">rect</span><span class="p">)]</span>
+<span class="w">    </span><span class="p">(</span><span class="nb">* </span><span class="nv">width</span><span class="w"> </span><span class="nv">height</span><span class="p">)))</span>
+
+<span class="p">(</span><span class="kd">defn </span><span class="nv">total-area</span>
+<span class="w">  </span><span class="s">"複数の図形の合計面積を計算"</span>
+<span class="w">  </span><span class="p">[</span><span class="nv">shapes</span><span class="p">]</span>
+<span class="w">  </span><span class="p">(</span><span class="nb">reduce + </span><span class="p">(</span><span class="nb">map </span><span class="nv">calculate-area</span><span class="w"> </span><span class="nv">shapes</span><span class="p">)))</span>
+</code></pre></div>
+<h2 id="6-visitor">6. Visitor: 周囲長計算<a class="headerlink" href="#6-visitor" title="Permanent link">&para;</a></h2>
+<h3 id="perimeter-visitor">Perimeter Visitor の実装<a class="headerlink" href="#perimeter-visitor" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="p">(</span><span class="kd">ns </span><span class="nv">visitor-pattern.perimeter-visitor</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">:require</span><span class="w"> </span><span class="p">[</span><span class="nv">visitor-pattern.shape</span><span class="w"> </span><span class="ss">:as</span><span class="w"> </span><span class="nv">shape</span><span class="p">]</span>
+<span class="w">            </span><span class="p">[</span><span class="nv">visitor-pattern.circle</span><span class="w"> </span><span class="ss">:as</span><span class="w"> </span><span class="nv">circle</span><span class="p">]</span>
+<span class="w">            </span><span class="p">[</span><span class="nv">visitor-pattern.square</span><span class="w"> </span><span class="ss">:as</span><span class="w"> </span><span class="nv">square</span><span class="p">]</span>
+<span class="w">            </span><span class="p">[</span><span class="nv">visitor-pattern.rectangle</span><span class="w"> </span><span class="ss">:as</span><span class="w"> </span><span class="nv">rectangle</span><span class="p">]))</span>
+
+<span class="p">(</span><span class="kd">defmulti </span><span class="nv">calculate-perimeter</span>
+<span class="w">  </span><span class="s">"図形の周囲長を計算"</span>
+<span class="w">  </span><span class="ss">::shape/type</span><span class="p">)</span>
+
+<span class="p">(</span><span class="kd">defmethod </span><span class="nv">calculate-perimeter</span><span class="w"> </span><span class="ss">::circle/circle</span><span class="w"> </span><span class="p">[</span><span class="nv">circle</span><span class="p">]</span>
+<span class="w">  </span><span class="p">(</span><span class="k">let </span><span class="p">[</span><span class="nv">radius</span><span class="w"> </span><span class="p">(</span><span class="ss">::circle/radius</span><span class="w"> </span><span class="nv">circle</span><span class="p">)]</span>
+<span class="w">    </span><span class="p">(</span><span class="nb">* </span><span class="mi">2</span><span class="w"> </span><span class="nv">Math/PI</span><span class="w"> </span><span class="nv">radius</span><span class="p">)))</span>
+
+<span class="p">(</span><span class="kd">defmethod </span><span class="nv">calculate-perimeter</span><span class="w"> </span><span class="ss">::square/square</span><span class="w"> </span><span class="p">[</span><span class="nv">square</span><span class="p">]</span>
+<span class="w">  </span><span class="p">(</span><span class="k">let </span><span class="p">[</span><span class="nv">side</span><span class="w"> </span><span class="p">(</span><span class="ss">::square/side</span><span class="w"> </span><span class="nv">square</span><span class="p">)]</span>
+<span class="w">    </span><span class="p">(</span><span class="nb">* </span><span class="mi">4</span><span class="w"> </span><span class="nv">side</span><span class="p">)))</span>
+
+<span class="p">(</span><span class="kd">defmethod </span><span class="nv">calculate-perimeter</span><span class="w"> </span><span class="ss">::rectangle/rectangle</span><span class="w"> </span><span class="p">[</span><span class="nv">rect</span><span class="p">]</span>
+<span class="w">  </span><span class="p">(</span><span class="k">let </span><span class="p">[</span><span class="nv">width</span><span class="w"> </span><span class="p">(</span><span class="ss">::rectangle/width</span><span class="w"> </span><span class="nv">rect</span><span class="p">)</span>
+<span class="w">        </span><span class="nv">height</span><span class="w"> </span><span class="p">(</span><span class="ss">::rectangle/height</span><span class="w"> </span><span class="nv">rect</span><span class="p">)]</span>
+<span class="w">    </span><span class="p">(</span><span class="nb">* </span><span class="mi">2</span><span class="w"> </span><span class="p">(</span><span class="nb">+ </span><span class="nv">width</span><span class="w"> </span><span class="nv">height</span><span class="p">))))</span>
+</code></pre></div>
+<h2 id="7-visitor">7. Visitor パターンの構造<a class="headerlink" href="#7-visitor" title="Permanent link">&para;</a></h2>
+<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2ZXJzaW9uPSIxLjEiIGRhdGEtZGlhZ3JhbS10eXBlPSJDTEFTUyIgc3R5bGU9IndpZHRoOjgyNnB4O2hlaWdodDo0MDdweDtiYWNrZ3JvdW5kOiNGRkZGRkY7IiB3aWR0aD0iODI2cHgiIGhlaWdodD0iNDA3cHgiIHZpZXdCb3g9IjAgMCA4MjYgNDA3IiB6b29tQW5kUGFuPSJtYWduaWZ5IiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBjb250ZW50U3R5bGVUeXBlPSJ0ZXh0L2NzcyI+PD9wbGFudHVtbCAxLjIwMjYuMTA/PjxkZWZzLz48ZyBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgbGVuZ3RoQWRqdXN0PSJzcGFjaW5nIj48IS0tY2x1c3RlciBFbGVtZW50cyAo5Zuz5b2iKS0tPjxnIGNsYXNzPSJjbHVzdGVyIiBkYXRhLXF1YWxpZmllZC1uYW1lPSJFbGVtZW50cyAuLi4uIiBpZD0iZW50MDAwMSIgZGF0YS1zb3VyY2UtbGluZT0iMyI+PHBhdGggZD0iTTI1Ni42NCwxNDUuMyBMMzc2LjI0MywxNDUuMyBBMy43NSwzLjc1IDAgMCAxIDM3OC43NDMsMTQ3LjggTDM4NS43NDMsMTY3LjU5NyBMNjE3LjY0LDE2Ny41OTcgQTIuNSwyLjUgMCAwIDEgNjIwLjE0LDE3MC4wOTcgTDYyMC4xNCwyOTAuNjkgQTIuNSwyLjUgMCAwIDEgNjE3LjY0LDI5My4xOSBMMjU2LjY0LDI5My4xOSBBMi41LDIuNSAwIDAgMSAyNTQuMTQsMjkwLjY5IEwyNTQuMTQsMTQ3LjggQTIuNSwyLjUgMCAwIDEgMjU2LjY0LDE0NS4zIiBzdHlsZT0ic3Ryb2tlOiMwMDA7c3Ryb2tlLXdpZHRoOjEuNTsiIGZpbGw9Im5vbmUiLz48bGluZSB4MT0iMjU0LjE0IiB5MT0iMTY3LjU5NyIgeDI9IjM4NS43NDMiIHkyPSIxNjcuNTk3IiBzdHlsZT0ic3Ryb2tlOiMwMDA7c3Ryb2tlLXdpZHRoOjEuNTsiLz48dGV4dCB4PSIyNTguMTQiIHk9IjE2MC4yOTUiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjExOC42MDMiIGZvbnQtd2VpZ2h0PSI3MDAiPkVsZW1lbnRzICjlm7PlvaIpPC90ZXh0PjwvZz48IS0tY2x1c3RlciBWaXNpdG9ycyAo5pON5L2cKS0tPjxnIGNsYXNzPSJjbHVzdGVyIiBkYXRhLXF1YWxpZmllZC1uYW1lPSJWaXNpdG9ycyAuLi4uIiBpZD0iZW50MDAwNSIgZGF0YS1zb3VyY2UtbGluZT0iMjEiPjxwYXRoIGQ9Ik0zOS42NCw2IEwxNDYuNjI0LDYgQTMuNzUsMy43NSAwIDAgMSAxNDkuMTI0LDguNSBMMTU2LjEyNCwyOC4yOTcgTDgwOC42NCwyOC4yOTcgQTIuNSwyLjUgMCAwIDEgODExLjE0LDMwLjc5NyBMODExLjE0LDExOC44IEEyLjUsMi41IDAgMCAxIDgwOC42NCwxMjEuMyBMMzkuNjQsMTIxLjMgQTIuNSwyLjUgMCAwIDEgMzcuMTQsMTE4LjggTDM3LjE0LDguNSBBMi41LDIuNSAwIDAgMSAzOS42NCw2IiBzdHlsZT0ic3Ryb2tlOiMwMDA7c3Ryb2tlLXdpZHRoOjEuNTsiIGZpbGw9Im5vbmUiLz48bGluZSB4MT0iMzcuMTQiIHkxPSIyOC4yOTciIHgyPSIxNTYuMTI0IiB5Mj0iMjguMjk3IiBzdHlsZT0ic3Ryb2tlOiMwMDA7c3Ryb2tlLXdpZHRoOjEuNTsiLz48dGV4dCB4PSI0MS4xNCIgeT0iMjAuOTk1IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIxMDUuOTg0IiBmb250LXdlaWdodD0iNzAwIj5WaXNpdG9ycyAo5pON5L2cKTwvdGV4dD48L2c+PCEtLWNsYXNzIGNpcmNsZS0tPjxnIGNsYXNzPSJlbnRpdHkiIGRhdGEtcXVhbGlmaWVkLW5hbWU9IkVsZW1lbnRzIC4uLi4uY2lyY2xlIiBpZD0iZW50MDAwMiIgZGF0YS1zb3VyY2UtbGluZT0iNCI+PHJlY3QgeD0iMjcwLjA0IiB5PSIxODguNDUiIHdpZHRoPSI3OC4yMDYiIGhlaWdodD0iODAuNTk0IiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIHJ4PSIyLjUiIHJ5PSIyLjUiLz48ZWxsaXBzZSBjeD0iMjg4LjAwMyIgY3k9IjIwNC40NSIgcng9IjExIiByeT0iMTEiIGZpbGw9IiNBREQxQjIiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiLz48cGF0aCBkPSJNMjkwLjk3MiwyMTAuMDkxIFEyOTAuMzk0LDIxMC4zODggMjg5Ljc1MywyMTAuNTI4IFEyODkuMTEzLDIxMC42ODQgMjg4LjQwOSwyMTAuNjg0IFEyODUuOTA5LDIxMC42ODQgMjg0LjU4MSwyMDkuMDQ0IFEyODMuMjY5LDIwNy4zODggMjgzLjI2OSwyMDQuMjYzIFEyODMuMjY5LDIwMS4xMzggMjg0LjU4MSwxOTkuNDgxIFEyODUuOTA5LDE5Ny44MjUgMjg4LjQwOSwxOTcuODI1IFEyODkuMTEzLDE5Ny44MjUgMjg5Ljc1MywxOTcuOTgxIFEyOTAuNDA5LDE5OC4xMzggMjkwLjk3MiwxOTguNDM0IEwyOTAuOTcyLDIwMS4xNTMgUTI5MC4zNDcsMjAwLjU3NSAyODkuNzUzLDIwMC4zMDkgUTI4OS4xNTksMjAwLjAyOCAyODguNTM0LDIwMC4wMjggUTI4Ny4xOTEsMjAwLjAyOCAyODYuNTAzLDIwMS4xMDYgUTI4NS44MTYsMjAyLjE2OSAyODUuODE2LDIwNC4yNjMgUTI4NS44MTYsMjA2LjM1NiAyODYuNTAzLDIwNy40MzQgUTI4Ny4xOTEsMjA4LjQ5NyAyODguNTM0LDIwOC40OTcgUTI4OS4xNTksMjA4LjQ5NyAyODkuNzUzLDIwOC4yMzEgUTI5MC4zNDcsMjA3Ljk1IDI5MC45NzIsMjA3LjM3MiBMMjkwLjk3MiwyMTAuMDkxIFogIiBmaWxsPSIjMDAwIi8+PHRleHQgeD0iMzAyLjY2MiIgeT0iMjA5LjI5NyIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMzkuNjIxIj5DaXJjbGU8L3RleHQ+PGxpbmUgeDE9IjI3MS4wNCIgeTE9IjIyMC40NSIgeDI9IjM0Ny4yNDYiIHkyPSIyMjAuNDUiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIvPjx0ZXh0IHg9IjI3Ni4wNCIgeT0iMjM3LjQ0NSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iNjYuMjA2Ij4rOjpjZW50ZXI8L3RleHQ+PHRleHQgeD0iMjc2LjA0IiB5PSIyNTMuNzQyIiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSI2NC40NDIiPis6OnJhZGl1czwvdGV4dD48bGluZSB4MT0iMjcxLjA0IiB5MT0iMjYxLjA0NCIgeDI9IjM0Ny4yNDYiIHkyPSIyNjEuMDQ0IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiLz48L2c+PCEtLWNsYXNzIHNxdWFyZS0tPjxnIGNsYXNzPSJlbnRpdHkiIGRhdGEtcXVhbGlmaWVkLW5hbWU9IkVsZW1lbnRzIC4uLi4uc3F1YXJlIiBpZD0iZW50MDAwMyIgZGF0YS1zb3VyY2UtbGluZT0iOSI+PHJlY3QgeD0iMzgzLjEiIHk9IjE4OC40NSIgd2lkdGg9Ijg0LjA3OCIgaGVpZ2h0PSI4MC41OTQiIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgcng9IjIuNSIgcnk9IjIuNSIvPjxlbGxpcHNlIGN4PSIzOTkuMjE4IiBjeT0iMjA0LjQ1IiByeD0iMTEiIHJ5PSIxMSIgZmlsbD0iI0FERDFCMiIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxwYXRoIGQ9Ik00MDIuMTg2LDIxMC4wOTEgUTQwMS42MDgsMjEwLjM4OCA0MDAuOTY4LDIxMC41MjggUTQwMC4zMjcsMjEwLjY4NCAzOTkuNjI0LDIxMC42ODQgUTM5Ny4xMjQsMjEwLjY4NCAzOTUuNzk2LDIwOS4wNDQgUTM5NC40ODMsMjA3LjM4OCAzOTQuNDgzLDIwNC4yNjMgUTM5NC40ODMsMjAxLjEzOCAzOTUuNzk2LDE5OS40ODEgUTM5Ny4xMjQsMTk3LjgyNSAzOTkuNjI0LDE5Ny44MjUgUTQwMC4zMjcsMTk3LjgyNSA0MDAuOTY4LDE5Ny45ODEgUTQwMS42MjQsMTk4LjEzOCA0MDIuMTg2LDE5OC40MzQgTDQwMi4xODYsMjAxLjE1MyBRNDAxLjU2MSwyMDAuNTc1IDQwMC45NjgsMjAwLjMwOSBRNDAwLjM3NCwyMDAuMDI4IDM5OS43NDksMjAwLjAyOCBRMzk4LjQwNSwyMDAuMDI4IDM5Ny43MTgsMjAxLjEwNiBRMzk3LjAzLDIwMi4xNjkgMzk3LjAzLDIwNC4yNjMgUTM5Ny4wMywyMDYuMzU2IDM5Ny43MTgsMjA3LjQzNCBRMzk4LjQwNSwyMDguNDk3IDM5OS43NDksMjA4LjQ5NyBRNDAwLjM3NCwyMDguNDk3IDQwMC45NjgsMjA4LjIzMSBRNDAxLjU2MSwyMDcuOTUgNDAyLjE4NiwyMDcuMzcyIEw0MDIuMTg2LDIxMC4wOTEgWiAiIGZpbGw9IiMwMDAiLz48dGV4dCB4PSI0MTMuNDY2IiB5PSIyMDkuMjk3IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSI0OS41OTUiPlNxdWFyZTwvdGV4dD48bGluZSB4MT0iMzg0LjEiIHkxPSIyMjAuNDUiIHgyPSI0NjYuMTc4IiB5Mj0iMjIwLjQ1IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiLz48dGV4dCB4PSIzODkuMSIgeT0iMjM3LjQ0NSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iNzIuMDc4Ij4rOjp0b3AtbGVmdDwvdGV4dD48dGV4dCB4PSIzODkuMSIgeT0iMjUzLjc0MiIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iNDkuODQ4Ij4rOjpzaWRlPC90ZXh0PjxsaW5lIHgxPSIzODQuMSIgeTE9IjI2MS4wNDQiIHgyPSI0NjYuMTc4IiB5Mj0iMjYxLjA0NCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PC9nPjwhLS1jbGFzcyByZWN0YW5nbGUtLT48ZyBjbGFzcz0iZW50aXR5IiBkYXRhLXF1YWxpZmllZC1uYW1lPSJFbGVtZW50cyAuLi4uLnJlY3RhbmdsZSIgaWQ9ImVudDAwMDQiIGRhdGEtc291cmNlLWxpbmU9IjE0Ij48cmVjdCB4PSI1MDEuOTYiIHk9IjE4MC4zIiB3aWR0aD0iMTAyLjM2OSIgaGVpZ2h0PSI5Ni44OTEiIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgcng9IjIuNSIgcnk9IjIuNSIvPjxlbGxpcHNlIGN4PSI1MTYuOTYiIGN5PSIxOTYuMyIgcng9IjExIiByeT0iMTEiIGZpbGw9IiNBREQxQjIiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiLz48cGF0aCBkPSJNNTE5LjkyOSwyMDEuOTQxIFE1MTkuMzUxLDIwMi4yMzcgNTE4LjcxLDIwMi4zNzggUTUxOC4wNjksMjAyLjUzNCA1MTcuMzY2LDIwMi41MzQgUTUxNC44NjYsMjAyLjUzNCA1MTMuNTM4LDIwMC44OTQgUTUxMi4yMjYsMTk5LjIzNyA1MTIuMjI2LDE5Ni4xMTIgUTUxMi4yMjYsMTkyLjk4NyA1MTMuNTM4LDE5MS4zMzEgUTUxNC44NjYsMTg5LjY3NSA1MTcuMzY2LDE4OS42NzUgUTUxOC4wNjksMTg5LjY3NSA1MTguNzEsMTg5LjgzMSBRNTE5LjM2NiwxODkuOTg3IDUxOS45MjksMTkwLjI4NCBMNTE5LjkyOSwxOTMuMDAzIFE1MTkuMzA0LDE5Mi40MjUgNTE4LjcxLDE5Mi4xNTkgUTUxOC4xMTYsMTkxLjg3OCA1MTcuNDkxLDE5MS44NzggUTUxNi4xNDgsMTkxLjg3OCA1MTUuNDYsMTkyLjk1NiBRNTE0Ljc3MywxOTQuMDE5IDUxNC43NzMsMTk2LjExMiBRNTE0Ljc3MywxOTguMjA2IDUxNS40NiwxOTkuMjg0IFE1MTYuMTQ4LDIwMC4zNDcgNTE3LjQ5MSwyMDAuMzQ3IFE1MTguMTE2LDIwMC4zNDcgNTE4LjcxLDIwMC4wODEgUTUxOS4zMDQsMTk5LjggNTE5LjkyOSwxOTkuMjIyIEw1MTkuOTI5LDIwMS45NDEgWiAiIGZpbGw9IiMwMDAiLz48dGV4dCB4PSI1MzAuOTYiIHk9IjIwMS4xNDciIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjcwLjM2OSI+UmVjdGFuZ2xlPC90ZXh0PjxsaW5lIHgxPSI1MDIuOTYiIHkxPSIyMTIuMyIgeDI9IjYwMy4zMjkiIHkyPSIyMTIuMyIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PHRleHQgeD0iNTA3Ljk2IiB5PSIyMjkuMjk1IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSI3Mi4wNzgiPis6OnRvcC1sZWZ0PC90ZXh0Pjx0ZXh0IHg9IjUwNy45NiIgeT0iMjQ1LjU5MiIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iNTkuNzUzIj4rOjp3aWR0aDwvdGV4dD48dGV4dCB4PSI1MDcuOTYiIHk9IjI2MS44ODkiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjY1Ljc4OSI+Kzo6aGVpZ2h0PC90ZXh0PjxsaW5lIHgxPSI1MDIuOTYiIHkxPSIyNjkuMTkxIiB4Mj0iNjAzLjMyOSIgeTI9IjI2OS4xOTEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIvPjwvZz48IS0tY2xhc3MganNvbi0tPjxnIGNsYXNzPSJlbnRpdHkiIGRhdGEtcXVhbGlmaWVkLW5hbWU9IlZpc2l0b3JzIC4uLi4uanNvbiIgaWQ9ImVudDAwMDYiIGRhdGEtc291cmNlLWxpbmU9IjIyIj48cmVjdCB4PSI1Mi44MyIgeT0iNDEiIHdpZHRoPSIxMjQuNjI5IiBoZWlnaHQ9IjY0LjI5NyIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiByeD0iMi41IiByeT0iMi41Ii8+PGVsbGlwc2UgY3g9Ijc2LjUxOCIgY3k9IjU3IiByeD0iMTEiIHJ5PSIxMSIgZmlsbD0iI0FERDFCMiIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxwYXRoIGQ9Ik03OS40ODcsNjIuNjQxIFE3OC45MDksNjIuOTM4IDc4LjI2OCw2My4wNzggUTc3LjYyNyw2My4yMzQgNzYuOTI0LDYzLjIzNCBRNzQuNDI0LDYzLjIzNCA3My4wOTYsNjEuNTk0IFE3MS43ODQsNTkuOTM4IDcxLjc4NCw1Ni44MTMgUTcxLjc4NCw1My42ODggNzMuMDk2LDUyLjAzMSBRNzQuNDI0LDUwLjM3NSA3Ni45MjQsNTAuMzc1IFE3Ny42MjcsNTAuMzc1IDc4LjI2OCw1MC41MzEgUTc4LjkyNCw1MC42ODggNzkuNDg3LDUwLjk4NCBMNzkuNDg3LDUzLjcwMyBRNzguODYyLDUzLjEyNSA3OC4yNjgsNTIuODU5IFE3Ny42NzQsNTIuNTc4IDc3LjA0OSw1Mi41NzggUTc1LjcwNSw1Mi41NzggNzUuMDE4LDUzLjY1NiBRNzQuMzMsNTQuNzE5IDc0LjMzLDU2LjgxMyBRNzQuMzMsNTguOTA2IDc1LjAxOCw1OS45ODQgUTc1LjcwNSw2MS4wNDcgNzcuMDQ5LDYxLjA0NyBRNzcuNjc0LDYxLjA0NyA3OC4yNjgsNjAuNzgxIFE3OC44NjIsNjAuNSA3OS40ODcsNTkuOTIyIEw3OS40ODcsNjIuNjQxIFogIiBmaWxsPSIjMDAwIi8+PHRleHQgeD0iOTIuNDQ5IiB5PSI2MS44NDciIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjczLjMyMiI+SnNvblZpc2l0b3I8L3RleHQ+PGxpbmUgeDE9IjUzLjgzIiB5MT0iNzMiIHgyPSIxNzYuNDU5IiB5Mj0iNzMiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIvPjxsaW5lIHgxPSI1My44MyIgeTE9IjgxIiB4Mj0iMTc2LjQ1OSIgeTI9IjgxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiLz48dGV4dCB4PSI1OC44MyIgeT0iOTcuOTk1IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIxMTIuNjI5Ij4rdG8tanNvbihzaGFwZSk8L3RleHQ+PC9nPjwhLS1jbGFzcyB4bWwtLT48ZyBjbGFzcz0iZW50aXR5IiBkYXRhLXF1YWxpZmllZC1uYW1lPSJWaXNpdG9ycyAuLi4uLnhtbCIgaWQ9ImVudDAwMDciIGRhdGEtc291cmNlLWxpbmU9IjI2Ij48cmVjdCB4PSI0NjIuMjMiIHk9IjQxIiB3aWR0aD0iMTIxLjgxOSIgaGVpZ2h0PSI2NC4yOTciIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgcng9IjIuNSIgcnk9IjIuNSIvPjxlbGxpcHNlIGN4PSI0ODUuNDM4IiBjeT0iNTciIHJ4PSIxMSIgcnk9IjExIiBmaWxsPSIjQUREMUIyIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PHBhdGggZD0iTTQ4OC40MDcsNjIuNjQxIFE0ODcuODI5LDYyLjkzOCA0ODcuMTg4LDYzLjA3OCBRNDg2LjU0Nyw2My4yMzQgNDg1Ljg0NCw2My4yMzQgUTQ4My4zNDQsNjMuMjM0IDQ4Mi4wMTYsNjEuNTk0IFE0ODAuNzA0LDU5LjkzOCA0ODAuNzA0LDU2LjgxMyBRNDgwLjcwNCw1My42ODggNDgyLjAxNiw1Mi4wMzEgUTQ4My4zNDQsNTAuMzc1IDQ4NS44NDQsNTAuMzc1IFE0ODYuNTQ3LDUwLjM3NSA0ODcuMTg4LDUwLjUzMSBRNDg3Ljg0NCw1MC42ODggNDg4LjQwNyw1MC45ODQgTDQ4OC40MDcsNTMuNzAzIFE0ODcuNzgyLDUzLjEyNSA0ODcuMTg4LDUyLjg1OSBRNDg2LjU5NCw1Mi41NzggNDg1Ljk2OSw1Mi41NzggUTQ4NC42MjYsNTIuNTc4IDQ4My45MzgsNTMuNjU2IFE0ODMuMjUxLDU0LjcxOSA0ODMuMjUxLDU2LjgxMyBRNDgzLjI1MSw1OC45MDYgNDgzLjkzOCw1OS45ODQgUTQ4NC42MjYsNjEuMDQ3IDQ4NS45NjksNjEuMDQ3IFE0ODYuNTk0LDYxLjA0NyA0ODcuMTg4LDYwLjc4MSBRNDg3Ljc4Miw2MC41IDQ4OC40MDcsNTkuOTIyIEw0ODguNDA3LDYyLjY0MSBaICIgZmlsbD0iIzAwMCIvPjx0ZXh0IHg9IjUwMS4yNjIiIHk9IjYxLjg0NyIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iNzEuNTc5Ij5YbWxWaXNpdG9yPC90ZXh0PjxsaW5lIHgxPSI0NjMuMjMiIHkxPSI3MyIgeDI9IjU4My4wNDkiIHkyPSI3MyIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PGxpbmUgeDE9IjQ2My4yMyIgeTE9IjgxIiB4Mj0iNTgzLjA0OSIgeTI9IjgxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiLz48dGV4dCB4PSI0NjguMjMiIHk9Ijk3Ljk5NSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMTA5LjgxOSI+K3RvLXhtbChzaGFwZSk8L3RleHQ+PC9nPjwhLS1jbGFzcyBhcmVhLS0+PGcgY2xhc3M9ImVudGl0eSIgZGF0YS1xdWFsaWZpZWQtbmFtZT0iVmlzaXRvcnMgLi4uLi5hcmVhIiBpZD0iZW50MDAwOCIgZGF0YS1zb3VyY2UtbGluZT0iMzAiPjxyZWN0IHg9IjYxOC43NSIgeT0iNDEiIHdpZHRoPSIxNzYuNzg3IiBoZWlnaHQ9IjY0LjI5NyIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiByeD0iMi41IiByeT0iMi41Ii8+PGVsbGlwc2UgY3g9IjY2NC40IiBjeT0iNTciIHJ4PSIxMSIgcnk9IjExIiBmaWxsPSIjQUREMUIyIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PHBhdGggZD0iTTY2Ny4zNjksNjIuNjQxIFE2NjYuNzkxLDYyLjkzOCA2NjYuMTUsNjMuMDc4IFE2NjUuNTEsNjMuMjM0IDY2NC44MDcsNjMuMjM0IFE2NjIuMzA3LDYzLjIzNCA2NjAuOTc5LDYxLjU5NCBRNjU5LjY2Niw1OS45MzggNjU5LjY2Niw1Ni44MTMgUTY1OS42NjYsNTMuNjg4IDY2MC45NzksNTIuMDMxIFE2NjIuMzA3LDUwLjM3NSA2NjQuODA3LDUwLjM3NSBRNjY1LjUxLDUwLjM3NSA2NjYuMTUsNTAuNTMxIFE2NjYuODA3LDUwLjY4OCA2NjcuMzY5LDUwLjk4NCBMNjY3LjM2OSw1My43MDMgUTY2Ni43NDQsNTMuMTI1IDY2Ni4xNSw1Mi44NTkgUTY2NS41NTcsNTIuNTc4IDY2NC45MzIsNTIuNTc4IFE2NjMuNTg4LDUyLjU3OCA2NjIuOSw1My42NTYgUTY2Mi4yMTMsNTQuNzE5IDY2Mi4yMTMsNTYuODEzIFE2NjIuMjEzLDU4LjkwNiA2NjIuOSw1OS45ODQgUTY2My41ODgsNjEuMDQ3IDY2NC45MzIsNjEuMDQ3IFE2NjUuNTU3LDYxLjA0NyA2NjYuMTUsNjAuNzgxIFE2NjYuNzQ0LDYwLjUgNjY3LjM2OSw1OS45MjIgTDY2Ny4zNjksNjIuNjQxIFogIiBmaWxsPSIjMDAwIi8+PHRleHQgeD0iNjg0LjkiIHk9IjYxLjg0NyIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iNzYuOTg2Ij5BcmVhVmlzaXRvcjwvdGV4dD48bGluZSB4MT0iNjE5Ljc1IiB5MT0iNzMiIHgyPSI3OTQuNTM3IiB5Mj0iNzMiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIvPjxsaW5lIHgxPSI2MTkuNzUiIHkxPSI4MSIgeDI9Ijc5NC41MzciIHkyPSI4MSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PHRleHQgeD0iNjI0Ljc1IiB5PSI5Ny45OTUiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjE2NC43ODciPitjYWxjdWxhdGUtYXJlYShzaGFwZSk8L3RleHQ+PC9nPjwhLS1jbGFzcyBwZXJpbWV0ZXItLT48ZyBjbGFzcz0iZW50aXR5IiBkYXRhLXF1YWxpZmllZC1uYW1lPSJWaXNpdG9ycyAuLi4uLnBlcmltZXRlciIgaWQ9ImVudDAwMDkiIGRhdGEtc291cmNlLWxpbmU9IjM0Ij48cmVjdCB4PSIyMTIuODkiIHk9IjQxIiB3aWR0aD0iMjE0LjUxNSIgaGVpZ2h0PSI2NC4yOTciIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgcng9IjIuNSIgcnk9IjIuNSIvPjxlbGxpcHNlIGN4PSIyNTkuMjYyIiBjeT0iNTciIHJ4PSIxMSIgcnk9IjExIiBmaWxsPSIjQUREMUIyIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PHBhdGggZD0iTTI2Mi4yMyw2Mi42NDEgUTI2MS42NTIsNjIuOTM4IDI2MS4wMTIsNjMuMDc4IFEyNjAuMzcxLDYzLjIzNCAyNTkuNjY4LDYzLjIzNCBRMjU3LjE2OCw2My4yMzQgMjU1Ljg0LDYxLjU5NCBRMjU0LjUyNyw1OS45MzggMjU0LjUyNyw1Ni44MTMgUTI1NC41MjcsNTMuNjg4IDI1NS44NCw1Mi4wMzEgUTI1Ny4xNjgsNTAuMzc1IDI1OS42NjgsNTAuMzc1IFEyNjAuMzcxLDUwLjM3NSAyNjEuMDEyLDUwLjUzMSBRMjYxLjY2OCw1MC42ODggMjYyLjIzLDUwLjk4NCBMMjYyLjIzLDUzLjcwMyBRMjYxLjYwNSw1My4xMjUgMjYxLjAxMiw1Mi44NTkgUTI2MC40MTgsNTIuNTc4IDI1OS43OTMsNTIuNTc4IFEyNTguNDQ5LDUyLjU3OCAyNTcuNzYyLDUzLjY1NiBRMjU3LjA3NCw1NC43MTkgMjU3LjA3NCw1Ni44MTMgUTI1Ny4wNzQsNTguOTA2IDI1Ny43NjIsNTkuOTg0IFEyNTguNDQ5LDYxLjA0NyAyNTkuNzkzLDYxLjA0NyBRMjYwLjQxOCw2MS4wNDcgMjYxLjAxMiw2MC43ODEgUTI2MS42MDUsNjAuNSAyNjIuMjMsNTkuOTIyIEwyNjIuMjMsNjIuNjQxIFogIiBmaWxsPSIjMDAwIi8+PHRleHQgeD0iMjc5Ljc2MiIgeT0iNjEuODQ3IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIxMTMuMjcxIj5QZXJpbWV0ZXJWaXNpdG9yPC90ZXh0PjxsaW5lIHgxPSIyMTMuODkiIHkxPSI3MyIgeDI9IjQyNi40MDUiIHkyPSI3MyIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PGxpbmUgeDE9IjIxMy44OSIgeTE9IjgxIiB4Mj0iNDI2LjQwNSIgeTI9IjgxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiLz48dGV4dCB4PSIyMTguODkiIHk9Ijk3Ljk5NSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMjAyLjUxNSI+K2NhbGN1bGF0ZS1wZXJpbWV0ZXIoc2hhcGUpPC90ZXh0PjwvZz48ZyBjbGFzcz0iZW50aXR5IiBkYXRhLXF1YWxpZmllZC1uYW1lPSJHTU4yMiIgaWQ9ImVudDAwMjMiIGRhdGEtc291cmNlLWxpbmU9IjUzIj48cGF0aCBkPSJNNiwyMDEuMDUgTDYsMjU2LjQ0OCBBMCwwIDAgMCAwIDYsMjU2LjQ0OCBMMjI0LjI4NSwyNTYuNDQ4IEEwLDAgMCAwIDAgMjI0LjI4NSwyNTYuNDQ4IEwyMjQuMjg1LDIxMS4wNSBMMjE0LjI4NSwyMDEuMDUgTDExOS4xNCwyMDEuMDUgTDExNS4xNCwxMDUuNjEgTDExMS4xNCwyMDEuMDUgTDYsMjAxLjA1IEEwLDAgMCAwIDAgNiwyMDEuMDUiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgZmlsbD0iI0ZFRkZERCIvPjxwYXRoIGQ9Ik0yMTQuMjg1LDIwMS4wNSBMMjE0LjI4NSwyMTEuMDUgTDIyNC4yODUsMjExLjA1IEwyMTQuMjg1LDIwMS4wNSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiBmaWxsPSIjRkVGRkREIi8+PHRleHQgeD0iMTIiIHk9IjIxOC4xMTciIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTMiIHRleHRMZW5ndGg9IjE4NC4yODUiPuWQhFZpc2l0b3Ljga/lhajjgabjga7lm7PlvaLjgr/jgqTjg5fjgas8L3RleHQ+PHRleHQgeD0iMTIiIHk9IjIzMy4yNSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMyIgdGV4dExlbmd0aD0iMTU2Ij7lr77jgZnjgovlh6bnkIbjgpLlrp/oo4XjgZfjgb7jgZnjgII8L3RleHQ+PHRleHQgeD0iMTIiIHk9IjI0OC4zODMiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTMiIHRleHRMZW5ndGg9IjE5Ny4yODUiPuaWsOOBl+OBhFZpc2l0b3Ljga7ov73liqDjgYzlrrnmmJPjgafjgZnjgII8L3RleHQ+PC9nPjxnIGNsYXNzPSJlbnRpdHkiIGRhdGEtcXVhbGlmaWVkLW5hbWU9IkdNTjI1IiBpZD0iZW50MDAyNiIgZGF0YS1zb3VyY2UtbGluZT0iNTkiPjxwYXRoIGQ9Ik0yMDcuNjQsMzM3LjE5IEwyMDcuNjQsMzkyLjU4OCBBMCwwIDAgMCAwIDIwNy42NCwzOTIuNTg4IEw0MTAuNjQsMzkyLjU4OCBBMCwwIDAgMCAwIDQxMC42NCwzOTIuNTg4IEw0MTAuNjQsMzQ3LjE5IEw0MDAuNjQsMzM3LjE5IEwzMTMuMTQsMzM3LjE5IEwzMDkuMTQsMjY5LjI3IEwzMDUuMTQsMzM3LjE5IEwyMDcuNjQsMzM3LjE5IEEwLDAgMCAwIDAgMjA3LjY0LDMzNy4xOSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiBmaWxsPSIjRkVGRkREIi8+PHBhdGggZD0iTTQwMC42NCwzMzcuMTkgTDQwMC42NCwzNDcuMTkgTDQxMC42NCwzNDcuMTkgTDQwMC42NCwzMzcuMTkiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgZmlsbD0iI0ZFRkZERCIvPjx0ZXh0IHg9IjIxMy42NCIgeT0iMzU0LjI1NyIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMyIgdGV4dExlbmd0aD0iMTgyIj7mlrDjgZfjgYTlm7PlvaLjgpLov73liqDjgZnjgovloLTlkIjjga/jgIE8L3RleHQ+PHRleHQgeD0iMjEzLjY0IiB5PSIzNjkuMzkiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTMiIHRleHRMZW5ndGg9IjE0NS4yODUiPuWFqOOBpuOBrlZpc2l0b3LjgpLmm7TmlrDjgZnjgos8L3RleHQ+PHRleHQgeD0iMjEzLjY0IiB5PSIzODQuNTIzIiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjEzIiB0ZXh0TGVuZ3RoPSIxMDQiPuW/heimgeOBjOOBguOCiuOBvuOBmeOAgjwvdGV4dD48L2c+PCEtLWxpbmsganNvbiB0byBjaXJjbGUtLT48ZyBjbGFzcz0ibGluayIgZGF0YS1lbnRpdHktMT0iZW50MDAwNiIgZGF0YS1lbnRpdHktMj0iZW50MDAwMiIgaWQ9ImxuazEwIiBkYXRhLXNvdXJjZS1saW5lPSIzOSIgZGF0YS1saW5rLXR5cGU9ImRlcGVuZGVuY3kiPjxwYXRoIGQ9Ik0xNTMuNDYsMTA1LjU3IEMxNjYuMDgsMTE0LjUgMTgwLjYxLDEyMy4zOSAxOTUuMTQsMTI5LjMgQzIxNC43NywxMzcuMjggMjI0LjA5LDEyNi4yMSAyNDIuMTQsMTM3LjMgQzI2MS45NiwxNDkuNDcgMjc1LjIwNywxNjUuNjE0IDI4Ni41MTcsMTgzLjk2NCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIgZmlsbD0ibm9uZSIgaWQ9Impzb24tdG8tY2lyY2xlIiBjb2RlTGluZT0iMzkiLz48cG9seWdvbiBwb2ludHM9IjI4OS4xNCwxODguMjIsMjg3LjgyMywxNzguNDYsMjg2LjUxNywxODMuOTY0LDI4MS4wMTMsMTgyLjY1NywyODkuMTQsMTg4LjIyIiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjwvZz48IS0tbGluayBqc29uIHRvIHNxdWFyZS0tPjxnIGNsYXNzPSJsaW5rIiBkYXRhLWVudGl0eS0xPSJlbnQwMDA2IiBkYXRhLWVudGl0eS0yPSJlbnQwMDAzIiBpZD0ibG5rMTEiIGRhdGEtc291cmNlLWxpbmU9IjQwIiBkYXRhLWxpbmstdHlwZT0iZGVwZW5kZW5jeSI+PHBhdGggZD0iTTE1MS44NSwxMDUuNzkgQzE2NC43MSwxMTUuMDggMTc5LjgsMTI0LjEzIDE5NS4xNCwxMjkuMyBDMjMxLjE5LDE0MS40NSAzMzMuMTMsMTE4LjQxIDM2Ni4xNCwxMzcuMyBDMzg1LjgzLDE0OC41NyAzOTcuODI3LDE2NC45MzIgNDA3LjM4NywxODMuNzYyIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7IiBmaWxsPSJub25lIiBpZD0ianNvbi10by1zcXVhcmUiIGNvZGVMaW5lPSI0MCIvPjxwb2x5Z29uIHBvaW50cz0iNDA5LjY1LDE4OC4yMiw0MDkuMTQyLDE3OC4zODQsNDA3LjM4NywxODMuNzYyLDQwMi4wMDksMTgyLjAwNiw0MDkuNjUsMTg4LjIyIiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjwvZz48IS0tbGluayBqc29uIHRvIHJlY3RhbmdsZS0tPjxnIGNsYXNzPSJsaW5rIiBkYXRhLWVudGl0eS0xPSJlbnQwMDA2IiBkYXRhLWVudGl0eS0yPSJlbnQwMDA0IiBpZD0ibG5rMTIiIGRhdGEtc291cmNlLWxpbmU9IjQxIiBkYXRhLWxpbmstdHlwZT0iZGVwZW5kZW5jeSI+PHBhdGggZD0iTTE1MS4zOSwxMDUuNjcgQzE2NC4zMywxMTUuMDggMTc5LjU5LDEyNC4yMiAxOTUuMTQsMTI5LjMgQzIyNS43OSwxMzkuMyA0NTYuNSwxMjIuNTEgNDg1LjE0LDEzNy4zIEM1MDMuMjksMTQ2LjY4IDUxNS4xNTMsMTU5LjE5NSA1MjYuMTIzLDE3NS43MDUiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiIGZpbGw9Im5vbmUiIGlkPSJqc29uLXRvLXJlY3RhbmdsZSIgY29kZUxpbmU9IjQxIi8+PHBvbHlnb24gcG9pbnRzPSI1MjguODksMTc5Ljg3LDUyNy4yNDEsMTcwLjE2LDUyNi4xMjMsMTc1LjcwNSw1MjAuNTc4LDE3NC41ODgsNTI4Ljg5LDE3OS44NyIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48L2c+PCEtLWxpbmsgeG1sIHRvIGNpcmNsZS0tPjxnIGNsYXNzPSJsaW5rIiBkYXRhLWVudGl0eS0xPSJlbnQwMDA3IiBkYXRhLWVudGl0eS0yPSJlbnQwMDAyIiBpZD0ibG5rMTMiIGRhdGEtc291cmNlLWxpbmU9IjQyIiBkYXRhLWxpbmstdHlwZT0iZGVwZW5kZW5jeSI+PHBhdGggZD0iTTQ4Ni45MSwxMDUuNjEgQzQ3NC40NSwxMTQuNzcgNDU5LjksMTIzLjc5IDQ0NS4xNCwxMjkuMyBDNDExLjY3LDE0MS44MSAzOTUuNDUsMTE4LjM4IDM2NS4xNCwxMzcuMyBDMzQ2LjM0LDE0OS4wNCAzMzUuMDQxLDE2NS4xNDEgMzI2LjAzMSwxODMuNzMxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7IiBmaWxsPSJub25lIiBpZD0ieG1sLXRvLWNpcmNsZSIgY29kZUxpbmU9IjQyIi8+PHBvbHlnb24gcG9pbnRzPSIzMjMuODUsMTg4LjIzLDMzMS4zNzUsMTgxLjg3NiwzMjYuMDMxLDE4My43MzEsMzI0LjE3NiwxNzguMzg3LDMyMy44NSwxODguMjMiIGZpbGw9IiMxODE4MTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PC9nPjwhLS1saW5rIHhtbCB0byBzcXVhcmUtLT48ZyBjbGFzcz0ibGluayIgZGF0YS1lbnRpdHktMT0iZW50MDAwNyIgZGF0YS1lbnRpdHktMj0iZW50MDAwMyIgaWQ9ImxuazE0IiBkYXRhLXNvdXJjZS1saW5lPSI0MyIgZGF0YS1saW5rLXR5cGU9ImRlcGVuZGVuY3kiPjxwYXRoIGQ9Ik01MDMuMDcsMTA1LjYxIEM0ODcuODQsMTI5LjQ4IDQ2OS40OSwxNTguMjQ1IDQ1My4xMSwxODMuOTE1IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7IiBmaWxsPSJub25lIiBpZD0ieG1sLXRvLXNxdWFyZSIgY29kZUxpbmU9IjQzIi8+PHBvbHlnb24gcG9pbnRzPSI0NTAuNDIsMTg4LjEzLDQ1OC42MzMsMTgyLjY5NSw0NTMuMTEsMTgzLjkxNSw0NTEuODg5LDE3OC4zOTEsNDUwLjQyLDE4OC4xMyIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48L2c+PCEtLWxpbmsgeG1sIHRvIHJlY3RhbmdsZS0tPjxnIGNsYXNzPSJsaW5rIiBkYXRhLWVudGl0eS0xPSJlbnQwMDA3IiBkYXRhLWVudGl0eS0yPSJlbnQwMDA0IiBpZD0ibG5rMTUiIGRhdGEtc291cmNlLWxpbmU9IjQ0IiBkYXRhLWxpbmstdHlwZT0iZGVwZW5kZW5jeSI+PHBhdGggZD0iTTUyOS4yOSwxMDUuNjEgQzUzMy40NywxMjcuMDIgNTM4LjEyMiwxNTAuODUzIDU0Mi44NTIsMTc1LjA4MyIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIgZmlsbD0ibm9uZSIgaWQ9InhtbC10by1yZWN0YW5nbGUiIGNvZGVMaW5lPSI0NCIvPjxwb2x5Z29uIHBvaW50cz0iNTQzLjgxLDE3OS45OSw1NDYuMDEyLDE3MC4zOSw1NDIuODUyLDE3NS4wODMsNTM4LjE2LDE3MS45MjMsNTQzLjgxLDE3OS45OSIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48L2c+PCEtLWxpbmsgYXJlYSB0byBjaXJjbGUtLT48ZyBjbGFzcz0ibGluayIgZGF0YS1lbnRpdHktMT0iZW50MDAwOCIgZGF0YS1lbnRpdHktMj0iZW50MDAwMiIgaWQ9ImxuazE2IiBkYXRhLXNvdXJjZS1saW5lPSI0NSIgZGF0YS1saW5rLXR5cGU9ImRlcGVuZGVuY3kiPjxwYXRoIGQ9Ik02NTcuNTIsMTA1Ljc4IEM2NDAuMzMsMTE1LjEzIDYyMC41LDEyNC4yMiA2MDEuMTQsMTI5LjMgQzU3NS43NywxMzUuOTcgMzg3Ljg0LDEyNC4xNSAzNjUuMTQsMTM3LjMgQzM0NS44MSwxNDguNSAzMzQuMzgyLDE2NC44MDIgMzI1LjQ1MiwxODMuNjQyIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7IiBmaWxsPSJub25lIiBpZD0iYXJlYS10by1jaXJjbGUiIGNvZGVMaW5lPSI0NSIvPjxwb2x5Z29uIHBvaW50cz0iMzIzLjMxLDE4OC4xNiwzMzAuNzc5LDE4MS43NDEsMzI1LjQ1MiwxODMuNjQyLDMyMy41NSwxNzguMzE0LDMyMy4zMSwxODguMTYiIGZpbGw9IiMxODE4MTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PC9nPjwhLS1saW5rIGFyZWEgdG8gc3F1YXJlLS0+PGcgY2xhc3M9ImxpbmsiIGRhdGEtZW50aXR5LTE9ImVudDAwMDgiIGRhdGEtZW50aXR5LTI9ImVudDAwMDMiIGlkPSJsbmsxNyIgZGF0YS1zb3VyY2UtbGluZT0iNDYiIGRhdGEtbGluay10eXBlPSJkZXBlbmRlbmN5Ij48cGF0aCBkPSJNNjU2Ljg4LDEwNS42OCBDNjM5LjgxLDExNC45IDYyMC4yMSwxMjMuOTQgNjAxLjE0LDEyOS4zIEM1NzYuMDUsMTM2LjM1IDUwNi42MiwxMjQuMTEgNDg0LjE0LDEzNy4zIEM0NjQuNTgsMTQ4Ljc4IDQ1Mi42MDQsMTY1LjE1NyA0NDMuMDE0LDE4My45MzciIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiIGZpbGw9Im5vbmUiIGlkPSJhcmVhLXRvLXNxdWFyZSIgY29kZUxpbmU9IjQ2Ii8+PHBvbHlnb24gcG9pbnRzPSI0NDAuNzQsMTg4LjM5LDQ0OC4zOTUsMTgyLjE5NCw0NDMuMDE0LDE4My45MzcsNDQxLjI3MSwxNzguNTU1LDQ0MC43NCwxODguMzkiIGZpbGw9IiMxODE4MTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PC9nPjwhLS1saW5rIGFyZWEgdG8gcmVjdGFuZ2xlLS0+PGcgY2xhc3M9ImxpbmsiIGRhdGEtZW50aXR5LTE9ImVudDAwMDgiIGRhdGEtZW50aXR5LTI9ImVudDAwMDQiIGlkPSJsbmsxOCIgZGF0YS1zb3VyY2UtbGluZT0iNDciIGRhdGEtbGluay10eXBlPSJkZXBlbmRlbmN5Ij48cGF0aCBkPSJNNjc1LjYxLDEwNS42MSBDNjU0LjE0LDEyNy4wMiA2MjguODYsMTUyLjIyOSA2MDQuNTcsMTc2LjQ1OSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIgZmlsbD0ibm9uZSIgaWQ9ImFyZWEtdG8tcmVjdGFuZ2xlIiBjb2RlTGluZT0iNDciLz48cG9seWdvbiBwb2ludHM9IjYwMS4wMywxNzkuOTksNjEwLjIyNywxNzYuNDY2LDYwNC41NywxNzYuNDU5LDYwNC41NzcsMTcwLjgwMiw2MDEuMDMsMTc5Ljk5IiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjwvZz48IS0tbGluayBwZXJpbWV0ZXIgdG8gY2lyY2xlLS0+PGcgY2xhc3M9ImxpbmsiIGRhdGEtZW50aXR5LTE9ImVudDAwMDkiIGRhdGEtZW50aXR5LTI9ImVudDAwMDIiIGlkPSJsbmsxOSIgZGF0YS1zb3VyY2UtbGluZT0iNDgiIGRhdGEtbGluay10eXBlPSJkZXBlbmRlbmN5Ij48cGF0aCBkPSJNMzE3Ljg5LDEwNS42MSBDMzE2LjE4LDEyOS40OCAzMTQuMTc3LDE1Ny40NzMgMzEyLjMzNywxODMuMTQzIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7IiBmaWxsPSJub25lIiBpZD0icGVyaW1ldGVyLXRvLWNpcmNsZSIgY29kZUxpbmU9IjQ4Ii8+PHBvbHlnb24gcG9pbnRzPSIzMTEuOTgsMTg4LjEzLDMxNi42MTMsMTc5LjQzOSwzMTIuMzM3LDE4My4xNDMsMzA4LjYzNCwxNzguODY3LDMxMS45OCwxODguMTMiIGZpbGw9IiMxODE4MTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PC9nPjwhLS1saW5rIHBlcmltZXRlciB0byBzcXVhcmUtLT48ZyBjbGFzcz0ibGluayIgZGF0YS1lbnRpdHktMT0iZW50MDAwOSIgZGF0YS1lbnRpdHktMj0iZW50MDAwMyIgaWQ9ImxuazIwIiBkYXRhLXNvdXJjZS1saW5lPSI0OSIgZGF0YS1saW5rLXR5cGU9ImRlcGVuZGVuY3kiPjxwYXRoIGQ9Ik0zNDMuNjMsMTA1LjczIEMzNTAuOTUsMTE1Ljc0IDM1OC45OCwxMjYuOTIgMzY2LjE0LDEzNy4zIEMzNzcuNTMsMTUzLjgxIDM4Ni45OTcsMTY4LjEyIDM5Ny4zMDcsMTg0LjA4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7IiBmaWxsPSJub25lIiBpZD0icGVyaW1ldGVyLXRvLXNxdWFyZSIgY29kZUxpbmU9IjQ5Ii8+PHBvbHlnb24gcG9pbnRzPSI0MDAuMDIsMTg4LjI4LDM5OC40OTYsMTc4LjU1LDM5Ny4zMDcsMTg0LjA4LDM5MS43NzcsMTgyLjg5MSw0MDAuMDIsMTg4LjI4IiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjwvZz48IS0tbGluayBwZXJpbWV0ZXIgdG8gcmVjdGFuZ2xlLS0+PGcgY2xhc3M9ImxpbmsiIGRhdGEtZW50aXR5LTE9ImVudDAwMDkiIGRhdGEtZW50aXR5LTI9ImVudDAwMDQiIGlkPSJsbmsyMSIgZGF0YS1zb3VyY2UtbGluZT0iNTAiIGRhdGEtbGluay10eXBlPSJkZXBlbmRlbmN5Ij48cGF0aCBkPSJNMzg0LjMxLDEwNS42NyBDNDAzLjU0LDExNC4yMyA0MjQuOSwxMjIuOSA0NDUuMTQsMTI5LjMgQzQ2Mi40MywxMzQuNzcgNDY5LjgsMTI3LjY0IDQ4NS4xNCwxMzcuMyBDNTAxLjk0LDE0Ny44NyA1MTMuMjIsMTYwLjA2NSA1MjQuMTcsMTc1LjkzNSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIgZmlsbD0ibm9uZSIgaWQ9InBlcmltZXRlci10by1yZWN0YW5nbGUiIGNvZGVMaW5lPSI1MCIvPjxwb2x5Z29uIHBvaW50cz0iNTI3LjAxLDE4MC4wNSw1MjUuMTkxLDE3MC4zNzEsNTI0LjE3LDE3NS45MzUsNTE4LjYwNiwxNzQuOTE0LDUyNy4wMSwxODAuMDUiIGZpbGw9IiMxODE4MTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PC9nPjw/cGxhbnR1bWwtc3JjIFBMOUZZbkNuN0J0ZEt1SVVUZjQxcHRpRzVsNlc5dDUxbDZSSlIxanRQWjhjQU9nb2kxY2pvZ2ZHa2swVkxkMUhnT0JHNVRvQlh6ZUY0ckZ4Q0twSVAyUWJqel94dlJzTnpwOFozY2JQOE91QVk3Q2FuQXdLZEV1RjlCYzlNUmI3N25EdTVPMEF1S0ZLOHgxcDhvUzVBUU0wTS1SaWJ2Ynp0a3gwOXkzaE9FU3d2SldkN09XNG43d3FIclRzVGgzYjQtdWNaaGZxOEMwSFk4Z3oxbUY0TG1oWG52TDJpWWhCb081cWl3MVRhWVprNDJuSHNHbE55OFdzVEd6ZkxfUlRxMlVxcnZWTXVZWWZTUFNBQVhjdERIUWRSX3hFRmdPclJXYk1YZERfb05zQmRSemFjSGt0SDF6TFAzbDlUQV84S193WjhXenFFc3NvVHBiMUFUc3NIZXdGS091N0VQOGFTdmpEdE10MlFLN2lJd1JZQVl4TjdQZnJRc0VEVjk0aWtuUS1KZWpOUnpfWXZiYzF3djhlOFdvMjI1ay1CdkM4NlhtSzNNdWJST0w0anh1Q3VsTGJ3bTFBOVdkU1ByQW8waDgzX3k2MDZKcUIzd05MWEhiLXJzZ1lyTkpycS1md2hra2wta2F4aE51MFNfNTdnbS13VmNMVUpGd0Rka2p3UkFRVmJiLTZNamJaVnRIU1d5TlJkbnd0ZGpGYlY2UEVwaEx3UlFRXzUtekZqVmVNa0FKaUdmVGU4clZlcmRaNUNFRGV2TEVTTnZoSEl2alA3b2xHdjh4TnJrRjVzUUt0UzVuV3ZpRmJIRGFDTWpNd0ZjZHBuV3BfMEcwMD8+PC9nPjwvc3ZnPg==" class="uml" alt="uml diagram" title="" /></p>
+<h2 id="8">8. シーケンス図<a class="headerlink" href="#8" title="Permanent link">&para;</a></h2>
+<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2ZXJzaW9uPSIxLjEiIGRhdGEtZGlhZ3JhbS10eXBlPSJTRVFVRU5DRSIgc3R5bGU9IndpZHRoOjUyMXB4O2hlaWdodDo2NzdweDtiYWNrZ3JvdW5kOiNGRkZGRkY7IiB3aWR0aD0iNTIxcHgiIGhlaWdodD0iNjc3cHgiIHZpZXdCb3g9IjAgMCA1MjEgNjc3IiB6b29tQW5kUGFuPSJtYWduaWZ5IiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBjb250ZW50U3R5bGVUeXBlPSJ0ZXh0L2NzcyI+PD9wbGFudHVtbCAxLjIwMjYuMTA/PjxkZWZzLz48ZyBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgbGVuZ3RoQWRqdXN0PSJzcGFjaW5nIj48cmVjdCB4PSIzMTQuOTU3IiB5PSI0MzEuNjI1IiB3aWR0aD0iMTg2LjEyNCIgaGVpZ2h0PSI2OS4yNjYiIGZpbGw9Im5vbmUiIHN0eWxlPSJzdHJva2U6IzAwMDtzdHJva2Utd2lkdGg6MS41OyIvPjxnIGNsYXNzPSJwYXJ0aWNpcGFudC1saWZlbGluZSIgZGF0YS1xdWFsaWZpZWQtbmFtZT0iQ2xpZW50IiBkYXRhLWVudGl0eS11aWQ9InBhcnQxIiBpZD0icGFydDEtbGlmZWxpbmUiIGRhdGEtc291cmNlLWxpbmU9IjEiPjxnPjx0aXRsZT5DbGllbnQ8L3RpdGxlPjxyZWN0IHg9IjI5Ljc2NSIgeT0iODYuMjk3IiB3aWR0aD0iOCIgaGVpZ2h0PSI1MDMuOTkyIiBmaWxsPSIjMDAwIiBmaWxsLW9wYWNpdHk9IjAiLz48bGluZSB4MT0iMzMuMjY1IiB5MT0iODYuMjk3IiB4Mj0iMzMuMjY1IiB5Mj0iNTkwLjI4OSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7c3Ryb2tlLWRhc2hhcnJheTo1LDU7Ii8+PC9nPjwvZz48ZyBjbGFzcz0icGFydGljaXBhbnQtbGlmZWxpbmUiIGRhdGEtcXVhbGlmaWVkLW5hbWU9InNoYXBlIiBkYXRhLWVudGl0eS11aWQ9InBhcnQyIiBpZD0icGFydDItbGlmZWxpbmUiIGRhdGEtc291cmNlLWxpbmU9IjIiPjxnPjx0aXRsZT5TaGFwZTwvdGl0bGU+PHJlY3QgeD0iOTUuMzAzIiB5PSI4Ni4yOTciIHdpZHRoPSI4IiBoZWlnaHQ9IjUwMy45OTIiIGZpbGw9IiMwMDAiIGZpbGwtb3BhY2l0eT0iMCIvPjxsaW5lIHgxPSI5OC44MDMiIHkxPSI4Ni4yOTciIHgyPSI5OC44MDMiIHkyPSI1OTAuMjg5IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTtzdHJva2UtZGFzaGFycmF5OjUsNTsiLz48L2c+PC9nPjxnIGNsYXNzPSJwYXJ0aWNpcGFudC1saWZlbGluZSIgZGF0YS1xdWFsaWZpZWQtbmFtZT0ianNvbiIgZGF0YS1lbnRpdHktdWlkPSJwYXJ0MyIgaWQ9InBhcnQzLWxpZmVsaW5lIiBkYXRhLXNvdXJjZS1saW5lPSIzIj48Zz48dGl0bGU+SnNvblZpc2l0b3I8L3RpdGxlPjxyZWN0IHg9IjIyOC4zMDMiIHk9Ijg2LjI5NyIgd2lkdGg9IjgiIGhlaWdodD0iNTAzLjk5MiIgZmlsbD0iIzAwMCIgZmlsbC1vcGFjaXR5PSIwIi8+PGxpbmUgeDE9IjIzMS44MDMiIHkxPSI4Ni4yOTciIHgyPSIyMzEuODAzIiB5Mj0iNTkwLjI4OSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7c3Ryb2tlLWRhc2hhcnJheTo1LDU7Ii8+PC9nPjwvZz48Zz48dGl0bGU+PC90aXRsZT48cmVjdCB4PSIyMjYuODAzIiB5PSIxNTguNTYzIiB3aWR0aD0iMTAiIGhlaWdodD0iNTguMjY2IiBmaWxsPSIjRkZGIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PC9nPjxnIGNsYXNzPSJwYXJ0aWNpcGFudC1saWZlbGluZSIgZGF0YS1xdWFsaWZpZWQtbmFtZT0iYXJlYSIgZGF0YS1lbnRpdHktdWlkPSJwYXJ0NCIgaWQ9InBhcnQ0LWxpZmVsaW5lIiBkYXRhLXNvdXJjZS1saW5lPSI0Ij48Zz48dGl0bGU+QXJlYVZpc2l0b3I8L3RpdGxlPjxyZWN0IHg9IjMyNy40NTciIHk9Ijg2LjI5NyIgd2lkdGg9IjgiIGhlaWdodD0iNTAzLjk5MiIgZmlsbD0iIzAwMCIgZmlsbC1vcGFjaXR5PSIwIi8+PGxpbmUgeDE9IjMzMC45NTciIHkxPSI4Ni4yOTciIHgyPSIzMzAuOTU3IiB5Mj0iNTkwLjI4OSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7c3Ryb2tlLWRhc2hhcnJheTo1LDU7Ii8+PC9nPjwvZz48Zz48dGl0bGU+PC90aXRsZT48cmVjdCB4PSIzMjUuOTU3IiB5PSIyODkuMDk0IiB3aWR0aD0iMTAiIGhlaWdodD0iNTguMjY2IiBmaWxsPSIjRkZGIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PC9nPjxnPjx0aXRsZT48L3RpdGxlPjxyZWN0IHg9IjMyNS45NTciIHk9IjQxOS42MjUiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxMTYuMzk4IiBmaWxsPSIjRkZGIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PC9nPjxnIGNsYXNzPSJwYXJ0aWNpcGFudCBwYXJ0aWNpcGFudC1oZWFkIiBkYXRhLXF1YWxpZmllZC1uYW1lPSJDbGllbnQiIGRhdGEtZW50aXR5LXVpZD0icGFydDEiIGlkPSJwYXJ0MS1oZWFkIiBkYXRhLXNvdXJjZS1saW5lPSIxIj48dGV4dCB4PSIxMCIgeT0iODIuOTk1IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSI0MC41MyI+Q2xpZW50PC90ZXh0PjxlbGxpcHNlIGN4PSIzMy4yNjUiIGN5PSIxOC41IiByeD0iOCIgcnk9IjgiIGZpbGw9IiNFMkUyRjAiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIvPjxwYXRoIGQ9Ik0zMy4yNjUsMjYuNSBMMzMuMjY1LDUzLjUgTTIwLjI2NSwzNC41IEw0Ni4yNjUsMzQuNSBNMzMuMjY1LDUzLjUgTDIwLjI2NSw2OC41IE0zMy4yNjUsNTMuNSBMNDYuMjY1LDY4LjUiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgZmlsbD0ibm9uZSIvPjwvZz48ZyBjbGFzcz0icGFydGljaXBhbnQgcGFydGljaXBhbnQtaGVhZCIgZGF0YS1xdWFsaWZpZWQtbmFtZT0ic2hhcGUiIGRhdGEtZW50aXR5LXVpZD0icGFydDIiIGlkPSJwYXJ0Mi1oZWFkIiBkYXRhLXNvdXJjZS1saW5lPSIyIj48cmVjdCB4PSI2Ni41MyIgeT0iMzguNzAzIiB3aWR0aD0iNjQuNTQ1IiBoZWlnaHQ9IjQ2LjU5NCIgZmlsbD0iI0UyRTJGMCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiByeD0iMi41IiByeT0iMi41Ii8+PHRleHQgeD0iNzYuODgzIiB5PSI1OC42OTgiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjQzLjgzOSI+U2hhcGU8L3RleHQ+PHRleHQgeD0iNzMuNTMiIHk9Ijc0Ljk5NSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iNTAuNTQ1Ij4oQ2lyY2xlKTwvdGV4dD48L2c+PGcgY2xhc3M9InBhcnRpY2lwYW50IHBhcnRpY2lwYW50LWhlYWQiIGRhdGEtcXVhbGlmaWVkLW5hbWU9Impzb24iIGRhdGEtZW50aXR5LXVpZD0icGFydDMiIGlkPSJwYXJ0My1oZWFkIiBkYXRhLXNvdXJjZS1saW5lPSIzIj48cmVjdCB4PSIxODguMTQyIiB5PSI1NSIgd2lkdGg9Ijg3LjMyMiIgaGVpZ2h0PSIzMC4yOTciIGZpbGw9IiNFMkUyRjAiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgcng9IjIuNSIgcnk9IjIuNSIvPjx0ZXh0IHg9IjE5NS4xNDIiIHk9Ijc0Ljk5NSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iNzMuMzIyIj5Kc29uVmlzaXRvcjwvdGV4dD48L2c+PGcgY2xhc3M9InBhcnRpY2lwYW50IHBhcnRpY2lwYW50LWhlYWQiIGRhdGEtcXVhbGlmaWVkLW5hbWU9ImFyZWEiIGRhdGEtZW50aXR5LXVpZD0icGFydDQiIGlkPSJwYXJ0NC1oZWFkIiBkYXRhLXNvdXJjZS1saW5lPSI0Ij48cmVjdCB4PSIyODUuNDY0IiB5PSI1NSIgd2lkdGg9IjkwLjk4NiIgaGVpZ2h0PSIzMC4yOTciIGZpbGw9IiNFMkUyRjAiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgcng9IjIuNSIgcnk9IjIuNSIvPjx0ZXh0IHg9IjI5Mi40NjQiIHk9Ijc0Ljk5NSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iNzYuOTg2Ij5BcmVhVmlzaXRvcjwvdGV4dD48L2c+PGcgY2xhc3M9InBhcnRpY2lwYW50IHBhcnRpY2lwYW50LXRhaWwiIGRhdGEtcXVhbGlmaWVkLW5hbWU9IkNsaWVudCIgZGF0YS1lbnRpdHktdWlkPSJwYXJ0MSIgaWQ9InBhcnQxLXRhaWwiIGRhdGEtc291cmNlLWxpbmU9IjEiPjx0ZXh0IHg9IjEwIiB5PSI2MDMuMjg0IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSI0MC41MyI+Q2xpZW50PC90ZXh0PjxlbGxpcHNlIGN4PSIzMy4yNjUiIGN5PSI2MTUuMDg2IiByeD0iOCIgcnk9IjgiIGZpbGw9IiNFMkUyRjAiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIvPjxwYXRoIGQ9Ik0zMy4yNjUsNjIzLjA4NiBMMzMuMjY1LDY1MC4wODYgTTIwLjI2NSw2MzEuMDg2IEw0Ni4yNjUsNjMxLjA4NiBNMzMuMjY1LDY1MC4wODYgTDIwLjI2NSw2NjUuMDg2IE0zMy4yNjUsNjUwLjA4NiBMNDYuMjY1LDY2NS4wODYiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgZmlsbD0ibm9uZSIvPjwvZz48ZyBjbGFzcz0icGFydGljaXBhbnQgcGFydGljaXBhbnQtdGFpbCIgZGF0YS1xdWFsaWZpZWQtbmFtZT0ic2hhcGUiIGRhdGEtZW50aXR5LXVpZD0icGFydDIiIGlkPSJwYXJ0Mi10YWlsIiBkYXRhLXNvdXJjZS1saW5lPSIyIj48cmVjdCB4PSI2Ni41MyIgeT0iNTkwLjI4OSIgd2lkdGg9IjY0LjU0NSIgaGVpZ2h0PSI0Ni41OTQiIGZpbGw9IiNFMkUyRjAiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgcng9IjIuNSIgcnk9IjIuNSIvPjx0ZXh0IHg9Ijc2Ljg4MyIgeT0iNjEwLjI4NCIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iNDMuODM5Ij5TaGFwZTwvdGV4dD48dGV4dCB4PSI3My41MyIgeT0iNjI2LjU4MSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iNTAuNTQ1Ij4oQ2lyY2xlKTwvdGV4dD48L2c+PGcgY2xhc3M9InBhcnRpY2lwYW50IHBhcnRpY2lwYW50LXRhaWwiIGRhdGEtcXVhbGlmaWVkLW5hbWU9Impzb24iIGRhdGEtZW50aXR5LXVpZD0icGFydDMiIGlkPSJwYXJ0My10YWlsIiBkYXRhLXNvdXJjZS1saW5lPSIzIj48cmVjdCB4PSIxODguMTQyIiB5PSI1OTAuMjg5IiB3aWR0aD0iODcuMzIyIiBoZWlnaHQ9IjMwLjI5NyIgZmlsbD0iI0UyRTJGMCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiByeD0iMi41IiByeT0iMi41Ii8+PHRleHQgeD0iMTk1LjE0MiIgeT0iNjEwLjI4NCIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iNzMuMzIyIj5Kc29uVmlzaXRvcjwvdGV4dD48L2c+PGcgY2xhc3M9InBhcnRpY2lwYW50IHBhcnRpY2lwYW50LXRhaWwiIGRhdGEtcXVhbGlmaWVkLW5hbWU9ImFyZWEiIGRhdGEtZW50aXR5LXVpZD0icGFydDQiIGlkPSJwYXJ0NC10YWlsIiBkYXRhLXNvdXJjZS1saW5lPSI0Ij48cmVjdCB4PSIyODUuNDY0IiB5PSI1OTAuMjg5IiB3aWR0aD0iOTAuOTg2IiBoZWlnaHQ9IjMwLjI5NyIgZmlsbD0iI0UyRTJGMCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiByeD0iMi41IiByeT0iMi41Ii8+PHRleHQgeD0iMjkyLjQ2NCIgeT0iNjEwLjI4NCIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iNzYuOTg2Ij5BcmVhVmlzaXRvcjwvdGV4dD48L2c+PHJlY3QgeD0iMTAiIHk9IjExNC44NjMiIHdpZHRoPSI1MDAuMDgxIiBoZWlnaHQ9IjMiIGZpbGw9IiNFRUUiIHN0eWxlPSJzdHJva2U6I0VFRTtzdHJva2Utd2lkdGg6MTsiLz48bGluZSB4MT0iMTAiIHkxPSIxMTQuODYzIiB4Mj0iNTEwLjA4MSIgeTI9IjExNC44NjMiIHN0eWxlPSJzdHJva2U6IzAwMDtzdHJva2Utd2lkdGg6MTsiLz48bGluZSB4MT0iMTAiIHkxPSIxMTcuODYzIiB4Mj0iNTEwLjA4MSIgeTI9IjExNy44NjMiIHN0eWxlPSJzdHJva2U6IzAwMDtzdHJva2Utd2lkdGg6MTsiLz48cmVjdCB4PSIyMTkuNzEyIiB5PSIxMDQuMjk3IiB3aWR0aD0iODAuNjU3IiBoZWlnaHQ9IjIzLjEzMyIgZmlsbD0iI0VFRSIgc3R5bGU9InN0cm9rZTojMDAwO3N0cm9rZS13aWR0aDoyOyIvPjx0ZXh0IHg9IjIyNS43MTIiIHk9IjEyMC4zNjQiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTMiIHRleHRMZW5ndGg9IjYyLjEzMSIgZm9udC13ZWlnaHQ9IjcwMCI+SlNPTuWkieaPmzwvdGV4dD48ZyBjbGFzcz0ibWVzc2FnZSIgZGF0YS1lbnRpdHktMT0icGFydDEiIGRhdGEtZW50aXR5LTI9InBhcnQzIiBpZD0ibXNnMSIgZGF0YS1zb3VyY2UtbGluZT0iNyI+PHBvbHlnb24gcG9pbnRzPSIyMTQuODAzLDE1NC41NjMsMjI0LjgwMywxNTguNTYzLDIxNC44MDMsMTYyLjU2MywyMTguODAzLDE1OC41NjMiIGZpbGw9IiMxODE4MTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PGxpbmUgeDE9IjMzLjI2NSIgeTE9IjE1OC41NjMiIHgyPSIyMjAuODAzIiB5Mj0iMTU4LjU2MyIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjx0ZXh0IHg9IjQwLjI2NSIgeT0iMTUzLjQ5NyIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMyIgdGV4dExlbmd0aD0iODkuMzI0Ij50by1qc29uKGNpcmNsZSk8L3RleHQ+PC9nPjxnIGNsYXNzPSJtZXNzYWdlIiBkYXRhLWVudGl0eS0xPSJwYXJ0MyIgZGF0YS1lbnRpdHktMj0icGFydDIiIGlkPSJtc2cyIiBkYXRhLXNvdXJjZS1saW5lPSI5Ij48cG9seWdvbiBwb2ludHM9IjEwOS44MDMsMTgzLjY5NSw5OS44MDMsMTg3LjY5NSwxMDkuODAzLDE5MS42OTUsMTA1LjgwMywxODcuNjk1IiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjxsaW5lIHgxPSIxMDMuODAzIiB5MT0iMTg3LjY5NSIgeDI9IjIyNS44MDMiIHkyPSIxODcuNjk1IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PHRleHQgeD0iMTE1LjgwMyIgeT0iMTgyLjYyOSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMyIgdGV4dExlbmd0aD0iMTA0Ij7lnovjgafjg4fjgqPjgrnjg5Hjg4Pjg4E8L3RleHQ+PC9nPjxnIGNsYXNzPSJtZXNzYWdlIiBkYXRhLWVudGl0eS0xPSJwYXJ0MyIgZGF0YS1lbnRpdHktMj0icGFydDEiIGlkPSJtc2czIiBkYXRhLXNvdXJjZS1saW5lPSIxMCI+PHBvbHlnb24gcG9pbnRzPSI0NC4yNjUsMjEyLjgyOCwzNC4yNjUsMjE2LjgyOCw0NC4yNjUsMjIwLjgyOCw0MC4yNjUsMjE2LjgyOCIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48bGluZSB4MT0iMzguMjY1IiB5MT0iMjE2LjgyOCIgeDI9IjIyNS44MDMiIHkyPSIyMTYuODI4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWRhc2hhcnJheToyLDI7Ii8+PHRleHQgeD0iNTAuMjY1IiB5PSIyMTEuNzYyIiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjEzIiB0ZXh0TGVuZ3RoPSI3MS4wNDMiPkpTT07mloflrZfliJc8L3RleHQ+PC9nPjxyZWN0IHg9IjEwIiB5PSIyNDUuMzk1IiB3aWR0aD0iNTAwLjA4MSIgaGVpZ2h0PSIzIiBmaWxsPSIjRUVFIiBzdHlsZT0ic3Ryb2tlOiNFRUU7c3Ryb2tlLXdpZHRoOjE7Ii8+PGxpbmUgeDE9IjEwIiB5MT0iMjQ1LjM5NSIgeDI9IjUxMC4wODEiIHkyPSIyNDUuMzk1IiBzdHlsZT0ic3Ryb2tlOiMwMDA7c3Ryb2tlLXdpZHRoOjE7Ii8+PGxpbmUgeDE9IjEwIiB5MT0iMjQ4LjM5NSIgeDI9IjUxMC4wODEiIHkyPSIyNDguMzk1IiBzdHlsZT0ic3Ryb2tlOiMwMDA7c3Ryb2tlLXdpZHRoOjE7Ii8+PHJlY3QgeD0iMjI0Ljc3OCIgeT0iMjM0LjgyOCIgd2lkdGg9IjcwLjUyNiIgaGVpZ2h0PSIyMy4xMzMiIGZpbGw9IiNFRUUiIHN0eWxlPSJzdHJva2U6IzAwMDtzdHJva2Utd2lkdGg6MjsiLz48dGV4dCB4PSIyMzAuNzc4IiB5PSIyNTAuODk1IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjEzIiB0ZXh0TGVuZ3RoPSI1MiIgZm9udC13ZWlnaHQ9IjcwMCI+6Z2i56mN6KiI566XPC90ZXh0PjxnIGNsYXNzPSJtZXNzYWdlIiBkYXRhLWVudGl0eS0xPSJwYXJ0MSIgZGF0YS1lbnRpdHktMj0icGFydDQiIGlkPSJtc2c0IiBkYXRhLXNvdXJjZS1saW5lPSIxNCI+PHBvbHlnb24gcG9pbnRzPSIzMTMuOTU3LDI4NS4wOTQsMzIzLjk1NywyODkuMDk0LDMxMy45NTcsMjkzLjA5NCwzMTcuOTU3LDI4OS4wOTQiIGZpbGw9IiMxODE4MTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PGxpbmUgeDE9IjMzLjI2NSIgeTE9IjI4OS4wOTQiIHgyPSIzMTkuOTU3IiB5Mj0iMjg5LjA5NCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjx0ZXh0IHg9IjQwLjI2NSIgeT0iMjg0LjAyOCIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMyIgdGV4dExlbmd0aD0iMTM3Ljc1NyI+Y2FsY3VsYXRlLWFyZWEoY2lyY2xlKTwvdGV4dD48L2c+PGcgY2xhc3M9Im1lc3NhZ2UiIGRhdGEtZW50aXR5LTE9InBhcnQ0IiBkYXRhLWVudGl0eS0yPSJwYXJ0MiIgaWQ9Im1zZzUiIGRhdGEtc291cmNlLWxpbmU9IjE2Ij48cG9seWdvbiBwb2ludHM9IjEwOS44MDMsMzE0LjIyNyw5OS44MDMsMzE4LjIyNywxMDkuODAzLDMyMi4yMjcsMTA1LjgwMywzMTguMjI3IiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjxsaW5lIHgxPSIxMDMuODAzIiB5MT0iMzE4LjIyNyIgeDI9IjMyNC45NTciIHkyPSIzMTguMjI3IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PHRleHQgeD0iMTE1LjgwMyIgeT0iMzEzLjE2MSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMyIgdGV4dExlbmd0aD0iMTA0Ij7lnovjgafjg4fjgqPjgrnjg5Hjg4Pjg4E8L3RleHQ+PC9nPjxnIGNsYXNzPSJtZXNzYWdlIiBkYXRhLWVudGl0eS0xPSJwYXJ0NCIgZGF0YS1lbnRpdHktMj0icGFydDEiIGlkPSJtc2c2IiBkYXRhLXNvdXJjZS1saW5lPSIxNyI+PHBvbHlnb24gcG9pbnRzPSI0NC4yNjUsMzQzLjM1OSwzNC4yNjUsMzQ3LjM1OSw0NC4yNjUsMzUxLjM1OSw0MC4yNjUsMzQ3LjM1OSIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48bGluZSB4MT0iMzguMjY1IiB5MT0iMzQ3LjM1OSIgeDI9IjMyNC45NTciIHkyPSIzNDcuMzU5IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWRhc2hhcnJheToyLDI7Ii8+PHRleHQgeD0iNTAuMjY1IiB5PSIzNDIuMjkzIiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjEzIiB0ZXh0TGVuZ3RoPSIzOSI+6Z2i56mN5YCkPC90ZXh0PjwvZz48cmVjdCB4PSIxMCIgeT0iMzc1LjkyNiIgd2lkdGg9IjUwMC4wODEiIGhlaWdodD0iMyIgZmlsbD0iI0VFRSIgc3R5bGU9InN0cm9rZTojRUVFO3N0cm9rZS13aWR0aDoxOyIvPjxsaW5lIHgxPSIxMCIgeTE9IjM3NS45MjYiIHgyPSI1MTAuMDgxIiB5Mj0iMzc1LjkyNiIgc3R5bGU9InN0cm9rZTojMDAwO3N0cm9rZS13aWR0aDoxOyIvPjxsaW5lIHgxPSIxMCIgeTE9IjM3OC45MjYiIHgyPSI1MTAuMDgxIiB5Mj0iMzc4LjkyNiIgc3R5bGU9InN0cm9rZTojMDAwO3N0cm9rZS13aWR0aDoxOyIvPjxyZWN0IHg9IjIwNS4yNzgiIHk9IjM2NS4zNTkiIHdpZHRoPSIxMDkuNTI2IiBoZWlnaHQ9IjIzLjEzMyIgZmlsbD0iI0VFRSIgc3R5bGU9InN0cm9rZTojMDAwO3N0cm9rZS13aWR0aDoyOyIvPjx0ZXh0IHg9IjIxMS4yNzgiIHk9IjM4MS40MjYiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTMiIHRleHRMZW5ndGg9IjkxIiBmb250LXdlaWdodD0iNzAwIj7opIfmlbDlm7PlvaLjga7lh6bnkIY8L3RleHQ+PGcgY2xhc3M9Im1lc3NhZ2UiIGRhdGEtZW50aXR5LTE9InBhcnQxIiBkYXRhLWVudGl0eS0yPSJwYXJ0NCIgaWQ9Im1zZzciIGRhdGEtc291cmNlLWxpbmU9IjIxIj48cG9seWdvbiBwb2ludHM9IjMxMy45NTcsNDE1LjYyNSwzMjMuOTU3LDQxOS42MjUsMzEzLjk1Nyw0MjMuNjI1LDMxNy45NTcsNDE5LjYyNSIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48bGluZSB4MT0iMzMuMjY1IiB5MT0iNDE5LjYyNSIgeDI9IjMxOS45NTciIHkyPSI0MTkuNjI1IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PHRleHQgeD0iNDAuMjY1IiB5PSI0MTQuNTU5IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjEzIiB0ZXh0TGVuZ3RoPSIxMTkuODM3Ij50b3RhbC1hcmVhKHNoYXBlcyk8L3RleHQ+PC9nPjxwYXRoIGQ9Ik0zMTQuOTU3LDQzMS42MjUgTDM5MS41ODEsNDMxLjYyNSBMMzkxLjU4MSw0MzguNzU4IEwzODEuNTgxLDQ0OC43NTggTDMxNC45NTcsNDQ4Ljc1OCBMMzE0Ljk1Nyw0MzEuNjI1IiBzdHlsZT0ic3Ryb2tlOiMwMDA7c3Ryb2tlLXdpZHRoOjEuNTsiIGZpbGw9IiNFRUUiLz48cmVjdCB4PSIzMTQuOTU3IiB5PSI0MzEuNjI1IiB3aWR0aD0iMTg2LjEyNCIgaGVpZ2h0PSI2OS4yNjYiIGZpbGw9Im5vbmUiIHN0eWxlPSJzdHJva2U6IzAwMDtzdHJva2Utd2lkdGg6MS41OyIvPjx0ZXh0IHg9IjMyOS45NTciIHk9IjQ0NC42OTIiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTMiIHRleHRMZW5ndGg9IjMxLjYyNCIgZm9udC13ZWlnaHQ9IjcwMCI+bG9vcDwvdGV4dD48dGV4dCB4PSI0MDYuNTgxIiB5PSI0NDMuODM1IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjExIiB0ZXh0TGVuZ3RoPSI0My4wNTQiIGZvbnQtd2VpZ2h0PSI3MDAiPlvlkITlm7PlvaJdPC90ZXh0PjxnIGNsYXNzPSJtZXNzYWdlIiBkYXRhLWVudGl0eS0xPSJwYXJ0NCIgZGF0YS1lbnRpdHktMj0icGFydDQiIGlkPSJtc2c4IiBkYXRhLXNvdXJjZS1saW5lPSIyNCI+PGxpbmUgeDE9IjMzNS45NTciIHkxPSI0NzkuODkxIiB4Mj0iMzc3Ljk1NyIgeTI9IjQ3OS44OTEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiLz48bGluZSB4MT0iMzc3Ljk1NyIgeTE9IjQ3OS44OTEiIHgyPSIzNzcuOTU3IiB5Mj0iNDkyLjg5MSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxsaW5lIHgxPSIzMzYuOTU3IiB5MT0iNDkyLjg5MSIgeDI9IjM3Ny45NTciIHkyPSI0OTIuODkxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PHBvbHlnb24gcG9pbnRzPSIzNDYuOTU3LDQ4OC44OTEsMzM2Ljk1Nyw0OTIuODkxLDM0Ni45NTcsNDk2Ljg5MSwzNDIuOTU3LDQ5Mi44OTEiIGZpbGw9IiMxODE4MTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PHRleHQgeD0iMzQyLjk1NyIgeT0iNDc0LjgyNSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMyIgdGV4dExlbmd0aD0iMTQyLjEyNCI+Y2FsY3VsYXRlLWFyZWEoc2hhcGUpPC90ZXh0PjwvZz48ZyBjbGFzcz0ibWVzc2FnZSIgZGF0YS1lbnRpdHktMT0icGFydDQiIGRhdGEtZW50aXR5LTI9InBhcnQxIiBpZD0ibXNnOSIgZGF0YS1zb3VyY2UtbGluZT0iMjYiPjxwb2x5Z29uIHBvaW50cz0iNDQuMjY1LDUzMi4wMjMsMzQuMjY1LDUzNi4wMjMsNDQuMjY1LDU0MC4wMjMsNDAuMjY1LDUzNi4wMjMiIGZpbGw9IiMxODE4MTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PGxpbmUgeDE9IjM4LjI2NSIgeTE9IjUzNi4wMjMiIHgyPSIzMjQuOTU3IiB5Mj0iNTM2LjAyMyIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1kYXNoYXJyYXk6MiwyOyIvPjx0ZXh0IHg9IjUwLjI2NSIgeT0iNTMwLjk1OCIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMyIgdGV4dExlbmd0aD0iNTIiPuWQiOioiOmdouepjTwvdGV4dD48L2c+PHBhdGggZD0iTTM0MC45NTcsNTE5Ljg5MSBMMzQwLjk1Nyw1NzQuODkxIEw1MDQuOTU3LDU3NC44OTEgTDUwNC45NTcsNTI5Ljg5MSBMNDk0Ljk1Nyw1MTkuODkxIEwzNDAuOTU3LDUxOS44OTEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgZmlsbD0iI0ZFRkZERCIvPjxwYXRoIGQ9Ik00OTQuOTU3LDUxOS44OTEgTDQ5NC45NTcsNTI5Ljg5MSBMNTA0Ljk1Nyw1MjkuODkxIEw0OTQuOTU3LDUxOS44OTEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgZmlsbD0iI0ZFRkZERCIvPjx0ZXh0IHg9IjM0Ni45NTciIHk9IjUzNi45NTgiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTMiIHRleHRMZW5ndGg9IjE0MyI+44Oe44Or44OB44Oh44K944OD44OJ44Gr44KI44KK44CBPC90ZXh0Pjx0ZXh0IHg9IjM0Ni45NTciIHk9IjU1Mi4wOSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMyIgdGV4dExlbmd0aD0iMTE3Ij7lm7PlvaLjga7lnovjgavln7rjgaXjgYTjgaY8L3RleHQ+PHRleHQgeD0iMzQ2Ljk1NyIgeT0iNTY3LjIyMyIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMyIgdGV4dExlbmd0aD0iMTQzIj7pganliIfjgarlh6bnkIbjgYzlkbzjgbDjgozjgb7jgZk8L3RleHQ+PD9wbGFudHVtbC1zcmMgWlAwX0p5OTA2OFZ0LW5HTjlYWnUwWUdyQ01tQ0VmMHVrTG5BOHBMREl6aEpjTWs5Qk9lSDFZTTZZMTRISEk4WFNUQThOLVJEeVVUUlVCcVoyQ0JXVGRUdnhsUy1sdlZlcjc1bnJaOERjdzhJU1FjZmNvTFlLdnA4NXFkOUVCSUpNVEZMQklFTG1DSjNObG9zWmtLeW5wdW1GTEY0SUVIT3REVTlOVFNXZ21HSFR1R3EzVVZvLXRreU12clNqUjJjOFVNMHFwaW8wY1NtVFRCbkFRYWgwS0hxUWZ1SVFnV0g0WEFtTDE4cVJyeTBVdU9XMUZ5SF8weTg2WDA0NEIwNUFDWjVXOG9TRXhhOS1Ma0pIcXJLQ0RRM094RnZOTVZRbHZvekhERFhTenFqYlhTSEVoN3E0cWx5SVNTRmN1Z29lc0pfZXdaMExLS2JtQ2xUTFJ0YnVjUlRTNzh6dWdydEZrdTA2X0FtRHdzVlJWTWEzWU1NU2ZHTXRiejdvdDVBY0RTaEFjb2ZsQnNjWjRXWG1vdmlLVVJySTJuQ1lNelFzdXV1a2tQSGFJODhzWDBDSDZ5ODdpMFZvbnJLV0d0MFp5MF9YcDkzbHl0WVpHdHVfSVVtOXMwTE8zcXFQdHFVWFMxVUxNaldEVHh1MFpPMmxtUmk2elhqaDhWWlNKeTA/PjwvZz48L3N2Zz4=" class="uml" alt="uml diagram" title="" /></p>
+<h2 id="9-visitor">9. 新しい Visitor の追加<a class="headerlink" href="#9-visitor" title="Permanent link">&para;</a></h2>
+<p>Visitor パターンの利点は、新しい操作を追加しやすいことです。</p>
+<h3 id="visitor">例: 描画 Visitor<a class="headerlink" href="#visitor" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="p">(</span><span class="kd">ns </span><span class="nv">visitor-pattern.draw-visitor</span>
+<span class="w">  </span><span class="p">(</span><span class="ss">:require</span><span class="w"> </span><span class="p">[</span><span class="nv">visitor-pattern.shape</span><span class="w"> </span><span class="ss">:as</span><span class="w"> </span><span class="nv">shape</span><span class="p">]</span>
+<span class="w">            </span><span class="p">[</span><span class="nv">visitor-pattern.circle</span><span class="w"> </span><span class="ss">:as</span><span class="w"> </span><span class="nv">circle</span><span class="p">]</span>
+<span class="w">            </span><span class="p">[</span><span class="nv">visitor-pattern.square</span><span class="w"> </span><span class="ss">:as</span><span class="w"> </span><span class="nv">square</span><span class="p">]))</span>
+
+<span class="p">(</span><span class="kd">defmulti </span><span class="nv">draw</span>
+<span class="w">  </span><span class="s">"図形を描画コマンドに変換"</span>
+<span class="w">  </span><span class="ss">::shape/type</span><span class="p">)</span>
+
+<span class="p">(</span><span class="kd">defmethod </span><span class="nv">draw</span><span class="w"> </span><span class="ss">::circle/circle</span><span class="w"> </span><span class="p">[</span><span class="nv">circle</span><span class="p">]</span>
+<span class="w">  </span><span class="p">(</span><span class="k">let </span><span class="p">[{</span><span class="ss">:keys</span><span class="w"> </span><span class="p">[</span><span class="ss">::circle/center</span><span class="w"> </span><span class="ss">::circle/radius</span><span class="p">]}</span><span class="w"> </span><span class="nv">circle</span>
+<span class="w">        </span><span class="p">[</span><span class="nv">x</span><span class="w"> </span><span class="nv">y</span><span class="p">]</span><span class="w"> </span><span class="nv">center</span><span class="p">]</span>
+<span class="w">    </span><span class="p">{</span><span class="ss">:command</span><span class="w"> </span><span class="ss">:draw-circle</span>
+<span class="w">     </span><span class="ss">:center</span><span class="w"> </span><span class="p">[</span><span class="nv">x</span><span class="w"> </span><span class="nv">y</span><span class="p">]</span>
+<span class="w">     </span><span class="ss">:radius</span><span class="w"> </span><span class="nv">radius</span><span class="p">}))</span>
+
+<span class="p">(</span><span class="kd">defmethod </span><span class="nv">draw</span><span class="w"> </span><span class="ss">::square/square</span><span class="w"> </span><span class="p">[</span><span class="nv">square</span><span class="p">]</span>
+<span class="w">  </span><span class="p">(</span><span class="k">let </span><span class="p">[{</span><span class="ss">:keys</span><span class="w"> </span><span class="p">[</span><span class="ss">::square/top-left</span><span class="w"> </span><span class="ss">::square/side</span><span class="p">]}</span><span class="w"> </span><span class="nv">square</span>
+<span class="w">        </span><span class="p">[</span><span class="nv">x</span><span class="w"> </span><span class="nv">y</span><span class="p">]</span><span class="w"> </span><span class="nv">top-left</span><span class="p">]</span>
+<span class="w">    </span><span class="p">{</span><span class="ss">:command</span><span class="w"> </span><span class="ss">:draw-rect</span>
+<span class="w">     </span><span class="ss">:position</span><span class="w"> </span><span class="p">[</span><span class="nv">x</span><span class="w"> </span><span class="nv">y</span><span class="p">]</span>
+<span class="w">     </span><span class="ss">:width</span><span class="w"> </span><span class="nv">side</span>
+<span class="w">     </span><span class="ss">:height</span><span class="w"> </span><span class="nv">side</span><span class="p">}))</span>
+</code></pre></div>
+<h2 id="10">10. パターンの利点と欠点<a class="headerlink" href="#10" title="Permanent link">&para;</a></h2>
+<h3 id="_4">利点<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h3>
+<ol>
+<li><strong>操作の追加が容易</strong>: 新しい Visitor を追加するだけで新しい操作を実装可能</li>
+<li><strong>関連操作の集約</strong>: 同じ操作に関するコードが一箇所にまとまる</li>
+<li><strong>要素の独立性</strong>: 要素クラスに操作のコードを含めなくてよい</li>
+</ol>
+<h3 id="_5">欠点<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h3>
+<ol>
+<li><strong>要素の追加が困難</strong>: 新しい要素タイプを追加すると、すべての Visitor を更新する必要がある</li>
+<li><strong>カプセル化の破壊</strong>: Visitor は要素の内部状態にアクセスする必要がある</li>
+</ol>
+<h2 id="11">11. 関数型プログラミングでの特徴<a class="headerlink" href="#11" title="Permanent link">&para;</a></h2>
+<p>Clojure での Visitor パターンの実装には以下の特徴があります：</p>
+<ol>
+<li><strong>マルチメソッド</strong>: 型に基づいたディスパッチで多態性を実現</li>
+<li><strong>オープンシステム</strong>: 新しいメソッドを後から追加可能</li>
+<li><strong>データとしての要素</strong>: 要素は単なるマップとして表現</li>
+<li><strong>純粋関数</strong>: Visitor は副作用のない純粋関数として実装</li>
+</ol>
+<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2ZXJzaW9uPSIxLjEiIGRhdGEtZGlhZ3JhbS10eXBlPSJERVNDUklQVElPTiIgc3R5bGU9IndpZHRoOjQ0NnB4O2hlaWdodDozODBweDtiYWNrZ3JvdW5kOiNGRkZGRkY7IiB3aWR0aD0iNDQ2cHgiIGhlaWdodD0iMzgwcHgiIHZpZXdCb3g9IjAgMCA0NDYgMzgwIiB6b29tQW5kUGFuPSJtYWduaWZ5IiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBjb250ZW50U3R5bGVUeXBlPSJ0ZXh0L2NzcyI+PD9wbGFudHVtbCAxLjIwMjYuMTA/PjxkZWZzLz48ZyBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgbGVuZ3RoQWRqdXN0PSJzcGFjaW5nIj48ZyBjbGFzcz0idGl0bGUiIGRhdGEtc291cmNlLWxpbmU9IjEiPjx0ZXh0IHg9IjExNi41MjEiIHk9IjIyLjk5NSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMjA2LjQ1OSIgZm9udC13ZWlnaHQ9IjcwMCI+Q2xvanVyZSDjgafjga4gVmlzaXRvciDjg5Hjgr/jg7zjg7M8L3RleHQ+PC9nPjwhLS1jbHVzdGVyIOimgee0oCAoRWxlbWVudCktLT48ZyBjbGFzcz0iY2x1c3RlciIgZGF0YS1xdWFsaWZpZWQtbmFtZT0iLi4gLkVsZW1lbnQuIiBpZD0iZW50MDAwMSIgZGF0YS1zb3VyY2UtbGluZT0iMyI+PHJlY3QgeD0iNyIgeT0iNDQuMjk3IiB3aWR0aD0iMjY1IiBoZWlnaHQ9IjczLjMiIGZpbGw9Im5vbmUiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiIHJ4PSIyLjUiIHJ5PSIyLjUiLz48dGV4dCB4PSI4NC4zNjUiIHk9IjU5LjI5MiIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMTEwLjI3IiBmb250LXdlaWdodD0iNzAwIj7opoHntKAgKEVsZW1lbnQpPC90ZXh0PjwvZz48IS0tY2x1c3RlciBWaXNpdG9yLS0+PGcgY2xhc3M9ImNsdXN0ZXIiIGRhdGEtcXVhbGlmaWVkLW5hbWU9IlZpc2l0b3IiIGlkPSJlbnQwMDA0IiBkYXRhLXNvdXJjZS1saW5lPSI4Ij48cmVjdCB4PSIxMTciIHk9IjE2OS43MTciIHdpZHRoPSIxNzMiIGhlaWdodD0iMTk2LjcxIiBmaWxsPSJub25lIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7IiByeD0iMi41IiByeT0iMi41Ii8+PHRleHQgeD0iMTc3LjUxIiB5PSIxODQuNzEyIiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSI1MS45OCIgZm9udC13ZWlnaHQ9IjcwMCI+VmlzaXRvcjwvdGV4dD48L2c+PCEtLWVudGl0eSBtYXAtLT48ZyBjbGFzcz0iZW50aXR5IiBkYXRhLXF1YWxpZmllZC1uYW1lPSIuLiAuRWxlbWVudC4ubWFwIiBpZD0iZW50MDAwMiIgZGF0YS1zb3VyY2UtbGluZT0iNCI+PHJlY3QgeD0iMjMiIHk9Ijc5LjI5NyIgd2lkdGg9IjEwNCIgaGVpZ2h0PSIyMi4yOTciIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgcng9IjIuNSIgcnk9IjIuNSIvPjx0ZXh0IHg9IjMzIiB5PSI5NS4yOTIiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9Ijg0Ij7jg57jg4Pjg5fjg4fjg7zjgr88L3RleHQ+PC9nPjwhLS1lbnRpdHkgdHlwZS0tPjxnIGNsYXNzPSJlbnRpdHkiIGRhdGEtcXVhbGlmaWVkLW5hbWU9Ii4uIC5FbGVtZW50Li50eXBlIiBpZD0iZW50MDAwMyIgZGF0YS1zb3VyY2UtbGluZT0iNSI+PHJlY3QgeD0iMTYyLjQyIiB5PSI3OS4yOTciIHdpZHRoPSI5My4xNTgiIGhlaWdodD0iMjIuMjk3IiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIHJ4PSIyLjUiIHJ5PSIyLjUiLz48dGV4dCB4PSIxNzIuNDIiIHk9Ijk1LjI5MiIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iNzMuMTU4Ij46OnR5cGUg44Kt44O8PC90ZXh0PjwvZz48IS0tZW50aXR5IGRlZm11bHRpLS0+PGcgY2xhc3M9ImVudGl0eSIgZGF0YS1xdWFsaWZpZWQtbmFtZT0iVmlzaXRvci5kZWZtdWx0aSIgaWQ9ImVudDAwMDUiIGRhdGEtc291cmNlLWxpbmU9IjkiPjxyZWN0IHg9IjE0NC45IiB5PSIyMDQuNzE3IiB3aWR0aD0iNzguMjA4IiBoZWlnaHQ9IjIyLjI5NyIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiByeD0iMi41IiByeT0iMi41Ii8+PHRleHQgeD0iMTU0LjkiIHk9IjIyMC43MTIiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjU4LjIwOCI+ZGVmbXVsdGk8L3RleHQ+PC9nPjwhLS1lbnRpdHkgZGVmbWV0aG9kLS0+PGcgY2xhc3M9ImVudGl0eSIgZGF0YS1xdWFsaWZpZWQtbmFtZT0iVmlzaXRvci5kZWZtZXRob2QiIGlkPSJlbnQwMDA2IiBkYXRhLXNvdXJjZS1saW5lPSIxMCI+PHJlY3QgeD0iMTMyLjc1IiB5PSIzMjguMTI3IiB3aWR0aD0iOTYuNDk0IiBoZWlnaHQ9IjIyLjI5NyIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiByeD0iMi41IiByeT0iMi41Ii8+PHRleHQgeD0iMTQyLjc1IiB5PSIzNDQuMTIyIiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSI3Ni40OTQiPmRlZm1ldGhvZDwvdGV4dD48L2c+PGcgY2xhc3M9ImVudGl0eSIgZGF0YS1xdWFsaWZpZWQtbmFtZT0iR01OMTAiIGlkPSJlbnQwMDExIiBkYXRhLXNvdXJjZS1saW5lPSIxOCI+PHBhdGggZD0iTTMwNi41LDE4MC41OTcgTDMwNi41LDIxMS44NjcgTDIyMy4zOCwyMTUuODY3IEwzMDYuNSwyMTkuODY3IEwzMDYuNSwyNTEuMTI4IEEwLDAgMCAwIDAgMzA2LjUsMjUxLjEyOCBMNDMxLjUsMjUxLjEyOCBBMCwwIDAgMCAwIDQzMS41LDI1MS4xMjggTDQzMS41LDE5MC41OTcgTDQyMS41LDE4MC41OTcgTDMwNi41LDE4MC41OTcgQTAsMCAwIDAgMCAzMDYuNSwxODAuNTk3IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIGZpbGw9IiNGRUZGREQiLz48cGF0aCBkPSJNNDIxLjUsMTgwLjU5NyBMNDIxLjUsMTkwLjU5NyBMNDMxLjUsMTkwLjU5NyBMNDIxLjUsMTgwLjU5NyIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiBmaWxsPSIjRkVGRkREIi8+PHRleHQgeD0iMzEyLjUiIHk9IjE5Ny42NjQiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTMiIHRleHRMZW5ndGg9IjEwNCI+44Oe44Or44OB44Oh44K944OD44OJ44GMPC90ZXh0Pjx0ZXh0IHg9IjMxMi41IiB5PSIyMTIuNzk3IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjEzIiB0ZXh0TGVuZ3RoPSI3OCI+5Z6L44Gr5Z+644Gl44GE44GmPC90ZXh0Pjx0ZXh0IHg9IjMxMi41IiB5PSIyMjcuOTI5IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjEzIiB0ZXh0TGVuZ3RoPSIxMDQiPumBqeWIh+OBquODoeOCveODg+ODieOCkjwvdGV4dD48dGV4dCB4PSIzMTIuNSIgeT0iMjQzLjA2MiIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMyIgdGV4dExlbmd0aD0iNjUiPumBuOaKnuOBl+OBvuOBmTwvdGV4dD48L2c+PCEtLWxpbmsgbWFwIHRvIGRlZm11bHRpLS0+PGcgY2xhc3M9ImxpbmsiIGRhdGEtZW50aXR5LTE9ImVudDAwMDIiIGRhdGEtZW50aXR5LTI9ImVudDAwMDUiIGlkPSJsbms3IiBkYXRhLXNvdXJjZS1saW5lPSIxMyIgZGF0YS1saW5rLXR5cGU9ImRlcGVuZGVuY3kiPjxwYXRoIGQ9Ik03OS41OCwxMDEuNzQ3IEM4NS4zNywxMTQuMDk3IDk2LjE1LDEzNS4wOTcgMTA5LDE1MC41OTcgQzEyNi45NCwxNzIuMjQ3IDE0OC42MzgsMTg5LjU5NCAxNjQuODE4LDIwMS4zNzQiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiIGZpbGw9Im5vbmUiIGlkPSJtYXAtdG8tZGVmbXVsdGkiLz48cG9seWdvbiBwb2ludHM9IjE2OC44NiwyMDQuMzE3LDE2My45MzgsMTk1Ljc4NiwxNjQuODE4LDIwMS4zNzQsMTU5LjIzLDIwMi4yNTMsMTY4Ljg2LDIwNC4zMTciIGZpbGw9IiMxODE4MTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PHRleHQgeD0iMTEwIiB5PSIxNDYuNjY0IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjEzIiB0ZXh0TGVuZ3RoPSI3OCI+44OH44Kj44K544OR44OD44OBPC90ZXh0PjwvZz48IS0tbGluayB0eXBlIHRvIGRlZm11bHRpLS0+PGcgY2xhc3M9ImxpbmsiIGRhdGEtZW50aXR5LTE9ImVudDAwMDMiIGRhdGEtZW50aXR5LTI9ImVudDAwMDUiIGlkPSJsbms4IiBkYXRhLXNvdXJjZS1saW5lPSIxNCIgZGF0YS1saW5rLXR5cGU9ImRlcGVuZGVuY3kiPjxwYXRoIGQ9Ik0yMDYuODcsMTAxLjk3NyBDMjAyLjE1LDEyNS4yODcgMTkxLjgzMSwxNzYuMTc2IDE4Ny4xMjEsMTk5LjQ2NiIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIgZmlsbD0ibm9uZSIgaWQ9InR5cGUtdG8tZGVmbXVsdGkiLz48cG9seWdvbiBwb2ludHM9IjE4Ni4xMywyMDQuMzY3LDE5MS44MzUsMTk2LjMzOCwxODcuMTIxLDE5OS40NjYsMTgzLjk5MywxOTQuNzUzLDE4Ni4xMywyMDQuMzY3IiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjwvZz48IS0tbGluayBkZWZtdWx0aSB0byBkZWZtZXRob2QtLT48ZyBjbGFzcz0ibGluayIgZGF0YS1lbnRpdHktMT0iZW50MDAwNSIgZGF0YS1lbnRpdHktMj0iZW50MDAwNiIgaWQ9ImxuazkiIGRhdGEtc291cmNlLWxpbmU9IjE1IiBkYXRhLWxpbmstdHlwZT0iZGVwZW5kZW5jeSI+PHBhdGggZD0iTTE4My43NCwyMjcuMjE3IEMxODMuMTgsMjUwLjE1NyAxODEuOTQyLDMwMC4wMzggMTgxLjM4MiwzMjIuOTU4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7IiBmaWxsPSJub25lIiBpZD0iZGVmbXVsdGktdG8tZGVmbWV0aG9kIi8+PHBvbHlnb24gcG9pbnRzPSIxODEuMjYsMzI3Ljk1NywxODUuNDc5LDMxOS4wNTcsMTgxLjM4MiwzMjIuOTU4LDE3Ny40ODEsMzE4Ljg2MiwxODEuMjYsMzI3Ljk1NyIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48dGV4dCB4PSIxODMuNDEiIHk9IjI5NC4xOTQiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTMiIHRleHRMZW5ndGg9IjEwNCI+5Z6L44Gr5Z+644Gl44GE44Gm6YG45oqePC90ZXh0PjwvZz48P3BsYW50dW1sLXNyYyBQTDJ4Slc5MTVFdGxMem5pZkdLX2kwTUR5SFZpRC1tMFFfUDFiZzRtbmtCRWNFMmhxT1JPaDFlWkhlYXNNWVhILVBZUkhWYUJQcVBPODlQZHBsRUVaNkdpUzJsRVRka3ZHQVB4ZmNWU1lSZ0hwNzlhVlN2Z21sZzN6R2owQlhlb0k1ajZ4bHFDd1ZscjZaVXNPdjY4TDZ2d2swLUQ4MF9IT3JzbXJnbTdoRmxNZzJPVTFickNXaXZTdUZqb2hzRVFyOUVYN01TbjdBcGJwbVNpT3FGSEo3Z25aOW5YMExPdThUalBNOTRFc0tYSll4TFFsTkFXWnRRTmtjTnJSZS1wSW1kU2U1S1BMRmg1Z3FpcXhoOHVQSGdMTHNFY0V3UDNmazZDdGdPZDFLMlFJTzV2cjZmQnA5aEI5RlNWOHpGMi1lUkxmc2l5UFpnM19xYW1ldVZvZ0NfcWtBUEw1XzNObUpIVy1jQXcxOTY2UUZqLTBHMDA/PjwvZz48L3N2Zz4=" class="uml" alt="uml diagram" title="" /></p>
+<h2 id="_6">まとめ<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>
+<p>本章では、Visitor パターンについて学びました：</p>
+<ol>
+<li><strong>データ構造と操作の分離</strong>: 図形データと操作を独立して定義</li>
+<li><strong>複数の Visitor</strong>: JSON、XML、面積、周囲長の各変換</li>
+<li><strong>マルチメソッドによる実装</strong>: 型に基づいたディスパッチ</li>
+<li><strong>拡張性</strong>: 新しい操作の追加が容易</li>
+</ol>
+<p>Visitor パターンは、データ構造が安定していて、操作を頻繁に追加する必要がある場面で有効です。</p>
+<h2 id="_7">参考コード<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h2>
+<p>本章のコード例は以下のファイルで確認できます：</p>
+<ul>
+<li>ソースコード: <code>apps/clojure/part4/src/visitor_pattern/</code></li>
+<li>テストコード: <code>apps/clojure/part4/spec/visitor_pattern/</code></li>
+</ul>
+<h2 id="4">第4部のまとめ<a class="headerlink" href="#4" title="Permanent link">&para;</a></h2>
+<p>第4部では、振る舞いパターンについて学びました：</p>
+<ul>
+<li><strong>Strategy パターン</strong>: アルゴリズムをカプセル化し交換可能にする</li>
+<li><strong>Command パターン</strong>: 操作をデータ化し、Undo/Redo を実現</li>
+<li><strong>Visitor パターン</strong>: データ構造と操作を分離し、新しい操作を追加しやすくする</li>
+</ul>
+<p>これらのパターンは、関数型プログラミングの特性を活かして簡潔に実装できます。</p>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="https://github.com/k2works" target="_blank" rel="noopener" title="GitHub Repository/practical-application-design" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../../..", "features": ["navigation.tabs", "navigation.sections", "toc.integrate", "search.suggest", "search.highlight"], "search": "../../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mermaid@10.6.1/dist/mermaid.min.js"></script>
+      
+        <script src="../../../../assets/js/extra.js"></script>
+      
+    
+  </body>
+</html>
