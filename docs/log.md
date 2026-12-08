@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-08
+* **Creation**: [オブジェクト指向開発ガイド](/reference/オブジェクト指向開発ガイド.md) を作成。『現場で役立つシステム設計の原則』の読書メモをもとに、章ごとの原則・ガイドライン・コード例・PlantUML 図とレビュー用チェックリストをまとめ、[リファレンス索引](/reference/index.md) と MkDocs のナビゲーションに登録（claude-code/claude-opus-5-5）
 * **Update**: [リファレンス索引](/reference/index.md) と MkDocs のナビゲーションに未登録だったガイドを追加（claude-code/claude-sonnet-5-5）
 
 ## 2026-12-01
