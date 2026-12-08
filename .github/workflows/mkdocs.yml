@@ -4,11 +4,16 @@ on:
   push:
     branches:
       - main
+      - case-1/take-1
 
 permissions:
   contents: read
   pages: write
   id-token: write
+
+# どのブランチも同じ gh-pages に push するので、デプロイは直列にする
+concurrency:
+  group: gh-pages
 
 jobs:
   deploy:
@@ -37,3 +42,7 @@ jobs:
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./site
+          # main はサイト直下、それ以外はブランチ名のサブディレクトリに公開する
+          destination_dir: ${{ github.ref_name != 'main' && github.ref_name || '' }}
+          # main の公開でブランチ別のサブディレクトリを消さない
+          keep_files: ${{ github.ref_name == 'main' }}
