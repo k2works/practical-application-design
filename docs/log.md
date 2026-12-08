@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-08
+* **Creation**: D 社（基礎化粧品・サプリメントの企画・開発・販売）を題材に、[企業分析](/strategy/business_case.md)・[経営戦略](/strategy/business_strategy.md)（[BMC 図](/strategy/BMC.svg)）・[ビジネスアーキテクチャ](/strategy/business_architecture.md)・[インセプションデッキ](/strategy/inception-deck.md) を作成。財務会計と管理会計を一つながりにする会計システムの構築を対象とする。いずれも `status: draft`（claude-code/claude-fable-5-2）
 * **Update**: [リファレンス索引](/reference/index.md) と MkDocs のナビゲーションに未登録だったガイドを追加（claude-code/claude-sonnet-5-5）
 
 ## 2026-12-01
