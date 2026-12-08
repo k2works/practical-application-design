@@ -2,7 +2,7 @@
 FROM ubuntu:24.04 AS base
 
 # 環境変数の設定
-ARG NODE_MAJOR=22
+ARG NODE_MAJOR=26
 ENV DEBIAN_FRONTEND=noninteractive \
     LANG=ja_JP.UTF-8 \
     LC_ALL=ja_JP.UTF-8 \
@@ -133,7 +133,7 @@ RUN apt-get update && apt-get install -y \
     libxrandr2 \
     && rm -rf /var/lib/apt/lists/* \
     && mkdir -p $PLAYWRIGHT_BROWSERS_PATH \
-    && npm install -g playwright@1.58.2 \
+    && npm install -g playwright@1.65.1 \
     && playwright install chromium \
     && chown -R $USERNAME:$USERNAME $PLAYWRIGHT_BROWSERS_PATH
 
