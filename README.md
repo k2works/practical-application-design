@@ -1,4 +1,4 @@
-# practical-application-design
+# 実践アプリケーション設計
 
 [![Deploy MkDocs](https://github.com/k2works/practical-application-design/actions/workflows/mkdocs.yml/badge.svg?branch=case-1%2Ftake-1)](https://github.com/k2works/practical-application-design/actions/workflows/mkdocs.yml?query=branch%3Acase-1%2Ftake-1)
 [![GitHub Pages (main)](https://img.shields.io/badge/GitHub%20Pages-main-lightgrey?logo=github)](https://k2works.github.io/practical-application-design/)
