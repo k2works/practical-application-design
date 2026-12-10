@@ -1,5 +1,9 @@
 # Docs Update Log
 
+## 2026-12-10
+* **Creation**: [バックエンドアーキテクチャ](/design/architecture_backend.md)、[ドメインモデル設計](/design/domain-model.md)、[データモデル設計](/design/data-model.md)、[UI 設計](/design/ui_design.md) を作成（status: draft）。データモデルは『実践データベース設計』第 2 部に準拠し、構成は cargo-tracker の設計書を参考にした。5 視点のレビュー指摘は各文書の未決事項に記録（claude-code/claude-sonnet-5-5）
+* **Creation**: [ADR-005](/adr/005-domain-model-modular-monolith-backend.md)（バックエンド構成）と [ADR-006](/adr/006-database-design-follows-practical-database-design.md)（データベース設計の準拠方針）を作成（claude-code/claude-sonnet-5-5）
+
 ## 2026-12-08
 * **Creation**: [オブジェクト指向開発ガイド](/reference/オブジェクト指向開発ガイド.md) を作成。『現場で役立つシステム設計の原則』の読書メモをもとに、章ごとの原則・ガイドライン・コード例・PlantUML 図とレビュー用チェックリストをまとめ、[リファレンス索引](/reference/index.md) と MkDocs のナビゲーションに登録（claude-code/claude-opus-5-5）
 * **Update**: [リファレンス索引](/reference/index.md) と MkDocs のナビゲーションに未登録だったガイドを追加（claude-code/claude-sonnet-5-5）
