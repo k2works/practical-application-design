@@ -474,7 +474,7 @@ src/main/resources/static/js/
 | FE-H1 | 「下書きの評価」API を加える（記録しない参照。入力は下書き、出力は計算済み明細・合計・確定可否と理由）。[バックエンドアーキテクチャ](architecture_backend.md) 第 7 章に反映した | バックエンド |
 | FE-H2 | 確定 API の仕様：同じ確定要求 ID で再送されたら記録済みの販売を同じ応答で返す。同じ ID で内容が違えば 409 | バックエンド、データモデル（確定要求 ID の一意制約） |
 | FE-H3 | エラー応答の共通形式（Problem Details）と、業務ルール違反のコード体系。業務の言葉の文はサーバーが持つ | バックエンド |
-| FE-H4 | 本書の決定（複数ページ＋店頭販売の島、下書きを端末に持つ、フレームワークを入れない）を ADR に記録する | `creating-adr` |
+| FE-H4 | 本書の決定（複数ページ＋店頭販売の島、下書きを端末に持つ、フレームワークを入れない）を ADR に記録する | 記録済み（ADR-008） |
 | FE-H5 | 技術スタックの第 6 章（画面）を、本書の決定で確定済みに更新する。JavaScript の型検査・テストの開発時の依存を、第 11 章へ加える | 技術スタック |
 | FE-H6 | テスト戦略に、島の JavaScript のユニットテスト、タブレット寸法・WebKit での E2E、通信遮断の E2E を加える | テスト戦略 |
 | FE-H7 | 紛失した端末のセッションを無効にする機能（利用者管理） | UI 設計、バックエンド |
@@ -490,3 +490,4 @@ src/main/resources/static/js/
 - [テスト戦略](test_strategy.md)
 - [ADR-004 店頭販売画面は自社で作る](../adr/004-retail-sales-screen-in-house.md)
 - [ADR-005 ドメインモデルとモジュラーモノリスのバックエンド](../adr/005-domain-model-modular-monolith-backend.md)
+- [ADR-008 サーバー側描画と店頭販売の島](../adr/008-server-rendered-ui-with-retail-sales-island.md)

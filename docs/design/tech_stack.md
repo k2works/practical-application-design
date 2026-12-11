@@ -283,7 +283,7 @@ sources:
 
 | ID | 内容 | 引き継ぎ先 |
 | :--- | :--- | :--- |
-| TSK-01 | 本書の選定（言語・基盤・永続化・DB・テスト）を ADR に記録する（Spring Boot の短いサポート期間と、JPA・Lombok を採らない判断を含む） | `creating-adr` |
+| TSK-01 | 本書の選定（言語・基盤・永続化・DB・テスト）を ADR に記録する（Spring Boot の短いサポート期間と、JPA・Lombok を採らない判断を含む） | 記録済み（ADR-007） |
 | TSK-02 | 第 6 章の確認点を、フロントエンドアーキテクチャで確かめ、画面の実装方式を確定する | フロントエンドアーキテクチャ |
 | TSK-03 | 第 9 章の条件を満たす事業者・サービスと、月額の見積もりを出す | インフラ設計 |
 | TSK-04 | ウォーキングスケルトンで、ビルド定義・品質ゲート・Testcontainers・Flyway を通し、ツールの Java 25 対応を確かめる | 開発（最初の Bolt） |
@@ -299,3 +299,4 @@ sources:
 - [運用要件](operation.md)
 - [ADR-005 ドメインモデルとモジュラーモノリスのバックエンド](../adr/005-domain-model-modular-monolith-backend.md)
 - [ADR-006 データベース設計は実践データベース設計に準拠する](../adr/006-database-design-follows-practical-database-design.md)
+- [ADR-007 Java・Spring Boot・MyBatis・PostgreSQL](../adr/007-java-spring-boot-mybatis-postgresql.md)

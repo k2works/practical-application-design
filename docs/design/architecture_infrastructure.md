@@ -467,7 +467,7 @@ infra/terraform/
 
 | ID | 内容 | 引き継ぎ先 |
 | :--- | :--- | :--- |
-| INF-H1 | 本書の決定（AWS・単一構成・マネージド DB・IaC・移行用タスクの分離）を ADR に記録する。複数 AZ にしない判断と、東京リージョン障害を対象外にする判断を含める | `creating-adr` |
+| INF-H1 | 本書の決定（AWS・単一構成・マネージド DB・IaC・移行用タスクの分離）を ADR に記録する。複数 AZ にしない判断と、東京リージョン障害を対象外にする判断を含める | 記録済み（ADR-009） |
 | INF-H2 | 第 14 章の見積もりを、公式の料金計算ツールで確定する。結果を、非機能要件・運用要件の費用の記述に反映する | インフラ設計、専務 |
 | INF-H3 | 本書の構成を Terraform で実装する（`operating-provision`）。順序は、状態の保存先 → ネットワーク → DB → アプリケーション → CI | 運用（構築） |
 | INF-H4 | 環境セットアップ手順書（ステージング・本番）と、運用コマンド（バックアップ・復元・デプロイ・切り戻し・移行・踏み台）を、`docs/operation/` に整備する | `operating-setup`、`operating-script` |
@@ -486,3 +486,4 @@ infra/terraform/
 - [フロントエンドアーキテクチャ](architecture_frontend.md)
 - [データモデル設計](data-model.md)
 - [テスト戦略](test_strategy.md)
+- [ADR-009 AWS 単一構成と Terraform](../adr/009-aws-single-configuration-with-terraform.md)
