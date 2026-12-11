@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-11
+* **Creation**: [非機能要件](/design/non_functional.md) を作成（status: draft）。規模を見積もり、性能・可用性（稼働率 99.5%、RTO 2 時間、RPO 15 分）・セキュリティ・使用性・保守性を測定可能な形で定義。数値は仮定で、合意が必要な項目を未決事項 10 件にまとめた（claude-code/claude-sonnet-5-5）
 * **Creation**: [テスト戦略](/design/test_strategy.md) を作成（status: draft）。ピラミッド型を選び、受入条件とのトレーサビリティ、DB の追記のみ権限・制約の検証、アーキテクチャテスト、品質ゲートを定めた。ツールは技術スタック選定前の仮（claude-code/claude-sonnet-5-5）
 
 ## 2026-12-10
