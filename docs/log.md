@@ -1,5 +1,8 @@
 # Docs Update Log
 
+## 2026-12-11
+* **Creation**: [テスト戦略](/design/test_strategy.md) を作成（status: draft）。ピラミッド型を選び、受入条件とのトレーサビリティ、DB の追記のみ権限・制約の検証、アーキテクチャテスト、品質ゲートを定めた。ツールは技術スタック選定前の仮（claude-code/claude-sonnet-5-5）
+
 ## 2026-12-10
 * **Creation**: [バックエンドアーキテクチャ](/design/architecture_backend.md)、[ドメインモデル設計](/design/domain-model.md)、[データモデル設計](/design/data-model.md)、[UI 設計](/design/ui_design.md) を作成（status: draft）。データモデルは『実践データベース設計』第 2 部に準拠し、構成は cargo-tracker の設計書を参考にした。5 視点のレビュー指摘は各文書の未決事項に記録（claude-code/claude-sonnet-5-5）
 * **Creation**: [ADR-005](/adr/005-domain-model-modular-monolith-backend.md)（バックエンド構成）と [ADR-006](/adr/006-database-design-follows-practical-database-design.md)（データベース設計の準拠方針）を作成（claude-code/claude-sonnet-5-5）
