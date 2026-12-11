@@ -181,7 +181,7 @@ sources:
 
 ## 9. インフラと運用（暫定）
 
-インフラストラクチャ（未作成）で確定します。非機能要件と運用要件から、技術に求める条件を先に示します。
+[インフラストラクチャアーキテクチャ](architecture_infrastructure.md)で、AWS 東京の単一構成（ECS Fargate、RDS for PostgreSQL、Terraform、GitHub Actions）と決めました。以下の表は決定前の候補で、更新は INF-H6 で行います。条件は次のとおりです。
 
 ### 9.1 技術に求める条件
 

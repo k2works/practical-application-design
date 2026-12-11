@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-11
+* **Creation**: [インフラストラクチャアーキテクチャ](/design/architecture_infrastructure.md) を作成（status: draft）。AWS 東京の単一構成（Fargate＋RDS）、時点復旧、大阪への複製、IaC、移行用タスクの分離、自動デプロイと切り戻しを決めた。費用は概算で月額 4〜7 万円（公式の料金は未確認）。東京リージョンの広域障害は対象外とする案を専務への確認事項にした（claude-code/claude-sonnet-5-5）
 * **Creation**: [フロントエンドアーキテクチャ](/design/architecture_frontend.md) を作成（status: draft）。サーバー側描画の複数ページに、店頭販売だけをブラウザ側の島とする構成を決めた。下書きは端末に持ち、金額・確定可否はサーバーの評価に任せる。バックエンドの API に下書きの評価と確定の冪等を追記（claude-code/claude-sonnet-5-5）
 * **Creation**: [技術スタック選定](/design/tech_stack.md) を作成（status: draft）。Java 25・Spring Boot 4.x・MyBatis・PostgreSQL・Flyway を選定。Spring Boot 4.0 は 2026-12-31 にサポートが切れるため 4.1 以降とした。フロントエンドとインフラは暫定（claude-code/claude-sonnet-5-5）
 * **Creation**: [運用要件](/design/operation.md) を作成（status: draft）。非機能要件の数値を、運用体制・定常運用・監視の閾値・バックアップとリストア・障害対応・変更管理・セキュリティ運用に落とした。休日・夜間のオンコールの要否など、合意が必要な 8 項目を未決事項にまとめた（claude-code/claude-sonnet-5-5）
