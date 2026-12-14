@@ -4,7 +4,7 @@ title: "IT1 Bolt 計画 - ウォーキングスケルトン"
 description: "IT1（2027-02-01〜02-12）で、ログインから個数売りの販売確定と売上計上までを一本通すための Bolt の分割、完了条件、対象範囲の設計図。前提となる Phase 0 の Bolt も含む。"
 tags: [plan, iteration, bolt]
 status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-14T00:00:00Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-14T08:50:15Z }
 sources:
   - id: release-plan
     resource: /development/release_plan.md
@@ -289,6 +289,13 @@ IT1 は、計画の期間（2027 年 2 月）より前倒しで、Bolt 4-1〜7-2
 | SonarQube の解析を Bolt ごとに行わず、最後にまとめた（指摘 6 件） | Bolt の完了の確認に含める |
 | 画面の E2E の一部（6-4）は、実装の前に失敗を確認していない | 画面も失敗するテストから始める |
 | 実機のタブレットと店舗の回線は未確認 | IT4 の実機確認の前に、機種を決める |
+
+### クローズ時の確認
+
+[コードレビュー](../review/sales-management_it1_review_20261214.md)で、店頭の画面の金額表示の不具合などが見つかり、クローズの前に直しました。詳しい実績は[完了報告書](iteration_report-1.md)にあります。
+
+- 「設計と違う判断をした場合、`docs/design/` を直した」は満たしたとしていましたが、商品コードの形式と販路の持ち方は、要件・設計・実装の食い違いが残っています。業務の判断が必要です。
+- 人の判断が必要な項目は、[ふりかえり](retrospective-1.md)の引き継ぎにまとめました。
 
 ## 着手前に残る確認
 
