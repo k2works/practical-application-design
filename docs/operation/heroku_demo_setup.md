@@ -24,6 +24,17 @@ sources:
 | Config Vars | `SPRING_PROFILES_ACTIVE`、`SALES_INITIAL_PASSWORDS_RANDOM`、`SALES_INITIAL_PASSWORDS_SENMU`、`SALES_INITIAL_PASSWORDS_STAFF`、`SALES_SESSION_COOKIE_SECURE`、`SERVER_FORWARD_HEADERS_STRATEGY`、`JAVA_TOOL_OPTIONS`、`DEMO_REVISION` |
 | 費用 | Eco の定額、月 5 USD（アカウントの全 Eco dyno に共通） |
 
+`dev` プロファイルは、架空のサンプル商品を起動のたびに用意します（手元で起動した開発環境も同じです）。商品を登録しなくても、検索と販売を試せます。定義は `apps/sales-management/src/main/resources/db/seed/dev/` にあります。
+
+| 商品 | 単価（税抜） |
+| :--- | :--- |
+| ロースハム | 1,200 円 |
+| あらびきウインナー | 580 円 |
+| 厚切りベーコン | 650 円 |
+| 手作りコロッケ | 120 円 |
+| メンチカツ | 180 円 |
+| 味付けカルビ | 980 円 |
+
 > **注意**：URL は誰でも開けます。本物の顧客、従業員、取引のデータを入れないでください。データは再起動（1 日 1 回以上、配備、スリープ）で初期状態に戻ります。
 
 見られるのは、稼働の確認（`/actuator/health`）と、ログイン（`/login`）、店頭販売の画面（`/retail-sales`）と商品登録の画面（`/products/new`）です。専務か店舗スタッフでログインし、商品の登録、検索、販売の確定を試せます（IT1）。Config Vars が足りないので、その配備の前に `deploy:demo:setup` をもう一度実行します。

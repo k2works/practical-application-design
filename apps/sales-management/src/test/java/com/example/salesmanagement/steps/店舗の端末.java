@@ -82,8 +82,12 @@ final class 店舗の端末 {
     String 商品を検索する(String 名称) throws IOException, InterruptedException {
         JsonNode products = 成功した応答(
                 send(request("/api/v1/products?name=" + encode(名称)).GET()), "商品の検索");
-        assertThat(products.path(0).path("name").asString()).isEqualTo(名称);
-        return products.path(0).path("productCode").asString();
+        // 名称の一部の検索なので、同じ語を含むほかの商品も返る。探している名称の商品を選ぶ。
+        JsonNode 商品 = products.valueStream()
+                .filter(候補 -> 名称.equals(候補.path("name").asString()))
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("「" + 名称 + "」が検索結果にありません: " + products));
+        return 商品.path("productCode").asString();
     }
 
     /** 販売を確定する。同じ確定要求 ID と内容で呼ぶと、再送になる。 */

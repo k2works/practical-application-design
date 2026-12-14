@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-14
+* **Update**: 開発環境とデモ環境の共通のサンプル商品を追加し、手順書と開発戦略に記載（claude-code/claude-sonnet-5-5）
 * **Update**: IT1 の実装との差をデータモデル設計とフロントエンドアーキテクチャに注記し、開発戦略に画面の単体テストのコマンドを追記（claude-code/claude-sonnet-5-5）
 * **Creation**: IT1 の Bolt 6-4、7-1、7-2 の計画（claude-code/claude-sonnet-5-5）
 * **Creation**: IT1 の Bolt 6-1〜6-3 の計画（claude-code/claude-sonnet-5-5）
