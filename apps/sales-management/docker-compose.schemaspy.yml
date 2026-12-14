@@ -1,0 +1,43 @@
+# ER 図の生成に使う使い捨ての環境。./gradlew schemaSpy から使う。
+# 版は、アプリが使う PostgreSQL と Flyway（Spring Boot の BOM）にそろえる。
+name: sales-management-schemaspy
+
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: sales
+      POSTGRES_USER: sales
+      POSTGRES_PASSWORD: sales # 使い捨ての DB 専用。実際の環境の値は使わない
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sales -d sales"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  flyway:
+    image: flyway/flyway:12.11.0
+    volumes:
+      - ./src/main/resources/db/migration:/flyway/sql:ro
+    command: >-
+      -url=jdbc:postgresql://postgres:5432/sales
+      -user=sales -password=sales
+      -locations=filesystem:/flyway/sql
+      migrate
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  schemaspy:
+    image: schemaspy/schemaspy:7.0.2
+    user: root # CI の作業ディレクトリに書けるようにする
+    volumes:
+      - ./build/schemaspy:/output
+    command: >-
+      -t pgsql11 -host postgres -port 5432 -db sales
+      -u sales -p sales
+      -schemas public
+      -vizjs
+    depends_on:
+      postgres:
+        condition: service_healthy

@@ -1,2 +1,5 @@
-/** 顧客：サービスとシナリオ。 */
+/**
+ * 顧客（アプリケーション層）。
+ * サービスとシナリオ。
+ */
 package com.example.salesmanagement.customer.application;

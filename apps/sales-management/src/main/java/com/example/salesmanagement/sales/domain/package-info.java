@@ -1,2 +1,5 @@
-/** 売上：ドメインオブジェクトとリポジトリのインターフェース。 */
+/**
+ * 売上（ドメイン層）。
+ * ドメインオブジェクトとリポジトリのインターフェース。
+ */
 package com.example.salesmanagement.sales.domain;
