@@ -109,6 +109,19 @@ npx gulp deploy:demo:logs     # ログ（Ctrl+C で止める）
 | `npx gulp deploy:demo:stop` | dyno を 0 にする（公開と時間の消費を止める） |
 | `npx gulp deploy:demo:start` | dyno を 1 に戻す |
 
+### 記録の内容をログで確かめる
+
+記録を参照する画面がないものは、SQL のログを一時的に出して確かめます。データは H2 のメモリ上にあり、外から接続できないためです。設定と削除のたびに再起動し、データは初期状態に戻ります。
+
+```bash
+heroku config:set LOGGING_LEVEL_COM_EXAMPLE_SALESMANAGEMENT_SALES_DATASOURCE=DEBUG -a b-sales-management-demo
+# 画面で操作してから、ログを読む（売上の場合は「売上Mapper」の行の Parameters と Updates）
+npx gulp deploy:demo:logs
+heroku config:unset LOGGING_LEVEL_COM_EXAMPLE_SALESMANAGEMENT_SALES_DATASOURCE -a b-sales-management-demo
+```
+
+確かめ終えたら、必ず削除します。
+
 ## 6. ロールバック
 
 ```bash
