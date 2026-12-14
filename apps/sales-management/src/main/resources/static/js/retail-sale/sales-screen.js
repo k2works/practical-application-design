@@ -1,5 +1,6 @@
 // @ts-check
 /** 店頭販売の画面。DOM を触るのはここだけ。金額と確定の可否は、サーバーの応答を表示する。 */
+import { 行の金額 } from './amounts.js';
 import { 下書きの保持 } from './draft-store.js';
 import * as api from './sales-api.js';
 
@@ -39,6 +40,7 @@ async function 検索する() {
   }
   try {
     const 商品一覧 = await api.商品を探す(名称, signal);
+    案内する('');
     要素('candidates').replaceChildren(...商品一覧.map(候補の行));
   } catch (失敗) {
     if (!signal.aborted) 案内する('読み込めませんでした。もう一度入力してください');
@@ -46,7 +48,8 @@ async function 検索する() {
 }
 
 function 候補の行(商品) {
-  const button = 要素を作る('button', `${商品.name}　${円(商品.unitPrice)}／個`);
+  const 税の表示 = { 外税: '税抜', 内税: '税込', 非課税: '非課税' }[商品.taxType];
+  const button = 要素を作る('button', `${商品.name}　${円(商品.unitPrice)}（${税の表示}）／個`);
   button.type = 'button';
   button.addEventListener('click', () => {
     選んだ商品 = 商品;
@@ -67,14 +70,27 @@ function 明細に加える() {
   }
   保持.明細を加える({ productCode: 選んだ商品.productCode, name: 選んだ商品.name, quantity: 個数 });
   案内する('');
+  入力欄を空にする();
   評価し直す();
+}
+
+/** 次の商品を続けて入力できるようにする。 */
+function 入力欄を空にする() {
+  検索中止.abort();
+  選んだ商品 = null;
+  要素('search').value = '';
+  要素('candidates').replaceChildren();
+  要素('selected').textContent = '';
+  要素('quantity').value = '1';
+  要素('add').disabled = true;
 }
 
 /** 明細を描く。金額は評価の応答があるときだけ出す。 */
 function 明細を描く(評価) {
+  const 金額一覧 = 評価 && 行の金額(保持.下書き.lines, 評価.lines);
   const 行 = 保持.下書き.lines.map((明細, 位置) => {
     const tr = document.createElement('tr');
-    const 金額 = 評価?.lines[位置]?.amount;
+    const 金額 = 金額一覧 ? 金額一覧[位置] : undefined;
     const 削除 = 要素を作る('button', '削除');
     削除.type = 'button';
     削除.addEventListener('click', () => {
@@ -87,7 +103,7 @@ function 明細を描く(評価) {
     tr.append(
       要素を作る('td', 明細.name),
       要素を作る('td', `${明細.quantity} 個`),
-      要素を作る('td', 金額 === undefined ? '計算中' : 円(金額)),
+      要素を作る('td', 金額 === undefined ? '計算中' : 金額 === null ? '販売できません' : 円(金額)),
       操作,
     );
     return tr;
@@ -106,6 +122,18 @@ function 状態を映す() {
   for (const button of 要素('lines').querySelectorAll('button')) button.disabled = 確認中;
 }
 
+function 合計を出す(消費税, 合計) {
+  要素('tax').textContent = 消費税;
+  要素('total').textContent = 合計;
+}
+
+/** 送信中は、確定できたか分かるまで画面を操作できないようにする。 */
+function 送信中を映す(送信中) {
+  要素('sending').hidden = !送信中;
+  要素('entry').inert = 送信中;
+  要素('abort').disabled = 送信中 || 保持.確認中;
+}
+
 async function 評価し直す() {
   評価中止.abort();
   評価中止 = new AbortController();
@@ -113,15 +141,21 @@ async function 評価し直す() {
   要素('confirm').disabled = true;
   明細を描く();
   状態を映す();
+  // 古い合計をお客様に伝えないように、結果が出るまで消しておく。
+  合計を出す('計算中', '計算中');
+  要素('retry').hidden = true;
+  要素('reason').textContent = '';
   try {
     const 評価 = await api.評価する(保持.要求(), signal);
     明細を描く(評価);
-    要素('tax').textContent = 円(評価.tax);
-    要素('total').textContent = 円(評価.totalIncludingTax);
+    合計を出す(円(評価.tax), 円(評価.totalIncludingTax));
     要素('reason').textContent = 評価.reasons.join('、');
     要素('confirm').disabled = !評価.confirmable;
   } catch (失敗) {
-    if (!signal.aborted) 要素('reason').textContent = `金額を確認できません。${失敗.message}`;
+    if (signal.aborted) return;
+    合計を出す('—', '—');
+    要素('reason').textContent = `金額を確認できません。${失敗.message}`;
+    要素('retry').hidden = false;
   }
 }
 
@@ -134,6 +168,7 @@ async function 確定する() {
   要素('resend').disabled = true;
   案内する('');
   保持.送信する();
+  送信中を映す(true);
   try {
     完了を表示する(await api.確定する(保持.要求()));
   } catch (失敗) {
@@ -145,6 +180,8 @@ async function 確定する() {
   } finally {
     確定中 = false;
     要素('resend').disabled = false;
+    送信中を映す(false);
+    if (保持.確認中) 状態を映す();
   }
 }
 
@@ -159,17 +196,14 @@ function 完了を表示する(販売) {
 }
 
 function 次の販売へ() {
-  選んだ商品 = null;
-  要素('search').value = '';
-  要素('candidates').replaceChildren();
-  要素('selected').textContent = '';
-  要素('add').disabled = true;
+  入力欄を空にする();
   要素('completed').hidden = true;
   要素('entry').hidden = false;
   評価し直す();
 }
 
 要素('resend').addEventListener('click', 確定する);
+要素('retry').addEventListener('click', 評価し直す);
 要素('search').addEventListener('input', 検索する);
 要素('add').addEventListener('click', 明細に加える);
 要素('confirm').addEventListener('click', 確定する);

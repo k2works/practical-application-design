@@ -54,7 +54,8 @@ class 商品検索APITest {
                 .andExpect(jsonPath("$[0].productCode").value(生ハム.商品コード().値()))
                 .andExpect(jsonPath("$[0].name").value("検索用の生ハム"))
                 .andExpect(jsonPath("$[0].saleUnit").value("個数売り"))
-                .andExpect(jsonPath("$[0].unitPrice").value(980));
+                .andExpect(jsonPath("$[0].unitPrice").value(980))
+                .andExpect(jsonPath("$[0].taxType").value("外税"));
     }
 
     @Test

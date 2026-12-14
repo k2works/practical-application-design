@@ -8,6 +8,8 @@ import com.microsoft.playwright.BrowserType;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
 import com.microsoft.playwright.options.AriaRole;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -79,6 +81,9 @@ class 店頭販売E2eTest {
             page.reload();
             assertThat(page.locator("#lines")).containsText(商品名);
             ボタン(page, "中断する").click();
+            ボタン(page, "販売を続ける").click();
+            assertThat(page.locator("#lines")).containsText(商品名);
+            ボタン(page, "中断する").click();
             ボタン(page, "明細を破棄する").click();
 
             assertThat(page.locator("#lines")).not().containsText(商品名);
@@ -114,6 +119,44 @@ class 店頭販売E2eTest {
         });
     }
 
+    /** 金額を確かめられないときに、前の合計をお客様に伝えないようにする。 */
+    @ParameterizedTest
+    @MethodSource("browsers")
+    void 金額を確かめられないときは合計を出さず計算し直せる(Function<Playwright, BrowserType> browserType) {
+        操作する(browserType, page -> {
+            String 商品名 = 商品を登録して明細に2個加える(page);
+            assertThat(page.locator("#total")).hasText("2,592 円");
+            page.route("**/api/v1/retail-sales/preview", com.microsoft.playwright.Route::abort);
+
+            ボタン(page, "削除").click();
+
+            assertThat(page.locator("#total")).hasText("—");
+            assertThat(ボタン(page, "確定する")).isDisabled();
+            page.unroute("**/api/v1/retail-sales/preview");
+            ボタン(page, "もう一度計算する").click();
+            assertThat(page.locator("#total")).hasText("0 円");
+            assertThat(page.locator("#lines")).not().containsText(商品名);
+        });
+    }
+
+    @ParameterizedTest
+    @MethodSource("browsers")
+    void 確定の送信中は画面に示して操作を止める(Function<Playwright, BrowserType> browserType) {
+        操作する(browserType, page -> {
+            商品を登録して明細に2個加える(page);
+            List<com.microsoft.playwright.Route> 保留 = new ArrayList<>();
+            page.route("**/api/v1/retail-sales", 保留::add);
+
+            ボタン(page, "確定する").click();
+
+            assertThat(page.locator("#sending")).containsText("記録しています");
+            assertThat(ボタン(page, "中断する")).isDisabled();
+            保留.get(0).resume();
+            assertThat(page.locator("#completed")).containsText("販売を記録しました");
+            assertThat(page.locator("#sending")).isHidden();
+        });
+    }
+
     private void 操作する(Function<Playwright, BrowserType> browserType, Consumer<Page> 操作) {
         try (Playwright playwright = Playwright.create();
                 Browser browser = browserType.apply(playwright).launch();
@@ -138,11 +181,17 @@ class 店頭販売E2eTest {
 
         page.navigate("http://localhost:" + port + "/retail-sales");
         page.getByLabel("商品を探す").fill(商品名);
-        page.locator("#candidates button").filter(new com.microsoft.playwright.Locator.FilterOptions().setHasText(商品名))
-                .click();
+        com.microsoft.playwright.Locator 候補 = page.locator("#candidates button")
+                .filter(new com.microsoft.playwright.Locator.FilterOptions().setHasText(商品名));
+        assertThat(候補).containsText("税抜");
+        候補.click();
         page.getByLabel("個数").fill("2");
         ボタン(page, "明細に加える").click();
         assertThat(page.locator("#lines")).containsText(商品名);
+        // 次の商品を続けて入力できるように、検索と選択は空に戻る。
+        assertThat(page.getByLabel("商品を探す")).hasValue("");
+        assertThat(page.locator("#candidates button")).hasCount(0);
+        assertThat(ボタン(page, "明細に加える")).isDisabled();
         return 商品名;
     }
 

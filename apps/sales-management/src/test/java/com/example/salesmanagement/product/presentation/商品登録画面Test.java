@@ -42,6 +42,12 @@ class 商品登録画面Test {
     }
 
     @Test
+    void 単価の入力欄は税抜か税込かを示す() throws Exception {
+        mockMvc.perform(get("/products/new"))
+                .andExpect(content().string(Matchers.containsString("外税は税抜、内税は税込")));
+    }
+
+    @Test
     void 登録した商品が保存され商品コードが表示される() throws Exception {
         String 名称 = "ロースハム" + UUID.randomUUID();
 

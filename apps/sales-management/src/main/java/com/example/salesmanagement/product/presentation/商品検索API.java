@@ -39,10 +39,11 @@ public class 商品検索API {
                 商品.商品コード().値(),
                 商品.内容().名称().名称(),
                 商品.内容().扱い().販売単位().name(),
-                商品.店頭の単価(今日).orElseThrow().金額().円());
+                商品.店頭の単価(今日).orElseThrow().金額().円(),
+                商品.内容().税().税区分().name());
     }
 
     /** 検索の結果の 1 件。 */
-    public record 候補(String productCode, String name, String saleUnit, long unitPrice) {
+    public record 候補(String productCode, String name, String saleUnit, long unitPrice, String taxType) {
     }
 }
