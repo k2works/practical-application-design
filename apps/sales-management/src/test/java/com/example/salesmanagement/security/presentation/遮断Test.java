@@ -69,8 +69,8 @@ class 遮断Test {
 
     @Test
     void トークンがあれば拒否しない() throws Exception {
-        // 商品の API は Bolt 4-2 で作る。認証と CSRF を通ったことは、404 で確かめる。
-        mvc.perform(post("/api/v1/products").with(user("staff")).with(csrf())).andExpect(status().isNotFound());
+        // 認証と CSRF を通ったことは、存在しないパスの 404 で確かめる。
+        mvc.perform(post("/api/v1/no-such-resource").with(user("staff")).with(csrf())).andExpect(status().isNotFound());
     }
 
     @Test
