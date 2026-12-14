@@ -1,5 +1,6 @@
 package com.example.salesmanagement.retail.presentation;
 
+import com.example.salesmanagement.retail.domain.確定要求の内容違い;
 import com.example.salesmanagement.shared.業務ルール違反;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -15,5 +16,14 @@ public class 業務ルール違反の応答 {
     @ExceptionHandler(業務ルール違反.class)
     public ProblemDetail 業務ルール違反(業務ルール違反 違反) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_CONTENT, 違反.getMessage());
+    }
+
+    /** 端末が区別できるように、種類のコードと記録済みの販売番号を付ける。 */
+    @ExceptionHandler(確定要求の内容違い.class)
+    public ProblemDetail 内容違い(確定要求の内容違い 違い) {
+        ProblemDetail 応答 = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, 違い.getMessage());
+        応答.setProperty("code", "REQUEST_CONTENT_MISMATCH");
+        応答.setProperty("saleNumber", 違い.記録済みの番号());
+        return 応答;
     }
 }

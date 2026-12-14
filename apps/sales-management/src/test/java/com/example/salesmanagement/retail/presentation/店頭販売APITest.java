@@ -3,6 +3,7 @@ package com.example.salesmanagement.retail.presentation;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -31,6 +32,7 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.json.JsonCompareMode;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import tools.jackson.databind.json.JsonMapper;
@@ -147,6 +149,46 @@ class 店頭販売APITest {
                 .andExpect(jsonPath("$.detail").value("商品コード PD999999 は販売できません"));
 
         assertThat(販売の件数()).isEqualTo(記録の前);
+    }
+
+    @Test
+    void 同じ確定要求IDの再送は同じ応答を返して1件だけ記録する() throws Exception {
+        String 確定要求ID = UUID.randomUUID().toString();
+        String 明細 = "[{\"productCode\":\"" + 商品コード + "\",\"quantity\":2}]";
+        String 最初 = mockMvc.perform(確定(確定要求ID, 明細))
+                .andExpect(status().isCreated())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        int 記録の後 = 販売の件数();
+
+        mockMvc.perform(確定(確定要求ID, 明細))
+                .andExpect(status().isCreated())
+                .andExpect(content().json(最初, JsonCompareMode.STRICT));
+
+        assertThat(販売の件数()).isEqualTo(記録の後);
+    }
+
+    @Test
+    void 同じ確定要求IDで内容が違えば409と記録済みの販売番号を返す() throws Exception {
+        String 確定要求ID = UUID.randomUUID().toString();
+        String 番号 = JsonMapper.shared()
+                .readTree(mockMvc.perform(
+                                確定(確定要求ID, "[{\"productCode\":\"" + 商品コード + "\",\"quantity\":2}]"))
+                        .andReturn()
+                        .getResponse()
+                        .getContentAsString())
+                .path("saleNumber")
+                .asString();
+        int 記録の後 = 販売の件数();
+
+        mockMvc.perform(確定(確定要求ID, "[{\"productCode\":\"" + 商品コード + "\",\"quantity\":3}]"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("REQUEST_CONTENT_MISMATCH"))
+                .andExpect(jsonPath("$.saleNumber").value(番号))
+                .andExpect(jsonPath("$.detail").value(Matchers.containsString(番号)));
+
+        assertThat(販売の件数()).isEqualTo(記録の後);
     }
 
     private String 確定した番号() throws Exception {

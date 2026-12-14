@@ -1,13 +1,23 @@
 package com.example.salesmanagement.retail.datasource;
 
+import com.example.salesmanagement.retail.domain.下書き;
+import com.example.salesmanagement.retail.domain.下書きの行;
 import com.example.salesmanagement.retail.domain.店頭販売;
+import com.example.salesmanagement.retail.domain.店頭販売番号;
+import com.example.salesmanagement.retail.domain.記録した販売;
+import com.example.salesmanagement.retail.domain.販売の金額;
+import com.example.salesmanagement.shared.商品コード;
+import com.example.salesmanagement.shared.金額;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 import com.example.salesmanagement.retail.domain.店頭販売リポジトリ;
 import com.example.salesmanagement.retail.domain.販売明細;
 import com.example.salesmanagement.shared.操作者の提供;
 import org.springframework.stereotype.Repository;
 
 /**
- * 店頭販売のデータソース。追記だけを行う。
+ * 店頭販売のデータソース。書くのは追記だけ。
  */
 @Repository
 public class 店頭販売データソース implements 店頭販売リポジトリ {
@@ -29,6 +39,17 @@ public class 店頭販売データソース implements 店頭販売リポジト�
             行番号++;
             mapper.明細を登録する(明細の行(店頭販売.番号().値(), 行番号, 明細), ログインID);
         }
+    }
+
+    @Override
+    public Optional<記録した販売> 探す(UUID 確定要求ID) {
+        List<記録した販売の行> 行 = mapper.確定要求IDで探す(確定要求ID.toString());
+        return 行.stream().findFirst().map(見出し -> new 記録した販売(
+                new 店頭販売番号(見出し.番号()),
+                new 下書き(行.stream()
+                        .map(明細 -> new 下書きの行(new 商品コード(明細.商品コード()), 明細.数量()))
+                        .toList()),
+                new 販売の金額(new 金額(見出し.販売金額()), new 金額(見出し.消費税額()), new 金額(見出し.販売合計()))));
     }
 
     private static 店頭販売の行 見出し(店頭販売 販売) {

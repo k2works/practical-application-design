@@ -1,5 +1,6 @@
 package com.example.salesmanagement.retail.datasource;
 
+import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -8,6 +9,8 @@ import org.apache.ibatis.annotations.Param;
  */
 @Mapper
 public interface 店頭販売Mapper {
+
+    List<記録した販売の行> 確定要求IDで探す(@Param("確定要求ID") String 確定要求ID);
 
     void 販売を登録する(@Param("行") 店頭販売の行 行, @Param("操作者") String 操作者);
 

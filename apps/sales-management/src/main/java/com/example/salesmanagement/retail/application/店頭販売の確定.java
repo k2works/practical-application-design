@@ -1,44 +1,39 @@
 package com.example.salesmanagement.retail.application;
 
 import com.example.salesmanagement.retail.domain.下書き;
-import com.example.salesmanagement.retail.domain.下書きの評価;
-import com.example.salesmanagement.retail.domain.店頭販売;
-import com.example.salesmanagement.retail.domain.販売の組み立て;
-import com.example.salesmanagement.shared.業務ルール違反;
-import java.time.Clock;
-import java.time.LocalDateTime;
+import com.example.salesmanagement.retail.domain.店頭販売リポジトリ;
+import com.example.salesmanagement.retail.domain.記録した販売;
+import java.util.Optional;
 import java.util.UUID;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 店頭販売を確定する。販売の記録と売上の計上は、同じトランザクションで行う。
+ * 店頭販売を確定する。同じ確定要求 ID の再送は、記録済みの販売を返し、二重に記録しない。
  */
 @Service
 public class 店頭販売の確定 {
 
-    private final 販売の組み立て 組み立て;
-    private final 記録先 記録先;
-    private final 販売の番号と人 番号と人;
-    private final Clock 時計;
+    private final 店頭販売リポジトリ 販売一覧;
+    private final 店頭販売の記録係 記録係;
 
-    public 店頭販売の確定(販売の組み立て 組み立て, 記録先 記録先, 販売の番号と人 番号と人, Clock 時計) {
-        this.組み立て = 組み立て;
-        this.記録先 = 記録先;
-        this.番号と人 = 番号と人;
-        this.時計 = 時計;
+    public 店頭販売の確定(店頭販売リポジトリ 販売一覧, 店頭販売の記録係 記録係) {
+        this.販売一覧 = 販売一覧;
+        this.記録係 = 記録係;
     }
 
-    @Transactional
-    public 店頭販売 確定する(UUID 確定要求ID, 下書き 下書き) {
-        LocalDateTime 今 = LocalDateTime.now(時計);
-        下書きの評価 評価 = 組み立て.評価する(下書き, 今.toLocalDate());
-        if (!評価.確定できる()) {
-            throw new 業務ルール違反(評価.理由().最初の理由());
+    public 記録した販売 確定する(UUID 確定要求ID, 下書き 下書き) {
+        Optional<記録した販売> 記録済み = 販売一覧.探す(確定要求ID);
+        if (記録済み.isPresent()) {
+            return 記録済み.get().再送に応える(下書き);
         }
-        店頭販売 販売 = new 店頭販売(
-                番号と人.番号(今.toLocalDate()), 番号と人.記録(確定要求ID, 今), 評価.明細());
-        記録先.記録する(販売);
-        return 販売;
+        try {
+            return 記録係.記録する(確定要求ID, 下書き);
+        } catch (DuplicateKeyException 重複) {
+            // 同じ要求が同時に届き、相手が先に記録した。こちらの記録は取り消されているので、相手の記録を返す。
+            return 販売一覧.探す(確定要求ID)
+                    .orElseThrow(() -> 重複)
+                    .再送に応える(下書き);
+        }
     }
 }
