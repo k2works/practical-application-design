@@ -43,13 +43,14 @@ jobs:
           java-version: '25'
           cache: gradle
 
-      # JIG の設計ドキュメントと ER 図は、コードとマイグレーションから生成する。リポジトリには置かない
+      # JIG の設計ドキュメント、ER 図、ガイドツアーは、コードとマイグレーションから生成する。リポジトリには置かない
       - name: Generate design documents
         working-directory: apps/sales-management
         run: |
-          ./gradlew jigReports schemaSpy --no-daemon
+          ./gradlew jigReports schemaSpy guidedTour -PtourRef="$GITHUB_SHA" --no-daemon
           cp -r build/jig ../../docs/assets/jig
           cp -r build/schemaspy ../../docs/assets/schemaspy
+          cp -r build/tour ../../docs/assets/tour
 
       - name: Build documentation
         run: npm run docs:build
