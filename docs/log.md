@@ -1,5 +1,8 @@
 # Docs Update Log
 
+## 2026-12-14
+* **Update**: 設計書の横断検証と 5 視点のレビューの指摘を反映。確定の結果不明（確認中）と担当交代の扱い、評価中の状態、本番のスモークテストは記録を残さないこと、DB の切り替えと利用者の分離、後入力の紙の金額、認証・権限の列と表、テスト戦略の追随、古い記述と表記の修正（claude-code/claude-sonnet-5-5）
+
 ## 2026-12-11
 * **Creation**: [ADR-007](/adr/007-java-spring-boot-mybatis-postgresql.md)（技術スタック）、[ADR-008](/adr/008-server-rendered-ui-with-retail-sales-island.md)（フロントエンド）、[ADR-009](/adr/009-aws-single-configuration-with-terraform.md)（インフラ）を作成（status: draft）。技術スタック選定・フロントエンド・インフラの各アーキテクチャの決定と代替案を記録した（claude-code/claude-sonnet-5-5）
 * **Creation**: [インフラストラクチャアーキテクチャ](/design/architecture_infrastructure.md) を作成（status: draft）。AWS 東京の単一構成（Fargate＋RDS）、時点復旧、大阪への複製、IaC、移行用タスクの分離、自動デプロイと切り戻しを決めた。費用は概算で月額 4〜7 万円（公式の料金は未確認）。東京リージョンの広域障害は対象外とする案を専務への確認事項にした（claude-code/claude-sonnet-5-5）

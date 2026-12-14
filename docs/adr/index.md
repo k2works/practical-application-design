@@ -12,7 +12,6 @@
 | [ADR-004](004-retail-sales-screen-in-house.md) | 店頭販売の記録は本システムのタブレット画面で行い、POS は任意の連携とする | 提案中 |
 | [ADR-005](005-domain-model-modular-monolith-backend.md) | バックエンドはドメインモデルパターンのモジュラーモノリスとし、軽い CQS とコトの追記のみで構成する | 提案中 |
 | [ADR-006](006-database-design-follows-practical-database-design.md) | データベース設計は『実践データベース設計』第 2 部の規約に準拠する | 提案中 |
-
 | [ADR-007](007-java-spring-boot-mybatis-postgresql.md) | Java 25・Spring Boot 4.1 以降・MyBatis・PostgreSQL で構成し、Lombok と JPA は採らない | 提案中 |
 | [ADR-008](008-server-rendered-ui-with-retail-sales-island.md) | 画面はサーバー側描画の複数ページ構成とし、店頭販売の画面だけ小さな「島」を持つ | 提案中 |
 | [ADR-009](009-aws-single-configuration-with-terraform.md) | インフラは AWS 東京の単一構成（Fargate・RDS 単一 AZ・時点復旧）とし、Terraform で管理する | 提案中 |
