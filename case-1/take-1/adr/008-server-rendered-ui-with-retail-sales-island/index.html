@@ -1109,6 +1109,111 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/release_plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    リリース計画
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/development_strategy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    開発戦略
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/iteration_plan-1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    IT1 Bolt 計画
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -4697,7 +4802,9 @@
 <li><strong>店頭販売（S-02）だけ、ブラウザで動く小さな「島」</strong>を持つ。ビルド工程のない ES モジュールで、JSDoc と型検査で守る</li>
 <li>島が持つのは<strong>入力の状態（下書き）だけ</strong>。金額・確定可否・メッセージは、サーバーの「下書きの評価」API が返す。ブラウザは価格を計算しない</li>
 <li>下書きは<strong>端末のローカル保存</strong>に置く。持つのは識別子・数量・重量・確定要求 ID だけで、氏名・電話番号は持たない</li>
-<li>確定は<strong>確定要求 ID による冪等</strong>にする。同じ ID で内容が違えば 409 を返す</li>
+<li>確定は<strong>確定要求 ID による冪等</strong>にする。同じ ID で内容が違えば 409 と記録済みの販売番号を返す</li>
+<li>確定の結果が分からない（通信エラー・時間切れ）ときは、下書きを「確認中」にして編集を止め、同じ ID の再送で結果を確かめる。確認中の下書きは、営業日が変わっても破棄しない</li>
+<li>担当が交代したときは、下書きを引き継ぐか破棄するかを利用者が選ぶ</li>
 <li>API のエラーは Problem Details で返す</li>
 <li><strong>PWA・オフライン対応は Phase 1 では採らない</strong>。通信不良は下書きの保持と再試行で受ける。紙運用と後入力の手順を別に持つ</li>
 </ul>
@@ -4738,7 +4845,7 @@
 <h3 id="_7">ネガティブ<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h3>
 <ul>
 <li>島の分だけ JavaScript の単体テストと型検査の仕組みが増える</li>
-<li>金額の表示に、評価 API の往復が要る（100 ms の応答目標を満たす必要がある）</li>
+<li>金額の表示に、評価 API の往復が要る（評価 API は 300 ms 以内の目標を満たす必要がある。端末側の反応は 100 ms）</li>
 <li>下書きは端末ごとで、別の端末へは引き継がれない</li>
 <li>店頭の通信が途切れると、確定はできない（紙運用と後入力で受ける）</li>
 </ul>

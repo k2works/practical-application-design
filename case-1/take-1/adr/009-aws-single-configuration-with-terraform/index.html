@@ -1109,6 +1109,111 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/release_plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    リリース計画
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/development_strategy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    開発戦略
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/iteration_plan-1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    IT1 Bolt 計画
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -4696,11 +4801,13 @@
 <li>クラウドは <strong>AWS の東京リージョン</strong>。決め手は、リポジトリの運用手順が AWS 前提で再利用できること</li>
 <li>アプリケーションは <strong>ECS Fargate の単一構成</strong>（通常 1 タスク）。入口は ALB で HTTPS を終端する</li>
 <li>DB は <strong>RDS for PostgreSQL の単一 AZ</strong>、<strong>時点復旧（35 日）</strong>つき</li>
-<li>バックアップは日次に加え、<strong>月次 12 か月分を大阪リージョンへ複製</strong>し、保管庫をロックする</li>
+<li>バックアップは日次（35 日）と月次（12 か月）の<strong>両方を大阪リージョンへ複製</strong>し、保管庫をロックする</li>
 <li>構成はすべて <strong>Terraform</strong> で記述し、手作業の変更を禁止する。ステージングと本番は AWS のアカウントを分ける</li>
 <li>デプロイは <strong>GitHub Actions から OIDC で認証</strong>し（長期の鍵を持たない）、本番は承認を挟んで営業時間外に行う。切り戻しは 5 分以内</li>
 <li><strong>スキーマ変更は、アプリケーションとは別の「移行用タスク」が所有者の DB 利用者で実行</strong>する。アプリケーションは表を作れない利用者で動かし、起動時の Flyway 実行は無効にする</li>
-<li>監視は AWS 標準（メトリクス・ログ・アラーム）に絞る</li>
+<li>監視は AWS 標準（メトリクス・ログ・アラーム）に絞る。RPO の監視は、最新の復元可能時刻を定期に取得して補う</li>
+<li>DB への接続は私設の DNS 名で行い、復元した DB への切り替えは名前の付け替えにする</li>
+<li>本番のスモークテストは記録を残さない操作に限り、販売の確定はステージングで確かめる</li>
 <li>NAT は置かず、タスクは公開サブネットで ALB からの入口だけを許す。保守は常設の踏み台でなく SSM で行う</li>
 </ul>
 <h3 id="_4">代替案<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h3>
@@ -4752,7 +4859,6 @@
 <li>東京リージョン全体の障害は、半日以上かけて再建する前提で、RTO・RPO を保証しない（専務の合意が要る）</li>
 <li>費用は概算で、公式の料金計算での確認が済んでいない</li>
 <li>部品が多く、Terraform と移行用タスクの整備が最初の Bolt の負担になる</li>
-<li>テスト用の販売を業務の売上に混ぜない仕組みが未設計（インフラ設計の未決事項 8）</li>
 </ul>
 <h2 id="_8">コンプライアンス<a class="headerlink" href="#_8" title="Permanent link">&para;</a></h2>
 <ul>

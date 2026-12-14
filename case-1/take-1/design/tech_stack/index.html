@@ -1103,6 +1103,111 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/release_plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    リリース計画
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/development_strategy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    開発戦略
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/iteration_plan-1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    IT1 Bolt 計画
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -4511,7 +4616,7 @@
 <h1 id="-b">技術スタック選定 - B 社 販売管理システム<a class="headerlink" href="#-b" title="Permanent link">&para;</a></h1>
 <h2 id="1">1. この文書の位置づけ<a class="headerlink" href="#1" title="Permanent link">&para;</a></h2>
 <p><code>analyzing-tech-stack</code> の成果物です。バックエンドアーキテクチャ（AB-01）、データモデル、テスト戦略、非機能要件、運用要件が「技術スタック選定で決める」とした項目を、一か所にまとめて決めます。</p>
-<p>フロントエンドアーキテクチャとインフラストラクチャは未作成です。この 2 領域の選定は<strong>暫定</strong>とし、各アーキテクチャを作る時点で確定します（第 14 章）。バックエンドとデータストアは、構造が確定しているので選定します。</p>
+<p>フロントエンドとインフラは、各アーキテクチャ（ADR-008・ADR-009）で決定済みです。第 6 章・第 9 章の表は決定前の候補を残しており、更新は FE-H5・INF-H6 で行います。</p>
 <h2 id="2">2. 選定の前提と基準<a class="headerlink" href="#2" title="Permanent link">&para;</a></h2>
 <h3 id="21">2.1 制約<a class="headerlink" href="#21" title="Permanent link">&para;</a></h3>
 <table>
@@ -4606,18 +4711,18 @@
 </tr>
 <tr>
 <td style="text-align: left;">テスト</td>
-<td style="text-align: left;">JUnit 5、AssertJ、Testcontainers、ArchUnit、PIT</td>
+<td style="text-align: left;">JUnit 5、AssertJ、Testcontainers、ArchUnit、PIT、Cucumber-JVM</td>
 <td style="text-align: left;">確定案</td>
 </tr>
 <tr>
 <td style="text-align: left;">画面</td>
 <td style="text-align: left;">サーバー側描画（Thymeleaf）＋ Bootstrap を第一候補</td>
-<td style="text-align: left;"><strong>暫定</strong>（フロントエンドアーキテクチャで確定）</td>
+<td style="text-align: left;">確定案（ADR-008）</td>
 </tr>
 <tr>
 <td style="text-align: left;">実行環境・CI/CD</td>
 <td style="text-align: left;">コンテナ実行、GitHub Actions、IaC（Terraform）</td>
-<td style="text-align: left;"><strong>暫定</strong>（インフラ設計で確定）</td>
+<td style="text-align: left;">確定案（ADR-009）</td>
 </tr>
 </tbody>
 </table>
@@ -4667,7 +4772,7 @@
 <p><strong>選定理由</strong></p>
 <ul>
 <li>Java は、record（値オブジェクト）、enum（区分オブジェクト）、sealed（状態）で、OO 開発ガイドの構造を素直に書ける。静的型で、リファクタリングの安全網になる。</li>
-<li>Spring Boot は、参照資料に実績がある。ただし<strong>サポート期間が約 1 年と短い</strong>ため、年 1 回のマイナー版の更新を保守の定常作業に入れる（第 10 章）。</li>
+<li>Spring Boot は、参照資料に実績がある。ただし<strong>サポート期間が約 1 年と短い</strong>ため、年 1〜2 回のマイナー版の更新を保守の定常作業に入れる（第 10 章）。</li>
 <li>参照資料は Spring Boot 4.0.0 を使っている。4.0 は 2026-12-31 にサポートが切れるため、<strong>そのまま採用しない</strong>。着手時点でサポート中の最新の 4.x を選ぶ。</li>
 </ul>
 <p><strong>使い方の方針</strong></p>
@@ -4795,7 +4900,7 @@
 <li>PostgreSQL は 5 年のサポートで、16 以降ならこのシステムの初期の数年を覆える。<strong>新しい版ほど期限が長い</strong>ので、マネージドサービスが対応する最新の版を選ぶ。</li>
 <li>参照資料にはデモ用に H2 を使う例があるが、<strong>本システムでは使わない</strong>。テストも本番と同じ PostgreSQL で行う（Testcontainers）。排他制約と権限は H2 で再現できないため。</li>
 </ul>
-<h2 id="6">6. フロントエンド（暫定）<a class="headerlink" href="#6" title="Permanent link">&para;</a></h2>
+<h2 id="6">6. フロントエンド<a class="headerlink" href="#6" title="Permanent link">&para;</a></h2>
 <p><a href="../architecture_frontend/">フロントエンドアーキテクチャ</a>で、複数ページ（Thymeleaf）＋店頭販売の島（ビルド工程のない ES モジュール）と決めました。以下の表は決定前の候補で、確認点 1 は同書 6.3、確認点 2 は FD8 で答えています。表の更新は FE-H5 で行います。</p>
 <table>
 <thead>
@@ -4828,7 +4933,7 @@
 <tr>
 <td style="text-align: left;">E2E テスト</td>
 <td style="text-align: left;">Playwright</td>
-<td style="text-align: left;">店頭の主要シナリオ（テスト戦略 E-1〜E-5）</td>
+<td style="text-align: left;">店頭の主要シナリオ（テスト戦略 E-1〜E-8）</td>
 <td style="text-align: left;">第一候補</td>
 </tr>
 </tbody>
@@ -4967,23 +5072,30 @@
 <td style="text-align: left;">—</td>
 </tr>
 <tr>
+<td style="text-align: left;">受け入れ（BDD）</td>
+<td style="text-align: left;">Cucumber-JVM（JUnit Platform エンジン、Spring 連携）</td>
+<td style="text-align: left;"><strong>Java 25 と Spring Boot 4 に対応する版</strong></td>
+<td style="text-align: left;">日本語 Gherkin のシナリオ</td>
+<td style="text-align: left;">版ごとに確認する</td>
+</tr>
+<tr>
 <td style="text-align: left;">E2E</td>
-<td style="text-align: left;">Playwright</td>
+<td style="text-align: left;">Playwright for Java</td>
 <td style="text-align: left;">最新の安定版</td>
-<td style="text-align: left;">店頭の主要シナリオ</td>
+<td style="text-align: left;">店頭の主要シナリオ、画面が必要な受け入れシナリオ</td>
 <td style="text-align: left;">—</td>
 </tr>
 <tr>
 <td style="text-align: left;">性能</td>
-<td style="text-align: left;">候補は未決（k6 など）</td>
+<td style="text-align: left;">候補は k6 など</td>
 <td style="text-align: left;">—</td>
 <td style="text-align: left;">NFR-P の検証</td>
-<td style="text-align: left;">未決（第 14 章）</td>
+<td style="text-align: left;">性能テストの着手時に選ぶ（第 14 章）</td>
 </tr>
 </tbody>
 </table>
 <p>静的解析とカバレッジの各ツールは、<strong>Java の新しい版への対応が遅れやすい</strong>。Java 25 に対応した版かを導入時に確かめます（参照資料の注記に従う）。</p>
-<h2 id="9">9. インフラと運用（暫定）<a class="headerlink" href="#9" title="Permanent link">&para;</a></h2>
+<h2 id="9">9. インフラと運用<a class="headerlink" href="#9" title="Permanent link">&para;</a></h2>
 <p><a href="../architecture_infrastructure/">インフラストラクチャアーキテクチャ</a>で、AWS 東京の単一構成（ECS Fargate、RDS for PostgreSQL、Terraform、GitHub Actions）と決めました。以下の表は決定前の候補で、更新は INF-H6 で行います。条件は次のとおりです。</p>
 <h3 id="91">9.1 技術に求める条件<a class="headerlink" href="#91" title="Permanent link">&para;</a></h3>
 <table>
@@ -5054,7 +5166,7 @@
 <td style="text-align: left;">DB</td>
 <td style="text-align: left;">マネージドな PostgreSQL（時点復旧つき）</td>
 <td style="text-align: left;">データの保存</td>
-<td style="text-align: left;">事業者は未決。<strong>時点復旧と月額の枠を満たすか</strong>が決め手</td>
+<td style="text-align: left;">AWS の RDS に決定（ADR-009）。月額の枠は公式の料金計算で確認する</td>
 </tr>
 <tr>
 <td style="text-align: left;">バックアップの保管</td>
@@ -5303,19 +5415,19 @@
 <tr>
 <td style="text-align: left;">2</td>
 <td style="text-align: left;">クラウド事業者とサービスの組み合わせ。<strong>時点復旧つきのマネージド PostgreSQL が月額の枠に収まるか</strong></td>
-<td style="text-align: left;">未決</td>
+<td style="text-align: left;">AWS 東京（ADR-009）に決定。費用は公式の料金計算で確認（INF-H2）</td>
 <td style="text-align: left;">インフラ設計。専務（費用）</td>
 </tr>
 <tr>
 <td style="text-align: left;">3</td>
 <td style="text-align: left;">PostgreSQL の版（18 か 17）。選んだマネージドサービスの対応に従う</td>
-<td style="text-align: left;">18 を第一候補</td>
+<td style="text-align: left;">18 を第一候補。RDS の対応を着手時に確認</td>
 <td style="text-align: left;">インフラ設計</td>
 </tr>
 <tr>
 <td style="text-align: left;">4</td>
 <td style="text-align: left;">画面の実装方式（サーバー描画か、店頭販売画面の部分的な部品化か）</td>
-<td style="text-align: left;">Thymeleaf を第一候補</td>
+<td style="text-align: left;">Thymeleaf に決定（ADR-008）</td>
 <td style="text-align: left;">フロントエンドアーキテクチャ</td>
 </tr>
 <tr>
@@ -5333,7 +5445,7 @@
 <tr>
 <td style="text-align: left;">7</td>
 <td style="text-align: left;">監視・通知の製品と通知先（運用要件 未決事項 3、4）</td>
-<td style="text-align: left;">事業者の機能を優先</td>
+<td style="text-align: left;">AWS 標準機能に決定（ADR-009）</td>
 <td style="text-align: left;">インフラ設計</td>
 </tr>
 <tr>
