@@ -9,11 +9,13 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /** アプリケーション用の利用者の権限（データモデル 7.5、インフラ 8.2）。 */
+@Tag("postgres")
 class DatabasePermissionTest {
 
     private static final String INSUFFICIENT_PRIVILEGE = "42501";

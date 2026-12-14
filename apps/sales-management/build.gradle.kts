@@ -33,7 +33,11 @@ dependencies {
 
     testImplementation(libs.spring.boot.starter.test)
     testImplementation(libs.archunit.junit5)
-    // スキーマの変更は移行用の利用者だけが行うため、アプリケーションには Flyway の自動実行を入れない。
+    // 開発環境と受け入れテストは H2 で動かす。本番の成果物には、H2 も Flyway の自動実行も入れない。
+    testAndDevelopmentOnly(platform(SpringBootPlugin.BOM_COORDINATES))
+    testAndDevelopmentOnly(libs.h2)
+    testAndDevelopmentOnly(libs.spring.boot.flyway)
+    testAndDevelopmentOnly(libs.flyway.core)
     testImplementation(libs.flyway.core)
     testImplementation(libs.spring.boot.testcontainers)
     testImplementation(libs.testcontainers.postgresql)
@@ -48,6 +52,24 @@ tasks.withType<JavaCompile>().configureEach {
 
 tasks.withType<Test>().configureEach {
     useJUnitPlatform()
+}
+
+// test は Java だけで動く。PostgreSQL に固有の検証（権限、制約）は、Docker を使う postgresTest で行う。
+tasks.test {
+    useJUnitPlatform { excludeTags("postgres") }
+}
+
+val postgresTest = tasks.register<Test>("postgresTest") {
+    group = "verification"
+    description = "PostgreSQL のコンテナで、DB に固有の振る舞いを検証する（Docker が必要）"
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    useJUnitPlatform { includeTags("postgres") }
+    shouldRunAfter(tasks.test)
+}
+
+tasks.bootRun {
+    systemProperty("spring.profiles.default", "dev")
 }
 
 // アーキテクチャテストの見本は、違反をわざと含むため、静的解析の対象にしない。
@@ -101,6 +123,7 @@ pitest {
     targetClasses = listOf("com.example.salesmanagement.*.domain.*", "com.example.salesmanagement.shared.*")
     targetTests = listOf("com.example.salesmanagement.*")
     failWhenNoMutations = false
+    excludedGroups = listOf("postgres")
     timestampedReports = false
 }
 
@@ -137,7 +160,7 @@ val schemaSpyCheck = tasks.register<Exec>("schemaSpyCheck") {
     standardOutput = result
     commandLine(
         schemaSpyCompose(
-            "exec", "-T", "postgres", "psql", "-U", "sales", "-d", "sales", "-tAc",
+            "exec", "-T", "postgres", "psql", "-U", "sales_owner", "-d", "sales", "-tAc",
             "SELECT count(*) FROM information_schema.tables " +
                 "WHERE table_schema = 'public' AND table_name <> 'flyway_schema_history'",
         ),

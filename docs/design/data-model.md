@@ -754,12 +754,11 @@ entity 案内送信結果データ {
 ```text
 src/main/resources/db/
 ├── migration/
-│   ├── V20261201090000__create_master.sql         部門・社員・取引先・顧客・商品・消費税率
-│   ├── V20261201090100__create_sales.sql          店頭販売・売上・赤黒処理
-│   ├── V20261201090200__create_proposal.sql       提案・案内
-│   └── V20261201090300__create_common.sql         採番・変更履歴・監査ログ
+│   ├── V20261214090000__create_common.sql         採番・変更履歴
+│   └── （以降、マスタ、監査ログ、販売、提案の順に足す）
 └── callback/
-    └── afterMigrate__grant_app_user.sql           権限の付与と、追記のみの表の UPDATE・DELETE の剥奪
+    └── postgresql/
+        └── afterMigrate__grant_app_user.sql       権限の付与と、追記のみの表の UPDATE・DELETE の剥奪（PostgreSQL だけ）
 ```
 
 | 規約 | 内容 |
