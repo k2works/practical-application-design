@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-14
+* **Update**: Bolt 1-1 を実施。`apps/sales-management/` にビルド、アーキテクチャテスト、品質ツールを追加。Spring Boot 4.2.0 と JUnit 6 を設計書に反映（claude-code/claude-sonnet-5-5）
 * **Creation**: [Bolt 1-1 ステップ計画](/development/bolt_1-1_plan.md) を作成（status: draft）。ビルドとアーキテクチャテストの骨組み（claude-code/claude-sonnet-5-5）
 * **Update**: [データモデル設計](/design/data-model.md) 第 15 章を[ドメインモデル設計](/design/domain-model.md)に反映。赤伝、販路別販売条件、顧客識別、利用者と権限（権限設定の集約）、支払手段、案内の未送信、担当者の社員コード（claude-code/claude-sonnet-5-5）
 * **Update**: E2E の実行時期を統一。主要な E2E（E-1・E-6）と受け入れテストはマージ前、残りは夜間（[テスト戦略](/design/test_strategy.md)）（claude-code/claude-sonnet-5-5）

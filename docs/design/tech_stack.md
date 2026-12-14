@@ -62,12 +62,12 @@ sources:
 | 領域 | 選定 | 確度 |
 | :--- | :--- | :--- |
 | 言語 | Java 25（LTS） | 確定案 |
-| アプリケーション基盤 | Spring Boot 4.x（**4.0 は 2026-12-31 でサポート終了のため 4.1 以降**） | 確定案（版は着手時に確認） |
+| アプリケーション基盤 | Spring Boot 4.2（4.2.0 で開始） | 確定 |
 | 永続化 | MyBatis（SQL を明示し、オブジェクトとテーブルを別々に設計する） | 確定案 |
 | データストア | PostgreSQL 18（または 17） | 確定案 |
 | マイグレーション | Flyway | 確定案 |
 | ビルド | Gradle（Kotlin DSL）、Java ツールチェーン | 確定案 |
-| テスト | JUnit 5、AssertJ、Testcontainers、ArchUnit、PIT、Cucumber-JVM | 確定案 |
+| テスト | JUnit 6、AssertJ、Testcontainers、ArchUnit、PIT、Cucumber-JVM | 確定案 |
 | 画面 | サーバー側描画（Thymeleaf）＋ Bootstrap を第一候補 | 確定案（ADR-008） |
 | 実行環境・CI/CD | コンテナ実行、GitHub Actions、IaC（Terraform） | 確定案（ADR-009） |
 
@@ -78,7 +78,7 @@ sources:
 | カテゴリ | 技術 | バージョン | 用途 | サポート期限 |
 | :--- | :--- | :--- | :--- | :--- |
 | 言語 | Java | 25（LTS） | ドメインモデル、アプリケーション、API | Oracle Premier Support は 2030-09 まで（Extended は 2033-09）。OpenJDK ディストリビューションは各ベンダーの表で確認する |
-| 基盤 | Spring Boot | 4.1 以降の最新 4.x | Web、検証、トランザクション、設定、Actuator | 4.0：2026-12-31（OSS）、4.1：2027-07-31（OSS）。サポート期間は約 1 年と短い |
+| 基盤 | Spring Boot | 4.2.0（2026-12-14 に確定） | Web、検証、トランザクション、設定、Actuator | 4.2：2027-12-31（OSS）。サポート期間は約 1 年と短い |
 | Web | Spring MVC | Spring Boot に従う | REST API、画面（Thymeleaf） | Spring Boot に従う |
 | 検証 | Jakarta Bean Validation | Spring Boot に従う | 入力の形式の検証（業務ルールはドメインで行う） | Spring Boot に従う |
 
@@ -165,13 +165,13 @@ sources:
 
 | カテゴリ | 技術 | バージョン | 用途 | サポート期限 |
 | :--- | :--- | :--- | :--- | :--- |
-| ユニット・サービス | JUnit 5（Jupiter） | Spring Boot に従う | ドメイン・サービスのテスト | — |
+| ユニット・サービス | JUnit 6（Jupiter。6.1.3） | Spring Boot に従う | ドメイン・サービスのテスト | — |
 | アサーション | AssertJ | Spring Boot に従う | 読みやすい検証 | — |
 | モック | Mockito（境界だけ） | Spring Boot に従う | 外部サービスの置き換え。ドメインオブジェクトはモックしない | — |
 | 結合（DB） | Testcontainers（PostgreSQL） | Spring Boot の BOM に従う | 実 DB・実マイグレーションでの制約と権限の検証 | — |
 | 結合（API） | Spring Boot Test、MockMvc | Spring Boot に従う | 認可の対応表からのテスト生成を含む | — |
 | アーキテクチャ | ArchUnit | 最新の安定版 | 依存方向・命名・追記のみの表への更新文の禁止 | — |
-| 変異テスト | PIT（pitest） ＋ JUnit 5 プラグイン | 最新の安定版 | ドメインに限定。75% を目標 | — |
+| 変異テスト | PIT（pitest） ＋ JUnit 5 プラグイン（JUnit 6 で動作を確認） | 最新の安定版 | ドメインに限定。75% を目標 | — |
 | カバレッジ | JaCoCo | **Java 25 に対応する版**（参照資料は 0.8.14） | ドメイン 90%、全体 80% | — |
 | 静的解析 | Checkstyle、PMD、SpotBugs | **Java 25 に対応する版**（参照資料は 10.20.2、7.16.0、4.9.8） | 品質ゲート | — |
 | 受け入れ（BDD） | Cucumber-JVM（JUnit Platform エンジン、Spring 連携） | **Java 25 と Spring Boot 4 に対応する版** | 日本語 Gherkin のシナリオ | 版ごとに確認する |
@@ -226,7 +226,7 @@ sources:
 | 対象 | 期限 | 計画 |
 | :--- | :--- | :--- |
 | Spring Boot 4.0 | 2026-12-31（OSS） | 採用しない。4.1 以降で始める |
-| Spring Boot 4.1 | 2027-07-31（OSS） | 着手時の最新が 4.1 なら、リリース前（Phase 1 の期間内）に次のマイナー版へ上げる計画を持つ |
+| Spring Boot 4.2 | 2027-12-31（OSS） | 採用。Phase 1 の期間内は版を上げずに済む |
 | Java 25 | 2030-09 以降 | 次の LTS の公開（2 年ごと）後に、移行の要否を判断する |
 | PostgreSQL 16 / 17 / 18 | 2028-11 / 2029-11 / 2030-11 | 採用する版の期限の 1 年前に、メジャー更新の計画を立てる |
 
@@ -269,7 +269,7 @@ sources:
 
 | # | 内容 | 現時点の扱い | 決める人・時期 |
 | :--- | :--- | :--- | :--- |
-| 1 | Spring Boot の版（4.1 か 4.2 か）。着手時点のサポート期限の確認 | 着手時に spring.io の公式の表で確認する。本書の期限は検索で得た二次情報を含む | 開発者。着手時 |
+| 1 | Spring Boot の版 | 決定：4.2.0（spring.io の API で期限を確認）。MyBatis の starter は 4.1.0 が基準のため、Bolt 1-2 で動作を確かめる | 開発者。Bolt 1-2 |
 | 2 | クラウド事業者とサービスの組み合わせ。**時点復旧つきのマネージド PostgreSQL が月額の枠に収まるか** | AWS 東京（ADR-009）に決定。費用は公式の料金計算で確認（INF-H2） | インフラ設計。専務（費用） |
 | 3 | PostgreSQL の版（18 か 17）。選んだマネージドサービスの対応に従う | 18 を第一候補。RDS の対応を着手時に確認 | インフラ設計 |
 | 4 | 画面の実装方式（サーバー描画か、店頭販売画面の部分的な部品化か） | Thymeleaf に決定（ADR-008） | フロントエンドアーキテクチャ |

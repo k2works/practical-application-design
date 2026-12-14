@@ -65,7 +65,13 @@ stop
 
 ### テストの種類と層
 
-テストの責務は [テスト戦略 第 3 章](../design/test_strategy.md) を正とします。ビルドと品質チェックのコマンドは、ビルド定義を作る Phase 0 の Bolt（IT1 Bolt 計画）で決め、この節に追記します。
+テストの責務は [テスト戦略 第 3 章](../design/test_strategy.md) を正とします。ビルドと品質チェックは、`apps/sales-management/` で次のコマンドを使います。
+
+| コマンド | 内容 |
+| :--- | :--- |
+| `./gradlew test` | テスト（アーキテクチャテストを含む）とカバレッジのレポート |
+| `./gradlew check` | テストと静的解析（Checkstyle、PMD、SpotBugs）。コミットの前に成功させる |
+| `./gradlew pitest` | ドメインの変異テスト。時間がかかるため `check` に含めない |
 
 ### 承認ゲートの密度
 

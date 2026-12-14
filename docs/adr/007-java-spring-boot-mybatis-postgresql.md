@@ -38,10 +38,10 @@ sources:
 [技術スタック選定](../design/tech_stack.md) の第 3〜5 章のとおりとする。
 
 - 言語は **Java 25（LTS）**。record・enum・sealed で、値オブジェクト・区分・状態を素直に書ける
-- 基盤は **Spring Boot 4.1 以降の最新 4.x**。参照資料の 4.0.0 はそのまま採らない
+- 基盤は **Spring Boot 4.1 以降の最新 4.x**（2026-12-14 に 4.2.0 で開始）。参照資料の 4.0.0 はそのまま採らない
 - 永続化は **MyBatis**。SQL を明示し、リポジトリの実装でオブジェクトと表を結ぶ
 - DB は **PostgreSQL 18（マネージドサービスが未対応なら 17）**、版管理は **Flyway**、ビルドは **Gradle（Kotlin DSL）**
-- テストは JUnit 5・AssertJ・Testcontainers・ArchUnit・PIT（テスト戦略に従う）。受け入れテストは BDD とし、Cucumber-JVM（日本語 Gherkin）と Playwright for Java を使う
+- テストは JUnit 6（Spring Boot に従う）・AssertJ・Testcontainers・ArchUnit・PIT（テスト戦略に従う）。受け入れテストは BDD とし、Cucumber-JVM（日本語 Gherkin）と Playwright for Java を使う
 - **Lombok は採らない**。getter・setter を作らない方針に反し、record で足りる
 - **JPA は採らない**。オブジェクトと表を 1 対 1 に近づけやすく、本設計の「別々に設計」と合わない
 - Spring Boot のマイナー版の更新を **年 1〜2 回の定常作業**にする。依存の自動更新（Dependabot など）を使い、新しいマイナー版は公開から 1 か月を目安に取り込む（MyBatis・springdoc の対応版が出ない場合を除く）。期限は半年ごとに再確認する
