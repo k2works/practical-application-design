@@ -21,12 +21,14 @@ sources:
 | プロファイル | `dev`（H2 のメモリ DB） |
 | dyno | Eco（512 MB）、web 1 つ、region `us`、stack `container` |
 | 配備 | 手元の Gulp タスク `deploy:demo` |
-| Config Vars | `SPRING_PROFILES_ACTIVE`、`SALES_INITIAL_PASSWORDS_RANDOM`、`SALES_INITIAL_PASSWORDS_SENMU`、`SALES_INITIAL_PASSWORDS_STAFF`、`JAVA_TOOL_OPTIONS`、`DEMO_REVISION` |
+| Config Vars | `SPRING_PROFILES_ACTIVE`、`SALES_INITIAL_PASSWORDS_RANDOM`、`SALES_INITIAL_PASSWORDS_SENMU`、`SALES_INITIAL_PASSWORDS_STAFF`、`SALES_SESSION_COOKIE_SECURE`、`SERVER_FORWARD_HEADERS_STRATEGY`、`JAVA_TOOL_OPTIONS`、`DEMO_REVISION` |
 | 費用 | Eco の定額、月 5 USD（アカウントの全 Eco dyno に共通） |
 
 > **注意**：URL は誰でも開けます。本物の顧客、従業員、取引のデータを入れないでください。データは再起動（1 日 1 回以上、配備、スリープ）で初期状態に戻ります。
 
-今見られるのは、稼働の確認（`/actuator/health`）だけです。画面は IT1 で作ります。
+見られるのは、稼働の確認（`/actuator/health`）と、ログイン（`/login`）、枠だけの店頭販売の画面（`/retail-sales`）です。ログインは、Bolt 3-2 以降のコミットを配備すると使えます。Config Vars が足りないので、その配備の前に `deploy:demo:setup` をもう一度実行します。
+
+> **注意**：連続失敗のロックは IT2 で作ります。初期パスワードは、作られた長い値のまま使ってください。
 
 ## 1. 前提条件
 
@@ -84,6 +86,7 @@ npx gulp deploy:demo:logs     # ログ（Ctrl+C で止める）
 | 確かめること | 期待する結果 |
 | :--- | :--- |
 | 稼働の確認 | `200` と `"status":"UP"` |
+| ログイン | `/retail-sales` を開くと `/login` に移り、`staff` でログインできる |
 | プロファイル | `dev` だけ |
 | ログ | R14、R15（メモリ不足）が出ていない。`sample#memory_total` が 450 MB 以下 |
 
