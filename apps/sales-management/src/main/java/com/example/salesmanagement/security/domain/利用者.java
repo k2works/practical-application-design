@@ -1,9 +1,13 @@
 package com.example.salesmanagement.security.domain;
 
+import org.jmolecules.ddd.annotation.AggregateRoot;
+import org.jmolecules.ddd.annotation.Identity;
+
 /**
  * 利用者。ログインするアカウント。
  */
-public record 利用者(ログインID ログインID, パスワードハッシュ ハッシュ, 利用者状態 状態) {
+@AggregateRoot
+public record 利用者(@Identity ログインID ログインID, パスワードハッシュ ハッシュ, 利用者状態 状態) {
 
     private static final String 未設定 = "!";
 

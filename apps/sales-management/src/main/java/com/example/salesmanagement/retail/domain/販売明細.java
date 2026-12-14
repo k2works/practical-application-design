@@ -2,10 +2,12 @@ package com.example.salesmanagement.retail.domain;
 
 import com.example.salesmanagement.shared.業務ルール違反;
 import com.example.salesmanagement.shared.金額;
+import org.jmolecules.ddd.annotation.ValueObject;
 
 /**
  * 販売の明細。個数売りは、単価 × 個数。
  */
+@ValueObject
 public record 販売明細(販売する品 品, 値付け 値付け, int 個数) {
 
     public 販売明細 {

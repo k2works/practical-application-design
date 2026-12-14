@@ -8,10 +8,12 @@ import com.example.salesmanagement.sales.domain.売上明細の集まり;
 import com.example.salesmanagement.shared.販路;
 import java.util.ArrayList;
 import java.util.List;
+import org.jmolecules.ddd.annotation.Service;
 
 /**
  * 店頭販売から売上を起こす（US-19）。店頭の計上日は、販売した日。
  */
+@Service
 public class 売上を起こす {
 
     public 売上 店頭販売から(店頭販売 販売) {

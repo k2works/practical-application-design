@@ -1,8 +1,11 @@
 package com.example.salesmanagement.shared;
 
+import org.jmolecules.ddd.annotation.ValueObject;
+
 /**
  * 商品コード。採番された識別子。
  */
+@ValueObject
 public record 商品コード(String 値) {
 
     public 商品コード {

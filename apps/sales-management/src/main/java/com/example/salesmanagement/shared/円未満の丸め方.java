@@ -1,10 +1,12 @@
 package com.example.salesmanagement.shared;
 
 import java.math.RoundingMode;
+import org.jmolecules.ddd.annotation.ValueObject;
 
 /**
  * 円未満の丸め方。
  */
+@ValueObject
 public enum 円未満の丸め方 {
     切り捨て(RoundingMode.DOWN),
     切り上げ(RoundingMode.UP),

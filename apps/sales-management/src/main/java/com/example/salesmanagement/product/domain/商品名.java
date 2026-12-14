@@ -1,10 +1,12 @@
 package com.example.salesmanagement.product.domain;
 
 import com.example.salesmanagement.shared.業務ルール違反;
+import org.jmolecules.ddd.annotation.ValueObject;
 
 /**
  * 商品の名称と読み。
  */
+@ValueObject
 public record 商品名(String 名称, String 読み) {
 
     private static final int 最大の文字数 = 100;

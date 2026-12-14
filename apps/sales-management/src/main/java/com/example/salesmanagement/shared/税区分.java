@@ -1,10 +1,12 @@
 package com.example.salesmanagement.shared;
 
 import java.math.BigDecimal;
+import org.jmolecules.ddd.annotation.ValueObject;
 
 /**
  * 税区分。単価に税を含むかを表す。
  */
+@ValueObject
 public enum 税区分 {
     外税,
     内税,

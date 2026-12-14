@@ -5,10 +5,12 @@ import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import org.jmolecules.ddd.annotation.ValueObject;
 
 /**
  * 販路別販売条件の集まり。指定日に有効な条件があることが「販売できる」を表す。
  */
+@ValueObject
 public record 販売条件の履歴(List<販路別販売条件> 条件) {
 
     public 販売条件の履歴 {

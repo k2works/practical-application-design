@@ -4,10 +4,12 @@ import com.example.salesmanagement.shared.金額;
 import java.util.Iterator;
 import java.util.List;
 import java.util.function.Function;
+import org.jmolecules.ddd.annotation.ValueObject;
 
 /**
  * 販売明細の集まり。
  */
+@ValueObject
 public record 販売明細の集まり(List<販売明細> 明細) implements Iterable<販売明細> {
 
     public 販売明細の集まり {

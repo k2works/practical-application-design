@@ -1,10 +1,12 @@
 package com.example.salesmanagement.retail.domain;
 
 import java.util.List;
+import org.jmolecules.ddd.annotation.ValueObject;
 
 /**
  * 販売を確定できない理由の集まり。業務の言葉で持つ。
  */
+@ValueObject
 public record 確定できない理由(List<String> 理由) {
 
     public 確定できない理由 {

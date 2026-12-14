@@ -1,10 +1,12 @@
 package com.example.salesmanagement.security.domain;
 
 import java.util.Optional;
+import org.jmolecules.ddd.annotation.Repository;
 
 /**
  * 利用者リポジトリ。
  */
+@Repository
 public interface 利用者リポジトリ {
 
     Optional<利用者> 利用者を探す(ログインID ログインID);

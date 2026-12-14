@@ -9,6 +9,11 @@ import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.sli
 import com.tngtech.archunit.lang.ArchRule;
 import java.util.List;
 import java.util.stream.Stream;
+import org.jmolecules.ddd.annotation.AggregateRoot;
+import org.jmolecules.ddd.annotation.Entity;
+import org.jmolecules.ddd.annotation.Repository;
+import org.jmolecules.ddd.annotation.Service;
+import org.jmolecules.ddd.annotation.ValueObject;
 
 /** 設計書が決めた依存の向きと禁止事項（テスト戦略 9、アーキテクチャ 5.2）。 */
 final class ArchitectureRules {
@@ -26,7 +31,8 @@ final class ArchitectureRules {
         return classes()
                 .that().resideInAnyPackage(base + ".*.domain..", base + ".shared..")
                 .should().onlyDependOnClassesThat()
-                .resideInAnyPackage("java..", base + ".*.domain..", base + ".shared..")
+                .resideInAnyPackage(
+                        "java..", "org.jmolecules.ddd.annotation..", base + ".*.domain..", base + ".shared..")
                 .allowEmptyShould(true);
     }
 
@@ -74,6 +80,21 @@ final class ArchitectureRules {
                 .allowEmptyShould(true);
     }
 
+    /** 例外は DDD の語彙に当たる役割がないため、対象から外す（ADR-012）。 */
+    static ArchRule ドメインの型は役割を注釈で表す(String base) {
+        return classes()
+                .that().resideInAnyPackage(base + ".*.domain..", base + ".shared..")
+                .and().areTopLevelClasses()
+                .and().areNotAssignableTo(Throwable.class)
+                .and().doNotHaveSimpleName("package-info")
+                .should().beAnnotatedWith(AggregateRoot.class)
+                .orShould().beAnnotatedWith(Entity.class)
+                .orShould().beAnnotatedWith(ValueObject.class)
+                .orShould().beAnnotatedWith(Repository.class)
+                .orShould().beAnnotatedWith(Service.class)
+                .allowEmptyShould(true);
+    }
+
     static ArchRule クラスは決めたコンテキストと層に置く(String base) {
         String[] allowed = Stream.concat(
                         Stream.of(base, base + ".shared.."),
@@ -81,8 +102,10 @@ final class ArchitectureRules {
                                 LAYERS.stream().map(layer -> base + "." + context + "." + layer + "..")))
                 .toArray(String[]::new);
 
+        // コンテキスト直下の package-info は、@BoundedContext を付けるためのもの。
         return classes()
                 .that().resideInAPackage(base + "..")
+                .and().doNotHaveSimpleName("package-info")
                 .should().resideInAnyPackage(allowed);
     }
 }

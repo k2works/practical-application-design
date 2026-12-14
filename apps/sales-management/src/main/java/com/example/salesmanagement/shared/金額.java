@@ -1,10 +1,12 @@
 package com.example.salesmanagement.shared;
 
 import java.math.BigDecimal;
+import org.jmolecules.ddd.annotation.ValueObject;
 
 /**
  * 円単位の金額。
  */
+@ValueObject
 public record 金額(long 円) {
 
     public static final 金額 零 = new 金額(0);

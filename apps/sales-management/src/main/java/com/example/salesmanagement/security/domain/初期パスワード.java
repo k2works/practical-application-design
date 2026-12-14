@@ -1,11 +1,13 @@
 package com.example.salesmanagement.security.domain;
 
 import java.nio.charset.StandardCharsets;
+import org.jmolecules.ddd.annotation.ValueObject;
 
 /**
  * 初期パスワード。
  * 長さを 8 文字以上とし、ログイン ID と同じものは使わせない（非機能要件 NFR-S-02）。
  */
+@ValueObject
 public record 初期パスワード(String 値) {
 
     private static final int 最小の文字数 = 8;

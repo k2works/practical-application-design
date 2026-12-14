@@ -7,6 +7,7 @@ import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.lang.ArchRule;
 import java.util.function.Function;
 import java.util.stream.Stream;
+import org.jmolecules.archunit.JMoleculesDddRules;
 import org.junit.jupiter.api.Test;
 
 /** 規則が違反を検出できることを、違反を含む見本で確かめる。 */
@@ -47,6 +48,21 @@ class ArchitectureRulesTest {
     @Test
     void 知らないコンテキストに置いたクラスは違反になる() {
         違反を検出する("misplaced", ArchitectureRules::クラスは決めたコンテキストと層に置く);
+    }
+
+    @Test
+    void 役割の注釈がないドメインの型は違反になる() {
+        違反を検出する("unannotated", ArchitectureRules::ドメインの型は役割を注釈で表す);
+    }
+
+    @Test
+    void 集約が別の集約を直接持つと違反になる() {
+        違反を検出する("aggregate", base -> JMoleculesDddRules.all());
+    }
+
+    @Test
+    void 識別子のない集約ルートは違反になる() {
+        違反を検出する("noidentity", base -> JMoleculesDddRules.all());
     }
 
     @Test

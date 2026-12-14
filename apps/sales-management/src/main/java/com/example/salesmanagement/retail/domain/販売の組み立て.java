@@ -8,10 +8,12 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import org.jmolecules.ddd.annotation.Service;
 
 /**
  * 下書きから、その日の単価と税率で販売の明細を組み立てる。
  */
+@Service
 public class 販売の組み立て {
 
     private final 商品リポジトリ 商品一覧;

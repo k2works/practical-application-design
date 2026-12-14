@@ -2,10 +2,12 @@ package com.example.salesmanagement.product.domain;
 
 import com.example.salesmanagement.shared.業務ルール違反;
 import com.example.salesmanagement.shared.販売単位;
+import org.jmolecules.ddd.annotation.ValueObject;
 
 /**
  * 商品の扱い方。区分と販売単位と温度帯は、整合する組み合わせだけが作れる。
  */
+@ValueObject
 public record 取扱区分(商品区分 区分, 販売単位 販売単位, 温度帯 温度帯) {
 
     public 取扱区分 {

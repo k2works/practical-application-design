@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
+import org.jmolecules.archunit.JMoleculesDddRules;
 import org.junit.jupiter.api.Test;
 
 /** 本体のコードに、アーキテクチャの規則を適用する。 */
@@ -49,6 +50,17 @@ class ArchitectureTest {
     @Test
     void ドメインにセッターを作らない() {
         ArchitectureRules.ドメインにセッターを作らない(BASE).check(classes);
+    }
+
+    @Test
+    void ドメインの型は役割を注釈で表す() {
+        ArchitectureRules.ドメインの型は役割を注釈で表す(BASE).check(classes);
+    }
+
+    /** 集約どうしは識別子で参照する。集約ルートとエンティティは識別子を持つ。 */
+    @Test
+    void 集約は識別子を持ち識別子で参照する() {
+        JMoleculesDddRules.all().check(classes);
     }
 
     @Test

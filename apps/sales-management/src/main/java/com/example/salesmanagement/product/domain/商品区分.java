@@ -2,10 +2,12 @@ package com.example.salesmanagement.product.domain;
 
 import com.example.salesmanagement.shared.販売単位;
 import java.util.Set;
+import org.jmolecules.ddd.annotation.ValueObject;
 
 /**
  * 商品区分。選べる販売単位と温度帯を持つ（US-01）。
  */
+@ValueObject
 public enum 商品区分 {
     食肉("MEAT", "商品", true, Set.of(販売単位.計量売り, 販売単位.個数売り, 販売単位.仕様売り), Set.of(温度帯.冷蔵, 温度帯.冷凍)),
     加工品("PROC", "製品", true, Set.of(販売単位.個数売り), Set.of(温度帯.冷蔵, 温度帯.冷凍)),

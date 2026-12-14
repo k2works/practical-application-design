@@ -3,10 +3,12 @@ package com.example.salesmanagement.product.domain;
 import com.example.salesmanagement.shared.商品コード;
 import java.time.LocalDate;
 import java.util.Optional;
+import org.jmolecules.ddd.annotation.Repository;
 
 /**
  * 商品の保管庫。
  */
+@Repository
 public interface 商品リポジトリ {
 
     商品コード 商品コードを採番する();

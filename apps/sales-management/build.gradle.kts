@@ -35,6 +35,8 @@ dependencies {
     implementation(libs.spring.security.crypto)
     implementation(libs.spring.boot.starter.security)
     implementation(libs.spring.boot.starter.thymeleaf)
+    // ドメインの型の役割を表す注釈（ADR-012）。
+    implementation(libs.jmolecules.ddd)
     runtimeOnly(libs.postgresql)
 
     // 手元の bootRun で、変更を反映して再起動する。bootJar にもイメージにも入らない。
@@ -45,6 +47,7 @@ dependencies {
     testImplementation(libs.spring.boot.starter.security.test)
     testImplementation(libs.spring.boot.starter.webmvc.test)
     testImplementation(libs.archunit.junit5)
+    testImplementation(libs.jmolecules.archunit)
     testImplementation(platform(libs.cucumber.bom))
     testImplementation(libs.cucumber.java)
     testImplementation(libs.cucumber.spring)
