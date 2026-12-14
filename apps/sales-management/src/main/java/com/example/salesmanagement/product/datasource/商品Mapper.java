@@ -1,0 +1,25 @@
+package com.example.salesmanagement.product.datasource;
+
+import java.time.LocalDate;
+import java.util.List;
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+
+/**
+ * 商品の SQL。
+ */
+@Mapper
+public interface 商品Mapper {
+
+    void 採番を進める();
+
+    long 採番の現在値();
+
+    void 商品を登録する(@Param("行") 商品の行 行, @Param("操作者") String 操作者);
+
+    void 単価を登録する(@Param("行") 商品の行 行, @Param("操作者") String 操作者);
+
+    List<商品の行> 商品コードで探す(@Param("商品コード") String 商品コード);
+
+    List<商品の行> 販売できる商品を探す(@Param("一部") String 名称の一部, @Param("指定日") LocalDate 指定日);
+}

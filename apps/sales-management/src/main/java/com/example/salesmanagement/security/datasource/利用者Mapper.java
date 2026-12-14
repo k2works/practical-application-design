@@ -15,4 +15,5 @@ public interface 利用者Mapper {
     List<String> パスワード未設定のログインID();
 
     void パスワードハッシュを更新する(@Param("loginId") String loginId, @Param("hash") String hash);
+    String 社員コードを探す(String ログインID);
 }

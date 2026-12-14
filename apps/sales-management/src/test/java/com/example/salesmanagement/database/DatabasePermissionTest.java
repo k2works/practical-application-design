@@ -89,7 +89,9 @@ class DatabasePermissionTest {
                 Map.entry("取引先マスタ", ""),
                 Map.entry("顧客マスタ", ""),
                 Map.entry("商品分類マスタ", ""),
-                Map.entry("消費税率マスタ", "")));
+                Map.entry("消費税率マスタ", ""),
+                Map.entry("商品マスタ", ""),
+                Map.entry("販路別販売単価", "")));
     }
 
     private Map<String, String> 表ごとの印() throws SQLException {
