@@ -82,6 +82,26 @@ stop
 | `./gradlew postgresTest` | 権限と制約を PostgreSQL で検証する（Docker が必要）。スキーマや SQL を変えたら実行する |
 | `./gradlew pitest` | ドメインの変異テスト。時間がかかるため `check` に含めない |
 
+### Bolt ごとの品質チェック（SonarQube）
+
+すべての Bolt で、完了の承認を求める前に、手元の SonarQube（`sonar-local`）で品質を確かめます。`check` と CI の代わりではなく、追加の確認です。
+
+```bash
+# リポジトリのルートで実行する
+npx gulp sonar-local:start   # 起動していないとき
+npx gulp sonar-local:check   # 解析して Quality Gate を確かめる
+npx gulp sonar-local:issues  # 指摘と重複の内容を見る
+```
+
+| 項目 | 方針 |
+| :--- | :--- |
+| 時期 | Bolt の実装が終わり、`check` が成功した後。完了の承認の前 |
+| 合格の条件 | Quality Gate が成功する。新しい指摘は、直すか、直さない理由を Bolt のステップ計画に書く |
+| 記録 | Quality Gate の結果と指摘の件数を、Bolt のステップ計画の「結果」に残す |
+| 実行できないとき | 理由を「結果」に書く。成功したことにしない |
+
+この確認を始めるには、解析の対象の定義（`sonarqube.config.json`）、解析のトークン（`.env` の `SONAR_TOKEN`。コミットしない）、Java の解析の設定が要ります。**まだ整っていません。** 整えるまでは、Bolt の結果に「未実施」と書きます。
+
 ### 承認ゲートの密度
 
 | 時期・対象 | ゲート |
@@ -293,3 +313,4 @@ IT1 の前に、[データモデル設計](../design/data-model.md) 第 15 章�
 | 日付 | 内容 | 更新者 |
 | :--- | :--- | :--- |
 | 2026-12-14 | 初版（案） | claude-code/claude-sonnet-5-5 |
+| 2026-12-14 | Bolt ごとの SonarQube の品質チェックを追加 | claude-code/claude-sonnet-5-5 |

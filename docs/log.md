@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-14
+* **Update**: 開発戦略に、Bolt ごとの SonarQube（sonar-local）の品質チェックを追加（claude-code/claude-sonnet-5-5）
 * **Update**: Bolt 3-2 を実施。ログイン、未ログインの遮断、CSRF、セッションを追加した（claude-code/claude-sonnet-5-5）
 * **Update**: Bolt 3-1 を実施。IT1 のデモ項目 3 件を受け入れシナリオ（`@wip`）にした（claude-code/claude-sonnet-5-5）
 * **Creation**: [Bolt 3-1](/development/bolt_3-1_plan.md) と [Bolt 3-2](/development/bolt_3-2_plan.md) のステップ計画を作成（claude-code/claude-sonnet-5-5）
