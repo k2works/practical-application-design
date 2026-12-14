@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-14
+* **Creation**: [IT1 Bolt 計画](/development/iteration_plan-1.md) を作成（status: draft）。前提の Bolt 1〜2（1 月）と IT1 の Bolt 3〜7、デモ項目の Gherkin、対象範囲の設計図を定義（claude-code/claude-sonnet-5-5）
 * **Creation**: [開発戦略](/development/development_strategy.md) を作成（status: draft）。IT1〜IT2 はアウトサイドイン、IT3〜IT4 はインサイドアウト、IT5 はアウトサイドイン。BDD を採用し（Cucumber-JVM、日本語 Gherkin）、Living Documentation は軽く採用する。テスト戦略・技術スタック・ADR-007 にも反映（claude-code/claude-sonnet-5-5）
 * **Update**: [インセプションデッキ](/strategy/inception-deck.md) のタイムラインと[リリース計画](/development/release_plan.md)を、Phase 0 の 12 月開始に合わせて 2 か月後ろへ移した（MVP は 2027 年 4 月末）（claude-code/claude-sonnet-5-5）
 * **Creation**: [リリース計画](/development/release_plan.md) を作成（status: draft）。Phase 1 を 7 つの Unit に分け、ウォーキングスケルトンを先頭に、2027-02-26 の利用開始を目指す案。日程に余裕がないため見直し点を 3 つ置いた（claude-code/claude-sonnet-5-5）

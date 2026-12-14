@@ -205,7 +205,7 @@ US-17・18（案内の抽出と送信）は、メール配信サービスの選�
 
 - [ ] リリース計画の承認（専務、開発者）
 - [ ] [開発戦略](development_strategy.md)の承認（案を作成済み）
-- [ ] IT1 の Bolt 計画（`opening-iteration`）
+- [ ] [IT1 の Bolt 計画](iteration_plan-1.md)の承認（案を作成済み）
 - [ ] 環境構築：開発環境、CI、ステージング（`operating-setup`、`operating-cicd`）
 - [ ] IT1：ウォーキングスケルトン（承認ゲート）
 - [ ] IT2〜IT5（各回の終わりに受け入れと見直し）
