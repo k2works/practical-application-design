@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-14
+* **Update**: Bolt 1-4 を実施。IT1 の表と初期データ、初期パスワードの設定を追加し、データモデル設計の食い違いを修正（claude-code/claude-sonnet-5-5）
 * **Creation**: [Bolt 1-4 ステップ計画](/development/bolt_1-4_plan.md) を作成（status: draft）。IT1 の表と初期データ（claude-code/claude-sonnet-5-5）
 * **Update**: Bolt 1-3 を実施。Cucumber と Playwright の骨組みと、GitHub Actions の CI を追加（claude-code/claude-sonnet-5-5）
 * **Creation**: [Bolt 1-3 ステップ計画](/development/bolt_1-3_plan.md) を作成（status: draft）。CI と受け入れ・E2E テストの骨組み（claude-code/claude-sonnet-5-5）
