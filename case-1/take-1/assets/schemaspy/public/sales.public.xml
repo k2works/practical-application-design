@@ -89,6 +89,7 @@
       </table>
       <table name="取引先マスタ" remarks="取引先。最終消費者も 1 行で持つ" schema="public" type="TABLE">
          <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="取引先コード" nullable="false" remarks="取引先コード" size="10" type="varchar" typeCode="12">
+            <child column="仕入先コード" foreignKey="商品マスタ_仕入先コード_fkey" implied="false" onDeleteCascade="false" schema="public" table="商品マスタ"/>
             <child column="取引先コード" foreignKey="顧客マスタ_取引先コード_fkey" implied="false" onDeleteCascade="false" schema="public" table="顧客マスタ"/>
          </column>
          <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="取引先名" nullable="false" remarks="名称" size="100" type="varchar" typeCode="12"/>
@@ -107,8 +108,44 @@
             <column ascending="true" name="取引先コード"/>
          </index>
       </table>
+      <table name="商品マスタ" remarks="商品。物理削除せず、販売終了日で終了を表す" schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="商品コード" nullable="false" remarks="商品コード" size="20" type="varchar" typeCode="12">
+            <child column="商品コード" foreignKey="販路別販売単価_商品コード_fkey" implied="false" onDeleteCascade="false" schema="public" table="販路別販売単価"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="商品正式名" nullable="false" remarks="正式名称" size="100" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="商品名" nullable="false" remarks="商品名" size="100" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="商品名カナ" nullable="false" remarks="商品名の読み" size="100" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="会計区分" nullable="false" remarks="会計上の区分" size="2147483647" type="会計区分" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="販売単位" nullable="false" remarks="販売単位" size="2147483647" type="販売単位" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="温度帯" nullable="false" remarks="温度帯" size="2147483647" type="温度帯" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="'切り捨て'::&quot;円未満丸め&quot;" digits="0" id="7" name="円未満丸め" nullable="false" remarks="円未満の丸め方" size="2147483647" type="円未満丸め" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="8" name="規格" nullable="true" remarks="内容量と入数" size="100" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="2" id="9" name="標準原価" nullable="true" remarks="標準原価" size="15" type="numeric" typeCode="2"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="10" name="税区分" nullable="false" remarks="税区分" size="2147483647" type="税区分" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="11" name="税率区分" nullable="false" remarks="税率区分" size="2147483647" type="税率区分" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="12" name="商品分類コード" nullable="false" remarks="商品分類" size="8" type="varchar" typeCode="12">
+            <parent column="商品分類コード" foreignKey="商品マスタ_商品分類コード_fkey" implied="false" onDeleteCascade="false" schema="public" table="商品分類マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="13" name="在庫管理対象区分" nullable="false" remarks="在庫を管理するか" size="1" type="bool" typeCode="-7"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="14" name="在庫引当区分" nullable="false" remarks="在庫を引き当てるか" size="1" type="bool" typeCode="-7"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="15" name="仕入先コード" nullable="true" remarks="仕入先" size="10" type="varchar" typeCode="12">
+            <parent column="取引先コード" foreignKey="商品マスタ_仕入先コード_fkey" implied="false" onDeleteCascade="false" schema="public" table="取引先マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="16" name="販売終了日" nullable="true" remarks="販売を終える日" size="13" type="date" typeCode="91"/>
+         <column autoUpdated="false" defaultValue="0" digits="0" id="17" name="バージョン" nullable="false" remarks="楽観ロック" size="10" type="int4" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="18" name="作成日時" nullable="false" remarks="作成日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="19" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="20" name="更新日時" nullable="false" remarks="最終更新日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="21" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <primaryKey column="商品コード" sequenceNumberInPK="1"/>
+         <index name="商品マスタ_pkey" unique="true">
+            <column ascending="true" name="商品コード"/>
+         </index>
+      </table>
       <table name="商品分類マスタ" remarks="商品分類。階層 0 は商品区分" schema="public" type="TABLE">
-         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="商品分類コード" nullable="false" remarks="分類コード" size="8" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="商品分類コード" nullable="false" remarks="分類コード" size="8" type="varchar" typeCode="12">
+            <child column="商品分類コード" foreignKey="商品マスタ_商品分類コード_fkey" implied="false" onDeleteCascade="false" schema="public" table="商品マスタ"/>
+         </column>
          <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="商品分類名" nullable="false" remarks="分類名" size="100" type="varchar" typeCode="12"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="商品分類階層" nullable="false" remarks="0 が最上位" size="10" type="int4" typeCode="4"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="商品分類パス" nullable="false" remarks="上位からの分類コードを ~ で連結" size="500" type="varchar" typeCode="12"/>
@@ -244,6 +281,29 @@
          <index name="社員マスタ_pkey" unique="true">
             <column ascending="true" name="社員コード"/>
          </index>
+      </table>
+      <table name="販路別販売単価" remarks="販路と適用期間ごとの単価" schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="商品コード" nullable="false" remarks="商品" size="20" type="varchar" typeCode="12">
+            <parent column="商品コード" foreignKey="販路別販売単価_商品コード_fkey" implied="false" onDeleteCascade="false" schema="public" table="商品マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="販路" nullable="false" remarks="販路" size="2147483647" type="販路" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="適用開始日" nullable="false" remarks="適用開始日" size="13" type="date" typeCode="91"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="適用終了日" nullable="true" remarks="適用終了日" size="13" type="date" typeCode="91"/>
+         <column autoUpdated="false" defaultValue="null" digits="2" id="4" name="販売単価" nullable="false" remarks="計量売りは円/100g、個数売りは円/個" size="15" type="numeric" typeCode="2"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="5" name="作成日時" nullable="false" remarks="作成日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="7" name="更新日時" nullable="false" remarks="最終更新日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="8" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <primaryKey column="商品コード" sequenceNumberInPK="1"/>
+         <primaryKey column="販路" sequenceNumberInPK="2"/>
+         <primaryKey column="適用開始日" sequenceNumberInPK="3"/>
+         <index name="販路別販売単価_pkey" unique="true">
+            <column ascending="true" name="商品コード"/>
+            <column ascending="true" name="販路"/>
+            <column ascending="true" name="適用開始日"/>
+         </index>
+         <checkConstraint constraint="((&quot;適用終了日&quot; IS NULL) OR (&quot;適用開始日&quot; &lt;= &quot;適用終了日&quot;))" name="販路別販売単価_check"/>
+         <checkConstraint constraint="(&quot;販売単価&quot; &gt;= (1)::numeric)" name="販路別販売単価_販売単価_check"/>
       </table>
       <table name="部門マスタ" remarks="部門。組織改正は開始日の違う行を追加する" schema="public" type="TABLE">
          <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="部門コード" nullable="false" remarks="部門コード" size="6" type="varchar" typeCode="12">
