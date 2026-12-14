@@ -1313,6 +1313,41 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/bolt_1-4_plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bolt 1-4 ステップ計画
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -5170,7 +5205,7 @@
 </tr>
 <tr>
 <td style="text-align: left;">監査操作</td>
-<td style="text-align: left;">閲覧、登録、更新、取消、ログイン成功、ログイン失敗</td>
+<td style="text-align: left;">閲覧、登録、更新、取消、価格変更、権限変更、ログイン成功、ログイン失敗</td>
 <td style="text-align: left;">追加</td>
 </tr>
 </tbody>
@@ -5936,6 +5971,12 @@
 <td style="text-align: left;">不可</td>
 <td style="text-align: left;"></td>
 </tr>
+<tr>
+<td style="text-align: left;">備考</td>
+<td style="text-align: left;">TEXT</td>
+<td style="text-align: left;">可</td>
+<td style="text-align: left;">失敗の理由など</td>
+</tr>
 </tbody>
 </table>
 <p>追記のみで、更新・削除しません。</p>
@@ -5983,7 +6024,13 @@
 <div class="highlight"><pre><span></span><code>src/main/resources/db/
 ├── migration/
 │   ├── V20261214090000__create_common.sql         採番・変更履歴
-│   └── （以降、マスタ、監査ログ、販売、提案の順に足す）
+│   ├── V20261214100100__create_master.sql         組織・利用者・顧客・商品分類・消費税率
+│   ├── V20261214100200__create_audit_log.sql      監査ログ
+│   ├── V20261214100300__insert_initial_data.sql   初期データ（パスワードは入れない）
+│   └── （以降、商品、販売、提案の順に足す）
+├── vendor/
+│   ├── postgresql/V20261214100000__create_types.sql   区分の ENUM 型
+│   └── h2/V20261214100000__create_types.sql           区分の ENUM の DOMAIN
 └── callback/
     └── postgresql/
         └── afterMigrate__grant_app_user.sql       権限の付与と、追記のみの表の UPDATE・DELETE の剥奪（PostgreSQL だけ）
@@ -6022,7 +6069,11 @@
 </tr>
 <tr>
 <td style="text-align: left;">初期データ</td>
-<td style="text-align: left;">採番マスタ、消費税率マスタ、商品分類、部門・社員の初期データ（3.1）をマイグレーションまたはシードで入れる</td>
+<td style="text-align: left;">採番マスタ、消費税率マスタ、商品分類、部門、初期の社員と利用者をマイグレーションで入れる。利用者のパスワードは未設定（<code>!</code>）で入れ、アプリケーションの起動時に環境変数の値から設定する</td>
+</tr>
+<tr>
+<td style="text-align: left;">DB ごとの定義</td>
+<td style="text-align: left;">ENUM のように書き方が違う定義だけを <code>vendor/</code> に分け、表の定義は共通にする</td>
 </tr>
 <tr>
 <td style="text-align: left;">制約のテスト</td>
