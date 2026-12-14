@@ -27,7 +27,11 @@ public class 採番データソース implements 採番 {
         if (mapper.番号を進める(採番コード, 区切り) == 0) {
             mapper.番号を始める(採番コード, 区切り);
         }
-        String 連番 = String.format(Locale.ROOT, "%0" + 定義.桁数() + "d", mapper.現在の番号(採番コード, 区切り));
-        return 定義.プレフィックス() + "-" + 区切り + "-" + 連番;
+        return String.join("-", 定義.プレフィックス(), 区切り, 桁をそろえる(mapper.現在の番号(採番コード, 区切り), 定義.桁数()));
+    }
+
+    private static String 桁をそろえる(long 番号, int 桁数) {
+        String 数字 = Long.toString(番号);
+        return "0".repeat(Math.max(0, 桁数 - 数字.length())) + 数字;
     }
 }

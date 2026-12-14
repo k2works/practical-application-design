@@ -123,10 +123,9 @@ class 店頭販売APITest {
                         確定要求ID))
                 .satisfies(行 -> {
                     assertThat(行.get("no").toString()).matches("SL-\\d{6}-\\d{5}");
-                    assertThat(行.get("route")).isEqualTo("直営小売");
+                    assertThat(行).containsEntry("route", "直営小売");
                     assertThat(行.get("total").toString()).startsWith("2592");
-                    assertThat(行.get("staff")).isEqualTo("EMP-002");
-                    assertThat(行.get("product")).isEqualTo(商品コード);
+                    assertThat(行).containsEntry("staff", "EMP-002").containsEntry("product", 商品コード);
                     assertThat(行.get("amount").toString()).startsWith("2400");
                 });
     }

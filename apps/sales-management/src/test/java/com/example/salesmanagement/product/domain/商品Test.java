@@ -41,7 +41,9 @@ class 商品Test {
 
     @Test
     void 単価は1円以上() {
-        assertThatThrownBy(() -> new 単価(new 金額(0))).isInstanceOf(業務ルール違反.class);
+        金額 零円 = new 金額(0);
+
+        assertThatThrownBy(() -> new 単価(零円)).isInstanceOf(業務ルール違反.class);
     }
 
     @Test

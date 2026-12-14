@@ -58,7 +58,11 @@ class 店頭販売Test {
 
     @Test
     void 明細が無い販売は確定できない() {
-        assertThatThrownBy(() -> new 店頭販売(番号(), 販売の記録(), new 販売明細の集まり(List.of())))
+        店頭販売番号 番号 = 番号();
+        販売の記録 記録 = 販売の記録();
+        販売明細の集まり 明細なし = new 販売明細の集まり(List.of());
+
+        assertThatThrownBy(() -> new 店頭販売(番号, 記録, 明細なし))
                 .isInstanceOf(業務ルール違反.class)
                 .hasMessage("商品を加えてください");
     }
