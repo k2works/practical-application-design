@@ -2,10 +2,10 @@ package com.example.salesmanagement.security.datasource;
 
 import com.example.salesmanagement.security.domain.パスワードハッシュ;
 import com.example.salesmanagement.security.domain.ログインID;
+import com.example.salesmanagement.security.domain.ログインIDの一覧;
 import com.example.salesmanagement.security.domain.利用者リポジトリ;
 import com.example.salesmanagement.security.domain.利用者;
 import com.example.salesmanagement.security.domain.利用者状態;
-import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Repository;
 
@@ -31,8 +31,8 @@ public class 利用者データソース implements 利用者リポジトリ {
     }
 
     @Override
-    public List<ログインID> パスワード未設定の利用者() {
-        return mapper.パスワード未設定のログインID().stream().map(ログインID::new).toList();
+    public ログインIDの一覧 パスワード未設定の利用者() {
+        return new ログインIDの一覧(mapper.パスワード未設定のログインID().stream().map(ログインID::new).toList());
     }
 
     @Override

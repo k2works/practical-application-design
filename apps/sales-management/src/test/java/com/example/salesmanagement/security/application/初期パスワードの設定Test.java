@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.example.salesmanagement.security.domain.パスワードハッシュ;
 import com.example.salesmanagement.security.domain.ログインID;
+import com.example.salesmanagement.security.domain.ログインIDの一覧;
 import com.example.salesmanagement.security.domain.初期パスワード;
 import com.example.salesmanagement.security.domain.利用者;
 import com.example.salesmanagement.security.domain.利用者リポジトリ;
@@ -27,10 +28,10 @@ class 初期パスワードの設定Test {
         }
 
         @Override
-        public List<ログインID> パスワード未設定の利用者() {
+        public ログインIDの一覧 パスワード未設定の利用者() {
             List<ログインID> 未設定 = new ArrayList<>(List.of(専務, 店舗));
             未設定.removeAll(残したハッシュ.keySet());
-            return 未設定;
+            return new ログインIDの一覧(未設定);
         }
 
         @Override
@@ -44,7 +45,7 @@ class 初期パスワードの設定Test {
 
     @Test
     void 値が渡された利用者にはハッシュを残し_渡されない利用者は未設定のままにする() {
-        List<ログインID> 未設定のまま = service.設定する(
+        ログインIDの一覧 未設定のまま = service.設定する(
                 id -> Optional.of(id).filter(専務::equals).map(対象 -> new 初期パスワード(対象, "correct-horse")));
 
         assertThat(残したハッシュ).containsOnly(Map.entry(専務, new パスワードハッシュ("hashed:correct-horse")));

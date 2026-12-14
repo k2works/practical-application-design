@@ -1,0 +1,132 @@
+<?xml version="1.0"?>
+<ruleset name="sales-management-oo"
+         xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.io/ruleset_2_0_0.xsd">
+    <description>docs/reference/オブジェクト指向開発ガイド.md のうち、機械で判定できる指針。本体のコードに適用する。</description>
+
+    <!-- 第 1 章: メソッドは短く、クラスは小さく。長い引数は値オブジェクトにまとめる。 -->
+    <rule ref="category/java/design.xml/NcssCount">
+        <properties>
+            <property name="methodReportLevel" value="15"/>
+            <property name="classReportLevel" value="150"/>
+        </properties>
+    </rule>
+    <rule ref="category/java/design.xml/ExcessiveParameterList">
+        <properties>
+            <property name="minimum" value="5"/>
+        </properties>
+    </rule>
+    <rule ref="category/java/design.xml/GodClass"/>
+    <!-- 第 2 章: 入れ子の条件分岐は、早期リターンで解消する。 -->
+    <rule ref="category/java/design.xml/AvoidDeeplyNestedIfStmts">
+        <properties>
+            <property name="problemDepth" value="2"/>
+        </properties>
+    </rule>
+    <rule ref="category/java/design.xml/CognitiveComplexity">
+        <properties>
+            <property name="reportLevel" value="8"/>
+        </properties>
+    </rule>
+    <!-- 第 3 章: データとロジックを一体にする。 -->
+    <rule ref="category/java/design.xml/DataClass"/>
+
+    <rule name="名前は業務の言葉で付ける" language="java" message="意味のない名前は使わず、業務の用語で名前を付ける"
+          class="net.sourceforge.pmd.lang.rule.xpath.XPathRule">
+        <priority>3</priority>
+        <properties>
+            <property name="xpath">
+                <value><![CDATA[
+//VariableId[@Name = ('a', 'b', 'x', 'tmp', 'temp', 'data', 'obj', 'val')]
+                ]]></value>
+            </property>
+        </properties>
+    </rule>
+    <rule name="ローカル変数に再代入しない" language="java" message="1 つの変数に別の値を入れ直さず、目的ごとに変数を分ける"
+          class="net.sourceforge.pmd.lang.rule.xpath.XPathRule">
+        <priority>3</priority>
+        <properties>
+            <property name="xpath">
+                <value><![CDATA[
+//AssignmentExpression/VariableAccess[1]
+    [@Name = ancestor::MethodDeclaration//LocalVariableDeclaration/VariableDeclarator[count(*) > 1]/VariableId/@Name]
+                ]]></value>
+            </property>
+        </properties>
+    </rule>
+    <rule name="elseを書かない" language="java" message="else を書かず、早期リターンにするか、区分オブジェクトに分ける"
+          class="net.sourceforge.pmd.lang.rule.xpath.XPathRule">
+        <priority>3</priority>
+        <properties>
+            <property name="xpath">
+                <value><![CDATA[
+//IfStatement[@Else = true()]
+                ]]></value>
+            </property>
+        </properties>
+    </rule>
+    <rule name="汎用の置き場を作らない" language="java" message="業務ロジックは Util や Helper に集めず、データを持つクラスに置く"
+          class="net.sourceforge.pmd.lang.rule.xpath.XPathRule">
+        <priority>3</priority>
+        <properties>
+            <property name="xpath">
+                <value><![CDATA[
+//ClassDeclaration[matches(@SimpleName, '(Util|Utils|Helper|CommonService)$')]
+                ]]></value>
+            </property>
+        </properties>
+    </rule>
+    <rule name="ドメインにgetterとsetterを作らない" language="java" message="値を取り出して使う側で判断せず、ロジックをデータの近くに置く"
+          class="net.sourceforge.pmd.lang.rule.xpath.XPathRule">
+        <priority>3</priority>
+        <properties>
+            <property name="xpath">
+                <value><![CDATA[
+//MethodDeclaration[matches(@Name, '^(get|set)\P{Ll}')]
+    [ancestor::CompilationUnit/PackageDeclaration[matches(@Name, '\.(domain|shared)(\.|$)')]]
+                ]]></value>
+            </property>
+        </properties>
+    </rule>
+    <rule name="ドメインは不変にする" language="java" message="ドメインのインスタンス変数は final にし、変更は新しい値を返す"
+          class="net.sourceforge.pmd.lang.rule.xpath.XPathRule">
+        <priority>3</priority>
+        <properties>
+            <property name="xpath">
+                <value><![CDATA[
+//FieldDeclaration[not(pmd-java:modifiers() = ('final', 'static'))]
+    [ancestor::CompilationUnit/PackageDeclaration[matches(@Name, '\.(domain|shared)(\.|$)')]]
+                ]]></value>
+            </property>
+        </properties>
+    </rule>
+    <rule name="コレクションは専用のクラスに包む" language="java" message="コレクションを直接返さず、コレクションオブジェクトにする"
+          class="net.sourceforge.pmd.lang.rule.xpath.XPathRule">
+        <priority>3</priority>
+        <properties>
+            <property name="xpath">
+                <value><![CDATA[
+//MethodDeclaration[not(pmd-java:modifiers() = 'private')]
+    [ClassType[@SimpleName = ('List', 'Set', 'Map', 'Collection')]]
+    [ancestor::CompilationUnit/PackageDeclaration[matches(@Name, '\.(domain|shared)(\.|$)')]]
+                ]]></value>
+            </property>
+        </properties>
+    </rule>
+    <rule name="コレクションオブジェクトはコレクションだけを持つ" language="java" message="コレクションを持つクラスには、ほかのインスタンス変数を置かない"
+          class="net.sourceforge.pmd.lang.rule.xpath.XPathRule">
+        <priority>3</priority>
+        <properties>
+            <property name="xpath">
+                <value><![CDATA[
+(//RecordDeclaration[RecordComponentList/RecordComponent/ClassType[@SimpleName = ('List', 'Set', 'Map', 'Collection')]]
+    [count(RecordComponentList/RecordComponent) > 1],
+  //ClassDeclaration[ClassBody/FieldDeclaration[not(pmd-java:modifiers() = 'static')]/ClassType[@SimpleName = ('List', 'Set', 'Map', 'Collection')]]
+    [count(ClassBody/FieldDeclaration[not(pmd-java:modifiers() = 'static')]) > 1])
+    [ancestor::CompilationUnit/PackageDeclaration[matches(@Name, '\.(domain|shared)(\.|$)')]]
+                ]]></value>
+            </property>
+        </properties>
+    </rule>
+</ruleset>

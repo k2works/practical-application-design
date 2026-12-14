@@ -2,10 +2,10 @@ package com.example.salesmanagement.security.presentation;
 
 import com.example.salesmanagement.security.application.初期パスワードの設定;
 import com.example.salesmanagement.security.domain.ログインID;
+import com.example.salesmanagement.security.domain.ログインIDの一覧;
 import com.example.salesmanagement.security.domain.初期パスワード;
 import java.security.SecureRandom;
 import java.util.Base64;
-import java.util.List;
 import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -40,9 +40,9 @@ public class 初期パスワードの起動時設定 implements ApplicationRunne
 
     @Override
     public void run(ApplicationArguments args) {
-        List<ログインID> 未設定 = 設定.設定する(this::渡された値);
-        if (!未設定.isEmpty() && LOG.isWarnEnabled()) {
-            LOG.warn("初期パスワードが未設定の利用者があり、ログインできません: {}", 未設定);
+        ログインIDの一覧 未設定 = 設定.設定する(this::渡された値);
+        if (!未設定.無い() && LOG.isWarnEnabled()) {
+            LOG.warn("初期パスワードが未設定の利用者があり、ログインできません: {}", 未設定.値());
         }
     }
 

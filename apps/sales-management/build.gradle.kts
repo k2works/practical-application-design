@@ -148,7 +148,8 @@ tasks.withType<Checkstyle>().configureEach {
 pmd {
     toolVersion = libs.versions.pmd.get()
     ruleSets = emptyList()
-    ruleSetFiles = files("config/pmd/ruleset.xml")
+    // 本体には、オブジェクト指向開発ガイドのルール（ruleset-oo.xml）も適用する。テストは pmdTest で別に指定する。
+    ruleSetFiles = files("config/pmd/ruleset.xml", "config/pmd/ruleset-oo.xml")
     isConsoleOutput = true
 }
 

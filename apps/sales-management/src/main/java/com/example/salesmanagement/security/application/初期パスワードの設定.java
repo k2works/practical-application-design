@@ -2,9 +2,9 @@ package com.example.salesmanagement.security.application;
 
 import com.example.salesmanagement.security.domain.パスワードの暗号化;
 import com.example.salesmanagement.security.domain.ログインID;
+import com.example.salesmanagement.security.domain.ログインIDの一覧;
 import com.example.salesmanagement.security.domain.初期パスワード;
 import com.example.salesmanagement.security.domain.利用者リポジトリ;
-import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
 import org.springframework.stereotype.Service;
@@ -30,7 +30,7 @@ public class 初期パスワードの設定 {
      * @return 値が渡されず、未設定のままの利用者
      */
     @Transactional
-    public List<ログインID> 設定する(Function<ログインID, Optional<初期パスワード>> 渡された値) {
+    public ログインIDの一覧 設定する(Function<ログインID, Optional<初期パスワード>> 渡された値) {
         for (ログインID ログインID : 利用者.パスワード未設定の利用者()) {
             渡された値.apply(ログインID)
                     .ifPresent(パスワード -> 利用者.パスワードのハッシュを残す(ログインID, 暗号化.暗号化する(パスワード)));
