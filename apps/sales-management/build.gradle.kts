@@ -103,6 +103,14 @@ tasks.register<JavaExec>("installBrowsers") {
     args = listOfNotNull("install", "--with-deps".takeIf { project.hasProperty("withDeps") }, "chromium", "webkit")
 }
 
+// デモ環境のイメージだけに足す依存（H2 と Flyway）を写す。本番の成果物には入れない（ADR-011）。
+tasks.register<Sync>("copyDemoLibs") {
+    val production = configurations.named("productionRuntimeClasspath")
+    from(configurations.testAndDevelopmentOnly)
+    exclude { element -> production.get().files.any { it.name == element.name } }
+    into(layout.buildDirectory.dir("demo-lib"))
+}
+
 tasks.bootRun {
     systemProperty("spring.profiles.default", "dev")
 }
