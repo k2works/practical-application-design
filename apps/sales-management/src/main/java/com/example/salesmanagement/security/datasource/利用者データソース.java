@@ -3,7 +3,10 @@ package com.example.salesmanagement.security.datasource;
 import com.example.salesmanagement.security.domain.パスワードハッシュ;
 import com.example.salesmanagement.security.domain.ログインID;
 import com.example.salesmanagement.security.domain.利用者リポジトリ;
+import com.example.salesmanagement.security.domain.利用者;
+import com.example.salesmanagement.security.domain.利用者状態;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.stereotype.Repository;
 
 /**
@@ -16,6 +19,15 @@ public class 利用者データソース implements 利用者リポジトリ {
 
     public 利用者データソース(利用者Mapper mapper) {
         this.mapper = mapper;
+    }
+
+    @Override
+    public Optional<利用者> 利用者を探す(ログインID ログインID) {
+        return Optional.ofNullable(mapper.利用者を探す(ログインID.値()))
+                .map(行 -> new 利用者(
+                        new ログインID(行.ログインID()),
+                        new パスワードハッシュ(行.パスワードハッシュ()),
+                        利用者状態.valueOf(行.利用者状態())));
     }
 
     @Override

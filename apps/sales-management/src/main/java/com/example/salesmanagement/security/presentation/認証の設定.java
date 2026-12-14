@@ -1,0 +1,51 @@
+package com.example.salesmanagement.security.presentation;
+
+import com.example.salesmanagement.security.application.利用者の照会;
+import com.example.salesmanagement.security.domain.ログインID;
+import com.example.salesmanagement.security.domain.利用者;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.factory.PasswordEncoderFactories;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+
+/**
+ * 認証の入口。ログインできるかの判断は利用者が行う。
+ */
+@Configuration
+public class 認証の設定 {
+
+    @Bean
+    SecurityFilterChain securityFilterChain(HttpSecurity http) {
+        return http
+                .authorizeHttpRequests(requests -> requests
+                        .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
+                        .anyRequest().authenticated())
+                .formLogin(form -> form.defaultSuccessUrl("/retail-sales"))
+                .build();
+    }
+
+    @Bean
+    UserDetailsService userDetailsService(利用者の照会 照会) {
+        return loginId -> 照会.利用者を探す(new ログインID(loginId))
+                .map(認証の設定::認証の情報)
+                .orElseThrow(() -> new UsernameNotFoundException("利用者がいません"));
+    }
+
+    @Bean
+    PasswordEncoder passwordEncoder() {
+        return PasswordEncoderFactories.createDelegatingPasswordEncoder();
+    }
+
+    private static UserDetails 認証の情報(利用者 利用者) {
+        return User.withUsername(利用者.ログインID().値())
+                .password(利用者.ハッシュ().値())
+                .disabled(!利用者.ログインできる())
+                .build();
+    }
+}

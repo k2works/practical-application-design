@@ -10,6 +10,8 @@ import org.apache.ibatis.annotations.Param;
 @Mapper
 public interface 利用者Mapper {
 
+    利用者の行 利用者を探す(@Param("loginId") String loginId);
+
     List<String> パスワード未設定のログインID();
 
     void パスワードハッシュを更新する(@Param("loginId") String loginId, @Param("hash") String hash);
