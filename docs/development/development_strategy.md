@@ -180,7 +180,7 @@ Living Documentation を、**これから書くコードから**、軽く採用�
 
 - コードで表せる構造や用語を、`docs/design/` に手で複製しません。
 - 生成は CI で実行します。生成の失敗は、品質ゲートの失敗にします。
-- アノテーションの独自の語彙は、必要になるまで増やしません。
+- アノテーションの独自の語彙は、必要になるまで増やしません。ドメインの役割は、jMolecules の語彙を使います（[ADR-012](../adr/012-jmolecules-ddd-annotations.md)）。
 - 設計の判断は ADR、変更の意図はコミットメッセージに残します。
 
 ### JIG と SchemaSpy
@@ -196,7 +196,8 @@ Living Documentation を、**これから書くコードから**、軽く採用�
 
 - クラス、`package-info.java`、主要なメソッドの Javadoc は、1 行目を日本語名だけにして「。」で区切ります。ドメインモデルの用語とそろえます。
 - ドメインの型は `<コンテキスト>.domain` と `shared` に置きます（JIG の認識範囲をこの構成に合わせています）。
-- サービスには `@Service`、リポジトリの実装には `@Repository`、MyBatis のマッパーには `@Mapper` を付けます。
+- ドメインの型には、役割の注釈（`@AggregateRoot`、`@ValueObject`、`@Repository`、`@Service`）を付けます。付け忘れると、アーキテクチャテストが失敗します。
+- アプリケーション層のサービスには Spring の `@Service`、リポジトリの実装には `@Repository`、MyBatis のマッパーには `@Mapper` を付けます。
 - マイグレーションでは、表と列に `COMMENT` で説明を付けます。図のためだけに外部キーを足しません。
 - MyBatis の独自の型ハンドラーは、XML に明示します（JIG が CRUD を読めるようにするため）。
 

@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-14
+* **Creation**: ADR-012 と Bolt 8 の計画。ドメインの型に jMolecules の DDD アノテーションを導入（claude-code/claude-sonnet-5-5）
 * **Update**: [retrospective-1](/development/retrospective-1.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [iteration_report-1](/development/iteration_report-1.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [release_plan](/development/release_plan.md) を更新（claude-code/claude-sonnet-5-5）
