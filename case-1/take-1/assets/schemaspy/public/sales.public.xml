@@ -2,7 +2,11 @@
 <database name="sales" schema="public" type="PostgreSQL - 18.7 (Debian 18.7-1.pgdg13+5)">
    <sequences>
       <sequence increment="1" name="利用者マスタ_利用者ID_seq" startValue="1"/>
+      <sequence increment="1" name="売上データ_ID_seq" startValue="1"/>
+      <sequence increment="1" name="売上明細_ID_seq" startValue="1"/>
       <sequence increment="1" name="変更履歴データ_ID_seq" startValue="1"/>
+      <sequence increment="1" name="店頭販売データ_ID_seq" startValue="1"/>
+      <sequence increment="1" name="店頭販売明細_ID_seq" startValue="1"/>
       <sequence increment="1" name="採番履歴データ_ID_seq" startValue="1"/>
       <sequence increment="1" name="監査ログデータ_ID_seq" startValue="1"/>
    </sequences>
@@ -110,6 +114,8 @@
       </table>
       <table name="商品マスタ" remarks="商品。物理削除せず、販売終了日で終了を表す" schema="public" type="TABLE">
          <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="商品コード" nullable="false" remarks="商品コード" size="20" type="varchar" typeCode="12">
+            <child column="商品コード" foreignKey="売上明細_商品コード_fkey" implied="false" onDeleteCascade="false" schema="public" table="売上明細"/>
+            <child column="商品コード" foreignKey="店頭販売明細_商品コード_fkey" implied="false" onDeleteCascade="false" schema="public" table="店頭販売明細"/>
             <child column="商品コード" foreignKey="販路別販売単価_商品コード_fkey" implied="false" onDeleteCascade="false" schema="public" table="販路別販売単価"/>
          </column>
          <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="商品正式名" nullable="false" remarks="正式名称" size="100" type="varchar" typeCode="12"/>
@@ -159,6 +165,101 @@
             <column ascending="true" name="商品分類コード"/>
          </index>
       </table>
+      <table name="売上データ" remarks="販路に共通の売上の見出し [append-only]" schema="public" type="TABLE">
+         <column autoUpdated="true" defaultValue="nextval('&quot;売上データ_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4">
+            <child column="売上ID" foreignKey="売上明細_売上ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="売上明細"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="売上番号" nullable="false" remarks="採番した番号" size="20" type="varchar" typeCode="12">
+            <child column="元伝票番号" foreignKey="売上データ_元伝票番号_fkey" implied="false" onDeleteCascade="false" schema="public" table="売上データ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="売上日" nullable="false" remarks="計上日" size="13" type="date" typeCode="91"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="販路" nullable="false" remarks="販路" size="2147483647" type="販路" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="伝票区分" nullable="false" remarks="通常、赤伝、黒伝" size="2147483647" type="伝票区分" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="元伝票番号" nullable="true" remarks="打ち消す元の売上" size="20" type="varchar" typeCode="12">
+            <parent column="売上番号" foreignKey="売上データ_元伝票番号_fkey" implied="false" onDeleteCascade="false" schema="public" table="売上データ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="店頭販売ID" nullable="true" remarks="元の店頭販売" size="10" type="int4" typeCode="4">
+            <parent column="ID" foreignKey="売上データ_店頭販売ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="店頭販売データ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="受注ID" nullable="true" remarks="Phase 2 以降の受注" size="10" type="int4" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="8" name="出荷ID" nullable="true" remarks="Phase 2 以降の出荷" size="10" type="int4" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="9" name="顧客コード" nullable="true" remarks="顧客" size="10" type="varchar" typeCode="12">
+            <parent column="取引先コード" foreignKey="売上データ_顧客コード_顧客枝番_fkey" implied="false" onDeleteCascade="false" schema="public" table="顧客マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="10" name="顧客枝番" nullable="true" remarks="顧客の枝番" size="2" type="varchar" typeCode="12">
+            <parent column="顧客枝番" foreignKey="売上データ_顧客コード_顧客枝番_fkey" implied="false" onDeleteCascade="false" schema="public" table="顧客マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="11" name="担当者コード" nullable="false" remarks="担当した社員" size="10" type="varchar" typeCode="12">
+            <parent column="社員コード" foreignKey="売上データ_担当者コード_fkey" implied="false" onDeleteCascade="false" schema="public" table="社員マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="2" id="12" name="売上金額" nullable="false" remarks="金額の合計" size="15" type="numeric" typeCode="2"/>
+         <column autoUpdated="false" defaultValue="null" digits="2" id="13" name="消費税額" nullable="false" remarks="消費税額の合計" size="15" type="numeric" typeCode="2"/>
+         <column autoUpdated="false" defaultValue="null" digits="2" id="14" name="売上合計" nullable="false" remarks="税込の合計" size="15" type="numeric" typeCode="2"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="15" name="ステータス" nullable="false" remarks="状態" size="2147483647" type="売上ステータス" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="16" name="請求ID" nullable="true" remarks="Phase 3 の請求" size="10" type="int4" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="17" name="作成日時" nullable="false" remarks="作成日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="18" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="19" name="更新日時" nullable="false" remarks="最終更新日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="20" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <primaryKey column="ID" sequenceNumberInPK="1"/>
+         <index name="売上データ_pkey" unique="true">
+            <column ascending="true" name="ID"/>
+         </index>
+         <index name="売上データ_売上番号_key" unique="true">
+            <column ascending="true" name="売上番号"/>
+         </index>
+         <index name="売上データ_店頭販売ID_key" unique="true">
+            <column ascending="true" name="店頭販売ID"/>
+         </index>
+         <checkConstraint constraint="((&quot;伝票区分&quot; = '通常'::&quot;伝票区分&quot;) OR (&quot;元伝票番号&quot; IS NOT NULL))" name="売上データ_check"/>
+         <checkConstraint constraint="((&quot;店頭販売ID&quot; IS NULL) OR ((&quot;受注ID&quot; IS NULL) AND (&quot;出荷ID&quot; IS NULL)))" name="売上データ_check1"/>
+      </table>
+      <table name="売上明細" remarks="売上の明細 [append-only]" schema="public" type="TABLE">
+         <column autoUpdated="true" defaultValue="nextval('&quot;売上明細_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4">
+            <child column="元売上明細ID" foreignKey="売上明細_元売上明細ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="売上明細"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="売上ID" nullable="false" remarks="売上" size="10" type="int4" typeCode="4">
+            <parent column="ID" foreignKey="売上明細_売上ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="売上データ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="行番号" nullable="false" remarks="行の番号" size="10" type="int4" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="店頭販売明細ID" nullable="true" remarks="元の販売の明細" size="10" type="int4" typeCode="4">
+            <parent column="ID" foreignKey="売上明細_店頭販売明細ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="店頭販売明細"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="元売上明細ID" nullable="true" remarks="打ち消す元の明細" size="10" type="int4" typeCode="4">
+            <parent column="ID" foreignKey="売上明細_元売上明細ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="売上明細"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="受注明細ID" nullable="true" remarks="Phase 2 以降" size="10" type="int4" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="出荷明細ID" nullable="true" remarks="Phase 2 以降" size="10" type="int4" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="商品コード" nullable="false" remarks="商品" size="20" type="varchar" typeCode="12">
+            <parent column="商品コード" foreignKey="売上明細_商品コード_fkey" implied="false" onDeleteCascade="false" schema="public" table="商品マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="8" name="商品名" nullable="false" remarks="名称" size="100" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="2" id="9" name="売上数量" nullable="false" remarks="数量。赤伝は負" size="15" type="numeric" typeCode="2"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="10" name="単位" nullable="false" remarks="g か個" size="10" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="2" id="11" name="単価" nullable="false" remarks="単価" size="15" type="numeric" typeCode="2"/>
+         <column autoUpdated="false" defaultValue="null" digits="2" id="12" name="金額" nullable="false" remarks="金額" size="15" type="numeric" typeCode="2"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="13" name="税区分" nullable="false" remarks="税区分" size="2147483647" type="税区分" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="2" id="14" name="消費税率" nullable="false" remarks="税率" size="5" type="numeric" typeCode="2"/>
+         <column autoUpdated="false" defaultValue="null" digits="2" id="15" name="消費税額" nullable="false" remarks="消費税額" size="15" type="numeric" typeCode="2"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="16" name="作成日時" nullable="false" remarks="作成日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="17" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="18" name="更新日時" nullable="false" remarks="最終更新日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="19" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <primaryKey column="ID" sequenceNumberInPK="1"/>
+         <index name="売上明細_pkey" unique="true">
+            <column ascending="true" name="ID"/>
+         </index>
+         <index name="売上明細_元売上明細ID_key" unique="true">
+            <column ascending="true" name="元売上明細ID"/>
+         </index>
+         <index name="売上明細_売上ID_行番号_key" unique="true">
+            <column ascending="true" name="売上ID"/>
+            <column ascending="true" name="行番号"/>
+         </index>
+         <index name="売上明細_店頭販売明細ID_key" unique="true">
+            <column ascending="true" name="店頭販売明細ID"/>
+         </index>
+      </table>
       <table name="変更履歴データ" remarks="マスタの変更前後の値の記録 [append-only]" schema="public" type="TABLE">
          <column autoUpdated="true" defaultValue="nextval('&quot;変更履歴データ_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="テーブル名" nullable="false" remarks="変更した表" size="100" type="varchar" typeCode="12"/>
@@ -178,6 +279,88 @@
             <column ascending="true" name="ID"/>
          </index>
          <checkConstraint constraint="((&quot;操作種別&quot;)::text = ANY ((ARRAY['INSERT'::character varying, 'UPDATE'::character varying, 'DELETE'::character varying])::text[]))" name="変更履歴データ_操作種別_check"/>
+      </table>
+      <table name="店頭販売データ" remarks="店頭販売の見出し。確定の時点の内容 [append-only]" schema="public" type="TABLE">
+         <column autoUpdated="true" defaultValue="nextval('&quot;店頭販売データ_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4">
+            <child column="店頭販売ID" foreignKey="売上データ_店頭販売ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="売上データ"/>
+            <child column="店頭販売ID" foreignKey="店頭販売明細_店頭販売ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="店頭販売明細"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="店頭販売番号" nullable="false" remarks="採番した番号" size="20" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="販売日" nullable="false" remarks="販売した日" size="13" type="date" typeCode="91"/>
+         <column autoUpdated="false" defaultValue="null" digits="6" id="3" name="販売日時" nullable="false" remarks="販売した日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="担当者コード" nullable="false" remarks="担当した社員" size="10" type="varchar" typeCode="12">
+            <parent column="社員コード" foreignKey="店頭販売データ_担当者コード_fkey" implied="false" onDeleteCascade="false" schema="public" table="社員マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="顧客コード" nullable="true" remarks="顧客。匿名は空" size="10" type="varchar" typeCode="12">
+            <parent column="取引先コード" foreignKey="店頭販売データ_顧客コード_顧客枝番_fkey" implied="false" onDeleteCascade="false" schema="public" table="顧客マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="顧客枝番" nullable="true" remarks="顧客の枝番" size="2" type="varchar" typeCode="12">
+            <parent column="顧客枝番" foreignKey="店頭販売データ_顧客コード_顧客枝番_fkey" implied="false" onDeleteCascade="false" schema="public" table="顧客マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="支払手段" nullable="true" remarks="支払手段。任意" size="2147483647" type="支払手段" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="2" id="8" name="販売金額" nullable="false" remarks="明細の金額の合計" size="15" type="numeric" typeCode="2"/>
+         <column autoUpdated="false" defaultValue="null" digits="2" id="9" name="消費税額" nullable="false" remarks="明細の消費税額の合計" size="15" type="numeric" typeCode="2"/>
+         <column autoUpdated="false" defaultValue="null" digits="2" id="10" name="販売合計" nullable="false" remarks="税込の合計" size="15" type="numeric" typeCode="2"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="11" name="外部システム" nullable="true" remarks="取り込み元" size="20" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="12" name="外部伝票番号" nullable="true" remarks="取り込み元の番号" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="13" name="確定要求ID" nullable="false" remarks="端末が確定の操作ごとに発行する ID" size="2147483647" type="uuid" typeCode="1111"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="14" name="作成日時" nullable="false" remarks="作成日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="15" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="16" name="更新日時" nullable="false" remarks="最終更新日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="17" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <primaryKey column="ID" sequenceNumberInPK="1"/>
+         <index name="店頭販売データ_pkey" unique="true">
+            <column ascending="true" name="ID"/>
+         </index>
+         <index name="店頭販売データ_外部システム_外部伝票番号_key" unique="true">
+            <column ascending="true" name="外部システム"/>
+            <column ascending="true" name="外部伝票番号"/>
+         </index>
+         <index name="店頭販売データ_店頭販売番号_key" unique="true">
+            <column ascending="true" name="店頭販売番号"/>
+         </index>
+         <index name="店頭販売データ_確定要求ID_key" unique="true">
+            <column ascending="true" name="確定要求ID"/>
+         </index>
+         <checkConstraint constraint="((&quot;顧客コード&quot; IS NULL) = (&quot;顧客枝番&quot; IS NULL))" name="店頭販売データ_check"/>
+         <checkConstraint constraint="((&quot;外部システム&quot; IS NULL) = (&quot;外部伝票番号&quot; IS NULL))" name="店頭販売データ_check1"/>
+      </table>
+      <table name="店頭販売明細" remarks="店頭販売の明細 [append-only]" schema="public" type="TABLE">
+         <column autoUpdated="true" defaultValue="nextval('&quot;店頭販売明細_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4">
+            <child column="店頭販売明細ID" foreignKey="売上明細_店頭販売明細ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="売上明細"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="店頭販売ID" nullable="false" remarks="販売" size="10" type="int4" typeCode="4">
+            <parent column="ID" foreignKey="店頭販売明細_店頭販売ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="店頭販売データ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="行番号" nullable="false" remarks="行の番号" size="10" type="int4" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="商品コード" nullable="false" remarks="商品" size="20" type="varchar" typeCode="12">
+            <parent column="商品コード" foreignKey="店頭販売明細_商品コード_fkey" implied="false" onDeleteCascade="false" schema="public" table="商品マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="商品名" nullable="false" remarks="販売した時点の名称" size="100" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="販売単位" nullable="false" remarks="販売単位" size="2147483647" type="販売単位" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="2" id="6" name="数量" nullable="false" remarks="計量売りは g、個数売りは個" size="15" type="numeric" typeCode="2"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="単位" nullable="false" remarks="g か個" size="10" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="2" id="8" name="単価" nullable="false" remarks="販売日に有効な単価" size="15" type="numeric" typeCode="2"/>
+         <column autoUpdated="false" defaultValue="null" digits="2" id="9" name="金額" nullable="false" remarks="明細の金額" size="15" type="numeric" typeCode="2"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="10" name="税区分" nullable="false" remarks="税区分" size="2147483647" type="税区分" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="2" id="11" name="消費税率" nullable="false" remarks="販売日の税率" size="5" type="numeric" typeCode="2"/>
+         <column autoUpdated="false" defaultValue="null" digits="2" id="12" name="消費税額" nullable="false" remarks="消費税額" size="15" type="numeric" typeCode="2"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="13" name="構成版" nullable="true" remarks="ギフトセットの構成の版" size="10" type="int4" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="14" name="作成日時" nullable="false" remarks="作成日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="15" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="16" name="更新日時" nullable="false" remarks="最終更新日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="17" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <primaryKey column="ID" sequenceNumberInPK="1"/>
+         <index name="店頭販売明細_pkey" unique="true">
+            <column ascending="true" name="ID"/>
+         </index>
+         <index name="店頭販売明細_店頭販売ID_行番号_key" unique="true">
+            <column ascending="true" name="店頭販売ID"/>
+            <column ascending="true" name="行番号"/>
+         </index>
+         <checkConstraint constraint="((&quot;販売単位&quot; &lt;&gt; '個数売り'::&quot;販売単位&quot;) OR (&quot;数量&quot; = floor(&quot;数量&quot;)))" name="店頭販売明細_check"/>
+         <checkConstraint constraint="((&quot;販売単位&quot; = '計量売り'::&quot;販売単位&quot;) = ((&quot;単位&quot;)::text = 'g'::text))" name="店頭販売明細_check1"/>
+         <checkConstraint constraint="(&quot;数量&quot; &gt;= (1)::numeric)" name="店頭販売明細_数量_check"/>
       </table>
       <table name="採番マスタ" remarks="伝票番号などの採番の定義" schema="public" type="TABLE">
          <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="採番コード" nullable="false" remarks="採番の種類" size="20" type="varchar" typeCode="12">
@@ -262,6 +445,8 @@
       <table name="社員マスタ" remarks="社員" schema="public" type="TABLE">
          <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="社員コード" nullable="false" remarks="社員コード" size="10" type="varchar" typeCode="12">
             <child column="社員コード" foreignKey="利用者マスタ_社員コード_fkey" implied="false" onDeleteCascade="false" schema="public" table="利用者マスタ"/>
+            <child column="担当者コード" foreignKey="売上データ_担当者コード_fkey" implied="false" onDeleteCascade="false" schema="public" table="売上データ"/>
+            <child column="担当者コード" foreignKey="店頭販売データ_担当者コード_fkey" implied="false" onDeleteCascade="false" schema="public" table="店頭販売データ"/>
             <child column="自社担当者コード" foreignKey="顧客マスタ_自社担当者コード_fkey" implied="false" onDeleteCascade="false" schema="public" table="顧客マスタ"/>
          </column>
          <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="社員名" nullable="false" remarks="氏名" size="100" type="varchar" typeCode="12"/>
@@ -330,9 +515,14 @@
       </table>
       <table name="顧客マスタ" remarks="顧客" schema="public" type="TABLE">
          <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="取引先コード" nullable="false" remarks="取引先コード" size="10" type="varchar" typeCode="12">
+            <child column="顧客コード" foreignKey="売上データ_顧客コード_顧客枝番_fkey" implied="false" onDeleteCascade="false" schema="public" table="売上データ"/>
+            <child column="顧客コード" foreignKey="店頭販売データ_顧客コード_顧客枝番_fkey" implied="false" onDeleteCascade="false" schema="public" table="店頭販売データ"/>
             <parent column="取引先コード" foreignKey="顧客マスタ_取引先コード_fkey" implied="false" onDeleteCascade="false" schema="public" table="取引先マスタ"/>
          </column>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="顧客枝番" nullable="false" remarks="最終消費者は 00" size="2" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="顧客枝番" nullable="false" remarks="最終消費者は 00" size="2" type="varchar" typeCode="12">
+            <child column="顧客枝番" foreignKey="売上データ_顧客コード_顧客枝番_fkey" implied="false" onDeleteCascade="false" schema="public" table="売上データ"/>
+            <child column="顧客枝番" foreignKey="店頭販売データ_顧客コード_顧客枝番_fkey" implied="false" onDeleteCascade="false" schema="public" table="店頭販売データ"/>
+         </column>
          <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="顧客区分" nullable="false" remarks="最終消費者か事業者か" size="2147483647" type="顧客区分" typeCode="12"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="顧客名" nullable="false" remarks="氏名または名称" size="100" type="varchar" typeCode="12"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="顧客名カナ" nullable="true" remarks="読み" size="100" type="varchar" typeCode="12"/>
