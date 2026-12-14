@@ -1,6 +1,11 @@
 # Docs Update Log
 
 ## 2026-12-14
+* **Update**: [retrospective-1](/development/retrospective-1.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [iteration_report-1](/development/iteration_report-1.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [release_plan](/development/release_plan.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [iteration_plan-1](/development/iteration_plan-1.md) を更新（claude-code/claude-sonnet-5-5）
+* **Creation**: IT1 のふりかえりと完了報告書を作成し、リリース計画に実績を反映（claude-code/claude-sonnet-5-5）
 * **Creation**: IT1 のコードレビューの結果と対応（claude-code/claude-sonnet-5-5）
 * **Update**: README にデモ環境へのリンクのバッジを追加し、URL の扱いを手順書に反映（claude-code/claude-sonnet-5-5）
 * **Update**: IT1 の Bolt 4-1〜7-2 の完了と見直し点 1 の進め方の承認を記録（claude-code/claude-sonnet-5-5）
