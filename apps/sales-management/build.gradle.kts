@@ -32,6 +32,7 @@ dependencies {
     implementation(libs.spring.boot.starter.actuator)
     implementation(libs.mybatis.spring.boot.starter)
     runtimeOnly(libs.postgresql)
+    implementation(libs.spring.security.crypto)
 
     testImplementation(libs.spring.boot.starter.test)
     testImplementation(libs.archunit.junit5)

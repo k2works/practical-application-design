@@ -3,6 +3,7 @@ package com.example.salesmanagement;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.example.salesmanagement.database.SalesDatabase;
+import java.util.UUID;
 import org.apache.ibatis.session.SqlSessionFactory;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -22,11 +23,14 @@ class SalesManagementApplicationTests {
     @Autowired
     private SqlSessionFactory sqlSessionFactory;
 
+    private static final String PASSWORD = UUID.randomUUID().toString();
+
     @DynamicPropertySource
     static void database(DynamicPropertyRegistry registry) {
         registry.add("spring.datasource.url", SalesDatabase::jdbcUrl);
         registry.add("spring.datasource.username", () -> SalesDatabase.APP_USER);
         registry.add("spring.datasource.password", () -> SalesDatabase.APP_PASSWORD);
+        registry.add("sales.initial-passwords.staff", () -> PASSWORD);
     }
 
     @Test
@@ -34,5 +38,13 @@ class SalesManagementApplicationTests {
         assertThat(jdbcTemplate.queryForObject("SELECT current_user", String.class))
                 .isEqualTo(SalesDatabase.APP_USER);
         assertThat(sqlSessionFactory).isNotNull();
+    }
+
+    @Test
+    void アプリケーション用の利用者で初期パスワードを残せる() {
+        String hash = jdbcTemplate.queryForObject(
+                "SELECT \"パスワードハッシュ\" FROM \"利用者マスタ\" WHERE \"ログインID\" = 'staff'", String.class);
+
+        assertThat(hash).startsWith("{bcrypt}");
     }
 }

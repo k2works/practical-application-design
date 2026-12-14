@@ -1,0 +1,47 @@
+package com.example.salesmanagement.security.application;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.example.salesmanagement.security.domain.パスワードハッシュ;
+import com.example.salesmanagement.security.domain.ログインID;
+import com.example.salesmanagement.security.domain.初期パスワード;
+import com.example.salesmanagement.security.domain.利用者リポジトリ;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import org.junit.jupiter.api.Test;
+
+class 初期パスワードの設定Test {
+
+    private final ログインID 専務 = new ログインID("senmu");
+    private final ログインID 店舗 = new ログインID("staff");
+    private final Map<ログインID, パスワードハッシュ> 残したハッシュ = new LinkedHashMap<>();
+
+    private final 利用者リポジトリ 利用者 = new 利用者リポジトリ() {
+        @Override
+        public List<ログインID> パスワード未設定の利用者() {
+            List<ログインID> 未設定 = new ArrayList<>(List.of(専務, 店舗));
+            未設定.removeAll(残したハッシュ.keySet());
+            return 未設定;
+        }
+
+        @Override
+        public void パスワードのハッシュを残す(ログインID ログインID, パスワードハッシュ ハッシュ) {
+            残したハッシュ.put(ログインID, ハッシュ);
+        }
+    };
+
+    private final 初期パスワードの設定 service =
+            new 初期パスワードの設定(利用者, password -> new パスワードハッシュ("hashed:" + password.値()));
+
+    @Test
+    void 値が渡された利用者にはハッシュを残し_渡されない利用者は未設定のままにする() {
+        List<ログインID> 未設定のまま = service.設定する(
+                id -> Optional.of(id).filter(専務::equals).map(対象 -> new 初期パスワード(対象, "correct-horse")));
+
+        assertThat(残したハッシュ).containsOnly(Map.entry(専務, new パスワードハッシュ("hashed:correct-horse")));
+        assertThat(未設定のまま).containsExactly(店舗);
+    }
+}
