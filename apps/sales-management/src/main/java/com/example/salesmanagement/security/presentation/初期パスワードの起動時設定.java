@@ -4,6 +4,7 @@ import com.example.salesmanagement.security.application.初期パスワードの
 import com.example.salesmanagement.security.domain.ログインID;
 import com.example.salesmanagement.security.domain.ログインIDの一覧;
 import com.example.salesmanagement.security.domain.初期パスワード;
+import com.example.salesmanagement.tour.MustSee;
 import java.security.SecureRandom;
 import java.util.Base64;
 import java.util.Optional;
@@ -20,6 +21,7 @@ import org.springframework.stereotype.Component;
  * <p>値は環境変数 {@code SALES_INITIAL_PASSWORDS_<ログインID>} で渡す。パスワードはリポジトリに置かない。
  * 開発環境だけは、値がなければ作ってログに出し、ログインの画面に入力しておく。
  */
+@MustSee(description = "パスワードの渡し方。環境変数で渡し、リポジトリに置かない。開発環境だけは値を作る。")
 @Component
 public class 初期パスワードの起動時設定 implements ApplicationRunner {
 

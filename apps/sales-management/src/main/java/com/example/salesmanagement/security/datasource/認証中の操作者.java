@@ -1,6 +1,7 @@
 package com.example.salesmanagement.security.datasource;
 
 import com.example.salesmanagement.shared.操作者の提供;
+import com.example.salesmanagement.tour.MustSee;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
@@ -8,6 +9,7 @@ import org.springframework.stereotype.Component;
 /**
  * 認証されている利用者を、操作者として答える。
  */
+@MustSee(description = "記録に残る操作者の出どころ。業務の側は、Spring Security を知らずに操作者を受け取る。")
 @Component
 public class 認証中の操作者 implements 操作者の提供 {
 

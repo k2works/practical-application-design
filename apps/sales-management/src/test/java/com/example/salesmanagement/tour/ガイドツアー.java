@@ -44,8 +44,11 @@ final class ガイドツアー {
         Path 出力 = Path.of(args[0]).toAbsolutePath();
         Path フォルダ = Objects.requireNonNull(出力.getParent(), "出力先のフォルダ");
         Files.createDirectories(フォルダ);
-        Function<立ち寄り, String> ideリンク = "url".equals(args[2]) ? ガイドツアー::ideのリンク : 相対リンク(フォルダ);
+        Function<場所, String> ideリンク = "url".equals(args[2]) ? ガイドツアー::ideのリンク : 相対リンク(フォルダ);
         Files.writeString(出力, 文書(集める(Path.of("")), args[1], ideリンク, 図()));
+        Files.writeString(
+                フォルダ.resolve("sightseeing.md"),
+                サイトシーイング.文書(サイトシーイング.集める(Path.of("")), args[1], ideリンク));
     }
 
     private static String 図() {
@@ -85,7 +88,7 @@ final class ガイドツアー {
     }
 
     /** IntelliJ IDEA で、その行を開くリンク。IDE は行と桁を 0 から数える。 */
-    static String ideのリンク(立ち寄り 一件) {
+    static String ideのリンク(場所 一件) {
         try {
             String パス = new URI(null, null, APP + '/' + 区切り(一件.ファイル()), null).toASCIIString();
             return "jetbrains://idea/navigate/reference?project=" + PROJECT + "&path=" + パス
@@ -95,8 +98,21 @@ final class ガイドツアー {
         }
     }
 
+    static Function<場所, String> githubのリンク(String コミット) {
+        return 一件 -> REPOSITORY + "/blob/" + コミット + '/' + APP + '/' + 区切り(一件.ファイル()) + "#L" + 一件.行();
+    }
+
+    /** 型の宣言の前に付けた印が、何行目にあるか。 */
+    static int 印の行(Path ファイル, String 印) {
+        List<String> 行 = 読む(ファイル);
+        return 1 + IntStream.range(0, 行.size())
+                .filter(i -> 行.get(i).startsWith(印))
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("印の行がありません: " + ファイル));
+    }
+
     /** 文書の置き場所から、ソースファイルの行を指すリンク。 */
-    static Function<立ち寄り, String> 相対リンク(Path 文書のフォルダ) {
+    static Function<場所, String> 相対リンク(Path 文書のフォルダ) {
         Path 基点 = 文書のフォルダ.toAbsolutePath();
         return 一件 -> 区切り(基点.relativize(一件.ファイル().toAbsolutePath())) + "#L" + 一件.行();
     }
@@ -106,7 +122,7 @@ final class ガイドツアー {
     }
 
     static String 文書(
-            List<立ち寄り> 順路, String コミット, Function<立ち寄り, String> ideリンク, String 図) {
+            List<立ち寄り> 順路, String コミット, Function<場所, String> ideリンク, String 図) {
         StringBuilder 文書 = new StringBuilder("""
                 ---
                 type: Reference
@@ -124,8 +140,8 @@ final class ガイドツアー {
             文書.append("\n## ").append(i + 1).append(". ").append(一件.名前()).append("\n\n")
                     .append(一件.説明()).append("\n\n")
                     .append('[').append(一件.ファイル().getFileName()).append(':').append(一件.行()).append("](")
-                    .append(REPOSITORY).append("/blob/").append(コミット).append('/').append(APP).append('/')
-                    .append(区切り(一件.ファイル())).append("#L").append(一件.行()).append(") ／ [IDE で開く](")
+                    .append(githubのリンク(コミット).apply(一件))
+                    .append(") ／ [IDE で開く](")
                     .append(ideリンク.apply(一件)).append(")\n");
         }
         return 文書.toString();
@@ -143,12 +159,7 @@ final class ガイドツアー {
     private static 立ち寄り 立ち寄り先(Path root, JavaClass 型) {
         GuidedTour 印 = 型.getAnnotationOfType(GuidedTour.class);
         Path ファイル = root.resolve("src/main/java").resolve(型.getName().replace('.', '/') + ".java");
-        List<String> 行 = 読む(ファイル);
-        int 印の行 = IntStream.range(0, 行.size())
-                .filter(i -> 行.get(i).startsWith("@GuidedTour"))
-                .findFirst()
-                .orElseThrow(() -> new IllegalStateException("印の行がありません: " + ファイル));
-        return new 立ち寄り(印.rank(), 型.getSimpleName(), 印.description(), ファイル, 印の行 + 1);
+        return new 立ち寄り(印.rank(), 型.getSimpleName(), 印.description(), ファイル, 印の行(ファイル, "@GuidedTour"));
     }
 
     private static Stream<立ち寄り> 画面の印(Path root) {
@@ -177,7 +188,7 @@ final class ガイドツアー {
         });
     }
 
-    private static List<String> 読む(Path ファイル) {
+    static List<String> 読む(Path ファイル) {
         try {
             return Files.readAllLines(ファイル);
         } catch (IOException e) {

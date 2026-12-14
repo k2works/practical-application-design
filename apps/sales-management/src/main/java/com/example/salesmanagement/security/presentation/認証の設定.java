@@ -3,6 +3,7 @@ package com.example.salesmanagement.security.presentation;
 import com.example.salesmanagement.security.application.利用者の照会;
 import com.example.salesmanagement.security.domain.ログインID;
 import com.example.salesmanagement.security.domain.利用者;
+import com.example.salesmanagement.tour.MustSee;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
@@ -23,6 +24,7 @@ import org.springframework.security.web.util.matcher.AnyRequestMatcher;
 /**
  * 認証の入口。ログインできるかの判断は利用者が行う。
  */
+@MustSee(description = "認証の入口。どの要求にログインが要るか、ログインしていないときに画面と API がどう応えるかが分かる。")
 @Configuration
 public class 認証の設定 {
 

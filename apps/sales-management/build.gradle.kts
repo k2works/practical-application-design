@@ -245,7 +245,7 @@ pitest {
 // -PtourRef を渡すと公開の版になる。build/tour/ に作り、ブラウザから IDE を開く jetbrains:// のリンクにする。
 tasks.register<JavaExec>("guidedTour") {
     group = "documentation"
-    description = "ガイドツアーの文書を生成する"
+    description = "ガイドツアーとサイトシーイングの文書を生成する"
     classpath = sourceSets.test.get().runtimeClasspath
     mainClass = "com.example.salesmanagement.tour.ガイドツアー"
     val ref = providers.gradleProperty("tourRef")

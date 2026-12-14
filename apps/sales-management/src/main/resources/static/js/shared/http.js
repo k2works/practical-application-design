@@ -16,6 +16,7 @@ export class 呼び出しの失敗 extends Error {
 const meta = (/** @type {string} */ name) =>
   document.querySelector(`meta[name="${name}"]`)?.getAttribute('content') ?? '';
 
+// @MustSee 画面からの呼び出しの出口。CSRF のトークンを付け、401 と 403 はログインの期限切れとして扱う。
 /**
  * JSON を送受信する。
  * @param {string} url

@@ -1,11 +1,13 @@
 package com.example.salesmanagement.security.domain;
 
+import com.example.salesmanagement.tour.MustSee;
 import org.jmolecules.ddd.annotation.AggregateRoot;
 import org.jmolecules.ddd.annotation.Identity;
 
 /**
  * 利用者。ログインするアカウント。
  */
+@MustSee(description = "ログインできるかの判断。停止された利用者と、パスワードが未設定の利用者は入れない。")
 @AggregateRoot
 public record 利用者(@Identity ログインID ログインID, パスワードハッシュ ハッシュ, 利用者状態 状態) {
 

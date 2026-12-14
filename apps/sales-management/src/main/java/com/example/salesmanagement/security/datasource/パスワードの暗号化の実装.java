@@ -3,6 +3,7 @@ package com.example.salesmanagement.security.datasource;
 import com.example.salesmanagement.security.domain.パスワードの暗号化;
 import com.example.salesmanagement.security.domain.パスワードハッシュ;
 import com.example.salesmanagement.security.domain.初期パスワード;
+import com.example.salesmanagement.tour.MustSee;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -10,6 +11,7 @@ import org.springframework.stereotype.Component;
 /**
  * パスワードの暗号化（bcrypt）。
  */
+@MustSee(description = "保存するのはハッシュだけ。方式の名前を先頭に残し、後で方式を変えられる。")
 @Component
 public class パスワードの暗号化の実装 implements パスワードの暗号化 {
 
