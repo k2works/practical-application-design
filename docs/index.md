@@ -32,10 +32,10 @@ okf_version: "0.2"
 
 ## コードから生成するドキュメント
 
-ドキュメントの公開時に、コードとマイグレーションから生成します。手元のプレビューには、生成して `docs/assets/` に置くまで現れません。
+ドキュメントの公開時に、コードとマイグレーションから生成します。手元のプレビューには、生成して `docs/assets/` に置くまで現れません。リンクは別タブで開きます。
 
-- [JIG ドキュメント](./assets/jig/index.html) - パッケージの関連、ドメインモデル、ユースケース、用語集を示します。
-- [ER 図と表定義](./assets/schemaspy/index.html) - SchemaSpy が生成する、表とその関連です。
+- [JIG ドキュメント](./assets/jig/index.html){target="_blank" rel="noopener"} - パッケージの関連、ドメインモデル、ユースケース、用語集を示します。
+- [ER 図と表定義](./assets/schemaspy/index.html){target="_blank" rel="noopener"} - SchemaSpy が生成する、表とその関連です。
 
 ## 補足
 
