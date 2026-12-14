@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-14
+* **Update**: Bolt 1-3 を実施。Cucumber と Playwright の骨組みと、GitHub Actions の CI を追加（claude-code/claude-sonnet-5-5）
 * **Creation**: [Bolt 1-3 ステップ計画](/development/bolt_1-3_plan.md) を作成（status: draft）。CI と受け入れ・E2E テストの骨組み（claude-code/claude-sonnet-5-5）
 * **Creation**: [ADR-010](/adr/010-h2-for-development-acceptance-and-e2e.md) を作成。開発環境と受け入れ・E2E は H2、DB 固有の検証は PostgreSQL（claude-code/claude-sonnet-5-5）
 * **Update**: Bolt 1-2 を実施。移行用とアプリケーション用の利用者の分離、追記のみの保護、SchemaSpy、H2 の開発環境（claude-code/claude-sonnet-5-5）

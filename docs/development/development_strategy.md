@@ -72,6 +72,8 @@ stop
 | `./gradlew bootRun` | 手元で起動する（`dev` プロファイル、H2。Docker は不要） |
 | `./gradlew test` | テスト（アーキテクチャテストを含む）とカバレッジのレポート。H2 を使う |
 | `./gradlew check` | テストと静的解析（Checkstyle、PMD、SpotBugs）。コミットの前に成功させる |
+| `./gradlew installBrowsers` | E2E 用のブラウザを取得する（最初の 1 回） |
+| `./gradlew e2eTest` | ブラウザの E2E を実行する（H2。Docker は不要） |
 | `./gradlew postgresTest` | 権限と制約を PostgreSQL で検証する（Docker が必要）。スキーマや SQL を変えたら実行する |
 | `./gradlew pitest` | ドメインの変異テスト。時間がかかるため `check` に含めない |
 

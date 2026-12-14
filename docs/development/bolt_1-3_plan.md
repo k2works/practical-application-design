@@ -48,23 +48,23 @@ sources:
 
 記号は `[ ]` 未着手、`[-]` 進行中、`[?]` 承認待ち、`[x]` 完了、`[S]` スキップです。
 
-- [ ] 1. 依存の追加 ※承認
-  - [ ] 1.1 Web と Actuator の starter（Spring Boot に従う）、Cucumber 8.1.0、JUnit Platform Suite、Playwright for Java 1.65.2 を足す
-  - [ ] 1.2 Cucumber と Playwright が Java 25 と JUnit 6 で動くことを確かめる
-- [ ] 2. 受け入れテスト（Cucumber）
-  - [ ] 2.1 稼働の確認のシナリオを日本語で書き、ステップ定義が無くて失敗することを確認する
-  - [ ] 2.2 ステップ定義と Spring の連携を作り、成功させる（`test` に含める）
-- [ ] 3. E2E（Playwright）
-  - [ ] 3.1 タブレットの寸法で稼働の確認を開くテストを書き、失敗を確認する
-  - [ ] 3.2 `e2eTest` タスクとブラウザの取得のタスクを作り、Chromium と WebKit で成功させる
-- [ ] 4. CI ※CI の追加
-  - [ ] 4.1 `.github/workflows/sales-management-ci.yml` を作る
-  - [ ] 4.2 依存の脆弱性の検査と、依存の自動更新（Dependabot）を設定する
-  - [ ] 4.3 PMD の補助クラスパスの警告を解消する
-- [ ] 5. CI の確認と記録 ※push の承認
-  - [ ] 5.1 確認用のブランチを push し、CI が成功することを確かめる
-  - [ ] 5.2 失敗するシナリオを足して push し、CI が失敗することを確かめて、戻す
-  - [ ] 5.3 確認用のブランチを削除し、開発戦略にコマンドを追記して、結果を本書に記録する
+- [x] 1. 依存の追加 ※承認
+  - [x] 1.1 Web と Actuator の starter（Spring Boot に従う）、Cucumber 8.1.0、JUnit Platform Suite、Playwright for Java 1.65.2 を足す
+  - [x] 1.2 Cucumber と Playwright が Java 25 と JUnit 6 で動くことを確かめる
+- [x] 2. 受け入れテスト（Cucumber）
+  - [x] 2.1 稼働の確認のシナリオを日本語で書き、ステップ定義が無くて失敗することを確認する
+  - [x] 2.2 ステップ定義と Spring の連携を作り、成功させる（`test` に含める）
+- [x] 3. E2E（Playwright）
+  - [x] 3.1 タブレットの寸法で稼働の確認を開くテストを書き、失敗を確認する
+  - [x] 3.2 `e2eTest` タスクとブラウザの取得のタスクを作り、Chromium と WebKit で成功させる
+- [x] 4. CI ※CI の追加
+  - [x] 4.1 `.github/workflows/sales-management-ci.yml` を作る
+  - [x] 4.2 依存の脆弱性の検査と、依存の自動更新（Dependabot）を設定する
+  - [x] 4.3 PMD の補助クラスパスの警告を解消する
+- [?] 5. CI の確認と記録 ※push の承認
+  - [x] 5.1 確認用のブランチを push し、CI が成功することを確かめる
+  - [x] 5.2 失敗するシナリオを足して push し、CI が失敗することを確かめて、戻す
+  - [x] 5.3 確認用のブランチを削除し、開発戦略にコマンドを追記して、結果を本書に記録する
 
 コミットは、ステップ 1〜2、3、4、5 の単位で分けます。
 
@@ -84,10 +84,31 @@ sources:
 
 ## 完了の判定
 
-- [ ] `./gradlew check` と `./gradlew e2eTest` が、Docker を使わずに成功する
-- [ ] CI の全ジョブが成功する
-- [ ] 失敗するシナリオを push すると、CI が失敗する（TSK-04 の CI の分）
-- [ ] JIG と SchemaSpy の成果物を CI から取り出せる
+- [x] `./gradlew check` と `./gradlew e2eTest` が、Docker を使わずに成功する
+- [x] CI の全ジョブが成功する
+- [x] 失敗するシナリオを push すると、CI が失敗する（TSK-04 の CI の分）
+- [x] JIG と SchemaSpy の成果物を CI から取り出せる
+
+## 結果（2026-12-14 実施）
+
+| 確認 | 結果 |
+| :--- | :--- |
+| Cucumber 8.1.0、Playwright 1.65.2 | Java 25 と JUnit 6 で動く（Windows と Linux） |
+| 受け入れと E2E の失敗の確認 | ステップ定義が無い状態と、Web サーバーが無い状態で失敗し、足すと成功した |
+| Docker を使えない状態の `check` と `e2eTest` | 成功した |
+| CI の全ジョブ | 成功した（確認用ブランチ `ci/bolt-1-3`） |
+| 失敗するシナリオの push | 「テストと静的解析」が失敗した |
+| CI の成果物 | JIG の HTML と、3 つの表の SchemaSpy の図を取り出せた |
+| 脆弱性の検査 | 実行時の依存 68 件で、指摘はなかった |
+
+確認用ブランチは削除しました。
+
+**計画との違い**
+
+- CI のジョブに、脆弱性の検査を足して 5 つにしました。検査は OSV-Scanner を使います。実行時の依存の一覧は CI で出力し、リポジトリには置きません。
+- Gradle の依存のキャッシュは `actions/setup-java` に任せ、外部の Action を増やしませんでした。
+- 受け入れテストの結果は、HTML のレポートとして CI の成果物に保存します。
+- 依存の自動更新は、`main` に取り込むまで動きません（未確認）。
 
 ## 判断してほしい点
 
