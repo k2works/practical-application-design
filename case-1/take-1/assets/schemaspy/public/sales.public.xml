@@ -1,0 +1,306 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<database name="sales" schema="public" type="PostgreSQL - 18.7 (Debian 18.7-1.pgdg13+5)">
+   <sequences>
+      <sequence increment="1" name="利用者マスタ_利用者ID_seq" startValue="1"/>
+      <sequence increment="1" name="変更履歴データ_ID_seq" startValue="1"/>
+      <sequence increment="1" name="採番履歴データ_ID_seq" startValue="1"/>
+      <sequence increment="1" name="監査ログデータ_ID_seq" startValue="1"/>
+   </sequences>
+   <tables>
+      <table name="flyway_schema_history" remarks="" schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="installed_rank" nullable="false" remarks="" size="10" type="int4" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="version" nullable="true" remarks="" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="description" nullable="false" remarks="" size="200" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="type" nullable="false" remarks="" size="20" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="script" nullable="false" remarks="" size="1000" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="checksum" nullable="true" remarks="" size="10" type="int4" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="installed_by" nullable="false" remarks="" size="100" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="now()" digits="6" id="7" name="installed_on" nullable="false" remarks="" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="8" name="execution_time" nullable="false" remarks="" size="10" type="int4" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="9" name="success" nullable="false" remarks="" size="1" type="bool" typeCode="-7"/>
+         <primaryKey column="installed_rank" sequenceNumberInPK="1"/>
+         <index name="flyway_schema_history_pk" unique="true">
+            <column ascending="true" name="installed_rank"/>
+         </index>
+         <index name="flyway_schema_history_s_idx" unique="false">
+            <column ascending="true" name="success"/>
+         </index>
+      </table>
+      <table name="利用者マスタ" remarks="ログインするアカウント [no-delete]" schema="public" type="TABLE">
+         <column autoUpdated="true" defaultValue="nextval('&quot;利用者マスタ_利用者ID_seq&quot;'::regclass)" digits="0" id="0" name="利用者ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4">
+            <child column="利用者ID" foreignKey="利用者役割_利用者ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="利用者役割"/>
+            <child column="利用者ID" foreignKey="監査ログデータ_利用者ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="監査ログデータ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="ログインID" nullable="false" remarks="ログインに使う ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="社員コード" nullable="false" remarks="社員" size="10" type="varchar" typeCode="12">
+            <parent column="社員コード" foreignKey="利用者マスタ_社員コード_fkey" implied="false" onDeleteCascade="false" schema="public" table="社員マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="パスワードハッシュ" nullable="false" remarks="パスワードのハッシュ。! は未設定" size="200" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="利用者状態" nullable="false" remarks="有効か停止か" size="2147483647" type="利用者状態" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="6" id="5" name="停止日時" nullable="true" remarks="停止した日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="false" digits="0" id="6" name="初回設定済" nullable="false" remarks="初回のパスワード設定を終えたか" size="1" type="bool" typeCode="-7"/>
+         <column autoUpdated="false" defaultValue="0" digits="0" id="7" name="連続失敗回数" nullable="false" remarks="ログインの連続失敗回数" size="10" type="int4" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="6" id="8" name="ロック日時" nullable="true" remarks="ロックした日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="0" digits="0" id="9" name="バージョン" nullable="false" remarks="楽観ロック" size="10" type="int4" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="10" name="作成日時" nullable="false" remarks="作成日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="11" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="12" name="更新日時" nullable="false" remarks="最終更新日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="13" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <primaryKey column="利用者ID" sequenceNumberInPK="1"/>
+         <index name="利用者マスタ_pkey" unique="true">
+            <column ascending="true" name="利用者ID"/>
+         </index>
+         <index name="利用者マスタ_ログインID_key" unique="true">
+            <column ascending="true" name="ログインID"/>
+         </index>
+         <index name="利用者マスタ_社員コード_key" unique="true">
+            <column ascending="true" name="社員コード"/>
+         </index>
+      </table>
+      <table name="利用者役割" remarks="利用者の役割。兼務できる" schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="利用者ID" nullable="false" remarks="利用者" size="10" type="int4" typeCode="4">
+            <parent column="利用者ID" foreignKey="利用者役割_利用者ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="利用者マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="役割" nullable="false" remarks="役割" size="2147483647" type="役割" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="2" name="作成日時" nullable="false" remarks="作成日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="4" name="更新日時" nullable="false" remarks="最終更新日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <primaryKey column="利用者ID" sequenceNumberInPK="1"/>
+         <primaryKey column="役割" sequenceNumberInPK="2"/>
+         <index name="利用者役割_pkey" unique="true">
+            <column ascending="true" name="利用者ID"/>
+            <column ascending="true" name="役割"/>
+         </index>
+      </table>
+      <table name="取引先グループマスタ" remarks="取引先のグループ" schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="取引先グループコード" nullable="false" remarks="グループコード" size="4" type="varchar" typeCode="12">
+            <child column="取引先グループコード" foreignKey="取引先マスタ_取引先グループコード_fkey" implied="false" onDeleteCascade="false" schema="public" table="取引先マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="取引先グループ名" nullable="false" remarks="グループ名" size="100" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="2" name="作成日時" nullable="false" remarks="作成日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="4" name="更新日時" nullable="false" remarks="最終更新日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <primaryKey column="取引先グループコード" sequenceNumberInPK="1"/>
+         <index name="取引先グループマスタ_pkey" unique="true">
+            <column ascending="true" name="取引先グループコード"/>
+         </index>
+      </table>
+      <table name="取引先マスタ" remarks="取引先。最終消費者も 1 行で持つ" schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="取引先コード" nullable="false" remarks="取引先コード" size="10" type="varchar" typeCode="12">
+            <child column="取引先コード" foreignKey="顧客マスタ_取引先コード_fkey" implied="false" onDeleteCascade="false" schema="public" table="顧客マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="取引先名" nullable="false" remarks="名称" size="100" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="取引先名カナ" nullable="true" remarks="名称の読み" size="100" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="取引先区分" nullable="false" remarks="顧客か仕入先か" size="2147483647" type="取引先区分" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="取引先グループコード" nullable="true" remarks="グループ" size="4" type="varchar" typeCode="12">
+            <parent column="取引先グループコード" foreignKey="取引先マスタ_取引先グループコード_fkey" implied="false" onDeleteCascade="false" schema="public" table="取引先グループマスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="false" digits="0" id="5" name="取引禁止フラグ" nullable="false" remarks="取引を禁止しているか" size="1" type="bool" typeCode="-7"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="6" name="作成日時" nullable="false" remarks="作成日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="8" name="更新日時" nullable="false" remarks="最終更新日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="9" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <primaryKey column="取引先コード" sequenceNumberInPK="1"/>
+         <index name="取引先マスタ_pkey" unique="true">
+            <column ascending="true" name="取引先コード"/>
+         </index>
+      </table>
+      <table name="商品分類マスタ" remarks="商品分類。階層 0 は商品区分" schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="商品分類コード" nullable="false" remarks="分類コード" size="8" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="商品分類名" nullable="false" remarks="分類名" size="100" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="商品分類階層" nullable="false" remarks="0 が最上位" size="10" type="int4" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="商品分類パス" nullable="false" remarks="上位からの分類コードを ~ で連結" size="500" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="false" digits="0" id="4" name="最下層区分" nullable="false" remarks="下位の分類がないか" size="1" type="bool" typeCode="-7"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="5" name="作成日時" nullable="false" remarks="作成日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="7" name="更新日時" nullable="false" remarks="最終更新日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="8" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <primaryKey column="商品分類コード" sequenceNumberInPK="1"/>
+         <index name="商品分類マスタ_pkey" unique="true">
+            <column ascending="true" name="商品分類コード"/>
+         </index>
+      </table>
+      <table name="変更履歴データ" remarks="マスタの変更前後の値の記録 [append-only]" schema="public" type="TABLE">
+         <column autoUpdated="true" defaultValue="nextval('&quot;変更履歴データ_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="テーブル名" nullable="false" remarks="変更した表" size="100" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="レコードID" nullable="false" remarks="変更した行" size="100" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="操作種別" nullable="false" remarks="INSERT、UPDATE、DELETE" size="10" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="6" id="4" name="変更日時" nullable="false" remarks="変更した日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="変更者" nullable="false" remarks="変更した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="変更前データ" nullable="true" remarks="変更前の値" size="2147483647" type="jsonb" typeCode="1111"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="変更後データ" nullable="true" remarks="変更後の値" size="2147483647" type="jsonb" typeCode="1111"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="8" name="変更理由" nullable="true" remarks="任意の理由" size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="9" name="作成日時" nullable="false" remarks="作成日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="10" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="11" name="更新日時" nullable="false" remarks="最終更新日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="12" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <primaryKey column="ID" sequenceNumberInPK="1"/>
+         <index name="変更履歴データ_pkey" unique="true">
+            <column ascending="true" name="ID"/>
+         </index>
+         <checkConstraint constraint="((&quot;操作種別&quot;)::text = ANY ((ARRAY['INSERT'::character varying, 'UPDATE'::character varying, 'DELETE'::character varying])::text[]))" name="変更履歴データ_操作種別_check"/>
+      </table>
+      <table name="採番マスタ" remarks="伝票番号などの採番の定義" schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="採番コード" nullable="false" remarks="採番の種類" size="20" type="varchar" typeCode="12">
+            <child column="採番コード" foreignKey="採番履歴データ_採番コード_fkey" implied="false" onDeleteCascade="false" schema="public" table="採番履歴データ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="採番名" nullable="false" remarks="名称" size="100" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="プレフィックス" nullable="false" remarks="番号の先頭の文字" size="10" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="採番形式" nullable="false" remarks="連番を区切る単位" size="20" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="桁数" nullable="false" remarks="連番の桁数" size="10" type="int4" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="0" digits="0" id="5" name="現在値" nullable="false" remarks="区切らない採番の現在値" size="19" type="int8" typeCode="-5"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="最終採番日" nullable="true" remarks="最後に採番した日" size="13" type="date" typeCode="91"/>
+         <column autoUpdated="false" defaultValue="false" digits="0" id="7" name="リセット対象" nullable="false" remarks="連番を区切りで戻すか" size="1" type="bool" typeCode="-7"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="8" name="作成日時" nullable="false" remarks="作成日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="9" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="10" name="更新日時" nullable="false" remarks="最終更新日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="11" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <primaryKey column="採番コード" sequenceNumberInPK="1"/>
+         <index name="採番マスタ_pkey" unique="true">
+            <column ascending="true" name="採番コード"/>
+         </index>
+         <checkConstraint constraint="((&quot;採番形式&quot;)::text = ANY ((ARRAY['YEARLY'::character varying, 'MONTHLY'::character varying, 'DAILY'::character varying, 'SEQUENTIAL'::character varying])::text[]))" name="採番マスタ_採番形式_check"/>
+         <checkConstraint constraint="(&quot;桁数&quot; &gt; 0)" name="採番マスタ_桁数_check"/>
+      </table>
+      <table name="採番履歴データ" remarks="期間ごとの採番の最終番号 [no-delete]" schema="public" type="TABLE">
+         <column autoUpdated="true" defaultValue="nextval('&quot;採番履歴データ_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="採番コード" nullable="false" remarks="採番の種類" size="20" type="varchar" typeCode="12">
+            <parent column="採番コード" foreignKey="採番履歴データ_採番コード_fkey" implied="false" onDeleteCascade="false" schema="public" table="採番マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="採番年月" nullable="false" remarks="連番を区切る年、年月、年月日" size="8" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="最終番号" nullable="false" remarks="発番した最後の番号" size="19" type="int8" typeCode="-5"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="4" name="作成日時" nullable="false" remarks="作成日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="6" name="更新日時" nullable="false" remarks="最終更新日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <primaryKey column="ID" sequenceNumberInPK="1"/>
+         <index name="採番履歴データ_pkey" unique="true">
+            <column ascending="true" name="ID"/>
+         </index>
+         <index name="採番履歴データ_採番コード_採番年月_key" unique="true">
+            <column ascending="true" name="採番コード"/>
+            <column ascending="true" name="採番年月"/>
+         </index>
+      </table>
+      <table name="消費税率マスタ" remarks="消費税率" schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="税率区分" nullable="false" remarks="税率区分" size="2147483647" type="税率区分" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="適用開始日" nullable="false" remarks="適用開始日" size="13" type="date" typeCode="91"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="適用終了日" nullable="true" remarks="適用終了日" size="13" type="date" typeCode="91"/>
+         <column autoUpdated="false" defaultValue="null" digits="3" id="3" name="税率" nullable="false" remarks="税率（0.100 は 10%）" size="4" type="numeric" typeCode="2"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="4" name="作成日時" nullable="false" remarks="作成日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="6" name="更新日時" nullable="false" remarks="最終更新日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <primaryKey column="税率区分" sequenceNumberInPK="1"/>
+         <primaryKey column="適用開始日" sequenceNumberInPK="2"/>
+         <index name="消費税率マスタ_pkey" unique="true">
+            <column ascending="true" name="税率区分"/>
+            <column ascending="true" name="適用開始日"/>
+         </index>
+      </table>
+      <table name="監査ログデータ" remarks="閲覧と認証の記録 [append-only]" schema="public" type="TABLE">
+         <column autoUpdated="true" defaultValue="nextval('&quot;監査ログデータ_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="利用者ID" nullable="true" remarks="利用者。存在しないログイン ID は NULL" size="10" type="int4" typeCode="4">
+            <parent column="利用者ID" foreignKey="監査ログデータ_利用者ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="利用者マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="ログインID" nullable="false" remarks="操作した、しようとしたログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="操作" nullable="false" remarks="操作" size="2147483647" type="監査操作" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="結果" nullable="false" remarks="成功か失敗か" size="10" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="テーブル名" nullable="false" remarks="対象の表" size="100" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="レコードID" nullable="false" remarks="対象の行" size="100" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="6" id="7" name="操作日時" nullable="false" remarks="操作した日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="8" name="備考" nullable="true" remarks="失敗の理由など" size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="9" name="作成日時" nullable="false" remarks="作成日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="10" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="11" name="更新日時" nullable="false" remarks="最終更新日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="12" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <primaryKey column="ID" sequenceNumberInPK="1"/>
+         <index name="監査ログデータ_pkey" unique="true">
+            <column ascending="true" name="ID"/>
+         </index>
+         <checkConstraint constraint="((&quot;結果&quot;)::text = ANY ((ARRAY['成功'::character varying, '失敗'::character varying])::text[]))" name="監査ログデータ_結果_check"/>
+      </table>
+      <table name="社員マスタ" remarks="社員" schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="社員コード" nullable="false" remarks="社員コード" size="10" type="varchar" typeCode="12">
+            <child column="社員コード" foreignKey="利用者マスタ_社員コード_fkey" implied="false" onDeleteCascade="false" schema="public" table="利用者マスタ"/>
+            <child column="自社担当者コード" foreignKey="顧客マスタ_自社担当者コード_fkey" implied="false" onDeleteCascade="false" schema="public" table="顧客マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="社員名" nullable="false" remarks="氏名" size="100" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="社員名カナ" nullable="true" remarks="氏名の読み" size="100" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="部門コード" nullable="false" remarks="所属の部門コード" size="6" type="varchar" typeCode="12">
+            <parent column="部門コード" foreignKey="社員マスタ_部門コード_開始日_fkey" implied="false" onDeleteCascade="false" schema="public" table="部門マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="開始日" nullable="false" remarks="所属の部門の適用開始日" size="13" type="date" typeCode="91">
+            <parent column="開始日" foreignKey="社員マスタ_部門コード_開始日_fkey" implied="false" onDeleteCascade="false" schema="public" table="部門マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="雇用区分" nullable="true" remarks="雇用の区分" size="20" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="6" name="作成日時" nullable="false" remarks="作成日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="8" name="更新日時" nullable="false" remarks="最終更新日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="9" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <primaryKey column="社員コード" sequenceNumberInPK="1"/>
+         <index name="社員マスタ_pkey" unique="true">
+            <column ascending="true" name="社員コード"/>
+         </index>
+      </table>
+      <table name="部門マスタ" remarks="部門。組織改正は開始日の違う行を追加する" schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="部門コード" nullable="false" remarks="部門コード" size="6" type="varchar" typeCode="12">
+            <child column="部門コード" foreignKey="社員マスタ_部門コード_開始日_fkey" implied="false" onDeleteCascade="false" schema="public" table="社員マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="開始日" nullable="false" remarks="適用開始日" size="13" type="date" typeCode="91">
+            <child column="開始日" foreignKey="社員マスタ_部門コード_開始日_fkey" implied="false" onDeleteCascade="false" schema="public" table="社員マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="終了日" nullable="true" remarks="適用終了日" size="13" type="date" typeCode="91"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="部門名" nullable="false" remarks="部門名" size="100" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="組織階層" nullable="false" remarks="本社を 1 とする階層" size="10" type="int4" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="部門パス" nullable="false" remarks="上位からの部門コードを ~ で連結" size="500" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="false" digits="0" id="6" name="最下層区分" nullable="false" remarks="下位の部門がないか" size="1" type="bool" typeCode="-7"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="7" name="作成日時" nullable="false" remarks="作成日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="8" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="9" name="更新日時" nullable="false" remarks="最終更新日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="10" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <primaryKey column="部門コード" sequenceNumberInPK="1"/>
+         <primaryKey column="開始日" sequenceNumberInPK="2"/>
+         <index name="部門マスタ_pkey" unique="true">
+            <column ascending="true" name="部門コード"/>
+            <column ascending="true" name="開始日"/>
+         </index>
+      </table>
+      <table name="顧客マスタ" remarks="顧客" schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="取引先コード" nullable="false" remarks="取引先コード" size="10" type="varchar" typeCode="12">
+            <parent column="取引先コード" foreignKey="顧客マスタ_取引先コード_fkey" implied="false" onDeleteCascade="false" schema="public" table="取引先マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="顧客枝番" nullable="false" remarks="最終消費者は 00" size="2" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="顧客区分" nullable="false" remarks="最終消費者か事業者か" size="2147483647" type="顧客区分" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="顧客名" nullable="false" remarks="氏名または名称" size="100" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="顧客名カナ" nullable="true" remarks="読み" size="100" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="電話番号" nullable="true" remarks="電話番号（家族で同じ番号があるため一意にしない）" size="20" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="会員番号" nullable="true" remarks="会員番号" size="20" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="メールアドレス" nullable="true" remarks="メールアドレス" size="254" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="false" digits="0" id="8" name="案内可否" nullable="false" remarks="案内を送ってよいか" size="1" type="bool" typeCode="-7"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="9" name="自社担当者コード" nullable="true" remarks="担当の社員" size="10" type="varchar" typeCode="12">
+            <parent column="社員コード" foreignKey="顧客マスタ_自社担当者コード_fkey" implied="false" onDeleteCascade="false" schema="public" table="社員マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="0" digits="0" id="10" name="バージョン" nullable="false" remarks="楽観ロック" size="10" type="int4" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="11" name="作成日時" nullable="false" remarks="作成日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="12" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="13" name="更新日時" nullable="false" remarks="最終更新日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="14" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <primaryKey column="取引先コード" sequenceNumberInPK="1"/>
+         <primaryKey column="顧客枝番" sequenceNumberInPK="2"/>
+         <index name="顧客マスタ_pkey" unique="true">
+            <column ascending="true" name="取引先コード"/>
+            <column ascending="true" name="顧客枝番"/>
+         </index>
+         <index name="顧客マスタ_会員番号_key" unique="true">
+            <column ascending="true" name="会員番号"/>
+         </index>
+         <index name="顧客マスタ_電話番号" unique="false">
+            <column ascending="true" name="電話番号"/>
+         </index>
+         <checkConstraint constraint="((&quot;顧客区分&quot; &lt;&gt; '最終消費者'::&quot;顧客区分&quot;) OR (&quot;電話番号&quot; IS NOT NULL) OR (&quot;会員番号&quot; IS NOT NULL))" name="顧客マスタ_check"/>
+      </table>
+   </tables>
+</database>

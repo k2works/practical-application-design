@@ -1275,6 +1275,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#bolt-sonarqube" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bolt ごとの品質チェック（SonarQube）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#_5" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5439,7 +5450,7 @@
 </tr>
 <tr>
 <td style="text-align: left;"><code>./gradlew check</code></td>
-<td style="text-align: left;">テストと静的解析（Checkstyle、PMD、SpotBugs）。コミットの前に成功させる</td>
+<td style="text-align: left;">テストと静的解析（Checkstyle、PMD、SpotBugs）。コミットの前に成功させる。本体の PMD には、<a href="../../reference/%E3%82%AA%E3%83%96%E3%82%B8%E3%82%A7%E3%82%AF%E3%83%88%E6%8C%87%E5%90%91%E9%96%8B%E7%99%BA%E3%82%AC%E3%82%A4%E3%83%89/">オブジェクト指向開発ガイド</a>のルール（<code>config/pmd/ruleset-oo.xml</code>。名前、再代入、<code>else</code>、getter・setter、不変、コレクションの包み、大きさ）を含む</td>
 </tr>
 <tr>
 <td style="text-align: left;">手元では、ログインの画面に <code>staff</code> の ID と初期パスワードが入力されています。専務で試すときは <code>SALES_LOGIN_PREFILL_LOGIN_ID=senmu</code> で起動します。パスワードは起動時のログにも出ます。入力済みになるのは、初期パスワードをランダムに作る設定の環境だけです（デモ環境では出ません）。固定したい場合は、環境変数 <code>SALES_INITIAL_PASSWORDS_SENMU</code>、<code>SALES_INITIAL_PASSWORDS_STAFF</code> で渡します（8 文字以上）。</td>
@@ -5477,6 +5488,41 @@
 </tr>
 </tbody>
 </table>
+<h3 id="bolt-sonarqube">Bolt ごとの品質チェック（SonarQube）<a class="headerlink" href="#bolt-sonarqube" title="Permanent link">&para;</a></h3>
+<p>すべての Bolt で、完了の承認を求める前に、手元の SonarQube（<code>sonar-local</code>）で品質を確かめます。<code>check</code> と CI の代わりではなく、追加の確認です。</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># リポジトリのルートで実行する</span>
+npx<span class="w"> </span>gulp<span class="w"> </span>sonar-local:start<span class="w">   </span><span class="c1"># 起動していないとき</span>
+npx<span class="w"> </span>gulp<span class="w"> </span>sonar-local:check<span class="w">   </span><span class="c1"># 解析して Quality Gate を確かめる</span>
+npx<span class="w"> </span>gulp<span class="w"> </span>sonar-local:issues<span class="w">  </span><span class="c1"># 指摘と重複の内容を見る</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">項目</th>
+<th style="text-align: left;">方針</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">時期</td>
+<td style="text-align: left;">Bolt の実装が終わり、<code>check</code> が成功した後。完了の承認の前</td>
+</tr>
+<tr>
+<td style="text-align: left;">合格の条件</td>
+<td style="text-align: left;">Quality Gate が成功する。新しい指摘は、直すか、直さない理由を Bolt のステップ計画に書く</td>
+</tr>
+<tr>
+<td style="text-align: left;">記録</td>
+<td style="text-align: left;">Quality Gate の結果と指摘の件数を、Bolt のステップ計画の「結果」に残す</td>
+</tr>
+<tr>
+<td style="text-align: left;">実行できないとき</td>
+<td style="text-align: left;">理由を「結果」に書く。成功したことにしない</td>
+</tr>
+</tbody>
+</table>
+<p>解析の対象は <code>sonarqube.config.json</code>、解析の設定は <code>apps/sales-management/build.gradle.kts</code> の <code>sonar</code> にあります。次のルールは、意図どおりの書き方なので除いています。日本語の名前に当てはまらない命名、Checkstyle と合わない import の順、設計の枠として置いた空のパッケージ。依存の検証ファイル（<code>verification-metadata.xml</code>）が無いという Security Hotspot（重要度は低）は、CI で依存の脆弱性を検査しているため、対応していません。</p>
+<p>最初に 1 回、人がトークンを用意します。<code>http://localhost:9000</code> にログインし、「My Account → Security」で発行して、リポジトリのルートの <code>.env</code> に <code>SONAR_TOKEN=...</code> を書きます（<code>.env</code> はコミットしません）。トークンが無い間は、Bolt の結果に「未実施」と書きます。</p>
 <h3 id="_5">承認ゲートの密度<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -5839,6 +5885,11 @@
 <tr>
 <td style="text-align: left;">2026-12-14</td>
 <td style="text-align: left;">初版（案）</td>
+<td style="text-align: left;">claude-code/claude-sonnet-5-5</td>
+</tr>
+<tr>
+<td style="text-align: left;">2026-12-14</td>
+<td style="text-align: left;">Bolt ごとの SonarQube の品質チェックを追加</td>
 <td style="text-align: left;">claude-code/claude-sonnet-5-5</td>
 </tr>
 </tbody>
