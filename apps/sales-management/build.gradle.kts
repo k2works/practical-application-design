@@ -36,6 +36,10 @@ dependencies {
     implementation(libs.spring.boot.starter.security)
     implementation(libs.spring.boot.starter.thymeleaf)
 
+    // 手元の bootRun で、変更を反映して再起動する。bootJar にもイメージにも入らない。
+    developmentOnly(platform(SpringBootPlugin.BOM_COORDINATES))
+    developmentOnly(libs.spring.boot.devtools)
+
     testImplementation(libs.spring.boot.starter.test)
     testImplementation(libs.spring.boot.starter.security.test)
     testImplementation(libs.spring.boot.starter.webmvc.test)
