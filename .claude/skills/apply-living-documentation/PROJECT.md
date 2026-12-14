@@ -47,6 +47,10 @@
 
 「IDE で開く」のリンクの形式は、ガイドツアーと同じです。
 
+## アーキテクチャのアノテーション
+
+層は `package-info.java` のオニオンの輪（jMolecules）、構成の理由は `@根拠(adr)` で表します。決まりと理由は [ADR-013](../../../docs/adr/013-onion-ring-and-rationale-annotations.md)、ドメインの型の役割は [ADR-012](../../../docs/adr/012-jmolecules-ddd-annotations.md) にあります。
+
 ## 生成ドキュメントの公開
 
 JIG、ER 図、ガイドツアーは、`.github/workflows/mkdocs.yml` が生成して公開します。生成物は `docs/assets/` に置き、`.gitignore` の対象にします。

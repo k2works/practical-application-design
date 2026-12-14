@@ -18,5 +18,6 @@
 | [ADR-010](010-h2-for-development-acceptance-and-e2e.md) | 開発環境と受け入れ・E2E テストは H2 で動かし、DB に固有の検証は PostgreSQL で行う | 承認済み |
 | [ADR-011](011-heroku-demo-environment.md) | 関係者が触るデモ環境は Heroku に作り、AWS は準備にとどめる | 承認済み |
 | [ADR-012](012-jmolecules-ddd-annotations.md) | ドメインの型の役割は jMolecules のアノテーションで表す | 承認済み |
+| [ADR-013](013-onion-ring-and-rationale-annotations.md) | 層はオニオンの輪のアノテーションで宣言し、理由の ADR を指す | 承認済み |
 
 ADR の作成には `creating-adr` スキルを使用してください。

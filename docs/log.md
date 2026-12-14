@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-14
+* **Creation**: ADR-013 と Bolt 11 の計画。層をオニオンの輪のアノテーションで宣言し、理由の ADR を指す（claude-code/claude-sonnet-5-5）
 * **Creation**: Bolt 10 の計画。認証の見どころのマップを、コードの印から生成（claude-code/claude-sonnet-5-5）
 * **Creation**: Bolt 9 の計画。店頭の確定から売上までのガイドツアーを、コードの印から生成して公開（claude-code/claude-sonnet-5-5）
 * **Creation**: ADR-012 と Bolt 8 の計画。ドメインの型に jMolecules の DDD アノテーションを導入（claude-code/claude-sonnet-5-5）

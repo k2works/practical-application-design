@@ -196,6 +196,7 @@ Living Documentation を、**これから書くコードから**、軽く採用�
 
 - クラス、`package-info.java`、主要なメソッドの Javadoc は、1 行目を日本語名だけにして「。」で区切ります。ドメインモデルの用語とそろえます。
 - ドメインの型は `<コンテキスト>.domain` と `shared` に置きます（JIG の認識範囲をこの構成に合わせています）。
+- 層のパッケージには、`package-info.java` でオニオンの輪（`@DomainRing`、`@ApplicationRing`、`@InfrastructureRing`）を宣言します。宣言がないと、アーキテクチャテストが失敗します。構成の理由の ADR があるパッケージは、`@根拠` で指します。
 - ドメインの型には、役割の注釈（`@AggregateRoot`、`@ValueObject`、`@Repository`、`@Service`）を付けます。付け忘れると、アーキテクチャテストが失敗します。
 - アプリケーション層のサービスには Spring の `@Service`、リポジトリの実装には `@Repository`、MyBatis のマッパーには `@Mapper` を付けます。
 - 店頭の確定の流れを変えるときは、`@GuidedTour` の印と説明も直し、`./gradlew guidedTour` で順路を確かめます。生成先は `docs/assets/tour/`（Git の管理外）です。IDE の Markdown プレビューで開くと、各ステップの「IDE で開く」でソースの該当行に移れます。
