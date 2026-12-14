@@ -86,6 +86,34 @@ class 店頭販売E2eTest {
         });
     }
 
+    /** サーバーは記録したが、応答が端末に届かない場合（US-11）。 */
+    @ParameterizedTest
+    @MethodSource("browsers")
+    void 確定の応答が届かなくても再送で二重に記録しない(Function<Playwright, BrowserType> browserType) {
+        操作する(browserType, page -> {
+            String 商品名 = 商品を登録して明細に2個加える(page);
+            int 記録の前 = 販売の件数();
+            page.route("**/api/v1/retail-sales", route -> {
+                route.fetch();
+                route.abort();
+            });
+
+            ボタン(page, "確定する").click();
+
+            assertThat(page.locator("#pending")).containsText("記録できたか確認できません");
+            assertThat(ボタン(page, "中断する")).isDisabled();
+            page.reload();
+            assertThat(page.locator("#lines")).containsText(商品名);
+            assertThat(page.locator("#pending")).containsText("記録できたか確認できません");
+
+            page.unroute("**/api/v1/retail-sales");
+            ボタン(page, "もう一度送る").click();
+
+            assertThat(page.locator("#completed")).containsText("販売を記録しました");
+            assertThat(販売の件数()).isEqualTo(記録の前 + 1);
+        });
+    }
+
     private void 操作する(Function<Playwright, BrowserType> browserType, Consumer<Page> 操作) {
         try (Playwright playwright = Playwright.create();
                 Browser browser = browserType.apply(playwright).launch();

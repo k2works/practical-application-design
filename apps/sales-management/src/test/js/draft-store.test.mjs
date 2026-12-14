@@ -78,3 +78,41 @@ test('破棄すると空になり保存も消える', () => {
   assert.equal(保持.下書き.lines.length, 0);
   assert.equal(作る(storage).下書き.lines.length, 0);
 });
+
+test('送信すると確認中になり、内容を変えられない', () => {
+  const 保持 = 作る();
+  保持.明細を加える(ハム);
+  const 前 = 保持.下書き.requestId;
+
+  保持.送信する();
+  保持.明細を加える(ハム);
+  保持.明細を削除する(0);
+
+  assert.equal(保持.確認中, true);
+  assert.equal(保持.下書き.lines.length, 1);
+  assert.equal(保持.下書き.requestId, 前);
+});
+
+test('記録していないと分かれば未送信に戻して編集できる', () => {
+  const 保持 = 作る();
+  保持.明細を加える(ハム);
+  保持.送信する();
+
+  保持.未送信に戻す();
+  保持.明細を削除する(0);
+
+  assert.equal(保持.確認中, false);
+  assert.equal(保持.下書き.lines.length, 0);
+});
+
+test('確認中の下書きは、利用者や営業日が変わっても同じ ID で残る', () => {
+  const storage = 保存領域();
+  const 保持 = 作る(storage);
+  保持.明細を加える(ハム);
+  保持.送信する();
+
+  const 翌日 = 作る(storage, 'senmu', '2027-02-10');
+
+  assert.equal(翌日.確認中, true);
+  assert.equal(翌日.下書き.requestId, 保持.下書き.requestId);
+});

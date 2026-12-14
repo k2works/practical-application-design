@@ -82,6 +82,7 @@ function 明細を描く(評価) {
       評価し直す();
     });
     const 操作 = document.createElement('td');
+    削除.disabled = 保持.確認中;
     操作.append(削除);
     tr.append(
       要素を作る('td', 明細.name),
@@ -94,12 +95,24 @@ function 明細を描く(評価) {
   要素('lines').replaceChildren(...行);
 }
 
+/** 確認中は、内容を変える操作を止めて、再送だけを出す。 */
+function 状態を映す() {
+  const 確認中 = 保持.確認中;
+  要素('pending').hidden = !確認中;
+  要素('confirm').hidden = 確認中;
+  要素('abort').disabled = 確認中;
+  要素('search').disabled = 確認中;
+  要素('add').disabled = 確認中 || !選んだ商品;
+  for (const button of 要素('lines').querySelectorAll('button')) button.disabled = 確認中;
+}
+
 async function 評価し直す() {
   評価中止.abort();
   評価中止 = new AbortController();
   const signal = 評価中止.signal;
   要素('confirm').disabled = true;
   明細を描く();
+  状態を映す();
   try {
     const 評価 = await api.評価する(保持.要求(), signal);
     明細を描く(評価);
@@ -112,17 +125,26 @@ async function 評価し直す() {
   }
 }
 
+/** 確定と、結果を確かめる再送。どちらも同じ確定要求 ID で送る。 */
 async function 確定する() {
   if (確定中) return;
   確定中 = true;
+  const 再送 = 保持.確認中;
   要素('confirm').disabled = true;
+  要素('resend').disabled = true;
+  案内する('');
+  保持.送信する();
   try {
     完了を表示する(await api.確定する(保持.要求()));
   } catch (失敗) {
-    案内する(失敗.message);
-    要素('confirm').disabled = false;
+    // 業務ルール違反は記録していないと分かる。ログイン切れは、初めての送信なら記録していない。
+    if (失敗.kind === 'rule' || (失敗.kind === 'auth' && !再送)) 保持.未送信に戻す();
+    if (失敗.kind !== 'unknown') 案内する(失敗.message);
+    状態を映す();
+    要素('confirm').disabled = 失敗.kind === 'rule';
   } finally {
     確定中 = false;
+    要素('resend').disabled = false;
   }
 }
 
@@ -131,6 +153,7 @@ function 完了を表示する(販売) {
   案内する('');
   要素('sale-number').textContent = 販売.saleNumber;
   要素('sale-total').textContent = 円(販売.totalIncludingTax);
+  要素('pending').hidden = true;
   要素('entry').hidden = true;
   要素('completed').hidden = false;
 }
@@ -146,6 +169,7 @@ function 次の販売へ() {
   評価し直す();
 }
 
+要素('resend').addEventListener('click', 確定する);
 要素('search').addEventListener('input', 検索する);
 要素('add').addEventListener('click', 明細に加える);
 要素('confirm').addEventListener('click', 確定する);
