@@ -1,0 +1,115 @@
+package com.example.salesmanagement.database;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import java.sql.Connection;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+/** アプリケーション用の利用者の権限（データモデル 7.5、インフラ 8.2）。 */
+class DatabasePermissionTest {
+
+    private static final String INSUFFICIENT_PRIVILEGE = "42501";
+
+    private static final String INSERT_HISTORY = """
+            INSERT INTO "変更履歴データ"
+                ("テーブル名", "レコードID", "操作種別", "変更日時", "変更者", "作成者", "更新者")
+            VALUES ('商品マスタ', 'PD000001', 'UPDATE', now(), 'test', 'test', 'test')""";
+
+    @Test
+    void 変更履歴は追記できる() throws SQLException {
+        assertThat(アプリで実行する(INSERT_HISTORY)).isEqualTo(1);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+        "UPDATE \"変更履歴データ\" SET \"変更者\" = 'x'",
+        "DELETE FROM \"変更履歴データ\"",
+        "TRUNCATE \"変更履歴データ\""
+    })
+    void 追記のみの表は更新も削除もできない(String sql) {
+        権限がない(sql);
+    }
+
+    @Test
+    void 採番履歴は更新できる() throws SQLException {
+        所有者で実行する("""
+                INSERT INTO "採番マスタ" ("採番コード", "採番名", "プレフィックス", "採番形式", "桁数", "作成者", "更新者")
+                VALUES ('TEST', 'テスト', 'TS', 'DAILY', 4, 'test', 'test') ON CONFLICT DO NOTHING""");
+        アプリで実行する("""
+                INSERT INTO "採番履歴データ" ("採番コード", "採番年月", "最終番号", "作成者", "更新者")
+                VALUES ('TEST', '20270101', 1, 'test', 'test') ON CONFLICT DO NOTHING""");
+
+        assertThat(アプリで実行する("UPDATE \"採番履歴データ\" SET \"最終番号\" = 2")).isEqualTo(1);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+        "DELETE FROM \"採番履歴データ\"",
+        "CREATE TABLE \"勝手な表\" (\"ID\" integer)",
+        "ALTER TABLE \"採番マスタ\" ADD COLUMN \"勝手な列\" integer",
+        "DELETE FROM flyway_schema_history"
+    })
+    void 削除しない表の削除とスキーマの変更はできない(String sql) {
+        権限がない(sql);
+    }
+
+    @Test
+    void 移行を繰り返しても権限は変わらない() {
+        SalesDatabase.migrate();
+
+        権限がない("DELETE FROM \"変更履歴データ\"");
+    }
+
+    /** 表を足したら、設計の一覧（データモデル 7.5）に合わせてここに足す。 */
+    @Test
+    void 表の権限の印が設計の一覧と一致する() throws SQLException {
+        assertThat(表ごとの印()).containsExactlyInAnyOrderEntriesOf(Map.of(
+                "変更履歴データ", "[append-only]",
+                "採番マスタ", "",
+                "採番履歴データ", "[no-delete]"));
+    }
+
+    private Map<String, String> 表ごとの印() throws SQLException {
+        Map<String, String> marks = new LinkedHashMap<>();
+        try (Connection connection = SalesDatabase.connectAsOwner();
+                Statement statement = connection.createStatement();
+                ResultSet rows = statement.executeQuery("""
+                        SELECT c.relname,
+                               coalesce(substring(obj_description(c.oid) from '\\[[a-z-]+\\]$'), '')
+                        FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+                        WHERE n.nspname = 'public' AND c.relkind = 'r' AND c.relname <> 'flyway_schema_history'""")) {
+            while (rows.next()) {
+                marks.put(rows.getString(1), rows.getString(2));
+            }
+        }
+        return marks;
+    }
+
+    private void 権限がない(String sql) {
+        assertThatThrownBy(() -> アプリで実行する(sql))
+                .isInstanceOfSatisfying(SQLException.class,
+                        e -> assertThat(e.getSQLState()).isEqualTo(INSUFFICIENT_PRIVILEGE));
+    }
+
+    private int アプリで実行する(String sql) throws SQLException {
+        try (Connection connection = SalesDatabase.connectAsApp();
+                Statement statement = connection.createStatement()) {
+            return statement.executeUpdate(sql);
+        }
+    }
+
+    private void 所有者で実行する(String sql) throws SQLException {
+        try (Connection connection = SalesDatabase.connectAsOwner();
+                Statement statement = connection.createStatement()) {
+            statement.executeUpdate(sql);
+        }
+    }
+}

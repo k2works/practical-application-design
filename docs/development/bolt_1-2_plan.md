@@ -69,22 +69,22 @@ sources:
   - [x] 1.1 `mybatis-spring-boot-starter` 4.1.0、PostgreSQL の JDBC ドライバ、Flyway、Testcontainers（版は Spring Boot の BOM）を足す
   - [x] 1.2 アプリケーションの起動時の Flyway を無効にする
   - [x] 1.3 起動のテストを、コンテナの PostgreSQL 18 にアプリケーション用の利用者で接続する形に直し、Spring Boot 4.2.0 で動くことを確かめる
-- [ ] 2. 権限のテスト（Red）
-  - [ ] 2.1 コンテナに 2 つの利用者を作り、所有者で Flyway を実行するテストの土台を作る
-  - [ ] 2.2 変更履歴データに、アプリケーション用の利用者で INSERT できる
-  - [ ] 2.3 同じ利用者の UPDATE、DELETE、TRUNCATE が拒否される
-  - [ ] 2.4 採番履歴データは UPDATE でき、DELETE が拒否される
-  - [ ] 2.5 表の作成と変更が拒否される
-  - [ ] 2.6 権限の印が、設計の一覧（データモデル 7.5）と一致する
-- [ ] 3. マイグレーション（Green） ※スキーマの承認
-  - [ ] 3.1 `VyyyyMMddHHmmss__create_common.sql` で 3 つの表を作り、表と列に `COMMENT` を付ける
-  - [ ] 3.2 `callback/afterMigrate__grant_app_user.sql` で権限を付け、印の付いた表から外す
-  - [ ] 3.3 2 回目の移行が成功することを確かめる
+- [x] 2. 権限のテスト（Red）
+  - [x] 2.1 コンテナに 2 つの利用者を作り、所有者で Flyway を実行するテストの土台を作る
+  - [x] 2.2 変更履歴データに、アプリケーション用の利用者で INSERT できる
+  - [x] 2.3 同じ利用者の UPDATE、DELETE、TRUNCATE が拒否される
+  - [x] 2.4 採番履歴データは UPDATE でき、DELETE が拒否される
+  - [x] 2.5 表の作成と変更が拒否される
+  - [x] 2.6 権限の印が、設計の一覧（データモデル 7.5）と一致する
+- [x] 3. マイグレーション（Green） ※スキーマの承認
+  - [x] 3.1 `VyyyyMMddHHmmss__create_common.sql` で 3 つの表を作り、表と列に `COMMENT` を付ける
+  - [x] 3.2 `callback/afterMigrate__grant_app_user.sql` で権限を付け、印の付いた表から外す
+  - [x] 3.3 2 回目の移行が成功することを確かめる
 - [ ] 4. SchemaSpy
   - [ ] 4.1 使い捨ての DB にも同じ利用者とプレースホルダーを設定する
   - [ ] 4.2 `./gradlew schemaSpy` で図と列の説明を確かめる
 - [ ] 5. 完了の確認と記録 ※承認
-  - [ ] 5.1 印を 1 つ外すとテストが失敗することを確かめて戻す
+  - [x] 5.1 印を 1 つ外すとテストが失敗することを確かめて戻す
   - [ ] 5.2 開発戦略に、`check` に Docker が必要になることを追記する
   - [ ] 5.3 設計と違う点を `docs/design/` に反映し、結果を本書に記録する
 
