@@ -30,7 +30,10 @@ public final class SalesDatabase {
     public static void migrate() {
         Flyway.configure()
                 .dataSource(CONTAINER.getJdbcUrl(), CONTAINER.getUsername(), CONTAINER.getPassword())
-                .locations("classpath:db/migration", "classpath:db/callback/postgresql")
+                .locations(
+                        "classpath:db/migration",
+                        "classpath:db/vendor/postgresql",
+                        "classpath:db/callback/postgresql")
                 .placeholders(Map.of("appUser", APP_USER))
                 .load()
                 .migrate();

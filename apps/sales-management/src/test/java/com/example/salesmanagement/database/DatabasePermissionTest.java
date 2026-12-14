@@ -34,6 +34,8 @@ class DatabasePermissionTest {
     @ValueSource(strings = {
         "UPDATE \"変更履歴データ\" SET \"変更者\" = 'x'",
         "DELETE FROM \"変更履歴データ\"",
+        "DELETE FROM \"監査ログデータ\"",
+        "UPDATE \"監査ログデータ\" SET \"備考\" = 'x'",
         "TRUNCATE \"変更履歴データ\""
     })
     void 追記のみの表は更新も削除もできない(String sql) {
@@ -55,6 +57,7 @@ class DatabasePermissionTest {
     @ParameterizedTest
     @ValueSource(strings = {
         "DELETE FROM \"採番履歴データ\"",
+        "DELETE FROM \"利用者マスタ\"",
         "CREATE TABLE \"勝手な表\" (\"ID\" integer)",
         "ALTER TABLE \"採番マスタ\" ADD COLUMN \"勝手な列\" integer",
         "DELETE FROM flyway_schema_history"
@@ -73,10 +76,20 @@ class DatabasePermissionTest {
     /** 表を足したら、設計の一覧（データモデル 7.5）に合わせてここに足す。 */
     @Test
     void 表の権限の印が設計の一覧と一致する() throws SQLException {
-        assertThat(表ごとの印()).containsExactlyInAnyOrderEntriesOf(Map.of(
-                "変更履歴データ", "[append-only]",
-                "採番マスタ", "",
-                "採番履歴データ", "[no-delete]"));
+        assertThat(表ごとの印()).containsExactlyInAnyOrderEntriesOf(Map.ofEntries(
+                Map.entry("変更履歴データ", "[append-only]"),
+                Map.entry("監査ログデータ", "[append-only]"),
+                Map.entry("採番マスタ", ""),
+                Map.entry("採番履歴データ", "[no-delete]"),
+                Map.entry("利用者マスタ", "[no-delete]"),
+                Map.entry("部門マスタ", ""),
+                Map.entry("社員マスタ", ""),
+                Map.entry("利用者役割", ""),
+                Map.entry("取引先グループマスタ", ""),
+                Map.entry("取引先マスタ", ""),
+                Map.entry("顧客マスタ", ""),
+                Map.entry("商品分類マスタ", ""),
+                Map.entry("消費税率マスタ", "")));
     }
 
     private Map<String, String> 表ごとの印() throws SQLException {
