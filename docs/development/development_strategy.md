@@ -72,7 +72,10 @@ stop
 | `./gradlew bootRun` | 手元で起動する（`dev` プロファイル、H2。Docker は不要。サンプル商品が入った状態で起動する）。リポジトリのルートでは `npm run start:dev`（起動したらブラウザで開く） |
 | `./gradlew test` | テスト（アーキテクチャテストを含む）とカバレッジのレポート。H2 を使う |
 | `./gradlew check` | テストと静的解析（Checkstyle、PMD、SpotBugs）。コミットの前に成功させる。本体の PMD には、[オブジェクト指向開発ガイド](../reference/オブジェクト指向開発ガイド.md)のルール（`config/pmd/ruleset-oo.xml`。名前、再代入、`else`、getter・setter、不変、コレクションの包み、大きさ）を含む |
+
 手元では、ログインの画面に `staff` の ID と初期パスワードが入力されています。専務で試すときは `SALES_LOGIN_PREFILL_LOGIN_ID=senmu` で起動します。パスワードは起動時のログにも出ます。入力済みになるのは、初期パスワードをランダムに作る設定の環境だけです（デモ環境では出ません）。固定したい場合は、環境変数 `SALES_INITIAL_PASSWORDS_SENMU`、`SALES_INITIAL_PASSWORDS_STAFF` で渡します（8 文字以上）。
+
+必要なときだけ使うコマンドは、次のとおりです。
 
 | コマンド | 内容 |
 | :--- | :--- |

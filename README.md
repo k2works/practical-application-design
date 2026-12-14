@@ -33,6 +33,18 @@ npm install
 npm start
 ```
 
+### 販売管理アプリ（apps/sales-management）
+
+必要なものは JDK 25 です。Docker は、`postgresTest` と配備で使います。
+
+```bash
+npm install
+npm run start:dev                      # 起動してブラウザで開く（H2、サンプル商品入り）
+cd apps/sales-management && ./gradlew check   # テストと静的解析
+```
+
+ログイン ID は `staff`（店舗スタッフ）と `senmu`（専務）です。初期パスワードは起動のログに出て、`staff` はログイン画面に入力済みです。そのほかのコマンドは [開発戦略](docs/development/development_strategy.md)、デモ環境への配備は [手順書](docs/operation/heroku_demo_setup.md) を参照してください。
+
 ### 構築
 
 ```bash

@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-14
+* **Creation**: IT1 のコードレビューの結果と対応（claude-code/claude-sonnet-5-5）
 * **Update**: README にデモ環境へのリンクのバッジを追加し、URL の扱いを手順書に反映（claude-code/claude-sonnet-5-5）
 * **Update**: IT1 の Bolt 4-1〜7-2 の完了と見直し点 1 の進め方の承認を記録（claude-code/claude-sonnet-5-5）
 * **Update**: デモ環境でシナリオ 1 の売上の計上を SQL ログで確認し、手順書に確認の方法を追記（claude-code/claude-sonnet-5-5）
