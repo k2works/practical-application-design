@@ -69,8 +69,10 @@ stop
 
 | コマンド | 内容 |
 | :--- | :--- |
-| `./gradlew test` | テスト（アーキテクチャテストを含む）とカバレッジのレポート |
+| `./gradlew bootRun` | 手元で起動する（`dev` プロファイル、H2。Docker は不要） |
+| `./gradlew test` | テスト（アーキテクチャテストを含む）とカバレッジのレポート。H2 を使う |
 | `./gradlew check` | テストと静的解析（Checkstyle、PMD、SpotBugs）。コミットの前に成功させる |
+| `./gradlew postgresTest` | 権限と制約を PostgreSQL で検証する（Docker が必要）。スキーマや SQL を変えたら実行する |
 | `./gradlew pitest` | ドメインの変異テスト。時間がかかるため `check` に含めない |
 
 ### 承認ゲートの密度
@@ -100,6 +102,7 @@ stop
 | タグ | ストーリー ID（`@US-12`）を付ける。デモ項目は `@demo-IT4` のようにイテレーションも付ける |
 | ステップ定義 | 薄く保つ。業務の判断を書かず、API か画面の操作を呼んで結果を確かめるだけにする |
 | 実行する層 | 原則は API で実行する。画面を通さないと確かめられないシナリオだけを Playwright で実行する |
+| DB | H2。Docker なしで実行する（[ADR-010](../adr/010-h2-for-development-acceptance-and-e2e.md)） |
 | 公開 | CI が実行結果のレポートを出力し、業務の人も読めるようにする |
 
 **合意の進め方**
