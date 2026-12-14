@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-14
+* **Update**: IT1 の Bolt 4-1〜7-2 の完了と見直し点 1 の進め方の承認を記録（claude-code/claude-sonnet-5-5）
 * **Update**: デモ環境でシナリオ 1 の売上の計上を SQL ログで確認し、手順書に確認の方法を追記（claude-code/claude-sonnet-5-5）
 * **Update**: IT1 の完了条件と見直し点 1 の観察を記録（claude-code/claude-sonnet-5-5）
 * **Update**: 開発環境とデモ環境の共通のサンプル商品を追加し、手順書と開発戦略に記載（claude-code/claude-sonnet-5-5）
