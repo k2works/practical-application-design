@@ -37,6 +37,7 @@ okf_version: "0.2"
 - [JIG ドキュメント](./assets/jig/index.html){target="_blank" rel="noopener"} - パッケージの関連、ドメインモデル、ユースケース、用語集を示します。
 - [ER 図と表定義](./assets/schemaspy/index.html){target="_blank" rel="noopener"} - SchemaSpy が生成する、表とその関連です。
 - [ガイドツアー](./assets/tour/guided-tour.md){target="_blank" rel="noopener"} - 店頭の確定から売上までを、コードで順にたどります。
+- [サイトシーイング（認証）](./assets/tour/sightseeing.md){target="_blank" rel="noopener"} - 認証を理解するときに見る場所のマップです。
 
 ## 補足
 
