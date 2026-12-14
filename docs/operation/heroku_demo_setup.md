@@ -37,7 +37,8 @@ sources:
 | Docker（buildx を含む） | `docker buildx version` |
 | Node.js と依存 | リポジトリのルートで `npm install` 済み |
 
-ログインは対話のため、人が行います。
+ログインは対話のため、人が通常のターミナルで行います。以降のコマンドは PowerShell で実行します。
+アプリの URL は公開の文書に書きません。`deploy:demo:status` で確かめます。
 
 ```bash
 heroku login
@@ -113,6 +114,8 @@ heroku apps:destroy -a b-sales-management-demo --confirm b-sales-management-demo
 
 | 症状 | 原因と対処 |
 | :--- | :--- |
+| `heroku login` が `HEROKU_NONINTERACTIVE_LOGIN` で失敗する | 対話できる端末（PowerShell など）で実行する |
+| Git Bash で、タスクが「ログインしていません」で止まる | ログイン済みでも起きることがある。PowerShell で実行する |
 | `docker push` が `unsupported` で失敗する | `docker build` で作り直さず、`deploy:demo:build` を使う |
 | `push` が認証で失敗する | `heroku container:login` をしていない |
 | 起動で `ClassNotFoundException: org.h2.Driver` | `runtime` のイメージを送った。`demo` のステージで作る |
