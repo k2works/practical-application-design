@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-14
+* **Creation**: [Bolt 2-1](/development/bolt_2-1_plan.md)（AWS は Terraform を書くまで）と [Bolt 2-2](/development/bolt_2-2_plan.md)（Heroku のデモ環境）のステップ計画を作成（status: draft、claude-code/claude-sonnet-5-5）
 * **Update**: Bolt 1-4 を実施。IT1 の表と初期データ、初期パスワードの設定を追加し、データモデル設計の食い違いを修正（claude-code/claude-sonnet-5-5）
 * **Creation**: [Bolt 1-4 ステップ計画](/development/bolt_1-4_plan.md) を作成（status: draft）。IT1 の表と初期データ（claude-code/claude-sonnet-5-5）
 * **Update**: Bolt 1-3 を実施。Cucumber と Playwright の骨組みと、GitHub Actions の CI を追加（claude-code/claude-sonnet-5-5）
