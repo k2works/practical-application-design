@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-14
+* **Creation**: [Bolt 3-1](/development/bolt_3-1_plan.md) と [Bolt 3-2](/development/bolt_3-2_plan.md) のステップ計画を作成（claude-code/claude-sonnet-5-5）
 * **Update**: Bolt 2-2 を実施。Heroku のデモ環境を作成し、配備、停止、再開を確かめた（claude-code/claude-sonnet-5-5）
 * **Creation**: [ADR-011](/adr/011-heroku-demo-environment.md) と [Heroku デモ環境セットアップ手順書](/operation/heroku_demo_setup.md) を作成し、IT1 のステージングをデモ環境に置き換えた（claude-code/claude-sonnet-5-5）
 * **Update**: Terraform の配置を `ops/terraform/` に変更し、インフラ設計 第 13 章と手順を合わせた（claude-code/claude-sonnet-5-5）
