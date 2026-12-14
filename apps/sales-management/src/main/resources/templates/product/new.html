@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>商品を登録する - B 社 販売管理システム</title>
+  <style>
+    body { font-family: sans-serif; margin: 0; padding: 0 1rem; }
+    nav { display: flex; justify-content: flex-end; align-items: center; gap: 1rem; }
+    label { display: block; margin: 0.75rem 0; }
+    input, select, button { min-height: 3rem; font-size: 1.125rem; }
+    .error { color: #a40000; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a th:href="@{/retail-sales}">店頭販売</a>
+    <form th:action="@{/logout}" method="post">
+      <button type="submit">ログアウト</button>
+    </form>
+  </nav>
+  <main>
+    <h1>商品を登録する</h1>
+    <p role="status" th:if="${registered}">登録しました。商品コード：<span th:text="${registered}"></span></p>
+    <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
+    <form th:action="@{/products}" th:object="${input}" method="post">
+      <p>商品区分：加工品</p>
+      <label>商品名 <input type="text" th:field="*{name}" maxlength="100"></label>
+      <label>商品名の読み <input type="text" th:field="*{kana}" maxlength="100"></label>
+      <label>販売単位
+        <select th:field="*{saleUnit}">
+          <option th:each="unit : ${saleUnits}" th:value="${unit}" th:text="${unit}"></option>
+        </select>
+      </label>
+      <label>温度帯
+        <select th:field="*{temperatureZone}">
+          <option th:each="zone : ${temperatureZones}" th:value="${zone}" th:text="${zone}"></option>
+        </select>
+      </label>
+      <label>税区分
+        <select th:field="*{taxType}">
+          <option value="外税">外税</option>
+          <option value="内税">内税</option>
+          <option value="非課税">非課税</option>
+        </select>
+      </label>
+      <label>税率区分
+        <select th:field="*{taxRateType}">
+          <option value="軽減税率">軽減税率</option>
+          <option value="標準税率">標準税率</option>
+          <option value="非課税">非課税</option>
+        </select>
+      </label>
+      <label>円未満の丸め
+        <select th:field="*{rounding}">
+          <option value="切り捨て">切り捨て</option>
+          <option value="切り上げ">切り上げ</option>
+          <option value="四捨五入">四捨五入</option>
+        </select>
+      </label>
+      <label>直営小売の単価（円／個） <input type="text" inputmode="numeric" th:field="*{retailUnitPrice}"></label>
+      <button type="submit">登録する</button>
+    </form>
+  </main>
+</body>
+</html>

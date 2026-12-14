@@ -10,8 +10,10 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -51,20 +53,30 @@ final class 店舗の端末 {
         return send(request(path).GET());
     }
 
-    /** 加工品を、個数売り・常温・外税・軽減税率で登録し、商品コードを返す。 */
+    /** 加工品を、商品登録の画面で個数売り・冷蔵・外税・軽減税率で登録し、商品コードを返す。 */
     String 加工品を登録する(String 商品名, int 単価) throws IOException, InterruptedException {
-        String body = json.createObjectNode()
-                .put("name", 商品名)
-                .put("kana", "はむ")
-                .put("category", "加工品")
-                .put("saleUnit", "個数売り")
-                .put("temperatureZone", "冷蔵")
-                .put("taxType", "外税")
-                .put("taxRateType", "軽減税率")
-                .put("rounding", "切り捨て")
-                .put("retailUnitPrice", 単価)
-                .toString();
-        return 成功した応答(更新する("/api/v1/products", body), "商品の登録").path("productCode").asString();
+        String token = トークン(画面を開く("/products/new").body());
+        HttpResponse<String> response = send(request("/products")
+                .header("Content-Type", "application/x-www-form-urlencoded")
+                .POST(HttpRequest.BodyPublishers.ofString(フォーム(Map.of(
+                        "_csrf", token,
+                        "name", 商品名,
+                        "kana", "よみ",
+                        "saleUnit", "個数売り",
+                        "temperatureZone", "冷蔵",
+                        "taxType", "外税",
+                        "taxRateType", "軽減税率",
+                        "rounding", "切り捨て",
+                        "retailUnitPrice", String.valueOf(単価))))));
+        String 遷移先 = response.headers().firstValue("Location").orElse("");
+        assertThat(遷移先).as("商品の登録の後の遷移先").contains("registered=PD");
+        return 遷移先.substring(遷移先.indexOf("registered=") + "registered=".length());
+    }
+
+    private static String フォーム(Map<String, String> 項目) {
+        return 項目.entrySet().stream()
+                .map(item -> encode(item.getKey()) + "=" + encode(item.getValue()))
+                .collect(Collectors.joining("&"));
     }
 
     String 商品を検索する(String 名称) throws IOException, InterruptedException {
