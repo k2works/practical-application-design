@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-14
+* **Creation**: [Bolt 1-2 ステップ計画](/development/bolt_1-2_plan.md) を作成（status: draft）。DB の利用者の分離と追記のみの保護（claude-code/claude-sonnet-5-5）
 * **Creation**: [JIG 導入ガイド](/reference/JIG導入ガイド.md) と [SchemaSpy 導入ガイド](/reference/SchemaSpy導入ガイド.md) を作成し、[オブジェクト指向開発ガイド](/reference/オブジェクト指向開発ガイド.md)、リファレンス索引、MkDocs のナビゲーションに反映（claude-code/claude-sonnet-5-5）
 * **Update**: [開発戦略](/development/development_strategy.md) に JIG と SchemaSpy を追加し、`apps/sales-management/` に適用（claude-code/claude-sonnet-5-5）
 * **Update**: Bolt 1-1 を実施。`apps/sales-management/` にビルド、アーキテクチャテスト、品質ツールを追加。Spring Boot 4.2.0 と JUnit 6 を設計書に反映（claude-code/claude-sonnet-5-5）
