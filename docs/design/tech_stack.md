@@ -67,7 +67,7 @@ sources:
 | データストア | PostgreSQL 18（または 17） | 確定案 |
 | マイグレーション | Flyway | 確定案 |
 | ビルド | Gradle（Kotlin DSL）、Java ツールチェーン | 確定案 |
-| テスト | JUnit 5、AssertJ、Testcontainers、ArchUnit、PIT | 確定案 |
+| テスト | JUnit 5、AssertJ、Testcontainers、ArchUnit、PIT、Cucumber-JVM | 確定案 |
 | 画面 | サーバー側描画（Thymeleaf）＋ Bootstrap を第一候補 | 確定案（ADR-008） |
 | 実行環境・CI/CD | コンテナ実行、GitHub Actions、IaC（Terraform） | 確定案（ADR-009） |
 
@@ -174,7 +174,8 @@ sources:
 | 変異テスト | PIT（pitest） ＋ JUnit 5 プラグイン | 最新の安定版 | ドメインに限定。75% を目標 | — |
 | カバレッジ | JaCoCo | **Java 25 に対応する版**（参照資料は 0.8.14） | ドメイン 90%、全体 80% | — |
 | 静的解析 | Checkstyle、PMD、SpotBugs | **Java 25 に対応する版**（参照資料は 10.20.2、7.16.0、4.9.8） | 品質ゲート | — |
-| E2E | Playwright | 最新の安定版 | 店頭の主要シナリオ | — |
+| 受け入れ（BDD） | Cucumber-JVM（JUnit Platform エンジン、Spring 連携） | **Java 25 と Spring Boot 4 に対応する版** | 日本語 Gherkin のシナリオ | 版ごとに確認する |
+| E2E | Playwright for Java | 最新の安定版 | 店頭の主要シナリオ、画面が必要な受け入れシナリオ | — |
 | 性能 | 候補は k6 など | — | NFR-P の検証 | 性能テストの着手時に選ぶ（第 14 章） |
 
 静的解析とカバレッジの各ツールは、**Java の新しい版への対応が遅れやすい**。Java 25 に対応した版かを導入時に確かめます（参照資料の注記に従う）。

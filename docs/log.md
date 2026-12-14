@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-14
+* **Creation**: [開発戦略](/development/development_strategy.md) を作成（status: draft）。IT1〜IT2 はアウトサイドイン、IT3〜IT4 はインサイドアウト、IT5 はアウトサイドイン。BDD を採用し（Cucumber-JVM、日本語 Gherkin）、Living Documentation は軽く採用する。テスト戦略・技術スタック・ADR-007 にも反映（claude-code/claude-sonnet-5-5）
 * **Update**: [インセプションデッキ](/strategy/inception-deck.md) のタイムラインと[リリース計画](/development/release_plan.md)を、Phase 0 の 12 月開始に合わせて 2 か月後ろへ移した（MVP は 2027 年 4 月末）（claude-code/claude-sonnet-5-5）
 * **Creation**: [リリース計画](/development/release_plan.md) を作成（status: draft）。Phase 1 を 7 つの Unit に分け、ウォーキングスケルトンを先頭に、2027-02-26 の利用開始を目指す案。日程に余裕がないため見直し点を 3 つ置いた（claude-code/claude-sonnet-5-5）
 * **Update**: 設計書の横断検証と 5 視点のレビューの指摘を反映。確定の結果不明（確認中）と担当交代の扱い、評価中の状態、本番のスモークテストは記録を残さないこと、DB の切り替えと利用者の分離、後入力の紙の金額、認証・権限の列と表、テスト戦略の追随、古い記述と表記の修正（claude-code/claude-sonnet-5-5）
