@@ -190,6 +190,34 @@ class 店頭販売APITest {
         assertThat(販売の件数()).isEqualTo(記録の後);
     }
 
+    @Test
+    void 内税の商品を含む2明細の税区分と消費税額を売上に記録する() throws Exception {
+        String 内税の商品 = 登録.登録する(
+                        new 商品の内容(
+                                new 商品名("内税のベーコン", "べーこん"),
+                                new 取扱区分(商品区分.加工品, 販売単位.個数売り, 温度帯.冷蔵),
+                                new 税の扱い(税区分.内税, 税率区分.軽減税率, 円未満の丸め方.切り捨て)),
+                        new 単価(new 金額(1000)))
+                .商品コード()
+                .値();
+        String 確定要求ID = UUID.randomUUID().toString();
+
+        mockMvc.perform(確定(確定要求ID, "[{\"productCode\":\"" + 商品コード + "\",\"quantity\":2},"
+                        + "{\"productCode\":\"" + 内税の商品 + "\",\"quantity\":1}]"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.totalIncludingTax").value(3592));
+
+        assertThat(jdbcTemplate.queryForList(
+                        "SELECT CAST(d.\"税区分\" AS VARCHAR) || ':' || CAST(d.\"消費税額\" AS INTEGER)"
+                                + " FROM \"店頭販売データ\" r"
+                                + " JOIN \"売上データ\" s ON s.\"店頭販売ID\" = r.\"ID\""
+                                + " JOIN \"売上明細\" d ON d.\"売上ID\" = s.\"ID\""
+                                + " WHERE r.\"確定要求ID\" = CAST(? AS UUID) ORDER BY d.\"行番号\"",
+                        String.class,
+                        確定要求ID))
+                .containsExactly("外税:192", "内税:74");
+    }
+
     private String 確定した番号() throws Exception {
         String 応答 = mockMvc.perform(
                         確定(UUID.randomUUID().toString(), "[{\"productCode\":\"" + 商品コード + "\",\"quantity\":1}]"))
