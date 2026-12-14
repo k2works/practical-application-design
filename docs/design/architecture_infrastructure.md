@@ -396,7 +396,7 @@ stop
 運用スキル（IaC のプロビジョニング）の構成に従います。
 
 ```text
-infra/terraform/
+ops/terraform/
   modules/
     network/       VPC・サブネット・セキュリティグループ
     database/      RDS・パラメータ・バックアップ・複製

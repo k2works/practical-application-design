@@ -22,9 +22,9 @@ AWS は **準備だけ** の段階です。リソースは作っていません�
 
 | 場所 | 内容 |
 | :--- | :--- |
-| `infra/terraform/modules/network/` | VPC、公開用とデータ用のサブネット、通信の許可、S3 のエンドポイント |
-| `infra/terraform/modules/database/` | RDS for PostgreSQL（非公開、暗号化、時点復旧、削除の保護）、接続に使う私設の DNS 名 |
-| `infra/terraform/environments/staging/` | ステージング（小さい規模） |
+| `ops/terraform/modules/network/` | VPC、公開用とデータ用のサブネット、通信の許可、S3 のエンドポイント |
+| `ops/terraform/modules/database/` | RDS for PostgreSQL（非公開、暗号化、時点復旧、削除の保護）、接続に使う私設の DNS 名 |
+| `ops/terraform/environments/staging/` | ステージング（小さい規模） |
 
 ECS、ALB、CI/CD、監視、大阪への複製、本番の環境定義は、まだ書いていません。
 
@@ -33,7 +33,7 @@ ECS、ALB、CI/CD、監視、大阪への複製、本番の環境定義は、ま
 AWS の認証は要りません。
 
 ```bash
-cd infra/terraform
+cd ops/terraform
 terraform fmt -recursive -check
 for d in modules/network modules/database; do
   terraform -chdir=$d init -backend=false
@@ -58,7 +58,7 @@ terraform -chdir=environments/staging validate
 決めた後に、状態の保存先を `backend.hcl`（コミットしない）に書き、**計画の差分を人が確認してから** 適用します。
 
 ```bash
-cd infra/terraform/environments/staging
+cd ops/terraform/environments/staging
 terraform init -backend-config=backend.hcl
 terraform plan -out=staging.tfplan
 terraform apply staging.tfplan   # 人の承認が必要

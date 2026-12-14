@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-14
+* **Update**: Terraform の配置を `ops/terraform/` に変更し、インフラ設計 第 13 章と手順を合わせた（claude-code/claude-sonnet-5-5）
 * **Update**: Bolt 2-1 を実施。ステージングのネットワークと DB の Terraform と [AWS ステージングの準備](/operation/aws_preparation.md) を追加。apply はしていない（claude-code/claude-sonnet-5-5）
 * **Creation**: [Bolt 2-1](/development/bolt_2-1_plan.md)（AWS は Terraform を書くまで）と [Bolt 2-2](/development/bolt_2-2_plan.md)（Heroku のデモ環境）のステップ計画を作成（status: draft、claude-code/claude-sonnet-5-5）
 * **Update**: Bolt 1-4 を実施。IT1 の表と初期データ、初期パスワードの設定を追加し、データモデル設計の食い違いを修正（claude-code/claude-sonnet-5-5）
