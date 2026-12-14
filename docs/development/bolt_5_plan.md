@@ -56,6 +56,10 @@ sources:
 | `check` | 成功 |
 | `acceptanceWip` | 2 シナリオは検索を通り、まだ無い販売の確定で失敗する |
 
+## 品質の確認
+
+- SonarQube の解析は、Bolt ごとではなく IT1 の Bolt 4-1〜7-2 をまとめて実施した。指摘 6 件を直し、Quality Gate は PASS（Bug 0、Code Smell 0、カバレッジ 97.4%）
+
 ## AI の仮定
 
 | # | 仮定 | 違う場合の影響 |

@@ -67,6 +67,7 @@ sources:
 
 - E2E は、実装の前に失敗を確認していない（失敗を確認したのは JavaScript の単体テストだけ）
 - 画面の CSS はテンプレートの中に仮に置いた
+- SonarQube の解析は、Bolt ごとではなく IT1 の Bolt 4-1〜7-2 をまとめて実施した。指摘 6 件を直し、Quality Gate は PASS（Bug 0、Code Smell 0、カバレッジ 97.4%）
 
 ## AI の仮定
 

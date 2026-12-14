@@ -61,6 +61,7 @@ sources:
 ## 計画との違い
 
 - 業務ルール違反の応答は 422 の Problem Details にした。コードの欄は、区別が要る 7-1 で足す
+- SonarQube の解析は、Bolt ごとではなく IT1 の Bolt 4-1〜7-2 をまとめて実施した。指摘 6 件を直し、Quality Gate は PASS（Bug 0、Code Smell 0、カバレッジ 97.4%）
 
 ## AI の仮定
 

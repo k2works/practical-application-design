@@ -337,6 +337,8 @@ src/main/resources/static/js/
     dialog.js          確認ダイアログ
 ```
 
+IT1 の最小の画面では、商品の検索は `sales-screen.js` に置き、`pickers/` と `dialog.js` は作っていません（顧客の選択を足すときに分けます）。型検査（`tsc --noEmit`）は、依存の追加を伴うため、まだ品質ゲートに入れていません。
+
 | 規律 | 内容 |
 | :--- | :--- |
 | 責務の分離 | `draft-store`（状態）は DOM と通信を知らない。`sales-api`（通信）は DOM を知らない。`sales-screen` だけが DOM を触る。状態の変更は純粋な関数にし、単体テストで守る |

@@ -64,6 +64,7 @@ sources:
 ## 計画との違い
 
 - 明細の税込の扱いは、`shared.税区分` に置いて、販売と売上の両方で使う
+- SonarQube の解析は、Bolt ごとではなく IT1 の Bolt 4-1〜7-2 をまとめて実施した。指摘 6 件を直し、Quality Gate は PASS（Bug 0、Code Smell 0、カバレッジ 97.4%）
 
 ## AI の仮定
 

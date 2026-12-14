@@ -67,6 +67,7 @@ sources:
 
 - 追記のみの印は、`売上データ` にも付けた
 - 採番は、店頭販売と売上で同じ部品（`shared.採番`）を使う。商品コードの採番は別のまま
+- SonarQube の解析は、Bolt ごとではなく IT1 の Bolt 4-1〜7-2 をまとめて実施した。指摘 6 件を直し、Quality Gate は PASS（Bug 0、Code Smell 0、カバレッジ 97.4%）
 
 ## AI の仮定
 

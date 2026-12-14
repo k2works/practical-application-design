@@ -66,6 +66,7 @@ sources:
 
 - 同時の要求は、H2 ではなく代役の単体テストと PostgreSQL のテストで確かめた
 - 確定は、記録を担う部品（`店頭販売の記録係`）とトランザクションの境界を分けた
+- SonarQube の解析は、Bolt ごとではなく IT1 の Bolt 4-1〜7-2 をまとめて実施した。指摘 6 件を直し、Quality Gate は PASS（Bug 0、Code Smell 0、カバレッジ 97.4%）
 
 ## AI の仮定
 
