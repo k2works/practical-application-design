@@ -50,13 +50,13 @@ sources:
 - [x] 2. 役割の注釈が無いと失敗する検査を書き、失敗を確認する
 - [x] 3. 注釈を付け、DDD の規則を通す
 - [x] 4. ADR-012 と開発戦略に、決めた理由と書き方を記録する
-- [?] 5. 完了の確認と記録（人の承認）
+- [x] 5. 完了の確認と記録（2026-12-14 承認）
 
 ## 完了の判定
 
 - [x] ドメインの型に、役割の注釈がそろっている（対象外は理由を記録する）
 - [x] 注釈の無い型を足すと、テストが失敗する
-- [ ] `check`、`e2eTest`、`postgresTest`、CI が成功し、SonarQube の Quality Gate が PASS
+- [x] `check`、`e2eTest`、`postgresTest`、CI が成功し、SonarQube の Quality Gate が PASS
 
 ## 結果（2026-12-14 実施）
 
@@ -66,7 +66,7 @@ sources:
 | コンテキスト | 6 つの直下に `package-info.java` を追加し、`@BoundedContext` を付けた |
 | `check`、`e2eTest`、`postgresTest`、`jigReports` | 成功 |
 | SonarQube | Quality Gate は PASS。依存の行の並びの指摘 1 件は直した |
-| CI | 未実施（コミットと push の後） |
+| CI | 成功（コミット `39fac741`） |
 
 ## 計画との違い
 
