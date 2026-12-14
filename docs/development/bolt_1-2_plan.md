@@ -65,10 +65,10 @@ sources:
 
 記号は `[ ]` 未着手、`[-]` 進行中、`[?]` 承認待ち、`[x]` 完了、`[S]` スキップです。
 
-- [ ] 1. 依存の追加 ※承認
-  - [ ] 1.1 `mybatis-spring-boot-starter` 4.1.0、PostgreSQL の JDBC ドライバ、Flyway、Testcontainers（版は Spring Boot の BOM）を足す
-  - [ ] 1.2 アプリケーションの起動時の Flyway を無効にする
-  - [ ] 1.3 起動のテストを、コンテナの PostgreSQL 18 にアプリケーション用の利用者で接続する形に直し、Spring Boot 4.2.0 で動くことを確かめる
+- [x] 1. 依存の追加 ※承認
+  - [x] 1.1 `mybatis-spring-boot-starter` 4.1.0、PostgreSQL の JDBC ドライバ、Flyway、Testcontainers（版は Spring Boot の BOM）を足す
+  - [x] 1.2 アプリケーションの起動時の Flyway を無効にする
+  - [x] 1.3 起動のテストを、コンテナの PostgreSQL 18 にアプリケーション用の利用者で接続する形に直し、Spring Boot 4.2.0 で動くことを確かめる
 - [ ] 2. 権限のテスト（Red）
   - [ ] 2.1 コンテナに 2 つの利用者を作り、所有者で Flyway を実行するテストの土台を作る
   - [ ] 2.2 変更履歴データに、アプリケーション用の利用者で INSERT できる

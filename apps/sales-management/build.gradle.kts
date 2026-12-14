@@ -28,9 +28,16 @@ repositories {
 dependencies {
     implementation(platform(SpringBootPlugin.BOM_COORDINATES))
     implementation(libs.spring.boot.starter)
+    implementation(libs.mybatis.spring.boot.starter)
+    runtimeOnly(libs.postgresql)
 
     testImplementation(libs.spring.boot.starter.test)
     testImplementation(libs.archunit.junit5)
+    // スキーマの変更は移行用の利用者だけが行うため、アプリケーションには Flyway の自動実行を入れない。
+    testImplementation(libs.flyway.core)
+    testImplementation(libs.spring.boot.testcontainers)
+    testImplementation(libs.testcontainers.postgresql)
+    testRuntimeOnly(libs.flyway.postgresql)
     testRuntimeOnly(libs.junit.platform.launcher)
 }
 
