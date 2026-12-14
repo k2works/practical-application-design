@@ -1,5 +1,8 @@
 # Docs Update Log
 
+## 2026-12-14
+* **Creation**: [JIG 導入ガイド](/reference/JIG導入ガイド.md) と [SchemaSpy 導入ガイド](/reference/SchemaSpy導入ガイド.md) を作成し、[オブジェクト指向開発ガイド](/reference/オブジェクト指向開発ガイド.md)、リファレンス索引、MkDocs のナビゲーションに反映（claude-code/claude-sonnet-5-5）
+
 ## 2026-12-08
 * **Creation**: [オブジェクト指向開発ガイド](/reference/オブジェクト指向開発ガイド.md) を作成。『現場で役立つシステム設計の原則』の読書メモをもとに、章ごとの原則・ガイドライン・コード例・PlantUML 図とレビュー用チェックリストをまとめ、[リファレンス索引](/reference/index.md) と MkDocs のナビゲーションに登録（claude-code/claude-opus-5-5）
 * **Creation**: D 社 会計システムの [要件定義書](/requirements/requirements_definition.md)（RDRA 2.0。要求 18 件・BUC 15 件・UC 33 件・情報 23 件）・[ビジネスユースケース](/requirements/business_usecase.md)・[システムユースケース](/requirements/system_usecase.md)・[ユーザーストーリー](/requirements/user_story.md)（US-01〜41）を作成。いずれも `status: draft`（claude-code/claude-fable-5-2）
