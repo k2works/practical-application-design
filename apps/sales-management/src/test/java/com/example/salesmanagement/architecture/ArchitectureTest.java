@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
+import org.jmolecules.archunit.JMoleculesArchitectureRules;
 import org.jmolecules.archunit.JMoleculesDddRules;
 import org.junit.jupiter.api.Test;
 
@@ -61,6 +62,16 @@ class ArchitectureTest {
     @Test
     void 集約は識別子を持ち識別子で参照する() {
         JMoleculesDddRules.all().check(classes);
+    }
+
+    @Test
+    void 層のパッケージはオニオンの輪を宣言する() {
+        ArchitectureRules.層のパッケージは輪を宣言する(BASE).check(classes);
+    }
+
+    @Test
+    void 内側の輪は外側の輪に依存しない() {
+        JMoleculesArchitectureRules.ensureOnionSimple().check(classes);
     }
 
     @Test

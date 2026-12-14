@@ -7,6 +7,7 @@ import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.lang.ArchRule;
 import java.util.function.Function;
 import java.util.stream.Stream;
+import org.jmolecules.archunit.JMoleculesArchitectureRules;
 import org.jmolecules.archunit.JMoleculesDddRules;
 import org.junit.jupiter.api.Test;
 
@@ -53,6 +54,16 @@ class ArchitectureRulesTest {
     @Test
     void 役割の注釈がないドメインの型は違反になる() {
         違反を検出する("unannotated", ArchitectureRules::ドメインの型は役割を注釈で表す);
+    }
+
+    @Test
+    void 層のパッケージに輪の宣言がないと違反になる() {
+        違反を検出する("noring", ArchitectureRules::層のパッケージは輪を宣言する);
+    }
+
+    @Test
+    void ドメインの輪が外側の輪に依存すると違反になる() {
+        違反を検出する("onion", base -> JMoleculesArchitectureRules.ensureOnionSimple());
     }
 
     @Test

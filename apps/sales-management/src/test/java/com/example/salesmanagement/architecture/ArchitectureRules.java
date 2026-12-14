@@ -6,9 +6,18 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.library.Architectures.layeredArchitecture;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
 
+import com.tngtech.archunit.core.domain.JavaClass;
+import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ArchRule;
+import com.tngtech.archunit.lang.ConditionEvents;
+import com.tngtech.archunit.lang.SimpleConditionEvent;
+import java.lang.annotation.Annotation;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Stream;
+import org.jmolecules.architecture.onion.simplified.ApplicationRing;
+import org.jmolecules.architecture.onion.simplified.DomainRing;
+import org.jmolecules.architecture.onion.simplified.InfrastructureRing;
 import org.jmolecules.ddd.annotation.AggregateRoot;
 import org.jmolecules.ddd.annotation.Entity;
 import org.jmolecules.ddd.annotation.Repository;
@@ -32,8 +41,33 @@ final class ArchitectureRules {
                 .that().resideInAnyPackage(base + ".*.domain..", base + ".shared..")
                 .should().onlyDependOnClassesThat()
                 .resideInAnyPackage(
-                        "java..", "org.jmolecules.ddd.annotation..", base + ".tour..",
+                        "java..", "org.jmolecules.ddd.annotation..", "org.jmolecules.architecture.onion..",
+                        base + ".tour..",
                         base + ".*.domain..", base + ".shared..")
+                .allowEmptyShould(true);
+    }
+
+    /** 層のパッケージは、層に対応するオニオンの輪を宣言する。共有の型はドメインの輪に置く。 */
+    static ArchRule 層のパッケージは輪を宣言する(String base) {
+        Map<String, Class<? extends Annotation>> 輪 = Map.of(
+                "domain", DomainRing.class,
+                "shared", DomainRing.class,
+                "application", ApplicationRing.class,
+                "presentation", InfrastructureRing.class,
+                "datasource", InfrastructureRing.class);
+        return classes()
+                .that().resideInAnyPackage(base + ".*.domain..", base + ".*.application..",
+                        base + ".*.presentation..", base + ".*.datasource..", base + ".shared..")
+                .should(new ArchCondition<JavaClass>("層に対応するオニオンの輪を宣言したパッケージにある") {
+                    @Override
+                    public void check(JavaClass 型, ConditionEvents events) {
+                        String パッケージ = 型.getPackageName();
+                        Class<? extends Annotation> 期待 = 輪.get(パッケージ.substring(パッケージ.lastIndexOf('.') + 1));
+                        if (期待 == null || !型.getPackage().isAnnotatedWith(期待)) {
+                            events.add(SimpleConditionEvent.violated(型, 型.getName() + " の輪の宣言がありません"));
+                        }
+                    }
+                })
                 .allowEmptyShould(true);
     }
 

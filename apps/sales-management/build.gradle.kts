@@ -37,6 +37,7 @@ dependencies {
     implementation(libs.spring.boot.starter.thymeleaf)
     // ドメインの型の役割を表す注釈（ADR-012）。
     implementation(libs.jmolecules.ddd)
+    implementation(libs.jmolecules.onion)
     runtimeOnly(libs.postgresql)
 
     // 手元の bootRun で、変更を反映して再起動する。bootJar にもイメージにも入らない。
