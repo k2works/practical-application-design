@@ -1,0 +1,73 @@
+package com.example.salesmanagement.architecture;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.tngtech.archunit.core.domain.JavaClasses;
+import com.tngtech.archunit.core.importer.ClassFileImporter;
+import com.tngtech.archunit.lang.ArchRule;
+import java.util.function.Function;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.Test;
+
+/** 規則が違反を検出できることを、違反を含む見本で確かめる。 */
+class ArchitectureRulesTest {
+
+    private static final String SAMPLE = "com.example.salesmanagement.architecture.sample.";
+
+    @Test
+    void ドメインがフレームワークを参照すると違反になる() {
+        違反を検出する("framework", ArchitectureRules::ドメインは他の層とフレームワークを参照しない);
+    }
+
+    @Test
+    void アプリケーション層が画面の層を参照すると違反になる() {
+        違反を検出する("layer", ArchitectureRules::層の依存は内側へ向く);
+    }
+
+    @Test
+    void コンテキストが循環すると違反になる() {
+        違反を検出する("cycle", ArchitectureRules::コンテキスト間に循環がない);
+    }
+
+    @Test
+    void Utilという名前のクラスは違反になる() {
+        違反を検出する("util", ArchitectureRules::Utilという名前のクラスを作らない);
+    }
+
+    @Test
+    void リポジトリのsaveは違反になる() {
+        違反を検出する("repository", ArchitectureRules::リポジトリは業務の言葉で宣言する);
+    }
+
+    @Test
+    void ドメインのセッターは違反になる() {
+        違反を検出する("setter", ArchitectureRules::ドメインにセッターを作らない);
+    }
+
+    @Test
+    void 知らないコンテキストに置いたクラスは違反になる() {
+        違反を検出する("misplaced", ArchitectureRules::クラスは決めたコンテキストと層に置く);
+    }
+
+    @Test
+    void 設計どおりの依存は違反にならない() {
+        String base = SAMPLE + "valid";
+        JavaClasses classes = new ClassFileImporter().importPackages(base);
+
+        assertThat(classes).isNotEmpty();
+        Stream.of(
+                        ArchitectureRules.ドメインは他の層とフレームワークを参照しない(base),
+                        ArchitectureRules.層の依存は内側へ向く(base),
+                        ArchitectureRules.コンテキスト間に循環がない(base),
+                        ArchitectureRules.クラスは決めたコンテキストと層に置く(base))
+                .forEach(rule -> rule.check(classes));
+    }
+
+    private void 違反を検出する(String sample, Function<String, ArchRule> rule) {
+        String base = SAMPLE + sample;
+        JavaClasses classes = new ClassFileImporter().importPackages(base);
+
+        assertThat(classes).isNotEmpty();
+        assertThat(rule.apply(base).evaluate(classes).hasViolation()).isTrue();
+    }
+}
