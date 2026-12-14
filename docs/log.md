@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-14
+* **Creation**: [ADR-011](/adr/011-heroku-demo-environment.md) と [Heroku デモ環境セットアップ手順書](/operation/heroku_demo_setup.md) を作成し、IT1 のステージングをデモ環境に置き換えた（claude-code/claude-sonnet-5-5）
 * **Update**: Terraform の配置を `ops/terraform/` に変更し、インフラ設計 第 13 章と手順を合わせた（claude-code/claude-sonnet-5-5）
 * **Update**: Bolt 2-1 を実施。ステージングのネットワークと DB の Terraform と [AWS ステージングの準備](/operation/aws_preparation.md) を追加。apply はしていない（claude-code/claude-sonnet-5-5）
 * **Creation**: [Bolt 2-1](/development/bolt_2-1_plan.md)（AWS は Terraform を書くまで）と [Bolt 2-2](/development/bolt_2-2_plan.md)（Heroku のデモ環境）のステップ計画を作成（status: draft、claude-code/claude-sonnet-5-5）
