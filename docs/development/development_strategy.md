@@ -198,6 +198,7 @@ Living Documentation を、**これから書くコードから**、軽く採用�
 - ドメインの型は `<コンテキスト>.domain` と `shared` に置きます（JIG の認識範囲をこの構成に合わせています）。
 - ドメインの型には、役割の注釈（`@AggregateRoot`、`@ValueObject`、`@Repository`、`@Service`）を付けます。付け忘れると、アーキテクチャテストが失敗します。
 - アプリケーション層のサービスには Spring の `@Service`、リポジトリの実装には `@Repository`、MyBatis のマッパーには `@Mapper` を付けます。
+- 店頭の確定の流れを変えるときは、`@GuidedTour` の印と説明も直し、`./gradlew guidedTour` で順路を確かめます。生成先は `docs/assets/tour/`（Git の管理外）です。IDE の Markdown プレビューで開くと、各ステップの「IDE で開く」でソースの該当行に移れます。
 - マイグレーションでは、表と列に `COMMENT` で説明を付けます。図のためだけに外部キーを足しません。
 - MyBatis の独自の型ハンドラーは、XML に明示します（JIG が CRUD を読めるようにするため）。
 

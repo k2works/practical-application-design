@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-14
+* **Creation**: Bolt 9 の計画。店頭の確定から売上までのガイドツアーを、コードの印から生成して公開（claude-code/claude-sonnet-5-5）
 * **Creation**: ADR-012 と Bolt 8 の計画。ドメインの型に jMolecules の DDD アノテーションを導入（claude-code/claude-sonnet-5-5）
 * **Update**: [retrospective-1](/development/retrospective-1.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [iteration_report-1](/development/iteration_report-1.md) を更新（claude-code/claude-sonnet-5-5）
