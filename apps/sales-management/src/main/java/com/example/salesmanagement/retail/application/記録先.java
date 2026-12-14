@@ -1,0 +1,28 @@
+package com.example.salesmanagement.retail.application;
+
+import com.example.salesmanagement.retail.domain.売上を起こす;
+import com.example.salesmanagement.retail.domain.店頭販売;
+import com.example.salesmanagement.retail.domain.店頭販売リポジトリ;
+import com.example.salesmanagement.sales.domain.売上リポジトリ;
+import org.springframework.stereotype.Component;
+
+/**
+ * 販売を記録し、その売上を計上する。片方だけが残らないように、呼ぶ側のトランザクションで行う。
+ */
+@Component
+public class 記録先 {
+
+    private final 店頭販売リポジトリ 販売一覧;
+    private final 売上リポジトリ 売上一覧;
+    private final 売上を起こす 起こし方 = new 売上を起こす();
+
+    public 記録先(店頭販売リポジトリ 販売一覧, 売上リポジトリ 売上一覧) {
+        this.販売一覧 = 販売一覧;
+        this.売上一覧 = 売上一覧;
+    }
+
+    public void 記録する(店頭販売 販売) {
+        販売一覧.登録する(販売);
+        売上一覧.計上する(起こし方.店頭販売から(販売));
+    }
+}

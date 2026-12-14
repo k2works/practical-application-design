@@ -36,7 +36,11 @@ class DatabasePermissionTest {
         "DELETE FROM \"変更履歴データ\"",
         "DELETE FROM \"監査ログデータ\"",
         "UPDATE \"監査ログデータ\" SET \"備考\" = 'x'",
-        "TRUNCATE \"変更履歴データ\""
+        "TRUNCATE \"変更履歴データ\"",
+        "UPDATE \"店頭販売データ\" SET \"販売合計\" = 0",
+        "DELETE FROM \"店頭販売明細\"",
+        "UPDATE \"売上データ\" SET \"売上合計\" = 0",
+        "DELETE FROM \"売上明細\""
     })
     void 追記のみの表は更新も削除もできない(String sql) {
         権限がない(sql);
@@ -91,7 +95,11 @@ class DatabasePermissionTest {
                 Map.entry("商品分類マスタ", ""),
                 Map.entry("消費税率マスタ", ""),
                 Map.entry("商品マスタ", ""),
-                Map.entry("販路別販売単価", "")));
+                Map.entry("販路別販売単価", ""),
+                Map.entry("店頭販売データ", "[append-only]"),
+                Map.entry("店頭販売明細", "[append-only]"),
+                Map.entry("売上データ", "[append-only]"),
+                Map.entry("売上明細", "[append-only]")));
     }
 
     private Map<String, String> 表ごとの印() throws SQLException {

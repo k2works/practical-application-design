@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.salesmanagement.retail.datasource.店頭販売Mapper">
+
+  <insert id="販売を登録する">
+    INSERT INTO "店頭販売データ" (
+      "店頭販売番号", "販売日", "販売日時", "担当者コード", "販売金額", "消費税額", "販売合計", "確定要求ID", "作成者", "更新者")
+    VALUES (
+      #{行.番号}, CAST(#{行.販売日時} AS DATE), #{行.販売日時}, #{行.担当者コード},
+      #{行.販売金額}, #{行.消費税額}, #{行.販売合計}, CAST(#{行.確定要求ID} AS UUID), #{操作者}, #{操作者})
+  </insert>
+
+  <insert id="明細を登録する">
+    INSERT INTO "店頭販売明細" (
+      "店頭販売ID", "行番号", "商品コード", "商品名", "販売単位", "数量", "単位", "単価", "金額",
+      "税区分", "消費税率", "消費税額", "作成者", "更新者")
+    VALUES (
+      (SELECT "ID" FROM "店頭販売データ" WHERE "店頭販売番号" = #{行.番号}),
+      #{行.行番号}, #{行.商品コード}, #{行.商品名}, CAST(#{行.販売単位} AS "販売単位"), #{行.数量}, #{行.単位},
+      #{行.単価}, #{行.金額}, CAST(#{行.税区分} AS "税区分"), #{行.消費税率}, #{行.消費税額}, #{操作者}, #{操作者})
+  </insert>
+</mapper>

@@ -1,5 +1,6 @@
 package com.example.salesmanagement.retail.presentation;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -18,16 +19,21 @@ import com.example.salesmanagement.shared.税区分;
 import com.example.salesmanagement.shared.税率区分;
 import com.example.salesmanagement.shared.販売単位;
 import com.example.salesmanagement.shared.金額;
+import java.util.Objects;
+import java.util.UUID;
+import org.hamcrest.Matchers;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import tools.jackson.databind.json.JsonMapper;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -40,6 +46,9 @@ class 店頭販売APITest {
 
     @Autowired
     private 商品の登録 登録;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
     private String 商品コード;
 
@@ -91,6 +100,75 @@ class 店頭販売APITest {
         mockMvc.perform(評価("[{\"productCode\":\"" + 商品コード + "\",\"quantity\":0}]"))
                 .andExpect(status().is(422))
                 .andExpect(jsonPath("$.detail").value("個数は 1 以上で入力してください"));
+    }
+
+    @Test
+    void 確定すると番号が付き販売と売上が記録される() throws Exception {
+        String 確定要求ID = UUID.randomUUID().toString();
+
+        mockMvc.perform(確定(確定要求ID, "[{\"productCode\":\"" + 商品コード + "\",\"quantity\":2}]"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.saleNumber").value(Matchers.matchesPattern("TS-\\d{8}-\\d{4}")))
+                .andExpect(jsonPath("$.totalIncludingTax").value(2592));
+
+        assertThat(jdbcTemplate.queryForMap(
+                        "SELECT s.\"売上番号\" AS no, CAST(s.\"販路\" AS VARCHAR) AS route, s.\"売上合計\" AS total,"
+                                + " s.\"担当者コード\" AS staff, d.\"商品コード\" AS product, d.\"金額\" AS amount"
+                                + " FROM \"店頭販売データ\" r"
+                                + " JOIN \"売上データ\" s ON s.\"店頭販売ID\" = r.\"ID\""
+                                + " JOIN \"売上明細\" d ON d.\"売上ID\" = s.\"ID\""
+                                + " WHERE r.\"確定要求ID\" = CAST(? AS UUID)",
+                        確定要求ID))
+                .satisfies(行 -> {
+                    assertThat(行.get("no").toString()).matches("SL-\\d{6}-\\d{5}");
+                    assertThat(行.get("route")).isEqualTo("直営小売");
+                    assertThat(行.get("total").toString()).startsWith("2592");
+                    assertThat(行.get("staff")).isEqualTo("EMP-002");
+                    assertThat(行.get("product")).isEqualTo(商品コード);
+                    assertThat(行.get("amount").toString()).startsWith("2400");
+                });
+    }
+
+    @Test
+    void 番号は続きになる() throws Exception {
+        String 一件目 = 確定した番号();
+        String 二件目 = 確定した番号();
+
+        assertThat(Integer.parseInt(二件目.substring(二件目.length() - 4)))
+                .isEqualTo(Integer.parseInt(一件目.substring(一件目.length() - 4)) + 1);
+    }
+
+    @Test
+    void 販売できない商品があると確定せず何も記録しない() throws Exception {
+        int 記録の前 = 販売の件数();
+
+        mockMvc.perform(確定(UUID.randomUUID().toString(), "[{\"productCode\":\"PD999999\",\"quantity\":1}]"))
+                .andExpect(status().is(422))
+                .andExpect(jsonPath("$.detail").value("商品コード PD999999 は販売できません"));
+
+        assertThat(販売の件数()).isEqualTo(記録の前);
+    }
+
+    private String 確定した番号() throws Exception {
+        String 応答 = mockMvc.perform(
+                        確定(UUID.randomUUID().toString(), "[{\"productCode\":\"" + 商品コード + "\",\"quantity\":1}]"))
+                .andExpect(status().isCreated())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        return JsonMapper.shared().readTree(応答).path("saleNumber").asString();
+    }
+
+    private static MockHttpServletRequestBuilder 確定(String 確定要求ID, String 明細) {
+        return post("/api/v1/retail-sales")
+                .with(csrf())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"requestId\":\"" + 確定要求ID + "\",\"lines\":" + 明細 + "}");
+    }
+
+    private int 販売の件数() {
+        return Objects.requireNonNull(
+                jdbcTemplate.queryForObject("SELECT count(*) FROM \"店頭販売データ\"", Integer.class));
     }
 
     private static MockHttpServletRequestBuilder 評価(String 明細) {

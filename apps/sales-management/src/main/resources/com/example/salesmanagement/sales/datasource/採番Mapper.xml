@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.salesmanagement.sales.datasource.採番Mapper">
+
+  <update id="順番を取る">
+    UPDATE "採番マスタ" SET "最終採番日" = #{日付}, "更新日時" = CURRENT_TIMESTAMP WHERE "採番コード" = #{コード}
+  </update>
+
+  <resultMap id="定義の対応" type="com.example.salesmanagement.sales.datasource.採番の定義">
+    <constructor>
+      <arg column="プレフィックス" javaType="java.lang.String"/>
+      <arg column="採番形式" javaType="java.lang.String"/>
+      <arg column="桁数" javaType="_int"/>
+    </constructor>
+  </resultMap>
+
+  <select id="定義" resultMap="定義の対応">
+    SELECT "プレフィックス" AS プレフィックス, "採番形式" AS 採番形式, "桁数" AS 桁数
+    FROM "採番マスタ" WHERE "採番コード" = #{コード}
+  </select>
+
+  <update id="番号を進める">
+    UPDATE "採番履歴データ" SET "最終番号" = "最終番号" + 1, "更新日時" = CURRENT_TIMESTAMP
+    WHERE "採番コード" = #{コード} AND "採番年月" = #{区切り}
+  </update>
+
+  <insert id="番号を始める">
+    INSERT INTO "採番履歴データ" ("採番コード", "採番年月", "最終番号", "作成者", "更新者")
+    VALUES (#{コード}, #{区切り}, 1, 'system', 'system')
+  </insert>
+
+  <select id="現在の番号" resultType="long">
+    SELECT "最終番号" FROM "採番履歴データ" WHERE "採番コード" = #{コード} AND "採番年月" = #{区切り}
+  </select>
+</mapper>

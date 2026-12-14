@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.salesmanagement.sales.datasource.売上Mapper">
+
+  <!-- Phase 1 の元の伝票は店頭販売だけなので、販売の番号と行番号で元の記録を指す。 -->
+  <insert id="売上を登録する">
+    INSERT INTO "売上データ" (
+      "売上番号", "売上日", "販路", "伝票区分", "店頭販売ID", "担当者コード", "売上金額", "消費税額", "売上合計",
+      "ステータス", "作成者", "更新者")
+    VALUES (
+      #{行.番号}, #{行.計上日}, CAST(#{行.販路} AS "販路"), CAST('通常' AS "伝票区分"),
+      (SELECT "ID" FROM "店頭販売データ" WHERE "店頭販売番号" = #{行.元の販売番号}),
+      #{行.担当者コード}, #{行.売上金額}, #{行.消費税額}, #{行.売上合計},
+      CAST('計上済' AS "売上ステータス"), #{操作者}, #{操作者})
+  </insert>
+
+  <insert id="明細を登録する">
+    INSERT INTO "売上明細" (
+      "売上ID", "行番号", "店頭販売明細ID", "商品コード", "商品名", "売上数量", "単位", "単価", "金額",
+      "税区分", "消費税率", "消費税額", "作成者", "更新者")
+    VALUES (
+      (SELECT "ID" FROM "売上データ" WHERE "売上番号" = #{行.番号}),
+      #{行.行番号},
+      (SELECT d."ID" FROM "店頭販売明細" d JOIN "売上データ" s ON s."店頭販売ID" = d."店頭販売ID"
+        WHERE s."売上番号" = #{行.番号} AND d."行番号" = #{行.行番号}),
+      #{行.商品コード}, #{行.商品名}, #{行.数量}, #{行.単位}, #{行.単価}, #{行.金額},
+      CAST(#{行.税区分} AS "税区分"), #{行.消費税率}, #{行.消費税額}, #{操作者}, #{操作者})
+  </insert>
+</mapper>

@@ -1,0 +1,64 @@
+package com.example.salesmanagement.sales.datasource;
+
+import com.example.salesmanagement.sales.domain.売上;
+import com.example.salesmanagement.sales.domain.売上の伝票;
+import com.example.salesmanagement.sales.domain.売上リポジトリ;
+import com.example.salesmanagement.sales.domain.売上明細;
+import com.example.salesmanagement.shared.採番;
+import com.example.salesmanagement.shared.操作者の提供;
+import org.springframework.stereotype.Repository;
+
+/**
+ * 売上のデータソース。追記だけを行う。
+ */
+@Repository
+public class 売上データソース implements 売上リポジトリ {
+
+    private final 売上Mapper mapper;
+    private final 採番 発番;
+    private final 操作者の提供 操作者;
+
+    public 売上データソース(売上Mapper mapper, 採番 発番, 操作者の提供 操作者) {
+        this.mapper = mapper;
+        this.発番 = 発番;
+        this.操作者 = 操作者;
+    }
+
+    @Override
+    public void 計上する(売上 売上) {
+        String 番号 = 発番.発番する("SALES", 売上.伝票().計上日());
+        String ログインID = 操作者.ログインID();
+        mapper.売上を登録する(見出し(番号, 売上), ログインID);
+        for (売上明細 明細 : 売上.明細()) {
+            mapper.明細を登録する(明細の行(番号, 明細), ログインID);
+        }
+    }
+
+    private static 売上の行 見出し(String 番号, 売上 売上) {
+        売上の伝票 伝票 = 売上.伝票();
+        return new 売上の行(
+                番号,
+                伝票.計上日(),
+                伝票.販路().name(),
+                伝票.元伝票番号(),
+                伝票.担当者コード(),
+                売上.明細().金額の合計().円(),
+                売上.明細().消費税の合計().円(),
+                売上.明細().税込の合計().円());
+    }
+
+    private static 売上明細の行 明細の行(String 番号, 売上明細 明細) {
+        return new 売上明細の行(
+                番号,
+                明細.行番号(),
+                明細.品().商品コード().値(),
+                明細.品().名称(),
+                明細.数量(),
+                明細.品().販売単位().単位(),
+                明細.品().単価().円(),
+                明細.金額().円(),
+                明細.税区分().name(),
+                明細.消費税率(),
+                明細.消費税額().円());
+    }
+}
