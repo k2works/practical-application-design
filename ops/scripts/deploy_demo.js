@@ -21,6 +21,10 @@ const CONFIG_VARS = {
   SPRING_PROFILES_ACTIVE: 'dev',
   // 公開の環境では、初期パスワードをランダムに作ってログに出す dev の動きを止める
   SALES_INITIAL_PASSWORDS_RANDOM: 'false',
+  // デモ環境は HTTPS なので、dev でもセッションの Cookie は HTTPS だけで送る
+  SALES_SESSION_COOKIE_SECURE: 'true',
+  // Heroku のルーターの後ろで、リダイレクト先を https にする
+  SERVER_FORWARD_HEADERS_STRATEGY: 'native',
   // Eco dyno（512 MB）に合わせてヒープを固定する
   JAVA_TOOL_OPTIONS:
     process.env.DEMO_JAVA_TOOL_OPTIONS ||

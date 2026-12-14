@@ -7,6 +7,16 @@ spring:
   flyway:
     # スキーマの変更は移行用の利用者だけが行い、アプリケーションの起動時には行わない。
     enabled: false
+server:
+  servlet:
+    session:
+      # 店頭で営業時間中に切れないように、無操作 8 時間（NFR-S-05）。事務の 30 分との区別は IT2。
+      timeout: 8h
+      tracking-modes: cookie
+      cookie:
+        http-only: true
+        same-site: lax
+        secure: true
 management:
   endpoints:
     web:
