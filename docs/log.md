@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-14
+* **Creation**: [Bolt 1-1 ステップ計画](/development/bolt_1-1_plan.md) を作成（status: draft）。ビルドとアーキテクチャテストの骨組み（claude-code/claude-sonnet-5-5）
 * **Update**: [データモデル設計](/design/data-model.md) 第 15 章を[ドメインモデル設計](/design/domain-model.md)に反映。赤伝、販路別販売条件、顧客識別、利用者と権限（権限設定の集約）、支払手段、案内の未送信、担当者の社員コード（claude-code/claude-sonnet-5-5）
 * **Update**: E2E の実行時期を統一。主要な E2E（E-1・E-6）と受け入れテストはマージ前、残りは夜間（[テスト戦略](/design/test_strategy.md)）（claude-code/claude-sonnet-5-5）
 * **Update**: [IT1 Bolt 計画](/development/iteration_plan-1.md) と関連文書を整合性検証の指摘で修正。初期データの Bolt 1-4、商品コードの採番、設計図、CI の受け入れテスト、祝日を反映（claude-code/claude-sonnet-5-5）
