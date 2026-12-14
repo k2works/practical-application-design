@@ -100,7 +100,9 @@ npx gulp sonar-local:issues  # 指摘と重複の内容を見る
 | 記録 | Quality Gate の結果と指摘の件数を、Bolt のステップ計画の「結果」に残す |
 | 実行できないとき | 理由を「結果」に書く。成功したことにしない |
 
-この確認を始めるには、解析の対象の定義（`sonarqube.config.json`）、解析のトークン（`.env` の `SONAR_TOKEN`。コミットしない）、Java の解析の設定が要ります。**まだ整っていません。** 整えるまでは、Bolt の結果に「未実施」と書きます。
+解析の対象は `sonarqube.config.json`、解析の設定は `apps/sales-management/build.gradle.kts` の `sonar` にあります。次のルールは、意図どおりの書き方なので除いています。日本語の名前に当てはまらない命名、Checkstyle と合わない import の順、設計の枠として置いた空のパッケージ。依存の検証ファイル（`verification-metadata.xml`）が無いという Security Hotspot（重要度は低）は、CI で依存の脆弱性を検査しているため、対応していません。
+
+最初に 1 回、人がトークンを用意します。`http://localhost:9000` にログインし、「My Account → Security」で発行して、リポジトリのルートの `.env` に `SONAR_TOKEN=...` を書きます（`.env` はコミットしません）。トークンが無い間は、Bolt の結果に「未実施」と書きます。
 
 ### 承認ゲートの密度
 

@@ -10,6 +10,7 @@ plugins {
     alias(libs.plugins.spotbugs)
     alias(libs.plugins.pitest)
     alias(libs.plugins.jig)
+    alias(libs.plugins.sonarqube)
 }
 
 group = "com.example"
@@ -31,10 +32,10 @@ dependencies {
     implementation(libs.spring.boot.starter.webmvc)
     implementation(libs.spring.boot.starter.actuator)
     implementation(libs.mybatis.spring.boot.starter)
-    runtimeOnly(libs.postgresql)
     implementation(libs.spring.security.crypto)
     implementation(libs.spring.boot.starter.security)
     implementation(libs.spring.boot.starter.thymeleaf)
+    runtimeOnly(libs.postgresql)
 
     // 手元の bootRun で、変更を反映して再起動する。bootJar にもイメージにも入らない。
     developmentOnly(platform(SpringBootPlugin.BOM_COORDINATES))
@@ -50,16 +51,16 @@ dependencies {
     testImplementation(libs.cucumber.junit.platform.engine)
     testImplementation(libs.junit.platform.suite)
     testImplementation(libs.playwright)
-    // 開発環境と受け入れテストは H2 で動かす。本番の成果物には、H2 も Flyway の自動実行も入れない。
-    testAndDevelopmentOnly(platform(SpringBootPlugin.BOM_COORDINATES))
-    testAndDevelopmentOnly(libs.h2)
-    testAndDevelopmentOnly(libs.spring.boot.flyway)
-    testAndDevelopmentOnly(libs.flyway.core)
     testImplementation(libs.flyway.core)
     testImplementation(libs.spring.boot.testcontainers)
     testImplementation(libs.testcontainers.postgresql)
     testRuntimeOnly(libs.flyway.postgresql)
     testRuntimeOnly(libs.junit.platform.launcher)
+    // 開発環境と受け入れテストは H2 で動かす。本番の成果物には、H2 も Flyway の自動実行も入れない。
+    testAndDevelopmentOnly(platform(SpringBootPlugin.BOM_COORDINATES))
+    testAndDevelopmentOnly(libs.h2)
+    testAndDevelopmentOnly(libs.spring.boot.flyway)
+    testAndDevelopmentOnly(libs.flyway.core)
 }
 
 tasks.withType<JavaCompile>().configureEach {
@@ -123,6 +124,8 @@ tasks.register<JavaExec>("installBrowsers") {
 
 // デモ環境のイメージだけに足す依存（H2 と Flyway）を写す。本番の成果物には入れない（ADR-011）。
 tasks.register<Sync>("copyDemoLibs") {
+    group = "build"
+    description = "デモ環境のイメージに足す依存を写す"
     val production = configurations.named("productionRuntimeClasspath")
     from(configurations.testAndDevelopmentOnly)
     exclude { element -> production.get().files.any { it.name == element.name } }
@@ -185,6 +188,42 @@ tasks.test {
 
 tasks.jacocoTestReport {
     dependsOn(tasks.test)
+    // SonarQube がカバレッジを読む。
+    reports.xml.required = true
+}
+
+// 手元の SonarQube で解析する（開発戦略）。接続先とトークンは、環境変数 SONAR_HOST_URL と SONAR_TOKEN で渡す。
+sonar {
+    properties {
+        property("sonar.projectKey", "sales-management")
+        property("sonar.projectName", "販売管理システム")
+        property("sonar.exclusions", samples)
+        property("sonar.test.exclusions", samples)
+        // Quality Gate の結果を待ち、不合格ならタスクを失敗にする。
+        property("sonar.qualitygate.wait", true)
+        // 命名は日本語のため。import の順は Checkstyle に合わせる。空のパッケージは設計の枠として置いている。
+        val ignored = mapOf(
+            "classes" to "java:S101",
+            "methods" to "java:S100",
+            "fields" to "java:S116",
+            "locals" to "java:S117",
+            "packages" to "java:S120",
+            "testClasses" to "java:S3577",
+            "interfaces" to "java:S114",
+            "constants" to "java:S115",
+            "imports" to "java:S8445",
+            "emptyPackages" to "java:S4032",
+        )
+        property("sonar.issue.ignore.multicriteria", ignored.keys.joinToString(","))
+        ignored.forEach { (key, rule) ->
+            property("sonar.issue.ignore.multicriteria.$key.ruleKey", rule)
+            property("sonar.issue.ignore.multicriteria.$key.resourceKey", "**/*.java")
+        }
+    }
+}
+
+tasks.named("sonar") {
+    dependsOn(tasks.testClasses, tasks.jacocoTestReport)
 }
 
 // 変異テストはドメインだけを対象にする。時間がかかるため check には含めない。
@@ -211,10 +250,14 @@ fun schemaSpyCompose(vararg args: String) =
     listOf("docker", "compose", "-f", "docker-compose.schemaspy.yml") + args
 
 val schemaSpyDown = tasks.register<Exec>("schemaSpyDown") {
+    group = "documentation"
+    description = "SchemaSpy の使い捨ての DB を片付ける"
     commandLine(schemaSpyCompose("down", "--volumes", "--remove-orphans"))
 }
 
 val schemaSpyMigrate = tasks.register<Exec>("schemaSpyMigrate") {
+    group = "documentation"
+    description = "使い捨ての DB にマイグレーションを当てる"
     val output = schemaSpyOutput
     doFirst {
         delete(output)
@@ -226,6 +269,8 @@ val schemaSpyMigrate = tasks.register<Exec>("schemaSpyMigrate") {
 
 // 表が 1 つもないと、エラーにならずに空の図ができる。
 val schemaSpyCheck = tasks.register<Exec>("schemaSpyCheck") {
+    group = "documentation"
+    description = "表が作られたことを確かめる"
     dependsOn(schemaSpyMigrate)
     val result = ByteArrayOutputStream()
     standardOutput = result

@@ -1,6 +1,7 @@
 package com.example.salesmanagement.security.presentation;
 
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicReference;
 import org.springframework.stereotype.Component;
 
 /**
@@ -9,14 +10,14 @@ import org.springframework.stereotype.Component;
 @Component
 public class ログインの入力済みの値 {
 
-    private volatile 値 値;
+    private final AtomicReference<値> 覚えた値 = new AtomicReference<>();
 
     void 覚える(String loginId, String password) {
-        this.値 = new 値(loginId, password);
+        覚えた値.set(new 値(loginId, password));
     }
 
     Optional<値> 取り出す() {
-        return Optional.ofNullable(値);
+        return Optional.ofNullable(覚えた値.get());
     }
 
     record 値(String loginId, String password) {

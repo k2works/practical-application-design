@@ -239,11 +239,16 @@ function sonarApi(apiPath, params = {}) {
   const qs = new URLSearchParams(params).toString();
   const url = `${hostUrl}${apiPath}${qs ? '?' + qs : ''}`;
   const auth = Buffer.from(`${token}:`).toString('base64');
-  const result = execSync(
-    `curl -sf -H "Authorization: Basic ${auth}" "${url}"`,
-    { encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'], shell: true, env: cleanDockerEnv() },
-  );
-  return JSON.parse(result);
+  try {
+    const result = execSync(
+      `curl -sf -H "Authorization: Basic ${auth}" "${url}"`,
+      { encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'], shell: true, env: cleanDockerEnv() },
+    );
+    return JSON.parse(result);
+  } catch {
+    // コマンドには認証の値が含まれるため、元のエラーは出さない
+    throw new Error(`SonarQube の API を呼べませんでした（${apiPath}）。起動と SONAR_TOKEN を確かめてください`);
+  }
 }
 
 /**
@@ -287,14 +292,14 @@ function runScan(project, token, hostUrl) {
       break;
 
     case 'gradle':
-      execSync(
-        `gradle sonar ` +
-        `-Dsonar.projectKey=${project.projectKey} ` +
-        `-Dsonar.projectName="${project.label}" ` +
-        `-Dsonar.host.url=${hostUrl} ` +
-        `-Dsonar.token=${token}`,
-        { stdio: 'inherit', cwd, shell: true, env: cleanDockerEnv() },
-      );
+      // プロジェクトの wrapper を使う。解析の定義は build.gradle(.kts) に置く。
+      // トークンは、失敗の表示に出ないように環境変数で渡す
+      execSync(`${process.platform === 'win32' ? '.\\gradlew.bat' : './gradlew'} sonar --console=plain`, {
+        stdio: 'inherit',
+        cwd,
+        shell: true,
+        env: { ...cleanDockerEnv(), SONAR_HOST_URL: hostUrl, SONAR_TOKEN: token },
+      });
       break;
 
     case 'sonar-scanner':

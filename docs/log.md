@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-14
+* **Update**: オブジェクト指向開発ガイドの PMD ルールと、SonarQube の解析の設定を追加。Quality Gate は成功（claude-code/claude-sonnet-5-5）
 * **Update**: 開発戦略に、Bolt ごとの SonarQube（sonar-local）の品質チェックを追加（claude-code/claude-sonnet-5-5）
 * **Update**: Bolt 3-2 を実施。ログイン、未ログインの遮断、CSRF、セッションを追加した（claude-code/claude-sonnet-5-5）
 * **Update**: Bolt 3-1 を実施。IT1 のデモ項目 3 件を受け入れシナリオ（`@wip`）にした（claude-code/claude-sonnet-5-5）

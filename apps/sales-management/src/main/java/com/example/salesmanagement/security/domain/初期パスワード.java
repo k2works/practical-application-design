@@ -13,10 +13,10 @@ public record 初期パスワード(String 値) {
     private static final int 最大のバイト数 = 72;
 
     public 初期パスワード(ログインID ログインID, String 値) {
-        this(値);
         if (値.equals(ログインID.値())) {
             throw new IllegalArgumentException("ログイン ID と同じパスワードは使えません: " + ログインID.値());
         }
+        this(値);
     }
 
     public 初期パスワード {
