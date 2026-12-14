@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-14
+* **Creation**: IT1 の Bolt 6-4、7-1、7-2 の計画（claude-code/claude-sonnet-5-5）
 * **Creation**: IT1 の Bolt 6-1〜6-3 の計画（claude-code/claude-sonnet-5-5）
 * **Creation**: IT1 の Bolt 4-2 と Bolt 5 の計画（claude-code/claude-sonnet-5-5）
 * **Creation**: IT1 の Bolt 4-1 の計画（claude-code/claude-sonnet-5-5）
