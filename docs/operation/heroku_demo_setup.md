@@ -51,7 +51,7 @@ sources:
 | Node.js と依存 | リポジトリのルートで `npm install` 済み |
 
 ログインは対話のため、人が通常のターミナルで行います。以降のコマンドは PowerShell で実行します。
-アプリの URL は公開の文書に書きません。`deploy:demo:status` で確かめます。
+アプリの URL は、リポジトリの `README.md` の Demo バッジと、`deploy:demo:status` で確かめます。URL は公開しているため、ログインのパスワードは公開の文書に書きません。
 
 ```bash
 heroku login
