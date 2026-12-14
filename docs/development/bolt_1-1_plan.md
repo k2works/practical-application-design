@@ -45,14 +45,14 @@ sources:
 
 記号は `[ ]` 未着手、`[-]` 進行中、`[?]` 承認待ち、`[x]` 完了、`[S]` スキップです。
 
-- [ ] 1. 版と配置の確定 ※承認
-  - [ ] 1.1 Gradle、Spring Boot 4.1 以降、各ツールについて、Java 25 に対応する版を公式の情報で確認する
-  - [ ] 1.2 版の一覧を示し、追加するライブラリとプラグインの承認を得る
-- [ ] 2. ビルドの骨組み ※新規ディレクトリ
-  - [ ] 2.1 `apps/sales-management/` に Gradle（Kotlin DSL）のビルド定義と Wrapper を作る
-  - [ ] 2.2 Java のツールチェーンを 25、文字コードを UTF-8 にし、版は `gradle/libs.versions.toml` にまとめる
-  - [ ] 2.3 起動クラスを作り、コンテキストが起動するテストを書いて失敗を確認し、成功させる
-  - [ ] 2.4 `.gitignore` に `.gradle/` を足す
+- [x] 1. 版と配置の確定 ※承認
+  - [x] 1.1 Gradle、Spring Boot 4.1 以降、各ツールについて、Java 25 に対応する版を公式の情報で確認する
+  - [x] 1.2 版の一覧を示し、追加するライブラリとプラグインの承認を得る
+- [x] 2. ビルドの骨組み ※新規ディレクトリ
+  - [x] 2.1 `apps/sales-management/` に Gradle（Kotlin DSL）のビルド定義と Wrapper を作る
+  - [x] 2.2 Java のツールチェーンを 25、文字コードを UTF-8 にし、版は `gradle/libs.versions.toml` にまとめる
+  - [x] 2.3 起動クラスを作り、コンテキストが起動するテストを書いて失敗を確認し、成功させる
+  - [x] 2.4 `.gitignore` に `.gradle/` を足す
 - [ ] 3. アーキテクチャテスト（Red → Green）
   - [ ] 3.1 違反する見本（テスト専用のパッケージ）を作り、「ドメインは他の層とフレームワークを参照しない」を検出するテストを書く
   - [ ] 3.2 層の依存の向き（プレゼンテーション → アプリケーション → ドメイン）
@@ -69,6 +69,28 @@ sources:
   - [ ] 5.3 結果（使った版、通らなかったツール）を本書に記録し、設計と違う点は `docs/design/` を直す
 
 コミットは、ステップ 2・3・4・5 の単位で分けます。
+
+## 版の一覧（ステップ 1、2026-12-14 確認）
+
+| 対象 | 版 | 確認元・備考 |
+| :--- | :--- | :--- |
+| Java | 25（手元は 25.0.2） | — |
+| Gradle（Wrapper） | 9.9.4 | services.gradle.org の最新版 |
+| Spring Boot（Gradle プラグインと BOM） | 4.2.0 | OSS サポートは 2027-12-31 まで（4.1 は 2027-07-31） |
+| JUnit Jupiter | 6.1.3 | Spring Boot の BOM に従う。設計書の「JUnit 5」と異なる |
+| AssertJ | 3.27.7 | 同上 |
+| ArchUnit（`archunit-junit5`） | 1.5.1 | Maven Central |
+| Checkstyle | 14.5.0 | Maven Central |
+| PMD | 7.30.0 | Maven Central |
+| SpotBugs（本体／Gradle プラグイン） | 4.10.5／6.5.15 | Maven Central、Gradle Plugin Portal |
+| JaCoCo | 0.8.16 | Maven Central |
+| PIT（本体／JUnit プラグイン／Gradle プラグイン） | 1.30.2／1.2.3／1.19.0 | JUnit プラグインが JUnit 6 で動くかは、ステップ 4.3 で確かめる |
+
+この Bolt で追加する依存は、`spring-boot-starter`、`spring-boot-starter-test`、ArchUnit です。Web などの starter は、使う Bolt で足します。
+
+Bolt 1-2 で使う `mybatis-spring-boot-starter` は 4.1.0 が最新で、Spring Boot 4.1.0 を基準にしています。4.2.0 で問題があれば、4.1.3 に下げます。
+
+Wrapper は、公式の Gradle 9.9.4 をスクラッチの場所に取得し、チェックサムを確かめてから生成します。手元の Gradle は変更しません。
 
 ## 完了の判定
 
