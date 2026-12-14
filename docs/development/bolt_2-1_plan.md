@@ -40,18 +40,32 @@ AWS を使うと決めたときに、ステージングのネットワークと 
 
 記号は `[ ]` 未着手、`[-]` 進行中、`[?]` 承認待ち、`[x]` 完了、`[S]` スキップです。
 
-- [ ] 1. モジュールと環境定義 ※承認
-  - [ ] 1.1 `ops/terraform/` にネットワークと DB のモジュール、ステージングの定義を書く
-  - [ ] 1.2 `terraform init -backend=false`、`fmt -check`、`validate` を通す
-- [ ] 2. 記録 ※承認
-  - [ ] 2.1 `docs/operation/` に、使う前に決めることと手順の入口を書く
-  - [ ] 2.2 結果を本書に記録する
+- [x] 1. モジュールと環境定義 ※承認
+  - [x] 1.1 `ops/terraform/` にネットワークと DB のモジュール、ステージングの定義を書く
+  - [x] 1.2 `terraform init -backend=false`、`fmt -check`、`validate` を通す
+- [?] 2. 記録 ※承認
+  - [x] 2.1 `docs/operation/` に、使う前に決めることと手順の入口を書く
+  - [x] 2.2 結果を本書に記録する
 
 ## 完了の判定
 
-- [ ] `fmt -check` と `validate` が成功する
-- [ ] DB のパスワードや AWS の鍵が、コードに無い
-- [ ] AWS のリソースを作っていない
+- [x] `fmt -check` と `validate` が成功する
+- [x] DB のパスワードや AWS の鍵が、コードに無い
+- [x] AWS のリソースを作っていない
+
+## 結果（2026-12-14 実施）
+
+| 確認 | 結果 |
+| :--- | :--- |
+| `terraform fmt -check`、`validate` | 成功した（Terraform 1.9.8、AWS provider 6.75.0） |
+| 模擬プロバイダーの `terraform test` | 4 件が成功した。実装の前は失敗した |
+| AWS への接続 | していない。リソースは作っていない |
+
+**計画との違い**
+
+- 配置は、計画の `ops/terraform/` ではなく、インフラ設計 第 13 章の `infra/terraform/` にしました。
+- `validate` だけでなく、`terraform test` で通信の許可と DB の保護を確かめました。
+- これらの検査は CI に入れていません。AWS を使い始めるときに足します。
 
 ## リスク
 
