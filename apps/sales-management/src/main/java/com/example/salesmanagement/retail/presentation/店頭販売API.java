@@ -2,6 +2,7 @@ package com.example.salesmanagement.retail.presentation;
 
 import com.example.salesmanagement.retail.application.下書きの評価の照会;
 import com.example.salesmanagement.retail.application.店頭販売の確定;
+import com.example.salesmanagement.tour.GuidedTour;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -12,6 +13,8 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 店頭販売の API。
  */
+@GuidedTour(rank = 20,
+        description = "画面とサーバーの境界。要求を下書きに変換して確定を依頼し、販売番号と金額を返す。")
 @RestController
 @RequestMapping("/api/v1/retail-sales")
 public class 店頭販売API {

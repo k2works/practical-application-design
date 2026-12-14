@@ -32,7 +32,8 @@ final class ArchitectureRules {
                 .that().resideInAnyPackage(base + ".*.domain..", base + ".shared..")
                 .should().onlyDependOnClassesThat()
                 .resideInAnyPackage(
-                        "java..", "org.jmolecules.ddd.annotation..", base + ".*.domain..", base + ".shared..")
+                        "java..", "org.jmolecules.ddd.annotation..", base + ".tour..",
+                        base + ".*.domain..", base + ".shared..")
                 .allowEmptyShould(true);
     }
 
@@ -97,7 +98,7 @@ final class ArchitectureRules {
 
     static ArchRule クラスは決めたコンテキストと層に置く(String base) {
         String[] allowed = Stream.concat(
-                        Stream.of(base, base + ".shared.."),
+                        Stream.of(base, base + ".shared..", base + ".tour.."),
                         CONTEXTS.stream().flatMap(context ->
                                 LAYERS.stream().map(layer -> base + "." + context + "." + layer + "..")))
                 .toArray(String[]::new);

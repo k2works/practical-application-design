@@ -4,11 +4,14 @@ import com.example.salesmanagement.retail.domain.売上を起こす;
 import com.example.salesmanagement.retail.domain.店頭販売;
 import com.example.salesmanagement.retail.domain.店頭販売リポジトリ;
 import com.example.salesmanagement.sales.domain.売上リポジトリ;
+import com.example.salesmanagement.tour.GuidedTour;
 import org.springframework.stereotype.Component;
 
 /**
  * 販売を記録し、その売上を計上する。片方だけが残らないように、呼ぶ側のトランザクションで行う。
  */
+@GuidedTour(rank = 60,
+        description = "店頭販売を保存してから、売上を起こして計上する。片方だけが残ることはない。")
 @Component
 public class 記録先 {
 

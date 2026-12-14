@@ -160,6 +160,7 @@ async function 評価し直す() {
 }
 
 /** 確定と、結果を確かめる再送。どちらも同じ確定要求 ID で送る。 */
+// @GuidedTour(rank = 10) 確定を押したところ。送る前に下書きを「確認中」にして端末に保存し、確定要求 ID を付けて API に送る。
 async function 確定する() {
   if (確定中) return;
   確定中 = true;

@@ -3,6 +3,7 @@ package com.example.salesmanagement.retail.application;
 import com.example.salesmanagement.retail.domain.下書き;
 import com.example.salesmanagement.retail.domain.店頭販売リポジトリ;
 import com.example.salesmanagement.retail.domain.記録した販売;
+import com.example.salesmanagement.tour.GuidedTour;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.dao.DuplicateKeyException;
@@ -11,6 +12,8 @@ import org.springframework.stereotype.Service;
 /**
  * 店頭販売を確定する。同じ確定要求 ID の再送は、記録済みの販売を返し、二重に記録しない。
  */
+@GuidedTour(rank = 30,
+        description = "二重記録を防ぐ場所。同じ確定要求 ID が記録済みなら、その結果を返す。初めてなら記録係に任せる。")
 @Service
 public class 店頭販売の確定 {
 

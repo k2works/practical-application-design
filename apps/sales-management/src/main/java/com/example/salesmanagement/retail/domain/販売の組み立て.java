@@ -4,6 +4,7 @@ import com.example.salesmanagement.product.domain.単価;
 import com.example.salesmanagement.product.domain.商品;
 import com.example.salesmanagement.product.domain.商品リポジトリ;
 import com.example.salesmanagement.product.domain.税の扱い;
+import com.example.salesmanagement.tour.GuidedTour;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -13,6 +14,8 @@ import org.jmolecules.ddd.annotation.Service;
 /**
  * 下書きから、その日の単価と税率で販売の明細を組み立てる。
  */
+@GuidedTour(rank = 50,
+        description = "下書きの商品と個数から、その日の単価と税率で明細を作る。売れない商品があれば確定できない。")
 @Service
 public class 販売の組み立て {
 

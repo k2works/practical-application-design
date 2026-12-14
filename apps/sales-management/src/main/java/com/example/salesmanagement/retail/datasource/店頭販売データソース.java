@@ -3,22 +3,25 @@ package com.example.salesmanagement.retail.datasource;
 import com.example.salesmanagement.retail.domain.下書き;
 import com.example.salesmanagement.retail.domain.下書きの行;
 import com.example.salesmanagement.retail.domain.店頭販売;
+import com.example.salesmanagement.retail.domain.店頭販売リポジトリ;
 import com.example.salesmanagement.retail.domain.店頭販売番号;
 import com.example.salesmanagement.retail.domain.記録した販売;
 import com.example.salesmanagement.retail.domain.販売の金額;
+import com.example.salesmanagement.retail.domain.販売明細;
 import com.example.salesmanagement.shared.商品コード;
+import com.example.salesmanagement.shared.操作者の提供;
 import com.example.salesmanagement.shared.金額;
+import com.example.salesmanagement.tour.GuidedTour;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import com.example.salesmanagement.retail.domain.店頭販売リポジトリ;
-import com.example.salesmanagement.retail.domain.販売明細;
-import com.example.salesmanagement.shared.操作者の提供;
 import org.springframework.stereotype.Repository;
 
 /**
  * 店頭販売のデータソース。書くのは追記だけ。
  */
+@GuidedTour(rank = 70,
+        description = "販売の見出しと明細を追記する。更新も削除もしない。確定要求 ID の一意制約が、同時の二重登録を止める。")
 @Repository
 public class 店頭販売データソース implements 店頭販売リポジトリ {
 

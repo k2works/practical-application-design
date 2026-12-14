@@ -6,11 +6,14 @@ import com.example.salesmanagement.sales.domain.売上リポジトリ;
 import com.example.salesmanagement.sales.domain.売上明細;
 import com.example.salesmanagement.shared.採番;
 import com.example.salesmanagement.shared.操作者の提供;
+import com.example.salesmanagement.tour.GuidedTour;
 import org.springframework.stereotype.Repository;
 
 /**
  * 売上のデータソース。追記だけを行う。
  */
+@GuidedTour(rank = 90,
+        description = "売上番号を取り、売上と明細を追記する。ここで順路は終わり、API が販売番号と金額を画面に返す。")
 @Repository
 public class 売上データソース implements 売上リポジトリ {
 

@@ -240,6 +240,23 @@ pitest {
     timestampedReports = false
 }
 
+// コードの印（@GuidedTour）から、順路の文書を作る。
+// 手元の版は docs/assets/tour/ に作り、IDE の Markdown プレビューでソースを開ける相対リンクにする。
+// -PtourRef を渡すと公開の版になる。build/tour/ に作り、ブラウザから IDE を開く jetbrains:// のリンクにする。
+tasks.register<JavaExec>("guidedTour") {
+    group = "documentation"
+    description = "ガイドツアーの文書を生成する"
+    classpath = sourceSets.test.get().runtimeClasspath
+    mainClass = "com.example.salesmanagement.tour.ガイドツアー"
+    val ref = providers.gradleProperty("tourRef")
+    val output = if (ref.isPresent) {
+        layout.buildDirectory.file("tour/guided-tour.md").get().asFile
+    } else {
+        rootDir.resolve("../../docs/assets/tour/guided-tour.md")
+    }
+    args(output.path, ref.getOrElse("case-1/take-1"), if (ref.isPresent) "url" else "relative")
+}
+
 // 設計ドキュメントをコードから生成する（docs/reference/JIG導入ガイド.md）。
 // このプロジェクトのドメインは <コンテキスト>.domain と共有カーネルなので、JIG の既定から変える。
 jig {
