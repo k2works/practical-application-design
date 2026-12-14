@@ -173,6 +173,7 @@ shipment ..o| 売上 : 出荷時・納品時に計上
 | NOTICE | 案内番号 | NT | MONTHLY | 4 | 追加 |
 | REDBLACK | 赤黒処理番号 | RB | MONTHLY | 4 | 追加 |
 | CONSUMER | 最終消費者の取引先コード | CST | SEQUENTIAL | 6 | 追加 |
+| PRODUCT | 商品コード | PD | SEQUENTIAL | 6 | 追加（US-01） |
 | ORDER、SHIPMENT、INVOICE ほか | 受注・出荷・請求ほか | ORD、SHP、INV ほか | 第 11 章のとおり | | Phase 2・3 |
 
 ## 4. マスタ

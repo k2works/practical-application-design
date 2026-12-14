@@ -1,6 +1,8 @@
 # Docs Update Log
 
 ## 2026-12-14
+* **Update**: E2E の実行時期を統一。主要な E2E（E-1・E-6）と受け入れテストはマージ前、残りは夜間（[テスト戦略](/design/test_strategy.md)）（claude-code/claude-sonnet-5-5）
+* **Update**: [IT1 Bolt 計画](/development/iteration_plan-1.md) と関連文書を整合性検証の指摘で修正。初期データの Bolt 1-4、商品コードの採番、設計図、CI の受け入れテスト、祝日を反映（claude-code/claude-sonnet-5-5）
 * **Creation**: [IT1 Bolt 計画](/development/iteration_plan-1.md) を作成（status: draft）。前提の Bolt 1〜2（1 月）と IT1 の Bolt 3〜7、デモ項目の Gherkin、対象範囲の設計図を定義（claude-code/claude-sonnet-5-5）
 * **Creation**: [開発戦略](/development/development_strategy.md) を作成（status: draft）。IT1〜IT2 はアウトサイドイン、IT3〜IT4 はインサイドアウト、IT5 はアウトサイドイン。BDD を採用し（Cucumber-JVM、日本語 Gherkin）、Living Documentation は軽く採用する。テスト戦略・技術スタック・ADR-007 にも反映（claude-code/claude-sonnet-5-5）
 * **Update**: [インセプションデッキ](/strategy/inception-deck.md) のタイムラインと[リリース計画](/development/release_plan.md)を、Phase 0 の 12 月開始に合わせて 2 か月後ろへ移した（MVP は 2027 年 4 月末）（claude-code/claude-sonnet-5-5）
