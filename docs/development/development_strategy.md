@@ -78,6 +78,7 @@ stop
 | :--- | :--- |
 | `./gradlew installBrowsers` | E2E 用のブラウザを取得する（最初の 1 回） |
 | `./gradlew e2eTest` | ブラウザの E2E を実行する（H2。Docker は不要） |
+| `./gradlew acceptanceWip` | 未完成（`@wip`）の受け入れシナリオだけを実行する。`test` と CI は `@wip` を除く |
 | `./gradlew postgresTest` | 権限と制約を PostgreSQL で検証する（Docker が必要）。スキーマや SQL を変えたら実行する |
 | `./gradlew pitest` | ドメインの変異テスト。時間がかかるため `check` に含めない |
 

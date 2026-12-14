@@ -1,0 +1,114 @@
+package com.example.salesmanagement.steps;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.io.IOException;
+import java.net.CookieManager;
+import java.net.URI;
+import java.net.URLEncoder;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
+/**
+ * 利用者 1 人の端末。Cookie と CSRF のトークンを持ち、画面と API を HTTP で呼ぶ。
+ *
+ * <p>呼び出しの形はここだけに置く。商品と販売の API の形は仮で、作る Bolt で確定する。
+ */
+final class 店舗の端末 {
+
+    private static final Pattern CSRF = Pattern.compile("name=\"_csrf\"[^>]*value=\"([^\"]+)\"");
+
+    private final String baseUrl;
+    private final HttpClient client = HttpClient.newBuilder()
+            .cookieHandler(new CookieManager())
+            .build();
+    private final JsonMapper json = JsonMapper.shared();
+
+    店舗の端末(int port) {
+        this.baseUrl = "http://localhost:" + port;
+    }
+
+    void ログインする(String loginId, String password) throws IOException, InterruptedException {
+        HttpResponse<String> page = 画面を開く("/login");
+        assertThat(page.statusCode()).as("ログインの画面 GET /login").isEqualTo(200);
+        String form = "username=" + encode(loginId) + "&password=" + encode(password)
+                + "&_csrf=" + encode(トークン(page.body()));
+        HttpResponse<String> response = send(request("/login")
+                .header("Content-Type", "application/x-www-form-urlencoded")
+                .POST(HttpRequest.BodyPublishers.ofString(form)));
+        assertThat(response.headers().firstValue("Location").orElse(""))
+                .as("ログインに成功した後の遷移先")
+                .endsWith("/retail-sales");
+    }
+
+    HttpResponse<String> 画面を開く(String path) throws IOException, InterruptedException {
+        return send(request(path).GET());
+    }
+
+    /** 加工品を、個数売り・常温・外税・軽減税率で登録し、商品コードを返す。 */
+    String 加工品を登録する(String 商品名, int 単価) throws IOException, InterruptedException {
+        String body = json.createObjectNode()
+                .put("name", 商品名)
+                .put("kana", "はむ")
+                .put("category", "加工品")
+                .put("saleUnit", "個数売り")
+                .put("temperatureZone", "冷蔵")
+                .put("taxType", "外税")
+                .put("taxRateType", "軽減税率")
+                .put("rounding", "切り捨て")
+                .put("retailUnitPrice", 単価)
+                .toString();
+        return 成功した応答(更新する("/api/v1/products", body), "商品の登録").path("productCode").asString();
+    }
+
+    String 商品を検索する(String 名称) throws IOException, InterruptedException {
+        JsonNode products = 成功した応答(
+                send(request("/api/v1/products?name=" + encode(名称)).GET()), "商品の検索");
+        assertThat(products.path(0).path("name").asString()).isEqualTo(名称);
+        return products.path(0).path("productCode").asString();
+    }
+
+    /** 販売を確定する。同じ確定要求 ID と内容で呼ぶと、再送になる。 */
+    JsonNode 販売を確定する(String 確定要求ID, String 商品コード, int 個数) throws IOException, InterruptedException {
+        var body = json.createObjectNode().put("requestId", 確定要求ID);
+        body.putArray("lines").addObject().put("productCode", 商品コード).put("quantity", 個数);
+        return 成功した応答(更新する("/api/v1/retail-sales", body.toString()), "販売の確定");
+    }
+
+    private HttpResponse<String> 更新する(String path, String body) throws IOException, InterruptedException {
+        String token = トークン(画面を開く("/retail-sales").body());
+        return send(request(path)
+                .header("Content-Type", "application/json")
+                .header("X-CSRF-TOKEN", token)
+                .POST(HttpRequest.BodyPublishers.ofString(body)));
+    }
+
+    private JsonNode 成功した応答(HttpResponse<String> response, String 操作) {
+        assertThat(response.statusCode()).as("%sの応答", 操作).isBetween(200, 299);
+        return json.readTree(response.body());
+    }
+
+    private HttpRequest.Builder request(String path) {
+        return HttpRequest.newBuilder(URI.create(baseUrl + path));
+    }
+
+    private HttpResponse<String> send(HttpRequest.Builder request) throws IOException, InterruptedException {
+        return client.send(request.build(), HttpResponse.BodyHandlers.ofString());
+    }
+
+    private static String トークン(String html) {
+        Matcher matcher = CSRF.matcher(html);
+        assertThat(matcher.find()).as("画面の CSRF のトークン").isTrue();
+        return matcher.group(1);
+    }
+
+    private static String encode(String value) {
+        return URLEncoder.encode(value, StandardCharsets.UTF_8);
+    }
+}

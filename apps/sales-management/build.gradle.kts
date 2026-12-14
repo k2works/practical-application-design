@@ -65,8 +65,18 @@ tasks.withType<Test>().configureEach {
 
 // test は Java だけで動く。PostgreSQL に固有の検証（権限、制約）は Docker を使う postgresTest、
 // ブラウザを使う検証は e2eTest で行う。
+// 未完成の受け入れシナリオには @wip を付け、junit-platform.properties で check と CI から除く。
 tasks.test {
     useJUnitPlatform { excludeTags("postgres", "e2e") }
+}
+
+tasks.register<Test>("acceptanceWip") {
+    group = "verification"
+    description = "未完成（@wip）の受け入れシナリオだけを実行する。失敗する間は、次に作るものを示す"
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    include("**/AcceptanceTest.class")
+    systemProperty("cucumber.filter.tags", "@wip")
 }
 
 val postgresTest = tasks.register<Test>("postgresTest") {
