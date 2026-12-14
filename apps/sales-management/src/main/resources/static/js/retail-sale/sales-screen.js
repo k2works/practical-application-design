@@ -1,0 +1,161 @@
+// @ts-check
+/** 店頭販売の画面。DOM を触るのはここだけ。金額と確定の可否は、サーバーの応答を表示する。 */
+import { 下書きの保持 } from './draft-store.js';
+import * as api from './sales-api.js';
+
+const 要素 = (/** @type {string} */ id) => /** @type {any} */ (document.getElementById(id));
+const 円 = (/** @type {number} */ 額) => `${額.toLocaleString('ja-JP')} 円`;
+
+const 画面 = 要素('retail-sale');
+const 保持 = new 下書きの保持({
+  storage: window.localStorage,
+  利用者: 画面.dataset.user,
+  営業日: 画面.dataset.businessDate,
+});
+
+let 選んだ商品 = null;
+let 検索中止 = new AbortController();
+let 評価中止 = new AbortController();
+let 確定中 = false;
+
+function 要素を作る(tag, text) {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  return node;
+}
+
+function 案内する(文) {
+  要素('message').textContent = 文;
+}
+
+async function 検索する() {
+  検索中止.abort();
+  検索中止 = new AbortController();
+  const signal = 検索中止.signal;
+  const 名称 = 要素('search').value.trim();
+  if (!名称) {
+    要素('candidates').replaceChildren();
+    return;
+  }
+  try {
+    const 商品一覧 = await api.商品を探す(名称, signal);
+    要素('candidates').replaceChildren(...商品一覧.map(候補の行));
+  } catch (失敗) {
+    if (!signal.aborted) 案内する('読み込めませんでした。もう一度入力してください');
+  }
+}
+
+function 候補の行(商品) {
+  const button = 要素を作る('button', `${商品.name}　${円(商品.unitPrice)}／個`);
+  button.type = 'button';
+  button.addEventListener('click', () => {
+    選んだ商品 = 商品;
+    要素('selected').textContent = 商品.name;
+    要素('quantity').value = '1';
+    要素('add').disabled = false;
+  });
+  const item = document.createElement('li');
+  item.append(button);
+  return item;
+}
+
+function 明細に加える() {
+  const 個数 = Number(要素('quantity').value);
+  if (!選んだ商品 || !Number.isInteger(個数) || 個数 < 1) {
+    案内する('個数は 1 以上の整数で入力してください');
+    return;
+  }
+  保持.明細を加える({ productCode: 選んだ商品.productCode, name: 選んだ商品.name, quantity: 個数 });
+  案内する('');
+  評価し直す();
+}
+
+/** 明細を描く。金額は評価の応答があるときだけ出す。 */
+function 明細を描く(評価) {
+  const 行 = 保持.下書き.lines.map((明細, 位置) => {
+    const tr = document.createElement('tr');
+    const 金額 = 評価?.lines[位置]?.amount;
+    const 削除 = 要素を作る('button', '削除');
+    削除.type = 'button';
+    削除.addEventListener('click', () => {
+      保持.明細を削除する(位置);
+      評価し直す();
+    });
+    const 操作 = document.createElement('td');
+    操作.append(削除);
+    tr.append(
+      要素を作る('td', 明細.name),
+      要素を作る('td', `${明細.quantity} 個`),
+      要素を作る('td', 金額 === undefined ? '計算中' : 円(金額)),
+      操作,
+    );
+    return tr;
+  });
+  要素('lines').replaceChildren(...行);
+}
+
+async function 評価し直す() {
+  評価中止.abort();
+  評価中止 = new AbortController();
+  const signal = 評価中止.signal;
+  要素('confirm').disabled = true;
+  明細を描く();
+  try {
+    const 評価 = await api.評価する(保持.要求(), signal);
+    明細を描く(評価);
+    要素('tax').textContent = 円(評価.tax);
+    要素('total').textContent = 円(評価.totalIncludingTax);
+    要素('reason').textContent = 評価.reasons.join('、');
+    要素('confirm').disabled = !評価.confirmable;
+  } catch (失敗) {
+    if (!signal.aborted) 要素('reason').textContent = `金額を確認できません。${失敗.message}`;
+  }
+}
+
+async function 確定する() {
+  if (確定中) return;
+  確定中 = true;
+  要素('confirm').disabled = true;
+  try {
+    完了を表示する(await api.確定する(保持.要求()));
+  } catch (失敗) {
+    案内する(失敗.message);
+    要素('confirm').disabled = false;
+  } finally {
+    確定中 = false;
+  }
+}
+
+function 完了を表示する(販売) {
+  保持.破棄する();
+  案内する('');
+  要素('sale-number').textContent = 販売.saleNumber;
+  要素('sale-total').textContent = 円(販売.totalIncludingTax);
+  要素('entry').hidden = true;
+  要素('completed').hidden = false;
+}
+
+function 次の販売へ() {
+  選んだ商品 = null;
+  要素('search').value = '';
+  要素('candidates').replaceChildren();
+  要素('selected').textContent = '';
+  要素('add').disabled = true;
+  要素('completed').hidden = true;
+  要素('entry').hidden = false;
+  評価し直す();
+}
+
+要素('search').addEventListener('input', 検索する);
+要素('add').addEventListener('click', 明細に加える);
+要素('confirm').addEventListener('click', 確定する);
+要素('next').addEventListener('click', 次の販売へ);
+要素('abort').addEventListener('click', () => 要素('abort-dialog').showModal());
+要素('abort-keep').addEventListener('click', () => 要素('abort-dialog').close());
+要素('abort-discard').addEventListener('click', () => {
+  要素('abort-dialog').close();
+  保持.破棄する();
+  次の販売へ();
+});
+
+評価し直す();
