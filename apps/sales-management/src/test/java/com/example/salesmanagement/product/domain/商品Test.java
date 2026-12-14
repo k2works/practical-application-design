@@ -54,4 +54,12 @@ class 商品Test {
         assertThat(条件.有効な単価(販路.直営小売, 開始日)).contains(new 単価(new 金額(1200)));
         assertThat(条件.有効な単価(販路.EC, 開始日)).isEmpty();
     }
+
+    @ParameterizedTest
+    @CsvSource({"食肉, 商品, true", "加工品, 製品, true", "総菜, 製品, false", "半調理品, 製品, true", "ギフトセット, 製品, true"})
+    void 区分は会計上の扱いと在庫管理の有無を持つ(商品区分 区分, String 会計区分, boolean 在庫を管理する) {
+        assertThat(区分.会計区分()).isEqualTo(会計区分);
+        assertThat(区分.在庫を管理する()).isEqualTo(在庫を管理する);
+    }
+
 }

@@ -1,6 +1,7 @@
 package com.example.salesmanagement.retail.presentation;
 
 import com.example.salesmanagement.retail.domain.下書きの評価;
+import com.example.salesmanagement.retail.domain.販売の金額;
 import com.example.salesmanagement.retail.domain.販売明細;
 import java.util.List;
 import java.util.stream.StreamSupport;
@@ -17,11 +18,12 @@ public record 下書きの応答(
     }
 
     public static 下書きの応答 から(下書きの評価 評価) {
+        販売の金額 金額 = 評価.明細().金額();
         return new 下書きの応答(
                 StreamSupport.stream(評価.明細().spliterator(), false).map(下書きの応答::明細).toList(),
-                評価.明細().金額の合計().円(),
-                評価.明細().消費税の合計().円(),
-                評価.明細().税込の合計().円(),
+                金額.本体().円(),
+                金額.消費税().円(),
+                金額.税込().円(),
                 評価.確定できる(),
                 評価.理由().理由());
     }

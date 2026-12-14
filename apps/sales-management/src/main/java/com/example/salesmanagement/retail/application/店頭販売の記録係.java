@@ -5,7 +5,6 @@ import com.example.salesmanagement.retail.domain.下書きの評価;
 import com.example.salesmanagement.retail.domain.店頭販売;
 import com.example.salesmanagement.retail.domain.記録した販売;
 import com.example.salesmanagement.retail.domain.販売の組み立て;
-import com.example.salesmanagement.retail.domain.販売の金額;
 import com.example.salesmanagement.shared.業務ルール違反;
 import java.time.Clock;
 import java.time.LocalDateTime;
@@ -41,9 +40,6 @@ public class 店頭販売の記録係 {
         店頭販売 販売 = new 店頭販売(
                 番号と人.番号(今.toLocalDate()), 番号と人.記録(確定要求ID, 今), 評価.明細());
         記録先.記録する(販売);
-        return new 記録した販売(
-                販売.番号(),
-                下書き,
-                new 販売の金額(販売.明細().金額の合計(), 販売.明細().消費税の合計(), 販売.明細().税込の合計()));
+        return new 記録した販売(販売.番号(), 下書き, 販売.明細().金額());
     }
 }

@@ -2,9 +2,11 @@ package com.example.salesmanagement.retail.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.tuple;
 
 import com.example.salesmanagement.product.domain.単価;
 import com.example.salesmanagement.sales.domain.売上;
+import com.example.salesmanagement.sales.domain.売上明細;
 import com.example.salesmanagement.shared.円未満の丸め方;
 import com.example.salesmanagement.shared.商品コード;
 import com.example.salesmanagement.shared.業務ルール違反;
@@ -75,8 +77,22 @@ class 店頭販売Test {
 
         assertThat(売上.伝票().販路()).isEqualTo(販路.直営小売);
         assertThat(売上.伝票().計上日()).isEqualTo(販売日時.toLocalDate());
-        assertThat(売上.伝票().元伝票番号()).isEqualTo("TS-20270208-0001");
+        assertThat(売上.伝票().元の販売番号()).isEqualTo("TS-20270208-0001");
         assertThat(売上.明細().税込の合計()).isEqualTo(new 金額(2592));
+    }
+
+    @Test
+    void 明細ごとに税区分と税率と消費税額を引き継ぐ() {
+        店頭販売 販売 = new 店頭販売(番号(), 販売の記録(), new 販売明細の集まり(
+                List.of(明細(税区分.外税, "0.08", 2, 1200), 明細(税区分.内税, "0.08", 1, 1000))));
+
+        売上 売上 = new 売上を起こす().店頭販売から(販売);
+
+        assertThat(売上.明細())
+                .extracting(売上明細::行番号, 売上明細::税区分, 売上明細::消費税率, 売上明細::消費税額)
+                .containsExactly(
+                        tuple(1, 税区分.外税, new BigDecimal("0.08"), new 金額(192)),
+                        tuple(2, 税区分.内税, new BigDecimal("0.08"), new 金額(74)));
     }
 
     private static 店頭販売番号 番号() {

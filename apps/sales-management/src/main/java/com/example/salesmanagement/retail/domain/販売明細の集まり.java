@@ -18,6 +18,11 @@ public record 販売明細の集まり(List<販売明細> 明細) implements Ite
         return 明細.isEmpty();
     }
 
+    /** 本体、消費税、税込の合計の組。 */
+    public 販売の金額 金額() {
+        return new 販売の金額(金額の合計(), 消費税の合計(), 税込の合計());
+    }
+
     public 金額 金額の合計() {
         return 合計(販売明細::金額);
     }

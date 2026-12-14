@@ -15,7 +15,11 @@ public interface 商品Mapper {
 
     long 採番の現在値();
 
-    void 商品を登録する(@Param("行") 商品の行 行, @Param("操作者") String 操作者);
+    void 商品を登録する(
+            @Param("行") 商品の行 行,
+            @Param("会計区分") String 会計区分,
+            @Param("在庫の管理") boolean 在庫の管理,
+            @Param("操作者") String 操作者);
 
     void 単価を登録する(@Param("行") 商品の行 行, @Param("操作者") String 操作者);
 
