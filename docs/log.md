@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-14
+* **Creation**: IT1 の Bolt 4-2 と Bolt 5 の計画（claude-code/claude-sonnet-5-5）
 * **Creation**: IT1 の Bolt 4-1 の計画（claude-code/claude-sonnet-5-5）
 * **Update**: JIG ドキュメントと ER 図を公開時に `docs/assets/` へ生成し、入口からリンクした（claude-code/claude-sonnet-5-5）
 * **Update**: オブジェクト指向開発ガイドの PMD ルールと、SonarQube の解析の設定を追加。Quality Gate は成功（claude-code/claude-sonnet-5-5）
