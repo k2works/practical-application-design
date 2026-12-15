@@ -64,3 +64,4 @@ sources:
 | PostgreSQL | アプリケーション用の利用者で対応を変えて戻せる |
 | `check`、`e2eTest`、`postgresTest` | 成功 |
 | SonarQube | PASS |
+| テストの失敗の確認 | 実装の前に確かめたのは、テストのコンパイルの失敗だけ。テストを実行しての失敗は確かめていない |
