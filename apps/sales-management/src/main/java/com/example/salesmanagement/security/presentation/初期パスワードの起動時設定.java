@@ -3,7 +3,7 @@ package com.example.salesmanagement.security.presentation;
 import com.example.salesmanagement.security.application.初期パスワードの設定;
 import com.example.salesmanagement.security.domain.ログインID;
 import com.example.salesmanagement.security.domain.ログインIDの一覧;
-import com.example.salesmanagement.security.domain.初期パスワード;
+import com.example.salesmanagement.security.domain.パスワード;
 import com.example.salesmanagement.tour.MustSee;
 import java.security.SecureRandom;
 import java.util.Base64;
@@ -49,11 +49,11 @@ public class 初期パスワードの起動時設定 implements ApplicationRunne
         }
     }
 
-    private Optional<初期パスワード> 渡された値(ログインID ログインID) {
+    private Optional<パスワード> 渡された値(ログインID ログインID) {
         boolean 開発環境 = environment.getProperty("sales.initial-passwords-random", Boolean.class, false);
         String 値 = environment.getProperty("sales.initial-passwords." + ログインID.値());
-        Optional<初期パスワード> パスワード = Optional.ofNullable(値)
-                .map(渡された -> new 初期パスワード(ログインID, 渡された))
+        Optional<パスワード> パスワード = Optional.ofNullable(値)
+                .map(渡された -> new パスワード(ログインID, 渡された))
                 .or(() -> 開発環境 ? Optional.of(作った値(ログインID)) : Optional.empty());
         // 公開する環境は、明示して許さない限り、パスワードを画面に出さない。
         boolean 渡した値も入力する =
@@ -65,13 +65,13 @@ public class 初期パスワードの起動時設定 implements ApplicationRunne
         return パスワード;
     }
 
-    private 初期パスワード 作った値(ログインID ログインID) {
+    private パスワード 作った値(ログインID ログインID) {
         byte[] bytes = new byte[作る値のバイト数];
         random.nextBytes(bytes);
         String 値 = Base64.getUrlEncoder().encodeToString(bytes);
         if (LOG.isInfoEnabled()) {
             LOG.info("開発環境の初期パスワード: {} = {}", ログインID.値(), 値);
         }
-        return new 初期パスワード(ログインID, 値);
+        return new パスワード(ログインID, 値);
     }
 }

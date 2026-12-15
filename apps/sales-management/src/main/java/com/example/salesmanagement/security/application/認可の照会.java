@@ -36,6 +36,13 @@ public class 認可の照会 {
                 .orElseGet(Set::of);
     }
 
+    /** 有効な利用者が、初回のパスワードをまだ設定していない。 */
+    public boolean 初回設定が必要か(ログインID ログインID) {
+        return 利用者一覧.利用者を探す(ログインID)
+                .filter(利用者 -> 利用者.有効() && !利用者.初回設定済())
+                .isPresent();
+    }
+
     public boolean 許すか(ログインID ログインID, 操作 操作) {
         return 利用者一覧.利用者を探す(ログインID)
                 .filter(利用者 -> ポリシー.許すか(利用者, 操作, 権限一覧.役割操作権限を読む()))

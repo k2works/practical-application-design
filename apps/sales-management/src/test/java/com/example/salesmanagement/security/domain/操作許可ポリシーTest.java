@@ -36,7 +36,15 @@ class 操作許可ポリシーTest {
         assertThat(ポリシー.許すか(利用者(利用者状態.停止, 役割.店舗スタッフ), 操作.店頭販売, 権限)).isFalse();
     }
 
+    @Test
+    void 初回のパスワードを設定するまでどの操作もできない() {
+        利用者 設定前 = new 利用者(new ログインID("x"), new パスワードハッシュ("{bcrypt}dummy"), 利用者状態.有効,
+                役割の集まり.of(役割.店舗スタッフ), ログインの失敗.なし(), false);
+
+        assertThat(ポリシー.許すか(設定前, 操作.店頭販売, 権限)).isFalse();
+    }
+
     private static 利用者 利用者(利用者状態 状態, 役割... 役割) {
-        return new 利用者(new ログインID("x"), new パスワードハッシュ("{bcrypt}dummy"), 状態, 役割の集まり.of(役割), ログインの失敗.なし());
+        return new 利用者(new ログインID("x"), new パスワードハッシュ("{bcrypt}dummy"), 状態, 役割の集まり.of(役割), ログインの失敗.なし(), true);
     }
 }

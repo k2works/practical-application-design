@@ -2,7 +2,7 @@ package com.example.salesmanagement.security.datasource;
 
 import com.example.salesmanagement.security.domain.パスワードの暗号化;
 import com.example.salesmanagement.security.domain.パスワードハッシュ;
-import com.example.salesmanagement.security.domain.初期パスワード;
+import com.example.salesmanagement.security.domain.パスワード;
 import com.example.salesmanagement.tour.MustSee;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -19,7 +19,12 @@ public class パスワードの暗号化の実装 implements パスワードの�
     private final PasswordEncoder encoder = PasswordEncoderFactories.createDelegatingPasswordEncoder();
 
     @Override
-    public パスワードハッシュ 暗号化する(初期パスワード パスワード) {
+    public パスワードハッシュ 暗号化する(パスワード パスワード) {
         return new パスワードハッシュ(encoder.encode(パスワード.値()));
+    }
+
+    @Override
+    public boolean 一致する(パスワード パスワード, パスワードハッシュ ハッシュ) {
+        return encoder.matches(パスワード.値(), ハッシュ.値());
     }
 }

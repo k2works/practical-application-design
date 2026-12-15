@@ -156,6 +156,7 @@ rest --> app
 | 提案、案内 | `/proposals`、`/campaigns` |
 | 商品一覧、商品登録、ギフトセット | `/products`、`/products/new`、`/gift-sets` |
 | 売上 | `/sales-dashboard` |
+| 初回のパスワード設定 | `/password` |
 | 利用者、役割と操作の対応 | `/users`、`/permissions` |
 | 監査ログ | `/audit-logs` |
 

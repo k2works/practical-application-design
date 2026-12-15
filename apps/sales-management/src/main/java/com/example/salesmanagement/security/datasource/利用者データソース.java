@@ -35,7 +35,8 @@ public class 利用者データソース implements 利用者リポジトリ {
                         new 役割の集まり(mapper.役割を探す(ログインID.値()).stream()
                                 .map(役割::名称から)
                                 .collect(Collectors.toSet())),
-                        new ログインの失敗(行.連続失敗回数(), 行.ロック日時())));
+                        new ログインの失敗(行.連続失敗回数(), 行.ロック日時()),
+                        行.初回設定済()));
     }
 
     @Override
@@ -47,6 +48,11 @@ public class 利用者データソース implements 利用者リポジトリ {
     @Override
     public void ログインの失敗を残す(ログインID ログインID, ログインの失敗 失敗) {
         mapper.失敗を残す(ログインID.値(), 失敗);
+    }
+
+    @Override
+    public void パスワードを決めて残す(ログインID ログインID, パスワードハッシュ ハッシュ) {
+        mapper.パスワードを決めて残す(ログインID.値(), ハッシュ.値());
     }
 
     @Override

@@ -4,7 +4,7 @@
 
   <select id="利用者を探す" resultType="com.example.salesmanagement.security.datasource.利用者の行">
     SELECT "ログインID", "パスワードハッシュ", CAST("利用者状態" AS VARCHAR) AS "利用者状態",
-      "連続失敗回数", "ロック日時"
+      "連続失敗回数", "ロック日時", "初回設定済"
     FROM "利用者マスタ"
     WHERE "ログインID" = #{loginId}
   </select>
@@ -40,6 +40,15 @@
         "ロック日時" = #{失敗.ロック日時,jdbcType=TIMESTAMP},
         "更新日時" = CURRENT_TIMESTAMP,
         "更新者" = 'system'
+    WHERE "ログインID" = #{loginId}
+  </update>
+  <update id="パスワードを決めて残す">
+    UPDATE "利用者マスタ"
+    SET "パスワードハッシュ" = #{hash},
+        "初回設定済" = TRUE,
+        "更新日時" = CURRENT_TIMESTAMP,
+        "更新者" = #{loginId},
+        "バージョン" = "バージョン" + 1
     WHERE "ログインID" = #{loginId}
   </update>
 </mapper>
