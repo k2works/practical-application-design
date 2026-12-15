@@ -5,6 +5,7 @@ import com.example.salesmanagement.security.domain.ログインID;
 import com.example.salesmanagement.security.domain.ログインIDの一覧;
 import com.example.salesmanagement.security.domain.パスワード;
 import com.example.salesmanagement.shared.annotation.livingdocument.MustSee;
+import java.util.Arrays;
 import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -55,10 +56,15 @@ public class 初期パスワードの起動時設定 implements ApplicationRunne
         boolean 渡した値も入力する =
                 environment.getProperty("sales.login.prefill-given-password", Boolean.class, false);
         if ((開発環境 || 渡した値も入力する)
-                && ログインID.値().equals(environment.getProperty("sales.login.prefill-login-id"))) {
+                && 選べる利用者(ログインID)) {
             パスワード.ifPresent(設定する値 -> 入力済みの値.覚える(ログインID.値(), 設定する値.値()));
         }
         return パスワード;
+    }
+
+    private boolean 選べる利用者(ログインID ログインID) {
+        String 一覧 = environment.getProperty("sales.login.prefill-login-ids", "");
+        return Arrays.asList(一覧.split(",")).contains(ログインID.値());
     }
 
     private パスワード 作った値(ログインID ログインID) {

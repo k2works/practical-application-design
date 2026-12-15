@@ -7,7 +7,7 @@
   <style>
     body { font-family: sans-serif; max-width: 24rem; margin: 3rem auto; padding: 0 1rem; }
     label { display: block; margin-top: 1rem; }
-    input, button { box-sizing: border-box; width: 100%; min-height: 3rem; font-size: 1.125rem; }
+    input, button, select { box-sizing: border-box; width: 100%; min-height: 3rem; font-size: 1.125rem; }
     button { margin-top: 1.5rem; }
   </style>
 </head>
@@ -17,11 +17,22 @@
   <p th:if="${param.locked}" role="alert">続けて失敗したため、しばらくログインできません。時間をおくか、専務に解除を依頼してください。</p>
   <p th:if="${param.logout}" role="status">ログアウトしました。</p>
   <form th:action="@{/login}" method="post">
+    <label for="account" th:if="${!#lists.isEmpty(accounts)}">利用者を選ぶ</label>
+    <select id="account" th:if="${!#lists.isEmpty(accounts)}">
+      <option th:each="a : ${accounts}" th:value="${a.loginId()}" th:attr="data-password=${a.password()}"
+              th:text="${a.loginId()}" th:selected="${a.loginId() == loginId}"></option>
+    </select>
     <label for="username">ログイン ID</label>
     <input id="username" name="username" th:value="${loginId}" autocomplete="username" autocapitalize="none" required autofocus>
     <label for="password">パスワード</label>
     <input id="password" name="password" type="password" th:value="${password}" autocomplete="current-password" required>
     <button type="submit">ログイン</button>
   </form>
+  <script th:if="${!#lists.isEmpty(accounts)}">
+    document.getElementById('account').addEventListener('change', function (e) {
+      document.getElementById('username').value = e.target.value;
+      document.getElementById('password').value = e.target.selectedOptions[0].dataset.password;
+    });
+  </script>
 </body>
 </html>

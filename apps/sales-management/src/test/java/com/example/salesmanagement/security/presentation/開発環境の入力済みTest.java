@@ -34,6 +34,13 @@ class 開発環境の入力済みTest {
         mvc.perform(formLogin().user(loginId).password(password)).andExpect(authenticated());
     }
 
+    @Test
+    void 専務と店舗スタッフを選べる() throws Exception {
+        String 画面 = mvc.perform(get("/login")).andReturn().getResponse().getContentAsString();
+
+        assertThat(画面).contains("利用者を選ぶ").contains("value=\"senmu\"").contains("value=\"staff\"");
+    }
+
     private static String 入力済みの値(String html, String 項目) {
         Matcher matcher = Pattern.compile("name=\"" + 項目 + "\"[^>]*value=\"([^\"]+)\"").matcher(html);
         assertThat(matcher.find()).as("%s の入力済みの値", 項目).isTrue();
