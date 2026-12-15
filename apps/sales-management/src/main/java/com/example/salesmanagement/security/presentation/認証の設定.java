@@ -43,13 +43,13 @@ public class 認証の設定 {
                     requests.requestMatchers("/actuator/health", "/actuator/health/**").permitAll();
                     // エラーの画面への内部の転送は、元の要求で判定済み。
                     requests.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll();
-                    requests.requestMatchers("/js/**").authenticated();
+                    requests.requestMatchers("/", "/js/**", "/css/**").authenticated();
                     画面の権限.一覧.forEach(権限 -> requests
                             .requestMatchers(権限.方式(), 権限.パス())
                             .access(操作の判定(認可, 権限.操作())));
                     requests.anyRequest().denyAll();
                 })
-                .formLogin(form -> form.loginPage("/login").defaultSuccessUrl("/retail-sales").permitAll())
+                .formLogin(form -> form.loginPage("/login").defaultSuccessUrl("/").permitAll())
                 // ログアウトの後の画面は、ログインせずに開く。
                 .logout(LogoutConfigurer::permitAll)
                 // 画面はログインの画面へ移し、API は移さずに 401 を返す。

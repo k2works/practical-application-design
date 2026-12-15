@@ -68,8 +68,8 @@ class 認可Test {
 
     @BeforeEach
     void 役割ごとの利用者を用意する() {
-        初期の対応.keySet().forEach(役割 -> 利用者を用意する(ログインID(役割), 役割, "有効"));
-        利用者を用意する("authz-stopped", "管理者", "停止");
+        初期の対応.keySet().forEach(役割 -> 利用者の準備.用意する(jdbc, ログインID(役割), "有効", 役割));
+        利用者の準備.用意する(jdbc, "authz-stopped", "停止", "管理者");
     }
 
     static Stream<Arguments> 役割と要求() {
@@ -104,23 +104,6 @@ class 認可Test {
 
     private static String ログインID(String 役割) {
         return "authz-" + 役割.replace(" ", "");
-    }
-
-    private void 利用者を用意する(String loginId, String 役割, String 状態) {
-        Integer 件数 = jdbc.queryForObject(
-                "SELECT count(*) FROM \"利用者マスタ\" WHERE \"ログインID\" = ?", Integer.class, loginId);
-        if (件数 != null && 件数 > 0) {
-            return;
-        }
-        String 社員コード = "T" + Integer.toHexString(loginId.hashCode());
-        社員コード = 社員コード.substring(0, Math.min(10, 社員コード.length()));
-        jdbc.update("INSERT INTO \"社員マスタ\" (\"社員コード\", \"社員名\", \"部門コード\", \"開始日\", \"作成者\", \"更新者\")"
-                + " VALUES (?, ?, '121000', DATE '2027-01-01', 'test', 'test')", 社員コード, loginId);
-        jdbc.update("INSERT INTO \"利用者マスタ\" (\"ログインID\", \"社員コード\", \"パスワードハッシュ\", \"利用者状態\","
-                + " \"初回設定済\", \"作成者\", \"更新者\") VALUES (?, ?, '{noop}x', ?, TRUE, 'test', 'test')",
-                loginId, 社員コード, 状態);
-        jdbc.update("INSERT INTO \"利用者役割\" (\"利用者ID\", \"役割\", \"作成者\", \"更新者\")"
-                + " SELECT \"利用者ID\", ?, 'test', 'test' FROM \"利用者マスタ\" WHERE \"ログインID\" = ?", 役割, loginId);
     }
 
     record 要求(String 方式, String パス, String 操作) {

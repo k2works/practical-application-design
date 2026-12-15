@@ -1,0 +1,80 @@
+package com.example.salesmanagement.security.presentation;
+
+import com.example.salesmanagement.security.application.認可の照会;
+import com.example.salesmanagement.security.domain.ログインID;
+import com.example.salesmanagement.security.domain.操作;
+import jakarta.servlet.http.HttpServletRequest;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Component;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
+
+/**
+ * 役割で使える画面だけを並べるメニュー（UI 設計 5.1）。テンプレートから参照する。
+ */
+@Component("menu")
+public class メニュー {
+
+    /** 並びは、店舗のタブの順、専務の画面の順。 */
+    private static final List<画面> 画面一覧 = List.of(
+            new 画面("販売", "/retail-sales", 操作.店頭販売),
+            new 画面("顧客", "/customers", 操作.顧客),
+            new 画面("提案", "/proposals", 操作.提案),
+            new 画面("取消", "/retail-sales/cancel", 操作.販売の取消),
+            new 画面("案内", "/campaigns", 操作.案内),
+            new 画面("商品", "/products", 操作.商品の管理),
+            new 画面("ギフトセット", "/gift-sets", 操作.商品の管理),
+            new 画面("売上", "/sales-dashboard", 操作.売上の参照),
+            new 画面("利用者・権限", "/users", 操作.利用者の管理),
+            new 画面("監査ログ", "/audit-logs", 操作.監査ログの参照));
+
+    private final 認可の照会 認可;
+
+    public メニュー(認可の照会 認可) {
+        this.認可 = 認可;
+    }
+
+    public String ログインID() {
+        // メニューは認証が必要な画面にだけ出る。
+        return Objects.requireNonNull(SecurityContextHolder.getContext().getAuthentication()).getName();
+    }
+
+    public List<項目> 項目() {
+        List<画面> 使える画面 = 使える画面();
+        Optional<画面> 現在の画面 = 現在の画面(使える画面);
+        return 使える画面.stream()
+                .map(画面 -> new 項目(画面.名前(), 画面.パス(), 現在の画面.filter(画面::equals).isPresent()))
+                .toList();
+    }
+
+    /** ログイン後に開く画面。使える画面がなければ空。 */
+    Optional<String> 最初の画面() {
+        return 使える画面().stream().findFirst().map(画面::パス);
+    }
+
+    private List<画面> 使える画面() {
+        Set<操作> 使える操作 = 認可.使える操作(new ログインID(ログインID()));
+        return 画面一覧.stream().filter(画面 -> 使える操作.contains(画面.操作())).toList();
+    }
+
+    /** 開いている URL に最も近い画面。 */
+    private static Optional<画面> 現在の画面(List<画面> 候補) {
+        HttpServletRequest 要求 = ((ServletRequestAttributes) RequestContextHolder.currentRequestAttributes())
+                .getRequest();
+        String パス = 要求.getRequestURI().substring(要求.getContextPath().length());
+        return 候補.stream()
+                .filter(画面 -> パス.equals(画面.パス()) || パス.startsWith(画面.パス() + "/"))
+                .max(Comparator.comparingInt(画面 -> 画面.パス().length()));
+    }
+
+    public record 項目(String 名前, String パス, boolean 現在) {
+    }
+
+    private record 画面(String 名前, String パス, 操作 操作) {
+    }
+}

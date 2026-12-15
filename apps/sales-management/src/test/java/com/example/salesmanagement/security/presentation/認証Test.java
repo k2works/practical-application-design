@@ -47,7 +47,7 @@ class 認証Test {
         for (String loginId : new String[] {"senmu", "staff"}) {
             mvc.perform(formLogin().user(loginId).password(PASSWORD))
                     .andExpect(authenticated().withUsername(loginId))
-                    .andExpect(redirectedUrl("/retail-sales"));
+                    .andExpect(redirectedUrl("/"));
         }
     }
 

@@ -147,6 +147,20 @@ rest --> app
 | 確認 | 取消・中断・送信・停止の確認は、標準の `<dialog>` を使う。影響を 1 行で示し、「戻る」を既定にする（UI 6.12） |
 | 個人情報 | URL（パスと検索パラメーター）に氏名・電話番号を載せない。顧客は顧客番号で指す（NFR-S-22） |
 
+画面の URL は次のとおりです。URL と必要な操作の対応は security の 1 か所で定義し、定義にない URL は拒否します（[ADR-014](../adr/014-authorization-by-url-and-role-operation-table.md)）。
+
+| 画面 | URL |
+| :--- | :--- |
+| 店頭販売、販売の取消 | `/retail-sales`、`/retail-sales/cancel` |
+| 顧客、顧客登録 | `/customers`、`/customers/new` |
+| 提案、案内 | `/proposals`、`/campaigns` |
+| 商品一覧、商品登録、ギフトセット | `/products`、`/products/new`、`/gift-sets` |
+| 売上 | `/sales-dashboard` |
+| 利用者、役割と操作の対応 | `/users`、`/permissions` |
+| 監査ログ | `/audit-logs` |
+
+`/` は、ログインした利用者が使える最初の画面へ転送します。
+
 ## 5. 画面の組み立て（サーバー側）
 
 ### 5.1 テンプレートとビュー専用オブジェクト

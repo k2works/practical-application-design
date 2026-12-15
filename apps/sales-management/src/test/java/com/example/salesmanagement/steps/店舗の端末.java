@@ -46,7 +46,7 @@ final class 店舗の端末 {
                 .POST(HttpRequest.BodyPublishers.ofString(form)));
         assertThat(response.headers().firstValue("Location").orElse(""))
                 .as("ログインに成功した後の遷移先")
-                .endsWith("/retail-sales");
+                .endsWith("/");
     }
 
     /** ログインを試み、入れたかを答える。失敗はログインの画面へ戻る。 */
