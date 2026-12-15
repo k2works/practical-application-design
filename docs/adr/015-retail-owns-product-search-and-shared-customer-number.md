@@ -3,8 +3,8 @@ type: ADR
 title: "ADR-015: 店頭の商品検索は retail が持ち、顧客番号の型は共有カーネルに置く"
 description: "よく売れる順は retail の販売の記録から求める。product が retail を参照して循環しないよう、検索を retail に移す。"
 tags: [adr, architecture, retail, product, customer]
-status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-15T10:44:25Z }
+status: stable
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-15T10:49:19Z }
 sources:
   - id: iteration-plan-3
     resource: /development/iteration_plan-3.md
@@ -12,6 +12,8 @@ sources:
   - id: user-story
     resource: /requirements/user_story.md
     title: "US-04、US-07"
+verified:
+  - { by: human:k2works, at: 2026-12-15T10:49:28Z }
 ---
 
 # ADR-015: 店頭の商品検索は retail が持ち、顧客番号の型は共有カーネルに置く
@@ -20,7 +22,7 @@ sources:
 
 ## ステータス
 
-提案中（IT3 の Bolt 26-1 で実装する。承認は IT3 の最後にまとめて受ける）
+承認済み（2026-12-15。IT3 の承認としてまとめて受けた。実装は Bolt 26-1、27-1、28-1、29-1）
 
 ## コンテキスト
 

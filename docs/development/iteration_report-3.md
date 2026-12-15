@@ -3,12 +3,14 @@ type: Report
 title: "IT3 完了報告書 - 商品・顧客"
 description: "IT3 の達成状況、品質の指標、レビューの結果、残っている課題。"
 tags: [report, iteration]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-15T10:44:25Z }
 sources:
   - id: iteration-plan-3
     resource: /development/iteration_plan-3.md
     title: "IT3 Bolt 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-15T10:49:28Z }
 ---
 
 # IT3 完了報告書

@@ -3,12 +3,14 @@ type: Report
 title: "IT3 コードレビュー"
 description: "IT3（Bolt 23-1〜29-1）の 5 視点のレビューの統合と、対応の方針。"
 tags: [review, it3]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-15T10:44:25Z }
 sources:
   - id: iteration-plan-3
     resource: /development/iteration_plan-3.md
     title: "IT3 Bolt 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-15T10:49:29Z }
 ---
 
 # IT3 コードレビュー

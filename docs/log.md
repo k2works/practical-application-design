@@ -1,6 +1,12 @@
 # Docs Update Log
 
 ## 2026-12-15
+* **Verification**: [sales-management_it3_review_20261215](/review/sales-management_it3_review_20261215.md) を human:k2works が検証
+* **Verification**: [iteration_report-3](/development/iteration_report-3.md) を human:k2works が検証
+* **Verification**: [retrospective-3](/development/retrospective-3.md) を human:k2works が検証
+* **Verification**: [015-retail-owns-product-search-and-shared-customer-number](/adr/015-retail-owns-product-search-and-shared-customer-number.md) を human:k2works が検証
+* **Update**: [release_plan](/development/release_plan.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [015-retail-owns-product-search-and-shared-customer-number](/adr/015-retail-owns-product-search-and-shared-customer-number.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [sales-management_it3_review_20261215](/review/sales-management_it3_review_20261215.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [retrospective-3](/development/retrospective-3.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [iteration_report-3](/development/iteration_report-3.md) を更新（claude-code/claude-sonnet-5-5）

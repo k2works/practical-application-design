@@ -3,12 +3,14 @@ type: Report
 title: "IT3 ふりかえり"
 description: "IT3 の Keep、Problem、Try と、IT4 への引き継ぎ。"
 tags: [report, iteration, retrospective]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-15T10:44:25Z }
 sources:
   - id: iteration-plan-3
     resource: /development/iteration_plan-3.md
     title: "IT3 Bolt 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-15T10:49:28Z }
 ---
 
 # IT3 ふりかえり
