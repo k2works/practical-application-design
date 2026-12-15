@@ -1,6 +1,10 @@
 # Docs Update Log
 
 ## 2026-12-15
+* **Update**: [iteration_plan-3](/development/iteration_plan-3.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [release_plan](/development/release_plan.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [development_strategy](/development/development_strategy.md) を更新（claude-code/claude-sonnet-5-5）
+* **Creation**: IT3 の Bolt 計画（案）。開発戦略の IT3 のデモ項目を確定し、GitHub の IT3 の 6 件にイテレーションを割り当て（claude-code/claude-sonnet-5-5）
 * **Update**: Bolt 22 の承認を記録（claude-code/claude-sonnet-5-5）
 * **Update**: 画面のメニューから「案内」を外し、リビングドキュメントのコードを `shared/annotation/livingdocument` へ移動（claude-code/claude-sonnet-5-5）
 * **Creation**: Bolt 22 計画。監査のサイトシーイングをコードの印から生成する（claude-code/claude-sonnet-5-5）

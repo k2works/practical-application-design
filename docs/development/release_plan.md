@@ -4,7 +4,7 @@ title: "リリース計画 - B 社 販売管理システム Phase 1（MVP）"
 description: "Phase 1（US-01〜26）を 7 つの Unit に分け、ウォーキングスケルトンを先頭にした 5 回のイテレーションとリリース準備で、2027-04-23 の MVP リリースを目指す計画案。Phase 0 は 2026-12〜2027-01。"
 tags: [plan, release, phase1]
 status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-15T00:53:12Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-15T06:38:01Z }
 sources:
   - id: user-story
     resource: /requirements/user_story.md
@@ -174,7 +174,8 @@ gantt
 | :--- | :--- | :--- | :--- | :--- |
 | IT1 | 8 | 8（一部実装） | 0 件（US-22・01・04・11・19 と US-02 の一部を実装） | 完了（[完了報告書](iteration_report-1.md)） |
 | IT2 | 25 | 10（範囲は実装済み。受入条件をすべて満たした分） | US-01、US-23 の 2 件 | クローズ（[完了報告書](iteration_report-2.md)）。見直し点 2 は判断待ち |
-| IT3〜IT5 | — | — | — | 未着手 |
+| IT3 | 26 | — | — | 計画済み（[Bolt 計画](iteration_plan-3.md)。案） |
+| IT4〜IT5 | — | — | — | 未着手 |
 
 - Phase 1 の 26 ストーリーのうち、受入条件をすべて満たしたのは US-01 と US-23 です。残りは 104 参考 SP です。
 - IT1 の 8 SP は一部実装の分で、後の IT と重ねて数えています。ベロシティの基準には使いません。

@@ -4,7 +4,7 @@ title: "開発戦略 - B 社 販売管理システム Phase 1"
 description: "Phase 1 の IT1〜IT5 を序盤・中盤・終盤の局面に分け、TDD のアプローチ、デモ項目による受け入れ、承認ゲート、ドキュメントの同期の方針を定める。"
 tags: [plan, development, tdd]
 status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-15T00:53:12Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-15T06:38:01Z }
 sources:
   - id: release-plan
     resource: /development/release_plan.md
@@ -29,7 +29,7 @@ sources:
 | テストの種類、品質ゲート、CI の順序 | [テスト戦略](../design/test_strategy.md) |
 | TDD の手順、承認ゲート | [コーディングとテストガイド（AI-DLC 版）](../reference/コーディングとテストガイド_AI-DLC版.md) |
 
-イテレーション計画は [IT2](iteration_plan-2.md) まで作成しています。IT3 以降の対象ストーリーはリリース計画から取り、デモ項目は案です。各イテレーション計画（`iteration_plan-N.md`）を作る時点で確定し、差があれば本書を直します。
+イテレーション計画は [IT3](iteration_plan-3.md) まで作成しています。IT3 以降の対象ストーリーはリリース計画から取り、デモ項目は案です。各イテレーション計画（`iteration_plan-N.md`）を作る時点で確定し、差があれば本書を直します。
 
 ## 戦略の全体像
 
@@ -253,7 +253,7 @@ stop
 
 | IT | 対象 | デモ項目（案） |
 | :--- | :--- | :--- |
-| IT3 | US-02〜04、07〜09 | ① 適用日で価格が切り替わり、期間の重なりは登録できない。② 電話番号の下 4 桁で顧客を特定し、重複の候補が示される |
+| IT3 | US-02〜04、07〜09 | ① 適用日で価格が切り替わり、期間の重なりは登録できない。② 電話番号の下 4 桁で顧客を特定し、重複の候補が示される。③ 販売終了した商品は、店頭の検索に出ない（[IT3 の計画](iteration_plan-3.md)で確定） |
 | IT4 | US-11〜14、19 | ① 計量売り 253g の金額が、端数の規則どおりになる。② 当日の販売を取り消すと赤伝が残り、売上が打ち消される。③ 前日以前の取消は専務だけができる |
 
 ```plantuml
@@ -325,3 +325,4 @@ IT1 の前に、[データモデル設計](../design/data-model.md) 第 15 章�
 | 2026-12-14 | 初版（案） | claude-code/claude-sonnet-5-5 |
 | 2026-12-14 | Bolt ごとの SonarQube の品質チェックを追加 | claude-code/claude-sonnet-5-5 |
 | 2026-12-15 | 承認の密度を、見直し点 1 の決定にそろえる。IT2 の計画を追加 | claude-code/claude-sonnet-5-5 |
+| 2026-12-15 | IT3 の計画を追加。IT3 のデモ項目を 3 つに確定 | claude-code/claude-sonnet-5-5 |
