@@ -1,6 +1,7 @@
 package com.example.salesmanagement.database;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.doAnswer;
 
 import com.example.salesmanagement.product.application.商品の登録;
 import com.example.salesmanagement.product.domain.単価;
@@ -14,6 +15,7 @@ import com.example.salesmanagement.product.domain.税の扱い;
 import com.example.salesmanagement.retail.application.店頭販売の確定;
 import com.example.salesmanagement.retail.domain.下書き;
 import com.example.salesmanagement.retail.domain.下書きの行;
+import com.example.salesmanagement.retail.domain.店頭販売リポジトリ;
 import com.example.salesmanagement.retail.domain.記録した販売;
 import com.example.salesmanagement.shared.円未満の丸め方;
 import com.example.salesmanagement.shared.税区分;
@@ -23,17 +25,22 @@ import com.example.salesmanagement.shared.金額;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.concurrent.DelegatingSecurityContextExecutorService;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 /** 本番と同じ PostgreSQL で、アプリケーション用の利用者が登録から確定まで行える。 */
 @Tag("postgres")
@@ -46,6 +53,12 @@ class PostgresRetailSaleTest {
 
     @Autowired
     private 店頭販売の確定 確定;
+
+    @MockitoSpyBean
+    private 店頭販売リポジトリ 販売一覧;
+
+    @Autowired
+    private JdbcTemplate jdbc;
 
     @DynamicPropertySource
     static void database(DynamicPropertyRegistry registry) {
@@ -63,6 +76,37 @@ class PostgresRetailSaleTest {
 
         assertThat(販売.番号().値()).startsWith("TS-");
         assertThat(販売.金額().税込()).isEqualTo(new 金額(2592));
+    }
+
+    /** 2 つの要求がどちらも「未記録」を読んでから記録に進ませ、必ず競合させる。 */
+    @Test
+    void 同時に記録して競合した要求は先に記録した販売を返す() throws Exception {
+        商品 ハム = 登録する("競合して売るハム");
+        下書き 内容 = new 下書き(List.of(new 下書きの行(ハム.商品コード(), 1)));
+        UUID 確定要求ID = UUID.randomUUID();
+        // 2 回目までの読み取りが両方そろうまで待つ。3 回目以降は待たない。
+        CountDownLatch 両方が読むまで = new CountDownLatch(2);
+        AtomicInteger 読んだ回数 = new AtomicInteger();
+        doAnswer(呼び出し -> {
+            Object 結果 = 呼び出し.callRealMethod();
+            読んだ回数.incrementAndGet();
+            両方が読むまで.countDown();
+            assertThat(両方が読むまで.await(10, TimeUnit.SECONDS)).isTrue();
+            return 結果;
+        }).when(販売一覧).探す(確定要求ID);
+        Callable<記録した販売> 要求 = () -> 確定.確定する(確定要求ID, 内容);
+
+        try (ExecutorService 並行 =
+                new DelegatingSecurityContextExecutorService(Executors.newFixedThreadPool(2))) {
+            List<Future<記録した販売>> 応答 = 並行.invokeAll(List.of(要求, 要求));
+
+            assertThat(応答.get(0).get()).isEqualTo(応答.get(1).get());
+        }
+        // 最初の 2 回に加えて、競合した側が記録済みを読み直す。
+        assertThat(読んだ回数).hasValue(3);
+        assertThat(jdbc.queryForObject(
+                "SELECT count(*) FROM \"店頭販売データ\" WHERE \"確定要求ID\" = CAST(? AS UUID)",
+                Integer.class, 確定要求ID.toString())).isEqualTo(1);
     }
 
     private 商品 登録する(String 名称) {

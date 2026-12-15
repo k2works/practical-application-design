@@ -4,12 +4,14 @@
 /** 呼び出しの失敗。kind で画面の回復の仕方を分ける。 */
 export class 呼び出しの失敗 extends Error {
   /**
-   * @param {'unknown' | 'auth' | 'rule'} kind unknown は、記録されたか分からない失敗
+   * @param {'unknown' | 'auth' | 'rule' | 'recorded'} kind unknown は記録されたか分からない失敗、recorded は別の内容で記録済み
    * @param {string} message 利用者に見せる文
+   * @param {string} [saleNumber] recorded のときの、記録済みの販売番号
    */
-  constructor(kind, message) {
+  constructor(kind, message, saleNumber) {
     super(message);
     this.kind = kind;
+    this.saleNumber = saleNumber;
   }
 }
 
@@ -45,6 +47,9 @@ export async function 呼び出す(url, { method = 'GET', body, timeoutMs, signa
   }
   if (response.status >= 400 && response.status < 500) {
     const problem = await response.json().catch(() => ({}));
+    if (problem.code === 'REQUEST_CONTENT_MISMATCH') {
+      throw new 呼び出しの失敗('recorded', problem.detail ?? 'すでに記録されています', problem.saleNumber);
+    }
     throw new 呼び出しの失敗('rule', problem.detail ?? '入力の内容を確かめてください');
   }
   if (!response.ok) {

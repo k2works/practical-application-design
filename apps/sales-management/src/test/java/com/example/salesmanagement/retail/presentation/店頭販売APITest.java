@@ -81,6 +81,17 @@ class 店頭販売APITest {
     }
 
     @Test
+    void 下書きの評価は何も記録しない() throws Exception {
+        String 件数 = "SELECT (SELECT count(*) FROM \"店頭販売データ\") + (SELECT count(*) FROM \"売上データ\")";
+        Integer 評価の前 = jdbcTemplate.queryForObject(件数, Integer.class);
+
+        mockMvc.perform(評価("[{\"productCode\":\"" + 商品コード + "\",\"quantity\":2}]"))
+                .andExpect(status().isOk());
+
+        assertThat(jdbcTemplate.queryForObject(件数, Integer.class)).isEqualTo(評価の前);
+    }
+
+    @Test
     void 明細が無いと確定できない理由を返す() throws Exception {
         mockMvc.perform(評価("[]"))
                 .andExpect(status().isOk())
@@ -101,6 +112,7 @@ class 店頭販売APITest {
     void 個数が0は422() throws Exception {
         mockMvc.perform(評価("[{\"productCode\":\"" + 商品コード + "\",\"quantity\":0}]"))
                 .andExpect(status().is(422))
+                .andExpect(jsonPath("$.code").value("BUSINESS_RULE_VIOLATION"))
                 .andExpect(jsonPath("$.detail").value("個数は 1 以上で入力してください"));
     }
 

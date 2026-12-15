@@ -173,6 +173,10 @@ async function 確定する() {
   try {
     完了を表示する(await api.確定する(保持.要求()));
   } catch (失敗) {
+    if (失敗.kind === 'recorded') {
+      記録済みを表示する(失敗.saleNumber);
+      return;
+    }
     // 業務ルール違反は記録していないと分かる。ログイン切れは、初めての送信なら記録していない。
     if (失敗.kind === 'rule' || (失敗.kind === 'auth' && !再送)) 保持.未送信に戻す();
     if (失敗.kind !== 'unknown') 案内する(失敗.message);
@@ -196,8 +200,19 @@ function 完了を表示する(販売) {
   要素('completed').hidden = false;
 }
 
+/** 同じ確定要求が別の内容で記録済み。再送させず、記録した番号を示して下書きを終える。 */
+function 記録済みを表示する(販売番号) {
+  保持.破棄する();
+  案内する(`この販売は、販売番号 ${販売番号} としてすでに記録されています。画面の内容とは違うため、記録した内容を確かめてから次の販売へ進んでください`);
+  要素('pending').hidden = true;
+  要素('entry').hidden = true;
+  要素('recorded').hidden = false;
+}
+
 function 次の販売へ() {
   入力欄を空にする();
+  案内する('');
+  要素('recorded').hidden = true;
   要素('completed').hidden = true;
   要素('entry').hidden = false;
   評価し直す();
@@ -209,6 +224,7 @@ function 次の販売へ() {
 要素('add').addEventListener('click', 明細に加える);
 要素('confirm').addEventListener('click', 確定する);
 要素('next').addEventListener('click', 次の販売へ);
+要素('next-after-recorded').addEventListener('click', 次の販売へ);
 要素('abort').addEventListener('click', () => 要素('abort-dialog').showModal());
 要素('abort-keep').addEventListener('click', () => 要素('abort-dialog').close());
 要素('abort-discard').addEventListener('click', () => {

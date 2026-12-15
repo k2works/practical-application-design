@@ -1,7 +1,7 @@
 ---
 type: Playbook
 title: "Heroku デモ環境セットアップ手順書"
-description: "販売管理システムを dev プロファイル（H2）のまま Heroku へ手元から配備し、関係者が触るデモ環境を作る・更新する・止める手順。"
+description: "販売管理システムを demo プロファイル（H2）のまま Heroku へ手元から配備し、関係者が触るデモ環境を作る・更新する・止める手順。"
 tags: [operation, playbook, setup, heroku]
 status: draft
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-14T00:00:00Z }
@@ -18,13 +18,13 @@ sources:
 | 項目 | 内容 |
 | :--- | :--- |
 | アプリ名 | `b-sales-management-demo` |
-| プロファイル | `dev`（H2 のメモリ DB） |
+| プロファイル | `demo`（H2 のメモリ DB） |
 | dyno | Eco（512 MB）、web 1 つ、region `us`、stack `container` |
 | 配備 | 手元の Gulp タスク `deploy:demo` |
-| Config Vars | `SPRING_PROFILES_ACTIVE`、`SALES_INITIAL_PASSWORDS_RANDOM`、`SALES_INITIAL_PASSWORDS_SENMU`、`SALES_INITIAL_PASSWORDS_STAFF`、`SALES_LOGIN_PREFILL_GIVEN_PASSWORD`、`SALES_SESSION_COOKIE_SECURE`、`SERVER_FORWARD_HEADERS_STRATEGY`、`JAVA_TOOL_OPTIONS`、`DEMO_REVISION` |
+| Config Vars | `SPRING_PROFILES_ACTIVE`、`SALES_INITIAL_PASSWORDS_SENMU`、`SALES_INITIAL_PASSWORDS_STAFF`、`JAVA_TOOL_OPTIONS`、`DEMO_REVISION` |
 | 費用 | Eco の定額、月 5 USD（アカウントの全 Eco dyno に共通） |
 
-`dev` プロファイルは、架空のサンプル商品を起動のたびに用意します（手元で起動した開発環境も同じです）。商品を登録しなくても、検索と販売を試せます。定義は `apps/sales-management/src/main/resources/db/seed/dev/` にあります。
+`demo` プロファイルは、架空のサンプル商品を起動のたびに用意します（手元で起動した開発環境も同じです）。安全な設定（初期パスワードをログに出さない、Cookie を HTTPS だけで送る）はプロファイルが持ちます。IT1 で作った環境は `dev` のままでも動きます。`demo` に切り替えるには `deploy:demo:setup` をもう一度実行します（古い Config Vars は残っても害はありません）。商品を登録しなくても、検索と販売を試せます。定義は `apps/sales-management/src/main/resources/db/seed/dev/` にあります。
 
 | 商品 | 単価（税抜） |
 | :--- | :--- |
@@ -39,9 +39,9 @@ sources:
 
 > **注意**：URL は誰でも開けて、入力済みの値のまま**誰でもログインできます**。本物の顧客、従業員、取引のデータを入れないでください。データは再起動（1 日 1 回以上、配備、スリープ）で初期状態に戻ります。
 
-見られるのは、稼働の確認（`/actuator/health`）と、ログイン（`/login`）、店頭販売の画面（`/retail-sales`）と商品登録の画面（`/products/new`）です。専務か店舗スタッフでログインし、商品の登録、検索、販売の確定を試せます（IT1）。IT1 より前に作った環境では Config Vars が足りないため、配備の前に `deploy:demo:setup` をもう一度実行します。
+見られるのは、稼働の確認（`/actuator/health`）と、ログイン（`/login`）、店頭販売の画面（`/retail-sales`）と商品登録の画面（`/products/new`）、利用者と権限の画面（`/users`、`/permissions`）です。店舗スタッフは検索と販売の確定を、専務は商品の登録と利用者の管理を試せます（IT2）。IT1 より前に作った環境では Config Vars が足りないため、配備の前に `deploy:demo:setup` をもう一度実行します。
 
-> **注意**：連続失敗のロックは IT2 で作ります。初期パスワードは、作られた長い値のまま使ってください。
+> **注意**：続けて 5 回失敗すると、15 分ロックします。専務は利用者の画面でロックを解除できます。初期パスワードは、作られた長い値のまま使ってください（よくある弱い値は、起動時に拒否します）。
 
 画面の入力済みをやめるときは、`SALES_LOGIN_PREFILL_GIVEN_PASSWORD` を `false` にします。公開済みのパスワードは、`SALES_INITIAL_PASSWORDS_STAFF` を削除してから `deploy:demo:setup` を実行して作り直します。
 
@@ -102,7 +102,7 @@ npx gulp deploy:demo:logs     # ログ（Ctrl+C で止める）
 | :--- | :--- |
 | 稼働の確認 | `200` と `"status":"UP"` |
 | ログイン | `/retail-sales` を開くと `/login` に移り、入力済みの値のまま `staff` でログインできる |
-| プロファイル | `dev` だけ |
+| プロファイル | `demo` だけ（切り替え前の環境は `dev`） |
 | ログ | R14、R15（メモリ不足）が出ていない。`sample#memory_total` が 450 MB 以下 |
 
 ## 5. 操作

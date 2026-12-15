@@ -140,6 +140,28 @@ class 店頭販売E2eTest {
         });
     }
 
+    /** 同じ確定要求が別の内容で記録済みの場合に、二重に記録させない。 */
+    @ParameterizedTest
+    @MethodSource("browsers")
+    void 内容が違う記録済みの販売は番号を示して再送させない(Function<Playwright, BrowserType> browserType) {
+        操作する(browserType, page -> {
+            商品を登録して明細に2個加える(page);
+            com.microsoft.playwright.Route.FulfillOptions 内容違い = new com.microsoft.playwright.Route.FulfillOptions()
+                    .setStatus(409)
+                    .setContentType("application/problem+json")
+                    .setBody("{\"code\":\"REQUEST_CONTENT_MISMATCH\",\"saleNumber\":\"TS-20270209-0009\"}");
+            page.route("**/api/v1/retail-sales", route -> route.fulfill(内容違い));
+
+            ボタン(page, "確定する").click();
+
+            assertThat(page.getByRole(com.microsoft.playwright.options.AriaRole.ALERT))
+                    .containsText("TS-20270209-0009 としてすでに記録されています");
+            assertThat(ボタン(page, "確定する")).isHidden();
+            ボタン(page, "次の販売へ").click();
+            assertThat(page.locator("#total")).hasText("0 円");
+        });
+    }
+
     @ParameterizedTest
     @MethodSource("browsers")
     void 確定の送信中は画面に示して操作を止める(Function<Playwright, BrowserType> browserType) {

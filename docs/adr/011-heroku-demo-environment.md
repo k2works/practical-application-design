@@ -1,7 +1,7 @@
 ---
 type: ADR
 title: "ADR-011: 関係者が触るデモ環境は Heroku に作り、AWS は準備にとどめる"
-description: "IT1 のステージングの代わりに、dev プロファイル（H2）の Heroku のデモ環境を手元から配備する。AWS は Terraform を書くまでにとどめ、リソースは作らない。本番の構成（ADR-009）は変えない。"
+description: "IT1 のステージングの代わりに、demo プロファイル（H2）の Heroku のデモ環境を手元から配備する。AWS は Terraform を書くまでにとどめ、リソースは作らない。本番の構成（ADR-009）は変えない。"
 tags: [adr, infrastructure, operation]
 status: draft
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-14T00:00:00Z }
@@ -29,7 +29,7 @@ IT1 の計画では、AWS のステージングで動かすことを完了条件
 ## 決定
 
 - デモ環境を Heroku（Container Registry、Eco dyno 1 つ、region `us`）に作ります。
-- アプリケーションは `dev` プロファイル（H2 のメモリ DB）で動かします。本番の成果物に H2 と Flyway を足したイメージを使います。
+- アプリケーションは `demo` プロファイル（H2 のメモリ DB）で動かします。IT1 では `dev` で動かしていましたが、公開するデモの安全を環境変数の指定に頼らないように、IT2 で分けました（Bolt 19-1、IT2 の決定 Q8）。本番の成果物に H2 と Flyway を足したイメージを使います。
 - 配備は手元の Gulp タスク（`deploy:demo`）で行います。GitHub に Heroku の鍵を置きません。
 - 初期パスワードはランダムに作り、Heroku の Config Vars だけに置きます。
 - AWS は Terraform（`ops/terraform/`）を書くまでにとどめます。本番の構成は [ADR-009](009-aws-single-configuration-with-terraform.md) のままです。
@@ -62,7 +62,7 @@ IT1 の計画では、AWS のステージングで動かすことを完了条件
 
 ## コンプライアンス
 
-- デモ環境のプロファイルは `dev` だけにする
+- デモ環境のプロファイルは `demo` だけにする
 - 本番の成果物（`runtime` のイメージ）に H2 が無い
 - パスワードと Heroku の鍵が、リポジトリとログに無い
 - 本番は `SALES_LOGIN_PREFILL_GIVEN_PASSWORD` を指定しない

@@ -18,6 +18,7 @@ import com.example.salesmanagement.shared.税区分;
 import com.example.salesmanagement.shared.税率区分;
 import com.example.salesmanagement.shared.販売単位;
 import com.example.salesmanagement.shared.金額;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -56,6 +57,29 @@ class 商品検索APITest {
                 .andExpect(jsonPath("$[0].saleUnit").value("個数売り"))
                 .andExpect(jsonPath("$[0].unitPrice").value(980))
                 .andExpect(jsonPath("$[0].taxType").value("外税"));
+    }
+
+    @Test
+    void パーセントと下線は文字として探す() throws Exception {
+        String 印 = UUID.randomUUID().toString().substring(0, 8);
+        登録する(印 + "の100%ハム");
+        登録する(印 + "の100円引ハム");
+        登録する(印 + "のA_Bハム");
+        登録する(印 + "のAxBハム");
+
+        mockMvc.perform(get("/api/v1/products").param("name", 印 + "の100%"))
+                .andExpect(jsonPath("$.length()").value(1));
+        mockMvc.perform(get("/api/v1/products").param("name", 印 + "のA_B"))
+                .andExpect(jsonPath("$.length()").value(1));
+    }
+
+    private void 登録する(String 名称) {
+        登録.登録する(
+                new 商品の内容(
+                        new 商品名(名称, "はむ"),
+                        new 取扱区分(商品区分.加工品, 販売単位.個数売り, 温度帯.冷蔵),
+                        new 税の扱い(税区分.外税, 税率区分.軽減税率, 円未満の丸め方.切り捨て)),
+                new 単価(new 金額(100)));
     }
 
     @Test
