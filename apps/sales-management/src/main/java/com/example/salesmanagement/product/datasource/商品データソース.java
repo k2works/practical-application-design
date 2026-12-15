@@ -12,10 +12,14 @@ import com.example.salesmanagement.product.domain.温度帯;
 import com.example.salesmanagement.product.domain.税の扱い;
 import com.example.salesmanagement.product.domain.規格と原価;
 import com.example.salesmanagement.product.domain.販売条件の履歴;
+import com.example.salesmanagement.product.domain.適用期間;
 import com.example.salesmanagement.product.domain.販路別販売条件;
 import com.example.salesmanagement.shared.円未満の丸め方;
 import com.example.salesmanagement.shared.商品コード;
+import com.example.salesmanagement.shared.変更の種類;
+import com.example.salesmanagement.shared.変更履歴の記録;
 import com.example.salesmanagement.shared.採番;
+import com.example.salesmanagement.shared.記録の対象;
 import com.example.salesmanagement.shared.操作者の提供;
 import com.example.salesmanagement.shared.税区分;
 import com.example.salesmanagement.shared.税率区分;
@@ -24,10 +28,13 @@ import com.example.salesmanagement.shared.販路;
 import com.example.salesmanagement.shared.金額;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Repository;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * 商品のデータソース。
@@ -40,12 +47,16 @@ public class 商品データソース implements 商品リポジトリ {
 
     private final 採番 発番;
     private final Clock 時計;
+    private final 変更履歴の記録 変更履歴;
 
-    public 商品データソース(商品Mapper mapper, 操作者の提供 操作者, 採番 発番, Clock 時計) {
+    // 保管庫が頼る窓口（採番、時計、操作者、変更履歴）を、すべて受け取る。
+    @SuppressWarnings("PMD.ExcessiveParameterList")
+    public 商品データソース(商品Mapper mapper, 操作者の提供 操作者, 採番 発番, Clock 時計, 変更履歴の記録 変更履歴) {
         this.mapper = mapper;
         this.操作者 = 操作者;
         this.発番 = 発番;
         this.時計 = 時計;
+        this.変更履歴 = 変更履歴;
     }
 
     @Override
@@ -65,14 +76,74 @@ public class 商品データソース implements 商品リポジトリ {
 
     @Override
     public Optional<商品> 商品コードで探す(商品コード 商品コード) {
-        return mapper.商品コードで探す(商品コード.値()).stream().map(商品データソース::商品にする).findFirst();
+        List<販路別販売条件> 条件 = mapper.販売条件を読む(商品コード.値()).stream().map(商品データソース::条件にする).toList();
+        return mapper.商品コードで探す(商品コード.値()).stream()
+                .findFirst()
+                .map(行 -> 商品にする(行, new 販売条件の履歴(条件)));
     }
 
     @Override
     public 商品の一覧 店頭で販売できる商品を探す(String 名称の一部, LocalDate 指定日) {
         String 条件 = 名称の一部.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
-        List<商品> 商品 = mapper.販売できる商品を探す(条件, 指定日).stream().map(商品データソース::商品にする).toList();
+        List<商品> 商品 = mapper.販売できる商品を探す(条件, 指定日).stream().map(商品データソース::検索の商品にする).toList();
         return new 商品の一覧(商品);
+    }
+
+    @Override
+    public void 販売条件を保存する(商品コード 商品コード, 販売条件の履歴 変更前, 販売条件の履歴 変更後) {
+        String 変更者 = 操作者.ログインID();
+        for (販路別販売条件 条件 : 変更後.条件()) {
+            Optional<販路別販売条件> 前 = 同じ開始日の条件(変更前, 条件);
+            if (前.isEmpty()) {
+                加える(商品コード, 条件, 変更者);
+                continue;
+            }
+            if (!前.get().equals(条件)) {
+                閉じる(商品コード, 前.get(), 条件, 変更者);
+            }
+        }
+    }
+
+    private static Optional<販路別販売条件> 同じ開始日の条件(販売条件の履歴 履歴, 販路別販売条件 条件) {
+        return 履歴.条件().stream()
+                .filter(既存 -> 既存.販路() == 条件.販路() && 既存.適用開始日().equals(条件.適用開始日()))
+                .findFirst();
+    }
+
+    private void 加える(商品コード 商品コード, 販路別販売条件 条件, String 変更者) {
+        販売条件の行 行 = 条件の行(条件);
+        mapper.販売単価を追加する(商品コード.値(), 行, 変更者);
+        履歴に残す(商品コード, 変更の種類.INSERT, null, 行);
+    }
+
+    private void 閉じる(商品コード 商品コード, 販路別販売条件 前, 販路別販売条件 後, String 変更者) {
+        販売条件の行 行 = 条件の行(後);
+        mapper.販売単価を閉じる(商品コード.値(), 行, 変更者);
+        履歴に残す(商品コード, 変更の種類.UPDATE, 条件の行(前), 行);
+    }
+
+    private void 履歴に残す(商品コード 商品コード, 変更の種類 種類, 販売条件の行 前, 販売条件の行 後) {
+        変更履歴.記録する(
+                new 記録の対象("販路別販売単価", 商品コード.値() + "/" + 後.販路() + "/" + 後.適用開始日()),
+                種類, 前 == null ? null : json(前), json(後));
+    }
+
+    private static 販売条件の行 条件の行(販路別販売条件 条件) {
+        return new 販売条件の行(条件.販路().name(), 条件.適用開始日(), 条件.期間().終了日(), 条件.単価().金額().円());
+    }
+
+    private static 販路別販売条件 条件にする(販売条件の行 行) {
+        return new 販路別販売条件(販路.valueOf(行.販路()), new 単価(new 金額(行.販売単価())),
+                new 適用期間(行.適用開始日(), 行.適用終了日()));
+    }
+
+    private static String json(販売条件の行 行) {
+        Map<String, Object> 値 = new LinkedHashMap<>();
+        値.put("販路", 行.販路());
+        値.put("適用開始日", 行.適用開始日().toString());
+        値.put("適用終了日", 行.適用終了日() == null ? null : 行.適用終了日().toString());
+        値.put("販売単価", 行.販売単価());
+        return JsonMapper.shared().writeValueAsString(値);
     }
 
     private static 商品の行 行にする(商品 商品, 販路別販売条件 条件) {
@@ -89,11 +160,18 @@ public class 商品データソース implements 商品リポジトリ {
                 内容.税().丸め方().name(),
                 条件.単価().金額().円(),
                 条件.適用開始日(),
+                条件.期間().終了日(),
                 内容.規格と原価().規格(),
                 Optional.ofNullable(内容.規格と原価().原価()).map(金額::円).orElse(null));
     }
 
-    private static 商品 商品にする(商品の行 行) {
+    private static 商品 検索の商品にする(商品の行 行) {
+        販路別販売条件 条件 = new 販路別販売条件(
+                販路.直営小売, new 単価(new 金額(行.販売単価())), new 適用期間(行.適用開始日(), 行.適用終了日()));
+        return 商品にする(行, new 販売条件の履歴(条件));
+    }
+
+    private static 商品 商品にする(商品の行 行, 販売条件の履歴 販売条件) {
         商品区分 区分 = Arrays.stream(商品区分.values())
                 .filter(候補 -> 候補.分類コード().equals(行.商品分類コード()))
                 .findFirst()
@@ -103,7 +181,6 @@ public class 商品データソース implements 商品リポジトリ {
                 new 取扱区分(区分, 販売単位.valueOf(行.販売単位()), 温度帯.valueOf(行.温度帯())),
                 new 税の扱い(税区分.valueOf(行.税区分()), 税率区分.valueOf(行.税率区分()), 円未満の丸め方.valueOf(行.円未満丸め())),
                 new 規格と原価(行.規格(), Optional.ofNullable(行.標準原価()).map(金額::new).orElse(null)));
-        販路別販売条件 条件 = new 販路別販売条件(販路.直営小売, new 単価(new 金額(行.販売単価())), 行.適用開始日());
-        return new 商品(new 商品コード(行.商品コード()), 内容, new 販売条件の履歴(条件));
+        return new 商品(new 商品コード(行.商品コード()), 内容, 販売条件);
     }
 }

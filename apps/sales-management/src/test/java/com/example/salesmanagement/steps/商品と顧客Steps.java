@@ -78,7 +78,7 @@ public class 商品と顧客Steps {
     @かつ("価格の変更が、変更履歴と監査ログに残っている")
     public void 価格の変更が残る() {
         assertThat(件数("SELECT count(*) FROM \"変更履歴データ\" WHERE \"テーブル名\" = '販路別販売単価'"))
-                .as("価格の変更履歴").isEqualTo(変更前の履歴 + 1);
+                .as("価格の変更履歴（前の価格を閉じた更新と、新しい価格の追加）").isEqualTo(変更前の履歴 + 2);
         assertThat(件数("SELECT count(*) FROM \"監査ログデータ\" WHERE CAST(\"操作\" AS VARCHAR) = '価格変更'"))
                 .as("価格変更の監査ログ").isEqualTo(変更前の監査 + 1);
     }

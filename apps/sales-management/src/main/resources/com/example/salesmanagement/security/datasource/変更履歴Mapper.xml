@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.salesmanagement.security.datasource.変更履歴Mapper">
+
+  <insert id="追記する">
+    INSERT INTO "変更履歴データ" (
+      "テーブル名", "レコードID", "操作種別", "変更日時", "変更者", "変更前データ", "変更後データ", "作成者", "更新者")
+    VALUES (
+      #{履歴.対象.テーブル名}, #{履歴.対象.レコードID}, CAST(#{履歴.種類} AS VARCHAR), #{履歴.日時}, #{履歴.変更者},
+      CAST(#{履歴.変更前, jdbcType=VARCHAR} AS JSONB), CAST(#{履歴.変更後, jdbcType=VARCHAR} AS JSONB),
+      #{履歴.変更者}, #{履歴.変更者})
+  </insert>
+</mapper>

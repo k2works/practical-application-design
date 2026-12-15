@@ -30,6 +30,7 @@ class 表の持ち主Test {
             Map.entry("役割", "security"),
             Map.entry("権限", "security"),
             Map.entry("監査", "security"),
+            Map.entry("変更履歴", "security"),
             Map.entry("社員", "security"),
             Map.entry("部門", "security"));
 
