@@ -2586,6 +2586,76 @@
   
   
     <li class="md-nav__item">
+      <a href="../../development/retrospective-3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    IT3 ふりかえり
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/iteration_report-3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    IT3 完了報告書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../development/retrospective-2/" class="md-nav__link">
         
   
@@ -2978,6 +3048,41 @@
     
   
     IT1 コードレビュー
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../review/sales-management_it3_review_20261215/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    IT3 コードレビュー
   
 
     
@@ -6683,6 +6788,9 @@
 <li>product は、<strong>retail を参照しません</strong>。向きは、retail が product を参照する 1 方向のままです。表の持ち主も変わりません（商品の表は product、販売の表は retail）。</li>
 <li>「販売できるか」の判定は、商品（集約）の <code>店頭の単価</code> の 1 か所だけにします。</li>
 <li>顧客番号の型は、商品コードと同じく<strong>共有カーネル</strong>に置きます（27-1 で作る）。</li>
+<li>コンテキストの間の照会は、<strong>shared に窓口（インターフェース）を置き、データを持つ側が実装します</strong>。顧客の最終来店日と購買履歴は retail が持つので、<code>最終来店日の照会</code>・<code>購買履歴の照会</code> を shared に置き、retail が実装し、customer は窓口だけを使います（28-1、29-1）。</li>
+<li>shared に置いてよいのは、次の 3 つだけです。(1) 複数のコンテキストが使う型（商品コード、顧客番号、金額）、(2) コンテキストの間の照会・記録の窓口（変更履歴の記録、最終来店日の照会）、(3) 窓口が返す読み取り専用の値（購買の記録）。業務の規則と、書き込みを伴う操作は置きません。</li>
+<li>顧客番号は、顧客マスタの取引先コードと枝番 <code>00</code> に対応します。最終消費者は枝番 <code>00</code> だけを使うので、retail の SQL は <code>00</code> を使って顧客を指します。枝番を増やすときは、この対応を見直します。</li>
 </ul>
 <h2 id="_4">影響<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
 <p><strong>良い影響</strong></p>
@@ -6705,7 +6813,11 @@
 </tr>
 <tr>
 <td style="text-align: left;">取消の仕組み（US-14）がまだなく、取消を除けない</td>
-<td style="text-align: left;">取消を作るときに、集計から除く。IT3 は確定した販売を数える</td>
+<td style="text-align: left;">取消を作るときに、販売回数・最終来店日・購買履歴の 3 つの集計から除く。IT3 は確定した販売を数える</td>
+</tr>
+<tr>
+<td style="text-align: left;">窓口が増え、shared が広がる</td>
+<td style="text-align: left;">上の 3 つの基準に当てはまるものだけを置く。ArchUnit で、窓口を使う側を限定することを検討する</td>
 </tr>
 </tbody>
 </table>
