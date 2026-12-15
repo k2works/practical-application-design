@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-15
+* **Update**: IT3 の計画の Q1〜Q5 を推奨のとおり承認として記録（claude-code/claude-sonnet-5-5）
 * **Update**: [iteration_plan-3](/development/iteration_plan-3.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [release_plan](/development/release_plan.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [development_strategy](/development/development_strategy.md) を更新（claude-code/claude-sonnet-5-5）
