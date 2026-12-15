@@ -20,6 +20,8 @@ public interface 店頭販売Mapper {
 
     List<販売回数の行> 販売回数を数える(@Param("以降") LocalDateTime 以降);
 
+    List<購買の行> 購買履歴(@Param("顧客コード") String 顧客コード, @Param("件数") int 件数);
+
     LocalDate 最終来店日(@Param("顧客コード") String 顧客コード);
 
     long 販売のID(@Param("番号") String 番号);

@@ -37,6 +37,7 @@ class 認可Test {
             new 要求("GET", "/retail-sales/cancel", "販売の取消"),
             new 要求("GET", "/customers", "顧客"),
             new 要求("GET", "/customers/new", "顧客"),
+            new 要求("GET", "/customers/CST000001", "顧客"),
             new 要求("GET", "/proposals", "提案"),
             new 要求("GET", "/campaigns", "案内"),
             new 要求("GET", "/products/new", "商品の管理"),

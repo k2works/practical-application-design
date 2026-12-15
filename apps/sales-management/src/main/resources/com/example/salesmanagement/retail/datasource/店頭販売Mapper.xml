@@ -29,6 +29,26 @@
     GROUP BY d."商品コード"
   </select>
 
+  <resultMap id="購買の対応" type="com.example.salesmanagement.retail.datasource.購買の行">
+    <constructor>
+      <arg column="販売日" javaType="java.time.LocalDate"/>
+      <arg column="商品名" javaType="java.lang.String"/>
+      <arg column="数量" javaType="java.math.BigDecimal"/>
+      <arg column="単位" javaType="java.lang.String"/>
+      <arg column="金額" javaType="_long"/>
+    </constructor>
+  </resultMap>
+
+  <select id="購買履歴" resultMap="購買の対応">
+    SELECT s."販売日" AS 販売日, d."商品名" AS 商品名, d."数量" AS 数量, d."単位" AS 単位,
+      CAST(d."金額" AS BIGINT) AS 金額
+    FROM "店頭販売明細" d
+    JOIN "店頭販売データ" s ON s."ID" = d."店頭販売ID"
+    WHERE s."顧客コード" = #{顧客コード} AND s."顧客枝番" = '00'
+    ORDER BY s."販売日時" DESC, d."行番号"
+    LIMIT #{件数}
+  </select>
+
   <select id="最終来店日" resultType="java.time.LocalDate">
     SELECT MAX(s."販売日") FROM "店頭販売データ" s
     WHERE s."顧客コード" = #{顧客コード} AND s."顧客枝番" = '00'

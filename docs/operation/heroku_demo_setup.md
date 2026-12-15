@@ -4,7 +4,7 @@ title: "Heroku デモ環境セットアップ手順書"
 description: "販売管理システムを demo プロファイル（H2）のまま Heroku へ手元から配備し、関係者が触るデモ環境を作る・更新する・止める手順。"
 tags: [operation, playbook, setup, heroku]
 status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-14T00:00:00Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-15T10:37:06Z }
 sources:
   - id: adr-011
     resource: /adr/011-heroku-demo-environment.md
@@ -35,7 +35,7 @@ sources:
 | メンチカツ | 180 円 |
 | 味付けカルビ | 980 円 |
 
-ログインの画面には、`staff` の ID とパスワードが入力されています。専務で試す人には、次の節の方法で読んだパスワードを渡します。
+ログインの画面では、「利用者を選ぶ」から `senmu`（専務）と `staff`（店舗スタッフ）を選べます。選ぶと、ID とパスワードが入ります（最初は `staff`）。
 
 > **注意**：URL は誰でも開けて、入力済みの値のまま**誰でもログインできます**。本物の顧客、従業員、取引のデータを入れないでください。データは再起動（1 日 1 回以上、配備、スリープ）で初期状態に戻ります。
 
