@@ -1,6 +1,7 @@
 package com.example.salesmanagement.security.domain;
 
 import com.example.salesmanagement.tour.MustSee;
+import java.time.LocalDateTime;
 import org.jmolecules.ddd.annotation.AggregateRoot;
 import org.jmolecules.ddd.annotation.Identity;
 
@@ -9,7 +10,8 @@ import org.jmolecules.ddd.annotation.Identity;
  */
 @MustSee(topic = MustSee.題材.認証, description = "ログインできるかの判断。停止された利用者と、パスワードが未設定の利用者は入れない。")
 @AggregateRoot
-public record 利用者(@Identity ログインID ログインID, パスワードハッシュ ハッシュ, 利用者状態 状態, 役割の集まり 役割) {
+public record 利用者(@Identity ログインID ログインID, パスワードハッシュ ハッシュ, 利用者状態 状態, 役割の集まり 役割,
+        ログインの失敗 失敗) {
 
     private static final String 未設定 = "!";
 
@@ -20,5 +22,9 @@ public record 利用者(@Identity ログインID ログインID, パスワード
     /** 停止された利用者と、パスワードが未設定の利用者はログインできない。 */
     public boolean ログインできる() {
         return 有効() && !未設定.equals(ハッシュ.値());
+    }
+
+    public boolean ロックされている(LocalDateTime 日時, ロックの規則 規則) {
+        return 失敗.ロックされている(日時, 規則);
     }
 }

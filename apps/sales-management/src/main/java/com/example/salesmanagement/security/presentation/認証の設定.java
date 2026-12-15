@@ -2,10 +2,19 @@ package com.example.salesmanagement.security.presentation;
 
 import com.example.salesmanagement.security.application.利用者の照会;
 import com.example.salesmanagement.security.application.認可の照会;
+import com.example.salesmanagement.security.domain.ロックの規則;
 import com.example.salesmanagement.security.domain.ログインID;
 import com.example.salesmanagement.security.domain.利用者;
 import com.example.salesmanagement.security.domain.操作;
 import jakarta.servlet.DispatcherType;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.util.Map;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.authentication.LockedException;
+import org.springframework.security.web.authentication.AuthenticationFailureHandler;
+import org.springframework.security.web.authentication.ExceptionMappingAuthenticationFailureHandler;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.authorization.AuthorizationDecision;
 import org.springframework.security.authorization.AuthorizationManager;
@@ -36,11 +45,15 @@ import org.springframework.security.web.util.matcher.AnyRequestMatcher;
 @Configuration
 public class 認証の設定 {
 
+    private static final String ログインのパス = "/login";
+
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http, 認可の照会 認可) {
         return http
                 .authorizeHttpRequests(requests -> {
                     requests.requestMatchers("/actuator/health", "/actuator/health/**").permitAll();
+                    // ロックや失敗を示すログインの画面は、問い合わせの文字列が付く。
+                    requests.requestMatchers(ログインのパス).permitAll();
                     // エラーの画面への内部の転送は、元の要求で判定済み。
                     requests.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll();
                     requests.requestMatchers("/", "/js/**", "/css/**").authenticated();
@@ -49,7 +62,10 @@ public class 認証の設定 {
                             .access(操作の判定(認可, 権限.操作())));
                     requests.anyRequest().denyAll();
                 })
-                .formLogin(form -> form.loginPage("/login").defaultSuccessUrl("/").permitAll())
+                .formLogin(form -> form.loginPage(ログインのパス)
+                        .defaultSuccessUrl("/")
+                        .failureHandler(失敗の行き先())
+                        .permitAll())
                 // ログアウトの後の画面は、ログインせずに開く。
                 .logout(LogoutConfigurer::permitAll)
                 // 画面はログインの画面へ移し、API は移さずに 401 を返す。
@@ -58,8 +74,15 @@ public class 認証の設定 {
                                 new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED),
                                 PathPatternRequestMatcher.withDefaults().matcher("/api/**"))
                         .defaultAuthenticationEntryPointFor(
-                                new LoginUrlAuthenticationEntryPoint("/login"), AnyRequestMatcher.INSTANCE))
+                                new LoginUrlAuthenticationEntryPoint(ログインのパス), AnyRequestMatcher.INSTANCE))
                 .build();
+    }
+
+    private static AuthenticationFailureHandler 失敗の行き先() {
+        ExceptionMappingAuthenticationFailureHandler 行き先 = new ExceptionMappingAuthenticationFailureHandler();
+        行き先.setDefaultFailureUrl("/login?error");
+        行き先.setExceptionMappings(Map.of(LockedException.class.getName(), "/login?locked"));
+        return 行き先;
     }
 
     private static AuthorizationManager<RequestAuthorizationContext> 操作の判定(認可の照会 認可, 操作 操作) {
@@ -71,9 +94,16 @@ public class 認証の設定 {
     }
 
     @Bean
-    UserDetailsService userDetailsService(利用者の照会 照会) {
+    ロックの規則 lockRule(
+            @Value("${sales.login.lock.max-failures:5}") int 上限の回数,
+            @Value("${sales.login.lock.duration:15m}") Duration ロックする時間) {
+        return new ロックの規則(上限の回数, ロックする時間);
+    }
+
+    @Bean
+    UserDetailsService userDetailsService(利用者の照会 照会, ロックの規則 規則, Clock 時計) {
         return loginId -> 照会.利用者を探す(new ログインID(loginId))
-                .map(認証の設定::認証の情報)
+                .map(利用者 -> 認証の情報(利用者, 利用者.ロックされている(LocalDateTime.now(時計), 規則)))
                 .orElseThrow(() -> new UsernameNotFoundException("利用者がいません"));
     }
 
@@ -82,10 +112,11 @@ public class 認証の設定 {
         return PasswordEncoderFactories.createDelegatingPasswordEncoder();
     }
 
-    private static UserDetails 認証の情報(利用者 利用者) {
+    private static UserDetails 認証の情報(利用者 利用者, boolean ロック中) {
         return User.withUsername(利用者.ログインID().値())
                 .password(利用者.ハッシュ().値())
                 .disabled(!利用者.ログインできる())
+                .accountLocked(ロック中)
                 .build();
     }
 }

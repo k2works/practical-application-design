@@ -37,6 +37,6 @@ class 操作許可ポリシーTest {
     }
 
     private static 利用者 利用者(利用者状態 状態, 役割... 役割) {
-        return new 利用者(new ログインID("x"), new パスワードハッシュ("{bcrypt}dummy"), 状態, 役割の集まり.of(役割));
+        return new 利用者(new ログインID("x"), new パスワードハッシュ("{bcrypt}dummy"), 状態, 役割の集まり.of(役割), ログインの失敗.なし());
     }
 }

@@ -43,8 +43,13 @@ public class 監査の記録係 implements 監査の記録 {
 
     @Override
     public void 記録する(監査操作 操作, 記録の対象 対象, String 備考) {
-        コミットの後で書く(new 監査記録(
+        残す(new 監査記録(
                 操作者.ログインID(), 操作, 記録の結果.成功, 対象, LocalDateTime.now(時計), 備考));
+    }
+
+    /** ログインのように、操作した利用者が認証の情報にない場合。 */
+    public void 残す(監査記録 記録) {
+        コミットの後で書く(記録);
     }
 
     private void コミットの後で書く(監査記録 記録) {

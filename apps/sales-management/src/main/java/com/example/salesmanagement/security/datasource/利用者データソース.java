@@ -3,6 +3,7 @@ package com.example.salesmanagement.security.datasource;
 import com.example.salesmanagement.security.domain.パスワードハッシュ;
 import com.example.salesmanagement.security.domain.ログインID;
 import com.example.salesmanagement.security.domain.ログインIDの一覧;
+import com.example.salesmanagement.security.domain.ログインの失敗;
 import com.example.salesmanagement.security.domain.利用者リポジトリ;
 import com.example.salesmanagement.security.domain.利用者;
 import com.example.salesmanagement.security.domain.利用者状態;
@@ -33,7 +34,19 @@ public class 利用者データソース implements 利用者リポジトリ {
                         利用者状態.valueOf(行.利用者状態()),
                         new 役割の集まり(mapper.役割を探す(ログインID.値()).stream()
                                 .map(役割::名称から)
-                                .collect(Collectors.toSet()))));
+                                .collect(Collectors.toSet())),
+                        new ログインの失敗(行.連続失敗回数(), 行.ロック日時())));
+    }
+
+    @Override
+    public Optional<ログインの失敗> ログインの失敗を排他して読む(ログインID ログインID) {
+        return Optional.ofNullable(mapper.失敗を排他して読む(ログインID.値()))
+                .map(行 -> new ログインの失敗(行.連続失敗回数(), 行.ロック日時()));
+    }
+
+    @Override
+    public void ログインの失敗を残す(ログインID ログインID, ログインの失敗 失敗) {
+        mapper.失敗を残す(ログインID.値(), 失敗);
     }
 
     @Override
