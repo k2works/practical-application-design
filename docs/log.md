@@ -1,6 +1,8 @@
 # Docs Update Log
 
 ## 2026-12-15
+* **Update**: IT2 の全 11 Bolt の実装と完了条件を記録し、索引と進捗を更新。序盤から中盤への移行を確認（claude-code/claude-sonnet-5-5）
+* **Creation**: IT2 の Bolt 13-1〜19-1 の計画と結果（claude-code/claude-sonnet-5-5）
 * **Update**: Bolt 20。デモ環境のログインの画面に ID とパスワードを入力しておく。ADR-011 と手順書を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [iteration_plan-2](/development/iteration_plan-2.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [release_plan](/development/release_plan.md) を更新（claude-code/claude-sonnet-5-5）
