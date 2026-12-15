@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-15
+* **Update**: IT2 の残りの Bolt（13-1、13-2、14-2、18-1）の承認を記録（claude-code/claude-sonnet-5-5）
 * **Update**: IT2 の都度確認の Bolt 7 件と ADR-014 の承認を記録。デモ環境を `demo` プロファイルに切り替え、3 シナリオを確認（claude-code/claude-sonnet-5-5）
 * **Update**: IT2 の全 11 Bolt の実装と完了条件を記録し、索引と進捗を更新。序盤から中盤への移行を確認（claude-code/claude-sonnet-5-5）
 * **Creation**: IT2 の Bolt 13-1〜19-1 の計画と結果（claude-code/claude-sonnet-5-5）
