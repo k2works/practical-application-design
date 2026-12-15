@@ -49,6 +49,26 @@ final class 店舗の端末 {
                 .endsWith("/retail-sales");
     }
 
+    /** ログインを試み、入れたかを答える。失敗はログインの画面へ戻る。 */
+    boolean ログインを試みる(String loginId, String password) throws IOException, InterruptedException {
+        String form = "username=" + encode(loginId) + "&password=" + encode(password)
+                + "&_csrf=" + encode(トークン(画面を開く("/login").body()));
+        HttpResponse<String> response = send(request("/login")
+                .header("Content-Type", "application/x-www-form-urlencoded")
+                .POST(HttpRequest.BodyPublishers.ofString(form)));
+        return !response.headers().firstValue("Location").orElse("").contains("/login");
+    }
+
+    /** 画面のトークンを付けて、フォームを送る。 */
+    HttpResponse<String> フォームを送る(String 画面, String 送り先, Map<String, String> 項目)
+            throws IOException, InterruptedException {
+        String token = トークン(画面を開く(画面).body());
+        String body = "_csrf=" + encode(token) + (項目.isEmpty() ? "" : "&" + フォーム(項目));
+        return send(request(送り先)
+                .header("Content-Type", "application/x-www-form-urlencoded")
+                .POST(HttpRequest.BodyPublishers.ofString(body)));
+    }
+
     HttpResponse<String> 画面を開く(String path) throws IOException, InterruptedException {
         return send(request(path).GET());
     }
