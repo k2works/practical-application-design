@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 /**
  * 認証されている利用者を、操作者として答える。
  */
-@MustSee(description = "記録に残る操作者の出どころ。業務の側は、Spring Security を知らずに操作者を受け取る。")
+@MustSee(topic = MustSee.題材.認証, description = "記録に残る操作者の出どころ。業務の側は、Spring Security を知らずに操作者を受け取る。")
 @Component
 public class 認証中の操作者 implements 操作者の提供 {
 

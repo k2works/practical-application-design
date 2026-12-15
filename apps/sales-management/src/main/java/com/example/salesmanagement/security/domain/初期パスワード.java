@@ -8,7 +8,7 @@ import org.jmolecules.ddd.annotation.ValueObject;
  * 初期パスワード。
  * 長さを 8 文字以上とし、ログイン ID と同じものは使わせない（非機能要件 NFR-S-02）。
  */
-@MustSee(description = "パスワードの規則（NFR-S-02）。文字列にしても値が出ないようにしている。")
+@MustSee(topic = MustSee.題材.認証, description = "パスワードの規則（NFR-S-02）。文字列にしても値が出ないようにしている。")
 @ValueObject
 public record 初期パスワード(String 値) {
 

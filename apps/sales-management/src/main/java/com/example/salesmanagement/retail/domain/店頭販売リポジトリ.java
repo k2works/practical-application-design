@@ -1,5 +1,6 @@
 package com.example.salesmanagement.retail.domain;
 
+import com.example.salesmanagement.tour.MustSee;
 import java.util.Optional;
 import java.util.UUID;
 import org.jmolecules.ddd.annotation.Repository;
@@ -7,6 +8,8 @@ import org.jmolecules.ddd.annotation.Repository;
 /**
  * 店頭販売の記録。
  */
+@MustSee(topic = MustSee.題材.アーキテクチャ,
+        description = "保存の口は、ドメインが業務の言葉で宣言する。")
 @Repository
 public interface 店頭販売リポジトリ {
 

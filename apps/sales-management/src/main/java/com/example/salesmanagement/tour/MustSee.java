@@ -7,12 +7,21 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * サイトシーイングの見どころ。認証を理解するときに、まず見る場所。順序はない。
+ * サイトシーイングの見どころ。題材を理解するときに、まず見る場所。順序はない。
  */
 @Documented
-@Target(ElementType.TYPE)
+@Target({ElementType.TYPE, ElementType.PACKAGE})
 @Retention(RetentionPolicy.RUNTIME)
 public @interface MustSee {
+
+    /** マップの題材。題材ごとに、別の文書になる。 */
+    enum 題材 {
+        認証,
+        アーキテクチャ
+    }
+
+    /** この場所を載せるマップの題材。 */
+    題材 topic();
 
     /** ここを見ると何が分かるか。 */
     String description();

@@ -7,6 +7,7 @@ import com.example.salesmanagement.retail.domain.記録した販売;
 import com.example.salesmanagement.retail.domain.販売の組み立て;
 import com.example.salesmanagement.shared.業務ルール違反;
 import com.example.salesmanagement.tour.GuidedTour;
+import com.example.salesmanagement.tour.MustSee;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -16,6 +17,8 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * 販売を組み立てて記録する。販売の記録と売上の計上は、同じトランザクションで行う。
  */
+@MustSee(topic = MustSee.題材.アーキテクチャ,
+        description = "トランザクションの境界。販売と売上の整合性は、ドメインではなく、この層で守る。")
 @GuidedTour(rank = 40,
         description = "ここからが 1 つのトランザクション。画面の金額は使わず販売を組み立て直し、番号を取って記録先に渡す。")
 @Component

@@ -23,7 +23,7 @@ final class ガイドツアー {
 
     private static final String BASE = "com.example.salesmanagement";
 
-    private static final String REPOSITORY = "https://github.com/k2works/practical-application-design";
+    static final String REPOSITORY = "https://github.com/k2works/practical-application-design";
 
     private static final String APP = "apps/sales-management";
 
@@ -46,9 +46,11 @@ final class ガイドツアー {
         Files.createDirectories(フォルダ);
         Function<場所, String> ideリンク = "url".equals(args[2]) ? ガイドツアー::ideのリンク : 相対リンク(フォルダ);
         Files.writeString(出力, 文書(集める(Path.of("")), args[1], ideリンク, 図()));
-        Files.writeString(
-                フォルダ.resolve("sightseeing.md"),
-                サイトシーイング.文書(サイトシーイング.集める(Path.of("")), args[1], ideリンク));
+        for (MustSee.題材 題材 : MustSee.題材.values()) {
+            Files.writeString(
+                    フォルダ.resolve(サイトシーイング.ファイル名(題材)),
+                    サイトシーイング.文書(題材, サイトシーイング.集める(Path.of(""), 題材), args[1], ideリンク));
+        }
     }
 
     private static String 図() {

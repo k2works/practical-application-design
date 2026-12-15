@@ -6,6 +6,7 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.library.Architectures.layeredArchitecture;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
 
+import com.example.salesmanagement.tour.MustSee;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ArchRule;
@@ -25,6 +26,8 @@ import org.jmolecules.ddd.annotation.Service;
 import org.jmolecules.ddd.annotation.ValueObject;
 
 /** 設計書が決めた依存の向きと禁止事項（テスト戦略 9、アーキテクチャ 5.2）。 */
+@MustSee(topic = MustSee.題材.アーキテクチャ,
+        description = "依存の向きと置き場所を守る規則。破ると、テストが失敗する。")
 final class ArchitectureRules {
 
     private static final List<String> CONTEXTS =

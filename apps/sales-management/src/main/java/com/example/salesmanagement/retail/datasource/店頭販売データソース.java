@@ -12,6 +12,7 @@ import com.example.salesmanagement.shared.商品コード;
 import com.example.salesmanagement.shared.操作者の提供;
 import com.example.salesmanagement.shared.金額;
 import com.example.salesmanagement.tour.GuidedTour;
+import com.example.salesmanagement.tour.MustSee;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -20,6 +21,8 @@ import org.springframework.stereotype.Repository;
 /**
  * 店頭販売のデータソース。書くのは追記だけ。
  */
+@MustSee(topic = MustSee.題材.アーキテクチャ,
+        description = "外側の層が、ドメインの口を実装する。依存が内側へ向く形。")
 @GuidedTour(rank = 70,
         description = "販売の見出しと明細を追記する。更新も削除もしない。確定要求 ID の一意制約が、同時の二重登録を止める。")
 @Repository

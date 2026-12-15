@@ -4,29 +4,45 @@ import com.tngtech.archunit.core.domain.Dependency;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
-import com.tngtech.archunit.core.importer.ImportOption;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
-/** コードの印から、認証の見どころのマップを作る。順序はなく、層ごとに並べる。 */
+/** コードの印から、題材ごとの見どころのマップを作る。順序はなく、区画ごとに並べる。 */
 final class サイトシーイング {
 
     private static final String BASE = "com.example.salesmanagement";
 
-    private static final Pattern 画面の印の形 = Pattern.compile("\\s*// @MustSee (.+)");
+    private static final Pattern 画面の印の形 = Pattern.compile("\\s*// @MustSee\\((.+?)\\) (.+)");
 
-    /** 地図の区画。要求が入ってくる順に並べる。 */
-    private static final List<String> 区画の順 = List.of("画面", "入口", "アプリケーション", "ドメイン", "データソース");
+    /** 地図の区画。全体と検査の後に、要求が入ってくる順で層を並べる。 */
+    private static final List<String> 区画の順 =
+            List.of("全体", "検査", "画面", "入口", "アプリケーション", "ドメイン", "データソース");
+
+    /** 文書の置き場所と、題と、導入の文。 */
+    private record 体裁(String ファイル名, String 題, String 導入, String 地図の説明) {
+    }
+
+    private static final Map<MustSee.題材, 体裁> 体裁の一覧 = Map.of(
+            MustSee.題材.認証,
+            new 体裁("sightseeing.md", "認証", "認証を理解するときに見る場所です。",
+                    "層ごとに並べています。線は、見どころの間の依存です。"),
+            MustSee.題材.アーキテクチャ,
+            new 体裁("sightseeing-architecture.md", "アーキテクチャ",
+                    "依存はドメインへ向きます。その形を、宣言し、検査で守っていることが分かる場所です。",
+                    "全体、検査、層の順に並べています。矢印は依存の向きで、データソースからはドメインの口へ向きます。"));
 
     private static final Map<String, String> 層の区画 = Map.of(
             "presentation", "入口",
@@ -37,41 +53,56 @@ final class サイトシーイング {
     private サイトシーイング() {
     }
 
-    static List<見どころ> 集める(Path root) {
-        return Stream.concat(本体の印(root), 画面の印(root))
+    static String ファイル名(MustSee.題材 題材) {
+        return 体裁の一覧.get(題材).ファイル名();
+    }
+
+    static List<見どころ> 集める(Path root, MustSee.題材 題材) {
+        return Stream.of(型の印(root, 題材), パッケージの印(root, 題材), 画面の印(root, 題材))
+                .flatMap(Function.identity())
                 .sorted(Comparator.<見どころ>comparingInt(一件 -> 区画の順.indexOf(一件.区画()))
                         .thenComparing(見どころ::名前))
                 .toList();
     }
 
-    static String 文書(List<見どころ> 一覧, String コミット, Function<場所, String> ideリンク) {
+    static String 文書(MustSee.題材 題材, List<見どころ> 一覧, String コミット, Function<場所, String> ideリンク) {
         Function<場所, String> githubリンク = ガイドツアー.githubのリンク(コミット);
-        StringBuilder 文書 = new StringBuilder("""
-                ---
-                type: Reference
-                title: "サイトシーイング - 認証の見どころ"
-                description: "コードの印から生成する見どころのマップ。"
-                ---
-
-                # サイトシーイング: 認証の見どころ
-
-                認証を理解するときに見る場所です。順序はありません。気になるところから読んでください。
-                この文書はコードの印（`@MustSee`）から生成しています。直すときは、コードの印を直します。
-
-                ## 地図
-
-                層ごとに並べています。線は、見どころの間の依存です。
-
-                ```plantuml
-                """).append(地図(一覧)).append("```\n");
+        体裁 形 = 体裁の一覧.get(題材);
+        StringBuilder 文書 = new StringBuilder("---\ntype: Reference\ntitle: \"サイトシーイング - ")
+                .append(形.題()).append("の見どころ\"\ndescription: \"コードの印から生成する見どころのマップ。\"\n---\n")
+                .append("\n# サイトシーイング: ").append(形.題()).append("の見どころ\n\n")
+                .append(形.導入()).append("順序はありません。気になるところから読んでください。\n")
+                .append("この文書はコードの印（`@MustSee`）から生成しています。直すときは、コードの印を直します。\n")
+                .append("\n## 地図\n\n").append(形.地図の説明())
+                .append("\n\n```plantuml\n").append(地図(一覧)).append("```\n");
         for (見どころ 一件 : 一覧) {
             文書.append("\n## ").append(一件.名前()).append("\n\n")
                     .append(一件.説明()).append("\n\n")
                     .append('[').append(一件.ファイル().getFileName()).append(':').append(一件.行()).append("](")
                     .append(githubリンク.apply(一件)).append(") ／ [IDE で開く](")
                     .append(ideリンク.apply(一件)).append(")\n");
+            if (!一件.根拠().isEmpty()) {
+                文書.append("\n根拠: ").append(一件.根拠().stream()
+                        .map(番号 -> adrのリンク(番号, コミット))
+                        .collect(Collectors.joining("、"))).append('\n');
+            }
         }
         return 文書.toString();
+    }
+
+    private static String adrのリンク(String 番号, String コミット) {
+        try (Stream<Path> ファイル = Files.list(Path.of("..", "..", "docs", "adr"))) {
+            String 名前 = ファイル.map(path -> String.valueOf(path.getFileName()))
+                    .filter(name -> name.startsWith(番号 + "-"))
+                    .findFirst()
+                    .orElseThrow(() -> new IllegalStateException("ADR がありません: " + 番号));
+            String パス = new URI(null, null, "docs/adr/" + 名前, null).toASCIIString();
+            return "[ADR-" + 番号 + "](" + ガイドツアー.REPOSITORY + "/blob/" + コミット + '/' + パス + ')';
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        } catch (URISyntaxException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     static String 地図(List<見どころ> 一覧) {
@@ -85,64 +116,93 @@ final class サイトシーイング {
                 地図.append("}\n");
             }
         });
-        依存().forEach(線 -> 地図.append(線).append('\n'));
+        依存(一覧).forEach(線 -> 地図.append(線).append('\n'));
         return 地図.append("@enduml\n").toString();
     }
 
     private static String 別名(String 名前) {
-        return 名前.replace('.', '_');
+        return 名前.replaceAll("[ .\\-]", "_");
     }
 
-    private static List<String> 依存() {
-        List<JavaClass> 型の一覧 = 印の付いた型();
-        return 型の一覧.stream()
+    /** 同じ地図に載る型の間の依存だけを線にする。 */
+    private static List<String> 依存(List<見どころ> 一覧) {
+        List<String> 名前 = 一覧.stream().map(見どころ::名前).toList();
+        return 型の一覧().stream()
+                .filter(型 -> 名前.contains(型.getSimpleName()))
                 .flatMap(型 -> 型.getDirectDependenciesFromSelf().stream()
                         .map(Dependency::getTargetClass)
-                        .filter(先 -> !先.equals(型) && 型の一覧.contains(先))
+                        .filter(先 -> !先.equals(型) && 名前.contains(先.getSimpleName()))
                         .map(先 -> 型.getSimpleName() + " --> " + 先.getSimpleName()))
                 .sorted()
                 .distinct()
                 .toList();
     }
 
-    private static List<JavaClass> 印の付いた型() {
-        JavaClasses 型の一覧 = new ClassFileImporter()
-                .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
-                .importPackages(BASE);
-        return 型の一覧.stream().filter(型 -> 型.isAnnotatedWith(MustSee.class)).toList();
+    /** 本体の型と、依存の向きを検査するテストの型。 */
+    private static JavaClasses 型の一覧() {
+        return new ClassFileImporter().importPackages(BASE);
     }
 
-    private static Stream<見どころ> 本体の印(Path root) {
-        return 印の付いた型().stream().map(型 -> {
-            Path ファイル = root.resolve("src/main/java").resolve(型.getName().replace('.', '/') + ".java");
-            String パッケージ = 型.getPackageName();
-            return new 見どころ(
-                    型.getSimpleName(),
-                    型.getAnnotationOfType(MustSee.class).description(),
-                    層の区画.get(パッケージ.substring(パッケージ.lastIndexOf('.') + 1)),
-                    ファイル,
-                    ガイドツアー.印の行(ファイル, "@MustSee"));
-        });
+    private static Stream<見どころ> 型の印(Path root, MustSee.題材 題材) {
+        return 型の一覧().stream()
+                .filter(型 -> !"package-info".equals(型.getSimpleName()) && 型.isAnnotatedWith(MustSee.class))
+                .filter(型 -> 型.getAnnotationOfType(MustSee.class).topic() == 題材)
+                .map(型 -> {
+                    String パッケージ = 型.getPackageName();
+                    String 末尾 = パッケージ.substring(パッケージ.lastIndexOf('.') + 1);
+                    boolean 検査 = "architecture".equals(末尾);
+                    Path ファイル = root.resolve(検査 ? "src/test/java" : "src/main/java")
+                            .resolve(型.getName().replace('.', '/') + ".java");
+                    return new 見どころ(
+                            型.getSimpleName(),
+                            型.getAnnotationOfType(MustSee.class).description(),
+                            検査 ? "検査" : 層の区画.get(末尾),
+                            ファイル,
+                            ガイドツアー.印の行(ファイル, "@MustSee"),
+                            List.of());
+                });
     }
 
-    private static Stream<見どころ> 画面の印(Path root) {
+    private static Stream<見どころ> パッケージの印(Path root, MustSee.題材 題材) {
+        return 型の一覧().stream()
+                .map(JavaClass::getPackage)
+                .distinct()
+                .filter(パッケージ -> パッケージ.isAnnotatedWith(MustSee.class))
+                .filter(パッケージ -> パッケージ.getAnnotationOfType(MustSee.class).topic() == 題材)
+                .map(パッケージ -> {
+                    String 名前 = パッケージ.getName();
+                    Path ファイル = root.resolve("src/main/java")
+                            .resolve(名前.replace('.', '/') + "/package-info.java");
+                    return new 見どころ(
+                            名前.substring(名前.lastIndexOf('.') + 1) + " パッケージ",
+                            パッケージ.getAnnotationOfType(MustSee.class).description(),
+                            "全体",
+                            ファイル,
+                            ガイドツアー.印の行(ファイル, "@MustSee"),
+                            パッケージ.isAnnotatedWith(根拠.class)
+                                    ? List.of(パッケージ.getAnnotationOfType(根拠.class).adr())
+                                    : List.of());
+                });
+    }
+
+    private static Stream<見どころ> 画面の印(Path root, MustSee.題材 題材) {
         try (Stream<Path> ファイル = Files.walk(root.resolve("src/main/resources/static/js"))) {
             return ファイル.filter(path -> path.toString().endsWith(".js"))
                     .toList()
                     .stream()
-                    .flatMap(サイトシーイング::画面の見どころ);
+                    .flatMap(path -> 画面の見どころ(path, 題材));
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
     }
 
-    private static Stream<見どころ> 画面の見どころ(Path ファイル) {
+    private static Stream<見どころ> 画面の見どころ(Path ファイル, MustSee.題材 題材) {
         List<String> 行 = ガイドツアー.読む(ファイル);
         return IntStream.range(0, 行.size()).boxed().flatMap(i -> {
             Matcher 印 = 画面の印の形.matcher(行.get(i));
-            return 印.matches()
+            return 印.matches() && 題材.name().equals(印.group(1))
                     ? Stream.of(new 見どころ(
-                            String.valueOf(ファイル.getFileName()), 印.group(1), "画面", ファイル, i + 1))
+                            String.valueOf(ファイル.getFileName()), 印.group(2), "画面", ファイル, i + 1, List.of()))
                     : Stream.empty();
         });
     }

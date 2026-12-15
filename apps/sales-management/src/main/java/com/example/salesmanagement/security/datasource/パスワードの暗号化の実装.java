@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 /**
  * パスワードの暗号化（bcrypt）。
  */
-@MustSee(description = "保存するのはハッシュだけ。方式の名前を先頭に残し、後で方式を変えられる。")
+@MustSee(topic = MustSee.題材.認証, description = "保存するのはハッシュだけ。方式の名前を先頭に残し、後で方式を変えられる。")
 @Component
 public class パスワードの暗号化の実装 implements パスワードの暗号化 {
 

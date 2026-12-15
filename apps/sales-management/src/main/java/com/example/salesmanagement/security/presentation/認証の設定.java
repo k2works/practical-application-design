@@ -24,7 +24,7 @@ import org.springframework.security.web.util.matcher.AnyRequestMatcher;
 /**
  * 認証の入口。ログインできるかの判断は利用者が行う。
  */
-@MustSee(description = "認証の入口。どの要求にログインが要るか、ログインしていないときに画面と API がどう応えるかが分かる。")
+@MustSee(topic = MustSee.題材.認証, description = "認証の入口。どの要求にログインが要るか、ログインしていないときに画面と API がどう応えるかが分かる。")
 @Configuration
 public class 認証の設定 {
 
