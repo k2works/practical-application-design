@@ -47,14 +47,14 @@ sources:
 
 ### 完了条件
 
-[Bolt 計画の完了条件](iteration_plan-2.md)は確認しました。クローズのレビューで、監査の範囲の漏れが見つかり、[Bolt 21](bolt_21_plan.md) で直しました。役割ごとの 403 の網羅は、ブラウザではなく結合テストで確かめています。
+[Bolt 計画の完了条件](iteration_plan-2.md)は確認しました。クローズのレビューで、監査の範囲の漏れが見つかり、[Bolt 21](bolt_21_plan.md) で直しました。役割ごとの 403 は、当初は結合テストだけで確かめていました。クローズの後に、全画面を直接開く E2E を足しました（画面の 403 はブラウザ、登録などの操作の要求は結合テスト）。
 
 ## 品質の指標
 
 | 指標 | 結果 | 目標 |
 | :--- | :--- | :--- |
 | Java のテスト（`test`） | 423 件成功 | — |
-| E2E（Chromium、WebKit） | 28 件成功 | — |
+| E2E（Chromium、WebKit） | 42 件成功 | — |
 | PostgreSQL の検証 | 33 件成功 | — |
 | JavaScript の単体テスト | 16 件成功 | — |
 | SonarQube | Quality Gate PASS、Bug 0、Vulnerability 0、Code Smell 0、重複 0.0%、カバレッジ 97.3%（Bolt 21 の前の解析の値） | Bug 0、重複 3% 未満 |
