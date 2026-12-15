@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.salesmanagement.customer.datasource.顧客Mapper">
+
+  <resultMap id="顧客の行の対応" type="com.example.salesmanagement.customer.datasource.顧客の行">
+    <constructor>
+      <arg column="顧客番号" javaType="java.lang.String"/>
+      <arg column="顧客名" javaType="java.lang.String"/>
+      <arg column="電話番号" javaType="java.lang.String"/>
+      <arg column="会員番号" javaType="java.lang.String"/>
+    </constructor>
+  </resultMap>
+
+  <sql id="顧客の列">
+    c."取引先コード" AS 顧客番号, c."顧客名" AS 顧客名, c."電話番号" AS 電話番号, c."会員番号" AS 会員番号
+  </sql>
+
+  <insert id="取引先を登録する">
+    INSERT INTO "取引先マスタ" ("取引先コード", "取引先名", "取引先区分", "作成者", "更新者")
+    VALUES (#{行.顧客番号}, #{行.顧客名}, CAST('顧客' AS "取引先区分"), #{操作者}, #{操作者})
+  </insert>
+
+  <insert id="顧客を登録する">
+    INSERT INTO "顧客マスタ" (
+      "取引先コード", "顧客枝番", "顧客区分", "顧客名", "電話番号", "会員番号", "作成者", "更新者")
+    VALUES (
+      #{行.顧客番号}, '00', CAST('最終消費者' AS "顧客区分"), #{行.顧客名},
+      #{行.電話番号, jdbcType=VARCHAR}, #{行.会員番号, jdbcType=VARCHAR}, #{操作者}, #{操作者})
+  </insert>
+
+  <select id="顧客番号で探す" resultMap="顧客の行の対応">
+    SELECT <include refid="顧客の列"/>
+    FROM "顧客マスタ" c
+    WHERE c."取引先コード" = #{顧客番号} AND c."顧客枝番" = '00'
+  </select>
+
+  <!-- 電話番号は、ハイフンの有無が違う旧データとも突き合わせる。 -->
+  <select id="同じ識別を探す" resultMap="顧客の行の対応">
+    SELECT <include refid="顧客の列"/>
+    FROM "顧客マスタ" c
+    WHERE c."顧客枝番" = '00'
+      AND (1 = 0
+        <if test="電話番号 != null">OR REPLACE(c."電話番号", '-', '') = #{電話番号}</if>
+        <if test="会員番号 != null">OR c."会員番号" = #{会員番号}</if>)
+    ORDER BY c."取引先コード"
+  </select>
+</mapper>

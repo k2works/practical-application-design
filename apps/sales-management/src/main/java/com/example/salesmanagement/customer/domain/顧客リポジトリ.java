@@ -1,0 +1,19 @@
+package com.example.salesmanagement.customer.domain;
+
+import com.example.salesmanagement.shared.顧客番号;
+import java.util.Optional;
+import org.jmolecules.ddd.annotation.Repository;
+
+/** 顧客の保管庫。保存の口は、ドメインが業務の言葉で宣言する。 */
+@Repository
+public interface 顧客リポジトリ {
+
+    顧客番号 顧客番号を採番する();
+
+    void 登録する(顧客 顧客);
+
+    Optional<顧客> 顧客番号で探す(顧客番号 顧客番号);
+
+    /** 電話番号か会員番号が同じ顧客（同一人物の候補）。 */
+    顧客の一覧 同じ識別の顧客を探す(顧客識別 識別);
+}
