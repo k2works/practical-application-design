@@ -4,7 +4,7 @@ title: "開発戦略 - B 社 販売管理システム Phase 1"
 description: "Phase 1 の IT1〜IT5 を序盤・中盤・終盤の局面に分け、TDD のアプローチ、デモ項目による受け入れ、承認ゲート、ドキュメントの同期の方針を定める。"
 tags: [plan, development, tdd]
 status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-14T00:00:00Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-15T00:53:12Z }
 sources:
   - id: release-plan
     resource: /development/release_plan.md
@@ -29,7 +29,7 @@ sources:
 | テストの種類、品質ゲート、CI の順序 | [テスト戦略](../design/test_strategy.md) |
 | TDD の手順、承認ゲート | [コーディングとテストガイド（AI-DLC 版）](../reference/コーディングとテストガイド_AI-DLC版.md) |
 
-イテレーション計画は [IT1](iteration_plan-1.md) まで作成しています。IT2 以降の対象ストーリーはリリース計画から取り、デモ項目は案です。各イテレーション計画（`iteration_plan-N.md`）を作る時点で確定し、差があれば本書を直します。
+イテレーション計画は [IT2](iteration_plan-2.md) まで作成しています。IT3 以降の対象ストーリーはリリース計画から取り、デモ項目は案です。各イテレーション計画（`iteration_plan-N.md`）を作る時点で確定し、差があれば本書を直します。
 
 ## 戦略の全体像
 
@@ -114,7 +114,7 @@ npx gulp sonar-local:issues  # 指摘と重複の内容を見る
 | :--- | :--- |
 | IT1（ウォーキングスケルトン） | ステップごとに人が確認する |
 | IT1 の見直し点（2/12）以降 | 出力の質を見て、密度を 1 回だけ決め直す |
-| 金額、確定の冪等、認可、監査、スキーマ | 時期にかかわらず、ステップごと |
+| 認証、金額、確定の冪等、認可、監査、スキーマ | IT1 はステップごと。IT2 からは Bolt ごと（2026-12-14 の見直し点 1 の決定） |
 | 上記以外の画面や参照系 | 一区切りごとにまとめて確認してよい |
 
 ## デモ項目を受け入れ基準とする
@@ -324,3 +324,4 @@ IT1 の前に、[データモデル設計](../design/data-model.md) 第 15 章�
 | :--- | :--- | :--- |
 | 2026-12-14 | 初版（案） | claude-code/claude-sonnet-5-5 |
 | 2026-12-14 | Bolt ごとの SonarQube の品質チェックを追加 | claude-code/claude-sonnet-5-5 |
+| 2026-12-15 | 承認の密度を、見直し点 1 の決定にそろえる。IT2 の計画を追加 | claude-code/claude-sonnet-5-5 |

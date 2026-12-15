@@ -1,6 +1,10 @@
 # Docs Update Log
 
 ## 2026-12-15
+* **Update**: [iteration_plan-2](/development/iteration_plan-2.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [release_plan](/development/release_plan.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [development_strategy](/development/development_strategy.md) を更新（claude-code/claude-sonnet-5-5）
+* **Creation**: IT2 の Bolt 計画。利用者・権限・監査（claude-code/claude-sonnet-5-5）
 * **Creation**: Bolt 12 の計画。アーキテクチャの見どころのマップを、コードの印から生成（claude-code/claude-sonnet-5-5）
 
 ## 2026-12-14
