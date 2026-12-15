@@ -8,11 +8,13 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import org.springframework.security.core.Authentication;
+import org.springframework.stereotype.Component;
 import org.springframework.security.web.authentication.SavedRequestAwareAuthenticationSuccessHandler;
 
 /**
  * ログインに成功したら、役割に応じたセッションの時間を設定して先へ進む。行き先の既定は {@code /}。
  */
+@Component
 class ログイン後の扱い extends SavedRequestAwareAuthenticationSuccessHandler {
 
     private final 利用者の照会 照会;

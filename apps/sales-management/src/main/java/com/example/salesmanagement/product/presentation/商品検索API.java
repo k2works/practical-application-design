@@ -29,7 +29,7 @@ public class 商品検索API {
     @GetMapping
     public List<候補> 探す(@RequestParam(defaultValue = "") String name) {
         LocalDate 今日 = LocalDate.now(時計);
-        return StreamSupport.stream(照会.店頭で販売できる商品を探す(name.strip()).spliterator(), false)
+        return StreamSupport.stream(照会.店頭で販売できる商品を探す(name.strip(), 今日).spliterator(), false)
                 .map(商品 -> 候補(商品, 今日))
                 .toList();
     }

@@ -17,6 +17,8 @@ import com.example.salesmanagement.shared.税区分;
 import com.example.salesmanagement.shared.税率区分;
 import com.example.salesmanagement.shared.販売単位;
 import com.example.salesmanagement.shared.金額;
+import java.time.Clock;
+import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -34,6 +36,9 @@ class 商品データソースTest {
     @Autowired
     private 商品の照会 照会;
 
+    @Autowired
+    private Clock 時計;
+
     @Test
     void 登録した商品は採番されて名称の一部で見つかる() {
         商品 登録した = 登録.登録する(加工品("熟成ボンレスハム"), new 単価(new 金額(1200)));
@@ -41,7 +46,7 @@ class 商品データソースTest {
 
         assertThat(登録した.商品コード().値()).matches("PD\\d{6}");
         assertThat(次.商品コード()).isNotEqualTo(登録した.商品コード());
-        assertThat(照会.店頭で販売できる商品を探す("ボンレス"))
+        assertThat(照会.店頭で販売できる商品を探す("ボンレス", LocalDate.now(時計)))
                 .containsExactly(登録した);
         assertThat(照会.商品コードで探す(登録した.商品コード())).contains(登録した);
     }

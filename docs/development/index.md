@@ -48,3 +48,4 @@
 - 進捗は [GitHub Project](https://github.com/users/k2works/projects/43) と、リポジトリの Issue・Milestone（IT1〜IT5）でも追います。正はリリース計画です。
 - リリース計画は案（`status: draft`）です。承認後にイテレーション計画を追加します。
 - テンプレートは [template/リリース計画.md](../template/リリース計画.md)、[template/イテレーション計画.md](../template/イテレーション計画.md)、[template/イテレーション完了報告書.md](../template/イテレーション完了報告書.md)、[template/リリース完了報告書.md](../template/リリース完了報告書.md) を利用できます。
+* [Bolt 23-2 ステップ計画 - 返済（今日を 1 回で求める、専用の DB、拒否の記録）](./bolt_23-2_plan.md) - IT3 の Bolt 23-2。IT2 のふりかえりの Try を価格と顧客の前に済ませる。拒否した要求を監査ログに残す形を決める。

@@ -2,9 +2,9 @@ package com.example.salesmanagement.security.presentation;
 
 import com.example.salesmanagement.security.application.利用者の照会;
 import com.example.salesmanagement.security.application.認可の照会;
-import com.example.salesmanagement.security.domain.セッションの長さ;
 import com.example.salesmanagement.security.domain.ロックの規則;
 import com.example.salesmanagement.security.domain.ログインID;
+import com.example.salesmanagement.security.domain.セッションの長さ;
 import com.example.salesmanagement.security.domain.利用者;
 import com.example.salesmanagement.security.domain.操作;
 import com.example.salesmanagement.shared.annotation.livingdocument.MustSee;
@@ -12,9 +12,6 @@ import jakarta.servlet.DispatcherType;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.LocalDateTime;
-import java.security.Principal;
-import org.springframework.security.web.access.AccessDeniedHandler;
-import org.springframework.security.web.access.AccessDeniedHandlerImpl;
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.LockedException;
@@ -52,7 +49,8 @@ public class 認証の設定 {
     private static final String ログインのパス = "/login";
 
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http, 認可の照会 認可, 利用者の照会 照会, セッションの長さ 長さ) {
+    SecurityFilterChain securityFilterChain(
+            HttpSecurity http, 認可の照会 認可, ログイン後の扱い ログイン後, 拒否の扱い 拒否) {
         return http
                 .authorizeHttpRequests(requests -> {
                     requests.requestMatchers("/actuator/health", "/actuator/health/**").permitAll();
@@ -67,34 +65,20 @@ public class 認証の設定 {
                     requests.anyRequest().denyAll();
                 })
                 .formLogin(form -> form.loginPage(ログインのパス)
-                        .successHandler(new ログイン後の扱い(照会, 長さ))
+                        .successHandler(ログイン後)
                         .failureHandler(失敗の行き先())
                         .permitAll())
                 // ログアウトの後の画面は、ログインせずに開く。
                 .logout(LogoutConfigurer::permitAll)
                 // 画面はログインの画面へ移し、API は移さずに 401 を返す。
                 .exceptionHandling(errors -> errors
-                        .accessDeniedHandler(拒否の扱い(認可))
+                        .accessDeniedHandler(拒否)
                         .defaultAuthenticationEntryPointFor(
                                 new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED),
                                 PathPatternRequestMatcher.withDefaults().matcher("/api/**"))
                         .defaultAuthenticationEntryPointFor(
                                 new LoginUrlAuthenticationEntryPoint(ログインのパス), AnyRequestMatcher.INSTANCE))
                 .build();
-    }
-
-    /** 初回のパスワードを設定していない利用者は、画面なら設定の画面へ移す。 */
-    private static AccessDeniedHandler 拒否の扱い(認可の照会 認可) {
-        AccessDeniedHandler 拒否 = new AccessDeniedHandlerImpl();
-        return (要求, 応答, 理由) -> {
-            Principal 利用者 = 要求.getUserPrincipal();
-            boolean 画面の要求 = !要求.getRequestURI().startsWith(要求.getContextPath() + "/api/");
-            if (利用者 != null && 画面の要求 && 認可.初回設定が必要か(new ログインID(利用者.getName()))) {
-                応答.sendRedirect(要求.getContextPath() + "/password");
-                return;
-            }
-            拒否.handle(要求, 応答, 理由);
-        };
     }
 
     private static AuthenticationFailureHandler 失敗の行き先() {

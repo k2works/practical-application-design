@@ -62,7 +62,9 @@ class PostgresRetailSaleTest {
 
     @DynamicPropertySource
     static void database(DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url", SalesDatabase::jdbcUrl);
+        // 商品と販売を増やすので、初期データを確かめるテストに影響しないよう DB を分ける（T10）。
+        String url = SalesDatabase.専用のDB("retail_sale");
+        registry.add("spring.datasource.url", () -> url);
         registry.add("spring.datasource.username", () -> SalesDatabase.APP_USER);
         registry.add("spring.datasource.password", () -> SalesDatabase.APP_PASSWORD);
     }

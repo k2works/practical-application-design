@@ -9,6 +9,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.example.salesmanagement.product.application.商品の照会;
+import java.time.Clock;
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -30,6 +32,9 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 @ActiveProfiles("dev")
 @WithMockUser("senmu")
 class 商品登録画面Test {
+
+    @Autowired
+    private Clock 時計;
 
     @Autowired
     private MockMvc mockMvc;
@@ -82,7 +87,7 @@ class 商品登録画面Test {
                 .andExpect(status().isOk())
                 .andExpect(content().string(Matchers.containsString(理由)));
 
-        assertThat(照会.店頭で販売できる商品を探す(名称)).isEmpty();
+        assertThat(照会.店頭で販売できる商品を探す(名称, LocalDate.now(時計))).isEmpty();
     }
 
     @Test
@@ -108,7 +113,7 @@ class 商品登録画面Test {
 
         mockMvc.perform(登録(名称, "1200")).andExpect(redirectedUrlPattern("/products/new?registered=PD*"));
 
-        assertThat(照会.店頭で販売できる商品を探す(名称)).hasSize(1);
+        assertThat(照会.店頭で販売できる商品を探す(名称, LocalDate.now(時計))).hasSize(1);
     }
 
     @Test
@@ -127,7 +132,7 @@ class 商品登録画面Test {
                 .andExpect(status().isOk())
                 .andExpect(content().string(Matchers.containsString("単価は 1 円以上の整数で入力してください")));
 
-        assertThat(照会.店頭で販売できる商品を探す(名称)).isEmpty();
+        assertThat(照会.店頭で販売できる商品を探す(名称, LocalDate.now(時計))).isEmpty();
     }
 
     private static MockHttpServletRequestBuilder 登録(String 名称, String 単価) {
