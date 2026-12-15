@@ -1,6 +1,5 @@
 package com.example.salesmanagement.retail.datasource;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
@@ -22,7 +21,7 @@ public interface 店頭販売Mapper {
 
     List<購買の行> 購買履歴(@Param("顧客コード") String 顧客コード, @Param("件数") int 件数);
 
-    LocalDate 最終来店日(@Param("顧客コード") String 顧客コード);
+    List<最終来店日の行> 最終来店日(@Param("顧客コード") List<String> 顧客コード);
 
     long 販売のID(@Param("番号") String 番号);
 

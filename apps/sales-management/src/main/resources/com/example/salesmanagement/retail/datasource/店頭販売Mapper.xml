@@ -49,9 +49,11 @@
     LIMIT #{件数}
   </select>
 
-  <select id="最終来店日" resultType="java.time.LocalDate">
-    SELECT MAX(s."販売日") FROM "店頭販売データ" s
-    WHERE s."顧客コード" = #{顧客コード} AND s."顧客枝番" = '00'
+  <select id="最終来店日" resultType="com.example.salesmanagement.retail.datasource.最終来店日の行">
+    SELECT s."顧客コード" AS 顧客コード, MAX(s."販売日") AS 最終来店日 FROM "店頭販売データ" s
+    WHERE s."顧客枝番" = '00' AND s."顧客コード" IN
+    <foreach collection="顧客コード" item="コード" open="(" separator="," close=")">#{コード}</foreach>
+    GROUP BY s."顧客コード"
   </select>
 
   <select id="確定要求IDで探す" resultMap="記録した販売の対応">

@@ -66,7 +66,7 @@ class 価格E2eTest {
             Objects.requireNonNull(page.navigate("http://localhost:" + port + "/products/" + 商品コード));
 
             単価を追加する(page, "1300", 追加の開始日);
-            assertThat(page.getByRole(AriaRole.STATUS)).containsText("価格を追加しました");
+            assertThat(page.getByRole(AriaRole.STATUS)).containsText("単価を追加しました");
             assertThat(page.getByRole(AriaRole.TABLE)).containsText("1300");
             assertThat(page.getByRole(AriaRole.TABLE)).containsText(追加の開始日.minusDays(1).toString());
 
