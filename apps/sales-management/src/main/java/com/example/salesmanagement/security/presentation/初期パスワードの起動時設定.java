@@ -20,8 +20,9 @@ import org.springframework.stereotype.Component;
  *
  * <p>値は環境変数 {@code SALES_INITIAL_PASSWORDS_<ログインID>} で渡す。パスワードはリポジトリに置かない。
  * 開発環境だけは、値がなければ作ってログに出し、ログインの画面に入力しておく。
+ * デモ環境のように入力を明示した環境では、渡された値も入力しておく。
  */
-@MustSee(topic = MustSee.題材.認証, description = "パスワードの渡し方。環境変数で渡し、リポジトリに置かない。開発環境だけは値を作る。")
+@MustSee(topic = MustSee.題材.認証, description = "パスワードの渡し方。環境変数で渡し、リポジトリに置かない。画面に入力しておくのは、許した環境だけ。")
 @Component
 public class 初期パスワードの起動時設定 implements ApplicationRunner {
 
@@ -54,8 +55,11 @@ public class 初期パスワードの起動時設定 implements ApplicationRunne
         Optional<初期パスワード> パスワード = Optional.ofNullable(値)
                 .map(渡された -> new 初期パスワード(ログインID, 渡された))
                 .or(() -> 開発環境 ? Optional.of(作った値(ログインID)) : Optional.empty());
-        // 公開する環境はランダムな値を作らないので、パスワードを画面に出さない。
-        if (開発環境 && ログインID.値().equals(environment.getProperty("sales.login.prefill-login-id"))) {
+        // 公開する環境は、明示して許さない限り、パスワードを画面に出さない。
+        boolean 渡した値も入力する =
+                environment.getProperty("sales.login.prefill-given-password", Boolean.class, false);
+        if ((開発環境 || 渡した値も入力する)
+                && ログインID.値().equals(environment.getProperty("sales.login.prefill-login-id"))) {
             パスワード.ifPresent(設定する値 -> 入力済みの値.覚える(ログインID.値(), 設定する値.値()));
         }
         return パスワード;

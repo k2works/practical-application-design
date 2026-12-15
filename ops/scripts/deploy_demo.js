@@ -21,6 +21,8 @@ const CONFIG_VARS = {
   SPRING_PROFILES_ACTIVE: 'dev',
   // 公開の環境では、初期パスワードをランダムに作ってログに出す dev の動きを止める
   SALES_INITIAL_PASSWORDS_RANDOM: 'false',
+  // 関係者がすぐ試せるように、ログインの画面に ID とパスワードを入力しておく（URL を開いた人は誰でも入れる）
+  SALES_LOGIN_PREFILL_GIVEN_PASSWORD: 'true',
   // デモ環境は HTTPS なので、dev でもセッションの Cookie は HTTPS だけで送る
   SALES_SESSION_COOKIE_SECURE: 'true',
   // Heroku のルーターの後ろで、リダイレクト先を https にする
