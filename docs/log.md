@@ -1,6 +1,8 @@
 # Docs Update Log
 
 ## 2026-12-15
+* **Update**: [bolt_24-1_plan](/development/bolt_24-1_plan.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: Bolt 24-1。価格のドメイン（適用期間、追加の規則）（claude-code/claude-sonnet-5-5）
 * **Update**: [bolt_23-2_plan](/development/bolt_23-2_plan.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [data-model](/design/data-model.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: Bolt 23-2。拒否の記録（監査操作「拒否」）、検索の「今日」を 1 回に、データモデルを更新（claude-code/claude-sonnet-5-5）
