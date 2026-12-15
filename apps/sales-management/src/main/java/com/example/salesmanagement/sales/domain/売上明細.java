@@ -10,11 +10,7 @@ import org.jmolecules.ddd.annotation.ValueObject;
  */
 @ValueObject
 public record 売上明細(
-        int 行番号, long 元の明細ID, 売上の品 品, int 数量, 税区分 税区分, BigDecimal 消費税率, 金額 消費税額) {
-
-    public 金額 金額() {
-        return 品.単価().掛ける(数量);
-    }
+        int 行番号, long 元の明細ID, 売上の品 品, int 数量, 金額 金額, 税区分 税区分, BigDecimal 消費税率, 金額 消費税額) {
 
     public 金額 税込金額() {
         return 税区分.税込(金額(), 消費税額);

@@ -230,6 +230,45 @@ class 店頭販売APITest {
                 .containsExactly("外税:192", "内税:74");
     }
 
+    @Test
+    void 計量売りの253gを確定すると本体2274円で重量とg単位が記録される() throws Exception {
+        String 計量の商品 = 登録.登録する(
+                        new 商品の内容(
+                                new 商品名("API の豚ロース", "ぶたろーす"),
+                                new 取扱区分(商品区分.食肉, 販売単位.計量売り, 温度帯.冷蔵),
+                                new 税の扱い(税区分.外税, 税率区分.軽減税率, 円未満の丸め方.切り捨て)),
+                        new 単価(new 金額(899)))
+                .商品コード()
+                .値();
+        String 確定要求ID = UUID.randomUUID().toString();
+
+        mockMvc.perform(評価("[{\"productCode\":\"" + 計量の商品 + "\",\"quantity\":253}]"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.lines[0].saleUnit").value("計量売り"))
+                .andExpect(jsonPath("$.lines[0].amount").value(2274))
+                .andExpect(jsonPath("$.confirmable").value(true));
+        mockMvc.perform(確定(確定要求ID, "[{\"productCode\":\"" + 計量の商品 + "\",\"quantity\":253}]"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.subtotal").value(2274))
+                .andExpect(jsonPath("$.tax").value(181))
+                .andExpect(jsonPath("$.totalIncludingTax").value(2455));
+
+        assertThat(jdbcTemplate.queryForList(
+                        "SELECT CAST(d.\"数量\" AS INTEGER) || d.\"単位\" FROM \"店頭販売明細\" d"
+                                + " JOIN \"店頭販売データ\" r ON r.\"ID\" = d.\"店頭販売ID\""
+                                + " WHERE r.\"確定要求ID\" = CAST(? AS UUID)",
+                        String.class,
+                        確定要求ID))
+                .containsExactly("253g");
+    }
+
+    @Test
+    void 数量が上限を超えると422() throws Exception {
+        mockMvc.perform(評価("[{\"productCode\":\"" + 商品コード + "\",\"quantity\":100000}]"))
+                .andExpect(status().is(422))
+                .andExpect(jsonPath("$.detail").value("数量は 99999 までです"));
+    }
+
     private String 確定した番号() throws Exception {
         String 応答 = mockMvc.perform(
                         確定(UUID.randomUUID().toString(), "[{\"productCode\":\"" + 商品コード + "\",\"quantity\":1}]"))

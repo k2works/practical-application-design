@@ -80,6 +80,31 @@ class PostgresRetailSaleTest {
         assertThat(販売.金額().税込()).isEqualTo(new 金額(2592));
     }
 
+    @Test
+    void 計量売りの253gを確定すると重量とg単位が記録され売上の本体は2274円() {
+        商品 豚ロース = 登録.登録する(
+                new 商品の内容(
+                        new 商品名("PostgreSQL の豚ロース", "ぶたろーす"),
+                        new 取扱区分(商品区分.食肉, 販売単位.計量売り, 温度帯.冷蔵),
+                        new 税の扱い(税区分.外税, 税率区分.軽減税率, 円未満の丸め方.切り捨て)),
+                new 単価(new 金額(899)));
+        UUID 確定要求ID = UUID.randomUUID();
+
+        記録した販売 販売 = 確定.確定する(確定要求ID, new 下書き(List.of(new 下書きの行(豚ロース.商品コード(), 253))));
+
+        assertThat(販売.金額().本体()).isEqualTo(new 金額(2274));
+        assertThat(販売.金額().税込()).isEqualTo(new 金額(2455));
+        assertThat(jdbc.queryForList(
+                "SELECT CAST(d.\"数量\" AS INTEGER) || d.\"単位\" FROM \"店頭販売明細\" d"
+                        + " JOIN \"店頭販売データ\" r ON r.\"ID\" = d.\"店頭販売ID\""
+                        + " WHERE r.\"確定要求ID\" = CAST(? AS UUID)",
+                String.class, 確定要求ID.toString())).containsExactly("253g");
+        assertThat(jdbc.queryForObject(
+                "SELECT s.\"売上金額\" FROM \"売上データ\" s JOIN \"店頭販売データ\" r ON s.\"店頭販売ID\" = r.\"ID\""
+                        + " WHERE r.\"確定要求ID\" = CAST(? AS UUID)",
+                Long.class, 確定要求ID.toString())).isEqualTo(2274L);
+    }
+
     /** 2 つの要求がどちらも「未記録」を読んでから記録に進ませ、必ず競合させる。 */
     @Test
     void 同時に記録して競合した要求は先に記録した販売を返す() throws Exception {

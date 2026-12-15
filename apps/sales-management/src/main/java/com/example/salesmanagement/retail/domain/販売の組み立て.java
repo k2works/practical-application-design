@@ -3,7 +3,6 @@ package com.example.salesmanagement.retail.domain;
 import com.example.salesmanagement.product.domain.商品リポジトリ;
 import com.example.salesmanagement.product.domain.店頭の商品;
 import com.example.salesmanagement.shared.annotation.livingdocument.GuidedTour;
-import com.example.salesmanagement.shared.販売単位;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -32,7 +31,7 @@ public class 販売の組み立て {
         List<String> 理由 = new ArrayList<>();
         for (下書きの行 行 : 下書き) {
             明細にする(行, 販売日)
-                    .ifPresentOrElse(明細::add, () -> 理由.add(販売できない理由(行, 販売日)));
+                    .ifPresentOrElse(明細::add, () -> 理由.add(販売できない理由(行)));
         }
         if (下書き.行().isEmpty()) {
             理由.add("商品を加えてください");
@@ -40,21 +39,14 @@ public class 販売の組み立て {
         return new 下書きの評価(new 販売明細の集まり(明細), new 確定できない理由(理由));
     }
 
-    /** 計量売りの販売は、まだ扱わない。 */
-    private boolean 店頭にあるか(下書きの行 行, LocalDate 販売日) {
-        return 商品一覧.店頭の商品を探す(行.商品コード(), 販売日).isPresent();
-    }
-
-    private String 販売できない理由(下書きの行 行, LocalDate 販売日) {
+    private String 販売できない理由(下書きの行 行) {
         return 商品一覧.商品名を探す(行.商品コード())
-                .map(名称 -> "「" + 名称 + "」は" + (店頭にあるか(行, 販売日) ? "計量売りのため、まだ" : "今日は")
-                        + "販売できません。明細から削除してください")
+                .map(名称 -> "「" + 名称 + "」は今日は販売できません。明細から削除してください")
                 .orElseGet(() -> "商品コード " + 行.商品コード().値() + " は販売できません");
     }
 
     private Optional<販売明細> 明細にする(下書きの行 行, LocalDate 販売日) {
         return 商品一覧.店頭の商品を探す(行.商品コード(), 販売日)
-                .filter(商品 -> 商品.販売単位() == 販売単位.個数売り)
                 .map(商品 -> 明細(商品, 行.個数(), 販売日));
     }
 

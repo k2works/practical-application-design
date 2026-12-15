@@ -59,12 +59,14 @@ function 区分を選ぶ(区分) {
 
 function 候補の行(商品) {
   const 税の表示 = { 外税: '税抜', 内税: '税込', 非課税: '非課税' }[商品.taxType];
-  const button = 要素を作る('button', `${商品.name}　${円(商品.unitPrice)}（${税の表示}）／個`);
+  const 計量 = 商品.saleUnit === '計量売り';
+  const button = 要素を作る('button', `${商品.name}　${円(商品.unitPrice)}（${税の表示}）／${計量 ? '100 g' : '個'}`);
   button.type = 'button';
   button.addEventListener('click', () => {
     選んだ商品 = 商品;
     要素('selected').textContent = 商品.name;
-    要素('quantity').value = '1';
+    要素('quantity-label').textContent = 計量 ? '重量（g）' : '個数';
+    要素('quantity').value = 計量 ? '' : '1';
     要素('add').disabled = false;
   });
   const item = document.createElement('li');
@@ -73,12 +75,15 @@ function 候補の行(商品) {
 }
 
 function 明細に加える() {
-  const 個数 = Number(要素('quantity').value);
-  if (!選んだ商品 || !Number.isInteger(個数) || 個数 < 1) {
-    案内する('個数は 1 以上の整数で入力してください');
+  const 数量 = Number(要素('quantity').value);
+  const 計量 = 選んだ商品?.saleUnit === '計量売り';
+  if (!選んだ商品 || 要素('quantity').value.trim() === '' || !Number.isInteger(数量) || 数量 < 1) {
+    案内する(計量 ? '重量は 1 g 以上の整数で入力してください' : '個数は 1 以上の整数で入力してください');
     return;
   }
-  保持.明細を加える({ productCode: 選んだ商品.productCode, name: 選んだ商品.name, quantity: 個数 });
+  保持.明細を加える({
+    productCode: 選んだ商品.productCode, name: 選んだ商品.name, quantity: 数量, unit: 計量 ? 'g' : '個',
+  });
   案内する('');
   入力欄を空にする();
   評価し直す();
@@ -91,6 +96,7 @@ function 入力欄を空にする() {
   要素('search').value = '';
   要素('candidates').replaceChildren();
   要素('selected').textContent = '';
+  要素('quantity-label').textContent = '個数';
   要素('quantity').value = '1';
   要素('add').disabled = true;
 }
@@ -112,7 +118,7 @@ function 明細を描く(評価) {
     操作.append(削除);
     tr.append(
       要素を作る('td', 明細.name),
-      要素を作る('td', `${明細.quantity} 個`),
+      要素を作る('td', `${明細.quantity} ${明細.unit ?? '個'}`),
       要素を作る('td', 金額 === undefined ? '計算中' : 金額 === null ? '販売できません' : 円(金額)),
       操作,
     );

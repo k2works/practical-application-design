@@ -42,6 +42,34 @@ public class 店頭販売Steps {
         商品コード = 専務.加工品を登録する(商品名, 単価);
     }
 
+    @かつ("計量売りの「{word}」を 100 g {int} 円（外税、軽減税率、切り捨て）で登録している")
+    public void 計量売りを登録している(String 商品名, int 単価) throws IOException, InterruptedException {
+        商品コード = 専務.計量売りを登録する(商品名, 単価);
+    }
+
+    @もし("店舗スタッフが「{word}」を {int} g で確定する")
+    public void 重量で確定する(String 商品名, int 重量) throws IOException, InterruptedException {
+        店舗スタッフ = ログインした端末("staff");
+        販売 = 店舗スタッフ.販売を確定する(確定要求ID, 店舗スタッフ.商品を検索する(商品名), 重量);
+    }
+
+    @ならば("本体は {int} 円、合計は税込 {int} 円で表示される")
+    public void 本体と合計が表示される(int 本体, int 合計) {
+        assertThat(販売.path("subtotal").asInt()).isEqualTo(本体);
+        assertThat(販売.path("totalIncludingTax").asInt()).isEqualTo(合計);
+    }
+
+    @かつ("販売の記録に重量 {int} g が残る")
+    public void 重量が残る(int 重量) {
+        assertThat(jdbcTemplate.queryForList(
+                        "SELECT CAST(d.\"数量\" AS INTEGER) || d.\"単位\" FROM \"店頭販売明細\" d"
+                                + " JOIN \"店頭販売データ\" r ON r.\"ID\" = d.\"店頭販売ID\""
+                                + " WHERE r.\"確定要求ID\" = CAST(? AS UUID)",
+                        String.class,
+                        確定要求ID))
+                .containsExactly(重量 + "g");
+    }
+
     @もし("店舗スタッフが「{word}」を検索して {int} 個を確定する")
     public void 検索して確定する(String 商品名, int 個数) throws IOException, InterruptedException {
         店舗スタッフ = ログインした端末("staff");

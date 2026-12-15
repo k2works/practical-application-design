@@ -23,10 +23,10 @@ class 販売の上限Test {
     }
 
     @Test
-    void 個数は999まで() {
+    void 下書きの数量は99999まで() {
         商品コード コード = new 商品コード("PD000001");
-        Supplier<下書きの行> 作る = () -> new 下書きの行(コード, 1000);
+        Supplier<下書きの行> 作る = () -> new 下書きの行(コード, 100_000);
 
-        assertThatThrownBy(作る::get).isInstanceOf(業務ルール違反.class).hasMessageContaining("999 まで");
+        assertThatThrownBy(作る::get).isInstanceOf(業務ルール違反.class).hasMessageContaining("99999 まで");
     }
 }

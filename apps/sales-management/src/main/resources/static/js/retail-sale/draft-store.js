@@ -4,7 +4,7 @@
 const 保存の鍵 = 'retail-sale-draft';
 const 形式の版 = 1;
 
-/** @typedef {{ productCode: string, name: string, quantity: number }} 明細 */
+/** @typedef {{ productCode: string, name: string, quantity: number, unit?: string }} 明細 */
 /** @typedef {{ version: number, 利用者: string, 営業日: string, requestId: string, lines: 明細[],
  *   状態: '未送信' | '確認中' }} 下書き */
 

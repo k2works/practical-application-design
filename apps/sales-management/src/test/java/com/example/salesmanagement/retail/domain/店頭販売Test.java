@@ -53,6 +53,45 @@ class 店頭販売Test {
         assertThat(集まり.税込の合計()).isEqualTo(new 金額(2702));
     }
 
+    @ParameterizedTest
+    @CsvSource({
+        "切り捨て, 2274, 181, 2455",
+        "切り上げ, 2275, 182, 2457",
+        "四捨五入, 2274, 182, 2456"
+    })
+    void 計量売りの253gは単価の100gあたりから丸め方どおりの金額になる(円未満の丸め方 丸め方, long 本体, long 税, long 税込) {
+        販売明細 明細 = 計量の明細(丸め方, 253, 899);
+
+        assertThat(明細.金額()).isEqualTo(new 金額(本体));
+        assertThat(明細.消費税額()).isEqualTo(new 金額(税));
+        assertThat(明細.税込金額()).isEqualTo(new 金額(税込));
+    }
+
+    @Test
+    void 計量売りの売上の金額は販売の明細と同じで単価に重量を掛けない() {
+        店頭販売 販売 = new 店頭販売(番号(), 販売の記録(), new 販売明細の集まり(List.of(計量の明細(円未満の丸め方.切り捨て, 253, 899))));
+
+        売上 売上 = new 売上を起こす().店頭販売から(販売, new 店頭販売の記録先(10L, new 記録した明細(List.of(11L))));
+
+        assertThat(売上.明細().金額の合計()).isEqualTo(new 金額(2274));
+        assertThat(売上.明細().税込の合計()).isEqualTo(new 金額(2455));
+    }
+
+    @Test
+    void 計量売りは1gから99999gまで() {
+        assertThat(計量の明細(円未満の丸め方.切り捨て, 1, 899).金額()).isEqualTo(new 金額(8));
+        assertThat(計量の明細(円未満の丸め方.切り捨て, 99_999, 899).個数()).isEqualTo(99_999);
+        assertThatThrownBy(() -> 計量の明細(円未満の丸め方.切り捨て, 0, 899)).isInstanceOf(業務ルール違反.class);
+        assertThatThrownBy(() -> 計量の明細(円未満の丸め方.切り捨て, 100_000, 899))
+                .isInstanceOf(業務ルール違反.class).hasMessageContaining("99999 g まで");
+    }
+
+    @Test
+    void 個数売りは999個まで() {
+        assertThatThrownBy(() -> 明細(税区分.外税, "0.08", 1000, 100))
+                .isInstanceOf(業務ルール違反.class).hasMessageContaining("999 まで");
+    }
+
     @Test
     void 個数は1以上() {
         assertThatThrownBy(() -> 明細(税区分.外税, "0.08", 0, 1200)).isInstanceOf(業務ルール違反.class);
@@ -101,6 +140,13 @@ class 店頭販売Test {
 
     private static 販売の記録 販売の記録() {
         return new 販売の記録(UUID.randomUUID(), 販売日時, "EMP-002");
+    }
+
+    private static 販売明細 計量の明細(円未満の丸め方 丸め方, int 重量, long 百gあたりの単価) {
+        return new 販売明細(
+                new 販売する品(new 商品コード("PD000002"), "豚ロース", 販売単位.計量売り),
+                new 値付け(new 単価(new 金額(百gあたりの単価)), 税区分.外税, new BigDecimal("0.08"), 丸め方),
+                重量);
     }
 
     private static 販売明細 明細(税区分 区分, String 税率, int 個数, long 単価) {

@@ -94,6 +94,26 @@ final class 店舗の端末 {
         return 遷移先.substring(遷移先.indexOf("registered=") + "registered=".length());
     }
 
+    String 計量売りを登録する(String 商品名, int 単価) throws IOException, InterruptedException {
+        String token = トークン(画面を開く("/products/new").body());
+        HttpResponse<String> response = send(request("/products")
+                .header("Content-Type", "application/x-www-form-urlencoded")
+                .POST(HttpRequest.BodyPublishers.ofString(フォーム(Map.of(
+                        "_csrf", token,
+                        "category", "食肉",
+                        "name", 商品名,
+                        "kana", "よみ",
+                        "saleUnit", "計量売り",
+                        "temperatureZone", "冷蔵",
+                        "taxType", "外税",
+                        "taxRateType", "軽減税率",
+                        "rounding", "切り捨て",
+                        "retailUnitPrice", String.valueOf(単価))))));
+        String 遷移先 = response.headers().firstValue("Location").orElse("");
+        assertThat(遷移先).as("商品の登録の後の遷移先").contains("registered=PD");
+        return 遷移先.substring(遷移先.indexOf("registered=") + "registered=".length());
+    }
+
     private static String フォーム(Map<String, String> 項目) {
         return 項目.entrySet().stream()
                 .map(item -> encode(item.getKey()) + "=" + encode(item.getValue()))
