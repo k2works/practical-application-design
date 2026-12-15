@@ -14,6 +14,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Objects;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -76,12 +78,17 @@ class 利用者管理画面Test {
 
     @Test
     void 停止した利用者はログインできず記録は残る() throws Exception {
-        mvc.perform(登録する("saburo", "田中 三郎", "店舗スタッフ")).andExpect(redirectedUrl("/users/registered"));
+        String 初期パスワード = (String) mvc.perform(登録する("saburo", "田中 三郎", "店舗スタッフ"))
+                .andReturn().getFlashMap().get("initialPassword");
+        jdbc.update("UPDATE \"利用者マスタ\" SET \"初回設定済\" = TRUE WHERE \"ログインID\" = 'saburo'");
+        mvc.perform(formLogin().user("saburo").password(初期パスワード)).andExpect(redirectedUrl("/"));
+        mvc.perform(get("/retail-sales").with(user("saburo"))).andExpect(status().isOk());
         String パスワードの前の記録 = 監査("saburo").toString();
 
         mvc.perform(post("/users/saburo/stop").with(user("senmu")).with(csrf())).andExpect(redirectedUrl("/users"));
 
-        mvc.perform(formLogin().user("saburo").password("x")).andExpect(unauthenticated());
+        mvc.perform(formLogin().user("saburo").password(初期パスワード)).andExpect(unauthenticated());
+        mvc.perform(get("/retail-sales").with(user("saburo"))).andExpect(status().isForbidden());
         assertThat(本文(get("/users"))).contains("停止");
         assertThat(監査("saburo").toString()).contains("更新 停止", パスワードの前の記録.substring(1, 3));
     }
@@ -128,6 +135,21 @@ class 利用者管理画面Test {
     void 管理者の操作は理由を示して変更を拒否する() throws Exception {
         assertThat(本文(許す操作を変える("管理者", "提案"))).contains("管理者の操作は変えられません");
         mvc.perform(get("/users").with(user("senmu"))).andExpect(status().isOk());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"経営,利用者の管理", "店舗スタッフ,利用者の管理", "店舗スタッフ,商品の管理", "店舗スタッフ,監査ログの参照"})
+    void 要件で使わせない操作は役割に許せない(String 役割名, String 操作名) throws Exception {
+        assertThat(本文(許す操作を変える(役割名, 操作名))).contains("この役割には許せません");
+        assertThat(監査(役割名)).noneMatch(行 -> 行.contains(操作名));
+    }
+
+    @Test
+    void ない所属と役割は理由を示して拒否する() throws Exception {
+        assertThat(本文(post("/users").param("loginId", "rokuro").param("name", "六郎")
+                .param("department", "999999").param("roles", "経理"))).contains("所属を選んでください");
+        assertThat(本文(登録する("rokuro", "六郎", "社長"))).contains("役割を選んでください");
+        assertThat(本文(許す操作を変える("社長", "提案"))).contains("役割を選んでください");
     }
 
     private MockHttpServletRequestBuilder 許す操作を変える(String 役割名, String... 操作一覧) {

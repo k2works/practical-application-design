@@ -44,6 +44,9 @@ class 監査の記録係Test {
     @Autowired
     private JdbcTemplate jdbc;
 
+    @Autowired
+    private ログインの記録 ログイン;
+
     @MockitoSpyBean
     private 監査記録リポジトリ 保管庫;
 
@@ -97,6 +100,25 @@ class 監査の記録係Test {
 
         assertThat(結果).isEqualTo("業務の結果");
         assertThat(ログ).contains("ERROR", "監査ログの記録に失敗しました", "更新");
+    }
+
+    @Test
+    void 想定外の失敗でも業務は成功する(CapturedOutput ログ) {
+        doThrow(new IllegalStateException("想定外")).when(保管庫).記録する(any());
+
+        記録.記録する(監査操作.更新, 対象, null);
+
+        assertThat(ログ).contains("監査ログの記録に失敗しました");
+    }
+
+    @Test
+    void 長すぎるログインIDの失敗も記録に残す() {
+        String 長いID = "a".repeat(80);
+
+        ログイン.断った(長いID, "利用できない利用者");
+
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM \"監査ログデータ\" WHERE \"ログインID\" = ?",
+                Integer.class, 長いID.substring(0, 50))).isEqualTo(1);
     }
 
     private List<Map<String, Object>> 残った記録() {

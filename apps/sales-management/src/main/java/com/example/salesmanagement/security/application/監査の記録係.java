@@ -11,11 +11,9 @@ import java.time.Clock;
 import java.time.LocalDateTime;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
-import org.springframework.transaction.TransactionException;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -65,7 +63,11 @@ public class 監査の記録係 implements 監査の記録 {
         });
     }
 
-    /** 記録の失敗で業務を止めない（NFR-A-21）。失敗はエラーのログで検知する。 */
+    /**
+     * 記録の失敗で業務を止めない（NFR-A-21）。コミットの後に書くため、何が起きても外へ出さない。
+     * 失敗はエラーのログで検知する。
+     */
+    @SuppressWarnings("PMD.AvoidCatchingGenericException")
     private void 書く(監査記録 記録) {
         try {
             別のトランザクション.executeWithoutResult(状態 -> {
@@ -73,7 +75,7 @@ public class 監査の記録係 implements 監査の記録 {
                     保管庫.記録する(記録);
                 }
             });
-        } catch (DataAccessException | TransactionException 失敗) {
+        } catch (RuntimeException 失敗) {
             if (LOG.isErrorEnabled()) {
                 LOG.error("監査ログの記録に失敗しました。操作={}", 記録.操作(), 失敗);
             }

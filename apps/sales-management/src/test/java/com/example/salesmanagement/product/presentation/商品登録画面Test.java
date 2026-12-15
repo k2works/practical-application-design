@@ -66,6 +66,7 @@ class 商品登録画面Test {
     @CsvSource(delimiter = '|', value = {
         "category|総菜|総菜では冷蔵を選べません",
         "category|x|商品区分を選んでください",
+        "category|ギフトセット|ギフトセットは単品として登録できません",
         "saleUnit|x|販売単位を選んでください",
         "temperatureZone|x|温度帯を選んでください",
         "taxType|x|税区分を選んでください",
@@ -82,6 +83,17 @@ class 商品登録画面Test {
                 .andExpect(content().string(Matchers.containsString(理由)));
 
         assertThat(照会.店頭で販売できる商品を探す(名称)).isEmpty();
+    }
+
+    @Test
+    void 商品と価格の登録が監査ログに残る() throws Exception {
+        String 名称 = "監査ハム" + UUID.randomUUID();
+
+        mockMvc.perform(登録(名称, "1200")).andExpect(redirectedUrlPattern("/products/new?registered=PD*"));
+
+        assertThat(jdbc.queryForList("SELECT \"ログインID\" || ' ' || CAST(\"操作\" AS VARCHAR) || ' ' || \"テーブル名\""
+                + " FROM \"監査ログデータ\" WHERE \"備考\" = ?", String.class, "商品名: " + 名称 + "、店頭の単価: 1200 円"))
+                .containsExactly("senmu 登録 商品マスタ");
     }
 
     @Test

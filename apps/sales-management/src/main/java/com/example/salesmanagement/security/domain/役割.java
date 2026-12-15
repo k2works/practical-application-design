@@ -1,5 +1,6 @@
 package com.example.salesmanagement.security.domain;
 
+import com.example.salesmanagement.shared.業務ルール違反;
 import java.util.Arrays;
 import org.jmolecules.ddd.annotation.ValueObject;
 
@@ -30,6 +31,6 @@ public enum 役割 {
         return Arrays.stream(values())
                 .filter(候補 -> 候補.表示名.equals(名称))
                 .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("役割がありません: " + 名称));
+                .orElseThrow(() -> new 業務ルール違反("役割を選んでください"));
     }
 }

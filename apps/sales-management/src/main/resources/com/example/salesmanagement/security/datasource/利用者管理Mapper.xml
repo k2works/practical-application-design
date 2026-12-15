@@ -17,13 +17,21 @@
     SELECT "部門コード", "部門名" FROM "部門マスタ" WHERE "終了日" IS NULL ORDER BY "部門パス"
   </select>
 
-  <select id="有効な管理者を排他して読む" resultType="string">
+  <sql id="有効な管理者">
     SELECT u."ログインID" FROM "利用者マスタ" u
     WHERE u."利用者状態" = CAST('有効' AS "利用者状態")
       AND EXISTS (SELECT 1 FROM "利用者役割" r
                   WHERE r."利用者ID" = u."利用者ID" AND r."役割" = CAST('管理者' AS "役割"))
     ORDER BY u."利用者ID"
+  </sql>
+
+  <select id="有効な管理者を排他して読む" resultType="string">
+    <include refid="有効な管理者"/>
     FOR UPDATE
+  </select>
+
+  <select id="有効な管理者を読む" resultType="string" flushCache="true" useCache="false">
+    <include refid="有効な管理者"/>
   </select>
 
   <insert id="社員を足す">

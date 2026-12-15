@@ -46,6 +46,14 @@ class 認可Test {
             new 要求("GET", "/sales-dashboard", "売上の参照"),
             new 要求("GET", "/users", "利用者の管理"),
             new 要求("GET", "/permissions", "利用者の管理"),
+            new 要求("POST", "/permissions", "利用者の管理"),
+            new 要求("POST", "/users", "利用者の管理"),
+            new 要求("GET", "/users/new", "利用者の管理"),
+            new 要求("GET", "/users/registered", "利用者の管理"),
+            new 要求("GET", "/users/authz-nobody", "利用者の管理"),
+            new 要求("POST", "/users/authz-nobody", "利用者の管理"),
+            new 要求("POST", "/users/authz-nobody/stop", "利用者の管理"),
+            new 要求("POST", "/users/authz-nobody/unlock", "利用者の管理"),
             new 要求("GET", "/audit-logs", "監査ログの参照"));
 
     private static final List<String> すべての操作 = List.of(

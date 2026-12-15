@@ -6,6 +6,10 @@ import com.example.salesmanagement.product.domain.商品の内容;
 import com.example.salesmanagement.product.domain.商品リポジトリ;
 import com.example.salesmanagement.product.domain.販売条件の履歴;
 import com.example.salesmanagement.product.domain.販路別販売条件;
+import com.example.salesmanagement.shared.業務ルール違反;
+import com.example.salesmanagement.shared.監査の記録;
+import com.example.salesmanagement.shared.監査操作;
+import com.example.salesmanagement.shared.記録の対象;
 import com.example.salesmanagement.shared.販路;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -20,18 +24,25 @@ public class 商品の登録 {
 
     private final 商品リポジトリ 商品一覧;
     private final Clock 時計;
+    private final 監査の記録 監査;
 
-    public 商品の登録(商品リポジトリ 商品一覧, Clock 時計) {
+    public 商品の登録(商品リポジトリ 商品一覧, Clock 時計, 監査の記録 監査) {
         this.商品一覧 = 商品一覧;
         this.時計 = 時計;
+        this.監査 = 監査;
     }
 
     /** 店頭の単価は、登録した日から適用する（US-02 の最小限）。 */
     @Transactional
     public 商品 登録する(商品の内容 内容, 単価 店頭の単価) {
+        if (!内容.扱い().区分().単品で登録する()) {
+            throw new 業務ルール違反(内容.扱い().区分().name() + "は単品として登録できません");
+        }
         販路別販売条件 条件 = new 販路別販売条件(販路.直営小売, 店頭の単価, LocalDate.now(時計));
         商品 商品 = new 商品(商品一覧.商品コードを採番する(), 内容, new 販売条件の履歴(条件));
         商品一覧.登録する(商品);
+        監査.記録する(監査操作.登録, new 記録の対象("商品マスタ", 商品.商品コード().値()),
+                "商品名: " + 内容.名称().名称() + "、店頭の単価: " + 店頭の単価.金額().円() + " 円");
         return 商品;
     }
 }

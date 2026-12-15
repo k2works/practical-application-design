@@ -5,6 +5,7 @@ import com.example.salesmanagement.security.domain.利用者の内容;
 import com.example.salesmanagement.security.domain.役割;
 import com.example.salesmanagement.security.domain.役割の集まり;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
@@ -13,6 +14,10 @@ import java.util.stream.Collectors;
 public record 利用者の入力(String loginId, String name, String department, List<String> roles) {
 
     public 利用者の入力 {
+        // 欄が欠けた要求も、500 にせず入力の誤りとして理由を示す。
+        loginId = Objects.requireNonNullElse(loginId, "");
+        name = Objects.requireNonNullElse(name, "");
+        department = Objects.requireNonNullElse(department, "");
         roles = roles == null ? List.of() : List.copyOf(roles);
     }
 

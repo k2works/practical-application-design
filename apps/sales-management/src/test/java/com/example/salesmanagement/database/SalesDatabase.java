@@ -3,6 +3,7 @@ package com.example.salesmanagement.database;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.Map;
 import org.flywaydb.core.Flyway;
 import org.testcontainers.postgresql.PostgreSQLContainer;
@@ -27,9 +28,32 @@ public final class SalesDatabase {
     private SalesDatabase() {
     }
 
+    /** 利用者を増やすテストが、初期データを確かめるテストに影響しないように、DB を分ける。 */
+    public static String 専用のDB(String 名前) {
+        try (Connection connection = connectAsOwner(); Statement statement = connection.createStatement()) {
+            statement.execute("CREATE DATABASE " + 名前);
+        } catch (SQLException 失敗) {
+            throw new IllegalStateException(失敗);
+        }
+        String url = CONTAINER.getJdbcUrl().replace("/sales?", "/" + 名前 + "?");
+        try (Connection connection = DriverManager.getConnection(
+                        url, CONTAINER.getUsername(), CONTAINER.getPassword());
+                Statement statement = connection.createStatement()) {
+            statement.execute("GRANT USAGE ON SCHEMA public TO " + APP_USER);
+        } catch (SQLException 失敗) {
+            throw new IllegalStateException(失敗);
+        }
+        migrate(url);
+        return url;
+    }
+
     public static void migrate() {
+        migrate(CONTAINER.getJdbcUrl());
+    }
+
+    private static void migrate(String url) {
         Flyway.configure()
-                .dataSource(CONTAINER.getJdbcUrl(), CONTAINER.getUsername(), CONTAINER.getPassword())
+                .dataSource(url, CONTAINER.getUsername(), CONTAINER.getPassword())
                 .locations(
                         "classpath:db/migration",
                         "classpath:db/vendor/postgresql",

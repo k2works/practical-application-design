@@ -19,6 +19,8 @@ public interface 利用者管理Mapper {
 
     List<String> 有効な管理者を排他して読む();
 
+    List<String> 有効な管理者を読む();
+
     void 社員を足す(@Param("社員コード") String 社員コード, @Param("内容") 利用者の内容 内容, @Param("操作者") String 操作者);
 
     void 利用者を足す(@Param("社員コード") String 社員コード, @Param("loginId") String loginId,

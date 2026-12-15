@@ -50,7 +50,9 @@ public class 利用者管理データソース implements 利用者管理リポ�
 
     @Override
     public ログインIDの一覧 有効な管理者を排他して読む() {
-        return new ログインIDの一覧(mapper.有効な管理者を排他して読む().stream().map(ログインID::new).toList());
+        // 排他を待つ間に役割が外されても分かるよう、排他の後の新しい文で読み直す。
+        mapper.有効な管理者を排他して読む();
+        return new ログインIDの一覧(mapper.有効な管理者を読む().stream().map(ログインID::new).toList());
     }
 
     @Override
