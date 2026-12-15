@@ -22,7 +22,7 @@
 |---------------|------|-----------|-----------|------|
 | IT1 | [Bolt 計画](iteration_plan-1.md)、[Bolt 1-1](bolt_1-1_plan.md)、[Bolt 1-2](bolt_1-2_plan.md)、[Bolt 1-3](bolt_1-3_plan.md)、[Bolt 1-4](bolt_1-4_plan.md)、[Bolt 2-1](bolt_2-1_plan.md)、[Bolt 2-2](bolt_2-2_plan.md)、[Bolt 3-1](bolt_3-1_plan.md)、[Bolt 3-2](bolt_3-2_plan.md)、[Bolt 4-1](bolt_4-1_plan.md)、[Bolt 4-2](bolt_4-2_plan.md)、[Bolt 5](bolt_5_plan.md)、[Bolt 6-1](bolt_6-1_plan.md)、[Bolt 6-2](bolt_6-2_plan.md)、[Bolt 6-3](bolt_6-3_plan.md)、[Bolt 6-4](bolt_6-4_plan.md)、[Bolt 7-1](bolt_7-1_plan.md)、[Bolt 7-2](bolt_7-2_plan.md) | [ふりかえり](retrospective-1.md) | [完了報告書](iteration_report-1.md) | 完了 |
 | IT2 | [Bolt 計画](iteration_plan-2.md)、[Bolt 13-1](bolt_13-1_plan.md)、[Bolt 13-2](bolt_13-2_plan.md)、[Bolt 14-1](bolt_14-1_plan.md)、[Bolt 14-2](bolt_14-2_plan.md)、[Bolt 15-1](bolt_15-1_plan.md)、[Bolt 16-1](bolt_16-1_plan.md)、[Bolt 16-2](bolt_16-2_plan.md)、[Bolt 17-1](bolt_17-1_plan.md)、[Bolt 17-2](bolt_17-2_plan.md)、[Bolt 18-1](bolt_18-1_plan.md)、[Bolt 19-1](bolt_19-1_plan.md)、[Bolt 21](bolt_21_plan.md) | [ふりかえり](retrospective-2.md) | [完了報告書](iteration_report-2.md) | クローズ |
-| IT3 | [Bolt 計画](iteration_plan-3.md) | — | — | 計画済み（案。承認待ち） |
+| IT3 | [Bolt 計画](iteration_plan-3.md)、[Bolt 23-1](bolt_23-1_plan.md) | — | — | 着手（Bolt 23-1） |
 
 ### 進捗サマリー
 
