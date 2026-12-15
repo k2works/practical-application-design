@@ -9,15 +9,18 @@ import com.example.salesmanagement.retail.domain.記録した明細;
 import com.example.salesmanagement.retail.domain.店頭販売番号;
 import com.example.salesmanagement.retail.domain.記録した販売;
 import com.example.salesmanagement.retail.domain.販売の金額;
+import com.example.salesmanagement.retail.domain.販売回数;
 import com.example.salesmanagement.retail.domain.販売明細;
 import com.example.salesmanagement.shared.annotation.livingdocument.GuidedTour;
 import com.example.salesmanagement.shared.annotation.livingdocument.MustSee;
 import com.example.salesmanagement.shared.商品コード;
 import com.example.salesmanagement.shared.操作者の提供;
 import com.example.salesmanagement.shared.金額;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Repository;
 
 /**
@@ -49,6 +52,12 @@ public class 店頭販売データソース implements 店頭販売リポジト�
         }
         long 販売ID = mapper.販売のID(店頭販売.番号().値());
         return new 店頭販売の記録先(販売ID, new 記録した明細(mapper.明細のID(販売ID)));
+    }
+
+    @Override
+    public 販売回数 販売回数を数える(LocalDateTime 以降) {
+        return new 販売回数(mapper.販売回数を数える(以降).stream()
+                .collect(Collectors.toMap(行 -> new 商品コード(行.商品コード()), 販売回数の行::件数)));
     }
 
     @Override

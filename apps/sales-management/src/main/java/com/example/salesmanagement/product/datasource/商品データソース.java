@@ -84,8 +84,19 @@ public class 商品データソース implements 商品リポジトリ {
 
     @Override
     public 商品の一覧 店頭で販売できる商品を探す(String 名称の一部, LocalDate 指定日) {
+        return 販売できる商品(名称の一部, null, 指定日);
+    }
+
+    @Override
+    public 商品の一覧 店頭で販売できる商品を探す(String 名称の一部, 商品区分 区分, LocalDate 指定日) {
+        return 販売できる商品(名称の一部, 区分.分類コード(), 指定日);
+    }
+
+    private 商品の一覧 販売できる商品(String 名称の一部, String 分類コード, LocalDate 指定日) {
         String 条件 = 名称の一部.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
-        List<商品> 商品 = mapper.販売できる商品を探す(条件, 指定日).stream().map(商品データソース::検索の商品にする).toList();
+        List<商品> 商品 = mapper.販売できる商品を探す(条件, 分類コード, 指定日).stream()
+                .map(商品データソース::検索の商品にする)
+                .toList();
         return new 商品の一覧(商品);
     }
 

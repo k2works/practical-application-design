@@ -72,6 +72,30 @@ class 店頭販売E2eTest {
         });
     }
 
+    /** 区分をタップすると、名称を入れなくても、その区分の商品が出る（US-04）。 */
+    @ParameterizedTest
+    @MethodSource("browsers")
+    void 区分をタップして商品を選ぶ(Function<Playwright, BrowserType> browserType) {
+        操作する(browserType, page -> {
+            String 商品名 = "E2E 区分 " + UUID.randomUUID().toString().substring(0, 8);
+            専務が商品を登録する(Objects.requireNonNull(page.context().browser()), 商品名);
+            page.navigate("http://localhost:" + port + "/retail-sales");
+
+            ボタン(page, "加工品").click();
+            assertThat(page.locator("#candidates button").filter(
+                    new com.microsoft.playwright.Locator.FilterOptions().setHasText(商品名))).hasCount(1);
+            assertThat(ボタン(page, "加工品")).hasAttribute("aria-pressed", "true");
+
+            ボタン(page, "総菜").click();
+            assertThat(page.locator("#candidates button").filter(
+                    new com.microsoft.playwright.Locator.FilterOptions().setHasText(商品名))).hasCount(0);
+
+            ボタン(page, "すべて").click();
+            page.getByLabel("商品を探す").fill(商品名);
+            assertThat(page.locator("#candidates button")).hasCount(1);
+        });
+    }
+
     @ParameterizedTest
     @MethodSource("browsers")
     void 中断すると記録が残らない(Function<Playwright, BrowserType> browserType) {

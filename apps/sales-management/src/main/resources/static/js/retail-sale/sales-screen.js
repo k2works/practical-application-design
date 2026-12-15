@@ -15,6 +15,7 @@ const 保持 = new 下書きの保持({
 });
 
 let 選んだ商品 = null;
+let 選んだ区分 = '';
 let 検索中止 = new AbortController();
 let 評価中止 = new AbortController();
 let 確定中 = false;
@@ -34,17 +35,26 @@ async function 検索する() {
   検索中止 = new AbortController();
   const signal = 検索中止.signal;
   const 名称 = 要素('search').value.trim();
-  if (!名称) {
+  if (!名称 && !選んだ区分) {
     要素('candidates').replaceChildren();
     return;
   }
   try {
-    const 商品一覧 = await api.商品を探す(名称, signal);
+    const 商品一覧 = await api.商品を探す(名称, 選んだ区分, signal);
     案内する('');
     要素('candidates').replaceChildren(...商品一覧.map(候補の行));
   } catch (失敗) {
     if (!signal.aborted) 案内する('読み込めませんでした。もう一度入力してください');
   }
+}
+
+/** 区分のボタンは、押された 1 つだけが押された状態になる。 */
+function 区分を選ぶ(区分) {
+  選んだ区分 = 区分;
+  for (const ボタン of document.querySelectorAll('.category')) {
+    ボタン.setAttribute('aria-pressed', String((ボタン.dataset.category ?? '') === 区分));
+  }
+  検索する();
 }
 
 function 候補の行(商品) {
@@ -221,6 +231,9 @@ function 次の販売へ() {
 要素('resend').addEventListener('click', 確定する);
 要素('retry').addEventListener('click', 評価し直す);
 要素('search').addEventListener('input', 検索する);
+for (const ボタン of document.querySelectorAll('.category')) {
+  ボタン.addEventListener('click', () => 区分を選ぶ(ボタン.dataset.category ?? ''));
+}
 要素('add').addEventListener('click', 明細に加える);
 要素('confirm').addEventListener('click', 確定する);
 要素('next').addEventListener('click', 次の販売へ);

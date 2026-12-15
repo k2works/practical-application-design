@@ -13,6 +13,22 @@
     </constructor>
   </resultMap>
 
+  <resultMap id="販売回数の対応" type="com.example.salesmanagement.retail.datasource.販売回数の行">
+    <constructor>
+      <arg column="商品コード" javaType="java.lang.String"/>
+      <arg column="件数" javaType="_int"/>
+    </constructor>
+  </resultMap>
+
+  <!-- 直近に確定した販売に含まれる件数。1 回の販売に同じ商品が複数の行にあっても 1 件。取消の仕組みを作るときに除く。 -->
+  <select id="販売回数を数える" resultMap="販売回数の対応">
+    SELECT d."商品コード" AS 商品コード, CAST(COUNT(DISTINCT d."店頭販売ID") AS INTEGER) AS 件数
+    FROM "店頭販売明細" d
+    JOIN "店頭販売データ" s ON s."ID" = d."店頭販売ID"
+    WHERE s."販売日時" >= #{以降}
+    GROUP BY d."商品コード"
+  </select>
+
   <select id="確定要求IDで探す" resultMap="記録した販売の対応">
     SELECT r."店頭販売番号" AS 番号, r."販売金額" AS 販売金額, r."消費税額" AS 消費税額, r."販売合計" AS 販売合計,
       d."商品コード" AS 商品コード, d."数量" AS 数量

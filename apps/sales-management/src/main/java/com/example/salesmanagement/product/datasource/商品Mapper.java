@@ -31,5 +31,6 @@ public interface 商品Mapper {
 
     List<商品の行> 商品コードで探す(@Param("商品コード") String 商品コード);
 
-    List<商品の行> 販売できる商品を探す(@Param("一部") String 名称の一部, @Param("指定日") LocalDate 指定日);
+    List<商品の行> 販売できる商品を探す(
+            @Param("一部") String 名称の一部, @Param("分類コード") String 分類コード, @Param("指定日") LocalDate 指定日);
 }

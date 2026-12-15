@@ -20,5 +20,6 @@
 | [ADR-012](012-jmolecules-ddd-annotations.md) | ドメインの型の役割は jMolecules のアノテーションで表す | 承認済み |
 | [ADR-013](013-onion-ring-and-rationale-annotations.md) | 層はオニオンの輪のアノテーションで宣言し、理由の ADR を指す | 承認済み |
 | [ADR-014](014-authorization-by-url-and-role-operation-table.md) | 認可は URL ごとの操作と役割の対応表で判定し、定義のない URL は拒否する | 承認済み |
+| [ADR-015](015-retail-owns-product-search-and-shared-customer-number.md) | 店頭の商品検索は retail が持ち、顧客番号の型は共有カーネルに置く | 提案中 |
 
 ADR の作成には `creating-adr` スキルを使用してください。
