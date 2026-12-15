@@ -50,11 +50,17 @@ public class 商品登録画面 {
         }
     }
 
-    /** 選べる販売単位と温度帯は、商品区分が決める。 */
+    /** 選べる販売単位と温度帯は、商品区分が決める。画面は、区分に合わない値を選べなくする。 */
     private String 表示する(商品の入力 入力, Model model) {
         model.addAttribute("input", 入力);
-        model.addAttribute("saleUnits", Arrays.stream(販売単位.values()).filter(商品区分.加工品::扱える).toList());
-        model.addAttribute("temperatureZones", Arrays.stream(温度帯.values()).filter(商品区分.加工品::扱える).toList());
+        model.addAttribute("categories", Arrays.stream(商品区分.values()).filter(商品区分::単品で登録する).toList());
+        model.addAttribute("saleUnits", Arrays.stream(販売単位.values())
+                .filter(単位 -> 単位 != 販売単位.仕様売り)
+                .map(単位 -> 選択肢.of(単位.name(), 区分 -> 区分.扱える(単位)))
+                .toList());
+        model.addAttribute("temperatureZones", Arrays.stream(温度帯.values())
+                .map(温度 -> 選択肢.of(温度.name(), 区分 -> 区分.扱える(温度)))
+                .toList());
         return 画面;
     }
 }

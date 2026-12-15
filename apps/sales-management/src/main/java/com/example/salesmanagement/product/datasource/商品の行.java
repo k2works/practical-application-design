@@ -16,5 +16,7 @@ public record 商品の行(
         String 税率区分,
         String 円未満丸め,
         long 販売単価,
-        LocalDate 適用開始日) {
+        LocalDate 適用開始日,
+        String 規格,
+        Long 標準原価) {
 }

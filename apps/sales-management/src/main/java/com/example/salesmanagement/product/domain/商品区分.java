@@ -49,6 +49,11 @@ public enum 商品区分 {
         return 在庫の管理;
     }
 
+    /** 画面の商品登録で選べる区分。ギフトセットは構成の画面で作る。 */
+    public boolean 単品で登録する() {
+        return this != ギフトセット;
+    }
+
     public boolean 扱える(販売単位 単位) {
         return 販売単位の候補.contains(単位);
     }

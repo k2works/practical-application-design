@@ -80,6 +80,7 @@ final class 店舗の端末 {
                 .header("Content-Type", "application/x-www-form-urlencoded")
                 .POST(HttpRequest.BodyPublishers.ofString(フォーム(Map.of(
                         "_csrf", token,
+                        "category", "加工品",
                         "name", 商品名,
                         "kana", "よみ",
                         "saleUnit", "個数売り",

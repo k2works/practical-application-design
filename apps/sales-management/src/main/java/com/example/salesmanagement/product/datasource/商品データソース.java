@@ -10,6 +10,7 @@ import com.example.salesmanagement.product.domain.商品区分;
 import com.example.salesmanagement.product.domain.商品名;
 import com.example.salesmanagement.product.domain.温度帯;
 import com.example.salesmanagement.product.domain.税の扱い;
+import com.example.salesmanagement.product.domain.規格と原価;
 import com.example.salesmanagement.product.domain.販売条件の履歴;
 import com.example.salesmanagement.product.domain.販路別販売条件;
 import com.example.salesmanagement.shared.円未満の丸め方;
@@ -87,7 +88,9 @@ public class 商品データソース implements 商品リポジトリ {
                 内容.税().税率区分().name(),
                 内容.税().丸め方().name(),
                 条件.単価().金額().円(),
-                条件.適用開始日());
+                条件.適用開始日(),
+                内容.規格と原価().規格(),
+                Optional.ofNullable(内容.規格と原価().原価()).map(金額::円).orElse(null));
     }
 
     private static 商品 商品にする(商品の行 行) {
@@ -98,7 +101,8 @@ public class 商品データソース implements 商品リポジトリ {
         商品の内容 内容 = new 商品の内容(
                 new 商品名(行.商品名(), 行.商品名カナ()),
                 new 取扱区分(区分, 販売単位.valueOf(行.販売単位()), 温度帯.valueOf(行.温度帯())),
-                new 税の扱い(税区分.valueOf(行.税区分()), 税率区分.valueOf(行.税率区分()), 円未満の丸め方.valueOf(行.円未満丸め())));
+                new 税の扱い(税区分.valueOf(行.税区分()), 税率区分.valueOf(行.税率区分()), 円未満の丸め方.valueOf(行.円未満丸め())),
+                new 規格と原価(行.規格(), Optional.ofNullable(行.標準原価()).map(金額::new).orElse(null)));
         販路別販売条件 条件 = new 販路別販売条件(販路.直営小売, new 単価(new 金額(行.販売単価())), 行.適用開始日());
         return new 商品(new 商品コード(行.商品コード()), 内容, new 販売条件の履歴(条件));
     }

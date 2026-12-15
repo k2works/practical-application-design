@@ -9,12 +9,17 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.example.salesmanagement.product.application.商品の照会;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
@@ -32,13 +37,51 @@ class 商品登録画面Test {
     @Autowired
     private 商品の照会 照会;
 
+    @Autowired
+    private JdbcTemplate jdbc;
+
     @Test
-    void 画面には加工品で選べる販売単位と温度帯だけが出る() throws Exception {
+    void 画面の選択肢は選べる商品区分を持ち仕様売りは出ない() throws Exception {
         mockMvc.perform(get("/products/new"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(Matchers.containsString("value=\"冷凍\"")))
-                .andExpect(content().string(Matchers.not(Matchers.containsString("value=\"常温\""))))
-                .andExpect(content().string(Matchers.not(Matchers.containsString("value=\"計量売り\""))));
+                .andExpect(content().string(Matchers.containsString("value=\"常温\" data-categories=\"総菜\"")))
+                .andExpect(content().string(Matchers.containsString("value=\"計量売り\" data-categories=\"食肉\"")))
+                .andExpect(content().string(Matchers.not(Matchers.containsString("value=\"仕様売り\""))));
+    }
+
+    @Test
+    void 食肉を計量売りで規格と原価を付けて登録できる() throws Exception {
+        String 名称 = "豚肩ロース" + UUID.randomUUID();
+
+        mockMvc.perform(登録(Map.of("category", "食肉", "name", 名称, "saleUnit", "計量売り",
+                        "specification", "ブロック", "standardCost", "180")))
+                .andExpect(redirectedUrlPattern("/products/new?registered=PD*"));
+
+        assertThat(jdbc.queryForObject("SELECT \"商品分類コード\" || ' ' || \"規格\" || ' ' || CAST(\"標準原価\" AS INTEGER)"
+                        + " FROM \"商品マスタ\" WHERE \"商品名\" = ?", String.class, 名称))
+                .isEqualTo("MEAT ブロック 180");
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+        "category|総菜|総菜では冷蔵を選べません",
+        "category|x|商品区分を選んでください",
+        "saleUnit|x|販売単位を選んでください",
+        "temperatureZone|x|温度帯を選んでください",
+        "taxType|x|税区分を選んでください",
+        "taxType|非課税|非課税",
+        "rounding|x|円未満の丸めを選んでください",
+        "standardCost|百円|原価は整数で入力してください",
+        "retailUnitPrice|99999999999|1,000,000 円以下"
+    })
+    void 整合しない組み合わせと不正な値は理由を出して登録しない(String 項目, String 値, String 理由) throws Exception {
+        String 名称 = "検査品" + UUID.randomUUID();
+
+        mockMvc.perform(登録(Map.of("name", 名称, 項目, 値)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString(理由)));
+
+        assertThat(照会.店頭で販売できる商品を探す(名称)).isEmpty();
     }
 
     @Test
@@ -76,14 +119,23 @@ class 商品登録画面Test {
     }
 
     private static MockHttpServletRequestBuilder 登録(String 名称, String 単価) {
-        return post("/products").with(csrf())
-                .param("name", 名称)
-                .param("kana", "はむ")
-                .param("saleUnit", "個数売り")
-                .param("temperatureZone", "冷蔵")
-                .param("taxType", "外税")
-                .param("taxRateType", "軽減税率")
-                .param("rounding", "切り捨て")
-                .param("retailUnitPrice", 単価);
+        return 登録(Map.of("name", 名称, "retailUnitPrice", 単価));
+    }
+
+    private static MockHttpServletRequestBuilder 登録(Map<String, String> 変える項目) {
+        Map<String, String> 項目 = new HashMap<>(Map.of(
+                "category", "加工品",
+                "name", "ハム",
+                "kana", "はむ",
+                "saleUnit", "個数売り",
+                "temperatureZone", "冷蔵",
+                "taxType", "外税",
+                "taxRateType", "軽減税率",
+                "rounding", "切り捨て",
+                "retailUnitPrice", "1200"));
+        項目.putAll(変える項目);
+        MockHttpServletRequestBuilder 要求 = post("/products").with(csrf());
+        項目.forEach(要求::param);
+        return 要求;
     }
 }

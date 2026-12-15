@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>商品を登録する - B 社 販売管理システム</title>
   <link rel="stylesheet" th:href="@{/css/menu.css}">
+  <script type="module" th:src="@{/js/product/category-choices.js}"></script>
   <style>
     body { font-family: sans-serif; margin: 0; padding-left: 1rem; padding-right: 1rem; }
     label { display: block; margin: 0.75rem 0; }
@@ -19,17 +20,21 @@
     <p role="status" th:if="${registered}">登録しました。商品コード：<span th:text="${registered}"></span></p>
     <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
     <form th:action="@{/products}" th:object="${input}" method="post">
-      <p>商品区分：加工品</p>
+      <label>商品区分
+        <select th:field="*{category}">
+          <option th:each="category : ${categories}" th:value="${category}" th:text="${category}"></option>
+        </select>
+      </label>
       <label>商品名 <input type="text" th:field="*{name}" maxlength="100"></label>
       <label>商品名の読み <input type="text" th:field="*{kana}" maxlength="100"></label>
       <label>販売単位
         <select th:field="*{saleUnit}">
-          <option th:each="unit : ${saleUnits}" th:value="${unit}" th:text="${unit}"></option>
+          <option th:each="unit : ${saleUnits}" th:value="${unit.値()}" th:attr="data-categories=${unit.商品区分一覧()}" th:text="${unit.値()}"></option>
         </select>
       </label>
       <label>温度帯
         <select th:field="*{temperatureZone}">
-          <option th:each="zone : ${temperatureZones}" th:value="${zone}" th:text="${zone}"></option>
+          <option th:each="zone : ${temperatureZones}" th:value="${zone.値()}" th:attr="data-categories=${zone.商品区分一覧()}" th:text="${zone.値()}"></option>
         </select>
       </label>
       <label>税区分
@@ -53,7 +58,9 @@
           <option value="四捨五入">四捨五入</option>
         </select>
       </label>
-      <label>直営小売の単価（円／個。外税は税抜、内税は税込） <input type="text" inputmode="numeric" th:field="*{retailUnitPrice}"></label>
+      <label>直営小売の単価（円。個数売りは 1 個、計量売りは 100g あたり。外税は税抜、内税は税込） <input type="text" inputmode="numeric" th:field="*{retailUnitPrice}"></label>
+      <label>規格（内容量・入数。任意） <input type="text" th:field="*{specification}" maxlength="100"></label>
+      <label>原価（円。任意） <input type="text" inputmode="numeric" th:field="*{standardCost}"></label>
       <button type="submit">登録する</button>
     </form>
   </main>
