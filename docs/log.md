@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-15
+* **Update**: Bolt 20。デモ環境のログインの画面に ID とパスワードを入力しておく。ADR-011 と手順書を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [iteration_plan-2](/development/iteration_plan-2.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [release_plan](/development/release_plan.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [development_strategy](/development/development_strategy.md) を更新（claude-code/claude-sonnet-5-5）

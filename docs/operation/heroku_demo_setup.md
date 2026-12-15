@@ -21,7 +21,7 @@ sources:
 | プロファイル | `dev`（H2 のメモリ DB） |
 | dyno | Eco（512 MB）、web 1 つ、region `us`、stack `container` |
 | 配備 | 手元の Gulp タスク `deploy:demo` |
-| Config Vars | `SPRING_PROFILES_ACTIVE`、`SALES_INITIAL_PASSWORDS_RANDOM`、`SALES_INITIAL_PASSWORDS_SENMU`、`SALES_INITIAL_PASSWORDS_STAFF`、`SALES_SESSION_COOKIE_SECURE`、`SERVER_FORWARD_HEADERS_STRATEGY`、`JAVA_TOOL_OPTIONS`、`DEMO_REVISION` |
+| Config Vars | `SPRING_PROFILES_ACTIVE`、`SALES_INITIAL_PASSWORDS_RANDOM`、`SALES_INITIAL_PASSWORDS_SENMU`、`SALES_INITIAL_PASSWORDS_STAFF`、`SALES_LOGIN_PREFILL_GIVEN_PASSWORD`、`SALES_SESSION_COOKIE_SECURE`、`SERVER_FORWARD_HEADERS_STRATEGY`、`JAVA_TOOL_OPTIONS`、`DEMO_REVISION` |
 | 費用 | Eco の定額、月 5 USD（アカウントの全 Eco dyno に共通） |
 
 `dev` プロファイルは、架空のサンプル商品を起動のたびに用意します（手元で起動した開発環境も同じです）。商品を登録しなくても、検索と販売を試せます。定義は `apps/sales-management/src/main/resources/db/seed/dev/` にあります。
@@ -35,11 +35,15 @@ sources:
 | メンチカツ | 180 円 |
 | 味付けカルビ | 980 円 |
 
-> **注意**：URL は誰でも開けます。本物の顧客、従業員、取引のデータを入れないでください。データは再起動（1 日 1 回以上、配備、スリープ）で初期状態に戻ります。
+ログインの画面には、`staff` の ID とパスワードが入力されています。専務で試す人には、次の節の方法で読んだパスワードを渡します。
+
+> **注意**：URL は誰でも開けて、入力済みの値のまま**誰でもログインできます**。本物の顧客、従業員、取引のデータを入れないでください。データは再起動（1 日 1 回以上、配備、スリープ）で初期状態に戻ります。
 
 見られるのは、稼働の確認（`/actuator/health`）と、ログイン（`/login`）、店頭販売の画面（`/retail-sales`）と商品登録の画面（`/products/new`）です。専務か店舗スタッフでログインし、商品の登録、検索、販売の確定を試せます（IT1）。IT1 より前に作った環境では Config Vars が足りないため、配備の前に `deploy:demo:setup` をもう一度実行します。
 
 > **注意**：連続失敗のロックは IT2 で作ります。初期パスワードは、作られた長い値のまま使ってください。
+
+画面の入力済みをやめるときは、`SALES_LOGIN_PREFILL_GIVEN_PASSWORD` を `false` にします。公開済みのパスワードは、`SALES_INITIAL_PASSWORDS_STAFF` を削除してから `deploy:demo:setup` を実行して作り直します。
 
 ## 1. 前提条件
 
@@ -97,7 +101,7 @@ npx gulp deploy:demo:logs     # ログ（Ctrl+C で止める）
 | 確かめること | 期待する結果 |
 | :--- | :--- |
 | 稼働の確認 | `200` と `"status":"UP"` |
-| ログイン | `/retail-sales` を開くと `/login` に移り、`staff` でログインできる |
+| ログイン | `/retail-sales` を開くと `/login` に移り、入力済みの値のまま `staff` でログインできる |
 | プロファイル | `dev` だけ |
 | ログ | R14、R15（メモリ不足）が出ていない。`sample#memory_total` が 450 MB 以下 |
 
