@@ -7169,7 +7169,7 @@
 </tr>
 <tr>
 <td style="text-align: left;">参考 SP</td>
-<td style="text-align: left;">21（リリース計画）</td>
+<td style="text-align: left;">21（リリース計画）。計量売りが未実装だったため、実際の量は計画より大きい</td>
 </tr>
 <tr>
 <td style="text-align: left;">見直し点 3</td>
@@ -7189,13 +7189,13 @@
 <tbody>
 <tr>
 <td style="text-align: left;">US-11</td>
-<td style="text-align: left;">個数売りの明細、合計、確定、中断</td>
+<td style="text-align: left;">個数売りの明細、合計、確定、中断（個数は 1〜999 の整数）</td>
 <td style="text-align: left;">支払手段（任意）の記録</td>
 </tr>
 <tr>
 <td style="text-align: left;">US-12</td>
-<td style="text-align: left;">計量売りの値付けと端数処理（円未満の丸め）</td>
-<td style="text-align: left;">253 g のデモ、販売記録の重量の参照</td>
+<td style="text-align: left;">商品と販売条件に、計量売りの区分と丸め方がある。DB は重量（g）を持てる。<strong>販売は個数売りだけで、計量売りは「まだ販売できません」と断っている</strong>（2026-12-16 に確認。計画の案の誤りを直した）</td>
+<td style="text-align: left;">重量の入力、金額の計算（単価 ÷ 100 × 重量、丸め方）、確定、253 g のデモ</td>
 </tr>
 <tr>
 <td style="text-align: left;">US-19</td>
@@ -7277,10 +7277,17 @@
 </tr>
 <tr>
 <td style="text-align: left;">30-2</td>
-<td style="text-align: left;">デモ項目のシナリオとステップ定義（先に書く）。計量 253 g の確認（US-12）</td>
-<td style="text-align: left;">「未実装」の理由で失敗する。253 g が通る</td>
+<td style="text-align: left;">デモ項目のシナリオとステップ定義（先に書く）。計量売りと取消の 3 つのシナリオ</td>
+<td style="text-align: left;">「未実装」の理由で失敗する（<code>@wip</code>）</td>
 <td style="text-align: left;">4</td>
 <td style="text-align: left;">まとめて</td>
+</tr>
+<tr>
+<td style="text-align: left;">30-3</td>
+<td style="text-align: left;">計量売りの販売：重量の値オブジェクト、金額の計算と丸め、確定の API、端末の重量入力（US-12）</td>
+<td style="text-align: left;">253 g のシナリオが成功する。重量 0 と未入力は断る。PostgreSQL</td>
+<td style="text-align: left;">14</td>
+<td style="text-align: left;"><strong>都度</strong>（金額）</td>
 </tr>
 <tr>
 <td style="text-align: left;">31-1</td>
@@ -7326,7 +7333,7 @@
 </tr>
 </tbody>
 </table>
-<p>合計は 64 理想時間です。IT3 の 96 より小さいのは、IT1 で作った販売の土台があるためです。遅れた場合は、33-2 を IT5 の最初に回します。</p>
+<p>合計は 78 理想時間です（計量売りが未実装だったため、30-3 を足して 64 から増えた）。IT3 の 96 より小さいのは、IT1 で作った販売の土台があるためです。遅れた場合は、33-2 を IT5 の最初に回します。</p>
 <p>全 Bolt の完了条件に、<code>check</code>・関係する E2E・<code>postgresTest</code>、SonarQube の Quality Gate、Bolt の計画の「結果」の記録（失敗を確かめたテストの件数を含む）を置きます。</p>
 <h2 id="_4">決定が必要な項目<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
 <table>
