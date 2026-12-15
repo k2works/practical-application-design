@@ -1,5 +1,8 @@
 # Docs Update Log
 
+## 2026-12-15
+* **Creation**: Bolt 12 の計画。アーキテクチャの見どころのマップを、コードの印から生成（claude-code/claude-sonnet-5-5）
+
 ## 2026-12-14
 * **Creation**: ADR-013 と Bolt 11 の計画。層をオニオンの輪のアノテーションで宣言し、理由の ADR を指す（claude-code/claude-sonnet-5-5）
 * **Creation**: Bolt 10 の計画。認証の見どころのマップを、コードの印から生成（claude-code/claude-sonnet-5-5）

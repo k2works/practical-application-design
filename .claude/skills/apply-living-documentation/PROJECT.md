@@ -35,15 +35,17 @@
 | `./gradlew guidedTour` | 手元の版（`docs/assets/tour/guided-tour.md`） |
 | `./gradlew guidedTour -PtourRef=<コミット>` | 公開の版（`build/tour/guided-tour.md`）。CI が使う |
 
-## サイトシーイング（認証）
+## サイトシーイング（認証、アーキテクチャ）
 
 文書の形と決まりは `references/sightseeing-template.md` に従います。ここには、本プロジェクトでの具体化だけを書きます。
 
 | 項目 | 内容 |
 | :--- | :--- |
-| 印 | Java は `@MustSee(description)`。画面の JavaScript は `// @MustSee 説明` の 1 行。題材は認証の 1 つなので、名前は持たない |
-| 区画 | 画面と、サーバーの層（入口、アプリケーション、ドメイン、データソース） |
-| 生成 | `guidedTour` タスクが、ガイドツアーと同じフォルダに `sightseeing.md` を作る |
+| 印 | Java は `@MustSee(topic, description)`。型とパッケージに付ける。画面の JavaScript は `// @MustSee(題材) 説明` の 1 行 |
+| 題材 | `MustSee.題材` の値（`認証`、`アーキテクチャ`）。足すときは、値と、生成の体裁（ファイル名、題、導入）を足す |
+| 根拠 | パッケージの見どころには、`@根拠` が指す ADR へのリンクが並ぶ |
+| 区画 | 全体（パッケージ）、検査（ArchUnit の規則）、画面、サーバーの層（入口、アプリケーション、ドメイン、データソース） |
+| 生成 | `guidedTour` タスクが、ガイドツアーと同じフォルダに `sightseeing.md`（認証）と `sightseeing-architecture.md` を作る |
 
 「IDE で開く」のリンクの形式は、ガイドツアーと同じです。
 
