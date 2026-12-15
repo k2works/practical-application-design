@@ -52,7 +52,7 @@ class メニューE2eTest {
     @MethodSource("browsers")
     void 店舗スタッフはタブで店頭の画面を行き来し利用者管理は拒否される(Function<Playwright, BrowserType> browserType) {
         操作する(browserType, "staff", page -> {
-            行き来する(page, List.of("顧客", "提案", "取消", "案内", "販売"));
+            行き来する(page, List.of("顧客", "提案", "取消", "販売"));
             assertThat(リンク(page, "利用者・権限")).hasCount(0);
 
             Response 応答 = page.navigate(url("/users"));
