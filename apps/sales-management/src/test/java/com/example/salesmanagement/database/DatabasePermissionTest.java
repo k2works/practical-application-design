@@ -83,6 +83,7 @@ class DatabasePermissionTest {
         assertThat(表ごとの印()).containsExactlyInAnyOrderEntriesOf(Map.ofEntries(
                 Map.entry("変更履歴データ", "[append-only]"),
                 Map.entry("監査ログデータ", "[append-only]"),
+                Map.entry("監査対象設定", ""),
                 Map.entry("採番マスタ", ""),
                 Map.entry("採番履歴データ", "[no-delete]"),
                 Map.entry("利用者マスタ", "[no-delete]"),
