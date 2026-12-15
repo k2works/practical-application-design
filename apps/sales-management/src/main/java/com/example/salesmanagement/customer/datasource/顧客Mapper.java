@@ -14,5 +14,7 @@ public interface 顧客Mapper {
 
     List<顧客の行> 顧客番号で探す(@Param("顧客番号") String 顧客番号);
 
+    List<顧客の行> 探す(@Param("種類") String 種類, @Param("値") String 値);
+
     List<顧客の行> 同じ識別を探す(@Param("電話番号") String 電話番号, @Param("会員番号") String 会員番号);
 }

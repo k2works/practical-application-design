@@ -29,6 +29,11 @@
     GROUP BY d."商品コード"
   </select>
 
+  <select id="最終来店日" resultType="java.time.LocalDate">
+    SELECT MAX(s."販売日") FROM "店頭販売データ" s
+    WHERE s."顧客コード" = #{顧客コード} AND s."顧客枝番" = '00'
+  </select>
+
   <select id="確定要求IDで探す" resultMap="記録した販売の対応">
     SELECT r."店頭販売番号" AS 番号, r."販売金額" AS 販売金額, r."消費税額" AS 消費税額, r."販売合計" AS 販売合計,
       d."商品コード" AS 商品コード, d."数量" AS 数量

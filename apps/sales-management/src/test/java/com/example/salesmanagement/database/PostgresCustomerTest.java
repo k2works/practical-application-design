@@ -3,7 +3,9 @@ package com.example.salesmanagement.database;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.example.salesmanagement.customer.application.顧客の検索;
 import com.example.salesmanagement.customer.application.顧客の登録;
+import com.example.salesmanagement.customer.domain.顧客の検索語;
 import com.example.salesmanagement.customer.domain.会員番号;
 import com.example.salesmanagement.customer.domain.重複の候補がある;
 import com.example.salesmanagement.customer.domain.顧客;
@@ -31,6 +33,9 @@ class PostgresCustomerTest {
     private 顧客の登録 登録;
 
     @Autowired
+    private 顧客の検索 検索;
+
+    @Autowired
     private JdbcTemplate jdbc;
 
     @DynamicPropertySource
@@ -56,6 +61,23 @@ class PostgresCustomerTest {
                         "SELECT count(*) FROM \"監査ログデータ\" WHERE \"レコードID\" = ? AND \"テーブル名\" = '顧客マスタ'",
                         Integer.class, 登録した.顧客番号().値()))
                 .isEqualTo(1);
+    }
+
+    @Test
+    void 顧客が多くても下4桁の検索は2秒以内に候補を出す() {
+        jdbc.update("INSERT INTO \"取引先マスタ\" (\"取引先コード\", \"取引先名\", \"取引先区分\", \"作成者\", \"更新者\")"
+                + " SELECT 'CTB' || LPAD(CAST(g AS VARCHAR), 6, '0'), '大量', CAST('顧客' AS \"取引先区分\"), 't', 't'"
+                + " FROM generate_series(1, 20000) g");
+        jdbc.update("INSERT INTO \"顧客マスタ\" (\"取引先コード\", \"顧客枝番\", \"顧客区分\", \"顧客名\", \"電話番号\","
+                + " \"作成者\", \"更新者\") SELECT 'CTB' || LPAD(CAST(g AS VARCHAR), 6, '0'), '00',"
+                + " CAST('最終消費者' AS \"顧客区分\"), '大量 ' || g, '090-' || LPAD(CAST(g AS VARCHAR), 4, '0') || '-1234',"
+                + " 't', 't' FROM generate_series(1, 20000) g");
+        long 開始 = System.nanoTime();
+
+        int 件数 = 検索.探す(new 顧客の検索語("1234")).候補().size();
+
+        assertThat(件数).isEqualTo(20);
+        assertThat(java.time.Duration.ofNanos(System.nanoTime() - 開始)).isLessThan(java.time.Duration.ofSeconds(2));
     }
 
     @Test

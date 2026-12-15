@@ -5,6 +5,7 @@ import com.example.salesmanagement.customer.domain.電話番号;
 import com.example.salesmanagement.customer.domain.顧客;
 import com.example.salesmanagement.customer.domain.顧客リポジトリ;
 import com.example.salesmanagement.customer.domain.顧客の一覧;
+import com.example.salesmanagement.customer.domain.顧客の検索語;
 import com.example.salesmanagement.customer.domain.顧客名;
 import com.example.salesmanagement.customer.domain.顧客識別;
 import com.example.salesmanagement.shared.採番;
@@ -51,6 +52,11 @@ public class 顧客データソース implements 顧客リポジトリ {
     @Override
     public Optional<顧客> 顧客番号で探す(顧客番号 顧客番号) {
         return mapper.顧客番号で探す(顧客番号.値()).stream().findFirst().map(顧客データソース::顧客にする);
+    }
+
+    @Override
+    public 顧客の一覧 探す(顧客の検索語 検索語) {
+        return new 顧客の一覧(mapper.探す(検索語.種類().name(), 検索語.値()).stream().map(顧客データソース::顧客にする).toList());
     }
 
     @Override
