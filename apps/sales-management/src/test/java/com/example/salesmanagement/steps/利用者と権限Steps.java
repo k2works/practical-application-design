@@ -2,11 +2,13 @@ package com.example.salesmanagement.steps;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.cucumber.java.After;
 import io.cucumber.java.ja.かつ;
 import io.cucumber.java.ja.ならば;
 import io.cucumber.java.ja.もし;
 import io.cucumber.java.ja.前提;
 import java.io.IOException;
+import java.util.List;
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.web.server.LocalServerPort;
@@ -26,6 +28,7 @@ public class 利用者と権限Steps {
     private 店舗の端末 専務;
     private 店舗の端末 店舗スタッフ;
     private int 変更前の件数;
+    private List<String> 変更前の操作 = List.of();
 
     @前提("店舗スタッフがログインしている")
     public void 店舗スタッフがログインしている() throws IOException, InterruptedException {
@@ -78,6 +81,8 @@ public class 利用者と権限Steps {
     @もし("店舗スタッフの役割に許す操作を変更する")
     public void 操作を変更する() throws IOException, InterruptedException {
         // 「専務がログインしている」は店頭販売のステップ定義にあるので、端末はここで作る。
+        変更前の操作 = jdbcTemplate.queryForList(
+                "SELECT \"操作\" FROM \"役割操作権限\" WHERE CAST(\"役割\" AS VARCHAR) = '店舗スタッフ'", String.class);
         専務 = ログインした端末("senmu");
         変更前の件数 = 監査の件数("権限変更", "senmu");
         assertThat(専務.フォームを送る("/permissions", "/permissions",
@@ -93,6 +98,19 @@ public class 利用者と権限Steps {
                                 + " ORDER BY \"ID\" DESC LIMIT 1",
                         String.class))
                 .contains("店舗スタッフ");
+    }
+
+    /** 受け入れテストは DB を共有するので、変えた対応は戻す。 */
+    @After
+    public void 対応を戻す() {
+        if (変更前の操作.isEmpty()) {
+            return;
+        }
+        jdbcTemplate.update("DELETE FROM \"役割操作権限\" WHERE CAST(\"役割\" AS VARCHAR) = '店舗スタッフ'");
+        変更前の操作.forEach(操作 -> jdbcTemplate.update(
+                "INSERT INTO \"役割操作権限\" (\"役割\", \"操作\", \"作成者\", \"更新者\")"
+                        + " VALUES (CAST('店舗スタッフ' AS \"役割\"), ?, 'system', 'system')",
+                操作));
     }
 
     private 店舗の端末 ログインした端末(String loginId) throws IOException, InterruptedException {

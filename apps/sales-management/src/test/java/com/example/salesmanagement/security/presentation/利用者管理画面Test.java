@@ -96,6 +96,46 @@ class 利用者管理画面Test {
                 + " AND u.\"利用者状態\" = '有効'", String.class)).contains("管理者");
     }
 
+    @Test
+    void ロックされた利用者を表示し解除するとログインできる() throws Exception {
+        MvcResult 登録 = mvc.perform(登録する("shiro", "高橋 四郎", "店舗スタッフ")).andReturn();
+        String 初期パスワード = (String) 登録.getFlashMap().get("initialPassword");
+        for (int i = 0; i < 5; i++) {
+            mvc.perform(formLogin().user("shiro").password("wrong-" + i));
+        }
+        assertThat(本文(get("/users/shiro"))).contains("ロック中", "/users/shiro/unlock");
+
+        mvc.perform(post("/users/shiro/unlock").with(user("senmu")).with(csrf())).andExpect(redirectedUrl("/users"));
+
+        mvc.perform(formLogin().user("shiro").password(初期パスワード)).andExpect(redirectedUrl("/"));
+        assertThat(本文(get("/users/shiro"))).doesNotContain("ロック中");
+        assertThat(監査("shiro")).contains("更新 ロックの解除");
+    }
+
+    @Test
+    void 役割に許す操作を変えると次の要求から効き監査ログに残る() throws Exception {
+        mvc.perform(登録する("goro", "伊藤 五郎", "工場")).andExpect(redirectedUrl("/users/registered"));
+        jdbc.update("UPDATE \"利用者マスタ\" SET \"初回設定済\" = TRUE WHERE \"ログインID\" = 'goro'");
+        mvc.perform(get("/proposals").with(user("goro"))).andExpect(status().isForbidden());
+
+        mvc.perform(許す操作を変える("工場", "提案", "案内")).andExpect(redirectedUrl("/permissions?saved"));
+
+        mvc.perform(get("/proposals").with(user("goro"))).andExpect(status().isOk());
+        assertThat(監査("工場")).contains("権限変更 工場: なし → 提案、案内");
+    }
+
+    @Test
+    void 管理者の操作は理由を示して変更を拒否する() throws Exception {
+        assertThat(本文(許す操作を変える("管理者", "提案"))).contains("管理者の操作は変えられません");
+        mvc.perform(get("/users").with(user("senmu"))).andExpect(status().isOk());
+    }
+
+    private MockHttpServletRequestBuilder 許す操作を変える(String 役割名, String... 操作一覧) {
+        return post("/permissions").with(user("senmu")).with(csrf())
+                .param("role", 役割名)
+                .param("operations", 操作一覧);
+    }
+
     private MockHttpServletRequestBuilder 登録する(String ログインID, String 氏名, String... 役割一覧) {
         return post("/users").with(user("senmu")).with(csrf())
                 .param("loginId", ログインID)

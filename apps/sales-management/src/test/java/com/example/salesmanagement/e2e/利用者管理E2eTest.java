@@ -7,6 +7,7 @@ import com.microsoft.playwright.BrowserType;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
+import com.microsoft.playwright.assertions.LocatorAssertions;
 import com.microsoft.playwright.options.AriaRole;
 import java.util.UUID;
 import java.util.function.Function;
@@ -51,11 +52,7 @@ class 利用者管理E2eTest {
         try (Playwright playwright = Playwright.create();
                 Browser browser = browserType.apply(playwright).launch();
                 Page page = browser.newPage(new Browser.NewPageOptions().setViewportSize(1280, 800))) {
-            page.navigate("http://localhost:" + port + "/login");
-            page.getByLabel("ログイン ID").fill("senmu");
-            page.getByLabel("パスワード").fill(PASSWORD);
-            ボタン(page, "ログイン").click();
-            page.waitForURL("**/retail-sales");
+            専務でログインする(page);
             page.navigate("http://localhost:" + port + "/users");
 
             page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("利用者を登録する")).click();
@@ -73,6 +70,35 @@ class 利用者管理E2eTest {
             assertThat(page.getByRole(AriaRole.ROW).filter(new Locator.FilterOptions().setHasText(loginId)))
                     .containsText("停止");
         }
+    }
+
+    @ParameterizedTest
+    @MethodSource("browsers")
+    void 役割に許す操作を変える(Function<Playwright, BrowserType> browserType) {
+        try (Playwright playwright = Playwright.create();
+                Browser browser = browserType.apply(playwright).launch();
+                Page page = browser.newPage(new Browser.NewPageOptions().setViewportSize(1280, 800))) {
+            専務でログインする(page);
+            page.navigate("http://localhost:" + port + "/permissions");
+
+            Locator 管理者 = page.getByRole(AriaRole.GROUP, new Page.GetByRoleOptions().setName("管理者"));
+            assertThat(管理者.getByLabel("利用者の管理")).isDisabled();
+            Locator 経理 = page.getByRole(AriaRole.GROUP, new Page.GetByRoleOptions().setName("経理"));
+            boolean 変更前 = 経理.getByLabel("売上の参照").isChecked();
+            経理.getByLabel("売上の参照").setChecked(!変更前);
+            経理.getByRole(AriaRole.BUTTON).click();
+
+            assertThat(page.getByRole(AriaRole.STATUS)).containsText("保存しました");
+            assertThat(経理.getByLabel("売上の参照")).isChecked(new LocatorAssertions.IsCheckedOptions().setChecked(!変更前));
+        }
+    }
+
+    private void 専務でログインする(Page page) {
+        page.navigate("http://localhost:" + port + "/login");
+        page.getByLabel("ログイン ID").fill("senmu");
+        page.getByLabel("パスワード").fill(PASSWORD);
+        ボタン(page, "ログイン").click();
+        page.waitForURL("**/retail-sales");
     }
 
     private static void 入力する(Page page, String loginId, String 氏名) {

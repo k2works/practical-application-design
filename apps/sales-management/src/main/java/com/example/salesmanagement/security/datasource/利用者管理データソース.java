@@ -12,6 +12,7 @@ import com.example.salesmanagement.security.domain.役割;
 import com.example.salesmanagement.security.domain.役割の集まり;
 import com.example.salesmanagement.security.domain.部門一覧;
 import com.example.salesmanagement.shared.操作者の提供;
+import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Repository;
@@ -50,6 +51,16 @@ public class 利用者管理データソース implements 利用者管理リポ�
     @Override
     public ログインIDの一覧 有効な管理者を排他して読む() {
         return new ログインIDの一覧(mapper.有効な管理者を排他して読む().stream().map(ログインID::new).toList());
+    }
+
+    @Override
+    public ログインIDの一覧 ロックした利用者(LocalDateTime より後) {
+        return new ログインIDの一覧(mapper.ロックした利用者を読む(より後).stream().map(ログインID::new).toList());
+    }
+
+    @Override
+    public void ロックを解除する(ログインID ログインID) {
+        mapper.ロックを解除する(ログインID.値(), 操作者.ログインID());
     }
 
     @Override

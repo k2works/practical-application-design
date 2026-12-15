@@ -67,4 +67,18 @@
         "バージョン" = "バージョン" + 1
     WHERE "ログインID" = #{loginId}
   </update>
+
+  <select id="ロックした利用者を読む" resultType="string">
+    SELECT "ログインID" FROM "利用者マスタ" WHERE "ロック日時" &gt; #{日時} ORDER BY "利用者ID"
+  </select>
+
+  <update id="ロックを解除する">
+    UPDATE "利用者マスタ"
+    SET "連続失敗回数" = 0,
+        "ロック日時" = NULL,
+        "更新日時" = CURRENT_TIMESTAMP,
+        "更新者" = #{操作者},
+        "バージョン" = "バージョン" + 1
+    WHERE "ログインID" = #{loginId}
+  </update>
 </mapper>

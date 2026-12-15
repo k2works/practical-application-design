@@ -1,5 +1,6 @@
 package com.example.salesmanagement.security.presentation;
 
+import com.example.salesmanagement.security.application.ロックの解除;
 import com.example.salesmanagement.security.application.利用者の管理;
 import com.example.salesmanagement.security.domain.パスワード;
 import com.example.salesmanagement.security.domain.ログインID;
@@ -32,13 +33,17 @@ public class 利用者管理画面 {
 
     private final 利用者の管理 管理;
 
-    public 利用者管理画面(利用者の管理 管理) {
+    private final ロックの解除 解除;
+
+    public 利用者管理画面(利用者の管理 管理, ロックの解除 解除) {
         this.管理 = 管理;
+        this.解除 = 解除;
     }
 
     @GetMapping
     String 一覧(Model model) {
         model.addAttribute("users", 管理.一覧());
+        model.addAttribute("locked", 解除.ロックした利用者().値());
         return "security/users";
     }
 
@@ -96,6 +101,12 @@ public class 利用者管理画面 {
         }
     }
 
+    @PostMapping("/{loginId}/unlock")
+    String ロックを解除する(@PathVariable String loginId) {
+        解除.解除する(利用者を探す(loginId).内容().ログインID());
+        return 一覧へ;
+    }
+
     private 利用者の詳細 利用者を探す(String loginId) {
         return 管理.利用者を見る(new ログインID(loginId))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
@@ -108,6 +119,7 @@ public class 利用者管理画面 {
 
     private String 変更の画面を表示する(利用者の詳細 利用者, 利用者の入力 入力, Model model) {
         model.addAttribute("user", 利用者);
+        model.addAttribute("locked", 解除.ロックした利用者().値().contains(利用者.内容().ログインID()));
         選択肢を足す(入力, model);
         return 変更の画面;
     }

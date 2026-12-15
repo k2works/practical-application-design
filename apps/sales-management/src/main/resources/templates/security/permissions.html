@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>役割と操作の対応 - B 社 販売管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/menu.css}">
+  <link rel="stylesheet" th:href="@{/css/users.css}">
+</head>
+<body>
+  <header th:replace="~{security/menu :: menu}"></header>
+  <main>
+    <h1>役割と操作の対応</h1>
+    <p role="status" th:if="${saved}">保存しました。次の操作から反映されます。</p>
+    <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
+    <form th:each="role : ${roles}" th:action="@{/permissions}" method="post">
+      <input type="hidden" name="role" th:value="${role.名称()}">
+      <fieldset th:disabled="${!role.変更できる()}">
+        <legend th:text="${role.名称()}"></legend>
+        <label th:each="operation : ${operations}">
+          <input type="checkbox" name="operations" th:value="${operation.name()}" th:checked="${role.許すか(operation)}">
+          <span th:text="${operation.name()}"></span>
+        </label>
+        <p th:unless="${role.変更できる()}">管理者の操作は変えられません。</p>
+        <button type="submit" th:if="${role.変更できる()}" th:text="${role.名称() + 'の操作を保存する'}"></button>
+      </fieldset>
+    </form>
+    <p><a th:href="@{/users}">利用者の一覧へ</a></p>
+  </main>
+</body>
+</html>
