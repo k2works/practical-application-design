@@ -24,7 +24,7 @@ sources:
 | Config Vars | `SPRING_PROFILES_ACTIVE`、`SALES_INITIAL_PASSWORDS_SENMU`、`SALES_INITIAL_PASSWORDS_STAFF`、`JAVA_TOOL_OPTIONS`、`DEMO_REVISION` |
 | 費用 | Eco の定額、月 5 USD（アカウントの全 Eco dyno に共通） |
 
-`demo` プロファイルは、架空のサンプル商品を起動のたびに用意します（手元で起動した開発環境も同じです）。安全な設定（初期パスワードをログに出さない、Cookie を HTTPS だけで送る）はプロファイルが持ちます。IT1 で作った環境は `dev` のままでも動きます。`demo` に切り替えるには `deploy:demo:setup` をもう一度実行します（古い Config Vars は残っても害はありません）。商品を登録しなくても、検索と販売を試せます。定義は `apps/sales-management/src/main/resources/db/seed/dev/` にあります。
+`demo` プロファイルは、架空のサンプル商品を起動のたびに用意します（手元で起動した開発環境も同じです）。安全な設定（初期パスワードをログに出さない、Cookie を HTTPS だけで送る）はプロファイルが持ちます。IT1 で `dev` のまま作った環境は、`deploy:demo:setup` をもう一度実行して `demo` に切り替えます（古い Config Vars は残っても害はありません）。商品を登録しなくても、検索と販売を試せます。定義は `apps/sales-management/src/main/resources/db/seed/dev/` にあります。
 
 | 商品 | 単価（税抜） |
 | :--- | :--- |
@@ -41,7 +41,7 @@ sources:
 
 見られるのは、稼働の確認（`/actuator/health`）と、ログイン（`/login`）、店頭販売の画面（`/retail-sales`）と商品登録の画面（`/products/new`）、利用者と権限の画面（`/users`、`/permissions`）です。店舗スタッフは検索と販売の確定を、専務は商品の登録と利用者の管理を試せます（IT2）。IT1 より前に作った環境では Config Vars が足りないため、配備の前に `deploy:demo:setup` をもう一度実行します。
 
-> **注意**：続けて 5 回失敗すると、15 分ロックします。専務は利用者の画面でロックを解除できます。初期パスワードは、作られた長い値のまま使ってください（よくある弱い値は、起動時に拒否します）。
+> **注意**：続けて 5 回失敗すると、15 分ロックします。専務は利用者の画面でロックを解除できます。URL を知る人は `senmu` もロックできます。そのときは 15 分待つか、`deploy:demo:restart` で戻します。初期パスワードは、作られた長い値のまま使ってください（よくある弱い値は、起動時に拒否します）。
 
 画面の入力済みをやめるときは、`SALES_LOGIN_PREFILL_GIVEN_PASSWORD` を `false` にします。公開済みのパスワードは、`SALES_INITIAL_PASSWORDS_STAFF` を削除してから `deploy:demo:setup` を実行して作り直します。
 
@@ -115,7 +115,7 @@ npx gulp deploy:demo:logs     # ログ（Ctrl+C で止める）
 
 ### 記録の内容をログで確かめる
 
-記録を参照する画面がないものは、SQL のログを一時的に出して確かめます。データは H2 のメモリ上にあり、外から接続できないためです。設定と削除のたびに再起動し、データは初期状態に戻ります。
+記録を参照する画面がないものは、SQL のログを一時的に出して確かめます。監査ログを確かめるときは、下の例の `SALES_DATASOURCE` を `SECURITY_DATASOURCE` に変え、「監査Mapper」の行を読みます。データは H2 のメモリ上にあり、外から接続できないためです。設定と削除のたびに再起動し、データは初期状態に戻ります。
 
 ```bash
 heroku config:set LOGGING_LEVEL_COM_EXAMPLE_SALESMANAGEMENT_SALES_DATASOURCE=DEBUG -a b-sales-management-demo

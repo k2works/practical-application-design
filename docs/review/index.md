@@ -4,4 +4,5 @@
 
 ## レビュー一覧
 
+- [IT2 利用者・権限・監査のコードレビュー](sales-management_it2_review_20261215.md)（2026-12-15）
 - [IT1 ウォーキングスケルトンのコードレビュー](sales-management_it1_review_20261214.md)（2026-12-14）
