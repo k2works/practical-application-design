@@ -1991,6 +1991,41 @@
   
   
     <li class="md-nav__item">
+      <a href="../../development/bolt_20_plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bolt 20 ステップ計画
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../development/iteration_plan-2/" class="md-nav__link">
         
   
@@ -6012,7 +6047,7 @@
 </tr>
 <tr>
 <td style="text-align: left;">Config Vars</td>
-<td style="text-align: left;"><code>SPRING_PROFILES_ACTIVE</code>、<code>SALES_INITIAL_PASSWORDS_RANDOM</code>、<code>SALES_INITIAL_PASSWORDS_SENMU</code>、<code>SALES_INITIAL_PASSWORDS_STAFF</code>、<code>SALES_SESSION_COOKIE_SECURE</code>、<code>SERVER_FORWARD_HEADERS_STRATEGY</code>、<code>JAVA_TOOL_OPTIONS</code>、<code>DEMO_REVISION</code></td>
+<td style="text-align: left;"><code>SPRING_PROFILES_ACTIVE</code>、<code>SALES_INITIAL_PASSWORDS_RANDOM</code>、<code>SALES_INITIAL_PASSWORDS_SENMU</code>、<code>SALES_INITIAL_PASSWORDS_STAFF</code>、<code>SALES_LOGIN_PREFILL_GIVEN_PASSWORD</code>、<code>SALES_SESSION_COOKIE_SECURE</code>、<code>SERVER_FORWARD_HEADERS_STRATEGY</code>、<code>JAVA_TOOL_OPTIONS</code>、<code>DEMO_REVISION</code></td>
 </tr>
 <tr>
 <td style="text-align: left;">費用</td>
@@ -6055,13 +6090,15 @@
 </tr>
 </tbody>
 </table>
+<p>ログインの画面には、<code>staff</code> の ID とパスワードが入力されています。専務で試す人には、次の節の方法で読んだパスワードを渡します。</p>
 <blockquote>
-<p><strong>注意</strong>：URL は誰でも開けます。本物の顧客、従業員、取引のデータを入れないでください。データは再起動（1 日 1 回以上、配備、スリープ）で初期状態に戻ります。</p>
+<p><strong>注意</strong>：URL は誰でも開けて、入力済みの値のまま<strong>誰でもログインできます</strong>。本物の顧客、従業員、取引のデータを入れないでください。データは再起動（1 日 1 回以上、配備、スリープ）で初期状態に戻ります。</p>
 </blockquote>
 <p>見られるのは、稼働の確認（<code>/actuator/health</code>）と、ログイン（<code>/login</code>）、店頭販売の画面（<code>/retail-sales</code>）と商品登録の画面（<code>/products/new</code>）です。専務か店舗スタッフでログインし、商品の登録、検索、販売の確定を試せます（IT1）。IT1 より前に作った環境では Config Vars が足りないため、配備の前に <code>deploy:demo:setup</code> をもう一度実行します。</p>
 <blockquote>
 <p><strong>注意</strong>：連続失敗のロックは IT2 で作ります。初期パスワードは、作られた長い値のまま使ってください。</p>
 </blockquote>
+<p>画面の入力済みをやめるときは、<code>SALES_LOGIN_PREFILL_GIVEN_PASSWORD</code> を <code>false</code> にします。公開済みのパスワードは、<code>SALES_INITIAL_PASSWORDS_STAFF</code> を削除してから <code>deploy:demo:setup</code> を実行して作り直します。</p>
 <h2 id="1">1. 前提条件<a class="headerlink" href="#1" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -6127,7 +6164,7 @@ npx<span class="w"> </span>gulp<span class="w"> </span>deploy:demo:logs<span cla
 </tr>
 <tr>
 <td style="text-align: left;">ログイン</td>
-<td style="text-align: left;"><code>/retail-sales</code> を開くと <code>/login</code> に移り、<code>staff</code> でログインできる</td>
+<td style="text-align: left;"><code>/retail-sales</code> を開くと <code>/login</code> に移り、入力済みの値のまま <code>staff</code> でログインできる</td>
 </tr>
 <tr>
 <td style="text-align: left;">プロファイル</td>
