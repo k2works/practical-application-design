@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 20 ステップ計画 - デモ環境のログインの入力済み"
 description: "デモ環境でも、ログインの画面に ID とパスワードを入力した状態にする。"
 tags: [development, bolt, demo, security]
-status: draft
+status: stable
 generated: { by: "claude-code/claude-sonnet-5-5", at: "2026-12-15T03:00:00Z" }
 ---
 
@@ -38,7 +38,7 @@ IT2 で利用者の管理を作ると、`senmu` でログインした人が利�
 - [x] 2. 実装し、配備のタスクの Config Vars に足す
 - [x] 3. ADR-011 と手順書を直す
 - [x] 4. 全検査と SonarQube
-- [?] 5. 公開の確認を得て、配備し、デモ環境でログインを確かめる
+- [x] 5. 公開の確認を得て、配備し、デモ環境でログインを確かめる
 
 ## IT2 への引き継ぎ
 
@@ -47,3 +47,4 @@ Bolt 16-2（初回のパスワード設定）で、デモ環境の利用者は�
 ## 結果（2026-12-15）
 
 - `check`、`e2eTest`、`postgresTest`、画面の単体テスト 11 件は成功。SonarQube は PASS（バグ 0、脆弱性 0、コードの臭い 0。Security Hotspot 1 件は、開発戦略に記録した既知のもの）。`okf:check` は ERROR 0
+- CI と MkDocs の公開は成功。デモ環境に `fb34b3d9` を配備し、入力済みの値のまま `staff` でログインして、店頭販売の画面が開くことを確かめた
