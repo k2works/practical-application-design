@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.salesmanagement.security.datasource.利用者管理Mapper">
+
+  <select id="利用者を読む" resultType="com.example.salesmanagement.security.datasource.利用者管理の行">
+    SELECT u."ログインID", e."社員名", e."部門コード", d."部門名", CAST(u."利用者状態" AS VARCHAR) AS "利用者状態"
+    FROM "利用者マスタ" u
+    JOIN "社員マスタ" e ON e."社員コード" = u."社員コード"
+    JOIN "部門マスタ" d ON d."部門コード" = e."部門コード" AND d."開始日" = e."開始日"
+    <where>
+      <if test="loginId != null">u."ログインID" = #{loginId}</if>
+    </where>
+    ORDER BY u."利用者ID"
+  </select>
+
+  <select id="部門を読む" resultType="com.example.salesmanagement.security.domain.部門">
+    SELECT "部門コード", "部門名" FROM "部門マスタ" WHERE "終了日" IS NULL ORDER BY "部門パス"
+  </select>
+
+  <select id="有効な管理者を排他して読む" resultType="string">
+    SELECT u."ログインID" FROM "利用者マスタ" u
+    WHERE u."利用者状態" = CAST('有効' AS "利用者状態")
+      AND EXISTS (SELECT 1 FROM "利用者役割" r
+                  WHERE r."利用者ID" = u."利用者ID" AND r."役割" = CAST('管理者' AS "役割"))
+    ORDER BY u."利用者ID"
+    FOR UPDATE
+  </select>
+
+  <insert id="社員を足す">
+    INSERT INTO "社員マスタ" ("社員コード", "社員名", "部門コード", "開始日", "作成者", "更新者")
+    SELECT #{社員コード}, #{内容.氏名}, d."部門コード", d."開始日", #{操作者}, #{操作者}
+    FROM "部門マスタ" d WHERE d."部門コード" = #{内容.部門コード} AND d."終了日" IS NULL
+  </insert>
+
+  <insert id="利用者を足す">
+    INSERT INTO "利用者マスタ" (
+      "ログインID", "社員コード", "パスワードハッシュ", "利用者状態", "初回設定済", "作成者", "更新者")
+    VALUES (#{loginId}, #{社員コード}, #{hash}, CAST('有効' AS "利用者状態"), FALSE, #{操作者}, #{操作者})
+  </insert>
+
+  <update id="社員を変える">
+    UPDATE "社員マスタ"
+    SET "社員名" = #{内容.氏名},
+        "部門コード" = #{内容.部門コード},
+        "開始日" = (SELECT "開始日" FROM "部門マスタ" WHERE "部門コード" = #{内容.部門コード} AND "終了日" IS NULL),
+        "更新日時" = CURRENT_TIMESTAMP,
+        "更新者" = #{操作者}
+    WHERE "社員コード" = (SELECT "社員コード" FROM "利用者マスタ" WHERE "ログインID" = #{内容.ログインID.値})
+  </update>
+
+  <delete id="役割を消す">
+    DELETE FROM "利用者役割"
+    WHERE "利用者ID" = (SELECT "利用者ID" FROM "利用者マスタ" WHERE "ログインID" = #{loginId})
+  </delete>
+
+  <insert id="役割を足す">
+    INSERT INTO "利用者役割" ("利用者ID", "役割", "作成者", "更新者")
+    SELECT "利用者ID", CAST(#{役割} AS "役割"), #{操作者}, #{操作者} FROM "利用者マスタ" WHERE "ログインID" = #{loginId}
+  </insert>
+
+  <update id="停止する">
+    UPDATE "利用者マスタ"
+    SET "利用者状態" = CAST('停止' AS "利用者状態"),
+        "停止日時" = CURRENT_TIMESTAMP,
+        "更新日時" = CURRENT_TIMESTAMP,
+        "更新者" = #{操作者},
+        "バージョン" = "バージョン" + 1
+    WHERE "ログインID" = #{loginId}
+  </update>
+</mapper>

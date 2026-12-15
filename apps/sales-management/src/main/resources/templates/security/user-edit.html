@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>利用者を変更する - B 社 販売管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/menu.css}">
+  <link rel="stylesheet" th:href="@{/css/users.css}">
+  <script type="module" th:src="@{/js/security/confirm-dialog.js}"></script>
+</head>
+<body>
+  <header th:replace="~{security/menu :: menu}"></header>
+  <main>
+    <h1>利用者を変更する</h1>
+    <p>ログイン ID：<strong th:text="${user.内容().ログインID().値()}"></strong>　状態：<span th:text="${user.状態()}"></span></p>
+    <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
+    <form th:action="@{/users/{id}(id=${user.内容().ログインID().値()})}" method="post">
+      <label>氏名 <input type="text" name="name" th:value="${input.name()}" maxlength="100" required></label>
+      <label>所属
+        <select name="department">
+          <option th:each="d : ${departments}" th:value="${d.部門コード()}" th:text="${d.部門名()}"
+                  th:selected="${d.部門コード() == input.department()}"></option>
+        </select>
+      </label>
+      <fieldset>
+        <legend>役割（兼務できます）</legend>
+        <label th:each="role : ${roleNames}">
+          <input type="checkbox" name="roles" th:value="${role}" th:checked="${input.roles().contains(role)}">
+          <span th:text="${role}"></span>
+        </label>
+      </fieldset>
+      <button type="submit">変更する</button>
+    </form>
+    <th:block th:unless="${user.停止中()}">
+      <h2>停止</h2>
+      <p>停止した利用者はログインできません。過去の操作の記録は残ります。</p>
+      <button type="button" data-dialog="stop-dialog">停止する</button>
+      <dialog id="stop-dialog" aria-labelledby="stop-title">
+        <p id="stop-title">この利用者を停止します。停止は画面から取り消せません。</p>
+        <form method="dialog"><button type="submit" autofocus>戻る</button></form>
+        <form th:action="@{/users/{id}/stop(id=${user.内容().ログインID().値()})}" method="post">
+          <button type="submit">停止する</button>
+        </form>
+      </dialog>
+    </th:block>
+  </main>
+</body>
+</html>

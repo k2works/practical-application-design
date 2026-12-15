@@ -2,6 +2,8 @@ package com.example.salesmanagement.security.domain;
 
 import com.example.salesmanagement.tour.MustSee;
 import java.nio.charset.StandardCharsets;
+import java.security.SecureRandom;
+import java.util.Base64;
 import java.util.Locale;
 import java.util.Set;
 import org.jmolecules.ddd.annotation.ValueObject;
@@ -24,6 +26,16 @@ public record パスワード(String 値) {
             "11111111", "00000000", "88888888", "abcd1234", "abc12345", "qwertyui", "qwertyuiop", "qwerty123",
             "asdfghjk", "zxcvbnm1", "1q2w3e4r", "iloveyou", "welcome1", "letmein1", "sunshine", "admin123",
             "adminadmin");
+
+    private static final int 作る値のバイト数 = 12;
+    private static final SecureRandom 乱数 = new SecureRandom();
+
+    /** システムが発行する初期パスワード。16 文字の推測されにくい値。 */
+    public static パスワード 推測されにくい値(ログインID ログインID) {
+        byte[] bytes = new byte[作る値のバイト数];
+        乱数.nextBytes(bytes);
+        return new パスワード(ログインID, Base64.getUrlEncoder().encodeToString(bytes));
+    }
 
     public パスワード(ログインID ログインID, String 値) {
         if (値.equals(ログインID.値())) {

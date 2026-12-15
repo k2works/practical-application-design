@@ -5,8 +5,6 @@ import com.example.salesmanagement.security.domain.ログインID;
 import com.example.salesmanagement.security.domain.ログインIDの一覧;
 import com.example.salesmanagement.security.domain.パスワード;
 import com.example.salesmanagement.tour.MustSee;
-import java.security.SecureRandom;
-import java.util.Base64;
 import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -27,12 +25,10 @@ import org.springframework.stereotype.Component;
 public class 初期パスワードの起動時設定 implements ApplicationRunner {
 
     private static final Logger LOG = LoggerFactory.getLogger(初期パスワードの起動時設定.class);
-    private static final int 作る値のバイト数 = 12;
 
     private final 初期パスワードの設定 設定;
     private final Environment environment;
     private final ログインの入力済みの値 入力済みの値;
-    private final SecureRandom random = new SecureRandom();
 
     public 初期パスワードの起動時設定(
             初期パスワードの設定 設定, Environment environment, ログインの入力済みの値 入力済みの値) {
@@ -66,12 +62,10 @@ public class 初期パスワードの起動時設定 implements ApplicationRunne
     }
 
     private パスワード 作った値(ログインID ログインID) {
-        byte[] bytes = new byte[作る値のバイト数];
-        random.nextBytes(bytes);
-        String 値 = Base64.getUrlEncoder().encodeToString(bytes);
+        パスワード 値 = パスワード.推測されにくい値(ログインID);
         if (LOG.isInfoEnabled()) {
-            LOG.info("開発環境の初期パスワード: {} = {}", ログインID.値(), 値);
+            LOG.info("開発環境の初期パスワード: {} = {}", ログインID.値(), 値.値());
         }
-        return new パスワード(ログインID, 値);
+        return 値;
     }
 }
