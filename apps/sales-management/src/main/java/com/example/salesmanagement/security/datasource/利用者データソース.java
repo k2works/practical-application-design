@@ -6,7 +6,10 @@ import com.example.salesmanagement.security.domain.ログインIDの一覧;
 import com.example.salesmanagement.security.domain.利用者リポジトリ;
 import com.example.salesmanagement.security.domain.利用者;
 import com.example.salesmanagement.security.domain.利用者状態;
+import com.example.salesmanagement.security.domain.役割;
+import com.example.salesmanagement.security.domain.役割の集まり;
 import java.util.Optional;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Repository;
 
 /**
@@ -27,7 +30,10 @@ public class 利用者データソース implements 利用者リポジトリ {
                 .map(行 -> new 利用者(
                         new ログインID(行.ログインID()),
                         new パスワードハッシュ(行.パスワードハッシュ()),
-                        利用者状態.valueOf(行.利用者状態())));
+                        利用者状態.valueOf(行.利用者状態()),
+                        new 役割の集まり(mapper.役割を探す(ログインID.値()).stream()
+                                .map(役割::名称から)
+                                .collect(Collectors.toSet()))));
     }
 
     @Override

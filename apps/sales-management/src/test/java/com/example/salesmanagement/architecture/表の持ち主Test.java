@@ -28,6 +28,7 @@ class 表の持ち主Test {
             Map.entry("採番", "sales"),
             Map.entry("利用者", "security"),
             Map.entry("役割", "security"),
+            Map.entry("権限", "security"),
             Map.entry("監査", "security"),
             Map.entry("社員", "security"),
             Map.entry("部門", "security"));

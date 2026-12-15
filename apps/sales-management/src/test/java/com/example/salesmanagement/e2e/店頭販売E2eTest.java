@@ -45,6 +45,7 @@ class 店頭販売E2eTest {
     @DynamicPropertySource
     static void initialPassword(DynamicPropertyRegistry registry) {
         registry.add("sales.initial-passwords.staff", () -> PASSWORD);
+        registry.add("sales.initial-passwords.senmu", () -> PASSWORD);
     }
 
     static Stream<Named<Function<Playwright, BrowserType>>> browsers() {
@@ -161,23 +162,14 @@ class 店頭販売E2eTest {
         try (Playwright playwright = Playwright.create();
                 Browser browser = browserType.apply(playwright).launch();
                 Page page = browser.newPage(new Browser.NewPageOptions().setViewportSize(1024, 768))) {
-            page.navigate("http://localhost:" + port + "/login");
-            page.getByLabel("ログイン ID").fill("staff");
-            page.getByLabel("パスワード").fill(PASSWORD);
-            ボタン(page, "ログイン").click();
-            page.waitForURL("**/retail-sales");
+            ログインする(page, "staff");
             操作.accept(page);
         }
     }
 
     private String 商品を登録して明細に2個加える(Page page) {
         String 商品名 = "E2E ハム " + UUID.randomUUID().toString().substring(0, 8);
-        page.navigate("http://localhost:" + port + "/products/new");
-        page.getByLabel("商品名", new Page.GetByLabelOptions().setExact(true)).fill(商品名);
-        page.getByLabel("商品名の読み").fill("はむ");
-        page.getByLabel("直営小売の単価").fill("1200");
-        ボタン(page, "登録する").click();
-        assertThat(page.getByRole(AriaRole.STATUS)).containsText("登録しました");
+        専務が商品を登録する(Objects.requireNonNull(page.context().browser()), 商品名);
 
         page.navigate("http://localhost:" + port + "/retail-sales");
         page.getByLabel("商品を探す").fill(商品名);
@@ -193,6 +185,27 @@ class 店頭販売E2eTest {
         assertThat(page.locator("#candidates button")).hasCount(0);
         assertThat(ボタン(page, "明細に加える")).isDisabled();
         return 商品名;
+    }
+
+    private void ログインする(Page page, String loginId) {
+        page.navigate("http://localhost:" + port + "/login");
+        page.getByLabel("ログイン ID").fill(loginId);
+        page.getByLabel("パスワード").fill(PASSWORD);
+        ボタン(page, "ログイン").click();
+        page.waitForURL("**/retail-sales");
+    }
+
+    /** 商品の登録は専務の操作なので、店舗の端末とは別の画面で行う。 */
+    private void 専務が商品を登録する(Browser browser, String 商品名) {
+        try (Page page = browser.newPage()) {
+            ログインする(page, "senmu");
+            page.navigate("http://localhost:" + port + "/products/new");
+            page.getByLabel("商品名", new Page.GetByLabelOptions().setExact(true)).fill(商品名);
+            page.getByLabel("商品名の読み").fill("はむ");
+            page.getByLabel("直営小売の単価").fill("1200");
+            ボタン(page, "登録する").click();
+            assertThat(page.getByRole(AriaRole.STATUS)).containsText("登録しました");
+        }
     }
 
     private static com.microsoft.playwright.Locator ボタン(Page page, String 名前) {

@@ -1,0 +1,30 @@
+package com.example.salesmanagement.security.application;
+
+import com.example.salesmanagement.security.domain.ログインID;
+import com.example.salesmanagement.security.domain.利用者リポジトリ;
+import com.example.salesmanagement.security.domain.操作;
+import com.example.salesmanagement.security.domain.操作許可ポリシー;
+import com.example.salesmanagement.security.domain.権限設定リポジトリ;
+import org.springframework.stereotype.Service;
+
+/**
+ * 利用者が操作をできるかを答える。役割と状態は、そのつど読む。
+ */
+@Service
+public class 認可の照会 {
+
+    private final 利用者リポジトリ 利用者一覧;
+    private final 権限設定リポジトリ 権限一覧;
+    private final 操作許可ポリシー ポリシー = new 操作許可ポリシー();
+
+    public 認可の照会(利用者リポジトリ 利用者一覧, 権限設定リポジトリ 権限一覧) {
+        this.利用者一覧 = 利用者一覧;
+        this.権限一覧 = 権限一覧;
+    }
+
+    public boolean 許すか(ログインID ログインID, 操作 操作) {
+        return 利用者一覧.利用者を探す(ログインID)
+                .filter(利用者 -> ポリシー.許すか(利用者, 操作, 権限一覧.役割操作権限を読む()))
+                .isPresent();
+    }
+}

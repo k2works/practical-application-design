@@ -89,6 +89,7 @@ class DatabasePermissionTest {
                 Map.entry("部門マスタ", ""),
                 Map.entry("社員マスタ", ""),
                 Map.entry("利用者役割", ""),
+                Map.entry("役割操作権限", ""),
                 Map.entry("取引先グループマスタ", ""),
                 Map.entry("取引先マスタ", ""),
                 Map.entry("顧客マスタ", ""),

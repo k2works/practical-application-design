@@ -1,8 +1,16 @@
 package com.example.salesmanagement.security.presentation;
 
 import com.example.salesmanagement.security.application.利用者の照会;
+import com.example.salesmanagement.security.application.認可の照会;
 import com.example.salesmanagement.security.domain.ログインID;
 import com.example.salesmanagement.security.domain.利用者;
+import com.example.salesmanagement.security.domain.操作;
+import jakarta.servlet.DispatcherType;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.authorization.AuthorizationDecision;
+import org.springframework.security.authorization.AuthorizationManager;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.web.access.intercept.RequestAuthorizationContext;
 import com.example.salesmanagement.tour.MustSee;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -22,18 +30,25 @@ import org.springframework.security.web.servlet.util.matcher.PathPatternRequestM
 import org.springframework.security.web.util.matcher.AnyRequestMatcher;
 
 /**
- * 認証の入口。ログインできるかの判断は利用者が行う。
+ * 認証と認可の入口。ログインできるかは利用者が、操作できるかは操作許可ポリシーが判断する。
  */
 @MustSee(topic = MustSee.題材.認証, description = "認証の入口。どの要求にログインが要るか、ログインしていないときに画面と API がどう応えるかが分かる。")
 @Configuration
 public class 認証の設定 {
 
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http) {
+    SecurityFilterChain securityFilterChain(HttpSecurity http, 認可の照会 認可) {
         return http
-                .authorizeHttpRequests(requests -> requests
-                        .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
-                        .anyRequest().authenticated())
+                .authorizeHttpRequests(requests -> {
+                    requests.requestMatchers("/actuator/health", "/actuator/health/**").permitAll();
+                    // エラーの画面への内部の転送は、元の要求で判定済み。
+                    requests.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll();
+                    requests.requestMatchers("/js/**").authenticated();
+                    画面の権限.一覧.forEach(権限 -> requests
+                            .requestMatchers(権限.方式(), 権限.パス())
+                            .access(操作の判定(認可, 権限.操作())));
+                    requests.anyRequest().denyAll();
+                })
                 .formLogin(form -> form.loginPage("/login").defaultSuccessUrl("/retail-sales").permitAll())
                 // ログアウトの後の画面は、ログインせずに開く。
                 .logout(LogoutConfigurer::permitAll)
@@ -45,6 +60,14 @@ public class 認証の設定 {
                         .defaultAuthenticationEntryPointFor(
                                 new LoginUrlAuthenticationEntryPoint("/login"), AnyRequestMatcher.INSTANCE))
                 .build();
+    }
+
+    private static AuthorizationManager<RequestAuthorizationContext> 操作の判定(認可の照会 認可, 操作 操作) {
+        return (認証, 要求) -> {
+            Authentication 利用者 = 認証.get();
+            boolean ログイン済み = 利用者.isAuthenticated() && !(利用者 instanceof AnonymousAuthenticationToken);
+            return new AuthorizationDecision(ログイン済み && 認可.許すか(new ログインID(利用者.getName()), 操作));
+        };
     }
 
     @Bean

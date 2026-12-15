@@ -9,12 +9,16 @@ import org.jmolecules.ddd.annotation.Identity;
  */
 @MustSee(topic = MustSee.題材.認証, description = "ログインできるかの判断。停止された利用者と、パスワードが未設定の利用者は入れない。")
 @AggregateRoot
-public record 利用者(@Identity ログインID ログインID, パスワードハッシュ ハッシュ, 利用者状態 状態) {
+public record 利用者(@Identity ログインID ログインID, パスワードハッシュ ハッシュ, 利用者状態 状態, 役割の集まり 役割) {
 
     private static final String 未設定 = "!";
 
+    public boolean 有効() {
+        return 状態 == 利用者状態.有効;
+    }
+
     /** 停止された利用者と、パスワードが未設定の利用者はログインできない。 */
     public boolean ログインできる() {
-        return 状態 == 利用者状態.有効 && !未設定.equals(ハッシュ.値());
+        return 有効() && !未設定.equals(ハッシュ.値());
     }
 }

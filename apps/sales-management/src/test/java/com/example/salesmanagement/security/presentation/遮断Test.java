@@ -69,8 +69,9 @@ class 遮断Test {
 
     @Test
     void トークンがあれば拒否しない() throws Exception {
-        // 認証と CSRF を通ったことは、存在しないパスの 404 で確かめる。
-        mvc.perform(post("/api/v1/no-such-resource").with(user("staff")).with(csrf())).andExpect(status().isNotFound());
+        // 認証、認可、CSRF を通ったことは、中身のない要求が入力の誤り（400）になることで確かめる。
+        mvc.perform(post("/api/v1/retail-sales/preview").with(user("staff")).with(csrf()))
+                .andExpect(status().isBadRequest());
     }
 
     @Test

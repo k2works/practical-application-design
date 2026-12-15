@@ -1,0 +1,19 @@
+package com.example.salesmanagement.security.domain;
+
+import org.jmolecules.ddd.annotation.ValueObject;
+
+/**
+ * 認可の単位となる業務の操作。監査ログの操作の区分（登録、更新など）とは別のもの。
+ */
+@ValueObject
+public enum 操作 {
+    店頭販売,
+    販売の取消,
+    顧客,
+    提案,
+    案内,
+    商品の管理,
+    売上の参照,
+    利用者の管理,
+    監査ログの参照
+}

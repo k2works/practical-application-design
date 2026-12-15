@@ -1,0 +1,44 @@
+package com.example.salesmanagement.security.presentation;
+
+import com.example.salesmanagement.security.domain.操作;
+import java.util.List;
+import org.springframework.http.HttpMethod;
+
+/**
+ * URL と、使うために必要な操作。ここにない URL は拒否する（ADR-014）。
+ */
+final class 画面の権限 {
+
+    static final List<要求の権限> 一覧 = List.of(
+            get("/retail-sales", 操作.店頭販売),
+            get("/api/v1/products", 操作.店頭販売),
+            post("/api/v1/retail-sales", 操作.店頭販売),
+            post("/api/v1/retail-sales/preview", 操作.店頭販売),
+            get("/retail-sales/cancel", 操作.販売の取消),
+            get("/customers/**", 操作.顧客),
+            get("/proposals", 操作.提案),
+            get("/campaigns", 操作.案内),
+            get("/products/**", 操作.商品の管理),
+            post("/products", 操作.商品の管理),
+            get("/gift-sets", 操作.商品の管理),
+            get("/sales-dashboard", 操作.売上の参照),
+            get("/users/**", 操作.利用者の管理),
+            post("/users/**", 操作.利用者の管理),
+            get("/permissions", 操作.利用者の管理),
+            post("/permissions", 操作.利用者の管理),
+            get("/audit-logs", 操作.監査ログの参照));
+
+    private 画面の権限() {
+    }
+
+    private static 要求の権限 get(String パス, 操作 操作) {
+        return new 要求の権限(HttpMethod.GET, パス, 操作);
+    }
+
+    private static 要求の権限 post(String パス, 操作 操作) {
+        return new 要求の権限(HttpMethod.POST, パス, 操作);
+    }
+
+    record 要求の権限(HttpMethod 方式, String パス, 操作 操作) {
+    }
+}
