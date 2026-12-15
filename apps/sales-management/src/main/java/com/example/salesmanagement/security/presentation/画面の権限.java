@@ -19,6 +19,7 @@ final class 画面の権限 {
             get("/proposals", 操作.提案),
             get("/campaigns", 操作.案内),
             get("/products/**", 操作.商品の管理),
+            post("/customers", 操作.顧客),
             post("/products", 操作.商品の管理),
             post("/products/**", 操作.商品の管理),
             get("/gift-sets", 操作.商品の管理),

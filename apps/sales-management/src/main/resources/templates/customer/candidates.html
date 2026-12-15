@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<body>
+  <!-- 同一人物かもしれない顧客の候補。登録（S-05）と検索（S-04）で使う。電話番号は下 4 桁だけを出す。 -->
+  <section th:fragment="candidates(candidates)" th:if="${!#lists.isEmpty(candidates)}">
+    <p>同一人物なら、その顧客を選んでください。別人なら、会員番号を入力して登録を続けてください。</p>
+    <table>
+      <caption>同じ電話番号か会員番号の顧客</caption>
+      <thead>
+        <tr><th>氏名</th><th>会員番号</th><th>電話番号（下 4 桁）</th><th></th></tr>
+      </thead>
+      <tbody>
+        <tr th:each="候補 : ${candidates}">
+          <td th:text="${候補.氏名()}"></td>
+          <td th:text="${候補.会員番号()}"></td>
+          <td th:text="${候補.電話の下四桁()}"></td>
+          <td><a th:href="@{/customers/{number}(number=${候補.顧客番号()})}" th:text="'選ぶ'"
+                 th:attr="aria-label='選ぶ ' + ${候補.氏名()}"></a></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+</body>
+</html>
