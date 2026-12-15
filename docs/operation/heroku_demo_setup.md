@@ -102,7 +102,7 @@ npx gulp deploy:demo:logs     # ログ（Ctrl+C で止める）
 | :--- | :--- |
 | 稼働の確認 | `200` と `"status":"UP"` |
 | ログイン | `/retail-sales` を開くと `/login` に移り、入力済みの値のまま `staff` でログインできる |
-| プロファイル | `demo` だけ（切り替え前の環境は `dev`） |
+| プロファイル | `demo` だけ |
 | ログ | R14、R15（メモリ不足）が出ていない。`sample#memory_total` が 450 MB 以下 |
 
 ## 5. 操作

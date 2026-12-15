@@ -19,6 +19,6 @@
 | [ADR-011](011-heroku-demo-environment.md) | 関係者が触るデモ環境は Heroku に作り、AWS は準備にとどめる | 承認済み |
 | [ADR-012](012-jmolecules-ddd-annotations.md) | ドメインの型の役割は jMolecules のアノテーションで表す | 承認済み |
 | [ADR-013](013-onion-ring-and-rationale-annotations.md) | 層はオニオンの輪のアノテーションで宣言し、理由の ADR を指す | 承認済み |
-| [ADR-014](014-authorization-by-url-and-role-operation-table.md) | 認可は URL ごとの操作と役割の対応表で判定し、定義のない URL は拒否する | 提案中 |
+| [ADR-014](014-authorization-by-url-and-role-operation-table.md) | 認可は URL ごとの操作と役割の対応表で判定し、定義のない URL は拒否する | 承認済み |
 
 ADR の作成には `creating-adr` スキルを使用してください。
