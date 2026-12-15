@@ -90,6 +90,12 @@ public class 商品データソース implements 商品リポジトリ {
     }
 
     @Override
+    public 商品の一覧 名称で探す(String 名称の一部) {
+        String 条件 = 名称の一部.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
+        return new 商品の一覧(mapper.名称で探す(条件).stream().map(商品データソース::検索の商品にする).toList());
+    }
+
+    @Override
     public void 更新する(商品 変更前, 商品 変更後) {
         mapper.商品を更新する(更新行(変更後), 操作者.ログインID());
         変更履歴.記録する(new 記録の対象("商品マスタ", 変更後.商品コード().値()), 変更の種類.UPDATE,

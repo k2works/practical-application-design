@@ -89,6 +89,20 @@
     ORDER BY u."適用開始日" DESC
   </select>
 
+  <!-- 管理の一覧。販売終了も含め、各商品の直営小売の最新の単価を 1 行ずつ返す。最大 100 件。 -->
+  <select id="名称で探す" resultMap="商品の行の対応">
+    SELECT <include refid="商品の列"/>
+    FROM "商品マスタ" p
+    JOIN "販路別販売単価" u ON u."商品コード" = p."商品コード" AND u."販路" = CAST('直営小売' AS "販路")
+    WHERE u."適用開始日" = (
+        SELECT max(v."適用開始日") FROM "販路別販売単価" v
+        WHERE v."商品コード" = p."商品コード" AND v."販路" = u."販路")
+      AND (p."商品名" LIKE CONCAT('%', #{一部}, '%') ESCAPE '\'
+        OR p."商品名カナ" LIKE CONCAT('%', #{一部}, '%') ESCAPE '\')
+    ORDER BY p."商品コード"
+    FETCH FIRST 100 ROWS ONLY
+  </select>
+
   <select id="販売できる商品を探す" resultMap="商品の行の対応">
     SELECT <include refid="商品の列"/>
     FROM "商品マスタ" p

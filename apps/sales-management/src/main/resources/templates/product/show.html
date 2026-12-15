@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>商品の価格 - B 社 販売管理システム</title>
+  <title>商品 - B 社 販売管理システム</title>
   <link rel="stylesheet" th:href="@{/css/menu.css}">
   <style>
     body { font-family: sans-serif; margin: 0; padding-left: 1rem; padding-right: 1rem; }
@@ -17,10 +17,34 @@
 <body>
   <header th:replace="~{security/menu :: menu}"></header>
   <main>
-    <h1>商品の価格</h1>
+    <h1>商品</h1>
+    <p><a th:href="@{/products}">商品の一覧へ</a></p>
     <p>商品コード：<span th:text="${product.商品コード().値()}"></span>　商品名：<span th:text="${product.内容().名称().名称()}"></span></p>
     <p role="status" th:if="${added}">価格を追加しました。</p>
+    <p role="status" th:if="${updated}">更新しました。</p>
+    <p role="status" th:if="${ended}">販売終了日を設定しました。</p>
     <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
+    <h2>商品を更新</h2>
+    <p>商品区分（<span th:text="${product.内容().扱い().区分()}"></span>）と販売単位（<span th:text="${product.内容().扱い().販売単位()}"></span>）は変えられません。</p>
+    <form th:action="@{/products/{code}(code=${product.商品コード().値()})}" method="post" th:object="${update}">
+      <label>商品名 <input type="text" th:field="*{name}" maxlength="100"></label>
+      <label>商品名の読み <input type="text" th:field="*{reading}" maxlength="100"></label>
+      <label>規格 <input type="text" th:field="*{spec}" maxlength="100"></label>
+      <label>原価（円） <input type="text" th:field="*{cost}" inputmode="numeric"></label>
+      <label>温度帯
+        <select th:field="*{temperature}">
+          <option th:each="温度 : ${temperatures}" th:value="${温度}" th:text="${温度}"></option>
+        </select>
+      </label>
+      <button type="submit">商品を更新</button>
+    </form>
+    <h2>販売終了</h2>
+    <p>販売終了日までは店頭で売れます。翌日からは検索に出ません。過去の販売記録は残ります。</p>
+    <p th:if="${product.販売終了日() != null}">現在の販売終了日：<span th:text="${product.販売終了日()}"></span></p>
+    <form th:action="@{/products/{code}/end-of-sale(code=${product.商品コード().値()})}" method="post">
+      <label>販売終了日 <input type="date" name="endDate" th:value="${product.販売終了日()}"></label>
+      <button type="submit">販売終了にする</button>
+    </form>
     <table>
       <caption>販路別の価格（適用期間つき）</caption>
       <thead>

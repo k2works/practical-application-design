@@ -41,7 +41,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 @AutoConfigureMockMvc
 @ActiveProfiles("dev")
 @WithMockUser("senmu")
-class 価格画面Test {
+class 商品画面Test {
 
     @Autowired
     private MockMvc mockMvc;
@@ -119,8 +119,91 @@ class 価格画面Test {
     }
 
     @Test
+    void 詳細に更新と販売終了の入力がある() throws Exception {
+        商品 商品 = 商品を登録する();
+
+        mockMvc.perform(get("/products/" + 商品.商品コード().値()))
+                .andExpect(content().string(Matchers.containsString("商品を更新")))
+                .andExpect(content().string(Matchers.containsString("販売終了にする")))
+                .andExpect(content().string(Matchers.not(Matchers.containsString("削除"))));
+    }
+
+    @Test
+    void 更新すると画面へ戻り新しい内容が表示される() throws Exception {
+        商品 商品 = 商品を登録する();
+
+        mockMvc.perform(更新を送る(商品, "更新後の名称", "冷凍"))
+                .andExpect(status().isFound())
+                .andExpect(redirectedUrl("/products/" + 商品.商品コード().値() + "?updated"));
+
+        mockMvc.perform(get("/products/" + 商品.商品コード().値()).param("updated", ""))
+                .andExpect(content().string(Matchers.containsString("更新後の名称")))
+                .andExpect(content().string(Matchers.containsString("更新しました")));
+    }
+
+    @Test
+    void 更新の入力が誤りなら理由を出して保存しない() throws Exception {
+        商品 商品 = 商品を登録する();
+
+        mockMvc.perform(更新を送る(商品, " ", "冷蔵"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("商品名")));
+        mockMvc.perform(更新を送る(商品, "名称", "常温"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("選べません")));
+        mockMvc.perform(更新を送る(商品, "名称", "冷蔵").param("cost", "原価"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("原価")));
+
+        mockMvc.perform(get("/products/" + 商品.商品コード().値()))
+                .andExpect(content().string(Matchers.containsString(商品.内容().名称().名称())));
+    }
+
+    @Test
+    void 販売終了日を設定すると画面に表示される() throws Exception {
+        商品 商品 = 商品を登録する();
+        LocalDate 終了日 = LocalDate.now(時計).plusDays(5);
+
+        mockMvc.perform(販売終了を送る(商品, 終了日.toString()))
+                .andExpect(status().isFound())
+                .andExpect(redirectedUrl("/products/" + 商品.商品コード().値() + "?ended"));
+
+        mockMvc.perform(get("/products/" + 商品.商品コード().値()).param("ended", ""))
+                .andExpect(content().string(Matchers.containsString(終了日.toString())))
+                .andExpect(content().string(Matchers.containsString("販売終了日を設定しました")));
+    }
+
+    @Test
+    void 過去や誤りの販売終了日は理由を出して保存しない() throws Exception {
+        商品 商品 = 商品を登録する();
+
+        mockMvc.perform(販売終了を送る(商品, LocalDate.now(時計).minusDays(1).toString()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("過去")));
+        mockMvc.perform(販売終了を送る(商品, "あした"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("販売終了日")));
+    }
+
+    @Test
     void 存在しない商品は見つからない() throws Exception {
         mockMvc.perform(get("/products/PD999999")).andExpect(status().isNotFound());
+    }
+
+    private MockHttpServletRequestBuilder 更新を送る(商品 商品, String 名称, String 温度帯) {
+        return post("/products/" + 商品.商品コード().値())
+                .with(csrf())
+                .param("name", 名称)
+                .param("reading", "よみ")
+                .param("spec", "150g")
+                .param("cost", "800")
+                .param("temperature", 温度帯);
+    }
+
+    private MockHttpServletRequestBuilder 販売終了を送る(商品 商品, String 終了日) {
+        return post("/products/" + 商品.商品コード().値() + "/end-of-sale")
+                .with(csrf())
+                .param("endDate", 終了日);
     }
 
     private MockHttpServletRequestBuilder 価格を送る(商品 商品, String 単価, String 開始日) {
@@ -140,7 +223,7 @@ class 価格画面Test {
     private 商品 商品を登録する() {
         return 登録.登録する(
                 new 商品の内容(
-                        new 商品名("価格画面のテスト-" + UUID.randomUUID(), "よみ"),
+                        new 商品名("商品画面のテスト-" + UUID.randomUUID(), "よみ"),
                         new 取扱区分(商品区分.加工品, 販売単位.個数売り, 温度帯.冷蔵),
                         new 税の扱い(税区分.外税, 税率区分.軽減税率, 円未満の丸め方.切り捨て)),
                 new 単価(new 金額(1200)));
