@@ -90,6 +90,32 @@ public class 商品データソース implements 商品リポジトリ {
     }
 
     @Override
+    public void 更新する(商品 変更前, 商品 変更後) {
+        mapper.商品を更新する(更新行(変更後), 操作者.ログインID());
+        変更履歴.記録する(new 記録の対象("商品マスタ", 変更後.商品コード().値()), 変更の種類.UPDATE,
+                json(更新行(変更前)), json(更新行(変更後)));
+    }
+
+    private static 商品の更新行 更新行(商品 商品) {
+        商品の内容 内容 = 商品.内容();
+        return new 商品の更新行(
+                商品.商品コード().値(), 内容.名称().名称(), 内容.名称().読み(), 内容.扱い().温度帯().name(),
+                内容.規格と原価().規格(), Optional.ofNullable(内容.規格と原価().原価()).map(金額::円).orElse(null),
+                商品.販売終了日());
+    }
+
+    private static String json(商品の更新行 行) {
+        Map<String, Object> 値 = new LinkedHashMap<>();
+        値.put("商品名", 行.商品名());
+        値.put("商品名カナ", 行.商品名カナ());
+        値.put("温度帯", 行.温度帯());
+        値.put("規格", 行.規格());
+        値.put("標準原価", 行.標準原価());
+        値.put("販売終了日", 行.販売終了日() == null ? null : 行.販売終了日().toString());
+        return JsonMapper.shared().writeValueAsString(値);
+    }
+
+    @Override
     public void 販売条件を保存する(商品コード 商品コード, 販売条件の履歴 変更前, 販売条件の履歴 変更後) {
         String 変更者 = 操作者.ログインID();
         for (販路別販売条件 条件 : 変更後.条件()) {
@@ -162,7 +188,8 @@ public class 商品データソース implements 商品リポジトリ {
                 条件.適用開始日(),
                 条件.期間().終了日(),
                 内容.規格と原価().規格(),
-                Optional.ofNullable(内容.規格と原価().原価()).map(金額::円).orElse(null));
+                Optional.ofNullable(内容.規格と原価().原価()).map(金額::円).orElse(null),
+                商品.販売終了日());
     }
 
     private static 商品 検索の商品にする(商品の行 行) {
@@ -181,6 +208,6 @@ public class 商品データソース implements 商品リポジトリ {
                 new 取扱区分(区分, 販売単位.valueOf(行.販売単位()), 温度帯.valueOf(行.温度帯())),
                 new 税の扱い(税区分.valueOf(行.税区分()), 税率区分.valueOf(行.税率区分()), 円未満の丸め方.valueOf(行.円未満丸め())),
                 new 規格と原価(行.規格(), Optional.ofNullable(行.標準原価()).map(金額::new).orElse(null)));
-        return new 商品(new 商品コード(行.商品コード()), 内容, 販売条件);
+        return new 商品(new 商品コード(行.商品コード()), 内容, 販売条件, 行.販売終了日());
     }
 }

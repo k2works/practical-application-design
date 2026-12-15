@@ -19,5 +19,6 @@ public record 商品の行(
         LocalDate 適用開始日,
         LocalDate 適用終了日,
         String 規格,
-        Long 標準原価) {
+        Long 標準原価,
+        LocalDate 販売終了日) {
 }

@@ -22,6 +22,16 @@
     VALUES (#{行.商品コード}, CAST('直営小売' AS "販路"), #{行.適用開始日}, #{行.販売単価}, #{操作者}, #{操作者})
   </insert>
 
+  <update id="商品を更新する">
+    UPDATE "商品マスタ"
+    SET "商品正式名" = #{行.商品名}, "商品名" = #{行.商品名}, "商品名カナ" = #{行.商品名カナ},
+        "温度帯" = CAST(#{行.温度帯} AS "温度帯"),
+        "規格" = #{行.規格, jdbcType=VARCHAR}, "標準原価" = #{行.標準原価, jdbcType=NUMERIC},
+        "販売終了日" = #{行.販売終了日, jdbcType=DATE},
+        "バージョン" = "バージョン" + 1, "更新日時" = CURRENT_TIMESTAMP, "更新者" = #{操作者}
+    WHERE "商品コード" = #{行.商品コード}
+  </update>
+
   <insert id="販売単価を追加する">
     INSERT INTO "販路別販売単価" ("商品コード", "販路", "適用開始日", "適用終了日", "販売単価", "作成者", "更新者")
     VALUES (#{商品コード}, CAST(#{行.販路} AS "販路"), #{行.適用開始日}, #{行.適用終了日, jdbcType=DATE}, #{行.販売単価},
@@ -47,7 +57,7 @@
     CAST(p."販売単位" AS VARCHAR) AS 販売単位, CAST(p."温度帯" AS VARCHAR) AS 温度帯,
     CAST(p."税区分" AS VARCHAR) AS 税区分, CAST(p."税率区分" AS VARCHAR) AS 税率区分,
     CAST(p."円未満丸め" AS VARCHAR) AS 円未満丸め, u."販売単価" AS 販売単価, u."適用開始日" AS 適用開始日, u."適用終了日" AS 適用終了日,
-    p."規格" AS 規格, p."標準原価" AS 標準原価
+    p."規格" AS 規格, p."標準原価" AS 標準原価, p."販売終了日" AS 販売終了日
   </sql>
 
   <resultMap id="商品の行の対応" type="com.example.salesmanagement.product.datasource.商品の行">
@@ -66,6 +76,7 @@
       <arg column="適用終了日" javaType="java.time.LocalDate"/>
       <arg column="規格" javaType="java.lang.String"/>
       <arg column="標準原価" javaType="java.lang.Long"/>
+      <arg column="販売終了日" javaType="java.time.LocalDate"/>
     </constructor>
   </resultMap>
 

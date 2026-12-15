@@ -1,6 +1,8 @@
 # Docs Update Log
 
 ## 2026-12-15
+* **Update**: [bolt_25-1_plan](/development/bolt_25-1_plan.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [data-model](/design/data-model.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [bolt_24-2_plan](/development/bolt_24-2_plan.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [domain-model](/design/domain-model.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: Bolt 24-2。価格の保存・変更履歴・監査、商品の画面（単価の追加）、PostgreSQL の排他制約（claude-code/claude-sonnet-5-5）

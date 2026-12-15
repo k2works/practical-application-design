@@ -19,6 +19,8 @@ public interface 商品Mapper {
 
     void 単価を登録する(@Param("行") 商品の行 行, @Param("操作者") String 操作者);
 
+    void 商品を更新する(@Param("行") 商品の更新行 行, @Param("操作者") String 操作者);
+
     void 販売単価を追加する(@Param("商品コード") String 商品コード, @Param("行") 販売条件の行 行, @Param("操作者") String 操作者);
 
     void 販売単価を閉じる(@Param("商品コード") String 商品コード, @Param("行") 販売条件の行 行, @Param("操作者") String 操作者);

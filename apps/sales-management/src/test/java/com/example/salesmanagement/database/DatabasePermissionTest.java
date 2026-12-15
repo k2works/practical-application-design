@@ -62,6 +62,7 @@ class DatabasePermissionTest {
     @ValueSource(strings = {
         "DELETE FROM \"採番履歴データ\"",
         "DELETE FROM \"利用者マスタ\"",
+        "DELETE FROM \"商品マスタ\"",
         "CREATE TABLE \"勝手な表\" (\"ID\" integer)",
         "ALTER TABLE \"採番マスタ\" ADD COLUMN \"勝手な列\" integer",
         "DELETE FROM flyway_schema_history"
@@ -96,7 +97,7 @@ class DatabasePermissionTest {
                 Map.entry("顧客マスタ", ""),
                 Map.entry("商品分類マスタ", ""),
                 Map.entry("消費税率マスタ", ""),
-                Map.entry("商品マスタ", ""),
+                Map.entry("商品マスタ", "[no-delete]"),
                 Map.entry("販路別販売単価", ""),
                 Map.entry("店頭販売データ", "[append-only]"),
                 Map.entry("店頭販売明細", "[append-only]"),
