@@ -3,7 +3,9 @@ package com.example.salesmanagement.retail.datasource;
 import com.example.salesmanagement.retail.domain.下書き;
 import com.example.salesmanagement.retail.domain.下書きの行;
 import com.example.salesmanagement.retail.domain.店頭販売;
+import com.example.salesmanagement.retail.domain.店頭販売の記録先;
 import com.example.salesmanagement.retail.domain.店頭販売リポジトリ;
+import com.example.salesmanagement.retail.domain.記録した明細;
 import com.example.salesmanagement.retail.domain.店頭販売番号;
 import com.example.salesmanagement.retail.domain.記録した販売;
 import com.example.salesmanagement.retail.domain.販売の金額;
@@ -37,7 +39,7 @@ public class 店頭販売データソース implements 店頭販売リポジト�
     }
 
     @Override
-    public void 登録する(店頭販売 店頭販売) {
+    public 店頭販売の記録先 登録する(店頭販売 店頭販売) {
         String ログインID = 操作者.ログインID();
         mapper.販売を登録する(見出し(店頭販売), ログインID);
         int 行番号 = 0;
@@ -45,6 +47,8 @@ public class 店頭販売データソース implements 店頭販売リポジト�
             行番号++;
             mapper.明細を登録する(明細の行(店頭販売.番号().値(), 行番号, 明細), ログインID);
         }
+        long 販売ID = mapper.販売のID(店頭販売.番号().値());
+        return new 店頭販売の記録先(販売ID, new 記録した明細(mapper.明細のID(販売ID)));
     }
 
     @Override

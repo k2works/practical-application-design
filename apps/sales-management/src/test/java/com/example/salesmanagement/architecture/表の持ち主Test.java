@@ -1,0 +1,70 @@
+package com.example.salesmanagement.architecture;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.Test;
+
+/** コンテキストは、自分の表だけを SQL で読み書きする（アーキテクチャ 17、IT1 の指摘 H10）。 */
+class 表の持ち主Test {
+
+    private static final Path MAPPERS = Path.of("src/main/resources/com/example/salesmanagement");
+
+    /** 表の名前の前半と、持ち主のコンテキスト。 */
+    private static final Map<String, String> 持ち主 = Map.ofEntries(
+            Map.entry("商品", "product"),
+            Map.entry("販路別販売", "product"),
+            Map.entry("店頭販売", "retail"),
+            Map.entry("消費税率", "retail"),
+            Map.entry("売上", "sales"),
+            Map.entry("採番", "sales"),
+            Map.entry("利用者", "security"),
+            Map.entry("役割", "security"),
+            Map.entry("監査", "security"),
+            Map.entry("社員", "security"),
+            Map.entry("部門", "security"));
+
+    private static final Pattern 表 = Pattern.compile("(?:FROM|JOIN|INTO|UPDATE)\\s+\"([^\"]+)\"");
+
+    @Test
+    void どのマッパーも自分のコンテキストの表だけを使う() throws IOException {
+        try (Stream<Path> files = Files.walk(MAPPERS)) {
+            List<String> 違反 = files.filter(file -> file.toString().endsWith(".xml"))
+                    .flatMap(file -> 他の表(MAPPERS.relativize(file).getName(0).toString(), 読む(file)))
+                    .toList();
+            assertThat(違反).isEmpty();
+        }
+    }
+
+    @Test
+    void 他のコンテキストの表を読む_SQL_は違反になる() {
+        String sql = "SELECT \"ID\" FROM \"店頭販売データ\"";
+
+        assertThat(他の表("sales", sql)).containsExactly("sales が 店頭販売データ を使っています");
+    }
+
+    private static Stream<String> 他の表(String コンテキスト, String sql) {
+        return 表.matcher(sql).results()
+                .map(match -> match.group(1))
+                .filter(名前 -> 持ち主.entrySet().stream()
+                        .noneMatch(entry -> 名前.startsWith(entry.getKey()) && entry.getValue().equals(コンテキスト)))
+                .map(名前 -> コンテキスト + " が " + 名前 + " を使っています")
+                .distinct();
+    }
+
+    private static String 読む(Path file) {
+        try {
+            return Files.readString(file, StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+}

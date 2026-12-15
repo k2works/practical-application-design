@@ -88,6 +88,62 @@ final class ArchitectureRules {
                 .allowEmptyShould(true);
     }
 
+    /** 他のコンテキストは、相手の domain の層だけを参照する。 */
+    static ArchRule 他のコンテキストはドメインだけを参照する(String base) {
+        return classes()
+                .that().resideInAPackage(base + "..")
+                .should(new ArchCondition<JavaClass>("他のコンテキストは domain の層だけを参照する") {
+                    @Override
+                    public void check(JavaClass 型, ConditionEvents events) {
+                        String 自分 = コンテキスト(base, 型);
+                        型.getDirectDependenciesFromSelf().forEach(依存 -> {
+                            JavaClass 相手 = 依存.getTargetClass().getBaseComponentType();
+                            String 先 = コンテキスト(base, 相手);
+                            if (!自分.isEmpty() && !先.isEmpty() && !自分.equals(先)
+                                    && !相手.getPackageName().startsWith(base + "." + 先 + ".domain")) {
+                                events.add(SimpleConditionEvent.violated(型, 依存.getDescription()));
+                            }
+                        });
+                    }
+                })
+                .allowEmptyShould(true);
+    }
+
+    /** 他のコンテキストの集約とエンティティの中はたどらない。必要な値は、相手が値オブジェクトで公開する。 */
+    static ArchRule 他のコンテキストの集約の中をたどらない(String base) {
+        return classes()
+                .that().resideInAPackage(base + "..")
+                .should(new ArchCondition<JavaClass>("他のコンテキストの集約・エンティティのメソッドを呼ばない") {
+                    @Override
+                    public void check(JavaClass 型, ConditionEvents events) {
+                        String 自分 = コンテキスト(base, 型);
+                        Stream.concat(
+                                        型.getMethodCallsFromSelf().stream(),
+                                        型.getMethodReferencesFromSelf().stream())
+                                .forEach(呼び出し -> {
+                                    JavaClass 相手 = 呼び出し.getTargetOwner();
+                                    String 先 = コンテキスト(base, 相手);
+                                    if (!自分.isEmpty() && !先.isEmpty() && !自分.equals(先)
+                                            && (相手.isAnnotatedWith(AggregateRoot.class)
+                                                    || 相手.isAnnotatedWith(Entity.class))) {
+                                        events.add(SimpleConditionEvent.violated(型, 呼び出し.getDescription()));
+                                    }
+                                });
+                    }
+                })
+                .allowEmptyShould(true);
+    }
+
+    /** base の直下のコンテキスト名。コンテキストに属さない型は空。 */
+    private static String コンテキスト(String base, JavaClass 型) {
+        String パッケージ = 型.getPackageName();
+        if (!パッケージ.startsWith(base + ".")) {
+            return "";
+        }
+        String 直下 = パッケージ.substring(base.length() + 1).split("\\.")[0];
+        return CONTEXTS.contains(直下) ? 直下 : "";
+    }
+
     static ArchRule コンテキスト間に循環がない(String base) {
         return slices()
                 .matching(base + ".(*)..")

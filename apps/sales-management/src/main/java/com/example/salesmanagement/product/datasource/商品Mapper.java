@@ -11,10 +11,6 @@ import org.apache.ibatis.annotations.Param;
 @Mapper
 public interface 商品Mapper {
 
-    void 採番を進める();
-
-    long 採番の現在値();
-
     void 商品を登録する(
             @Param("行") 商品の行 行,
             @Param("会計区分") String 会計区分,

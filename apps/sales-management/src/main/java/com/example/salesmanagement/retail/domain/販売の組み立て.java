@@ -1,9 +1,7 @@
 package com.example.salesmanagement.retail.domain;
 
-import com.example.salesmanagement.product.domain.単価;
-import com.example.salesmanagement.product.domain.商品;
 import com.example.salesmanagement.product.domain.商品リポジトリ;
-import com.example.salesmanagement.product.domain.税の扱い;
+import com.example.salesmanagement.product.domain.店頭の商品;
 import com.example.salesmanagement.tour.GuidedTour;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -42,21 +40,20 @@ public class 販売の組み立て {
     }
 
     private String 販売できない理由(下書きの行 行) {
-        return 商品一覧.商品コードで探す(行.商品コード())
-                .map(商品 -> "「" + 商品.内容().名称().名称() + "」は今日は販売できません。明細から削除してください")
+        return 商品一覧.商品名を探す(行.商品コード())
+                .map(名称 -> "「" + 名称 + "」は今日は販売できません。明細から削除してください")
                 .orElseGet(() -> "商品コード " + 行.商品コード().値() + " は販売できません");
     }
 
     private Optional<販売明細> 明細にする(下書きの行 行, LocalDate 販売日) {
-        return 商品一覧.商品コードで探す(行.商品コード())
-                .flatMap(商品 -> 商品.店頭の単価(販売日).map(単価 -> 明細(商品, 単価, 行.個数(), 販売日)));
+        return 商品一覧.店頭の商品を探す(行.商品コード(), 販売日)
+                .map(商品 -> 明細(商品, 行.個数(), 販売日));
     }
 
-    private 販売明細 明細(商品 商品, 単価 単価, int 個数, LocalDate 販売日) {
-        税の扱い 税 = 商品.内容().税();
-        販売する品 品 = new 販売する品(
-                商品.商品コード(), 商品.内容().名称().名称(), 商品.内容().扱い().販売単位());
-        値付け 値 = new 値付け(単価, 税.税区分(), 税率一覧.税率(税.税率区分(), 販売日), 税.丸め方());
+    private 販売明細 明細(店頭の商品 商品, int 個数, LocalDate 販売日) {
+        販売する品 品 = new 販売する品(商品.商品コード(), 商品.名称(), 商品.販売単位());
+        値付け 値 = new 値付け(
+                商品.単価(), 商品.税区分(), 税率一覧.税率(商品.税率区分(), 販売日), 商品.丸め方());
         return new 販売明細(品, 値, 個数);
     }
 }

@@ -2,6 +2,7 @@ package com.example.salesmanagement.retail.application;
 
 import com.example.salesmanagement.retail.domain.売上を起こす;
 import com.example.salesmanagement.retail.domain.店頭販売;
+import com.example.salesmanagement.retail.domain.店頭販売の記録先;
 import com.example.salesmanagement.retail.domain.店頭販売リポジトリ;
 import com.example.salesmanagement.sales.domain.売上リポジトリ;
 import com.example.salesmanagement.tour.GuidedTour;
@@ -28,7 +29,7 @@ public class 記録先 {
     }
 
     public void 記録する(店頭販売 販売) {
-        販売一覧.登録する(販売);
-        売上一覧.計上する(起こし方.店頭販売から(販売));
+        店頭販売の記録先 記録先 = 販売一覧.登録する(販売);
+        売上一覧.計上する(起こし方.店頭販売から(販売, 記録先));
     }
 }

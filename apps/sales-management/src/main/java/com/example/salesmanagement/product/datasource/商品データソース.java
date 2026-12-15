@@ -14,16 +14,17 @@ import com.example.salesmanagement.product.domain.販売条件の履歴;
 import com.example.salesmanagement.product.domain.販路別販売条件;
 import com.example.salesmanagement.shared.円未満の丸め方;
 import com.example.salesmanagement.shared.商品コード;
+import com.example.salesmanagement.shared.採番;
 import com.example.salesmanagement.shared.操作者の提供;
 import com.example.salesmanagement.shared.税区分;
 import com.example.salesmanagement.shared.税率区分;
 import com.example.salesmanagement.shared.販売単位;
 import com.example.salesmanagement.shared.販路;
 import com.example.salesmanagement.shared.金額;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 import org.springframework.stereotype.Repository;
 
@@ -36,15 +37,19 @@ public class 商品データソース implements 商品リポジトリ {
     private final 商品Mapper mapper;
     private final 操作者の提供 操作者;
 
-    public 商品データソース(商品Mapper mapper, 操作者の提供 操作者) {
+    private final 採番 発番;
+    private final Clock 時計;
+
+    public 商品データソース(商品Mapper mapper, 操作者の提供 操作者, 採番 発番, Clock 時計) {
         this.mapper = mapper;
         this.操作者 = 操作者;
+        this.発番 = 発番;
+        this.時計 = 時計;
     }
 
     @Override
     public 商品コード 商品コードを採番する() {
-        mapper.採番を進める();
-        return new 商品コード(String.format(Locale.ROOT, "PD%06d", mapper.採番の現在値()));
+        return new 商品コード(発番.発番する("PRODUCT", LocalDate.now(時計)));
     }
 
     @Override

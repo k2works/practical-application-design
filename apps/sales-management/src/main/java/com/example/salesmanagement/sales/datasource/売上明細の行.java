@@ -8,6 +8,7 @@ import java.math.BigDecimal;
 public record 売上明細の行(
         String 番号,
         int 行番号,
+        long 元の明細ID,
         String 商品コード,
         String 商品名,
         int 数量,

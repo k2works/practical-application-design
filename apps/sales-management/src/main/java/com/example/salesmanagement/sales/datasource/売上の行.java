@@ -9,7 +9,7 @@ public record 売上の行(
         String 番号,
         LocalDate 計上日,
         String 販路,
-        String 元の販売番号,
+        long 元の販売ID,
         String 担当者コード,
         long 売上金額,
         long 消費税額,

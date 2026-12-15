@@ -58,6 +58,16 @@ class ArchitectureTest {
         ArchitectureRules.ドメインの型は役割を注釈で表す(BASE).check(classes);
     }
 
+    @Test
+    void 他のコンテキストはドメインだけを参照する() {
+        ArchitectureRules.他のコンテキストはドメインだけを参照する(BASE).check(classes);
+    }
+
+    @Test
+    void 他のコンテキストの集約の中をたどらない() {
+        ArchitectureRules.他のコンテキストの集約の中をたどらない(BASE).check(classes);
+    }
+
     /** 集約どうしは識別子で参照する。集約ルートとエンティティは識別子を持つ。 */
     @Test
     void 集約は識別子を持ち識別子で参照する() {

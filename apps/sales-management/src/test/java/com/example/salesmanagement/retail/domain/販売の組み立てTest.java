@@ -44,7 +44,8 @@ class 販売の組み立てTest {
                         new 税の扱い(税区分.外税, 税率区分.軽減税率, 円未満の丸め方.切り捨て)),
                 new 販売条件の履歴(
                         new 販路別販売条件(販路.直営小売, new 単価(new 金額(1200)), 今日.plusDays(1))));
-        when(商品一覧.商品コードで探す(any())).thenReturn(Optional.of(明日から));
+        when(商品一覧.店頭の商品を探す(any(), any())).thenReturn(明日から.店頭の商品(今日));
+        when(商品一覧.商品名を探す(any())).thenReturn(Optional.of("新しいハム"));
 
         下書きの評価 評価 = 組み立て.評価する(
                 new 下書き(List.of(new 下書きの行(new 商品コード("PD000001"), 1))), 今日);

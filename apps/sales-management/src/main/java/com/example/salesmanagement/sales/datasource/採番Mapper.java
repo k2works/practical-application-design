@@ -19,4 +19,8 @@ public interface 採番Mapper {
     void 番号を始める(@Param("コード") String 採番コード, @Param("区切り") String 区切り);
 
     long 現在の番号(@Param("コード") String 採番コード, @Param("区切り") String 区切り);
+
+    void 現在値を進める(@Param("コード") String コード);
+
+    long 現在値(@Param("コード") String コード);
 }
