@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 12 ステップ計画 - アーキテクチャのサイトシーイング"
 description: "依存の向きと、その守り方が分かる場所を、コードの印から生成するマップで案内する。"
 tags: [development, bolt, living-documentation, architecture]
-status: draft
+status: stable
 generated: { by: "claude-code/claude-sonnet-5-5", at: "2026-12-15T09:00:00+09:00" }
 ---
 
@@ -44,7 +44,7 @@ generated: { by: "claude-code/claude-sonnet-5-5", at: "2026-12-15T09:00:00+09:00
 - [x] 2. 印に題材を足し、見どころに印を付け、生成を実装する
 - [x] 3. 入口のリンクと文書を更新する
 - [x] 4. 全検査と SonarQube、生成した文書の確認
-- [?] 5. 完了の確認と記録（人の承認）
+- [x] 5. 完了の確認と記録（人の承認）
 
 ## 完了の判定
 
@@ -52,7 +52,7 @@ generated: { by: "claude-code/claude-sonnet-5-5", at: "2026-12-15T09:00:00+09:00
 - [x] 各リンクの行に、その題材の印がある
 - [x] 地図に、データソースからドメインの口への線が出る
 - [x] どの題材も、見どころが 10 か所を超えるとテストが失敗する
-- [ ] CI が成功する
+- [x] CI が成功する
 
 ## リスク
 
