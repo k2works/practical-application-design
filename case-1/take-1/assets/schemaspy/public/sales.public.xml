@@ -440,7 +440,9 @@
             <parent column="利用者ID" foreignKey="監査ログデータ_利用者ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="利用者マスタ"/>
          </column>
          <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="ログインID" nullable="false" remarks="操作した、しようとしたログイン ID" size="50" type="varchar" typeCode="12"/>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="操作" nullable="false" remarks="操作" size="2147483647" type="監査操作" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="操作" nullable="false" remarks="操作" size="2147483647" type="監査操作" typeCode="12">
+            <parent column="操作" foreignKey="Implied Constraint" implied="true" onDeleteCascade="false" schema="public" table="監査対象設定"/>
+         </column>
          <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="結果" nullable="false" remarks="成功か失敗か" size="10" type="varchar" typeCode="12"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="テーブル名" nullable="false" remarks="対象の表" size="100" type="varchar" typeCode="12"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="レコードID" nullable="false" remarks="対象の行" size="100" type="varchar" typeCode="12"/>
@@ -455,6 +457,20 @@
             <column ascending="true" name="ID"/>
          </index>
          <checkConstraint constraint="((&quot;結果&quot;)::text = ANY ((ARRAY['成功'::character varying, '失敗'::character varying])::text[]))" name="監査ログデータ_結果_check"/>
+      </table>
+      <table name="監査対象設定" remarks="監査ログに記録する操作" schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="操作" nullable="false" remarks="操作" size="2147483647" type="監査操作" typeCode="12">
+            <child column="操作" foreignKey="Implied Constraint" implied="true" onDeleteCascade="false" schema="public" table="監査ログデータ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="記録する" nullable="false" remarks="記録するか。ログイン失敗と権限変更は、偽にしても記録する" size="1" type="bool" typeCode="-7"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="2" name="作成日時" nullable="false" remarks="作成日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="4" name="更新日時" nullable="false" remarks="最終更新日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <primaryKey column="操作" sequenceNumberInPK="1"/>
+         <index name="監査対象設定_pkey" unique="true">
+            <column ascending="true" name="操作"/>
+         </index>
       </table>
       <table name="社員マスタ" remarks="社員" schema="public" type="TABLE">
          <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="社員コード" nullable="false" remarks="社員コード" size="10" type="varchar" typeCode="12">
