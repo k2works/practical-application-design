@@ -1,6 +1,9 @@
 # Docs Update Log
 
 ## 2026-12-15
+* **Update**: Bolt 22 の承認を記録（claude-code/claude-sonnet-5-5）
+* **Update**: 画面のメニューから「案内」を外し、リビングドキュメントのコードを `shared/annotation/livingdocument` へ移動（claude-code/claude-sonnet-5-5）
+* **Creation**: Bolt 22 計画。監査のサイトシーイングをコードの印から生成する（claude-code/claude-sonnet-5-5）
 * **Update**: 役割ごとに全画面の 403 を確かめる E2E を足し、IT2 の完了条件と報告書を更新（claude-code/claude-sonnet-5-5）
 * **Update**: Bolt 21 の承認を記録し、IT2 をクローズ（claude-code/claude-sonnet-5-5）
 * **Creation**: IT2 のコードレビュー、Bolt 21（指摘への対応）、ふりかえり、完了報告書。索引とリリース計画に実績を反映（claude-code/claude-sonnet-5-5）

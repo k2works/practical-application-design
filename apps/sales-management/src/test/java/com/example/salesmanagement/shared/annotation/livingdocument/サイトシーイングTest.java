@@ -1,4 +1,4 @@
-package com.example.salesmanagement.tour;
+package com.example.salesmanagement.shared.annotation.livingdocument;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -38,6 +38,18 @@ class サイトシーイングTest {
         assertThat(構成).extracting(見どころ::名前)
                 .contains("salesmanagement パッケージ", "ArchitectureRules", "店頭販売リポジトリ")
                 .doesNotContain("認証の設定");
+    }
+
+    @Test
+    void 監査の地図は業務と記録係から口への線とDBの権限を示す() {
+        List<見どころ> 監査 = サイトシーイング.集める(Path.of(""), MustSee.題材.監査);
+
+        assertThat(監査).extracting(見どころ::名前)
+                .contains("監査の記録係", "監査の記録", "afterMigrate__grant_app_user.sql")
+                .doesNotContain("認証の設定");
+        assertThat(サイトシーイング.地図(監査))
+                .contains("package \"共有\"", "package \"DB\"", "商品の登録 --> 監査の記録", "監査の記録係 --> 監査の記録");
+        assertThat(サイトシーイング.ファイル名(MustSee.題材.監査)).isEqualTo("sightseeing-audit.md");
     }
 
     @Test

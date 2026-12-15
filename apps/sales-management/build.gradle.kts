@@ -248,7 +248,7 @@ tasks.register<JavaExec>("guidedTour") {
     group = "documentation"
     description = "ガイドツアーとサイトシーイングの文書を生成する"
     classpath = sourceSets.test.get().runtimeClasspath
-    mainClass = "com.example.salesmanagement.tour.ガイドツアー"
+    mainClass = "com.example.salesmanagement.shared.annotation.livingdocument.ガイドツアー"
     val ref = providers.gradleProperty("tourRef")
     val output = if (ref.isPresent) {
         layout.buildDirectory.file("tour/guided-tour.md").get().asFile

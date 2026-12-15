@@ -3,7 +3,7 @@ package com.example.salesmanagement.retail.application;
 import com.example.salesmanagement.product.domain.商品リポジトリ;
 import com.example.salesmanagement.retail.domain.消費税率リポジトリ;
 import com.example.salesmanagement.retail.domain.販売の組み立て;
-import com.example.salesmanagement.tour.MustSee;
+import com.example.salesmanagement.shared.annotation.livingdocument.MustSee;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 

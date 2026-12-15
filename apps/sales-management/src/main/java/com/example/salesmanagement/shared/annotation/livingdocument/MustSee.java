@@ -1,4 +1,4 @@
-package com.example.salesmanagement.tour;
+package com.example.salesmanagement.shared.annotation.livingdocument;
 
 import java.lang.annotation.Documented;
 import java.lang.annotation.ElementType;
@@ -17,7 +17,8 @@ public @interface MustSee {
     /** マップの題材。題材ごとに、別の文書になる。 */
     enum 題材 {
         認証,
-        アーキテクチャ
+        アーキテクチャ,
+        監査
     }
 
     /** この場所を載せるマップの題材。 */

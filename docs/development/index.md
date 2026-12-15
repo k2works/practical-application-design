@@ -43,7 +43,7 @@
 
 ## 補足
 
-- 技術課題の Bolt：[Bolt 8（DDD アノテーション）](bolt_8_plan.md)、[Bolt 9（ガイドツアー）](bolt_9_plan.md)、[Bolt 10（認証のサイトシーイング）](bolt_10_plan.md)、[Bolt 11（アーキテクチャのアノテーション）](bolt_11_plan.md)、[Bolt 12（アーキテクチャのサイトシーイング）](bolt_12_plan.md)、[Bolt 20（デモ環境のログインの入力済み）](bolt_20_plan.md)
+- 技術課題の Bolt：[Bolt 8（DDD アノテーション）](bolt_8_plan.md)、[Bolt 9（ガイドツアー）](bolt_9_plan.md)、[Bolt 10（認証のサイトシーイング）](bolt_10_plan.md)、[Bolt 11（アーキテクチャのアノテーション）](bolt_11_plan.md)、[Bolt 12（アーキテクチャのサイトシーイング）](bolt_12_plan.md)、[Bolt 20（デモ環境のログインの入力済み）](bolt_20_plan.md)、[Bolt 22（監査のサイトシーイング）](bolt_22_plan.md)
 - 進捗は [GitHub Project](https://github.com/users/k2works/projects/43) と、リポジトリの Issue・Milestone（IT1〜IT5）でも追います。正はリリース計画です。
 - リリース計画は案（`status: draft`）です。承認後にイテレーション計画を追加します。
 - テンプレートは [template/リリース計画.md](../template/リリース計画.md)、[template/イテレーション計画.md](../template/イテレーション計画.md)、[template/イテレーション完了報告書.md](../template/イテレーション完了報告書.md)、[template/リリース完了報告書.md](../template/リリース完了報告書.md) を利用できます。

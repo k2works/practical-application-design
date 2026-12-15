@@ -1,7 +1,7 @@
 package com.example.salesmanagement.security.datasource;
 
+import com.example.salesmanagement.shared.annotation.livingdocument.MustSee;
 import com.example.salesmanagement.shared.操作者の提供;
-import com.example.salesmanagement.tour.MustSee;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;

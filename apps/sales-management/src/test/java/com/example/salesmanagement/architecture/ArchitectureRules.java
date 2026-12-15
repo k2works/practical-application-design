@@ -6,7 +6,7 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.library.Architectures.layeredArchitecture;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
 
-import com.example.salesmanagement.tour.MustSee;
+import com.example.salesmanagement.shared.annotation.livingdocument.MustSee;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ArchRule;
@@ -45,7 +45,6 @@ final class ArchitectureRules {
                 .should().onlyDependOnClassesThat()
                 .resideInAnyPackage(
                         "java..", "org.jmolecules.ddd.annotation..", "org.jmolecules.architecture.onion..",
-                        base + ".tour..",
                         base + ".*.domain..", base + ".shared..")
                 .allowEmptyShould(true);
     }
@@ -61,6 +60,7 @@ final class ArchitectureRules {
         return classes()
                 .that().resideInAnyPackage(base + ".*.domain..", base + ".*.application..",
                         base + ".*.presentation..", base + ".*.datasource..", base + ".shared..")
+                .and().resideOutsideOfPackage(base + ".shared.annotation..")
                 .should(new ArchCondition<JavaClass>("層に対応するオニオンの輪を宣言したパッケージにある") {
                     @Override
                     public void check(JavaClass 型, ConditionEvents events) {
@@ -174,10 +174,11 @@ final class ArchitectureRules {
                 .allowEmptyShould(true);
     }
 
-    /** 例外は DDD の語彙に当たる役割がないため、対象から外す（ADR-012）。 */
+    /** 例外は DDD の語彙に当たる役割がないため、対象から外す（ADR-012）。注釈の型も業務の型ではないため外す。 */
     static ArchRule ドメインの型は役割を注釈で表す(String base) {
         return classes()
                 .that().resideInAnyPackage(base + ".*.domain..", base + ".shared..")
+                .and().resideOutsideOfPackage(base + ".shared.annotation..")
                 .and().areTopLevelClasses()
                 .and().areNotAssignableTo(Throwable.class)
                 .and().doNotHaveSimpleName("package-info")
@@ -191,7 +192,7 @@ final class ArchitectureRules {
 
     static ArchRule クラスは決めたコンテキストと層に置く(String base) {
         String[] allowed = Stream.concat(
-                        Stream.of(base, base + ".shared..", base + ".tour.."),
+                        Stream.of(base, base + ".shared.."),
                         CONTEXTS.stream().flatMap(context ->
                                 LAYERS.stream().map(layer -> base + "." + context + "." + layer + "..")))
                 .toArray(String[]::new);

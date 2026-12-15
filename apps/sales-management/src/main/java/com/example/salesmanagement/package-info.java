@@ -9,5 +9,6 @@
         description = "コンテキストごとのパッケージと、ドメインを中心にした層。その構成にした理由は、下の ADR にある。")
 package com.example.salesmanagement;
 
-import com.example.salesmanagement.tour.MustSee;
-import com.example.salesmanagement.tour.根拠;
+import com.example.salesmanagement.shared.annotation.livingdocument.MustSee;
+import com.example.salesmanagement.shared.annotation.livingdocument.根拠;
+

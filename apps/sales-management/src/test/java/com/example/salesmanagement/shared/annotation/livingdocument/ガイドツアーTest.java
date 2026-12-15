@@ -1,4 +1,4 @@
-package com.example.salesmanagement.tour;
+package com.example.salesmanagement.shared.annotation.livingdocument;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;

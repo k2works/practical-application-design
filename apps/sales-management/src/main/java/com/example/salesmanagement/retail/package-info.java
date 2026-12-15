@@ -6,5 +6,5 @@
 @BoundedContext
 package com.example.salesmanagement.retail;
 
-import com.example.salesmanagement.tour.根拠;
+import com.example.salesmanagement.shared.annotation.livingdocument.根拠;
 import org.jmolecules.ddd.annotation.BoundedContext;

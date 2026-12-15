@@ -3,7 +3,7 @@ package com.example.salesmanagement.retail.application;
 import com.example.salesmanagement.retail.domain.下書き;
 import com.example.salesmanagement.retail.domain.店頭販売リポジトリ;
 import com.example.salesmanagement.retail.domain.記録した販売;
-import com.example.salesmanagement.tour.GuidedTour;
+import com.example.salesmanagement.shared.annotation.livingdocument.GuidedTour;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.dao.DuplicateKeyException;

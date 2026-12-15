@@ -5,8 +5,8 @@ import com.example.salesmanagement.retail.domain.店頭販売;
 import com.example.salesmanagement.retail.domain.店頭販売の記録先;
 import com.example.salesmanagement.retail.domain.店頭販売リポジトリ;
 import com.example.salesmanagement.sales.domain.売上リポジトリ;
-import com.example.salesmanagement.tour.GuidedTour;
-import com.example.salesmanagement.tour.MustSee;
+import com.example.salesmanagement.shared.annotation.livingdocument.GuidedTour;
+import com.example.salesmanagement.shared.annotation.livingdocument.MustSee;
 import org.springframework.stereotype.Component;
 
 /**

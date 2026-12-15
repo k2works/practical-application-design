@@ -2,8 +2,8 @@ package com.example.salesmanagement.retail.domain;
 
 import com.example.salesmanagement.product.domain.商品リポジトリ;
 import com.example.salesmanagement.product.domain.店頭の商品;
+import com.example.salesmanagement.shared.annotation.livingdocument.GuidedTour;
 import com.example.salesmanagement.shared.販売単位;
-import com.example.salesmanagement.tour.GuidedTour;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;

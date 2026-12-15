@@ -1,6 +1,6 @@
 package com.example.salesmanagement.security.domain;
 
-import com.example.salesmanagement.tour.MustSee;
+import com.example.salesmanagement.shared.annotation.livingdocument.MustSee;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
 import java.util.Base64;

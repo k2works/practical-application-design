@@ -39,6 +39,7 @@ okf_version: "0.2"
 - [ガイドツアー](./assets/tour/guided-tour.md){target="_blank" rel="noopener"} - 店頭の確定から売上までを、コードで順にたどります。
 - [サイトシーイング（認証）](./assets/tour/sightseeing.md){target="_blank" rel="noopener"} - 認証を理解するときに見る場所のマップです。
 - [サイトシーイング（アーキテクチャ）](./assets/tour/sightseeing-architecture.md){target="_blank" rel="noopener"} - 依存の向きと、その守り方が分かる場所のマップです。
+- [サイトシーイング（監査）](./assets/tour/sightseeing-audit.md){target="_blank" rel="noopener"} - 監査ログを残し、守る場所のマップです。
 
 ## 補足
 

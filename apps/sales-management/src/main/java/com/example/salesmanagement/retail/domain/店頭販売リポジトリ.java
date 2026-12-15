@@ -1,6 +1,6 @@
 package com.example.salesmanagement.retail.domain;
 
-import com.example.salesmanagement.tour.MustSee;
+import com.example.salesmanagement.shared.annotation.livingdocument.MustSee;
 import java.util.Optional;
 import java.util.UUID;
 import org.jmolecules.ddd.annotation.Repository;

@@ -4,9 +4,9 @@ import com.example.salesmanagement.sales.domain.売上;
 import com.example.salesmanagement.sales.domain.売上の伝票;
 import com.example.salesmanagement.sales.domain.売上リポジトリ;
 import com.example.salesmanagement.sales.domain.売上明細;
+import com.example.salesmanagement.shared.annotation.livingdocument.GuidedTour;
 import com.example.salesmanagement.shared.採番;
 import com.example.salesmanagement.shared.操作者の提供;
-import com.example.salesmanagement.tour.GuidedTour;
 import org.springframework.stereotype.Repository;
 
 /**

@@ -4,7 +4,7 @@ import com.example.salesmanagement.security.application.初期パスワードの
 import com.example.salesmanagement.security.domain.ログインID;
 import com.example.salesmanagement.security.domain.ログインIDの一覧;
 import com.example.salesmanagement.security.domain.パスワード;
-import com.example.salesmanagement.tour.MustSee;
+import com.example.salesmanagement.shared.annotation.livingdocument.MustSee;
 import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

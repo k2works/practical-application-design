@@ -2,6 +2,7 @@ package com.example.salesmanagement.security.presentation;
 
 import com.example.salesmanagement.security.application.ログインの記録;
 import com.example.salesmanagement.security.domain.ログインID;
+import com.example.salesmanagement.shared.annotation.livingdocument.MustSee;
 import java.util.Objects;
 import org.springframework.context.event.EventListener;
 import org.springframework.security.authentication.LockedException;
@@ -13,6 +14,7 @@ import org.springframework.stereotype.Component;
 /**
  * 認証の結果を、ログインの記録へ渡す。
  */
+@MustSee(topic = MustSee.題材.監査, description = "ログインの成功と失敗が記録に入る場所。認証の出来事を受けて、ログインの記録へ渡す。")
 @Component
 public class ログインの結果の受け付け {
 

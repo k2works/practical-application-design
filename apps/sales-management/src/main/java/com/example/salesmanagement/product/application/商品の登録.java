@@ -6,6 +6,7 @@ import com.example.salesmanagement.product.domain.商品の内容;
 import com.example.salesmanagement.product.domain.商品リポジトリ;
 import com.example.salesmanagement.product.domain.販売条件の履歴;
 import com.example.salesmanagement.product.domain.販路別販売条件;
+import com.example.salesmanagement.shared.annotation.livingdocument.MustSee;
 import com.example.salesmanagement.shared.業務ルール違反;
 import com.example.salesmanagement.shared.監査の記録;
 import com.example.salesmanagement.shared.監査操作;
@@ -19,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * 商品を登録する。
  */
+@MustSee(topic = MustSee.題材.監査, description = "業務の操作を残す手本。対象と、後から読んで分かる備考を渡す。")
 @Service
 public class 商品の登録 {
 

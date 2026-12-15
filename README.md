@@ -43,7 +43,7 @@ npm run start:dev                      # 起動してブラウザで開く（H2�
 cd apps/sales-management && ./gradlew check   # テストと静的解析
 ```
 
-コードを読み始めるときは、[ガイドツアー](https://k2works.github.io/practical-application-design/case-1/take-1/assets/tour/guided-tour/)で、店頭の確定から売上までを順にたどれます。見どころは、サイトシーイングの[認証](https://k2works.github.io/practical-application-design/case-1/take-1/assets/tour/sightseeing/)と[アーキテクチャ](https://k2works.github.io/practical-application-design/case-1/take-1/assets/tour/sightseeing-architecture/)で確かめられます。
+コードを読み始めるときは、[ガイドツアー](https://k2works.github.io/practical-application-design/case-1/take-1/assets/tour/guided-tour/)で、店頭の確定から売上までを順にたどれます。見どころは、サイトシーイングの[認証](https://k2works.github.io/practical-application-design/case-1/take-1/assets/tour/sightseeing/)、[アーキテクチャ](https://k2works.github.io/practical-application-design/case-1/take-1/assets/tour/sightseeing-architecture/)、[監査](https://k2works.github.io/practical-application-design/case-1/take-1/assets/tour/sightseeing-audit/)で確かめられます。
 
 ログイン ID は `staff`（店舗スタッフ）と `senmu`（専務）です。初期パスワードは起動のログに出て、`staff` はログイン画面に入力済みです。そのほかのコマンドは [開発戦略](docs/development/development_strategy.md)、デモ環境への配備は [手順書](docs/operation/heroku_demo_setup.md) を参照してください。
 

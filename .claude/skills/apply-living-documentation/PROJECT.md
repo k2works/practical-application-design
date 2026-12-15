@@ -4,7 +4,7 @@
 
 ## ガイドツアー（2026-12-14 に形式を採用）
 
-文書の形と決まりは `references/guided-tour-template.md` に従います。ここには、本プロジェクトでの具体化だけを書きます。実装の手本は `apps/sales-management/src/test/java/com/example/salesmanagement/tour/` です。
+文書の形と決まりは `references/guided-tour-template.md` に従います。ここには、本プロジェクトでの具体化だけを書きます。実装の手本は `apps/sales-management/src/test/java/com/example/salesmanagement/shared/annotation/livingdocument/`（生成とそのテスト）です。印のアノテーションは、本体の同じパッケージ `shared.annotation.livingdocument` にあります。
 
 | 項目 | 内容 |
 | :--- | :--- |
@@ -35,17 +35,17 @@
 | `./gradlew guidedTour` | 手元の版（`docs/assets/tour/guided-tour.md`） |
 | `./gradlew guidedTour -PtourRef=<コミット>` | 公開の版（`build/tour/guided-tour.md`）。CI が使う |
 
-## サイトシーイング（認証、アーキテクチャ）
+## サイトシーイング（認証、アーキテクチャ、監査）
 
 文書の形と決まりは `references/sightseeing-template.md` に従います。ここには、本プロジェクトでの具体化だけを書きます。
 
 | 項目 | 内容 |
 | :--- | :--- |
-| 印 | Java は `@MustSee(topic, description)`。型とパッケージに付ける。画面の JavaScript は `// @MustSee(題材) 説明` の 1 行 |
-| 題材 | `MustSee.題材` の値（`認証`、`アーキテクチャ`）。足すときは、値と、生成の体裁（ファイル名、題、導入）を足す |
+| 印 | Java は `@MustSee(topic, description)`。型とパッケージに付ける。画面の JavaScript は `// @MustSee(題材) 説明`、SQL は `-- @MustSee(題材) 説明` の 1 行。適用済みのマイグレーション（`V*.sql`）には付けない（チェックサムが変わる） |
+| 題材 | `MustSee.題材` の値（`認証`、`アーキテクチャ`、`監査`）。足すときは、値と、生成の体裁（ファイル名、題、導入）を足す |
 | 根拠 | パッケージの見どころには、`@根拠` が指す ADR へのリンクが並ぶ |
-| 区画 | 全体（パッケージ）、検査（ArchUnit の規則）、画面、サーバーの層（入口、アプリケーション、ドメイン、データソース） |
-| 生成 | `guidedTour` タスクが、ガイドツアーと同じフォルダに `sightseeing.md`（認証）と `sightseeing-architecture.md` を作る |
+| 区画 | 全体（パッケージ）、検査（ArchUnit の規則）、画面、サーバーの層（入口、アプリケーション、共有、ドメイン、データソース）、DB（SQL） |
+| 生成 | `guidedTour` タスクが、ガイドツアーと同じフォルダに `sightseeing.md`（認証）と `sightseeing-architecture.md`（アーキテクチャ）、`sightseeing-audit.md`（監査）を作る |
 
 「IDE で開く」のリンクの形式は、ガイドツアーと同じです。
 

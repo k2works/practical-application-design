@@ -1,4 +1,4 @@
-package com.example.salesmanagement.tour;
+package com.example.salesmanagement.shared.annotation.livingdocument;
 
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaMethod;

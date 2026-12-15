@@ -3,6 +3,7 @@ package com.example.salesmanagement.security.application;
 import com.example.salesmanagement.security.domain.監査記録;
 import com.example.salesmanagement.security.domain.監査記録リポジトリ;
 import com.example.salesmanagement.security.domain.記録の結果;
+import com.example.salesmanagement.shared.annotation.livingdocument.MustSee;
 import com.example.salesmanagement.shared.操作者の提供;
 import com.example.salesmanagement.shared.監査の記録;
 import com.example.salesmanagement.shared.監査操作;
@@ -21,6 +22,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 /**
  * 監査ログへの追記を進行する。業務のトランザクションとは分けて書く。
  */
+@MustSee(topic = MustSee.題材.監査, description = "業務がコミットした後に、別のトランザクションで書く。記録に失敗しても業務は止めない（NFR-A-21）。")
 @Service
 public class 監査の記録係 implements 監査の記録 {
 

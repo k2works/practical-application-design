@@ -1,4 +1,4 @@
-package com.example.salesmanagement.tour;
+package com.example.salesmanagement.shared.annotation.livingdocument;
 
 import java.nio.file.Path;
 import java.util.List;

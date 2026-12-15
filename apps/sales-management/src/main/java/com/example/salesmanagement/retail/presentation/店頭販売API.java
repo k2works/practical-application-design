@@ -2,7 +2,7 @@ package com.example.salesmanagement.retail.presentation;
 
 import com.example.salesmanagement.retail.application.下書きの評価の照会;
 import com.example.salesmanagement.retail.application.店頭販売の確定;
-import com.example.salesmanagement.tour.GuidedTour;
+import com.example.salesmanagement.shared.annotation.livingdocument.GuidedTour;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
