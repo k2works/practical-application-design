@@ -32,6 +32,20 @@ class ArchitectureRulesTest {
     }
 
     @Test
+    void 決めていない向きでコンテキストを直接参照すると違反になる() {
+        違反を検出する("direction", ArchitectureRules::コンテキストの依存は決めた向きだけ);
+    }
+
+    @Test
+    void 決めた向きの直接参照は違反にならない() {
+        String base = SAMPLE + "direction";
+        JavaClasses classes = new ClassFileImporter().importPackages(base + ".retail");
+
+        assertThat(classes).isNotEmpty();
+        ArchitectureRules.コンテキストの依存は決めた向きだけ(base).check(classes);
+    }
+
+    @Test
     void Utilという名前のクラスは違反になる() {
         違反を検出する("util", ArchitectureRules::Utilという名前のクラスを作らない);
     }

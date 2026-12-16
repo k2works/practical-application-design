@@ -39,6 +39,11 @@ class ArchitectureTest {
     }
 
     @Test
+    void コンテキストの依存は決めた向きだけ() {
+        ArchitectureRules.コンテキストの依存は決めた向きだけ(BASE).check(classes);
+    }
+
+    @Test
     void Utilという名前のクラスを作らない() {
         ArchitectureRules.Utilという名前のクラスを作らない(BASE).check(classes);
     }

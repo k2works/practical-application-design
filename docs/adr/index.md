@@ -21,5 +21,6 @@
 | [ADR-013](013-onion-ring-and-rationale-annotations.md) | 層はオニオンの輪のアノテーションで宣言し、理由の ADR を指す | 承認済み |
 | [ADR-014](014-authorization-by-url-and-role-operation-table.md) | 認可は URL ごとの操作と役割の対応表で判定し、定義のない URL は拒否する | 承認済み |
 | [ADR-015](015-retail-owns-product-search-and-shared-customer-number.md) | 店頭の商品検索は retail が持ち、顧客番号の型は共有カーネルに置く | 承認済み |
+| [ADR-016](016-sales-channel-and-slip-reference.md) | 販路を固定せず、売上は伝票種別と伝票番号で元の伝票を指す | 提案中（案） |
 
 ADR の作成には `creating-adr` スキルを使用してください。

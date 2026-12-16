@@ -109,6 +109,34 @@ final class ArchitectureRules {
                 .allowEmptyShould(true);
     }
 
+    /**
+     * 別のコンテキストを直接使ってよい向きは、決めたものだけ（ADR-015）。ほかは、shared の窓口を使う。
+     * 向きを増やすときは、ADR で決めてから、この表に足す。
+     */
+    private static final Map<String, List<String>> 許す向き = Map.of(
+            "retail", List.of("product", "sales"),
+            "proposal", List.of("product"));
+
+    static ArchRule コンテキストの依存は決めた向きだけ(String base) {
+        return classes()
+                .that().resideInAPackage(base + "..")
+                .should(new ArchCondition<JavaClass>("別のコンテキストを直接使うのは、決めた向きだけ") {
+                    @Override
+                    public void check(JavaClass 型, ConditionEvents events) {
+                        String 自分 = コンテキスト(base, 型);
+                        型.getDirectDependenciesFromSelf().forEach(依存 -> {
+                            String 先 = コンテキスト(base, 依存.getTargetClass().getBaseComponentType());
+                            if (!自分.isEmpty() && !先.isEmpty() && !自分.equals(先)
+                                    && !許す向き.getOrDefault(自分, List.of()).contains(先)) {
+                                events.add(SimpleConditionEvent.violated(型,
+                                        自分 + " から " + 先 + " への直接の参照は、決めた向きにない: " + 依存.getDescription()));
+                            }
+                        });
+                    }
+                })
+                .allowEmptyShould(true);
+    }
+
     /** 他のコンテキストの集約とエンティティの中はたどらない。必要な値は、相手が値オブジェクトで公開する。 */
     static ArchRule 他のコンテキストの集約の中をたどらない(String base) {
         return classes()
