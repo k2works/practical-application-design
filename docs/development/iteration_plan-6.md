@@ -3,7 +3,7 @@ type: Plan
 title: "IT6 Bolt 計画 - 受け入れと仕上げ"
 description: "IT6（2027-04-12〜04-23）で、Phase 1 の実装済みストーリーの受入条件を突き合わせ、監査ログの照会を作り、IT5 のレビューの残りを返すための Bolt の分割、決定が必要な項目、完了条件。"
 tags: [plan, iteration, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T06:41:48Z }
 sources:
   - id: release-plan
@@ -18,11 +18,13 @@ sources:
   - id: user-story
     resource: /requirements/user_story.md
     title: "ユーザーストーリー"
+verified:
+  - { by: human:k2works, at: 2026-12-16T07:06:06Z }
 ---
 
 # IT6 Bolt 計画 - 受け入れと仕上げ
 
-2026-12-16 に、AI が作った案です。IT6 のスコープ（受け入れと仕上げ。Should のストーリーは入れない）は、同日、開発者が「はい」と答えて決まりました。この計画は、開発者の承認を待っています。
+2026-12-16 に、AI が作った案です。IT6 のスコープ（受け入れと仕上げ。Should のストーリーは入れない）は、同日、開発者が「はい」と答えて決まりました。2026-12-16 に、開発者が承認しました（Q11〜Q15 は推奨のとおり）。GitHub の Milestone「IT6」を作り、US-26・22・24・25・08・19 の Issue を割り当てました。
 
 リリース計画は IT5 で 5 回のイテレーションを終えました。IT6 は、リリース計画の「受け入れと見直し」の期間（4/12〜4/23）に置き、Phase 1 を導入できる状態に仕上げます。
 

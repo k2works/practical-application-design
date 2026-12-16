@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-16
+* **Verification**: [iteration_plan-6](/development/iteration_plan-6.md) を human:k2works が検証
 * **Update**: [iteration_plan-6](/development/iteration_plan-6.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [release_plan](/development/release_plan.md) を更新（claude-code/claude-sonnet-5-5）
 * **Verification**: [09-紙の控えの後入力](/manual/09-紙の控えの後入力.md) を human:k2works が検証
