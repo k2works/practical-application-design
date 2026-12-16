@@ -1,5 +1,6 @@
 package com.example.salesmanagement.shared;
 
+import java.math.BigDecimal;
 import org.jmolecules.ddd.annotation.ValueObject;
 
 /**
@@ -23,6 +24,12 @@ public record CSVの文字(String 値) {
         String 無害 = !値.isEmpty() && 式の先頭.indexOf(値.charAt(0)) >= 0 ? "'" + 値 : 値;
         boolean 囲む = 無害.contains(",") || 無害.contains("\"") || 無害.contains("\n") || 無害.contains("\r");
         return 囲む ? "\"" + 無害.replace("\"", "\"\"") + "\"" : 無害;
+    }
+
+    /** 数量を、末尾の 0 と指数を除いた普通の書き方（2.50 は 2.5、1E+1 は 10）で書く。 */
+    public static String 数(BigDecimal 数量) {
+        BigDecimal 整えた = 数量.stripTrailingZeros();
+        return (整えた.scale() < 0 ? 整えた.setScale(0) : 整えた).toPlainString();
     }
 
     /** 値を書く（`new CSVの文字(値).書く()` の短い書き方）。 */

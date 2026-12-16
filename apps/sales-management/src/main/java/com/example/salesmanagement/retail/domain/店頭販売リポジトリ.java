@@ -1,5 +1,6 @@
 package com.example.salesmanagement.retail.domain;
 
+import com.example.salesmanagement.sales.domain.集計期間;
 import com.example.salesmanagement.shared.annotation.livingdocument.MustSee;
 import com.example.salesmanagement.shared.商品コードの一覧;
 import com.example.salesmanagement.shared.顧客番号;
@@ -44,6 +45,12 @@ public interface 店頭販売リポジトリ {
 
     /** 取消を追記する。赤伝は、売上の側で先に起こしておく。 */
     void 取り消す(取消の記録 記録, long 赤伝売上ID);
+
+    /**
+     * 期間の販売の明細を、販売日時の順に返す。販売の行は販売日、取消の行は取消日で期間に入れる。
+     * 件数が上限を超えたかを知らせるため、上限より 1 行多く読む。
+     */
+    販売ごとの明細の一覧 期間の明細(集計期間 期間);
 
     /** 指定した日時以降に確定した販売に含まれる件数を、商品ごとに数える。 */
     販売回数 販売回数を数える(LocalDateTime 以降);

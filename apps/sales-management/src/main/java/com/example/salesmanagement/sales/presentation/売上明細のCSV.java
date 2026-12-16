@@ -4,7 +4,6 @@ import com.example.salesmanagement.sales.domain.商品の売上;
 import com.example.salesmanagement.sales.domain.日別の売上;
 import com.example.salesmanagement.sales.domain.日別の売上の一覧;
 import com.example.salesmanagement.shared.CSVの文字;
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -35,15 +34,10 @@ public final class 売上明細のCSV {
                         CSVの文字.書く(商品.区分()),
                         CSVの文字.書く(商品.商品コード().値()),
                         CSVの文字.書く(商品.商品名()),
-                        数(商品.数量()),
+                        CSVの文字.数(商品.数量()),
                         Long.toString(商品.金額()),
                         CSVの文字.書く(商品.単位()))
                 .stream()
                 .collect(Collectors.joining(","));
-    }
-
-    private static String 数(BigDecimal 数量) {
-        BigDecimal 整えた = 数量.stripTrailingZeros();
-        return (整えた.scale() < 0 ? 整えた.setScale(0) : 整えた).toPlainString();
     }
 }

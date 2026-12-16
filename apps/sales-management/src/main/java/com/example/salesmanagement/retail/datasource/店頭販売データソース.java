@@ -18,8 +18,11 @@ import com.example.salesmanagement.retail.domain.販売の一覧;
 import com.example.salesmanagement.retail.domain.販売の概要;
 import com.example.salesmanagement.retail.domain.販売の明細;
 import com.example.salesmanagement.retail.domain.販売の明細の一覧;
+import com.example.salesmanagement.retail.domain.販売ごとの明細の一覧;
+import com.example.salesmanagement.retail.domain.販売ごとの明細の行;
 import com.example.salesmanagement.retail.domain.販売回数;
 import com.example.salesmanagement.retail.domain.販売明細;
+import com.example.salesmanagement.sales.domain.集計期間;
 import com.example.salesmanagement.shared.annotation.livingdocument.GuidedTour;
 import com.example.salesmanagement.shared.annotation.livingdocument.MustSee;
 import com.example.salesmanagement.shared.商品コード;
@@ -92,6 +95,14 @@ public class 店頭販売データソース implements 店頭販売リポジト�
     @Override
     public boolean 同じ日時と合計の後入力がある(LocalDateTime 販売日時, long 税込の合計) {
         return mapper.同じ日時と合計の後入力がある(販売日時, 税込の合計);
+    }
+
+    @Override
+    public 販売ごとの明細の一覧 期間の明細(集計期間 期間) {
+        return new 販売ごとの明細の一覧(mapper.期間の明細(期間.開始(), 期間.終了(), 販売ごとの明細の一覧.最大行数 + 1).stream()
+                .map(行 -> new 販売ごとの明細の行(行.販売番号(), 行.日時(), 行.取消(), 行.後入力(), 行.行番号(),
+                        行.商品コード(), 行.商品名(), 行.数量(), 行.単位(), 行.金額()))
+                .toList());
     }
 
     @Override

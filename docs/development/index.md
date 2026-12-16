@@ -25,7 +25,7 @@
 | IT4 | [Bolt 計画](iteration_plan-4.md)、[Bolt 30-1](bolt_30-1_plan.md)、[Bolt 30-2](bolt_30-2_plan.md)、[Bolt 30-3](bolt_30-3_plan.md)、[Bolt 31-1](bolt_31-1_plan.md)、[Bolt 31-2](bolt_31-2_plan.md)、[Bolt 32-1](bolt_32-1_plan.md)、[Bolt 32-2](bolt_32-2_plan.md)、[Bolt 33-1](bolt_33-1_plan.md)、[Bolt 33-2](bolt_33-2_plan.md) | [ふりかえり](retrospective-4.md) | [完了報告書](iteration_report-4.md) | クローズ |
 | IT5 | [Bolt 計画](iteration_plan-5.md)、[Bolt 34-1](bolt_34-1_plan.md)、[Bolt 34-2](bolt_34-2_plan.md)、[Bolt 35-1](bolt_35-1_plan.md)、[Bolt 36-1](bolt_36-1_plan.md)、[Bolt 36-2](bolt_36-2_plan.md)、[Bolt 36-3](bolt_36-3_plan.md)、[Bolt 37-1](bolt_37-1_plan.md)、[Bolt 37-2](bolt_37-2_plan.md)、[Bolt 38-1](bolt_38-1_plan.md)、[Bolt 38-2](bolt_38-2_plan.md)、[Bolt 39-1](bolt_39-1_plan.md) | [ふりかえり](retrospective-5.md) | [完了報告書](iteration_report-5.md) | クローズ |
 | IT6 | [Bolt 計画](iteration_plan-6.md)、[Bolt 40-1](bolt_40-1_plan.md)、[Bolt 40-2](bolt_40-2_plan.md)、[Bolt 41-1](bolt_41-1_plan.md)、[Bolt 41-2](bolt_41-2_plan.md)、[Bolt 42-1](bolt_42-1_plan.md)、[Bolt 42-2](bolt_42-2_plan.md)、[Bolt 43-1](bolt_43-1_plan.md) | [ふりかえり](retrospective-6.md) | [完了報告書](iteration_report-6.md) | クローズ（実機の確認は未実施） |
-| IT7 | [Bolt 計画](iteration_plan-7.md)、[Bolt 44-1](bolt_44-1_plan.md)、[Bolt 44-2](bolt_44-2_plan.md)、[Bolt 45-1](bolt_45-1_plan.md) | — | — | 計画済み（承認済み） |
+| IT7 | [Bolt 計画](iteration_plan-7.md)、[Bolt 44-1](bolt_44-1_plan.md)、[Bolt 44-2](bolt_44-2_plan.md)、[Bolt 45-1](bolt_45-1_plan.md)、[Bolt 45-2](bolt_45-2_plan.md) | — | — | 計画済み（承認済み） |
 | IT3 | [Bolt 計画](iteration_plan-3.md)、[Bolt 23-1](bolt_23-1_plan.md)、[Bolt 24-2](bolt_24-2_plan.md)、[Bolt 25-1](bolt_25-1_plan.md)、[Bolt 25-2](bolt_25-2_plan.md)、[Bolt 26-1](bolt_26-1_plan.md)、[Bolt 27-1](bolt_27-1_plan.md)、[Bolt 27-2](bolt_27-2_plan.md)、[Bolt 28-1](bolt_28-1_plan.md)、[Bolt 29-1](bolt_29-1_plan.md) | [ふりかえり](retrospective-3.md) | [完了報告書](iteration_report-3.md) | クローズ |
 
 ### 進捗サマリー
@@ -92,3 +92,4 @@
 * [Bolt 44-1 ステップ計画 - 反応の追記の冪等](./bolt_44-1_plan.md) - IT7 の Bolt 44-1。反応の追記に要求 ID を持たせ、二重送信と同時送信で 2 行にならないようにする（スキーマの変更）。
 * [Bolt 44-2 ステップ計画 - 監査ログの仕上げ](./bolt_44-2_plan.md) - IT7 の Bolt 44-2。操作日時の索引、対象の表の候補、監査ログの閲覧の既定の除外、CSV の日時、期間の片方が空のとき（スキーマの変更）。
 * [Bolt 45-1 ステップ計画 - 売上の前期比の見せ方と集計の整理](./bolt_45-1_plan.md) - IT7 の Bolt 45-1。日は前週同曜、月は前月と比べ「前週比 105%」で見せる（Q13）。区分の重複と集計の分離レベルを直す。
+* [Bolt 45-2 ステップ計画 - 販売ごとの明細の CSV](./bolt_45-2_plan.md) - IT7 の Bolt 45-2。販売番号・後入力の印・取消の行を持つ、販売ごとの明細の CSV（Q14）。

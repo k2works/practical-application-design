@@ -175,6 +175,44 @@
     LIMIT #{件数}
   </select>
 
+  <resultMap id="期間の明細の対応" type="com.example.salesmanagement.retail.datasource.期間の明細の行">
+    <constructor>
+      <arg column="販売番号" javaType="java.lang.String"/>
+      <arg column="日時" javaType="java.time.LocalDateTime"/>
+      <arg column="取消" javaType="_boolean"/>
+      <arg column="後入力" javaType="_boolean"/>
+      <arg column="行番号" javaType="_int"/>
+      <arg column="商品コード" javaType="java.lang.String"/>
+      <arg column="商品名" javaType="java.lang.String"/>
+      <arg column="数量" javaType="java.math.BigDecimal"/>
+      <arg column="単位" javaType="java.lang.String"/>
+      <arg column="金額" javaType="_long"/>
+    </constructor>
+  </resultMap>
+
+  <!-- 販売の行は販売日、取消の行は取消日で期間に入れる。取消は数量と金額を負にする。金額は税込（外税は消費税額を足す）。 -->
+  <select id="期間の明細" resultMap="期間の明細の対応">
+    SELECT t.販売番号, t.日時, t.取消, t.後入力, t.行番号, t.商品コード, t.商品名, t.数量, t.単位, t.金額
+    FROM (
+      SELECT s."店頭販売番号" AS 販売番号, s."販売日時" AS 日時, FALSE AS 取消, s."後入力" AS 後入力,
+        d."行番号" AS 行番号, d."商品コード" AS 商品コード, d."商品名" AS 商品名, d."数量" AS 数量, d."単位" AS 単位,
+        CAST(CASE WHEN d."税区分" = CAST('外税' AS "税区分") THEN d."金額" + d."消費税額" ELSE d."金額" END AS BIGINT) AS 金額
+      FROM "店頭販売明細" d
+      JOIN "店頭販売データ" s ON s."ID" = d."店頭販売ID"
+      WHERE s."販売日" BETWEEN #{開始} AND #{終了}
+      UNION ALL
+      SELECT s."店頭販売番号", c."取消日時", TRUE, s."後入力",
+        d."行番号", d."商品コード", d."商品名", -d."数量", d."単位",
+        -CAST(CASE WHEN d."税区分" = CAST('外税' AS "税区分") THEN d."金額" + d."消費税額" ELSE d."金額" END AS BIGINT)
+      FROM "店頭販売明細" d
+      JOIN "店頭販売データ" s ON s."ID" = d."店頭販売ID"
+      JOIN "店頭販売取消データ" c ON c."店頭販売ID" = s."ID"
+      WHERE CAST(c."取消日時" AS DATE) BETWEEN #{開始} AND #{終了}
+    ) t
+    ORDER BY t.日時, t.販売番号, t.取消, t.行番号
+    LIMIT #{件数}
+  </select>
+
   <select id="取消の対象を探す" resultMap="取消の対象の対応">
     SELECT s."ID" AS ID, s."販売日" AS 販売日,
       EXISTS (SELECT 1 FROM "店頭販売取消データ" c WHERE c."店頭販売ID" = s."ID") AS 取消済み
