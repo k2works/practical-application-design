@@ -8,6 +8,7 @@ function 保存領域() {
     getItem: (キー) => 中身.get(キー) ?? null,
     setItem: (キー, 値) => 中身.set(キー, String(値)),
     removeItem: (キー) => 中身.delete(キー),
+    値: () => 中身.values(),
   };
 }
 
@@ -158,8 +159,32 @@ test('顧客と支払手段は、画面を移っても保存から復元され�
   const 後 = 作る(領域);
 
   assert.equal(後.下書き.lines.length, 1);
-  assert.deepEqual(後.下書き.customer, { number: 'CST000001', name: '山田 太郎' });
+  assert.deepEqual(後.下書き.customer, { number: 'CST000001' });
   assert.equal(後.要求().paymentMethod, '現金');
+});
+
+test('端末の保存には、顧客の氏名を残さない（共用タブレット。NFR-S-13）', () => {
+  const 領域 = 保存領域();
+  const 保持 = 作る(領域);
+  保持.顧客を決める({ number: 'CST000001', name: '山田 太郎' });
+
+  const 保存 = [...領域.値()].join('');
+  assert.ok(保存.includes('CST000001'));
+  assert.ok(!保存.includes('山田'));
+});
+
+test('氏名つきで保存された古い下書きは、読み込むときに氏名を取り除いて保存し直す', () => {
+  const 領域 = 保存領域();
+  const 前 = 作る(領域);
+  前.明細を加える(ハム);
+  領域.setItem('retail-sale-draft', JSON.stringify({
+    ...前.下書き, customer: { number: 'CST000001', name: '山田 太郎' },
+  }));
+
+  const 後 = 作る(領域);
+
+  assert.deepEqual(後.下書き.customer, { number: 'CST000001' });
+  assert.ok(![...領域.値()].join('').includes('山田'));
 });
 
 test('確認中は顧客も支払手段も変えられない', () => {

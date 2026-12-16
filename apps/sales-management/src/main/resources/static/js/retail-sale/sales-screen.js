@@ -137,7 +137,7 @@ function 明細を描く(評価) {
 function 状態を映す() {
   const 確認中 = 保持.確認中;
   const 顧客 = 保持.下書き.customer;
-  要素('customer-name').textContent = 顧客 ? `${顧客.name} 様` : '匿名';
+  要素('customer-name').textContent = 顧客 ? `顧客番号 ${顧客.number}` : '匿名';
   要素('customer-clear').hidden = !顧客;
   要素('customer-clear').disabled = 確認中;
   要素('payment').value = 保持.下書き.paymentMethod ?? '';

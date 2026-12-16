@@ -5,7 +5,7 @@ const 保存の鍵 = 'retail-sale-draft';
 const 形式の版 = 1;
 
 /** @typedef {{ productCode: string, name: string, quantity: number, unit?: string }} 明細 */
-/** @typedef {{ number: string, name: string }} 顧客 */
+/** 端末には顧客番号だけを持つ。氏名・電話番号は残さない（共用タブレット。NFR-S-13）。 @typedef {{ number: string }} 顧客 */
 /** @typedef {{ version: number, 利用者: string, 営業日: string, requestId: string, lines: 明細[],
  *   customer?: 顧客 | null, paymentMethod?: string | null, 状態: '未送信' | '確認中' }} 下書き */
 
@@ -47,9 +47,9 @@ export class 下書きの保持 {
     this.#変える(this.下書き.lines.filter((_, 番) => 番 !== 位置));
   }
 
-  /** 顧客を付ける。null で匿名に戻す。内容が変わるので確定要求 ID も新しくする。 @param {顧客 | null} 顧客 */
+  /** 顧客を付ける。null で匿名に戻す。番号だけを保存する。内容が変わるので確定要求 ID も新しくする。 @param {顧客 | null} 顧客 */
   顧客を決める(顧客) {
-    this.#付帯を変える({ customer: 顧客 });
+    this.#付帯を変える({ customer: 顧客 ? { number: 顧客.number } : null });
   }
 
   /** 支払手段を選ぶ。null で未選択に戻す。 @param {string | null} 手段 */
@@ -103,6 +103,14 @@ export class 下書きの保持 {
     };
   }
 
+  /** 古い形式で氏名つきに保存された顧客から、氏名を取り除いて保存し直す。 @param {下書き} 保存 */
+  #氏名を取り除く(保存) {
+    if (!保存.customer || Object.keys(保存.customer).every((キー) => キー === 'number')) return 保存;
+    const 取り除いた = { ...保存, customer: { number: 保存.customer.number } };
+    this.storage.setItem(保存の鍵, JSON.stringify(取り除いた));
+    return 取り除いた;
+  }
+
   /** @returns {下書き | null} */
   #復元する() {
     try {
@@ -111,7 +119,7 @@ export class 下書きの保持 {
       const 同じ担当と日 = 保存?.利用者 === this.利用者 && 保存?.営業日 === this.営業日;
       const 使える = 保存?.version === 形式の版 && Array.isArray(保存.lines)
         && (同じ担当と日 || 保存.状態 === '確認中');
-      return 使える ? 保存 : null;
+      return 使える ? this.#氏名を取り除く(保存) : null;
     } catch {
       return null;
     }

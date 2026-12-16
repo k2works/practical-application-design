@@ -4,7 +4,7 @@ title: "ADR-014: 認可は URL ごとの操作と役割の対応表で判定し�
 description: "security の入口で URL と業務の操作の対応を 1 か所に定義し、役割操作権限の表で可否を判定する。"
 tags: [adr, security, authorization]
 status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-15T04:00:00Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T04:03:05Z }
 sources:
   - id: user-story
     resource: /requirements/user_story.md
@@ -51,6 +51,10 @@ US-24 は、役割ごとに使える画面と操作を制限します。対応�
 | :--- | :--- |
 | コントローラーの注釈と割り込み | 各コンテキストが操作の型に依存する。注釈の付け忘れは許可になりやすい |
 | 役割を Spring Security の権限に固定する | 対応を画面から変えられない |
+
+## 追記（2026-12-16、IT5 Bolt 34-2）
+
+前日以前の販売の取消は、役割の判定をコードに書かず、この対応表の操作「前日以前の販売の取消」で決めるようにした。URL に対応しない操作で、画面と API の入口では判定できないため、販売の側は共有の口（`前日以前の取消の権限`）だけを知り、security が表を読んで答える。初期値は管理者（専務）だけで、店舗スタッフには許せない操作として、権限の画面でも付けられない。データの追加は `V20261219090000__add_past_cancel_permission.sql`。
 
 ## コンプライアンス
 

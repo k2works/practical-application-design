@@ -4,9 +4,10 @@
 const 鍵 = 'retail-sale-customer';
 
 export const 顧客の受け渡し = {
-  /** @param {Pick<Storage, 'setItem'>} storage @param {{ number: string, name: string }} 顧客 */
+  /** @param {Pick<Storage, 'setItem'>} storage @param {{ number: string }} 顧客 */
   渡す(storage, 顧客) {
-    storage.setItem(鍵, JSON.stringify(顧客));
+    // 氏名は渡さない。端末には顧客番号だけを持つ（NFR-S-13）。
+    storage.setItem(鍵, JSON.stringify({ number: 顧客.number }));
   },
 
   /** 受け取ったら消す。無いか壊れていれば null。 @param {Pick<Storage, 'getItem' | 'removeItem'>} storage */
@@ -15,7 +16,7 @@ export const 顧客の受け渡し = {
     storage.removeItem(鍵);
     try {
       const 顧客 = JSON.parse(値 ?? 'null');
-      return typeof 顧客?.number === 'string' && 顧客.number && typeof 顧客.name === 'string' ? 顧客 : null;
+      return typeof 顧客?.number === 'string' && 顧客.number ? { number: 顧客.number } : null;
     } catch {
       return null;
     }

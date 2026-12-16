@@ -4,6 +4,6 @@ import { 顧客の受け渡し } from '../retail-sale/customer-handoff.js';
 
 const ボタン = /** @type {HTMLButtonElement | null} */ (document.getElementById('pick-customer'));
 ボタン?.addEventListener('click', () => {
-  顧客の受け渡し.渡す(window.sessionStorage, { number: ボタン.dataset.number ?? '', name: ボタン.dataset.name ?? '' });
+  顧客の受け渡し.渡す(window.sessionStorage, { number: ボタン.dataset.number ?? '' });
   window.location.assign('/retail-sales');
 });

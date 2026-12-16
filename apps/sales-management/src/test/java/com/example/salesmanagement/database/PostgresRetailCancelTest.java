@@ -24,6 +24,7 @@ import com.example.salesmanagement.retail.domain.取消の理由;
 import com.example.salesmanagement.retail.domain.店頭販売リポジトリ;
 import com.example.salesmanagement.retail.domain.記録した販売;
 import com.example.salesmanagement.retail.domain.販売の取消;
+import com.example.salesmanagement.testsupport.同時に実行する;
 import com.example.salesmanagement.固定した時計;
 import com.example.salesmanagement.shared.円未満の丸め方;
 import com.example.salesmanagement.shared.商品コード;
@@ -139,6 +140,49 @@ class PostgresRetailCancelTest {
         assertThat(jdbc.queryForObject("SELECT count(*) FROM \"売上データ\" r JOIN \"売上データ\" u"
                 + " ON u.\"売上番号\" = r.\"元伝票番号\" JOIN \"店頭販売データ\" s ON s.\"ID\" = u.\"店頭販売ID\""
                 + " WHERE s.\"店頭販売番号\" = ?", Integer.class, 販売.番号().値())).isEqualTo(1);
+    }
+
+    @Test
+    void 同時に取り消しても取消と赤伝は1回だけ() throws InterruptedException {
+        記録した販売 販売 = 確定する(計量売りの商品を登録する(), 100, null);
+        String 番号 = 販売.番号().値();
+        販売の取消 内容 = new 販売の取消(取消の理由.客の都合, null);
+
+        long 成功 = 同時に実行する.成功した数(2, () -> 取消.取り消す(番号, 内容));
+
+        assertThat(成功).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM \"店頭販売取消データ\" c"
+                + " JOIN \"店頭販売データ\" s ON s.\"ID\" = c.\"店頭販売ID\" WHERE s.\"店頭販売番号\" = ?",
+                Integer.class, 番号)).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM \"売上データ\" r JOIN \"売上データ\" u"
+                + " ON u.\"売上番号\" = r.\"元伝票番号\" JOIN \"店頭販売データ\" s ON s.\"ID\" = u.\"店頭販売ID\""
+                + " WHERE s.\"店頭販売番号\" = ?", Integer.class, 番号)).isEqualTo(1);
+    }
+
+    @Test
+    void 重量の違う複数の明細を含む販売は_明細ごとに赤伝で打ち消される() {
+        String 商品コード = 計量売りの商品を登録する();
+        String 別の商品 = 計量売りの商品を登録する();
+        下書き 内容 = new 下書き(List.of(
+                new 下書きの行(new 商品コード(商品コード), 253), new 下書きの行(new 商品コード(別の商品), 147)));
+        記録した販売 販売 = 確定.確定する(UUID.randomUUID(), 内容, 会計の付帯.なし);
+
+        取消.取り消す(販売.番号().値(), new 販売の取消(取消の理由.商品の誤り, null));
+
+        assertThat(jdbc.queryForList(
+                "SELECT CAST(m.\"売上数量\" AS BIGINT) FROM \"売上明細\" m JOIN \"売上データ\" r ON r.\"ID\" = m.\"売上ID\""
+                        + " JOIN \"売上データ\" u ON u.\"売上番号\" = r.\"元伝票番号\""
+                        + " JOIN \"店頭販売データ\" s ON s.\"ID\" = u.\"店頭販売ID\" WHERE s.\"店頭販売番号\" = ?"
+                        + " ORDER BY m.\"行番号\"", Long.class, 販売.番号().値()))
+                .containsExactly(-253L, -147L);
+        assertThat(jdbc.queryForObject(
+                "SELECT CAST(SUM(u.\"売上合計\") AS BIGINT) FROM \"売上データ\" u"
+                        + " JOIN \"店頭販売データ\" s ON s.\"ID\" = u.\"店頭販売ID\" WHERE s.\"店頭販売番号\" = ?",
+                Long.class, 販売.番号().値()))
+                .isEqualTo(jdbc.queryForObject("SELECT CAST(-SUM(r.\"売上合計\") AS BIGINT) FROM \"売上データ\" r"
+                        + " JOIN \"売上データ\" u ON u.\"売上番号\" = r.\"元伝票番号\""
+                        + " JOIN \"店頭販売データ\" s ON s.\"ID\" = u.\"店頭販売ID\" WHERE s.\"店頭販売番号\" = ?",
+                        Long.class, 販売.番号().値()));
     }
 
     @Test

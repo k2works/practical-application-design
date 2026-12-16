@@ -84,7 +84,8 @@ class 店頭販売E2eTest {
             page.waitForURL("**/retail-sales");
 
             assertThat(page.locator("#lines")).containsText(商品名);
-            assertThat(page.locator("#customer-name")).containsText("様");
+            assertThat(page.locator("#customer-name")).containsText(顧客番号);
+            assertThat(page.locator("#customer-name")).not().containsText("様");
             assertThat(page.locator("#total")).hasText("2,592 円");
             assertThat(page.getByLabel("商品を探す")).hasValue("");
             page.getByLabel("支払手段").selectOption("キャッシュレス");

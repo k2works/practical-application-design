@@ -1,6 +1,9 @@
 # Docs Update Log
 
 ## 2026-12-16
+* **Update**: [bolt_34-2_plan](/development/bolt_34-2_plan.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [architecture_frontend](/design/architecture_frontend.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [014-authorization-by-url-and-role-operation-table](/adr/014-authorization-by-url-and-role-operation-table.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [bolt_34-1_plan](/development/bolt_34-1_plan.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [05-販売の取消](/manual/05-販売の取消.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [user_story](/requirements/user_story.md) を更新（claude-code/claude-sonnet-5-5）

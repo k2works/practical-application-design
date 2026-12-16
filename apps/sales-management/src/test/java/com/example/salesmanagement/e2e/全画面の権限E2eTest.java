@@ -61,7 +61,7 @@ class 全画面の権限E2eTest {
                 Arguments.of("工場", Set.of()),
                 Arguments.of("経理", Set.of()),
                 Arguments.of("経営", Set.of("商品の管理", "売上の参照")),
-                Arguments.of("管理者", Set.of("店頭販売", "販売の取消", "顧客", "提案", "案内", "商品の管理",
+                Arguments.of("管理者", Set.of("店頭販売", "販売の取消", "前日以前の販売の取消", "顧客", "提案", "案内", "商品の管理",
                         "売上の参照", "利用者の管理", "監査ログの参照")));
         return Stream.of(
                         Named.<Function<Playwright, BrowserType>>of("Chromium", Playwright::chromium),

@@ -138,7 +138,7 @@ class 利用者管理画面Test {
     }
 
     @ParameterizedTest
-    @CsvSource({"経営,利用者の管理", "店舗スタッフ,利用者の管理", "店舗スタッフ,商品の管理", "店舗スタッフ,監査ログの参照"})
+    @CsvSource({"経営,利用者の管理", "店舗スタッフ,利用者の管理", "店舗スタッフ,商品の管理", "店舗スタッフ,監査ログの参照", "店舗スタッフ,前日以前の販売の取消"})
     void 要件で使わせない操作は役割に許せない(String 役割名, String 操作名) throws Exception {
         assertThat(本文(許す操作を変える(役割名, 操作名))).contains("この役割には許せません");
         assertThat(監査(役割名)).noneMatch(行 -> 行.contains(操作名));

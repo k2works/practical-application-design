@@ -9,6 +9,7 @@ import org.jmolecules.ddd.annotation.ValueObject;
 public enum 操作 {
     店頭販売,
     販売の取消,
+    前日以前の販売の取消,
     顧客,
     提案,
     案内,

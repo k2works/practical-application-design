@@ -41,11 +41,14 @@ npm start
 npm install
 npm run start:dev                      # 起動してブラウザで開く（H2、サンプル商品入り）
 cd apps/sales-management && ./gradlew check   # テストと静的解析
+cd apps/sales-management && ./gradlew check e2eTest postgresTest guidedTour   # 受け渡しの前に回す一式
+cd apps/sales-management && ./gradlew manualCapture   # マニュアルの画面キャプチャを撮り直す（docs/manual/assets）
+cd apps/sales-management && ./gradlew measureSale     # 店頭販売の確定までの時間を模擬の回線で計る（既定の検証には入らない）
 ```
 
 コードを読み始めるときは、[ガイドツアー](https://k2works.github.io/practical-application-design/case-1/take-1/assets/tour/guided-tour/)で、店頭の確定から売上までを順にたどれます。見どころは、サイトシーイングの[認証](https://k2works.github.io/practical-application-design/case-1/take-1/assets/tour/sightseeing/)、[アーキテクチャ](https://k2works.github.io/practical-application-design/case-1/take-1/assets/tour/sightseeing-architecture/)、[監査](https://k2works.github.io/practical-application-design/case-1/take-1/assets/tour/sightseeing-audit/)で確かめられます。
 
-主な画面は、店頭販売（`/retail-sales`）、商品（`/products`）、顧客（`/customers`）、取消（`/retail-sales/cancel`、IT4 で実装）です。操作の手順は[ユーザーマニュアル](docs/manual/index.md)にあります。
+主な画面は、店頭販売（`/retail-sales`）、商品（`/products`）、顧客（`/customers`）、取消（`/retail-sales/cancel`、IT4 で実装）、利用者と権限（`/users`、`/permissions`）です。操作の手順は[ユーザーマニュアル](docs/manual/index.md)にあります。
 
 ログイン ID は `staff`（店舗スタッフ）と `senmu`（専務）です。初期パスワードは起動のログに出て、`staff` はログイン画面に入力済みです。そのほかのコマンドは [開発戦略](docs/development/development_strategy.md)、デモ環境への配備は [手順書](docs/operation/heroku_demo_setup.md) を参照してください。
 
