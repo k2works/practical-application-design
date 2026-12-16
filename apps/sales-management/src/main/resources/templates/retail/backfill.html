@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>紙の控えの入力 - B 社 販売管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/menu.css}">
+  <style>
+    body { font-family: sans-serif; margin: 0; padding-left: 1rem; padding-right: 1rem; }
+    button, input, select, textarea { min-height: 3rem; font-size: 1.125rem; }
+    table { border-collapse: collapse; margin: 1rem 0; }
+    th, td { border: 1px solid #888; padding: 0.5rem 0.75rem; }
+    label { display: block; margin: 0.5rem 0; }
+    .error { color: #a40000; font-weight: bold; }
+    .done { font-weight: bold; }
+  </style>
+</head>
+<body>
+  <header th:replace="~{security/menu :: menu}"></header>
+  <main>
+    <h1>紙の控えの入力</h1>
+    <p>システムが止まった間に紙の控えで売った販売を、あとから入力します。金額は、控えに書かれた税込の金額を入れてください。売上は、入力した日時の日に計上されます。</p>
+    <p class="done" role="status" th:if="${done}" th:text="${done} + ' を記録しました。「後入力」の印が付き、売上に計上されました。'"></p>
+    <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
+    <form th:action="@{/retail-sales/backfill}" method="post">
+      <input type="hidden" name="requestId" th:value="${form.requestId()}">
+      <label>販売の日時
+        <input type="datetime-local" name="saleDateTime" required th:value="${form.saleDateTime()}">
+      </label>
+      <label>控えの番号（なければ空のまま）
+        <input type="text" name="receiptNumber" maxlength="50" th:value="${form.receiptNumber()}">
+      </label>
+      <table>
+        <thead>
+          <tr><th>商品</th><th>数量（個数または重量 g）</th><th>金額（税込）</th></tr>
+        </thead>
+        <tbody>
+          <tr th:each="i : ${#numbers.sequence(0, rowCount - 1)}">
+            <td>
+              <select th:name="|lines[${i}].productCode|" th:attr="aria-label='商品 ' + ${i + 1}">
+                <option value="">（選ばない）</option>
+                <option th:each="商品 : ${products}" th:value="${商品.code()}" th:text="${商品.label()}"
+                        th:selected="${i < form.lines().size() and 商品.code() == form.lines().get(i).productCode()}"></option>
+              </select>
+            </td>
+            <td><input type="number" min="1" th:name="|lines[${i}].quantity|" th:attr="aria-label='数量 ' + ${i + 1}"
+                       th:value="${i < form.lines().size()} ? ${form.lines().get(i).quantity()}"></td>
+            <td><input type="number" min="1" th:name="|lines[${i}].paperAmount|" th:attr="aria-label='金額 ' + ${i + 1}"
+                       th:value="${i < form.lines().size()} ? ${form.lines().get(i).paperAmount()}"></td>
+          </tr>
+        </tbody>
+      </table>
+      <label>控えの合計（税込。書いてあれば入力すると明細の合計と照合します）
+        <input type="number" min="1" name="paperTotal" th:value="${form.paperTotal()}">
+      </label>
+      <label th:if="${duplicate}">
+        <input type="checkbox" name="acknowledgeDuplicate" value="true"> 重複ではないので、それでも入力する
+      </label>
+      <button type="submit">記録する</button>
+    </form>
+  </main>
+</body>
+</html>

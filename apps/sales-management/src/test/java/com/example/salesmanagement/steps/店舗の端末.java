@@ -137,6 +137,11 @@ final class 店舗の端末 {
                 Map.of("number", 販売番号, "reason", 理由));
     }
 
+    /** 後入力の画面から、1 行の控えを入力する。成功は 302、重複などは 422、権限がなければ 403。 */
+    HttpResponse<String> 後入力する(Map<String, String> 控え) throws IOException, InterruptedException {
+        return フォームを送る("/retail-sales/backfill", "/retail-sales/backfill", 控え);
+    }
+
     /** 販売を確定する。同じ確定要求 ID と内容で呼ぶと、再送になる。 */
     JsonNode 販売を確定する(String 確定要求ID, String 商品コード, int 個数) throws IOException, InterruptedException {
         var body = json.createObjectNode().put("requestId", 確定要求ID);

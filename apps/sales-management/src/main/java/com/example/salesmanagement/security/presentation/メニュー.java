@@ -25,6 +25,7 @@ public class メニュー {
             new 画面("販売", "/retail-sales", 操作.店頭販売),
             new 画面("顧客", "/customers", 操作.顧客),
             new 画面("提案", "/proposals", 操作.提案),
+            new 画面("後入力", "/retail-sales/backfill", 操作.後入力),
             new 画面("取消", "/retail-sales/cancel", 操作.販売の取消),
             new 画面("商品", "/products", 操作.商品の管理),
             new 画面("ギフトセット", "/gift-sets", 操作.商品の管理),

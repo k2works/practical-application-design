@@ -33,6 +33,7 @@ class 全画面の権限E2eTest {
 
     private static final List<画面> 全画面 = List.of(
             new 画面("/retail-sales", "店頭販売"),
+            new 画面("/retail-sales/backfill", "後入力"),
             new 画面("/retail-sales/cancel", "販売の取消"),
             new 画面("/customers", "顧客"),
             new 画面("/customers/new", "顧客"),
@@ -55,13 +56,13 @@ class 全画面の権限E2eTest {
 
     static Stream<Arguments> ブラウザと役割() {
         List<Arguments> 役割一覧 = List.of(
-                Arguments.of("店舗スタッフ", Set.of("店頭販売", "販売の取消", "顧客", "提案", "案内")),
+                Arguments.of("店舗スタッフ", Set.of("店頭販売", "後入力", "販売の取消", "顧客", "提案", "案内")),
                 Arguments.of("EC 担当", Set.of()),
                 Arguments.of("卸売営業", Set.of()),
                 Arguments.of("工場", Set.of()),
                 Arguments.of("経理", Set.of()),
                 Arguments.of("経営", Set.of("商品の管理", "売上の参照")),
-                Arguments.of("管理者", Set.of("店頭販売", "販売の取消", "前日以前の販売の取消", "顧客", "提案", "案内", "商品の管理",
+                Arguments.of("管理者", Set.of("店頭販売", "後入力", "販売の取消", "前日以前の販売の取消", "七日より前の後入力", "顧客", "提案", "案内", "商品の管理",
                         "売上の参照", "利用者の管理", "監査ログの参照")));
         return Stream.of(
                         Named.<Function<Playwright, BrowserType>>of("Chromium", Playwright::chromium),

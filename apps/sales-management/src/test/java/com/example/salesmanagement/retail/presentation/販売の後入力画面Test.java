@@ -1,0 +1,176 @@
+package com.example.salesmanagement.retail.presentation;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.example.salesmanagement.product.application.商品の登録;
+import com.example.salesmanagement.product.domain.単価;
+import com.example.salesmanagement.product.domain.取扱区分;
+import com.example.salesmanagement.product.domain.商品の内容;
+import com.example.salesmanagement.product.domain.商品区分;
+import com.example.salesmanagement.product.domain.商品名;
+import com.example.salesmanagement.product.domain.温度帯;
+import com.example.salesmanagement.product.domain.税の扱い;
+import com.example.salesmanagement.shared.円未満の丸め方;
+import com.example.salesmanagement.shared.税区分;
+import com.example.salesmanagement.shared.税率区分;
+import com.example.salesmanagement.shared.販売単位;
+import com.example.salesmanagement.shared.金額;
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.util.UUID;
+import org.hamcrest.Matchers;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+
+/** 後入力の画面（S-13）。紙の控えを過去の日時と紙の金額で入力する（US-47）。 */
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("dev")
+class 販売の後入力画面Test {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private 商品の登録 商品登録;
+
+    @Autowired
+    private Clock 時計;
+
+    @Autowired
+    private JdbcTemplate jdbc;
+
+    @Test
+    @WithMockUser("staff")
+    void 開くと入力の欄と売れる商品の選択肢が出る() throws Exception {
+        String 商品 = 商品を登録する();
+
+        mockMvc.perform(get("/retail-sales/backfill"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("紙の控えの入力")))
+                .andExpect(content().string(Matchers.containsString("name=\"requestId\"")))
+                .andExpect(content().string(Matchers.containsString("value=\"" + 商品 + "\"")));
+    }
+
+    @Test
+    @WithMockUser("staff")
+    void 控えを入力すると記録して完了の表示に戻る() throws Exception {
+        String 商品 = 商品を登録する();
+        String 控え = 新しい控え番号();
+
+        mockMvc.perform(入力(UUID.randomUUID(), 控え, 商品, "1980", "1980"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrlPattern("/retail-sales/backfill?done=TS-*"));
+
+        assertThat(jdbc.queryForObject(
+                "SELECT COUNT(*) FROM \"店頭販売データ\" WHERE \"外部伝票番号\" = ? AND \"後入力\" = TRUE",
+                Integer.class, 控え)).isEqualTo(1);
+    }
+
+    @Test
+    @WithMockUser("staff")
+    void 完了の表示は販売番号を示す() throws Exception {
+        mockMvc.perform(get("/retail-sales/backfill").param("done", "TS-20300331-0001"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("TS-20300331-0001 を記録しました")));
+    }
+
+    @Test
+    @WithMockUser("staff")
+    void 同じ控え番号は断り_入力を残して直せる() throws Exception {
+        String 商品 = 商品を登録する();
+        String 控え = 新しい控え番号();
+        mockMvc.perform(入力(UUID.randomUUID(), 控え, 商品, "1980", "")).andExpect(status().is3xxRedirection());
+
+        mockMvc.perform(入力(UUID.randomUUID(), 控え, 商品, "1980", ""))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(content().string(Matchers.containsString("この控え番号はすでに入力されています")))
+                .andExpect(content().string(Matchers.containsString("value=\"" + 控え + "\"")));
+    }
+
+    @Test
+    @WithMockUser("staff")
+    void 控えの合計が違えば断る() throws Exception {
+        String 商品 = 商品を登録する();
+
+        mockMvc.perform(入力(UUID.randomUUID(), 新しい控え番号(), 商品, "1980", "2000"))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(content().string(Matchers.containsString("控えの合計（2000 円）と明細の合計（1980 円）が一致しません")));
+    }
+
+    @Test
+    @WithMockUser("staff")
+    void 明細が空なら断る() throws Exception {
+        mockMvc.perform(入力(UUID.randomUUID(), 新しい控え番号(), "", "", ""))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(content().string(Matchers.containsString("商品を加えてください")));
+    }
+
+    @Test
+    @WithMockUser("staff")
+    void 七日より前は店舗スタッフには断られる() throws Exception {
+        String 商品 = 商品を登録する();
+
+        mockMvc.perform(明細を付ける(
+                        入力する(UUID.randomUUID(), LocalDateTime.now(時計).minusDays(8), 新しい控え番号()), 商品, "1980", ""))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser("senmu")
+    void 七日より前は専務なら入力できる() throws Exception {
+        String 商品 = 商品を登録する();
+
+        mockMvc.perform(明細を付ける(
+                        入力する(UUID.randomUUID(), LocalDateTime.now(時計).minusDays(8), 新しい控え番号()), 商品, "1980", ""))
+                .andExpect(status().is3xxRedirection());
+    }
+
+    private MockHttpServletRequestBuilder 入力(UUID 要求, String 控え, String 商品, String 紙の金額, String 控えの合計) {
+        return 明細を付ける(入力する(要求, LocalDateTime.now(時計).minusDays(1), 控え), 商品, 紙の金額, 控えの合計);
+    }
+
+    private static MockHttpServletRequestBuilder 明細を付ける(
+            MockHttpServletRequestBuilder 入力, String 商品, String 紙の金額, String 控えの合計) {
+        return 入力.param("paperTotal", 控えの合計)
+                .param("lines[0].productCode", 商品)
+                .param("lines[0].quantity", 商品.isEmpty() ? "" : "1")
+                .param("lines[0].paperAmount", 紙の金額)
+                .param("lines[1].productCode", "")
+                .param("lines[1].quantity", "")
+                .param("lines[1].paperAmount", "");
+    }
+
+    private static MockHttpServletRequestBuilder 入力する(UUID 要求, LocalDateTime 日時, String 控え) {
+        return post("/retail-sales/backfill").with(csrf())
+                .param("requestId", 要求.toString())
+                .param("saleDateTime", 日時.withSecond(0).withNano(0).toString())
+                .param("receiptNumber", 控え);
+    }
+
+    private static String 新しい控え番号() {
+        return "R-" + UUID.randomUUID().toString().substring(0, 8);
+    }
+
+    private String 商品を登録する() {
+        return 商品登録.登録する(
+                new 商品の内容(
+                        new 商品名("後入力画面のテスト-" + UUID.randomUUID(), "よみ"),
+                        new 取扱区分(商品区分.加工品, 販売単位.個数売り, 温度帯.冷蔵),
+                        new 税の扱い(税区分.外税, 税率区分.軽減税率, 円未満の丸め方.切り捨て)),
+                new 単価(new 金額(1980))).商品コード().値();
+    }
+}

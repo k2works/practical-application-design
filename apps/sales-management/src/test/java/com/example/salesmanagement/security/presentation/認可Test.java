@@ -34,6 +34,8 @@ class 認可Test {
             new 要求("GET", "/api/v1/products?name=a", "店頭販売"),
             new 要求("POST", "/api/v1/retail-sales", "店頭販売"),
             new 要求("POST", "/api/v1/retail-sales/preview", "店頭販売"),
+            new 要求("GET", "/retail-sales/backfill", "後入力"),
+            new 要求("POST", "/retail-sales/backfill", "後入力"),
             new 要求("GET", "/retail-sales/cancel", "販売の取消"),
             new 要求("POST", "/retail-sales/cancel", "販売の取消"),
             new 要求("GET", "/customers", "顧客"),
@@ -59,10 +61,10 @@ class 認可Test {
             new 要求("GET", "/audit-logs", "監査ログの参照"));
 
     private static final List<String> すべての操作 = List.of(
-            "店頭販売", "販売の取消", "顧客", "提案", "案内", "商品の管理", "売上の参照", "利用者の管理", "監査ログの参照");
+            "店頭販売", "後入力", "販売の取消", "顧客", "提案", "案内", "商品の管理", "売上の参照", "利用者の管理", "監査ログの参照");
 
     private static final java.util.Map<String, Set<String>> 初期の対応 = java.util.Map.of(
-            "店舗スタッフ", Set.of("店頭販売", "販売の取消", "顧客", "提案", "案内"),
+            "店舗スタッフ", Set.of("店頭販売", "後入力", "販売の取消", "顧客", "提案", "案内"),
             "EC 担当", Set.of(),
             "卸売営業", Set.of(),
             "工場", Set.of(),
