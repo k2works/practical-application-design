@@ -6,6 +6,7 @@
       <sequence increment="1" name="売上明細_ID_seq" startValue="1"/>
       <sequence increment="1" name="変更履歴データ_ID_seq" startValue="1"/>
       <sequence increment="1" name="店頭販売データ_ID_seq" startValue="1"/>
+      <sequence increment="1" name="店頭販売取消データ_ID_seq" startValue="1"/>
       <sequence increment="1" name="店頭販売明細_ID_seq" startValue="1"/>
       <sequence increment="1" name="採番履歴データ_ID_seq" startValue="1"/>
       <sequence increment="1" name="監査ログデータ_ID_seq" startValue="1"/>
@@ -168,6 +169,7 @@
       <table name="売上データ" remarks="販路に共通の売上の見出し [append-only]" schema="public" type="TABLE">
          <column autoUpdated="true" defaultValue="nextval('&quot;売上データ_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4">
             <child column="売上ID" foreignKey="売上明細_売上ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="売上明細"/>
+            <child column="赤伝売上ID" foreignKey="店頭販売取消データ_赤伝売上ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="店頭販売取消データ"/>
          </column>
          <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="売上番号" nullable="false" remarks="採番した番号" size="20" type="varchar" typeCode="12">
             <child column="元伝票番号" foreignKey="売上データ_元伝票番号_fkey" implied="false" onDeleteCascade="false" schema="public" table="売上データ"/>
@@ -211,6 +213,7 @@
          <index name="売上データ_店頭販売ID_key" unique="true">
             <column ascending="true" name="店頭販売ID"/>
          </index>
+         <checkConstraint constraint="((&quot;伝票区分&quot; &lt;&gt; '赤伝'::&quot;伝票区分&quot;) OR (&quot;売上合計&quot; &lt;= (0)::numeric))" name="売上の赤伝は打ち消し"/>
          <checkConstraint constraint="((&quot;伝票区分&quot; = '通常'::&quot;伝票区分&quot;) OR (&quot;元伝票番号&quot; IS NOT NULL))" name="売上データ_check"/>
          <checkConstraint constraint="((&quot;店頭販売ID&quot; IS NULL) OR ((&quot;受注ID&quot; IS NULL) AND (&quot;出荷ID&quot; IS NULL)))" name="売上データ_check1"/>
       </table>
@@ -283,6 +286,7 @@
       <table name="店頭販売データ" remarks="店頭販売の見出し。確定の時点の内容 [append-only]" schema="public" type="TABLE">
          <column autoUpdated="true" defaultValue="nextval('&quot;店頭販売データ_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4">
             <child column="店頭販売ID" foreignKey="売上データ_店頭販売ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="売上データ"/>
+            <child column="店頭販売ID" foreignKey="店頭販売取消データ_店頭販売ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="店頭販売取消データ"/>
             <child column="店頭販売ID" foreignKey="店頭販売明細_店頭販売ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="店頭販売明細"/>
          </column>
          <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="店頭販売番号" nullable="false" remarks="採番した番号" size="20" type="varchar" typeCode="12"/>
@@ -324,6 +328,37 @@
          </index>
          <checkConstraint constraint="((&quot;顧客コード&quot; IS NULL) = (&quot;顧客枝番&quot; IS NULL))" name="店頭販売データ_check"/>
          <checkConstraint constraint="((&quot;外部システム&quot; IS NULL) = (&quot;外部伝票番号&quot; IS NULL))" name="店頭販売データ_check1"/>
+      </table>
+      <table name="店頭販売取消データ" remarks="店頭販売の取消。販売ごとに 1 回 [append-only]" schema="public" type="TABLE">
+         <column autoUpdated="true" defaultValue="nextval('&quot;店頭販売取消データ_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="店頭販売ID" nullable="false" remarks="取り消した販売。一意で、取消は 1 回だけ" size="10" type="int4" typeCode="4">
+            <parent column="ID" foreignKey="店頭販売取消データ_店頭販売ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="店頭販売データ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="取消理由" nullable="false" remarks="入力の誤り、客の都合、商品の誤り、その他" size="20" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="6" id="3" name="取消日時" nullable="false" remarks="取り消した日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="取消者コード" nullable="false" remarks="取り消した社員" size="10" type="varchar" typeCode="12">
+            <parent column="社員コード" foreignKey="店頭販売取消データ_取消者コード_fkey" implied="false" onDeleteCascade="false" schema="public" table="社員マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="赤伝売上ID" nullable="false" remarks="打ち消した売上（赤伝）" size="10" type="int4" typeCode="4">
+            <parent column="ID" foreignKey="店頭販売取消データ_赤伝売上ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="売上データ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="備考" nullable="true" remarks="理由の補足。その他は必須。個人情報は書かない" size="200" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="7" name="作成日時" nullable="false" remarks="作成日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="8" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="9" name="更新日時" nullable="false" remarks="最終更新日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="10" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <primaryKey column="ID" sequenceNumberInPK="1"/>
+         <index name="店頭販売取消データ_pkey" unique="true">
+            <column ascending="true" name="ID"/>
+         </index>
+         <index name="店頭販売取消データ_店頭販売ID_key" unique="true">
+            <column ascending="true" name="店頭販売ID"/>
+         </index>
+         <index name="店頭販売取消データ_赤伝売上ID_key" unique="true">
+            <column ascending="true" name="赤伝売上ID"/>
+         </index>
+         <checkConstraint constraint="(((&quot;取消理由&quot;)::text &lt;&gt; 'その他'::text) OR (&quot;備考&quot; IS NOT NULL))" name="店頭販売取消データ_check"/>
+         <checkConstraint constraint="((&quot;取消理由&quot;)::text = ANY ((ARRAY['入力の誤り'::character varying, '客の都合'::character varying, '商品の誤り'::character varying, 'その他'::character varying])::text[]))" name="店頭販売取消データ_取消理由_check"/>
       </table>
       <table name="店頭販売明細" remarks="店頭販売の明細 [append-only]" schema="public" type="TABLE">
          <column autoUpdated="true" defaultValue="nextval('&quot;店頭販売明細_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4">
@@ -477,6 +512,7 @@
             <child column="社員コード" foreignKey="利用者マスタ_社員コード_fkey" implied="false" onDeleteCascade="false" schema="public" table="利用者マスタ"/>
             <child column="担当者コード" foreignKey="売上データ_担当者コード_fkey" implied="false" onDeleteCascade="false" schema="public" table="売上データ"/>
             <child column="担当者コード" foreignKey="店頭販売データ_担当者コード_fkey" implied="false" onDeleteCascade="false" schema="public" table="店頭販売データ"/>
+            <child column="取消者コード" foreignKey="店頭販売取消データ_取消者コード_fkey" implied="false" onDeleteCascade="false" schema="public" table="店頭販売取消データ"/>
             <child column="自社担当者コード" foreignKey="顧客マスタ_自社担当者コード_fkey" implied="false" onDeleteCascade="false" schema="public" table="顧客マスタ"/>
          </column>
          <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="社員名" nullable="false" remarks="氏名" size="100" type="varchar" typeCode="12"/>
