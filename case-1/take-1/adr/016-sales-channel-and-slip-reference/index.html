@@ -3113,6 +3113,76 @@
   
   
     <li class="md-nav__item">
+      <a href="../../development/retrospective-6/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    IT6 ふりかえり
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/iteration_report-6/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    IT6 完了報告書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../development/iteration_plan-5/" class="md-nav__link">
         
   
@@ -3785,6 +3855,41 @@
     
   
     IT1 コードレビュー
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../review/sales-management_it6_review_20261216/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    IT6 コードレビュー
   
 
     
@@ -4702,6 +4807,17 @@
     <span class="md-ellipsis">
       
         決める時期と人
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        コンプライアンス
       
     </span>
   </a>
@@ -7668,6 +7784,11 @@
 <td style="text-align: left;">販路が増えるたびに、表と SQL が増える。集計が販路の数だけ複製される</td>
 </tr>
 <tr>
+<td style="text-align: left;">D</td>
+<td style="text-align: left;">元伝票の列は、種別ごとの外部キーのまま残し、<code>CHECK</code>（どれか 1 つだけが NOT NULL）で 1 つだけを持たせる</td>
+<td style="text-align: left;">外部キーが残り、整合を表が守る。ただし、販路が増えるたびに列とマイグレーションが増える。案 A と比べて、列の数を取るか、整合の守り方を取るかの判断になる</td>
+</tr>
+<tr>
 <td style="text-align: left;">C</td>
 <td style="text-align: left;">販路ごとに売上の表を分ける</td>
 <td style="text-align: left;">販路をまたぐ集計に、UNION が要る。赤伝・黒伝の規則が、表の数だけ複製される</td>
@@ -7682,8 +7803,14 @@
 </ul>
 <h2 id="_6">決める時期と人<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Phase 2 の最初の Bolt の前。開発者が、案 A・B・C から選ぶ。</li>
+<li>Phase 2 の最初の Bolt の前。開発者が、案 A・B・C・D から選ぶ。</li>
 <li>この ADR は、決まるまで <code>draft</code> のままにする。</li>
+</ul>
+<h2 id="_7">コンプライアンス<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h2>
+<ul>
+<li>決まったら、売上の SQL とメソッド名から <code>直営小売</code> が消えていることを、検索で確かめる。</li>
+<li>元の伝票の存在を、売上を起こす処理が守っていることを、PostgreSQL のテストで確かめる。</li>
+<li>販路ごとに、売上を起こす側（retail、卸売、EC）が増えるので、ADR-015 の「決めた向き」の表（<code>ArchitectureRules</code> の <code>許す向き</code>）に与える影響を、決めるときに書く。</li>
 </ul>
 
 
