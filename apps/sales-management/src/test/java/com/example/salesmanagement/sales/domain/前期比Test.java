@@ -39,6 +39,20 @@ class 前期比Test {
     }
 
     @Test
+    void 比率は今期が前期の何パーセントかで見せる() {
+        assertThat(new 前期比(105_000, 100_000).比率の表示()).isEqualTo("105%");
+        assertThat(new 前期比(96_500, 100_000).比率の表示()).isEqualTo("96.5%");
+        assertThat(new 前期比(100, 100).比率の表示()).isEqualTo("100%");
+        assertThat(new 前期比(4, 3).比率の表示()).isEqualTo("133.3%");
+        assertThat(new 前期比(0, 100).比率の表示()).isEqualTo("0%");
+    }
+
+    @Test
+    void 前期が0のときは比率を出さない() {
+        assertThat(new 前期比(5_000, 0).比率の表示()).isEqualTo("前期なし");
+    }
+
+    @Test
     void 前期が0のときは比べられない() {
         前期比 比 = new 前期比(5_000, 0);
 

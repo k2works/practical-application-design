@@ -9,7 +9,7 @@ import org.jmolecules.ddd.annotation.ValueObject;
 
 /**
  * 売上を見る期間。開始と終了を含む。日・週（月曜始まり）・月・任意で作る（US-20、IT5 Q6）。
- * 前期は、直前の同じ長さの期間とする。
+ * 前期は、日なら前の週の同じ曜日、月なら前の月、それ以外は直前の同じ長さの期間とする。
  */
 @ValueObject
 public record 集計期間(LocalDate 開始, LocalDate 終了) {
@@ -54,9 +54,38 @@ public record 集計期間(LocalDate 開始, LocalDate 終了) {
         return (int) (ChronoUnit.DAYS.between(開始, 終了) + 1);
     }
 
-    /** 直前の、同じ長さの期間。 */
+    /**
+     * 比べる相手の期間。日は前の週の同じ曜日、月は前の月（日数が違っても月どうし）、
+     * 週と任意の期間は直前の同じ長さの期間（Q13）。
+     */
     public 集計期間 前の期間() {
+        if (日である()) {
+            return 日(開始.minusWeeks(1));
+        }
+        if (月である()) {
+            return 月(開始.minusMonths(1));
+        }
         return new 集計期間(開始.minusDays(日数()), 開始.minusDays(1));
+    }
+
+    /** 比べる相手の名前。日と週は「前週比」、月は「前月比」、任意の期間は「前期比」。 */
+    public String 比べる名前() {
+        if (日である() || 週である()) {
+            return "前週比";
+        }
+        return 月である() ? "前月比" : "前期比";
+    }
+
+    private boolean 日である() {
+        return 開始.equals(終了);
+    }
+
+    private boolean 週である() {
+        return 開始.getDayOfWeek() == DayOfWeek.MONDAY && 日数() == 7;
+    }
+
+    private boolean 月である() {
+        return 開始.getDayOfMonth() == 1 && 終了.equals(開始.with(TemporalAdjusters.lastDayOfMonth()));
     }
 
     private static void 必須(LocalDate 日) {

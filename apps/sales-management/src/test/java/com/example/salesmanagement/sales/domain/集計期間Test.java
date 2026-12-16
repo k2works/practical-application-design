@@ -54,12 +54,61 @@ class 集計期間Test {
     }
 
     @Test
-    void 月の前期は同じ日数だけ前になる() {
-        // 3 月は 31 日。直前の 31 日は 2030-01-29 から 2030-02-28
+    void 月の前期は前の月になる() {
+        // 3 月は 31 日、前の月の 2 月は 28 日
         集計期間 前 = 集計期間.月(LocalDate.of(2030, 3, 10)).前の期間();
 
-        assertThat(前.日数()).isEqualTo(31);
+        assertThat(前.開始()).isEqualTo(LocalDate.of(2030, 2, 1));
         assertThat(前.終了()).isEqualTo(LocalDate.of(2030, 2, 28));
+    }
+
+    @Test
+    void 閏年の2月は29日までが前の月になる() {
+        集計期間 前 = 集計期間.月(LocalDate.of(2032, 3, 1)).前の期間();
+
+        assertThat(前.開始()).isEqualTo(LocalDate.of(2032, 2, 1));
+        assertThat(前.終了()).isEqualTo(LocalDate.of(2032, 2, 29));
+    }
+
+    @Test
+    void 年またぎの月の前期は前の年の12月になる() {
+        集計期間 前 = 集計期間.月(LocalDate.of(2031, 1, 15)).前の期間();
+
+        assertThat(前.開始()).isEqualTo(LocalDate.of(2030, 12, 1));
+        assertThat(前.終了()).isEqualTo(LocalDate.of(2030, 12, 31));
+    }
+
+    @Test
+    void 日の前期は前の週の同じ曜日になる() {
+        // 2030-04-03 は水曜。前の週の水曜は 2030-03-27
+        集計期間 前 = 集計期間.日(LocalDate.of(2030, 4, 3)).前の期間();
+
+        assertThat(前.開始()).isEqualTo(LocalDate.of(2030, 3, 27));
+        assertThat(前.終了()).isEqualTo(LocalDate.of(2030, 3, 27));
+        assertThat(前.開始().getDayOfWeek()).isEqualTo(LocalDate.of(2030, 4, 3).getDayOfWeek());
+    }
+
+    @Test
+    void 年またぎの日の前期は前の年の同じ曜日になる() {
+        集計期間 前 = 集計期間.日(LocalDate.of(2031, 1, 3)).前の期間();
+
+        assertThat(前.開始()).isEqualTo(LocalDate.of(2030, 12, 27));
+    }
+
+    @Test
+    void 比べる相手の名前は期間の種類で決まる() {
+        assertThat(集計期間.日(LocalDate.of(2030, 4, 3)).比べる名前()).isEqualTo("前週比");
+        assertThat(集計期間.週(LocalDate.of(2030, 4, 3)).比べる名前()).isEqualTo("前週比");
+        assertThat(集計期間.月(LocalDate.of(2030, 4, 3)).比べる名前()).isEqualTo("前月比");
+        assertThat(集計期間.任意(LocalDate.of(2030, 4, 3), LocalDate.of(2030, 4, 12)).比べる名前()).isEqualTo("前期比");
+    }
+
+    @Test
+    void 任意の期間は直前の同じ長さの期間と比べる() {
+        集計期間 前 = 集計期間.任意(LocalDate.of(2030, 4, 3), LocalDate.of(2030, 4, 12)).前の期間();
+
+        assertThat(前.開始()).isEqualTo(LocalDate.of(2030, 3, 24));
+        assertThat(前.終了()).isEqualTo(LocalDate.of(2030, 4, 2));
     }
 
     @Test
@@ -108,12 +157,12 @@ class 集計期間Test {
     }
 
     @Test
-    void 三十日の月の前期は直前の30日になる() {
-        // 4 月は 30 日。直前の 30 日は 2030-03-02 から 2030-03-31
+    void 三十日の月の前期は31日の月全体になる() {
+        // 4 月は 30 日、前の月の 3 月は 31 日。日数が違っても、月どうしで比べる
         集計期間 前 = 集計期間.月(LocalDate.of(2030, 4, 15)).前の期間();
 
-        assertThat(前.日数()).isEqualTo(30);
-        assertThat(前.開始()).isEqualTo(LocalDate.of(2030, 3, 2));
+        assertThat(前.日数()).isEqualTo(31);
+        assertThat(前.開始()).isEqualTo(LocalDate.of(2030, 3, 1));
         assertThat(前.終了()).isEqualTo(LocalDate.of(2030, 3, 31));
     }
 }

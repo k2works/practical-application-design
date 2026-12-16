@@ -66,12 +66,12 @@ class 売上画面Test {
         String 加工品 = 商品を登録する(商品区分.加工品, 販売単位.個数売り);
         仕込む(食肉, 日);
         仕込む(加工品, 日);
-        仕込む(加工品, 日.minusDays(1));
+        仕込む(加工品, 日.minusWeeks(1));
 
         mockMvc.perform(get("/sales-dashboard").param("unit", "day").param("date", 日.toString()))
                 .andExpect(status().isOk())
                 .andExpect(content().string(Matchers.containsString("1,728 円")))
-                .andExpect(content().string(Matchers.containsString("前期比 +100.0%")))
+                .andExpect(content().string(Matchers.containsString("前週比 200%")))
                 .andExpect(content().string(Matchers.containsString("商品区分別")))
                 .andExpect(content().string(Matchers.containsString("食肉")))
                 .andExpect(content().string(Matchers.containsString("加工品")))

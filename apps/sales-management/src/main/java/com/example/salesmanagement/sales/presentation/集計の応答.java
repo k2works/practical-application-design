@@ -17,6 +17,10 @@ public record 集計の応答(
         long change,
         String changeRate,
         boolean comparable,
+        String comparisonLabel,
+        String ratio,
+        String previousFrom,
+        String previousTo,
         boolean reconciled,
         List<区分> categories,
         List<商品> products) {
@@ -45,6 +49,10 @@ public record 集計の応答(
                 比.増減(),
                 比.表示(),
                 比.比べられる(),
+                集計.期間().比べる名前(),
+                比.比率の表示(),
+                集計.期間().前の期間().開始().toString(),
+                集計.期間().前の期間().終了().toString(),
                 集計.一致している(),
                 集計.区分別().stream().map(集計の応答::区分にする).toList(),
                 集計.表示する商品別().stream().map(集計の応答::商品にする).toList());

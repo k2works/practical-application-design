@@ -71,7 +71,7 @@ class PostgresSalesSummaryTest {
         仕込む(食肉, 日);
         仕込む(加工品, 日);
         String 取り消す = 仕込む(加工品, 日);
-        仕込む(食肉, 日.minusDays(1));
+        仕込む(食肉, 日.minusWeeks(1));
         取り消す(取り消す, 日);
 
         売上の集計 集計 = 照会.照会する(集計期間.日(日));

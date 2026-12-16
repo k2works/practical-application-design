@@ -136,6 +136,10 @@ class 売上集計APITest {
                 .andExpect(jsonPath("$.previousTotal").value(864))
                 .andExpect(jsonPath("$.change").value(864))
                 .andExpect(jsonPath("$.changeRate").value("+100.0%"))
+                .andExpect(jsonPath("$.comparisonLabel").value("前週比"))
+                .andExpect(jsonPath("$.ratio").value("200%"))
+                .andExpect(jsonPath("$.previousFrom").value("2040-06-25"))
+                .andExpect(jsonPath("$.previousTo").value("2040-07-01"))
                 .andExpect(jsonPath("$.comparable").value(true));
     }
 
@@ -148,7 +152,11 @@ class 売上集計APITest {
                 .andExpect(jsonPath("$.to").value("2041-03-31"))
                 .andExpect(jsonPath("$.total").value(864))
                 .andExpect(jsonPath("$.comparable").value(false))
-                .andExpect(jsonPath("$.changeRate").value("前期なし"));
+                .andExpect(jsonPath("$.changeRate").value("前期なし"))
+                .andExpect(jsonPath("$.comparisonLabel").value("前月比"))
+                .andExpect(jsonPath("$.ratio").value("前期なし"))
+                .andExpect(jsonPath("$.previousFrom").value("2041-02-01"))
+                .andExpect(jsonPath("$.previousTo").value("2041-02-28"));
     }
 
     @Test

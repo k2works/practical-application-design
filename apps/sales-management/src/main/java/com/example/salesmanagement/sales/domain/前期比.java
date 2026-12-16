@@ -29,6 +29,13 @@ public record 前期比(long 今期, long 前期) {
                 .divide(BigDecimal.valueOf(前期).abs(), 割合の小数桁, RoundingMode.HALF_UP));
     }
 
+    /** 今期が前期の何パーセントか（例：105%、96.5%）。小数第 1 位で四捨五入し、末尾の 0 は書かない。前期が 0 なら「前期なし」。 */
+    public String 比率の表示() {
+        return 割合()
+                .map(割合 -> 割合.add(百).stripTrailingZeros().toPlainString() + "%")
+                .orElse("前期なし");
+    }
+
     /** 画面に出す文字。増えたら「+」、減ったら「-」、変わらなければ符号なし。 */
     public String 表示() {
         return 割合().map(割合 -> 符号(割合) + 割合.abs().toPlainString() + "%").orElse("前期なし");
