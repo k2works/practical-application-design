@@ -4,7 +4,7 @@ title: "リリース計画 - B 社 販売管理システム Phase 1（MVP）"
 description: "Phase 1（US-01〜26）を 7 つの Unit に分け、ウォーキングスケルトンを先頭にした 5 回のイテレーションとリリース準備で、2027-04-23 の MVP リリースを目指す計画案。Phase 0 は 2026-12〜2027-01。"
 tags: [plan, release, phase1]
 status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T01:54:17Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T02:06:50Z }
 sources:
   - id: user-story
     resource: /requirements/user_story.md
@@ -175,7 +175,7 @@ gantt
 | IT1 | 8 | 8（一部実装） | 0 件（US-22・01・04・11・19 と US-02 の一部を実装） | 完了（[完了報告書](iteration_report-1.md)） |
 | IT2 | 25 | 10（範囲は実装済み。受入条件をすべて満たした分） | US-01、US-23 の 2 件 | クローズ（[完了報告書](iteration_report-2.md)）。見直し点 2 は判断待ち |
 | IT3 | 26 | 4 件分（US-08・09 は一部。販売への引き継ぎ、提案履歴、取消の表示が残る） | US-02、03、04、07 の 4 件 | クローズ（[完了報告書](iteration_report-3.md)。2026-12-15 に承認） |
-| IT4 | 21 | US-11〜14、19（一部）。US-08・09 の引き継ぎ | 計量売り、顧客の紐づけ、取消の画面と赤伝 | クローズ（[完了報告書](iteration_report-4.md)。2026-12-16 に承認） |
+| IT4 | 21 | 4 件分（US-19 は一部。US-08・09 の引き継ぎも完了） | US-11、12、13、14 の 4 件 | クローズ（[完了報告書](iteration_report-4.md)。2026-12-16 に承認） |
 | IT5 | — | — | — | 未着手 |
 
 - Phase 1 の 26 ストーリーのうち、受入条件をすべて満たしたのは US-01 と US-23 です。残りは 104 参考 SP です。

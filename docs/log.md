@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-16
+* **Update**: [release_plan](/development/release_plan.md) を更新（claude-code/claude-sonnet-5-5）
 * **Verification**: [sales-management_it4_review_20261216](/review/sales-management_it4_review_20261216.md) を human:k2works が検証
 * **Verification**: [retrospective-4](/development/retrospective-4.md) を human:k2works が検証
 * **Verification**: [iteration_report-4](/development/iteration_report-4.md) を human:k2works が検証
