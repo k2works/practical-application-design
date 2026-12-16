@@ -123,8 +123,9 @@ class マニュアルのキャプチャ {
             撮影(page, "/products", "02-products.png");
             撮影(page, "/users", "06-users.png");
             撮影(page, "/sales-dashboard?unit=day&date=" + LocalDate.now(時計), "08-sales.png");
+            撮影(page, "/audit-logs", "10-audit-logs.png");
         });
-        撮れている("02-products.png", "06-users.png", "08-sales.png");
+        撮れている("02-products.png", "06-users.png", "08-sales.png", "10-audit-logs.png");
     }
 
     private void 撮れている(String... ファイル名) throws java.io.IOException {

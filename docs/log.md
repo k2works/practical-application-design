@@ -1,6 +1,10 @@
 # Docs Update Log
 
 ## 2026-12-16
+* **Update**: [付録B-トラブルシューティング](/manual/付録B-トラブルシューティング.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [10-監査ログ](/manual/10-監査ログ.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [bolt_43-1_plan](/development/bolt_43-1_plan.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [00-はじめに](/manual/00-はじめに.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [bolt_42-2_plan](/development/bolt_42-2_plan.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [016-sales-channel-and-slip-reference](/adr/016-sales-channel-and-slip-reference.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [015-retail-owns-product-search-and-shared-customer-number](/adr/015-retail-owns-product-search-and-shared-customer-number.md) を更新（claude-code/claude-sonnet-5-5）

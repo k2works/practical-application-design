@@ -24,7 +24,7 @@
 | IT2 | [Bolt 計画](iteration_plan-2.md)、[Bolt 13-1](bolt_13-1_plan.md)、[Bolt 13-2](bolt_13-2_plan.md)、[Bolt 14-1](bolt_14-1_plan.md)、[Bolt 14-2](bolt_14-2_plan.md)、[Bolt 15-1](bolt_15-1_plan.md)、[Bolt 16-1](bolt_16-1_plan.md)、[Bolt 16-2](bolt_16-2_plan.md)、[Bolt 17-1](bolt_17-1_plan.md)、[Bolt 17-2](bolt_17-2_plan.md)、[Bolt 18-1](bolt_18-1_plan.md)、[Bolt 19-1](bolt_19-1_plan.md)、[Bolt 21](bolt_21_plan.md) | [ふりかえり](retrospective-2.md) | [完了報告書](iteration_report-2.md) | クローズ |
 | IT4 | [Bolt 計画](iteration_plan-4.md)、[Bolt 30-1](bolt_30-1_plan.md)、[Bolt 30-2](bolt_30-2_plan.md)、[Bolt 30-3](bolt_30-3_plan.md)、[Bolt 31-1](bolt_31-1_plan.md)、[Bolt 31-2](bolt_31-2_plan.md)、[Bolt 32-1](bolt_32-1_plan.md)、[Bolt 32-2](bolt_32-2_plan.md)、[Bolt 33-1](bolt_33-1_plan.md)、[Bolt 33-2](bolt_33-2_plan.md) | [ふりかえり](retrospective-4.md) | [完了報告書](iteration_report-4.md) | クローズ |
 | IT5 | [Bolt 計画](iteration_plan-5.md)、[Bolt 34-1](bolt_34-1_plan.md)、[Bolt 34-2](bolt_34-2_plan.md)、[Bolt 35-1](bolt_35-1_plan.md)、[Bolt 36-1](bolt_36-1_plan.md)、[Bolt 36-2](bolt_36-2_plan.md)、[Bolt 36-3](bolt_36-3_plan.md)、[Bolt 37-1](bolt_37-1_plan.md)、[Bolt 37-2](bolt_37-2_plan.md)、[Bolt 38-1](bolt_38-1_plan.md)、[Bolt 38-2](bolt_38-2_plan.md)、[Bolt 39-1](bolt_39-1_plan.md) | [ふりかえり](retrospective-5.md) | [完了報告書](iteration_report-5.md) | クローズ |
-| IT6 | [Bolt 計画](iteration_plan-6.md)、[Bolt 40-1](bolt_40-1_plan.md)、[Bolt 41-1](bolt_41-1_plan.md)、[Bolt 41-2](bolt_41-2_plan.md)、[Bolt 42-1](bolt_42-1_plan.md)、[Bolt 42-2](bolt_42-2_plan.md) | — | — | 実施中 |
+| IT6 | [Bolt 計画](iteration_plan-6.md)、[Bolt 40-1](bolt_40-1_plan.md)、[Bolt 41-1](bolt_41-1_plan.md)、[Bolt 41-2](bolt_41-2_plan.md)、[Bolt 42-1](bolt_42-1_plan.md)、[Bolt 42-2](bolt_42-2_plan.md)、[Bolt 43-1](bolt_43-1_plan.md) | — | — | 実施中 |
 | IT3 | [Bolt 計画](iteration_plan-3.md)、[Bolt 23-1](bolt_23-1_plan.md)、[Bolt 24-2](bolt_24-2_plan.md)、[Bolt 25-1](bolt_25-1_plan.md)、[Bolt 25-2](bolt_25-2_plan.md)、[Bolt 26-1](bolt_26-1_plan.md)、[Bolt 27-1](bolt_27-1_plan.md)、[Bolt 27-2](bolt_27-2_plan.md)、[Bolt 28-1](bolt_28-1_plan.md)、[Bolt 29-1](bolt_29-1_plan.md) | [ふりかえり](retrospective-3.md) | [完了報告書](iteration_report-3.md) | クローズ |
 
 ### 進捗サマリー
@@ -86,3 +86,4 @@
 * [Bolt 41-2 ステップ計画 - 監査ログの画面（S-12）](./bolt_41-2_plan.md) - IT6 の Bolt 41-2。専務が期間・利用者・操作・対象で監査ログを絞り込み、CSV を出力する画面。
 * [Bolt 42-1 ステップ計画 - IT5 レビューの残りの返済](./bolt_42-1_plan.md) - IT6 の Bolt 42-1。業務ルール違反の応答と権限違反の拒否の複製を解消し、提案履歴の閲覧を監査に残す。
 * [Bolt 42-2 ステップ計画 - コンテキスト間の参照の基準と販路の ADR 案](./bolt_42-2_plan.md) - IT6 の Bolt 42-2。直接参照を許す向きを ADR-015 に決め、ArchUnit で守らせる。ADR-016（案）。
+* [Bolt 43-1 ステップ計画 - マニュアル（監査ログ、付録 B）](./bolt_43-1_plan.md) - IT6 の Bolt 43-1。監査ログの章と、症状から引く付録 B。

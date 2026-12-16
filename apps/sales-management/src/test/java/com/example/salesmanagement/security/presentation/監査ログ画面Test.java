@@ -48,7 +48,7 @@ class 監査ログ画面Test {
                 .andExpect(content().string(Matchers.containsString(今日.minusDays(6).toString())))
                 .andExpect(content().string(Matchers.containsString("CT-FIRST")))
                 .andExpect(content().string(Matchers.containsString("CT-LAST")))
-                .andExpect(content().string(Matchers.containsString(今日 + "T09:30:05")))
+                .andExpect(content().string(Matchers.containsString(今日 + " 09:30:05")))
                 .andExpect(content().string(Matchers.not(Matchers.containsString("CT-OLD"))))
                 .andReturn().getResponse().getContentAsString();
 
