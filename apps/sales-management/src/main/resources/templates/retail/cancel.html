@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>販売の取消 - B 社 販売管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/menu.css}">
+  <style>
+    body { font-family: sans-serif; margin: 0; padding-left: 1rem; padding-right: 1rem; }
+    button, input, select, textarea { min-height: 3rem; font-size: 1.125rem; }
+    table { border-collapse: collapse; margin: 1rem 0; }
+    th, td { border: 1px solid #888; padding: 0.5rem 0.75rem; }
+    td.number { text-align: right; }
+    .error { color: #a40000; font-weight: bold; }
+    .done { font-weight: bold; }
+  </style>
+</head>
+<body>
+  <header th:replace="~{security/menu :: menu}"></header>
+  <main>
+    <h1>販売の取消</h1>
+    <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
+    <p class="done" role="status" th:if="${cancelled}" th:text="${cancelled} + ' を取り消しました。売上は打ち消されました。'"></p>
+    <form th:if="${canPickDate}" th:action="@{/retail-sales/cancel}" method="get">
+      <label>日付 <input type="date" name="date" th:value="${date}"></label>
+      <button type="submit">この日の販売を出す</button>
+    </form>
+    <section>
+      <h2 th:text="${date.equals(today)} ? '本日の販売' : ${date} + ' の販売'"></h2>
+      <p role="status" th:if="${rows.無い()}">この日の販売はありません。</p>
+      <table th:if="${!rows.無い()}">
+        <thead>
+          <tr><th>店頭販売番号</th><th>時刻</th><th>顧客</th><th>合計（税込）</th><th>状態</th><th></th></tr>
+        </thead>
+        <tbody>
+          <tr th:each="行 : ${rows}">
+            <td th:text="${行.番号()}"></td>
+            <td th:text="${#temporals.format(行.販売日時(), 'HH:mm')}"></td>
+            <td th:text="${行.顧客().orElse('匿名')}"></td>
+            <td class="number" th:text="${#numbers.formatInteger(行.合計(), 1, 'COMMA')} + ' 円'"></td>
+            <td th:text="${行.取消済み()} ? '取消済み' : '確定'"></td>
+            <td>
+              <a th:if="${!行.取消済み()}"
+                 th:href="@{/retail-sales/cancel(date=${date}, selected=${行.番号()})}"
+                 th:attr="aria-label='選ぶ ' + ${行.番号()}">選ぶ</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+    <section th:if="${selected}">
+      <h2>取り消す販売：<span th:text="${selected}"></span></h2>
+      <form th:action="@{/retail-sales/cancel}" method="post">
+        <input type="hidden" name="number" th:value="${selected}">
+        <input type="hidden" name="date" th:value="${date}">
+        <label>取消の理由
+          <select name="reason" required>
+            <option value="" selected disabled>選んでください</option>
+            <option th:each="理由 : ${reasons}" th:value="${理由}" th:text="${理由}"></option>
+          </select>
+        </label>
+        <label>備考（理由がその他のときは必須）
+          <input type="text" name="note" maxlength="200" autocomplete="off">
+        </label>
+        <p>備考に、お客様の氏名や電話番号は書かないでください。</p>
+        <a th:href="@{/retail-sales/cancel(date=${date})}">戻る</a>
+        <button type="submit">取り消す</button>
+      </form>
+    </section>
+    <p>正しい内容は、<a th:href="@{/retail-sales}">販売の画面</a>から記録し直してください。</p>
+  </main>
+</body>
+</html>

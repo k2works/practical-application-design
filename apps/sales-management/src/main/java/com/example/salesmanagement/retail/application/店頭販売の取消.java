@@ -30,6 +30,6 @@ public class 店頭販売の取消 {
     @Transactional
     public void 取り消す(String 販売番号, 販売の取消 内容) {
         取消の対象 対象 = 許可.確かめる(販売番号);
-        記録先.記録する(new 取消の記録(対象.販売ID(), 内容, LocalDateTime.now(時計), 操作者.社員コード()));
+        記録先.記録する(new 取消の記録(対象.販売ID(), 内容, LocalDateTime.now(時計), 操作者.社員コード()), 販売番号);
     }
 }

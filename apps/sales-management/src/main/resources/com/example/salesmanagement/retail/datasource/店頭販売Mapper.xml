@@ -102,6 +102,26 @@
     </constructor>
   </resultMap>
 
+  <resultMap id="販売の概要の対応" type="com.example.salesmanagement.retail.datasource.販売の概要の行">
+    <constructor>
+      <arg column="番号" javaType="java.lang.String"/>
+      <arg column="販売日時" javaType="java.time.LocalDateTime"/>
+      <arg column="顧客コード" javaType="java.lang.String"/>
+      <arg column="合計" javaType="_long"/>
+      <arg column="取消済み" javaType="_boolean"/>
+    </constructor>
+  </resultMap>
+
+  <select id="その日の販売" resultMap="販売の概要の対応">
+    SELECT s."店頭販売番号" AS 番号, s."販売日時" AS 販売日時, s."顧客コード" AS 顧客コード,
+      CAST(s."販売合計" AS BIGINT) AS 合計,
+      EXISTS (SELECT 1 FROM "店頭販売取消データ" c WHERE c."店頭販売ID" = s."ID") AS 取消済み
+    FROM "店頭販売データ" s
+    WHERE s."販売日" = #{日}
+    ORDER BY s."販売日時" DESC
+    LIMIT 200
+  </select>
+
   <select id="取消の対象を探す" resultMap="取消の対象の対応">
     SELECT s."ID" AS ID, s."販売日" AS 販売日,
       EXISTS (SELECT 1 FROM "店頭販売取消データ" c WHERE c."店頭販売ID" = s."ID") AS 取消済み

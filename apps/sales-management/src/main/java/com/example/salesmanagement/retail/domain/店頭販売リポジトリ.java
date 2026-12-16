@@ -1,6 +1,7 @@
 package com.example.salesmanagement.retail.domain;
 
 import com.example.salesmanagement.shared.annotation.livingdocument.MustSee;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.UUID;
@@ -17,6 +18,9 @@ public interface 店頭販売リポジトリ {
     店頭販売の記録先 登録する(店頭販売 店頭販売);
 
     Optional<記録した販売> 探す(UUID 確定要求ID);
+
+    /** 指定した日の販売を、新しい順に返す。 */
+    販売の一覧 その日の販売(LocalDate 日);
 
     /** 取り消す販売を、番号で探す。 */
     Optional<取消の対象> 取消の対象を探す(String 販売番号);

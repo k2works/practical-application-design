@@ -15,6 +15,7 @@ final class 画面の権限 {
             post("/api/v1/retail-sales", 操作.店頭販売),
             post("/api/v1/retail-sales/preview", 操作.店頭販売),
             get("/retail-sales/cancel", 操作.販売の取消),
+            post("/retail-sales/cancel", 操作.販売の取消),
             get("/customers/**", 操作.顧客),
             get("/proposals", 操作.提案),
             get("/campaigns", 操作.案内),

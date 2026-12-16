@@ -1,0 +1,44 @@
+package com.example.salesmanagement.testsupport;
+
+import java.time.LocalDateTime;
+import java.util.UUID;
+import org.springframework.jdbc.core.JdbcTemplate;
+
+/**
+ * 指定した日時に確定した販売と、その売上を直接入れる。取消の確かめで、前日の販売のように、画面から作れない状態を用意する。
+ * 個数売り 1 個 800 円（外税 8%）の販売を、担当者 EMP-002 で 1 件作る。
+ */
+public final class 販売の仕込み {
+
+    private 販売の仕込み() {
+    }
+
+    /** 店頭販売番号を返す。 */
+    public static String 仕込む(JdbcTemplate jdbc, String 商品コード, LocalDateTime 日時) {
+        String 番号 = "TS-" + UUID.randomUUID().toString().substring(0, 15);
+        jdbc.update("INSERT INTO \"店頭販売データ\" (\"店頭販売番号\", \"販売日\", \"販売日時\", \"担当者コード\","
+                + " \"販売金額\", \"消費税額\", \"販売合計\", \"確定要求ID\", \"作成者\", \"更新者\")"
+                + " VALUES (?, CAST(? AS DATE), ?, 'EMP-002', 800, 64, 864, ?, 't', 't')",
+                番号, 日時.toLocalDate().toString(), 日時, UUID.randomUUID());
+        jdbc.update("INSERT INTO \"店頭販売明細\" (\"店頭販売ID\", \"行番号\", \"商品コード\", \"商品名\", \"販売単位\","
+                + " \"数量\", \"単位\", \"単価\", \"金額\", \"税区分\", \"消費税率\", \"消費税額\", \"作成者\", \"更新者\")"
+                + " VALUES ((SELECT \"ID\" FROM \"店頭販売データ\" WHERE \"店頭販売番号\" = ?), 1, ?, '仕込みの商品',"
+                + " CAST('個数売り' AS \"販売単位\"), 1, '個', 800, 800, CAST('外税' AS \"税区分\"), 8, 64, 't', 't')",
+                番号, 商品コード);
+        String 売上番号 = "S-" + 番号.substring(3);
+        jdbc.update("INSERT INTO \"売上データ\" (\"売上番号\", \"売上日\", \"販路\", \"伝票区分\", \"店頭販売ID\","
+                + " \"担当者コード\", \"売上金額\", \"消費税額\", \"売上合計\", \"ステータス\", \"作成者\", \"更新者\")"
+                + " VALUES (?, CAST(? AS DATE), CAST('直営小売' AS \"販路\"), CAST('通常' AS \"伝票区分\"),"
+                + " (SELECT \"ID\" FROM \"店頭販売データ\" WHERE \"店頭販売番号\" = ?), 'EMP-002', 800, 64, 864,"
+                + " CAST('計上済' AS \"売上ステータス\"), 't', 't')",
+                売上番号, 日時.toLocalDate().toString(), 番号);
+        jdbc.update("INSERT INTO \"売上明細\" (\"売上ID\", \"行番号\", \"店頭販売明細ID\", \"商品コード\", \"商品名\","
+                + " \"売上数量\", \"単位\", \"単価\", \"金額\", \"税区分\", \"消費税率\", \"消費税額\", \"作成者\", \"更新者\")"
+                + " VALUES ((SELECT \"ID\" FROM \"売上データ\" WHERE \"売上番号\" = ?), 1,"
+                + " (SELECT d.\"ID\" FROM \"店頭販売明細\" d JOIN \"店頭販売データ\" s ON s.\"ID\" = d.\"店頭販売ID\""
+                + " WHERE s.\"店頭販売番号\" = ?), ?, '仕込みの商品', 1, '個', 800, 800,"
+                + " CAST('外税' AS \"税区分\"), 8, 64, 't', 't')",
+                売上番号, 番号, 商品コード);
+        return 番号;
+    }
+}

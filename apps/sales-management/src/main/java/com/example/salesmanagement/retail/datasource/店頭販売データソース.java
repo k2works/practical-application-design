@@ -13,6 +13,8 @@ import com.example.salesmanagement.retail.domain.記録した明細;
 import com.example.salesmanagement.retail.domain.店頭販売番号;
 import com.example.salesmanagement.retail.domain.記録した販売;
 import com.example.salesmanagement.retail.domain.販売の金額;
+import com.example.salesmanagement.retail.domain.販売の一覧;
+import com.example.salesmanagement.retail.domain.販売の概要;
 import com.example.salesmanagement.retail.domain.販売回数;
 import com.example.salesmanagement.retail.domain.販売明細;
 import com.example.salesmanagement.shared.annotation.livingdocument.GuidedTour;
@@ -21,6 +23,7 @@ import com.example.salesmanagement.shared.商品コード;
 import com.example.salesmanagement.shared.操作者の提供;
 import com.example.salesmanagement.shared.金額;
 import com.example.salesmanagement.shared.顧客番号;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -57,6 +60,13 @@ public class 店頭販売データソース implements 店頭販売リポジト�
         }
         long 販売ID = mapper.販売のID(店頭販売.番号().値());
         return new 店頭販売の記録先(販売ID, new 記録した明細(mapper.明細のID(販売ID)));
+    }
+
+    @Override
+    public 販売の一覧 その日の販売(LocalDate 日) {
+        return new 販売の一覧(mapper.その日の販売(日).stream()
+                .map(行 -> new 販売の概要(行.番号(), 行.販売日時(), 行.顧客コード(), 行.合計(), 行.取消済み()))
+                .toList());
     }
 
     @Override

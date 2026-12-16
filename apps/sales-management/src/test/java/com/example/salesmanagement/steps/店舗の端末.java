@@ -131,6 +131,12 @@ final class 店舗の端末 {
         return 商品.path("productCode").asString();
     }
 
+    /** 取消の画面で、販売を選んで理由つきで取り消す。成功は 302、権限がなければ 403。 */
+    HttpResponse<String> 取り消す(String 販売番号, String 理由) throws IOException, InterruptedException {
+        return フォームを送る("/retail-sales/cancel?selected=" + encode(販売番号), "/retail-sales/cancel",
+                Map.of("number", 販売番号, "reason", 理由));
+    }
+
     /** 販売を確定する。同じ確定要求 ID と内容で呼ぶと、再送になる。 */
     JsonNode 販売を確定する(String 確定要求ID, String 商品コード, int 個数) throws IOException, InterruptedException {
         var body = json.createObjectNode().put("requestId", 確定要求ID);

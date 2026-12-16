@@ -2,12 +2,15 @@ package com.example.salesmanagement.steps;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.example.salesmanagement.testsupport.販売の仕込み;
 import io.cucumber.java.ja.かつ;
 import io.cucumber.java.ja.ならば;
 import io.cucumber.java.ja.もし;
 import io.cucumber.java.ja.前提;
 import java.io.IOException;
 import java.net.http.HttpResponse;
+import java.time.Clock;
+import java.time.LocalDateTime;
 import java.util.Objects;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,6 +34,11 @@ public class 店頭販売Steps {
     private String 商品コード;
     private JsonNode 販売;
     private HttpResponse<String> 画面;
+    private HttpResponse<String> 取消の応答;
+    private String 販売番号;
+
+    @Autowired
+    private Clock 時計;
 
     @前提("専務がログインしている")
     public void 専務がログインしている() throws IOException, InterruptedException {
@@ -125,6 +133,71 @@ public class 店頭販売Steps {
     public void ログインの画面が表示される() {
         assertThat(画面.statusCode()).as("ログインせずに開いた GET /retail-sales").isEqualTo(302);
         assertThat(画面.headers().firstValue("Location").orElse("")).endsWith("/login");
+    }
+
+    @前提("店舗スタッフが当日の販売を確定している")
+    public void 当日の販売を確定している() throws IOException, InterruptedException {
+        専務がログインしている();
+        加工品を登録している("取消のベーコン", 800);
+        店舗スタッフ = ログインした端末("staff");
+        販売番号 = 店舗スタッフ.販売を確定する(確定要求ID, 商品コード, 1).path("saleNumber").asString();
+    }
+
+    @前提("前日に確定した販売がある")
+    public void 前日に確定した販売がある() throws IOException, InterruptedException {
+        専務がログインしている();
+        加工品を登録している("前日のベーコン", 800);
+        販売番号 = 販売の仕込み.仕込む(jdbcTemplate, 商品コード, LocalDateTime.now(時計).minusDays(1));
+    }
+
+    @もし("店舗スタッフが理由「{word}」を選んで、その販売を取り消す")
+    public void 理由を選んで取り消す(String 理由) throws IOException, InterruptedException {
+        店舗スタッフ = ログインした端末("staff");
+        取消の応答 = 店舗スタッフ.取り消す(販売番号, 理由);
+    }
+
+    @ならば("元の販売は削除されず「取消」として残る")
+    public void 元の販売は残る() {
+        assertThat(取消の応答.statusCode()).as("取消の応答").isEqualTo(302);
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT count(*) FROM \"店頭販売データ\" WHERE \"店頭販売番号\" = ?", Integer.class, 販売番号)).isEqualTo(1);
+        assertThat(取消の件数()).isEqualTo(1);
+    }
+
+    @かつ("売上に打ち消し（マイナス）の伝票が 1 件でき、元の売上も残る")
+    public void 売上が打ち消される() {
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT count(*) FROM \"売上データ\" u JOIN \"店頭販売データ\" s ON s.\"ID\" = u.\"店頭販売ID\""
+                        + " WHERE s.\"店頭販売番号\" = ? AND u.\"売上合計\" > 0", Integer.class, 販売番号)).isEqualTo(1);
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT count(*) FROM \"売上データ\" r JOIN \"売上データ\" u ON u.\"売上番号\" = r.\"元伝票番号\""
+                        + " JOIN \"店頭販売データ\" s ON s.\"ID\" = u.\"店頭販売ID\""
+                        + " WHERE s.\"店頭販売番号\" = ? AND r.\"売上合計\" < 0", Integer.class, 販売番号)).isEqualTo(1);
+    }
+
+    @もし("店舗スタッフがその販売を取り消そうとする")
+    public void 取り消そうとする() throws IOException, InterruptedException {
+        店舗スタッフ = ログインした端末("staff");
+        取消の応答 = 店舗スタッフ.取り消す(販売番号, "客の都合");
+    }
+
+    @ならば("権限がないため断られる")
+    public void 断られる() {
+        assertThat(取消の応答.statusCode()).as("店舗スタッフが前日の販売を取り消した応答").isEqualTo(403);
+        assertThat(取消の件数()).isZero();
+    }
+
+    @かつ("専務なら、同じ販売を取り消せる")
+    public void 専務なら取り消せる() throws IOException, InterruptedException {
+        取消の応答 = 専務.取り消す(販売番号, "客の都合");
+        assertThat(取消の応答.statusCode()).as("専務が前日の販売を取り消した応答").isEqualTo(302);
+        assertThat(取消の件数()).isEqualTo(1);
+    }
+
+    private int 取消の件数() {
+        return Objects.requireNonNull(jdbcTemplate.queryForObject(
+                "SELECT count(*) FROM \"店頭販売取消データ\" c JOIN \"店頭販売データ\" s ON s.\"ID\" = c.\"店頭販売ID\""
+                        + " WHERE s.\"店頭販売番号\" = ?", Integer.class, 販売番号));
     }
 
     private 店舗の端末 ログインした端末(String loginId) throws IOException, InterruptedException {
