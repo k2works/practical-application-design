@@ -3,8 +3,8 @@ type: Plan
 title: "IT5 Bolt 計画 - 売上・提案・後入力"
 description: "IT5（2027-03-29〜04-09）で、提案の記録、店頭売上の集計、紙運用からの後入力を作り、IT4 のレビューの残りを返すための Bolt の分割、決定が必要な項目、設計図。"
 tags: [plan, iteration, bolt]
-status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T02:10:22Z }
+status: stable
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T03:30:46Z }
 sources:
   - id: release-plan
     resource: /development/release_plan.md
@@ -21,11 +21,13 @@ sources:
   - id: user-story
     resource: /requirements/user_story.md
     title: "ユーザーストーリー"
+verified:
+  - { by: human:k2works, at: 2026-12-16T03:30:37Z }
 ---
 
 # IT5 Bolt 計画 - 売上・提案・後入力
 
-2026-12-16 に、AI が作った案です。人の承認はまだです。
+2026-12-16 に、AI が作りました。同日、k2works が「承認」し、決定が必要な項目（Q1〜Q10）は推奨のとおりに決まりました。Q3・Q4（後入力の権限と控え番号）は Bolt 36-2 の前に、Q8（販売番号の形）は 34-2 の前に、利用者代表へ確かめます。Q9（実機）が決まらないときは、35-1 の扱いを下の表の推奨に従います。
 
 ## ゴール
 
@@ -95,6 +97,8 @@ sources:
 全 Bolt の完了条件に、`check`・関係する E2E・`postgresTest`、SonarQube の Quality Gate、Bolt の計画の「結果」の記録（失敗を確かめたテストの件数と、受入条件とテストの対応表を含む）を置きます。
 
 ## 決定が必要な項目
+
+2026-12-16 に、すべて推奨のとおりに承認されました（Q10 は、氏名を端末に残さず顧客番号だけを持つ形）。
 
 | # | 内容 | 推奨 | 決める人 | 必要な Bolt |
 | :--- | :--- | :--- | :--- | :--- |
