@@ -16,11 +16,10 @@ public class 仮の画面 {
     private static final Map<String, 内容> 内容一覧 = Map.ofEntries(
             Map.entry("/campaigns", 内容.of("案内")),
             Map.entry("/gift-sets", 内容.of("ギフトセット")),
-            Map.entry("/sales-dashboard", 内容.of("売上")),
             Map.entry("/audit-logs", 内容.of("監査ログ")));
 
     @GetMapping({"/campaigns",
-        "/gift-sets", "/sales-dashboard", "/audit-logs"})
+        "/gift-sets", "/audit-logs"})
     String 表示する(HttpServletRequest 要求, Model model) {
         内容 表示 = 内容一覧.get(要求.getRequestURI().substring(要求.getContextPath().length()));
         model.addAttribute("title", 表示.名前());

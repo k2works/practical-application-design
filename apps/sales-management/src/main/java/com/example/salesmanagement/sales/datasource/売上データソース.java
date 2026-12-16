@@ -4,6 +4,8 @@ import com.example.salesmanagement.sales.domain.売上;
 import com.example.salesmanagement.sales.domain.売上の伝票;
 import com.example.salesmanagement.sales.domain.売上リポジトリ;
 import com.example.salesmanagement.sales.domain.売上の実績;
+import com.example.salesmanagement.sales.domain.日別の実績;
+import com.example.salesmanagement.sales.domain.日別の実績の一覧;
 import com.example.salesmanagement.sales.domain.売上の実績の一覧;
 import com.example.salesmanagement.sales.domain.集計期間;
 import com.example.salesmanagement.sales.domain.売上明細;
@@ -52,6 +54,14 @@ public class 売上データソース implements 売上リポジトリ {
     public 売上の実績の一覧 直営小売の実績(集計期間 期間) {
         return new 売上の実績の一覧(mapper.直営小売の実績(期間.開始(), 期間.終了()).stream()
                 .map(行 -> new 売上の実績(new 商品コード(行.商品コード()), 行.商品名(), 行.単位(), 行.数量(), 行.金額()))
+                .toList());
+    }
+
+    @Override
+    public 日別の実績の一覧 直営小売の日別の実績(集計期間 期間) {
+        return new 日別の実績の一覧(mapper.直営小売の日別の実績(期間.開始(), 期間.終了()).stream()
+                .map(行 -> new 日別の実績(行.売上日(),
+                        new 売上の実績(new 商品コード(行.商品コード()), 行.商品名(), 行.単位(), 行.数量(), 行.金額())))
                 .toList());
     }
 

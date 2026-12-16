@@ -10,6 +10,7 @@ import com.example.salesmanagement.product.domain.商品区分;
 import com.example.salesmanagement.product.domain.商品名;
 import com.example.salesmanagement.product.domain.温度帯;
 import com.example.salesmanagement.product.domain.税の扱い;
+import com.example.salesmanagement.sales.application.売上の明細の照会;
 import com.example.salesmanagement.sales.application.売上の集計の照会;
 import com.example.salesmanagement.sales.domain.売上リポジトリ;
 import com.example.salesmanagement.sales.domain.売上の集計;
@@ -44,6 +45,9 @@ class PostgresSalesSummaryTest {
 
     @Autowired
     private 売上の集計の照会 照会;
+
+    @Autowired
+    private 売上の明細の照会 明細照会;
 
     @Autowired
     private 売上リポジトリ 売上;
@@ -90,6 +94,21 @@ class PostgresSalesSummaryTest {
 
         assertThat(集計.合計()).isEqualTo(-864);
         assertThat(集計.一致している()).isTrue();
+    }
+
+    @Test
+    void 明細は日ごとに出て_取消は取り消した日に負で入り_金額の合計は売上の合計と一致する() {
+        LocalDate 販売日 = LocalDate.of(2040, 6, 3);
+        String 商品 = 商品を登録する(商品区分.加工品, 販売単位.個数売り);
+        仕込む(商品, 販売日);
+        取り消す(仕込む(商品, 販売日), 販売日.plusDays(1));
+
+        var 明細 = 明細照会.照会する(集計期間.任意(販売日, 販売日.plusDays(1)));
+
+        assertThat(明細.stream().map(日別 -> 日別.日().toString() + ":" + 日別.商品().金額()).toList())
+                .containsExactly("2040-06-03:1728", "2040-06-04:-864");
+        assertThat(明細.stream().mapToLong(日別 -> 日別.商品().金額()).sum())
+                .isEqualTo(照会.照会する(集計期間.任意(販売日, 販売日.plusDays(1))).合計());
     }
 
     private String 仕込む(String 商品, LocalDate 日) {
