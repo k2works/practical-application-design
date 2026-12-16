@@ -94,6 +94,36 @@ class 提案記録画面Test {
     }
 
     @Test
+    void 顧客番号のとなりに氏名を表示する() throws Exception {
+        String 顧客 = 顧客を登録する();
+
+        mockMvc.perform(get("/proposals").param("customer", 顧客))
+                .andExpect(content().string(Matchers.containsString("顧客番号 " + 顧客)))
+                .andExpect(content().string(Matchers.containsString("提案画面 花子")));
+    }
+
+    @Test
+    void 登録のない番号では氏名を出さない() throws Exception {
+        mockMvc.perform(get("/proposals").param("customer", "CST-NONE-0000"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.not(Matchers.containsString("提案画面 花子"))));
+    }
+
+    @Test
+    void 氏名は監査の備考にも提案の記録にも残らない() throws Exception {
+        String 顧客 = 顧客を登録する();
+        String 商品 = 商品を登録する();
+
+        mockMvc.perform(get("/proposals").param("customer", 顧客)).andExpect(status().isOk());
+        mockMvc.perform(記録(顧客, 商品, "焼く", "喜んだ")).andExpect(status().is3xxRedirection());
+
+        org.assertj.core.api.Assertions.assertThat(jdbc.queryForObject(
+                "SELECT COUNT(*) FROM \"監査ログデータ\" WHERE \"備考\" LIKE '%提案画面 花子%'", Integer.class)).isZero();
+        org.assertj.core.api.Assertions.assertThat(jdbc.queryForObject(
+                "SELECT COUNT(*) FROM \"提案反応データ\" WHERE \"メモ\" LIKE '%提案画面 花子%'", Integer.class)).isZero();
+    }
+
+    @Test
     void 販売を引き継いで開くと購入なしを選べる() throws Exception {
         String 顧客 = 顧客を登録する();
 

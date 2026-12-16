@@ -15,6 +15,7 @@ public record 後入力の入力(
         String receiptNumber,
         Long paperTotal,
         Boolean acknowledgeDuplicate,
+        String customerNumber,
         List<行> lines) {
 
     /** 控えの 1 行。 */
@@ -42,7 +43,7 @@ public record 後入力の入力(
                                 行.quantity() == null ? 0 : 行.quantity(),
                                 行.paperAmount() == null ? 0 : 行.paperAmount()))
                         .toList(),
-                null,
+                customerNumber,
                 null);
     }
 }

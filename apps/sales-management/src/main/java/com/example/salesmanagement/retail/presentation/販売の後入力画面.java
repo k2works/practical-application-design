@@ -48,7 +48,7 @@ public class 販売の後入力画面 {
 
     @GetMapping
     public String 開く(@RequestParam(required = false) String done, Model model) {
-        用意する(model, new 後入力の入力(UUID.randomUUID(), null, null, null, false, List.of()));
+        用意する(model, new 後入力の入力(UUID.randomUUID(), null, null, null, false, null, List.of()));
         model.addAttribute("done", done);
         return 画面;
     }

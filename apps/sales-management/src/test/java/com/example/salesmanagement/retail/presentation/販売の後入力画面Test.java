@@ -8,6 +8,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.example.salesmanagement.customer.application.顧客の登録;
+import com.example.salesmanagement.customer.domain.会員番号;
+import com.example.salesmanagement.customer.domain.顧客名;
+import com.example.salesmanagement.customer.domain.顧客識別;
 import com.example.salesmanagement.product.application.商品の登録;
 import com.example.salesmanagement.product.domain.単価;
 import com.example.salesmanagement.product.domain.取扱区分;
@@ -48,6 +52,9 @@ class 販売の後入力画面Test {
     private 商品の登録 商品登録;
 
     @Autowired
+    private 顧客の登録 顧客登録;
+
+    @Autowired
     private Clock 時計;
 
     @Autowired
@@ -78,6 +85,54 @@ class 販売の後入力画面Test {
         assertThat(jdbc.queryForObject(
                 "SELECT COUNT(*) FROM \"店頭販売データ\" WHERE \"外部伝票番号\" = ? AND \"後入力\" = TRUE",
                 Integer.class, 控え)).isEqualTo(1);
+    }
+
+    @Test
+    @WithMockUser("staff")
+    void 開くと顧客番号の任意の欄が出る() throws Exception {
+        mockMvc.perform(get("/retail-sales/backfill"))
+                .andExpect(content().string(Matchers.containsString("name=\"customerNumber\"")))
+                .andExpect(content().string(Matchers.containsString("顧客番号（任意")));
+    }
+
+    @Test
+    @WithMockUser("staff")
+    void 顧客番号を入れると販売に顧客が結びつく() throws Exception {
+        String 商品 = 商品を登録する();
+        String 控え = 新しい控え番号();
+        String 顧客 = 顧客を登録する();
+
+        mockMvc.perform(入力(UUID.randomUUID(), 控え, 商品, "1980", "").param("customerNumber", 顧客))
+                .andExpect(status().is3xxRedirection());
+
+        assertThat(jdbc.queryForObject(
+                "SELECT \"顧客コード\" FROM \"店頭販売データ\" WHERE \"外部伝票番号\" = ?", String.class, 控え))
+                .isEqualTo(顧客);
+    }
+
+    @Test
+    @WithMockUser("staff")
+    void 顧客番号が空なら顧客なしで記録する() throws Exception {
+        String 商品 = 商品を登録する();
+        String 控え = 新しい控え番号();
+
+        mockMvc.perform(入力(UUID.randomUUID(), 控え, 商品, "1980", "").param("customerNumber", ""))
+                .andExpect(status().is3xxRedirection());
+
+        assertThat(jdbc.queryForObject(
+                "SELECT \"顧客コード\" FROM \"店頭販売データ\" WHERE \"外部伝票番号\" = ?", String.class, 控え))
+                .isNull();
+    }
+
+    @Test
+    @WithMockUser("staff")
+    void 登録のない顧客番号は断り_入力を残して直せる() throws Exception {
+        String 商品 = 商品を登録する();
+
+        mockMvc.perform(入力(UUID.randomUUID(), 新しい控え番号(), 商品, "1980", "").param("customerNumber", "CST-NONE-0000"))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(content().string(Matchers.containsString("顧客が見つかりません")))
+                .andExpect(content().string(Matchers.containsString("value=\"CST-NONE-0000\"")));
     }
 
     @Test
@@ -172,5 +227,12 @@ class 販売の後入力画面Test {
                         new 取扱区分(商品区分.加工品, 販売単位.個数売り, 温度帯.冷蔵),
                         new 税の扱い(税区分.外税, 税率区分.軽減税率, 円未満の丸め方.切り捨て)),
                 new 単価(new 金額(1980))).商品コード().値();
+    }
+
+    private String 顧客を登録する() {
+        return 顧客登録.登録する(
+                new 顧客名("後入力 太郎"),
+                new 顧客識別(null, new 会員番号("M-" + UUID.randomUUID().toString().substring(0, 8))))
+                .顧客番号().値();
     }
 }
