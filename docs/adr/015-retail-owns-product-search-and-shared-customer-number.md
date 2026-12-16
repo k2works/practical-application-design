@@ -4,7 +4,7 @@ title: "ADR-015: 店頭の商品検索は retail が持ち、顧客番号の型�
 description: "よく売れる順は retail の販売の記録から求める。product が retail を参照して循環しないよう、検索を retail に移す。"
 tags: [adr, architecture, retail, product, customer]
 status: stable
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T10:38:20Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T12:41:35Z }
 sources:
   - id: iteration-plan-3
     resource: /development/iteration_plan-3.md
@@ -77,3 +77,10 @@ US-04 は、店頭で商品を区分・名称・読み・よく売れる順で�
 **コンテキストを直接使ってよい向きは、決めた 3 本だけです**（IT6 の Bolt 42-2 で追記。IT5 のレビュー指摘 9）。retail から product（商品リポジトリ、店頭の商品、単価、区分）、retail から sales（売上を起こす）、proposal から product（商品リポジトリ）です。いずれも、使う側が「下流」で、相手は使われる側を知りません。逆向きと、ほかの組み合わせは、shared に窓口を置き、データを持つ側が実装します。向きを増やすときは、ADR で決めてから、ArchUnit の表（`ArchitectureRules` の `許す向き`）に足します。
 
 規則は、ArchUnit の「コンテキストの依存は決めた向きだけ」（テストコードの `ArchitectureRules` の `許す向き`）です。この追記は、承認済みの決定の本文を変えず、基準を足したものです。承認は、IT6 の承認とまとめて受けます。
+
+## 追記（2026-12-17、IT7 Bolt 45-2、46-1）
+
+- **retail→sales の向きの使い方が広がりました。** 販売ごとの明細の照会（retail）が、sales の `集計期間`（期間の値）を引数に取ります。許した理由（売上を起こす）の外ですが、期間の値を借りるだけで、sales の表は読みません。次に retail が期間を使うときは、期間を shared に移すかを決めます（IT7 のレビュー指摘、持ち越し）。
+- **shared の窓口が 1 本増えました。** 顧客の氏名の照会（`shared.顧客の氏名の照会`、customer が実装）です。提案の記録画面に氏名を表示するためだけに使い、保存せず、ログ・監査の備考にも書きません（Q11）。
+- URL とパッケージの持ち主がずれる例が 2 件目になりました。販売ごとの明細の CSV は retail のパッケージにあり、権限は売上の参照（`/api/v1/sales/**`）に載せています。
+

@@ -1,5 +1,6 @@
 package com.example.salesmanagement.sales.presentation;
 
+import com.example.salesmanagement.sales.domain.集計期間;
 import com.example.salesmanagement.sales.domain.区分の売上;
 import com.example.salesmanagement.sales.domain.商品の売上;
 import com.example.salesmanagement.sales.domain.売上の集計;
@@ -40,6 +41,7 @@ public record 集計の応答(
 
     static 集計の応答 から(売上の集計 集計) {
         前期比 比 = 集計.前期比();
+        集計期間 前の期間 = 集計.期間().前の期間();
         return new 集計の応答(
                 集計.期間().開始().toString(),
                 集計.期間().終了().toString(),
@@ -51,8 +53,8 @@ public record 集計の応答(
                 比.比べられる(),
                 集計.期間().比べる名前(),
                 比.比率の表示(),
-                集計.期間().前の期間().開始().toString(),
-                集計.期間().前の期間().終了().toString(),
+                前の期間.開始().toString(),
+                前の期間.終了().toString(),
                 集計.一致している(),
                 集計.区分別().stream().map(集計の応答::区分にする).toList(),
                 集計.表示する商品別().stream().map(集計の応答::商品にする).toList());

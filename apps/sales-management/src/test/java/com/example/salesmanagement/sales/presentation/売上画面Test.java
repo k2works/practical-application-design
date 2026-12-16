@@ -111,6 +111,14 @@ class 売上画面Test {
     }
 
     @Test
+    void 販売ごとの明細の_CSV_を出すリンクは_表示している期間の開始と終了を持つ() throws Exception {
+        mockMvc.perform(get("/sales-dashboard").param("unit", "week").param("date", "2042-07-09"))
+                .andExpect(content().string(Matchers.containsString(
+                        "/api/v1/sales/sale-details.csv?from=2042-07-07&amp;to=2042-07-13")))
+                .andExpect(content().string(Matchers.containsString("販売ごとの明細を CSV で出力する")));
+    }
+
+    @Test
     void 明細の_CSV_を出すリンクは_表示している期間と同じ条件を持つ() throws Exception {
         mockMvc.perform(get("/sales-dashboard").param("unit", "week").param("date", "2042-07-09"))
                 .andExpect(content().string(Matchers.containsString(

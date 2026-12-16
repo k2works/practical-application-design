@@ -63,9 +63,13 @@ class 売上画面E2eTest {
 
             assertThat(page.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setName("2042-07-01 〜 2042-07-31")))
                     .isVisible();
-            assertThat(page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("明細を CSV で出力する")))
+            assertThat(page.getByRole(AriaRole.LINK,
+                    new Page.GetByRoleOptions().setName("明細を CSV で出力する").setExact(true)))
                     .hasAttribute("href", java.util.regex.Pattern.compile(
                             ".*/api/v1/sales/details\\.csv\\?unit=month&date=2042-07-09"));
+            assertThat(page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("販売ごとの明細を CSV で出力する")))
+                    .hasAttribute("href", java.util.regex.Pattern.compile(
+                            ".*/api/v1/sales/sale-details\\.csv\\?from=2042-07-01&to=2042-07-31"));
         }
     }
 

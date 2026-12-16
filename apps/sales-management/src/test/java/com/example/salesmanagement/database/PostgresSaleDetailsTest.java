@@ -1,6 +1,7 @@
 package com.example.salesmanagement.database;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.example.salesmanagement.product.application.商品の登録;
 import com.example.salesmanagement.product.domain.単価;
@@ -11,10 +12,12 @@ import com.example.salesmanagement.product.domain.商品名;
 import com.example.salesmanagement.product.domain.温度帯;
 import com.example.salesmanagement.product.domain.税の扱い;
 import com.example.salesmanagement.retail.application.販売ごとの明細の照会;
+import com.example.salesmanagement.retail.domain.販売ごとの明細の一覧;
 import com.example.salesmanagement.retail.domain.販売ごとの明細の行;
 import com.example.salesmanagement.sales.domain.売上リポジトリ;
 import com.example.salesmanagement.sales.domain.集計期間;
 import com.example.salesmanagement.shared.円未満の丸め方;
+import com.example.salesmanagement.shared.業務ルール違反;
 import com.example.salesmanagement.shared.税区分;
 import com.example.salesmanagement.shared.税率区分;
 import com.example.salesmanagement.shared.販売単位;
@@ -73,6 +76,25 @@ class PostgresSaleDetailsTest {
                 + ":" + 行.金額()).toList())
                 .containsExactly("true:false:true:864", "false:false:false:864", "false:true:false:-864");
         assertThat(明細.行().stream().mapToLong(販売ごとの明細の行::金額).sum()).isEqualTo(864);
+    }
+
+    @Test
+    void 上限を1行超える期間は断る() {
+        LocalDate 日 = LocalDate.of(2045, 4, 5);
+        String 商品 = 商品を登録する();
+        String 番号 = 販売の仕込み.仕込む(jdbc, 商品, 日.atTime(9, 0));
+        jdbc.update("INSERT INTO \"店頭販売明細\" (\"店頭販売ID\", \"行番号\", \"商品コード\", \"商品名\","
+                + " \"販売単位\", \"数量\", \"単位\", \"単価\", \"金額\", \"税区分\", \"消費税率\", \"消費税額\","
+                + " \"作成者\", \"更新者\") SELECT s.\"ID\", g, ?, '仕込みの商品', CAST('個数売り' AS \"販売単位\"),"
+                + " 1, '個', 800, 800, CAST('外税' AS \"税区分\"), 8, 64, 't', 't'"
+                + " FROM \"店頭販売データ\" s, generate_series(2, ?) g WHERE s.\"店頭販売番号\" = ?",
+                商品, 販売ごとの明細の一覧.最大行数 + 1, 番号);
+
+        集計期間 期間 = 集計期間.任意(日, 日);
+
+        assertThatThrownBy(() -> 照会.照会する(期間))
+                .isInstanceOf(業務ルール違反.class)
+                .hasMessageContaining("10,000 行を超えます");
     }
 
     private void 取り消す(String 販売番号, LocalDateTime 取消日時) {
