@@ -64,7 +64,7 @@ public class 店頭販売データソース implements 店頭販売リポジト�
 
     @Override
     public 販売の一覧 その日の販売(LocalDate 日) {
-        return new 販売の一覧(mapper.その日の販売(日).stream()
+        return new 販売の一覧(mapper.その日の販売(日, 販売の一覧.最大件数).stream()
                 .map(行 -> new 販売の概要(行.番号(), 行.販売日時(), 行.顧客コード(), 行.合計(), 行.取消済み()))
                 .toList());
     }

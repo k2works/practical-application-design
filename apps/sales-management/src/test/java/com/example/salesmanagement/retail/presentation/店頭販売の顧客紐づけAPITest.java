@@ -82,7 +82,7 @@ class 店頭販売の顧客紐づけAPITest {
         mockMvc.perform(確定(UUID.randomUUID().toString(), ",\"customerNumber\":\"" + 顧客番号の値 + "\""))
                 .andExpect(status().isCreated());
 
-        assertThat(履歴.照会する(new 顧客番号(顧客番号の値), 10).初回である()).isFalse();
+        assertThat(履歴.初回である(new 顧客番号(顧客番号の値))).isFalse();
     }
 
     @Test

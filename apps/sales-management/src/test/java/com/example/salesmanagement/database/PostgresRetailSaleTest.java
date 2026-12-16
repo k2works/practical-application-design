@@ -110,7 +110,7 @@ class PostgresRetailSaleTest {
         記録した販売 再送 = 確定.確定する(確定要求ID, 内容, 付帯);
 
         assertThat(再送).isEqualTo(最初);
-        assertThat(履歴.照会する(顧客, 10).初回である()).isFalse();
+        assertThat(履歴.初回である(顧客)).isFalse();
         assertThat(jdbc.queryForObject(
                 "SELECT CAST(\"支払手段\" AS VARCHAR) || ':' || \"顧客枝番\" FROM \"店頭販売データ\""
                         + " WHERE \"確定要求ID\" = CAST(? AS UUID)",

@@ -64,7 +64,8 @@ class 販売の取消画面Test {
                 .andExpect(content().string(Matchers.containsString("匿名")))
                 .andExpect(content().string(Matchers.containsString("864 円")));
         mockMvc.perform(get("/retail-sales/cancel").param("selected", 番号))
-                .andExpect(content().string(Matchers.containsString("取消の理由")));
+                .andExpect(content().string(Matchers.containsString("取消の理由")))
+                .andExpect(content().string(Matchers.containsString("合計 864 円")));
 
         mockMvc.perform(post("/retail-sales/cancel").with(csrf())
                         .param("number", 番号).param("reason", "入力の誤り"))

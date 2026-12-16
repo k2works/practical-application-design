@@ -23,6 +23,11 @@ public class 購買履歴データソース implements 購買履歴の照会 {
                 .toList());
     }
 
+    @Override
+    public boolean 初回である(顧客番号 顧客番号) {
+        return !mapper.有効な購買がある(顧客番号.値());
+    }
+
     private static String 数量の表示(購買の行 行) {
         return 行.数量().stripTrailingZeros().toPlainString() + " " + 行.単位();
     }

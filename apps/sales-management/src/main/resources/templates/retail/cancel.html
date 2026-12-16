@@ -28,6 +28,7 @@
     <section>
       <h2 th:text="${date.equals(today)} ? '本日の販売' : ${date} + ' の販売'"></h2>
       <p role="status" th:if="${rows.無い()}">この日の販売はありません。</p>
+      <p class="error" role="alert" th:if="${rows.上限に達した()}">販売が 200 件に達しました。新しい順に 200 件を表示しています。古い販売は表示されていないかもしれません。</p>
       <table th:if="${!rows.無い()}">
         <thead>
           <tr><th>店頭販売番号</th><th>時刻</th><th>顧客</th><th>合計（税込）</th><th>状態</th><th></th></tr>
@@ -50,6 +51,8 @@
     </section>
     <section th:if="${selected}">
       <h2>取り消す販売：<span th:text="${selected}"></span></h2>
+      <p th:if="${selectedRow != null}"
+         th:text="${#temporals.format(selectedRow.販売日時(), 'HH:mm')} + '　' + ${selectedRow.顧客().orElse('匿名')} + '　合計 ' + ${#numbers.formatInteger(selectedRow.合計(), 1, 'COMMA')} + ' 円'"></p>
       <form th:action="@{/retail-sales/cancel}" method="post">
         <input type="hidden" name="number" th:value="${selected}">
         <input type="hidden" name="date" th:value="${date}">

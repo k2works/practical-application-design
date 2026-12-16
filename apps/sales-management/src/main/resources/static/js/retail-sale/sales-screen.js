@@ -35,12 +35,13 @@ function 案内する(文) {
   要素('message').textContent = 文;
 }
 
-async function 検索する() {
+/** 区分のボタンを押したときは、名称が空でも、よく売れる順に出す（「すべて」を含む）。 */
+async function 検索する(区分を押した = false) {
   検索中止.abort();
   検索中止 = new AbortController();
   const signal = 検索中止.signal;
   const 名称 = 要素('search').value.trim();
-  if (!名称 && !選んだ区分) {
+  if (!名称 && !選んだ区分 && !区分を押した) {
     要素('candidates').replaceChildren();
     return;
   }
@@ -59,7 +60,7 @@ function 区分を選ぶ(区分) {
   for (const ボタン of document.querySelectorAll('.category')) {
     ボタン.setAttribute('aria-pressed', String((ボタン.dataset.category ?? '') === 区分));
   }
-  検索する();
+  検索する(true);
 }
 
 function 候補の行(商品) {
@@ -255,7 +256,7 @@ function 次の販売へ() {
 });
 要素('resend').addEventListener('click', 確定する);
 要素('retry').addEventListener('click', 評価し直す);
-要素('search').addEventListener('input', 検索する);
+要素('search').addEventListener('input', () => 検索する());
 for (const ボタン of document.querySelectorAll('.category')) {
   ボタン.addEventListener('click', () => 区分を選ぶ(ボタン.dataset.category ?? ''));
 }

@@ -131,6 +131,9 @@ class 店頭販売E2eTest {
                     new com.microsoft.playwright.Locator.FilterOptions().setHasText(商品名))).hasCount(0);
 
             ボタン(page, "すべて").click();
+            // 名称を入れなくても、よく売れる順の商品が出る。
+            assertThat(page.locator("#candidates button").filter(
+                    new com.microsoft.playwright.Locator.FilterOptions().setHasText(商品名))).hasCount(1);
             page.getByLabel("商品を探す").fill(商品名);
             assertThat(page.locator("#candidates button")).hasCount(1);
         });

@@ -3,7 +3,9 @@ package com.example.salesmanagement.retail.presentation;
 import com.example.salesmanagement.retail.application.取消の一覧の照会;
 import com.example.salesmanagement.retail.application.店頭販売の取消;
 import com.example.salesmanagement.retail.domain.取消の理由;
+import com.example.salesmanagement.retail.domain.販売の一覧;
 import com.example.salesmanagement.retail.domain.販売の取消;
+import com.example.salesmanagement.retail.domain.販売の概要;
 import com.example.salesmanagement.shared.権限違反;
 import com.example.salesmanagement.shared.監査の記録;
 import com.example.salesmanagement.shared.監査操作;
@@ -52,8 +54,9 @@ public class 販売の取消画面 {
             @RequestParam(required = false) String cancelled,
             Model model) {
         LocalDate 日 = date == null ? 一覧.今日() : date;
-        表示を用意する(model, 日);
+        販売の一覧 販売 = 表示を用意する(model, 日);
         model.addAttribute("selected", selected);
+        model.addAttribute("selectedRow", 選んだ販売(販売, selected));
         model.addAttribute("cancelled", cancelled);
         return 画面;
     }
@@ -77,16 +80,24 @@ public class 販売の取消画面 {
 
     /** 理由を直して、もう一度取り消せるように、同じ画面を示す。 */
     private String 直す画面(取消の入力 入力, 業務ルール違反 違反, Model model, HttpServletResponse 応答) {
-        表示を用意する(model, 入力.date() == null ? 一覧.今日() : 入力.date());
+        販売の一覧 販売 = 表示を用意する(model, 入力.date() == null ? 一覧.今日() : 入力.date());
         model.addAttribute("selected", 入力.number());
+        model.addAttribute("selectedRow", 選んだ販売(販売, 入力.number()));
         model.addAttribute("error", 違反.getMessage());
         応答.setStatus(HttpStatus.UNPROCESSABLE_CONTENT.value());
         return 画面;
     }
 
-    private void 表示を用意する(Model model, LocalDate 日) {
+    /** 選んだ販売の行。取り消す前に、時刻・顧客・合計を見せるため。 */
+    private static 販売の概要 選んだ販売(販売の一覧 販売, String 番号) {
+        return 番号 == null ? null : 販売.番号の販売(番号).orElse(null);
+    }
+
+    private 販売の一覧 表示を用意する(Model model, LocalDate 日) {
+        販売の一覧 販売;
         try {
-            model.addAttribute("rows", 一覧.一覧(日));
+            販売 = 一覧.一覧(日);
+            model.addAttribute("rows", 販売);
         } catch (権限違反 違反) {
             監査.記録する(監査操作.拒否, new 記録の対象("店頭販売データ", "日付 " + 日), 違反.getMessage());
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, 違反.getMessage(), 違反);
@@ -95,5 +106,6 @@ public class 販売の取消画面 {
         model.addAttribute("today", 一覧.今日());
         model.addAttribute("canPickDate", 一覧.日付を選べる());
         model.addAttribute("reasons", Arrays.stream(取消の理由.values()).map(Enum::name).toList());
+        return 販売;
     }
 }

@@ -1,6 +1,12 @@
 # Docs Update Log
 
 ## 2026-12-16
+* **Update**: [06-利用者・権限](/manual/06-利用者・権限.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [05-販売の取消](/manual/05-販売の取消.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [04-店頭販売](/manual/04-店頭販売.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [03-顧客を探す・登録する](/manual/03-顧客を探す・登録する.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [02-商品の管理](/manual/02-商品の管理.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [00-はじめに](/manual/00-はじめに.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [bolt_33-2_plan](/development/bolt_33-2_plan.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [06-利用者・権限](/manual/06-利用者・権限.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [05-販売の取消](/manual/05-販売の取消.md) を更新（claude-code/claude-sonnet-5-5）

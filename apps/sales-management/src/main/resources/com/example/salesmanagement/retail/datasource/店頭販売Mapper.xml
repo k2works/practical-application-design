@@ -43,6 +43,13 @@
     </constructor>
   </resultMap>
 
+  <select id="有効な購買がある" resultType="boolean">
+    SELECT EXISTS (
+      SELECT 1 FROM "店頭販売データ" s
+      WHERE s."顧客コード" = #{顧客コード} AND s."顧客枝番" = '00'
+        AND NOT EXISTS (SELECT 1 FROM "店頭販売取消データ" c WHERE c."店頭販売ID" = s."ID"))
+  </select>
+
   <select id="購買履歴" resultMap="購買の対応">
     SELECT s."販売日" AS 販売日, d."商品名" AS 商品名, d."数量" AS 数量, d."単位" AS 単位,
       CAST(d."金額" AS BIGINT) AS 金額,
@@ -119,7 +126,7 @@
     FROM "店頭販売データ" s
     WHERE s."販売日" = #{日}
     ORDER BY s."販売日時" DESC
-    LIMIT 200
+    LIMIT #{件数}
   </select>
 
   <select id="取消の対象を探す" resultMap="取消の対象の対応">

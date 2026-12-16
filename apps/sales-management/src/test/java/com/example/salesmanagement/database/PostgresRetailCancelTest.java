@@ -24,6 +24,7 @@ import com.example.salesmanagement.retail.domain.取消の理由;
 import com.example.salesmanagement.retail.domain.店頭販売リポジトリ;
 import com.example.salesmanagement.retail.domain.記録した販売;
 import com.example.salesmanagement.retail.domain.販売の取消;
+import com.example.salesmanagement.固定した時計;
 import com.example.salesmanagement.shared.円未満の丸め方;
 import com.example.salesmanagement.shared.商品コード;
 import com.example.salesmanagement.shared.業務ルール違反;
@@ -37,6 +38,7 @@ import com.example.salesmanagement.shared.販売単位;
 import com.example.salesmanagement.shared.金額;
 import com.example.salesmanagement.shared.顧客番号;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -163,7 +165,7 @@ class PostgresRetailCancelTest {
         購買履歴 結果 = 履歴.照会する(顧客, 10);
         assertThat(結果.記録()).hasSize(2);
         assertThat(結果.記録().stream().filter(購買の記録::取消).map(購買の記録::数量)).containsExactly("200 g");
-        assertThat(結果.初回である()).isFalse();
+        assertThat(履歴.初回である(顧客)).isFalse();
         assertThat(残る).isNotNull();
 
         顧客番号 取消だけ = 顧客登録.登録する(new 顧客名("取消だけ PG"),
@@ -171,8 +173,21 @@ class PostgresRetailCancelTest {
         記録した販売 だけ = 確定する(商品コード, 50, 取消だけ);
         取消.取り消す(だけ.番号().値(), new 販売の取消(取消の理由.商品の誤り, null));
         assertThat(来店日.照会する(List.of(取消だけ)).顧客の(取消だけ)).isEmpty();
-        assertThat(履歴.照会する(取消だけ, 10).初回である()).isTrue();
+        assertThat(履歴.初回である(取消だけ)).isTrue();
         assertThat(来店日.照会する(List.of(顧客)).顧客の(顧客)).contains(LocalDate.now(時計));
+    }
+
+    @Test
+    void 直近の枠が取消の明細で埋まっても_古い有効な購買があれば初回にならない() {
+        顧客番号 顧客 = 顧客登録.登録する(new 顧客名("枠 PG"),
+                new 顧客識別(null, new 会員番号("M-" + UUID.randomUUID().toString().substring(0, 8)))).顧客番号();
+        String 商品コード = 計量売りの商品を登録する();
+        確定する(商品コード, 100, 顧客);
+        一分後に取り消す(商品コード, 顧客);
+
+        // 直近 1 件の枠には、取り消した販売だけが入る。古い有効な購買は枠の外にある。
+        assertThat(履歴.初回である(顧客)).isFalse();
+        assertThat(履歴.照会する(顧客, 1).記録()).hasSize(1);
     }
 
     @Test
@@ -181,6 +196,17 @@ class PostgresRetailCancelTest {
                 .rootCause().hasMessageContaining("permission denied");
         assertThatThrownBy(() -> jdbc.update("DELETE FROM \"店頭販売取消データ\""))
                 .rootCause().hasMessageContaining("permission denied");
+    }
+
+    /** 古い販売より新しい販売を作り、すぐ取り消す。直近の枠が取消の明細だけになる。 */
+    private void 一分後に取り消す(String 商品コード, 顧客番号 顧客) {
+        固定した時計.進める(Duration.ofMinutes(1));
+        try {
+            記録した販売 消す = 確定する(商品コード, 200, 顧客);
+            取消.取り消す(消す.番号().値(), new 販売の取消(取消の理由.客の都合, null));
+        } finally {
+            固定した時計.戻す();
+        }
     }
 
     private 記録した販売 確定する(String 商品コード, int g, 顧客番号 顧客) {
