@@ -34,6 +34,32 @@
             <column ascending="true" name="success"/>
          </index>
       </table>
+      <table name="出荷先マスタ" remarks="ギフト送付先。無効にするだけで消さない [no-delete]" schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="取引先コード" nullable="false" remarks="顧客の取引先コード" size="10" type="varchar" typeCode="12">
+            <parent column="取引先コード" foreignKey="出荷先マスタ_取引先コード_顧客枝番_fkey" implied="false" onDeleteCascade="false" schema="public" table="顧客マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="顧客枝番" nullable="false" remarks="顧客の枝番" size="2" type="varchar" typeCode="12">
+            <parent column="顧客枝番" foreignKey="出荷先マスタ_取引先コード_顧客枝番_fkey" implied="false" onDeleteCascade="false" schema="public" table="顧客マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="出荷先番号" nullable="false" remarks="顧客ごとに 1 から数える番号" size="10" type="int4" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="出荷先名" nullable="false" remarks="宛名" size="100" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="出荷先住所1" nullable="false" remarks="住所" size="200" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="出荷先電話番号" nullable="false" remarks="電話番号" size="20" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="true" digits="0" id="6" name="有効" nullable="false" remarks="使わなくなったら FALSE にする" size="1" type="bool" typeCode="-7"/>
+         <column autoUpdated="false" defaultValue="0" digits="0" id="7" name="バージョン" nullable="false" remarks="楽観ロック" size="10" type="int4" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="8" name="作成日時" nullable="false" remarks="作成日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="9" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="10" name="更新日時" nullable="false" remarks="最終更新日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="11" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <primaryKey column="取引先コード" sequenceNumberInPK="1"/>
+         <primaryKey column="顧客枝番" sequenceNumberInPK="2"/>
+         <primaryKey column="出荷先番号" sequenceNumberInPK="3"/>
+         <index name="出荷先マスタ_pkey" unique="true">
+            <column ascending="true" name="取引先コード"/>
+            <column ascending="true" name="顧客枝番"/>
+            <column ascending="true" name="出荷先番号"/>
+         </index>
+      </table>
       <table name="利用者マスタ" remarks="ログインするアカウント [no-delete]" schema="public" type="TABLE">
          <column autoUpdated="true" defaultValue="nextval('&quot;利用者マスタ_利用者ID_seq&quot;'::regclass)" digits="0" id="0" name="利用者ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4">
             <child column="利用者ID" foreignKey="利用者役割_利用者ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="利用者役割"/>
@@ -682,12 +708,14 @@
       </table>
       <table name="顧客マスタ" remarks="顧客" schema="public" type="TABLE">
          <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="取引先コード" nullable="false" remarks="取引先コード" size="10" type="varchar" typeCode="12">
+            <child column="取引先コード" foreignKey="出荷先マスタ_取引先コード_顧客枝番_fkey" implied="false" onDeleteCascade="false" schema="public" table="出荷先マスタ"/>
             <child column="顧客コード" foreignKey="売上データ_顧客コード_顧客枝番_fkey" implied="false" onDeleteCascade="false" schema="public" table="売上データ"/>
             <child column="顧客コード" foreignKey="店頭販売データ_顧客コード_顧客枝番_fkey" implied="false" onDeleteCascade="false" schema="public" table="店頭販売データ"/>
             <child column="顧客コード" foreignKey="提案履歴データ_顧客コード_顧客枝番_fkey" implied="false" onDeleteCascade="false" schema="public" table="提案履歴データ"/>
             <parent column="取引先コード" foreignKey="顧客マスタ_取引先コード_fkey" implied="false" onDeleteCascade="false" schema="public" table="取引先マスタ"/>
          </column>
          <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="顧客枝番" nullable="false" remarks="最終消費者は 00" size="2" type="varchar" typeCode="12">
+            <child column="顧客枝番" foreignKey="出荷先マスタ_取引先コード_顧客枝番_fkey" implied="false" onDeleteCascade="false" schema="public" table="出荷先マスタ"/>
             <child column="顧客枝番" foreignKey="売上データ_顧客コード_顧客枝番_fkey" implied="false" onDeleteCascade="false" schema="public" table="売上データ"/>
             <child column="顧客枝番" foreignKey="店頭販売データ_顧客コード_顧客枝番_fkey" implied="false" onDeleteCascade="false" schema="public" table="店頭販売データ"/>
             <child column="顧客枝番" foreignKey="提案履歴データ_顧客コード_顧客枝番_fkey" implied="false" onDeleteCascade="false" schema="public" table="提案履歴データ"/>
