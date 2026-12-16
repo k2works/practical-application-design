@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>監査ログ - B 社 販売管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/menu.css}">
+  <style>
+    body { font-family: sans-serif; margin: 0; padding-left: 1rem; padding-right: 1rem; }
+    button, input, select { min-height: 3rem; font-size: 1.125rem; }
+    table { border-collapse: collapse; margin: 1rem 0; }
+    th, td { border: 1px solid #888; padding: 0.5rem 0.75rem; }
+    label { display: inline-block; margin-right: 1rem; margin-bottom: 0.5rem; }
+    .error { color: #a40000; font-weight: bold; }
+    .note { color: #444; }
+  </style>
+</head>
+<body>
+  <header th:replace="~{security/menu :: menu}"></header>
+  <main>
+    <h1>監査ログ</h1>
+    <form th:action="@{/audit-logs}" method="get">
+      <label>開始
+        <input type="date" name="from" th:value="${form.from()}" aria-label="開始">
+      </label>
+      <label>終了
+        <input type="date" name="to" th:value="${form.to()}" aria-label="終了">
+      </label>
+      <label>利用者（ログイン ID）
+        <input type="text" name="user" th:value="${form.user()}" aria-label="利用者">
+      </label>
+      <label>操作
+        <select name="action" aria-label="操作">
+          <option value="">すべて</option>
+          <option th:each="操作 : ${actions}" th:value="${操作.name()}" th:text="${操作.name()}"
+                  th:selected="${操作.name() == form.action()}"></option>
+        </select>
+      </label>
+      <label>対象の表
+        <input type="text" name="table" th:value="${form.table()}" aria-label="対象の表">
+      </label>
+      <label>対象の行
+        <input type="text" name="recordId" th:value="${form.recordId()}" aria-label="対象の行">
+      </label>
+      <button type="submit">表示する</button>
+    </form>
+    <p class="note">期間は 366 日までです。条件を省くと、今日までの 7 日間を表示します。</p>
+    <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
+    <th:block th:if="${result}">
+      <p class="error" role="alert" th:if="${result.truncated()}">
+        1000 件に達しました。新しい順に 1000 件を表示しています。古い記録は表示されていないかもしれません。条件を絞ってください。
+      </p>
+      <p>
+        <a th:href="@{/api/v1/audit-logs/export.csv(from=${form.from()},to=${form.to()},user=${form.user()},action=${form.action()},table=${form.table()},recordId=${form.recordId()})}">この条件を CSV で出力する</a>
+      </p>
+      <p th:if="${result.items().isEmpty()}">該当する記録はありません。</p>
+      <table th:unless="${result.items().isEmpty()}" aria-label="監査ログ">
+        <thead>
+          <tr><th>日時</th><th>利用者</th><th>操作</th><th>結果</th><th>対象の表</th><th>対象の行</th><th>備考</th></tr>
+        </thead>
+        <tbody>
+          <tr th:each="行 : ${result.items()}">
+            <td th:text="${行.occurredAt()}"></td>
+            <td th:text="${行.loginId()}"></td>
+            <td th:text="${行.action()}"></td>
+            <td th:text="${行.result()}"></td>
+            <td th:text="${行.table()}"></td>
+            <td th:text="${行.recordId()}"></td>
+            <td th:text="${行.remark()}"></td>
+          </tr>
+        </tbody>
+      </table>
+    </th:block>
+  </main>
+</body>
+</html>

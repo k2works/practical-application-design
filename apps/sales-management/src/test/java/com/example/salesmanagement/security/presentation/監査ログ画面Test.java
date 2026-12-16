@@ -1,0 +1,117 @@
+package com.example.salesmanagement.security.presentation;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.time.Clock;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.UUID;
+import org.hamcrest.Matchers;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+
+/** 監査ログの画面（S-12、US-26）。条件を省くと今日までの 7 日間を見せ、誤りは理由を示して入力を残す。 */
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("dev")
+@WithMockUser("senmu")
+class 監査ログ画面Test {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private JdbcTemplate jdbc;
+
+    @Autowired
+    private Clock 時計;
+
+    @Test
+    void 条件を省くと今日までの7日間を見せ_その中の記録を新しい順に並べる() throws Exception {
+        LocalDate 今日 = LocalDate.now(時計);
+        String 利用者 = 利用者を用意する();
+        記録する(利用者, "閲覧", "CT-OLD", 今日.minusDays(7).atTime(10, 0));
+        記録する(利用者, "閲覧", "CT-FIRST", 今日.minusDays(6).atTime(10, 0));
+        記録する(利用者, "登録", "CT-LAST", 今日.atTime(9, 30, 5));
+
+        String 画面 = mockMvc.perform(get("/audit-logs"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("監査ログ")))
+                .andExpect(content().string(Matchers.containsString(今日.minusDays(6).toString())))
+                .andExpect(content().string(Matchers.containsString("CT-FIRST")))
+                .andExpect(content().string(Matchers.containsString("CT-LAST")))
+                .andExpect(content().string(Matchers.containsString(今日 + "T09:30:05")))
+                .andExpect(content().string(Matchers.not(Matchers.containsString("CT-OLD"))))
+                .andReturn().getResponse().getContentAsString();
+
+        org.assertj.core.api.Assertions.assertThat(画面.indexOf("CT-LAST")).isLessThan(画面.indexOf("CT-FIRST"));
+    }
+
+    @Test
+    void 利用者と操作と対象で絞り込める() throws Exception {
+        String 利用者 = 利用者を用意する();
+        記録する(利用者, "閲覧", "CT-A", LocalDateTime.of(2036, 3, 3, 9, 0));
+        記録する(利用者, "登録", "CT-B", LocalDateTime.of(2036, 3, 3, 10, 0));
+
+        mockMvc.perform(get("/audit-logs").param("from", "2036-03-03").param("to", "2036-03-03")
+                        .param("user", 利用者).param("action", "登録"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("CT-B")))
+                .andExpect(content().string(Matchers.not(Matchers.containsString("CT-A"))));
+        mockMvc.perform(get("/audit-logs").param("from", "2036-03-03").param("to", "2036-03-03")
+                        .param("user", 利用者).param("table", "顧客マスタ").param("recordId", "CT-A"))
+                .andExpect(content().string(Matchers.containsString("CT-A")))
+                .andExpect(content().string(Matchers.not(Matchers.containsString("CT-B"))));
+    }
+
+    @Test
+    void 該当する記録がなければその旨を示す() throws Exception {
+        mockMvc.perform(get("/audit-logs").param("from", "2036-04-03").param("to", "2036-04-03")
+                        .param("user", "いない利用者"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("該当する記録はありません")));
+    }
+
+    @Test
+    void 画面のフォームは空欄を空の文字で送る_空欄は指定なしとして扱う() throws Exception {
+        mockMvc.perform(get("/audit-logs").param("from", "2036-04-03").param("to", "2036-04-03")
+                        .param("user", "").param("action", "").param("table", "").param("recordId", ""))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void 条件が正しくなければ理由を示し_入力した値を残す() throws Exception {
+        mockMvc.perform(get("/audit-logs").param("from", "2036-04-05").param("to", "2036-04-03")
+                        .param("user", "keep-user"))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(content().string(Matchers.containsString("期間の開始は終了以前にしてください")))
+                .andExpect(content().string(Matchers.containsString("value=\"2036-04-05\"")))
+                .andExpect(content().string(Matchers.containsString("value=\"keep-user\"")));
+    }
+
+    @Test
+    void CSVのリンクは今の条件を引き継ぐ() throws Exception {
+        mockMvc.perform(get("/audit-logs").param("from", "2036-04-03").param("to", "2036-04-04").param("user", "u1"))
+                .andExpect(content().string(Matchers.containsString("/api/v1/audit-logs/export.csv?")))
+                .andExpect(content().string(Matchers.containsString("from=2036-04-03")))
+                .andExpect(content().string(Matchers.containsString("user=u1")));
+    }
+
+    private String 利用者を用意する() {
+        return "ui-" + UUID.randomUUID().toString().substring(0, 8);
+    }
+
+    private void 記録する(String 利用者, String 操作, String 行, LocalDateTime 日時) {
+        jdbc.update("INSERT INTO \"監査ログデータ\" (\"ログインID\", \"操作\", \"結果\", \"テーブル名\", \"レコードID\","
+                + " \"操作日時\", \"作成者\", \"更新者\")"
+                + " VALUES (?, CAST(? AS \"監査操作\"), '成功', '顧客マスタ', ?, ?, 't', 't')", 利用者, 操作, 行, 日時);
+    }
+}
