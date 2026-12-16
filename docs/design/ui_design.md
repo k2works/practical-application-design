@@ -4,7 +4,7 @@ title: "UI 設計 - B 社 販売管理システム"
 description: "B 社 販売管理システム Phase 1 の画面一覧、画面遷移、画面イメージ、インタラクション設計。店頭販売のタブレット画面を中心に、タスク単位の画面にし、画面項目をドメインモデルの構成と用語に合わせる。"
 tags: [design, ui, object-oriented]
 status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T22:52:04Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T23:11:14Z }
 sources:
   - id: requirements
     resource: /requirements/requirements_definition.md
@@ -357,6 +357,8 @@ Menu --> Audit : 監査ログ
 | 案内の可否 | 登録の画面で選ぶ（初期値は不可）。顧客の詳細で、現在の値の表示と切り替え（`POST /customers/{番号}/guidance`、PRG）。変更は監査に残し、氏名は書かない（IT9 Bolt 51-1） |
 | 任意項目 | メールアドレス、ギフト送付先は、「続けて入力する」で開く。後から補える（US-10。ギフト送付先は Bolt 51-2） |
 | 完了 | 登録した顧客を、そのまま販売・提案記録に使える |
+
+**ギフト送付先の画面（IT9）**：顧客の詳細の「ギフト送付先（n 件）」から開く（`/customers/{番号}/gifts`）。有効な送付先を一覧し、各行で直す・使わない（無効にする）。下の入力で足す。有効な送付先は 10 件まで。変えたら一覧に戻る（PRG）。入力の誤りは、入力を残して同じ画面に出す。表示・変更は監査に残し、宛名・住所・電話番号は書かない（顧客番号と有効な件数だけ）。
 
 ### 6.5 S-06 提案記録
 

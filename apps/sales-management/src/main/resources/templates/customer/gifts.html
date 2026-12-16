@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ギフト送付先 - B 社 販売管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/menu.css}">
+  <style>
+    body { font-family: sans-serif; margin: 0; padding-left: 1rem; padding-right: 1rem; }
+    label { display: block; margin: 0.75rem 0; }
+    input, button { min-height: 3rem; font-size: 1.125rem; }
+    table { border-collapse: collapse; margin: 1rem 0; }
+    th, td { border: 1px solid #888; padding: 0.5rem 0.75rem; }
+    .error { color: #a40000; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <header th:replace="~{security/menu :: menu}"></header>
+  <main>
+    <h1>ギフト送付先</h1>
+    <p>顧客番号：<span th:text="${customerNumber}"></span>（有効な送付先は 10 件までです）</p>
+    <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
+    <p th:if="${gifts.isEmpty()}">ギフト送付先はまだありません。</p>
+    <table th:unless="${gifts.isEmpty()}">
+      <thead>
+        <tr><th>宛名</th><th>住所</th><th>電話番号</th><th>操作</th></tr>
+      </thead>
+      <tbody>
+        <tr th:each="送付先 : ${gifts}">
+          <td colspan="3">
+            <form th:action="@{/customers/{n}/gifts/{s}(n=${customerNumber},s=${送付先.番号()})}" method="post">
+              <input type="text" name="name" th:value="${送付先.宛名().値()}" maxlength="100" aria-label="宛名">
+              <input type="text" name="address" th:value="${送付先.住所().値()}" maxlength="200" aria-label="住所">
+              <input type="tel" name="phone" th:value="${送付先.電話番号().値()}" aria-label="電話番号">
+              <button type="submit">直す</button>
+            </form>
+          </td>
+          <td>
+            <form th:action="@{/customers/{n}/gifts/{s}/disable(n=${customerNumber},s=${送付先.番号()})}" method="post">
+              <button type="submit">使わない（無効にする）</button>
+            </form>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <h2>送付先を足す</h2>
+    <form th:action="@{/customers/{n}/gifts(n=${customerNumber})}" th:object="${input}" method="post">
+      <label>宛名 <input type="text" th:field="*{name}" maxlength="100" autocomplete="off"></label>
+      <label>住所 <input type="text" th:field="*{address}" maxlength="200" autocomplete="off"></label>
+      <label>電話番号 <input type="tel" th:field="*{phone}" inputmode="tel" autocomplete="off"></label>
+      <button type="submit">足す</button>
+    </form>
+    <p><a th:href="@{/customers/{n}(n=${customerNumber})}">顧客の詳細に戻る</a></p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,80 @@
+package com.example.salesmanagement.customer.presentation;
+
+import com.example.salesmanagement.customer.application.ギフト送付先の照会;
+import com.example.salesmanagement.customer.application.ギフト送付先の管理;
+import com.example.salesmanagement.shared.業務ルール違反;
+import com.example.salesmanagement.shared.顧客番号;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.server.ResponseStatusException;
+
+/**
+ * S-05 ギフト送付先（US-10）。顧客ごとに、有効な送付先を一覧し、足す・直す・無効にする。
+ * 変えたら一覧に戻る（PRG）。入力に誤りがあるときは、入力を残して同じ画面に戻す。
+ */
+@Controller
+@RequestMapping("/customers/{number}/gifts")
+public class ギフト送付先画面 {
+
+    private static final String 画面 = "customer/gifts";
+
+    private final ギフト送付先の照会 照会;
+    private final ギフト送付先の管理 管理;
+
+    public ギフト送付先画面(ギフト送付先の照会 照会, ギフト送付先の管理 管理) {
+        this.照会 = 照会;
+        this.管理 = 管理;
+    }
+
+    @GetMapping
+    public String 開く(@PathVariable String number, Model model) {
+        model.addAttribute("input", ギフト送付先の入力.空());
+        return 一覧を出す(number, model);
+    }
+
+    @PostMapping
+    public String 足す(@PathVariable String number, @ModelAttribute("input") ギフト送付先の入力 入力, Model model) {
+        return 変える(number, 入力, model, () -> 管理.足す(new 顧客番号(number), 入力.送付先にする()));
+    }
+
+    @PostMapping("/{seq}")
+    public String 直す(@PathVariable String number, @PathVariable int seq,
+            @ModelAttribute("input") ギフト送付先の入力 入力, Model model) {
+        return 変える(number, 入力, model, () -> 管理.直す(new 顧客番号(number), seq, 入力.送付先にする()));
+    }
+
+    @PostMapping("/{seq}/disable")
+    public String 無効にする(@PathVariable String number, @PathVariable int seq, Model model) {
+        return 変える(number, ギフト送付先の入力.空(), model, () -> 管理.無効にする(new 顧客番号(number), seq));
+    }
+
+    private String 変える(String number, ギフト送付先の入力 入力, Model model, Runnable 変更) {
+        try {
+            変更.run();
+            return "redirect:/customers/" + number + "/gifts";
+        } catch (業務ルール違反 違反) {
+            model.addAttribute("error", 違反.getMessage());
+        } catch (DuplicateKeyException _) {
+            model.addAttribute("error", "ほかの端末と同時に足したため、もう一度押してください");
+        }
+        model.addAttribute("input", 入力);
+        return 一覧を出す(number, model);
+    }
+
+    private String 一覧を出す(String number, Model model) {
+        try {
+            model.addAttribute("customerNumber", number);
+            model.addAttribute("gifts", 照会.開く(new 顧客番号(number)).有効なもの().全部());
+        } catch (業務ルール違反 違反) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, 違反.getMessage(), 違反);
+        }
+        return 画面;
+    }
+}

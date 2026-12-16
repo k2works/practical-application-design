@@ -34,6 +34,7 @@ class 表の持ち主Test {
             Map.entry("変更履歴", "security"),
             Map.entry("取引先", "customer"),
             Map.entry("顧客", "customer"),
+            Map.entry("出荷先", "customer"),
             Map.entry("社員", "security"),
             Map.entry("部門", "security"));
 

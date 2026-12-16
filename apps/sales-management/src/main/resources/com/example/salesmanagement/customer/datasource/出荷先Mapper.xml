@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.salesmanagement.customer.datasource.出荷先Mapper">
+  <resultMap id="出荷先の行の対応" type="com.example.salesmanagement.customer.datasource.出荷先の行">
+    <constructor>
+      <arg column="番号" javaType="_int"/>
+      <arg column="宛名" javaType="java.lang.String"/>
+      <arg column="住所" javaType="java.lang.String"/>
+      <arg column="電話番号" javaType="java.lang.String"/>
+      <arg column="有効" javaType="_boolean"/>
+    </constructor>
+  </resultMap>
+  <select id="顧客の送付先" resultMap="出荷先の行の対応">
+    SELECT "出荷先番号" AS 番号, "出荷先名" AS 宛名, "出荷先住所1" AS 住所,
+           "出荷先電話番号" AS 電話番号, "有効" AS 有効
+    FROM "出荷先マスタ"
+    WHERE "取引先コード" = #{顧客} AND "顧客枝番" = '00'
+    ORDER BY "出荷先番号"
+  </select>
+  <!-- 番号は、顧客ごとの最大 + 1。同時に足して重なったときは、主キーの違反にする。 -->
+  <insert id="足す">
+    INSERT INTO "出荷先マスタ" (
+      "取引先コード", "顧客枝番", "出荷先番号", "出荷先名", "出荷先住所1", "出荷先電話番号", "作成者", "更新者")
+    SELECT #{顧客}, '00', COALESCE(MAX("出荷先番号"), 0) + 1, #{行.宛名}, #{行.住所}, #{行.電話番号},
+           #{操作者}, #{操作者}
+    FROM "出荷先マスタ"
+    WHERE "取引先コード" = #{顧客} AND "顧客枝番" = '00'
+  </insert>
+  <update id="直す">
+    UPDATE "出荷先マスタ"
+    SET "出荷先名" = #{行.宛名}, "出荷先住所1" = #{行.住所}, "出荷先電話番号" = #{行.電話番号},
+        "バージョン" = "バージョン" + 1, "更新日時" = CURRENT_TIMESTAMP, "更新者" = #{操作者}
+    WHERE "取引先コード" = #{顧客} AND "顧客枝番" = '00' AND "出荷先番号" = #{行.番号} AND "有効" = TRUE
+  </update>
+  <update id="無効にする">
+    UPDATE "出荷先マスタ"
+    SET "有効" = FALSE, "バージョン" = "バージョン" + 1, "更新日時" = CURRENT_TIMESTAMP, "更新者" = #{操作者}
+    WHERE "取引先コード" = #{顧客} AND "顧客枝番" = '00' AND "出荷先番号" = #{番号} AND "有効" = TRUE
+  </update>
+</mapper>

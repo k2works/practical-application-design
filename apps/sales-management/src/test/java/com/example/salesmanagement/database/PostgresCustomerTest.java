@@ -3,10 +3,15 @@ package com.example.salesmanagement.database;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.example.salesmanagement.customer.application.ギフト送付先の管理;
+import com.example.salesmanagement.customer.application.ギフト送付先の照会;
 import com.example.salesmanagement.customer.application.案内可否の変更;
 import com.example.salesmanagement.customer.application.顧客の検索;
 import com.example.salesmanagement.customer.application.顧客の登録;
 import com.example.salesmanagement.customer.domain.顧客の検索語;
+import com.example.salesmanagement.customer.domain.ギフト送付先;
+import com.example.salesmanagement.customer.domain.住所;
+import com.example.salesmanagement.customer.domain.宛名;
 import com.example.salesmanagement.customer.domain.案内可否;
 import com.example.salesmanagement.customer.domain.顧客リポジトリ;
 import com.example.salesmanagement.customer.domain.会員番号;
@@ -40,6 +45,12 @@ class PostgresCustomerTest {
 
     @Autowired
     private 案内可否の変更 案内の変更;
+
+    @Autowired
+    private ギフト送付先の管理 送付先の管理;
+
+    @Autowired
+    private ギフト送付先の照会 送付先の照会;
 
     @Autowired
     private 顧客リポジトリ 顧客一覧;
@@ -81,6 +92,29 @@ class PostgresCustomerTest {
         案内の変更.変える(登録した.顧客番号(), 案内可否.可);
 
         assertThat(顧客一覧.顧客番号で探す(登録した.顧客番号()).orElseThrow().案内()).isEqualTo(案内可否.可);
+    }
+
+    @Test
+    void ギフト送付先に番号が付き10件を超えると断り無効にした分は数えない() {
+        String 電話 = "090" + String.format("%08d", Math.abs(UUID.randomUUID().getLeastSignificantBits()) % 100_000_000L);
+        顧客 顧客 = 登録.登録する(new 顧客名("送付先の確認"), new 顧客識別(new 電話番号(電話), null));
+        for (int i = 1; i <= 10; i++) {
+            送付先の管理.足す(顧客.顧客番号(), 送付先(i));
+        }
+        assertThat(送付先の照会.開く(顧客.顧客番号()).有効なもの().全部())
+                .extracting(ギフト送付先::番号).containsExactly(1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
+        ギフト送付先 十一件目 = 送付先(11);
+        assertThatThrownBy(() -> 送付先の管理.足す(顧客.顧客番号(), 十一件目)).hasMessageContaining("10 件まで");
+
+        送付先の管理.無効にする(顧客.顧客番号(), 3);
+        送付先の管理.足す(顧客.顧客番号(), 十一件目);
+
+        assertThat(送付先の照会.開く(顧客.顧客番号()).有効な件数()).isEqualTo(10);
+        assertThat(送付先の照会.開く(顧客.顧客番号()).全部()).hasSize(11);
+    }
+
+    private static ギフト送付先 送付先(int 連番) {
+        return new ギフト送付先(0, new 宛名("宛名" + 連番), new 住所("住所" + 連番), new 電話番号("0312345678"), true);
     }
 
     @Test
