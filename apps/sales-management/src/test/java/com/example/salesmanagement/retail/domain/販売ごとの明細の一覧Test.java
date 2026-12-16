@@ -28,7 +28,7 @@ class 販売ごとの明細の一覧Test {
 
     private static 販売ごとの明細の一覧 一覧(int 行数) {
         return new 販売ごとの明細の一覧(IntStream.range(0, 行数)
-                .mapToObj(番号 -> new 販売ごとの明細の行("S-" + 番号, LocalDateTime.of(2030, 4, 1, 10, 0),
+                .mapToObj(番号 -> new 販売ごとの明細の行("S-" + 番号, null, LocalDateTime.of(2030, 4, 1, 10, 0),
                         false, false, 1, "PD1", "ハム", BigDecimal.ONE, "個", 864))
                 .toList());
     }

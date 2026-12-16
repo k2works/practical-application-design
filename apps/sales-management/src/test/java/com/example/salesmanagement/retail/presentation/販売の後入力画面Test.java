@@ -27,6 +27,7 @@ import com.example.salesmanagement.shared.販売単位;
 import com.example.salesmanagement.shared.金額;
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.util.Objects;
 import java.util.UUID;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
@@ -126,6 +127,47 @@ class 販売の後入力画面Test {
 
     @Test
     @WithMockUser("staff")
+    void 顧客を確かめると氏名が出て_入力は残り_何も記録されない() throws Exception {
+        String 顧客 = 顧客を登録する();
+        String 控え = 新しい控え番号();
+        int 販売の数 = 販売の数();
+
+        mockMvc.perform(post("/retail-sales/backfill/customer-check").with(csrf())
+                        .param("requestId", UUID.randomUUID().toString())
+                        .param("receiptNumber", 控え)
+                        .param("customerNumber", 顧客))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("後入力 太郎")))
+                .andExpect(content().string(Matchers.containsString("value=\"" + 控え + "\"")))
+                .andExpect(content().string(Matchers.containsString("value=\"" + 顧客 + "\"")));
+        assertThat(販売の数()).isEqualTo(販売の数);
+        assertThat(Objects.requireNonNull(jdbc.queryForObject(
+                "SELECT COUNT(*) FROM \"監査ログデータ\" WHERE \"備考\" LIKE '%後入力 太郎%'", Integer.class))).isZero();
+    }
+
+    @Test
+    @WithMockUser("staff")
+    void 登録のない顧客番号を確かめると見つからないと出る() throws Exception {
+        mockMvc.perform(post("/retail-sales/backfill/customer-check").with(csrf())
+                        .param("requestId", UUID.randomUUID().toString())
+                        .param("customerNumber", "CST-NONE-0000"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("顧客が見つかりません")))
+                .andExpect(content().string(Matchers.containsString("value=\"CST-NONE-0000\"")));
+    }
+
+    @Test
+    @WithMockUser("staff")
+    void 顧客番号が空のまま確かめると番号を入れるよう案内する() throws Exception {
+        mockMvc.perform(post("/retail-sales/backfill/customer-check").with(csrf())
+                        .param("requestId", UUID.randomUUID().toString())
+                        .param("customerNumber", ""))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("顧客番号を入れてから確かめてください")));
+    }
+
+    @Test
+    @WithMockUser("staff")
     void 登録のない顧客番号は断り_入力を残して直せる() throws Exception {
         String 商品 = 商品を登録する();
 
@@ -214,6 +256,10 @@ class 販売の後入力画面Test {
                 .param("requestId", 要求.toString())
                 .param("saleDateTime", 日時.withSecond(0).withNano(0).toString())
                 .param("receiptNumber", 控え);
+    }
+
+    private int 販売の数() {
+        return Objects.requireNonNull(jdbc.queryForObject("SELECT COUNT(*) FROM \"店頭販売データ\"", Integer.class));
     }
 
     private static String 新しい控え番号() {

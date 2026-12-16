@@ -1,6 +1,5 @@
 package com.example.salesmanagement.retail.presentation;
 
-import com.example.salesmanagement.retail.application.店頭の商品の検索;
 import com.example.salesmanagement.retail.application.店頭販売の後入力;
 import com.example.salesmanagement.retail.domain.後入力の重複の確認要求;
 import com.example.salesmanagement.retail.domain.記録した販売;
@@ -8,8 +7,6 @@ import com.example.salesmanagement.shared.権限違反;
 import com.example.salesmanagement.shared.業務ルール違反;
 import com.example.salesmanagement.shared.記録の対象;
 import jakarta.servlet.http.HttpServletResponse;
-import java.time.Clock;
-import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
@@ -35,15 +32,13 @@ public class 販売の後入力画面 {
     private static final int 明細の欄の数 = 8;
 
     private final 店頭販売の後入力 後入力;
-    private final 店頭の商品の検索 検索;
+    private final 後入力の画面の用意 用意;
     private final 拒否の応答 拒否;
-    private final Clock 時計;
 
-    public 販売の後入力画面(店頭販売の後入力 後入力, 店頭の商品の検索 検索, 拒否の応答 拒否, Clock 時計) {
+    public 販売の後入力画面(店頭販売の後入力 後入力, 後入力の画面の用意 用意, 拒否の応答 拒否) {
         this.後入力 = 後入力;
-        this.検索 = 検索;
+        this.用意 = 用意;
         this.拒否 = 拒否;
-        this.時計 = 時計;
     }
 
     @GetMapping
@@ -70,6 +65,21 @@ public class 販売の後入力画面 {
         }
     }
 
+    /** 確定はせず、入力を残したまま、顧客番号の氏名を表示する（Q19）。 */
+    @PostMapping("/customer-check")
+    public String 顧客を確かめる(@ModelAttribute("form") 後入力の入力 入力, Model model) {
+        用意する(model, 入力);
+        model.addAttribute("customerCheck", 確かめた結果(入力.customerNumber()));
+        return 画面;
+    }
+
+    private String 確かめた結果(String 顧客番号) {
+        if (顧客番号 == null || 顧客番号.isBlank()) {
+            return "顧客番号を入れてから確かめてください";
+        }
+        return 用意.氏名(顧客番号).map(氏名 -> "顧客：" + 氏名).orElse("顧客が見つかりません");
+    }
+
     private String 直す画面(Model model, 後入力の入力 入力, 業務ルール違反 違反, HttpServletResponse 応答) {
         用意する(model, 入力);
         model.addAttribute("error", 違反.getMessage());
@@ -80,19 +90,6 @@ public class 販売の後入力画面 {
     private void 用意する(Model model, 後入力の入力 入力) {
         model.addAttribute("form", 入力);
         model.addAttribute("rowCount", 明細の欄の数);
-        model.addAttribute("products", 選択肢());
-    }
-
-    private List<商品の選択肢> 選択肢() {
-        LocalDate 今日 = LocalDate.now(時計);
-        return 検索.探す("", "", 今日).店頭の商品(今日)
-                .map(商品 -> new 商品の選択肢(
-                        商品.商品コード().値(),
-                        商品.名称() + "（" + 商品.販売単位().name() + "）"))
-                .toList();
-    }
-
-    /** 商品の選択肢。値は商品コード。 */
-    public record 商品の選択肢(String code, String label) {
+        model.addAttribute("products", 用意.選択肢());
     }
 }

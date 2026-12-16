@@ -12,7 +12,7 @@ import java.util.List;
 public final class 販売ごとの明細のCSV {
 
     private static final List<String> 見出し = List.of(
-            "販売番号", "販売日時", "種別", "後入力", "行", "商品コード", "商品名", "数量または重量", "単位", "金額（税込）");
+            "販売番号", "控え番号", "販売日時", "種別", "後入力", "行", "商品コード", "商品名", "数量または重量", "単位", "金額（税込）");
 
     private 販売ごとの明細のCSV() {
     }
@@ -26,6 +26,7 @@ public final class 販売ごとの明細のCSV {
     private static String 行(販売ごとの明細の行 行) {
         return String.join(",",
                 CSVの文字.書く(行.販売番号()),
+                CSVの文字.書く(行.控え番号() == null ? "" : 行.控え番号()),
                 CSVの文字.日時(行.日時()),
                 行.取消() ? "取消" : "販売",
                 行.後入力() ? "後入力" : "",

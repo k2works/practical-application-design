@@ -17,6 +17,7 @@ final class 画面の権限 {
             post("/api/v1/retail-sales/backfill", 操作.後入力),
             get("/retail-sales/backfill", 操作.後入力),
             post("/retail-sales/backfill", 操作.後入力),
+            post("/retail-sales/backfill/customer-check", 操作.後入力),
             get("/retail-sales/cancel", 操作.販売の取消),
             post("/retail-sales/cancel", 操作.販売の取消),
             get("/customers/**", 操作.顧客),

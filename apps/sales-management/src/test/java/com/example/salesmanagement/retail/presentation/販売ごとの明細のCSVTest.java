@@ -14,7 +14,7 @@ class 販売ごとの明細のCSVTest {
 
     private static final String BOM = String.valueOf((char) 0xFEFF);
     private static final String 見出し =
-            "販売番号,販売日時,種別,後入力,行,商品コード,商品名,数量または重量,単位,金額（税込）";
+            "販売番号,控え番号,販売日時,種別,後入力,行,商品コード,商品名,数量または重量,単位,金額（税込）";
     private static final LocalDateTime 日時 = LocalDateTime.of(2030, 4, 2, 9, 5, 7);
 
     @Test
@@ -27,27 +27,27 @@ class 販売ごとの明細のCSVTest {
     void 販売の行は日時を空白区切りで書き_後入力でなければ印は空() {
         String csv = 販売ごとの明細のCSV.作る(一覧(行("S-1", false, false, "2.50", 864)));
 
-        assertThat(csv).contains("\r\nS-1,2030-04-02 09:05:07,販売,,1,PD1,ハム,2.5,kg,864\r\n");
+        assertThat(csv).contains("\r\nS-1,,2030-04-02 09:05:07,販売,,1,PD1,ハム,2.5,kg,864\r\n");
     }
 
     @Test
     void 取消の行は種別が取消で_金額と数量は負のまま書く() {
         String csv = 販売ごとの明細のCSV.作る(一覧(行("S-1", true, false, "-1", -864)));
 
-        assertThat(csv).contains("S-1,2030-04-02 09:05:07,取消,,1,PD1,ハム,-1,kg,-864");
+        assertThat(csv).contains("S-1,,2030-04-02 09:05:07,取消,,1,PD1,ハム,-1,kg,-864");
     }
 
     @Test
     void 後入力の販売には印を付ける() {
         String csv = 販売ごとの明細のCSV.作る(一覧(行("S-2", false, true, "1", 864)));
 
-        assertThat(csv).contains("S-2,2030-04-02 09:05:07,販売,後入力,1,");
+        assertThat(csv).contains("S-2,R-100,2030-04-02 09:05:07,販売,後入力,1,");
     }
 
     @Test
     void 式として読まれる商品名は無害にする() {
         String csv = 販売ごとの明細のCSV.作る(一覧(new 販売ごとの明細の行(
-                "S-3", 日時, false, false, 1, "PD1", "=SUM(A1)", BigDecimal.ONE, "個", 864)));
+                "S-3", null, 日時, false, false, 1, "PD1", "=SUM(A1)", BigDecimal.ONE, "個", 864)));
 
         assertThat(csv).contains(",'=SUM(A1),");
     }
@@ -57,6 +57,6 @@ class 販売ごとの明細のCSVTest {
     }
 
     private static 販売ごとの明細の行 行(String 番号, boolean 取消, boolean 後入力, String 数量, long 金額) {
-        return new 販売ごとの明細の行(番号, 日時, 取消, 後入力, 1, "PD1", "ハム", new BigDecimal(数量), "kg", 金額);
+        return new 販売ごとの明細の行(番号, 後入力 ? "R-100" : null, 日時, 取消, 後入力, 1, "PD1", "ハム", new BigDecimal(数量), "kg", 金額);
     }
 }
