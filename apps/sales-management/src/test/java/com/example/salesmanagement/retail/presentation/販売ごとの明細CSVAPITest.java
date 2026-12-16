@@ -123,6 +123,25 @@ class 販売ごとの明細CSVAPITest {
     }
 
     @Test
+    void 上限を超える期間は_画面から開いたとき売上の画面へ戻し_APIには422で返す() throws Exception {
+        LocalDate 日 = LocalDate.of(2046, 4, 5);
+        String 番号 = 販売の仕込み.仕込む(jdbc, 商品, 日.atTime(9, 0));
+        jdbc.update("INSERT INTO \"店頭販売明細\" (\"店頭販売ID\", \"行番号\", \"商品コード\", \"商品名\","
+                + " \"販売単位\", \"数量\", \"単位\", \"単価\", \"金額\", \"税区分\", \"消費税率\", \"消費税額\","
+                + " \"作成者\", \"更新者\") SELECT s.\"ID\", g, ?, '仕込みの商品', CAST('個数売り' AS \"販売単位\"),"
+                + " 1, '個', 800, 800, CAST('外税' AS \"税区分\"), 8, 64, 't', 't'"
+                + " FROM \"店頭販売データ\" s, SYSTEM_RANGE(2, ?) r(g) WHERE s.\"店頭販売番号\" = ?",
+                商品, 10_001, 番号);
+        String 期間 = "?from=" + 日 + "&to=" + 日;
+
+        mockMvc.perform(get("/api/v1/sales/sale-details.csv" + 期間).accept("text/html"))
+                .andExpect(status().isFound())
+                .andExpect(header().string("Location", "/sales-dashboard?from=" + 日 + "&to=" + 日 + "&csv=too-large"));
+        mockMvc.perform(get("/api/v1/sales/sale-details.csv" + 期間))
+                .andExpect(status().isUnprocessableContent());
+    }
+
+    @Test
     void 期間が正しくなければ断る() throws Exception {
         mockMvc.perform(get("/api/v1/sales/sale-details.csv").param("from", "2044-01-01").param("to", "2045-01-02"))
                 .andExpect(status().isUnprocessableContent());

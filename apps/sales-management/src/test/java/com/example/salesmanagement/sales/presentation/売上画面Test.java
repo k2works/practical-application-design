@@ -52,6 +52,15 @@ class 売上画面Test {
     private JdbcTemplate jdbc;
 
     @Test
+    void 販売ごとの明細が上限を超えたと戻されたときは_普通の文で案内する() throws Exception {
+        mockMvc.perform(get("/sales-dashboard").param("from", "2046-04-05").param("to", "2046-04-05")
+                        .param("csv", "too-large"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "販売ごとの明細は 10,000 行を超えるため出力できません。期間を短くして、もう一度押してください")));
+    }
+
+    @Test
     void 条件を省くと今日の日の集計を開く() throws Exception {
         mockMvc.perform(get("/sales-dashboard"))
                 .andExpect(status().isOk())

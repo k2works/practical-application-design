@@ -1,9 +1,9 @@
 package com.example.salesmanagement.retail.application;
 
 import com.example.salesmanagement.retail.domain.店頭販売リポジトリ;
+import com.example.salesmanagement.retail.domain.出力の上限を超えた;
 import com.example.salesmanagement.retail.domain.販売ごとの明細の一覧;
 import com.example.salesmanagement.sales.domain.集計期間;
-import com.example.salesmanagement.shared.業務ルール違反;
 import com.example.salesmanagement.shared.監査の記録;
 import com.example.salesmanagement.shared.監査操作;
 import com.example.salesmanagement.shared.記録の対象;
@@ -31,7 +31,7 @@ public class 販売ごとの明細の照会 {
                 "販売ごとの明細を CSV で出力");
         販売ごとの明細の一覧 明細 = 販売一覧.期間の明細(期間);
         if (明細.上限を超えた()) {
-            throw new 業務ルール違反(String.format("出力する行が %,d 行を超えます。期間を狭めてください", 販売ごとの明細の一覧.最大行数));
+            throw new 出力の上限を超えた(販売ごとの明細の一覧.最大行数);
         }
         return 明細;
     }

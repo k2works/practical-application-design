@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
 /**
@@ -29,9 +30,11 @@ public class 売上画面 {
     }
 
     @GetMapping("/sales-dashboard")
-    public String 開く(@ModelAttribute 期間の指定 条件, Model model, HttpServletResponse response) {
+    public String 開く(@ModelAttribute 期間の指定 条件, @RequestParam(required = false) String csv,
+            Model model, HttpServletResponse response) {
         期間の指定 指定 = 条件.空() ? new 期間の指定("day", LocalDate.now(時計).toString(), null, null) : 条件;
         model.addAttribute("form", 指定);
+        model.addAttribute("csvTooLarge", "too-large".equals(csv));
         try {
             model.addAttribute("summary", 集計の応答.から(照会.照会する(指定.期間())));
             model.addAttribute("csvQuery", 指定);

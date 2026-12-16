@@ -2,8 +2,13 @@ package com.example.salesmanagement.e2e;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.example.salesmanagement.customer.application.ギフト送付先の管理;
 import com.example.salesmanagement.customer.application.顧客の登録;
+import com.example.salesmanagement.customer.domain.ギフト送付先;
+import com.example.salesmanagement.customer.domain.住所;
 import com.example.salesmanagement.customer.domain.会員番号;
+import com.example.salesmanagement.customer.domain.宛名;
+import com.example.salesmanagement.customer.domain.電話番号;
 import com.example.salesmanagement.customer.domain.顧客名;
 import com.example.salesmanagement.customer.domain.顧客識別;
 import com.example.salesmanagement.proposal.application.提案の依頼;
@@ -78,6 +83,9 @@ class マニュアルのキャプチャ {
     private 提案の記録 提案記録;
 
     @Autowired
+    private ギフト送付先の管理 送付先の管理;
+
+    @Autowired
     private Clock 時計;
 
     @Autowired
@@ -97,7 +105,7 @@ class マニュアルのキャプチャ {
             撮影(page, "/retail-sales/cancel", "05-cancel-list.png");
             page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("選ぶ")).first().click();
             page.getByLabel("取消の理由").waitFor();
-            page.screenshot(new Page.ScreenshotOptions().setPath(出力先("05-cancel-select.png")).setFullPage(true));
+            撮る(page, "05-cancel-select.png");
             撮影(page, "/customers", "03-customers.png");
             撮影(page, "/retail-sales/backfill", "09-backfill.png");
         });
@@ -107,11 +115,27 @@ class マニュアルのキャプチャ {
 
     @Test
     void 提案の記録の画面を撮る() throws Exception {
-        String 顧客 = 見本の顧客を登録する();
+        String 顧客 = 見本の顧客を登録する("M-MANUAL");
         String 商品 = 商品を登録する("ローストビーフ（見本）");
         提案を仕込む(顧客, 商品);
         撮る("staff", page -> 撮影(page, "/proposals?customer=" + 顧客, "07-proposal.png"));
         撮れている("07-proposal.png");
+    }
+
+    @Test
+    void 顧客の詳細と送付先と確かめるの画面を撮る() throws Exception {
+        String 顧客 = 見本の顧客を登録する("M-MANUAL-2");
+        ギフト送付先を仕込む(顧客);
+        撮る("staff", page -> {
+            撮影(page, "/customers/" + 顧客, "03-customer-detail.png");
+            撮影(page, "/customers/" + 顧客 + "/gifts", "03-gifts.png");
+            Objects.requireNonNull(page.navigate("http://localhost:" + port + "/retail-sales/backfill"));
+            page.locator("input[name=customerNumber]").fill(顧客);
+            page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("顧客を確かめる")).click();
+            page.getByText("顧客：").first().waitFor();
+            撮る(page, "09-backfill-check.png");
+        });
+        撮れている("03-customer-detail.png", "03-gifts.png", "09-backfill-check.png");
     }
 
     @Test
@@ -137,6 +161,12 @@ class マニュアルのキャプチャ {
     private void 撮影(Page page, String パス, String ファイル名) {
         Objects.requireNonNull(page.navigate("http://localhost:" + port + パス));
         page.waitForLoadState();
+        撮る(page, ファイル名);
+    }
+
+    /** 全体の撮影では、下に固定したナビが表に重なるので、撮る間だけ固定をやめる。 */
+    private void 撮る(Page page, String ファイル名) {
+        page.addStyleTag(new Page.AddStyleTagOptions().setContent(".menu { position: static !important; }"));
         page.screenshot(new Page.ScreenshotOptions().setPath(出力先(ファイル名)).setFullPage(true));
     }
 
@@ -159,13 +189,24 @@ class マニュアルのキャプチャ {
     }
 
     /** 見本の顧客。氏名はダミーで、実在の人の情報は使わない。 */
-    private String 見本の顧客を登録する() {
+    private void ギフト送付先を仕込む(String 顧客) {
+        SecurityContextHolder.getContext().setAuthentication(
+                UsernamePasswordAuthenticationToken.authenticated("senmu", "n/a", List.of()));
+        try {
+            送付先の管理.足す(new 顧客番号(顧客), new ギフト送付先(
+                    0, new 宛名("見本 宛名"), new 住所("東京都千代田区（見本）1-1"), new 電話番号("0312345678"), true));
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+    }
+
+    private String 見本の顧客を登録する(String 会員) {
         SecurityContextHolder.getContext().setAuthentication(
                 UsernamePasswordAuthenticationToken.authenticated("senmu", "n/a", List.of()));
         try {
             return 顧客登録.登録する(
                     new 顧客名("見本 顧客"),
-                    new 顧客識別(null, new 会員番号("M-MANUAL")))
+                    new 顧客識別(null, new 会員番号(会員)))
                     .顧客番号().値();
         } finally {
             SecurityContextHolder.clearContext();
