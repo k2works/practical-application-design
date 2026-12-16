@@ -70,6 +70,17 @@ class 提案記録画面Test {
     }
 
     @Test
+    void 顧客を選んで開いたことは閲覧として監査に残る() throws Exception {
+        String 顧客 = 顧客を登録する();
+
+        mockMvc.perform(get("/proposals").param("customer", 顧客)).andExpect(status().isOk());
+
+        org.assertj.core.api.Assertions.assertThat(jdbc.queryForObject(
+                "SELECT COUNT(*) FROM \"監査ログデータ\" WHERE \"操作\" = '閲覧' AND \"テーブル名\" = '提案履歴データ'"
+                        + " AND \"レコードID\" = ?", Integer.class, 顧客)).isEqualTo(1);
+    }
+
+    @Test
     void 開くと顧客番号と入力の欄と注意書きが出る() throws Exception {
         String 顧客 = 顧客を登録する();
         String 商品 = 商品を登録する();

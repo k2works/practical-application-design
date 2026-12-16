@@ -8,8 +8,6 @@ import com.example.salesmanagement.retail.domain.販売の取消;
 import com.example.salesmanagement.retail.domain.販売の概要;
 import com.example.salesmanagement.retail.domain.販売の明細の一覧;
 import com.example.salesmanagement.shared.権限違反;
-import com.example.salesmanagement.shared.監査の記録;
-import com.example.salesmanagement.shared.監査操作;
 import com.example.salesmanagement.shared.業務ルール違反;
 import com.example.salesmanagement.shared.記録の対象;
 import jakarta.servlet.http.HttpServletResponse;
@@ -25,7 +23,6 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.util.UriComponentsBuilder;
 
 /**
@@ -41,12 +38,12 @@ public class 販売の取消画面 {
 
     private final 取消の一覧の照会 一覧;
     private final 店頭販売の取消 取消;
-    private final 監査の記録 監査;
+    private final 拒否の応答 拒否;
 
-    public 販売の取消画面(取消の一覧の照会 一覧, 店頭販売の取消 取消, 監査の記録 監査) {
+    public 販売の取消画面(取消の一覧の照会 一覧, 店頭販売の取消 取消, 拒否の応答 拒否) {
         this.一覧 = 一覧;
         this.取消 = 取消;
-        this.監査 = 監査;
+        this.拒否 = 拒否;
     }
 
     @GetMapping
@@ -70,8 +67,7 @@ public class 販売の取消画面 {
         try {
             取消.取り消す(入力.number(), new 販売の取消(取消の理由.名称から(入力.reason()), 入力.note()));
         } catch (権限違反 違反) {
-            監査.記録する(監査操作.拒否, new 記録の対象("店頭販売データ", 入力.number()), 違反.getMessage());
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, 違反.getMessage(), 違反);
+            throw 拒否.断る(違反, new 記録の対象("店頭販売データ", 入力.number()));
         } catch (業務ルール違反 違反) {
             return 直す画面(入力, 違反, model, 応答);
         }
@@ -109,8 +105,7 @@ public class 販売の取消画面 {
             販売 = 一覧.一覧(日);
             model.addAttribute("rows", 販売);
         } catch (権限違反 違反) {
-            監査.記録する(監査操作.拒否, new 記録の対象("店頭販売データ", "日付 " + 日), 違反.getMessage());
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, 違反.getMessage(), 違反);
+            throw 拒否.断る(違反, new 記録の対象("店頭販売データ", "日付 " + 日));
         }
         model.addAttribute("date", 日);
         model.addAttribute("today", 一覧.今日());

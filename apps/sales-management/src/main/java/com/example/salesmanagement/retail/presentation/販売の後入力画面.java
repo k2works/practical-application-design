@@ -2,10 +2,9 @@ package com.example.salesmanagement.retail.presentation;
 
 import com.example.salesmanagement.retail.application.店頭の商品の検索;
 import com.example.salesmanagement.retail.application.店頭販売の後入力;
+import com.example.salesmanagement.retail.domain.後入力の重複の確認要求;
 import com.example.salesmanagement.retail.domain.記録した販売;
 import com.example.salesmanagement.shared.権限違反;
-import com.example.salesmanagement.shared.監査の記録;
-import com.example.salesmanagement.shared.監査操作;
 import com.example.salesmanagement.shared.業務ルール違反;
 import com.example.salesmanagement.shared.記録の対象;
 import jakarta.servlet.http.HttpServletResponse;
@@ -21,7 +20,6 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.util.UriComponentsBuilder;
 
 /**
@@ -38,13 +36,13 @@ public class 販売の後入力画面 {
 
     private final 店頭販売の後入力 後入力;
     private final 店頭の商品の検索 検索;
-    private final 監査の記録 監査;
+    private final 拒否の応答 拒否;
     private final Clock 時計;
 
-    public 販売の後入力画面(店頭販売の後入力 後入力, 店頭の商品の検索 検索, 監査の記録 監査, Clock 時計) {
+    public 販売の後入力画面(店頭販売の後入力 後入力, 店頭の商品の検索 検索, 拒否の応答 拒否, Clock 時計) {
         this.後入力 = 後入力;
         this.検索 = 検索;
-        this.監査 = 監査;
+        this.拒否 = 拒否;
         this.時計 = 時計;
     }
 
@@ -62,15 +60,21 @@ public class 販売の後入力画面 {
             return "redirect:" + UriComponentsBuilder.fromPath(画面のパス)
                     .queryParam("done", 販売.番号().値()).build().toUriString();
         } catch (権限違反 違反) {
-            監査.記録する(監査操作.拒否, new 記録の対象("店頭販売データ", "後入力 " + 入力.saleDateTime()), 違反.getMessage());
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, 違反.getMessage(), 違反);
+            throw 拒否.断る(違反, new 記録の対象("店頭販売データ", "後入力 " + 入力.saleDateTime()));
+        } catch (後入力の重複の確認要求 確認要求) {
+            model.addAttribute("duplicate", true);
+            return 直す画面(model, 入力, 確認要求, 応答);
         } catch (業務ルール違反 違反) {
-            用意する(model, 入力);
-            model.addAttribute("error", 違反.getMessage());
-            model.addAttribute("duplicate", 違反.getMessage().contains("それでも入力する"));
-            応答.setStatus(HttpStatus.UNPROCESSABLE_CONTENT.value());
-            return 画面;
+            model.addAttribute("duplicate", false);
+            return 直す画面(model, 入力, 違反, 応答);
         }
+    }
+
+    private String 直す画面(Model model, 後入力の入力 入力, 業務ルール違反 違反, HttpServletResponse 応答) {
+        用意する(model, 入力);
+        model.addAttribute("error", 違反.getMessage());
+        応答.setStatus(HttpStatus.UNPROCESSABLE_CONTENT.value());
+        return 画面;
     }
 
     private void 用意する(Model model, 後入力の入力 入力) {

@@ -193,6 +193,17 @@ class 提案APITest {
                 .andExpect(jsonPath("$[0].proposedAt").exists());
     }
 
+    @Test
+    void 提案履歴を開いたことは閲覧として監査に残り_備考に顧客の氏名は出ない() throws Exception {
+        String 顧客 = 顧客を登録する();
+
+        mockMvc.perform(get("/api/v1/proposals").param("customer", 顧客)).andExpect(status().isOk());
+
+        assertThat(jdbc.queryForObject(
+                "SELECT \"備考\" FROM \"監査ログデータ\" WHERE \"操作\" = '閲覧' AND \"テーブル名\" = '提案履歴データ'"
+                        + " AND \"レコードID\" = ?", String.class, 顧客)).isEqualTo("顧客の提案履歴を表示");
+    }
+
     private String 提案を作る(String 顧客, String 商品) throws Exception {
         return 記録する(new 入力(UUID.randomUUID(), 顧客, 商品, "焼く", "喜んだ", null, null))
                 .andReturn().getResponse().getContentAsString()

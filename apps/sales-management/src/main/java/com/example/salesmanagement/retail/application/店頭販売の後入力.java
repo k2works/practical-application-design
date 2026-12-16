@@ -5,6 +5,7 @@ import com.example.salesmanagement.retail.domain.店頭販売;
 import com.example.salesmanagement.retail.domain.店頭販売リポジトリ;
 import com.example.salesmanagement.retail.domain.後入力の内容;
 import com.example.salesmanagement.retail.domain.後入力の規則;
+import com.example.salesmanagement.retail.domain.後入力の重複の確認要求;
 import com.example.salesmanagement.retail.domain.記録した販売;
 import com.example.salesmanagement.shared.七日より前の後入力の権限;
 import com.example.salesmanagement.shared.業務ルール違反;
@@ -24,8 +25,6 @@ public class 店頭販売の後入力 {
 
     private static final String 控えの重複 = "この控え番号はすでに入力されています";
     private static final String 同時の重複 = "同じ控えが同時に入力されました。入力済みかどうかを確かめてください";
-    private static final String 日時と合計の重複 =
-            "日時と合計が同じ後入力の販売がすでにあります。重複でなければ「それでも入力する」を選んでください";
 
     private final 店頭販売リポジトリ 販売一覧;
     private final 後入力の記録係 記録係;
@@ -66,7 +65,7 @@ public class 店頭販売の後入力 {
         }
         if (内容.控え().isEmpty() && !内容.重複を承知()
                 && 販売一覧.同じ日時と合計の後入力がある(内容.販売日時(), 販売.明細().金額().税込().円())) {
-            throw new 業務ルール違反(日時と合計の重複);
+            throw new 後入力の重複の確認要求();
         }
     }
 

@@ -1,14 +1,18 @@
-package com.example.salesmanagement.security.presentation;
+package com.example.salesmanagement;
 
 import com.example.salesmanagement.shared.業務ルール違反;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-/** 業務ルール違反は、利用者が直せる内容を 422 の Problem Details で返す。 */
-@RestControllerAdvice(basePackageClasses = 監査ログAPI.class)
-public class 監査の業務ルール違反の応答 {
+/**
+ * すべての REST API で、業務ルール違反は、利用者が直せる内容を 422 の Problem Details で返す。
+ * コンテキストごとに同じ処理を持たない。画面（HTML）は対象にしない。画面は、違反を受けて入力を残して直させる。
+ */
+@RestControllerAdvice(annotations = RestController.class)
+public class 業務ルール違反の応答 {
 
     @ExceptionHandler(業務ルール違反.class)
     public ProblemDetail 業務ルール違反(業務ルール違反 違反) {
