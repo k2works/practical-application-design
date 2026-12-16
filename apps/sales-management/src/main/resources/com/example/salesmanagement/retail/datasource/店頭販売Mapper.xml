@@ -131,6 +131,14 @@
     </constructor>
   </resultMap>
 
+  <select id="販売の商品" resultType="string">
+    SELECT d."商品コード"
+    FROM "店頭販売明細" d
+    JOIN "店頭販売データ" s ON s."ID" = d."店頭販売ID"
+    WHERE s."店頭販売番号" = #{番号}
+    ORDER BY d."行番号"
+  </select>
+
   <select id="顧客の販売である" resultType="boolean">
     SELECT EXISTS (SELECT 1 FROM "店頭販売データ" WHERE "店頭販売番号" = #{番号} AND "顧客コード" = #{顧客コード})
   </select>

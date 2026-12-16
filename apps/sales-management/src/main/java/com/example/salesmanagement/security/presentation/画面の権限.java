@@ -22,6 +22,8 @@ final class 画面の権限 {
             get("/customers/**", 操作.顧客),
             get("/proposals", 操作.提案),
             get("/api/v1/proposals", 操作.提案),
+            post("/proposals", 操作.提案),
+            post("/proposals/**", 操作.提案),
             post("/api/v1/proposals/**", 操作.提案),
             post("/api/v1/proposals", 操作.提案),
             get("/campaigns", 操作.案内),

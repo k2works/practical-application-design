@@ -40,7 +40,21 @@
     </section>
     <section>
       <h2>提案履歴</h2>
-      <p>提案の記録はまだありません。</p>
+      <p th:if="${proposals.無い()}">提案の記録はまだありません。</p>
+      <table th:unless="${proposals.無い()}">
+        <thead>
+          <tr><th>日付</th><th>提案した商品</th><th>調理法</th><th>反応</th></tr>
+        </thead>
+        <tbody>
+          <tr th:each="行 : ${proposals}">
+            <td th:text="${行.提案日()}"></td>
+            <td th:text="${行.商品名()}"></td>
+            <td th:text="${行.調理法()}"></td>
+            <td th:text="${行.反応()}"></td>
+          </tr>
+        </tbody>
+      </table>
+      <p><a th:href="@{/proposals(customer=${customerNumber})}">提案を記録する</a></p>
     </section>
     <p><a th:href="@{/customers}">顧客を探す</a></p>
   </main>

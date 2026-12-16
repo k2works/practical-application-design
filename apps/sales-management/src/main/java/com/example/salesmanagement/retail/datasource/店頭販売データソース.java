@@ -23,6 +23,7 @@ import com.example.salesmanagement.retail.domain.販売明細;
 import com.example.salesmanagement.shared.annotation.livingdocument.GuidedTour;
 import com.example.salesmanagement.shared.annotation.livingdocument.MustSee;
 import com.example.salesmanagement.shared.商品コード;
+import com.example.salesmanagement.shared.商品コードの一覧;
 import com.example.salesmanagement.shared.操作者の提供;
 import com.example.salesmanagement.shared.金額;
 import com.example.salesmanagement.shared.顧客番号;
@@ -71,6 +72,11 @@ public class 店頭販売データソース implements 店頭販売リポジト�
                 .map(行 -> new 販売の概要(行.番号(), 行.販売日時(), 行.顧客コード(), 行.合計(), 行.取消済み(),
                         行.先頭の商品名(), 行.点数()))
                 .toList());
+    }
+
+    @Override
+    public 商品コードの一覧 販売の商品(String 店頭販売番号) {
+        return new 商品コードの一覧(mapper.販売の商品(店頭販売番号).stream().map(商品コード::new).toList());
     }
 
     @Override

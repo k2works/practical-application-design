@@ -219,13 +219,24 @@ async function 確定する() {
 }
 
 function 完了を表示する(販売) {
+  const 顧客 = 保持.下書き.customer;
   保持.破棄する();
   案内する('');
   要素('sale-number').textContent = 販売.saleNumber;
   要素('sale-total').textContent = 円(販売.totalIncludingTax);
   要素('pending').hidden = true;
   要素('entry').hidden = true;
+  提案への引き継ぎを映す(顧客, 販売.saleNumber);
   要素('completed').hidden = false;
+}
+
+/** 顧客がいる販売だけ、販売を引き継いで提案を記録できる。匿名の販売には出さない。 */
+function 提案への引き継ぎを映す(顧客, 販売番号) {
+  const 入口 = 要素('propose');
+  入口.hidden = !顧客;
+  if (顧客) {
+    入口.href = `/proposals?customer=${encodeURIComponent(顧客.number)}&sale=${encodeURIComponent(販売番号)}`;
+  }
 }
 
 /** 同じ確定要求が別の内容で記録済み。再送させず、記録した番号を示して下書きを終える。 */

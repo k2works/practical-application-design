@@ -149,6 +149,14 @@ final class 店舗の端末 {
         return 成功した応答(更新する("/api/v1/retail-sales", body.toString()), "販売の確定");
     }
 
+    /** 顧客を付けて販売を確定する。 */
+    JsonNode 顧客に販売を確定する(String 確定要求ID, String 商品コード, int 個数, String 顧客番号)
+            throws IOException, InterruptedException {
+        var body = json.createObjectNode().put("requestId", 確定要求ID).put("customerNumber", 顧客番号);
+        body.putArray("lines").addObject().put("productCode", 商品コード).put("quantity", 個数);
+        return 成功した応答(更新する("/api/v1/retail-sales", body.toString()), "顧客つきの販売の確定");
+    }
+
     private HttpResponse<String> 更新する(String path, String body) throws IOException, InterruptedException {
         String token = トークン(画面を開く("/retail-sales").body());
         return send(request(path)

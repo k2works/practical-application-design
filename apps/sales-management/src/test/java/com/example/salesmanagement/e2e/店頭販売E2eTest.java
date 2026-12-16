@@ -66,6 +66,7 @@ class 店頭販売E2eTest {
 
             assertThat(page.locator("#completed")).containsText("販売を記録しました");
             assertThat(page.locator("#sale-number")).containsText("TS-");
+            assertThat(page.locator("#propose")).isHidden();
             assertThat(販売の件数()).isEqualTo(記録の前 + 1);
             ボタン(page, "次の販売へ").click();
             assertThat(page.locator("#lines")).not().containsText(商品名);
@@ -98,6 +99,8 @@ class 店頭販売E2eTest {
                     "SELECT count(*) FROM \"店頭販売データ\" WHERE \"顧客コード\" = ?"
                             + " AND CAST(\"支払手段\" AS VARCHAR) = 'キャッシュレス'",
                     Integer.class, 顧客番号)).isEqualTo(1);
+            assertThat(page.locator("#propose")).hasAttribute("href", java.util.regex.Pattern.compile(
+                    "/proposals\\?customer=" + 顧客番号 + "&sale=TS-.+"));
             ボタン(page, "次の販売へ").click();
             assertThat(page.locator("#customer-name")).hasText("匿名");
         });
