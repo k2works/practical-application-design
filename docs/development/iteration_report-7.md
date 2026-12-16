@@ -4,7 +4,7 @@ title: "IT7 完了報告書 - 持ち越しの返済と専務の判断の取り�
 description: "IT7 の達成状況、品質の指標、レビューの結果、残っている課題。"
 tags: [report, iteration]
 status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T12:41:35Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T12:41:46Z }
 sources:
   - id: iteration-plan-7
     resource: /development/iteration_plan-7.md
@@ -38,7 +38,7 @@ IT7（2027-05-06〜05-19 の計画）では、新しいストーリーを足さ�
 | E2E（Chromium・WebKit） | 66 件 成功 |
 | PostgreSQL | 成功（Testcontainers） |
 | SonarQube Quality Gate | PASS（Bug 0、Vulnerability 0、重複 0.0%、カバレッジ 95.7%、Code Smell 0） |
-| CI | 最後の確認時点で進行中（ステップ「CI の確認」に記録） |
+| CI | Bolt 45-2 までのコミットは成功。レビュー修正のコミットは push 後に確認する |
 
 ## レビューの結果
 
