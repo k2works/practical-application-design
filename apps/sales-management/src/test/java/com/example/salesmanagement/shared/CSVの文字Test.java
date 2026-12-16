@@ -16,6 +16,12 @@ class CSVの文字Test {
     }
 
     @Test
+    void 先頭がタブやCRでも式として読まれない() {
+        assertThat(CSVの文字.書く("\t=1")).isEqualTo("'\t=1");
+        assertThat(CSVの文字.書く("\r=1")).isEqualTo("\"'\r=1\"");
+    }
+
+    @Test
     void 区切りや引用符や改行を含めば引用符で囲み_引用符は二重にする() {
         assertThat(CSVの文字.書く("a,b")).isEqualTo("\"a,b\"");
         assertThat(CSVの文字.書く("a\"b")).isEqualTo("\"a\"\"b\"");

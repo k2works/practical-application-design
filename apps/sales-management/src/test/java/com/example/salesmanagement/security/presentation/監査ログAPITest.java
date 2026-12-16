@@ -129,6 +129,22 @@ class 監査ログAPITest {
                 .isEqualTo("監査ログを CSV で出力");
     }
 
+    @Test
+    void 上限を超える記録のCSVは_途中で切らずに断る() throws Exception {
+        String 利用者 = 利用者を用意する();
+        jdbc.batchUpdate("INSERT INTO \"監査ログデータ\" (\"ログインID\", \"操作\", \"結果\", \"テーブル名\", \"レコードID\","
+                + " \"操作日時\", \"作成者\", \"更新者\") VALUES (?, CAST('閲覧' AS \"監査操作\"), '成功', '顧客マスタ', ?,"
+                + " TIMESTAMP '2035-09-01 10:00:00', 't', 't')",
+                java.util.stream.IntStream.range(0, 1001).mapToObj(i -> new Object[] {利用者, "BULK-" + i}).toList());
+
+        mockMvc.perform(get("/api/v1/audit-logs/export.csv?from=2035-09-01&to=2035-09-01&user=" + 利用者))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.detail").value(org.hamcrest.Matchers.containsString("1000 件を超えています")));
+        mockMvc.perform(get("/api/v1/audit-logs?from=2035-09-01&to=2035-09-01&user=" + 利用者))
+                .andExpect(jsonPath("$.truncated").value(true))
+                .andExpect(jsonPath("$.items.length()").value(1000));
+    }
+
     private int 照会の記録の数() {
         return Objects.requireNonNull(jdbc.queryForObject("SELECT COUNT(*) FROM \"監査ログデータ\" WHERE \"ログインID\" = 'senmu'"
                 + " AND \"テーブル名\" = '監査ログデータ'", Integer.class));

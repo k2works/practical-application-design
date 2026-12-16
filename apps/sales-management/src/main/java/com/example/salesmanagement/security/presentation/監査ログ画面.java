@@ -1,6 +1,8 @@
 package com.example.salesmanagement.security.presentation;
 
 import com.example.salesmanagement.security.application.監査ログの照会;
+import com.example.salesmanagement.security.domain.監査の絞り込み;
+import com.example.salesmanagement.security.domain.監査ログの一覧;
 import com.example.salesmanagement.shared.監査操作;
 import com.example.salesmanagement.shared.業務ルール違反;
 import jakarta.servlet.http.HttpServletResponse;
@@ -35,6 +37,9 @@ public class 監査ログ画面 {
         監査の絞り込みの指定 指定 = 期間を補う(条件);
         model.addAttribute("form", 指定);
         model.addAttribute("actions", 監査操作.values());
+        model.addAttribute("maxItems", 監査ログの一覧.最大件数);
+        model.addAttribute("maxDays", 監査の絞り込み.最大の日数);
+        model.addAttribute("defaultDays", 既定の日数);
         try {
             model.addAttribute("result", 監査ログの応答.から(照会.照会する(指定.絞り込み())));
         } catch (業務ルール違反 違反) {

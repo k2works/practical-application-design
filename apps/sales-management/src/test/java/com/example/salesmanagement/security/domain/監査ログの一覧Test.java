@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
-/** 絞り込んだ監査ログ。件数の上限に達したかを持つ（見えていない記録があるかもしれないため）。 */
+/** 絞り込んだ監査ログ。最大件数を超える記録があるかを持つ（見えていない記録があると、事実として言えるように）。 */
 class 監査ログの一覧Test {
 
     private static 監査記録 記録(int 番号) {
@@ -16,25 +16,33 @@ class 監査ログの一覧Test {
                 LocalDateTime.of(2030, 4, 1, 10, 0), null);
     }
 
-    @Test
-    void 上限ちょうどは上限に達したとする() {
-        var 一覧 = new 監査ログの一覧(IntStream.range(0, 監査ログの一覧.最大件数).mapToObj(監査ログの一覧Test::記録).toList());
-
-        assertThat(一覧.記録()).hasSize(監査ログの一覧.最大件数);
-        assertThat(一覧.上限に達した()).isTrue();
+    private static 監査ログの一覧 件数(int 件数) {
+        return new 監査ログの一覧(IntStream.range(0, 件数).mapToObj(監査ログの一覧Test::記録).toList());
     }
 
     @Test
-    void 上限に満たなければ上限に達していない() {
-        var 一覧 = new 監査ログの一覧(IntStream.range(0, 監査ログの一覧.最大件数 - 1).mapToObj(監査ログの一覧Test::記録).toList());
+    void 上限ちょうどは超えていない_全部を見せる() {
+        var 一覧 = 件数(監査ログの一覧.最大件数);
 
-        assertThat(一覧.上限に達した()).isFalse();
+        assertThat(一覧.見せる記録().count()).isEqualTo(監査ログの一覧.最大件数);
+        assertThat(一覧.上限を超えた()).isFalse();
     }
 
     @Test
-    void 上限を超えた分は含めない() {
-        var 一覧 = new 監査ログの一覧(IntStream.range(0, 監査ログの一覧.最大件数 + 1).mapToObj(監査ログの一覧Test::記録).toList());
+    void 上限に満たなければ超えていない() {
+        assertThat(件数(監査ログの一覧.最大件数 - 1).上限を超えた()).isFalse();
+    }
 
-        assertThat(一覧.記録()).hasSize(監査ログの一覧.最大件数);
+    @Test
+    void 上限を1件でも超えたら超えたとし_見せるのは上限まで() {
+        var 一覧 = 件数(監査ログの一覧.最大件数 + 1);
+
+        assertThat(一覧.上限を超えた()).isTrue();
+        assertThat(一覧.見せる記録().count()).isEqualTo(監査ログの一覧.最大件数);
+    }
+
+    @Test
+    void 問い合わせる件数は上限より1件多い() {
+        assertThat(監査ログの一覧.問い合わせる件数 - 監査ログの一覧.最大件数).isEqualTo(1);
     }
 }

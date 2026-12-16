@@ -16,7 +16,8 @@ import org.jmolecules.ddd.annotation.ValueObject;
 public record 監査の絞り込み(
         LocalDate 開始, LocalDate 終了, String ログインIDの指定, 監査操作 操作の指定, String テーブル名の指定, String レコードIDの指定) {
 
-    private static final int 最大の日数 = 366;
+    /** 見られる期間の最大の日数。 */
+    public static final int 最大の日数 = 366;
 
     public 監査の絞り込み {
         if (開始 == null || 終了 == null) {
@@ -25,7 +26,7 @@ public record 監査の絞り込み(
         if (開始.isAfter(終了)) {
             throw new 業務ルール違反("期間の開始は終了以前にしてください");
         }
-        if (ChronoUnit.DAYS.between(開始, 終了) + 1 > 最大の日数) {
+        if (日数(開始, 終了) > 最大の日数) {
             throw new 業務ルール違反("期間は " + 最大の日数 + " 日までにしてください");
         }
         ログインIDの指定 = 空なら無し(ログインIDの指定);
@@ -44,6 +45,10 @@ public record 監査の絞り込み(
     }
 
     public long 日数() {
+        return 日数(開始, 終了);
+    }
+
+    private static long 日数(LocalDate 開始, LocalDate 終了) {
         return ChronoUnit.DAYS.between(開始, 終了) + 1;
     }
 

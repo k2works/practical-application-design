@@ -42,7 +42,7 @@ class 監査ログ画面Test {
         記録する(利用者, "閲覧", "CT-FIRST", 今日.minusDays(6).atTime(10, 0));
         記録する(利用者, "登録", "CT-LAST", 今日.atTime(9, 30, 5));
 
-        String 画面 = mockMvc.perform(get("/audit-logs"))
+        String 画面 = mockMvc.perform(get("/audit-logs").param("user", 利用者))
                 .andExpect(status().isOk())
                 .andExpect(content().string(Matchers.containsString("監査ログ")))
                 .andExpect(content().string(Matchers.containsString(今日.minusDays(6).toString())))
@@ -70,6 +70,32 @@ class 監査ログ画面Test {
                         .param("user", 利用者).param("table", "顧客マスタ").param("recordId", "CT-A"))
                 .andExpect(content().string(Matchers.containsString("CT-A")))
                 .andExpect(content().string(Matchers.not(Matchers.containsString("CT-B"))));
+    }
+
+    @Test
+    void 上限を超えたときは注意を出し_CSVのリンクは残す() throws Exception {
+        String 利用者 = 利用者を用意する();
+        jdbc.batchUpdate("INSERT INTO \"監査ログデータ\" (\"ログインID\", \"操作\", \"結果\", \"テーブル名\", \"レコードID\","
+                + " \"操作日時\", \"作成者\", \"更新者\") VALUES (?, CAST('閲覧' AS \"監査操作\"), '成功', '顧客マスタ', ?,"
+                + " TIMESTAMP '2036-06-01 10:00:00', 't', 't')",
+                java.util.stream.IntStream.range(0, 1001).mapToObj(i -> new Object[] {利用者, "BULK-" + i}).toList());
+
+        mockMvc.perform(get("/audit-logs").param("from", "2036-06-01").param("to", "2036-06-01").param("user", 利用者))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("1000 件を超えています")));
+    }
+
+    @Test
+    void 上限ちょうどなら注意を出さない() throws Exception {
+        String 利用者 = 利用者を用意する();
+        jdbc.batchUpdate("INSERT INTO \"監査ログデータ\" (\"ログインID\", \"操作\", \"結果\", \"テーブル名\", \"レコードID\","
+                + " \"操作日時\", \"作成者\", \"更新者\") VALUES (?, CAST('閲覧' AS \"監査操作\"), '成功', '顧客マスタ', ?,"
+                + " TIMESTAMP '2036-06-02 10:00:00', 't', 't')",
+                java.util.stream.IntStream.range(0, 1000).mapToObj(i -> new Object[] {利用者, "EXACT-" + i}).toList());
+
+        mockMvc.perform(get("/audit-logs").param("from", "2036-06-02").param("to", "2036-06-02").param("user", 利用者))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.not(Matchers.containsString("件を超えています"))));
     }
 
     @Test

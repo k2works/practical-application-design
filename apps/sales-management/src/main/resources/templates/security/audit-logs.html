@@ -13,7 +13,7 @@
     label { display: inline-block; margin-right: 1rem; margin-bottom: 0.5rem; }
     .error { color: #a40000; font-weight: bold; }
     .note { color: #444; }
-    td.when { white-space: nowrap; }
+    td.when, td.result { white-space: nowrap; }
   </style>
 </head>
 <body>
@@ -45,11 +45,11 @@
       </label>
       <button type="submit">表示する</button>
     </form>
-    <p class="note">期間は 366 日までです。条件を省くと、今日までの 7 日間を表示します。</p>
+    <p class="note" th:text="'期間は ' + ${maxDays} + ' 日までです。条件を省くと、今日までの ' + ${defaultDays} + ' 日間を表示します。'"></p>
     <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
     <th:block th:if="${result}">
       <p class="error" role="alert" th:if="${result.truncated()}">
-        1000 件に達しました。新しい順に 1000 件を表示しています。古い記録は表示されていないかもしれません。条件を絞ってください。
+        <span th:text="${maxItems} + ' 件を超えています。新しい順に ' + ${maxItems} + ' 件を表示しています。古い記録は表示されていません。条件を絞ってください。CSV は出力できません。'"></span>
       </p>
       <p>
         <a th:href="@{/api/v1/audit-logs/export.csv(from=${form.from()},to=${form.to()},user=${form.user()},action=${form.action()},table=${form.table()},recordId=${form.recordId()})}">この条件を CSV で出力する</a>
@@ -64,7 +64,7 @@
             <td class="when" th:text="${#strings.replace(行.occurredAt(), 'T', ' ')}"></td>
             <td th:text="${行.loginId()}"></td>
             <td th:text="${行.action()}"></td>
-            <td th:text="${行.result()}"></td>
+            <td class="result" th:text="${行.result()}"></td>
             <td th:text="${行.table()}"></td>
             <td th:text="${行.recordId()}"></td>
             <td th:text="${行.remark()}"></td>

@@ -3,7 +3,7 @@ package com.example.salesmanagement.shared;
 import org.jmolecules.ddd.annotation.ValueObject;
 
 /**
- * CSV に書く文字の列の 1 つの値。式として読まれる先頭の文字（= + - @）の前に ' を足して無害にし、
+ * CSV に書く文字の列の 1 つの値。式として読まれる先頭の文字（= + - @、タブ、CR）の前に ' を足して無害にし、
  * 区切りや引用符を含めば引用符で囲む。ファイルの約束は、UTF-8（BOM 付き）で Excel でも文字化けしないこと、
  * 行は CRLF で区切ること。
  */
@@ -16,7 +16,7 @@ public record CSVの文字(String 値) {
     /** 行の区切り。 */
     public static final String 改行 = "\r\n";
 
-    private static final String 式の先頭 = "=+-@";
+    private static final String 式の先頭 = "=+-@\t\r";
 
     /** この値を、式として読まれず、区切りを壊さない形で書く。 */
     public String 書く() {

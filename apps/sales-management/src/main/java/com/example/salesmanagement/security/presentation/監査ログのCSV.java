@@ -16,9 +16,7 @@ public final class 監査ログのCSV {
 
     public static String 作る(監査ログの一覧 一覧) {
         StringBuilder csv = new StringBuilder(CSVの文字.BOM).append(String.join(",", 見出し)).append(CSVの文字.改行);
-        for (監査記録 記録 : 一覧.記録()) {
-            csv.append(行(記録)).append(CSVの文字.改行);
-        }
+        一覧.見せる記録().forEach(記録 -> csv.append(行(記録)).append(CSVの文字.改行));
         return csv.toString();
     }
 

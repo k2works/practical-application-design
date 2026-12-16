@@ -6,7 +6,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
-/** 監査ログの応答。新しい順で、最大件数に達したときは truncated が true になる。 */
+/** 監査ログの応答。新しい順で、最大件数を超えたときは truncated が true になる。 */
 public record 監査ログの応答(boolean truncated, List<行> items) {
 
     public 監査ログの応答 {
@@ -20,7 +20,7 @@ public record 監査ログの応答(boolean truncated, List<行> items) {
     }
 
     static 監査ログの応答 から(監査ログの一覧 一覧) {
-        return new 監査ログの応答(一覧.上限に達した(), 一覧.記録().stream().map(監査ログの応答::行にする).toList());
+        return new 監査ログの応答(一覧.上限を超えた(), 一覧.見せる記録().map(監査ログの応答::行にする).toList());
     }
 
     /** 秒まで書く（秒が 0 でも省かない）。画面・API・CSV で同じ書き方にする。 */

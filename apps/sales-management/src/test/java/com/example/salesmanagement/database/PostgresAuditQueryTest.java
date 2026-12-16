@@ -74,7 +74,7 @@ class PostgresAuditQueryTest {
                 + " \"備考\", \"作成者\", \"更新者\") VALUES (?, CAST('拒否' AS \"監査操作\"), '失敗', '店頭販売データ', 'R-1', ?,"
                 + " '権限なし', 't', 't')", 利用者, 日.atTime(12, 34, 56));
 
-        監査記録 記録 = 利用者の全部(利用者).記録().getFirst();
+        監査記録 記録 = 利用者の全部(利用者).見せる記録().findFirst().orElseThrow();
 
         assertThat(記録.結果()).isEqualTo(記録の結果.失敗);
         assertThat(記録.操作()).isEqualTo(監査操作.拒否);
@@ -85,7 +85,7 @@ class PostgresAuditQueryTest {
     }
 
     @Test
-    void 件数が上限を超えても上限までを返し_上限に達したと分かる() {
+    void 件数が上限を超えても上限までを見せ_超えたと分かる() {
         String 利用者 = 利用者を用意する();
         jdbc.update("INSERT INTO \"監査ログデータ\" (\"ログインID\", \"操作\", \"結果\", \"テーブル名\", \"レコードID\", \"操作日時\","
                 + " \"作成者\", \"更新者\") SELECT ?, CAST('閲覧' AS \"監査操作\"), '成功', '顧客マスタ', 'G-' || g,"
@@ -94,9 +94,9 @@ class PostgresAuditQueryTest {
 
         監査ログの一覧 一覧 = 利用者の全部(利用者);
 
-        assertThat(一覧.記録()).hasSize(監査ログの一覧.最大件数);
-        assertThat(一覧.上限に達した()).isTrue();
-        assertThat(一覧.記録().getFirst().対象().レコードID()).isEqualTo("G-" + (監査ログの一覧.最大件数 + 1));
+        assertThat(一覧.見せる記録().count()).isEqualTo(監査ログの一覧.最大件数);
+        assertThat(一覧.上限を超えた()).isTrue();
+        assertThat(一覧.見せる記録().findFirst().orElseThrow().対象().レコードID()).isEqualTo("G-" + (監査ログの一覧.最大件数 + 1));
     }
 
     private 監査ログの一覧 利用者の全部(String 利用者) {
@@ -104,7 +104,7 @@ class PostgresAuditQueryTest {
     }
 
     private List<String> レコード(監査ログの一覧 一覧) {
-        return 一覧.記録().stream().map(記録 -> 記録.対象().レコードID()).toList();
+        return 一覧.見せる記録().map(記録 -> 記録.対象().レコードID()).toList();
     }
 
     private List<String> レコード(監査の絞り込み 条件) {

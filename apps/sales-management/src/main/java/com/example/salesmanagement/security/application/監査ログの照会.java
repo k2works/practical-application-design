@@ -3,6 +3,7 @@ package com.example.salesmanagement.security.application;
 import com.example.salesmanagement.security.domain.監査の絞り込み;
 import com.example.salesmanagement.security.domain.監査ログの一覧;
 import com.example.salesmanagement.security.domain.監査記録リポジトリ;
+import com.example.salesmanagement.shared.業務ルール違反;
 import com.example.salesmanagement.shared.監査の記録;
 import com.example.salesmanagement.shared.監査操作;
 import com.example.salesmanagement.shared.記録の対象;
@@ -38,6 +39,9 @@ public class 監査ログの照会 {
     @Transactional
     public 監査ログの一覧 出力する(監査の絞り込み 条件) {
         監査ログの一覧 一覧 = 監査ログ.絞り込む(条件);
+        if (一覧.上限を超えた()) {
+            throw new 業務ルール違反("記録が " + 監査ログの一覧.最大件数 + " 件を超えています。出力が途中で切れないように、期間や条件を絞ってください");
+        }
         監査.記録する(監査操作.閲覧, 対象(条件), "監査ログを CSV で出力");
         return 一覧;
     }

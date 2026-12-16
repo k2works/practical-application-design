@@ -81,6 +81,9 @@ class 提案APITest {
         assertThat(jdbc.queryForObject(
                 "SELECT COUNT(*) FROM \"監査ログデータ\" WHERE \"テーブル名\" = '提案履歴データ' AND \"レコードID\" = ?",
                 Integer.class, 番号)).isEqualTo(1);
+        assertThat(jdbc.queryForObject(
+                "SELECT \"備考\" FROM \"監査ログデータ\" WHERE \"テーブル名\" = '提案履歴データ' AND \"レコードID\" = ?",
+                String.class, 番号)).isEqualTo("提案を記録（顧客 " + 顧客 + "）");
     }
 
     @Test
