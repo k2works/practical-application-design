@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 42-2 ステップ計画 - コンテキスト間の参照の基準と販路の ADR 案"
 description: "IT6 の Bolt 42-2。コンテキスト間の直接参照を許す向きを ADR-015 に決め、ArchUnit で守らせる。販路と売上の識別子は ADR の案だけを書く（Q15）。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T10:12:32Z }
 sources:
   - id: iteration-plan-6
@@ -12,6 +12,8 @@ sources:
   - id: review
     resource: /review/sales-management_it5_review_20261216.md
     title: "IT5 コードレビュー 指摘 8・9・13・14"
+verified:
+  - { by: human:k2works, at: 2026-12-16T10:39:26Z }
 ---
 
 # Bolt 42-2 ステップ計画 - コンテキスト間の参照の基準と販路の ADR 案

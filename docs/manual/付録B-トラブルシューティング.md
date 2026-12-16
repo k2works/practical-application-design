@@ -3,7 +3,7 @@ type: Manual
 title: "付録 B トラブルシューティング"
 description: "画面に出るメッセージや、思ったとおりに動かないときの症状から引く Q&A。仕様で、不具合ではないものも示す。"
 tags: [manual]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T10:38:20Z }
 sources:
   - id: user-story
@@ -12,6 +12,8 @@ sources:
   - id: operation-design
     resource: /design/operation.md
     title: "運用設計"
+verified:
+  - { by: human:k2works, at: 2026-12-16T10:39:26Z }
 ---
 
 # 付録 B トラブルシューティング

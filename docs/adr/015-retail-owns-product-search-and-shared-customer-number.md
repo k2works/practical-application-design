@@ -14,6 +14,7 @@ sources:
     title: "US-04、US-07"
 verified:
   - { by: human:k2works, at: 2026-12-15T10:49:28Z }
+  - { by: human:k2works, at: 2026-12-16T10:39:26Z }
 ---
 
 # ADR-015: 店頭の商品検索は retail が持ち、顧客番号の型は共有カーネルに置く

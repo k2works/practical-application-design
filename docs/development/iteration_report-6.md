@@ -3,12 +3,14 @@ type: Report
 title: "IT6 完了報告書 - 受け入れと仕上げ（監査ログ）"
 description: "IT6 の達成状況、品質の指標、レビューの結果、残っている課題。"
 tags: [report, iteration]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T10:38:20Z }
 sources:
   - id: iteration-plan-6
     resource: /development/iteration_plan-6.md
     title: "IT6 Bolt 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-16T10:39:26Z }
 ---
 
 # IT6 完了報告書

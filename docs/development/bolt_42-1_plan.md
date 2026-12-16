@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 42-1 ステップ計画 - IT5 レビューの残りの返済（複製の解消と閲覧の監査）"
 description: "IT6 の Bolt 42-1。業務ルール違反の応答と権限違反の拒否の複製をなくし、後入力の重複の判定を専用の型にし、提案履歴の閲覧を監査に残す。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T10:07:32Z }
 sources:
   - id: iteration-plan-6
@@ -12,6 +12,8 @@ sources:
   - id: review
     resource: /review/sales-management_it5_review_20261216.md
     title: "IT5 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-16T10:39:26Z }
 ---
 
 # Bolt 42-1 ステップ計画 - IT5 レビューの残りの返済

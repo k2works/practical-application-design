@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 43-1 ステップ計画 - マニュアル（監査ログ、付録 B）"
 description: "IT6 の Bolt 43-1。監査ログの章（10 章）と付録 B（トラブルシューティング）を書き、画面のキャプチャを足す。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T10:15:02Z }
 sources:
   - id: iteration-plan-6
@@ -12,6 +12,8 @@ sources:
   - id: bolt-41-2
     resource: /development/bolt_41-2_plan.md
     title: "Bolt 41-2 ステップ計画"
+verified:
+  - { by: human:k2works, at: 2026-12-16T10:39:26Z }
 ---
 
 # Bolt 43-1 ステップ計画 - マニュアル（監査ログ、付録 B）

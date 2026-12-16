@@ -3,12 +3,14 @@ type: Report
 title: "IT6 コードレビュー"
 description: "IT6（Bolt 40-1〜43-1）の 5 視点のレビューの統合と、対応の方針。"
 tags: [review, it6]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T10:38:20Z }
 sources:
   - id: iteration-plan-6
     resource: /development/iteration_plan-6.md
     title: "IT6 Bolt 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-16T10:39:26Z }
 ---
 
 # IT6 コードレビュー

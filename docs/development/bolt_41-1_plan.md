@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 41-1 ステップ計画 - 監査ログの照会（API）"
 description: "IT6 の Bolt 41-1。期間・利用者・操作・対象で監査ログを絞り込み、CSV で出力する API とドメインを作る（US-26）。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T09:46:27Z }
 sources:
   - id: iteration-plan-6
@@ -12,6 +12,8 @@ sources:
   - id: user-story
     resource: /requirements/user_story.md
     title: "ユーザーストーリー"
+verified:
+  - { by: human:k2works, at: 2026-12-16T10:39:26Z }
 ---
 
 # Bolt 41-1 ステップ計画 - 監査ログの照会（API）

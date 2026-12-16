@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 40-1 ステップ計画 - 受け入れの突き合わせ"
 description: "IT6 の Bolt 40-1。US-22・24・25・08・19 の受入条件と、既存のテストの対応表を作り、不足するテストを足す。IT5 のレビューで残した、テストの不足も返す。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T09:20:23Z }
 sources:
   - id: iteration-plan-6
@@ -12,6 +12,8 @@ sources:
   - id: review
     resource: /review/sales-management_it5_review_20261216.md
     title: "IT5 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-16T10:39:26Z }
 ---
 
 # Bolt 40-1 ステップ計画 - 受け入れの突き合わせ

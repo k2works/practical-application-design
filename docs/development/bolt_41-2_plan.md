@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 41-2 ステップ計画 - 監査ログの画面（S-12）"
 description: "IT6 の Bolt 41-2。専務が期間・利用者・操作・対象で監査ログを絞り込んで一覧し、CSV を出力できる画面を作る（US-26）。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T09:53:36Z }
 sources:
   - id: iteration-plan-6
@@ -12,6 +12,8 @@ sources:
   - id: bolt-41-1
     resource: /development/bolt_41-1_plan.md
     title: "Bolt 41-1 ステップ計画"
+verified:
+  - { by: human:k2works, at: 2026-12-16T10:39:26Z }
 ---
 
 # Bolt 41-2 ステップ計画 - 監査ログの画面（S-12）
