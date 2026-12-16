@@ -3,6 +3,7 @@
 import { 行の金額 } from './amounts.js';
 import { 下書きの保持 } from './draft-store.js';
 import * as api from './sales-api.js';
+import { 顧客の受け渡し } from './customer-handoff.js';
 
 const 要素 = (/** @type {string} */ id) => /** @type {any} */ (document.getElementById(id));
 const 円 = (/** @type {number} */ 額) => `${額.toLocaleString('ja-JP')} 円`;
@@ -13,6 +14,10 @@ const 保持 = new 下書きの保持({
   利用者: 画面.dataset.user,
   営業日: 画面.dataset.businessDate,
 });
+
+// 顧客の画面で選んだ顧客があれば、入力中の明細を残したまま付ける。
+const 渡された顧客 = 顧客の受け渡し.受け取る(window.sessionStorage);
+if (渡された顧客) 保持.顧客を決める(渡された顧客);
 
 let 選んだ商品 = null;
 let 選んだ区分 = '';
@@ -130,6 +135,12 @@ function 明細を描く(評価) {
 /** 確認中は、内容を変える操作を止めて、再送だけを出す。 */
 function 状態を映す() {
   const 確認中 = 保持.確認中;
+  const 顧客 = 保持.下書き.customer;
+  要素('customer-name').textContent = 顧客 ? `${顧客.name} 様` : '匿名';
+  要素('customer-clear').hidden = !顧客;
+  要素('customer-clear').disabled = 確認中;
+  要素('payment').value = 保持.下書き.paymentMethod ?? '';
+  要素('payment').disabled = 確認中;
   要素('pending').hidden = !確認中;
   要素('confirm').hidden = 確認中;
   要素('abort').disabled = 確認中;
@@ -234,6 +245,14 @@ function 次の販売へ() {
   評価し直す();
 }
 
+要素('customer-clear').addEventListener('click', () => {
+  保持.顧客を決める(null);
+  評価し直す();
+});
+要素('payment').addEventListener('change', () => {
+  保持.支払手段を決める(要素('payment').value || null);
+  評価し直す();
+});
 要素('resend').addEventListener('click', 確定する);
 要素('retry').addEventListener('click', 評価し直す);
 要素('search').addEventListener('input', 検索する);

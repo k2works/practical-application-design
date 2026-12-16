@@ -5,8 +5,9 @@ const 保存の鍵 = 'retail-sale-draft';
 const 形式の版 = 1;
 
 /** @typedef {{ productCode: string, name: string, quantity: number, unit?: string }} 明細 */
+/** @typedef {{ number: string, name: string }} 顧客 */
 /** @typedef {{ version: number, 利用者: string, 営業日: string, requestId: string, lines: 明細[],
- *   状態: '未送信' | '確認中' }} 下書き */
+ *   customer?: 顧客 | null, paymentMethod?: string | null, 状態: '未送信' | '確認中' }} 下書き */
 
 export class 下書きの保持 {
   /**
@@ -46,17 +47,36 @@ export class 下書きの保持 {
     this.#変える(this.下書き.lines.filter((_, 番) => 番 !== 位置));
   }
 
+  /** 顧客を付ける。null で匿名に戻す。内容が変わるので確定要求 ID も新しくする。 @param {顧客 | null} 顧客 */
+  顧客を決める(顧客) {
+    this.#付帯を変える({ customer: 顧客 });
+  }
+
+  /** 支払手段を選ぶ。null で未選択に戻す。 @param {string | null} 手段 */
+  支払手段を決める(手段) {
+    this.#付帯を変える({ paymentMethod: 手段 });
+  }
+
   破棄する() {
     this.下書き = this.#空の下書き();
     this.storage.removeItem(保存の鍵);
   }
 
-  /** 評価と確定で送る内容。 */
+  /** 評価と確定で送る内容。顧客と支払手段は、選んだときだけ含める。 */
   要求() {
+    const { customer, paymentMethod } = this.下書き;
     return {
       requestId: this.下書き.requestId,
       lines: this.下書き.lines.map(({ productCode, quantity }) => ({ productCode, quantity })),
+      ...(customer ? { customerNumber: customer.number } : {}),
+      ...(paymentMethod ? { paymentMethod } : {}),
     };
+  }
+
+  /** @param {{ customer?: 顧客 | null, paymentMethod?: string | null }} 変更 */
+  #付帯を変える(変更) {
+    if (this.確認中) return;
+    this.#保存する({ ...this.下書き, ...変更, requestId: this.新しいID() });
   }
 
   /** 内容が変わったら、確定要求 ID も新しくする。 @param {明細[]} lines */

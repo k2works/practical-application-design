@@ -28,6 +28,7 @@ public class 顧客詳細画面 {
     public String 開く(@PathVariable String number, Model model) {
         顧客の詳細 詳細 = 照会.開く(new 顧客番号(number))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "顧客が見つかりません"));
+        model.addAttribute("customerNumber", number);
         model.addAttribute("name", 詳細.顧客().顧客名().値());
         model.addAttribute("memberNumber", 会員番号(詳細));
         model.addAttribute("phone", 電話番号(詳細));

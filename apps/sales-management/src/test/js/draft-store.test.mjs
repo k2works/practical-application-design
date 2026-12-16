@@ -116,3 +116,71 @@ test('確認中の下書きは、利用者や営業日が変わっても同じ I
   assert.equal(翌日.確認中, true);
   assert.equal(翌日.下書き.requestId, 保持.下書き.requestId);
 });
+
+test('顧客を決めると要求に顧客番号が入り、確定要求 ID が新しくなる', () => {
+  const 保持 = 作る();
+  保持.明細を加える(ハム);
+  const 前 = 保持.下書き.requestId;
+
+  保持.顧客を決める({ number: 'CST000001', name: '山田 太郎' });
+
+  assert.equal(保持.要求().customerNumber, 'CST000001');
+  assert.notEqual(保持.下書き.requestId, 前);
+  assert.equal(保持.下書き.lines.length, 1);
+});
+
+test('顧客をはずすと匿名に戻る', () => {
+  const 保持 = 作る();
+  保持.顧客を決める({ number: 'CST000001', name: '山田 太郎' });
+
+  保持.顧客を決める(null);
+
+  assert.equal(保持.要求().customerNumber, undefined);
+});
+
+test('支払手段を決めると要求に入り、未選択に戻せる', () => {
+  const 保持 = 作る();
+
+  保持.支払手段を決める('キャッシュレス');
+  assert.equal(保持.要求().paymentMethod, 'キャッシュレス');
+
+  保持.支払手段を決める(null);
+  assert.equal(保持.要求().paymentMethod, undefined);
+});
+
+test('顧客と支払手段は、画面を移っても保存から復元される', () => {
+  const 領域 = 保存領域();
+  const 前 = 作る(領域);
+  前.明細を加える(ハム);
+  前.顧客を決める({ number: 'CST000001', name: '山田 太郎' });
+  前.支払手段を決める('現金');
+
+  const 後 = 作る(領域);
+
+  assert.equal(後.下書き.lines.length, 1);
+  assert.deepEqual(後.下書き.customer, { number: 'CST000001', name: '山田 太郎' });
+  assert.equal(後.要求().paymentMethod, '現金');
+});
+
+test('確認中は顧客も支払手段も変えられない', () => {
+  const 保持 = 作る();
+  保持.顧客を決める({ number: 'CST000001', name: '山田 太郎' });
+  保持.送信する();
+
+  保持.顧客を決める(null);
+  保持.支払手段を決める('現金');
+
+  assert.equal(保持.要求().customerNumber, 'CST000001');
+  assert.equal(保持.要求().paymentMethod, undefined);
+});
+
+test('破棄すると顧客と支払手段も消える', () => {
+  const 保持 = 作る();
+  保持.顧客を決める({ number: 'CST000001', name: '山田 太郎' });
+  保持.支払手段を決める('現金');
+
+  保持.破棄する();
+
+  assert.equal(保持.要求().customerNumber, undefined);
+  assert.equal(保持.要求().paymentMethod, undefined);
+});

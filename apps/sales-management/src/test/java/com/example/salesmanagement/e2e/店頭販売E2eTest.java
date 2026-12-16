@@ -72,6 +72,46 @@ class 店頭販売E2eTest {
         });
     }
 
+    /** 顧客の画面で顧客を選んで戻っても、入力中の明細は残り、顧客と支払手段つきで記録される（US-13）。 */
+    @ParameterizedTest
+    @MethodSource("browsers")
+    void 顧客を選んで戻っても明細が残り顧客つきで確定できる(Function<Playwright, BrowserType> browserType) {
+        操作する(browserType, page -> {
+            String 商品名 = 商品を登録して明細に2個加える(page);
+            String 顧客番号 = 顧客を登録する(page);
+            page.navigate("http://localhost:" + port + "/customers/" + 顧客番号);
+            ボタン(page, "この顧客で販売する").click();
+            page.waitForURL("**/retail-sales");
+
+            assertThat(page.locator("#lines")).containsText(商品名);
+            assertThat(page.locator("#customer-name")).containsText("様");
+            assertThat(page.locator("#total")).hasText("2,592 円");
+            assertThat(page.getByLabel("商品を探す")).hasValue("");
+            page.getByLabel("支払手段").selectOption("キャッシュレス");
+            ボタン(page, "確定する").click();
+
+            // 非表示の要素にも文字はあるので、表示されるまで待ってから記録を確かめる。
+            assertThat(page.locator("#completed")).isVisible();
+            assertThat(page.locator("#completed")).containsText("販売を記録しました");
+            assertThat(jdbcTemplate.queryForObject(
+                    "SELECT count(*) FROM \"店頭販売データ\" WHERE \"顧客コード\" = ?"
+                            + " AND CAST(\"支払手段\" AS VARCHAR) = 'キャッシュレス'",
+                    Integer.class, 顧客番号)).isEqualTo(1);
+            ボタン(page, "次の販売へ").click();
+            assertThat(page.locator("#customer-name")).hasText("匿名");
+        });
+    }
+
+    private String 顧客を登録する(Page page) {
+        String 電話 = "090" + String.format("%08d", Math.abs(UUID.randomUUID().getLeastSignificantBits()) % 100_000_000L);
+        page.navigate("http://localhost:" + port + "/customers/new");
+        page.getByLabel("氏名").fill("E2E 紐づけ " + UUID.randomUUID().toString().substring(0, 6));
+        page.getByLabel("電話番号").fill(電話);
+        ボタン(page, "登録する").click();
+        String 状態 = page.getByRole(AriaRole.STATUS).first().innerText();
+        return 状態.replaceAll("(?s).*(CST\\d+).*", "$1");
+    }
+
     /** 区分をタップすると、名称を入れなくても、その区分の商品が出る（US-04）。 */
     @ParameterizedTest
     @MethodSource("browsers")
