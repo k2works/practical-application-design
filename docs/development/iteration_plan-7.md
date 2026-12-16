@@ -3,8 +3,8 @@ type: Plan
 title: "IT7 Bolt 計画 - 持ち越しの返済と専務の判断の取り込み"
 description: "IT7（2027-05-06〜05-19）で、IT6 に持ち越した技術課題を返し、専務の判断 4 点（Q11〜Q14）を機能に取り込むための Bolt 計画。"
 tags: [plan, iteration, bolt]
-status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T10:48:42Z }
+status: stable
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T10:56:27Z }
 sources:
   - id: release-plan
     resource: /development/release_plan.md
@@ -18,11 +18,13 @@ sources:
   - id: bolt-40-2
     resource: /development/bolt_40-2_plan.md
     title: "Bolt 40-2 ステップ計画"
+verified:
+  - { by: human:k2works, at: 2026-12-16T10:56:27Z }
 ---
 
 # IT7 Bolt 計画 - 持ち越しの返済と専務の判断の取り込み
 
-2026-12-16 に、AI が作った案です。IT7 を足すことは、同日、開発者が選びました（リリース計画の見直し）。スコープと日付は、この計画の承認で決まります。
+2026-12-16 に、AI が作った案です。IT7 を足すことは、同日、開発者が選びました（リリース計画の見直し）。スコープと日付、Q16〜Q18 の推奨は、同日、開発者が「承認」と答えて決まりました。
 
 ## ゴール
 
