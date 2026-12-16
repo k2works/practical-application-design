@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 50-1 ステップ計画 - 導入の準備（人の実施）"
 description: "IT8 の Bolt 50-1。実機の確認の手順の更新、12 月の件数の見積もり（販売ごと CSV の上限）、紙運用の模擬訓練と復旧訓練の準備状況をまとめる。実施は人が行う。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T14:30:30Z }
 sources:
   - id: iteration-plan-8
@@ -18,6 +18,8 @@ sources:
   - id: non-functional
     resource: /design/non_functional.md
     title: "非機能要件定義"
+verified:
+  - { by: human:k2works, at: 2026-12-16T21:44:02Z }
 ---
 
 # Bolt 50-1 ステップ計画 - 導入の準備（人の実施）

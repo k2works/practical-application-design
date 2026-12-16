@@ -3,7 +3,7 @@ type: Plan
 title: "IT8 Bolt 計画 - IT7 の持ち越しの返済と導入の準備"
 description: "IT8（2027-05-20〜06-02）で、IT7 のレビューで持ち越した指摘を返し、実機の確認と導入の準備を進めるための Bolt 計画。"
 tags: [plan, iteration, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T14:30:30Z }
 sources:
   - id: release-plan
@@ -18,6 +18,8 @@ sources:
   - id: bolt-40-2
     resource: /development/bolt_40-2_plan.md
     title: "Bolt 40-2 ステップ計画"
+verified:
+  - { by: human:k2works, at: 2026-12-16T21:44:02Z }
 ---
 
 # IT8 Bolt 計画 - IT7 の持ち越しの返済と導入の準備

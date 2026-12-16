@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 49-1 ステップ計画 - 後入力の氏名の確認と販売ごと CSV の控え番号"
 description: "IT8 の Bolt 49-1。後入力の顧客番号を確かめる氏名の表示（Q19）と、販売ごとの CSV の控え番号の列（Q20）。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T13:58:18Z }
 sources:
   - id: iteration-plan-8
@@ -12,6 +12,8 @@ sources:
   - id: bolt-46-1
     resource: /development/bolt_46-1_plan.md
     title: "Bolt 46-1 ステップ計画"
+verified:
+  - { by: human:k2works, at: 2026-12-16T21:44:02Z }
 ---
 
 # Bolt 49-1 ステップ計画 - 後入力の氏名の確認と販売ごと CSV の控え番号

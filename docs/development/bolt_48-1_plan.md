@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 48-1 ステップ計画 - 追記の同時送信を両方成功にする"
 description: "IT8 の Bolt 48-1。同じ追記要求 ID の同時送信が業務エラーにならず、両方成功して反応が 1 行だけ増えるようにする。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T14:19:08Z }
 sources:
   - id: iteration-plan-8
@@ -12,6 +12,8 @@ sources:
   - id: review
     resource: /review/sales-management_it7_review_20261217.md
     title: "IT7 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-16T21:44:02Z }
 ---
 
 # Bolt 48-1 ステップ計画 - 追記の同時送信を両方成功にする

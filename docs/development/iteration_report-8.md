@@ -3,12 +3,14 @@ type: Report
 title: "IT8 完了報告書 - 同時送信の仕上げと導入の準備"
 description: "IT8 の達成状況、品質の指標、レビューの結果、残っている課題。"
 tags: [report, iteration]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T14:30:30Z }
 sources:
   - id: iteration-plan-8
     resource: /development/iteration_plan-8.md
     title: "IT8 Bolt 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-16T21:44:02Z }
 ---
 
 # IT8 完了報告書 - 同時送信の仕上げと導入の準備

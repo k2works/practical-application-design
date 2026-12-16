@@ -3,12 +3,14 @@ type: Report
 title: "IT8 コードレビュー"
 description: "IT8（Bolt 48-1〜50-1）の 5 視点のレビューの統合と、対応の方針。"
 tags: [review, it8]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T14:30:30Z }
 sources:
   - id: iteration-plan-8
     resource: /development/iteration_plan-8.md
     title: "IT8 Bolt 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-16T21:44:02Z }
 ---
 
 # IT8 コードレビュー

@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 49-2 ステップ計画 - 画面の仕上げと受入テスト"
 description: "IT8 の Bolt 49-2。「前週比 前期なし」の読みにくさを直し、店頭タブレットの置き方の注意を足し、販売ごとの CSV を画面から実際にダウンロードする E2E を足す。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T14:08:10Z }
 sources:
   - id: iteration-plan-8
@@ -12,6 +12,8 @@ sources:
   - id: review
     resource: /review/sales-management_it7_review_20261217.md
     title: "IT7 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-16T21:44:02Z }
 ---
 
 # Bolt 49-2 ステップ計画 - 画面の仕上げと受入テスト

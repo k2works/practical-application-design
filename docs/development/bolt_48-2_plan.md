@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 48-2 ステップ計画 - 土台の返済"
 description: "IT8 の Bolt 48-2。集計の分離レベルを PostgreSQL で確かめ、日時の書式・取消日時の範囲条件・税込の式の重複を返す。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T13:43:57Z }
 sources:
   - id: iteration-plan-8
@@ -12,6 +12,8 @@ sources:
   - id: review
     resource: /review/sales-management_it7_review_20261217.md
     title: "IT7 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-16T21:44:02Z }
 ---
 
 # Bolt 48-2 ステップ計画 - 土台の返済
