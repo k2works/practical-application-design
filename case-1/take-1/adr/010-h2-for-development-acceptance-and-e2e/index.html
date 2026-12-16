@@ -3253,6 +3253,76 @@
   
   
     <li class="md-nav__item">
+      <a href="../../development/retrospective-8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    IT8 ふりかえり
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/iteration_report-8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    IT8 完了報告書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../development/iteration_plan-6/" class="md-nav__link">
         
   
@@ -4092,6 +4162,41 @@
   
   
     <li class="md-nav__item">
+      <a href="../../review/sales-management_it8_review_20261217/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    IT8 コードレビュー
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../review/sales-management_it6_review_20261216/" class="md-nav__link">
         
   
@@ -4807,6 +4912,17 @@
     <span class="md-ellipsis">
       
         コンプライアンス
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2026-12-17it8-bolt-48-1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        追記（2026-12-17、IT8 Bolt 48-1）
       
     </span>
   </a>
@@ -8022,6 +8138,15 @@
 <li><code>./gradlew check</code> が、Docker を使えない状態で成功する</li>
 <li>本番の jar に H2 と Flyway が入っていない</li>
 </ul>
+<h2 id="2026-12-17it8-bolt-48-1">追記（2026-12-17、IT8 Bolt 48-1）<a class="headerlink" href="#2026-12-17it8-bolt-48-1" title="Permanent link">&para;</a></h2>
+<p><strong>Mapper の SQL を、データベースの種類で書き分けることを認めます。</strong> 追記の冪等（<code>ON CONFLICT DO NOTHING</code>）は PostgreSQL にしかなく、H2 は解釈できないためです。IT8 のレビュー（architect）の指摘を受けて、次の基準を置きます。</p>
+<ul>
+<li><strong>本番（PostgreSQL）の文を、<code>databaseId</code> なしの既定にする。</strong> H2 だけを <code>databaseId="h2"</code> で上書きする。製品名を判定できなくても、本番の SQL に倒れる</li>
+<li><strong>書き分けるのは、同時実行や冪等など、本番に固有の性質に限る。</strong> 表示や集計の SQL は、書き分けない</li>
+<li><strong>書き分けた文は、必ず <code>postgresTest</code> で確かめる。</strong> H2 の文は、同時実行を保証しない（開発とデモでは、同時の二重送信が「ほかの端末が同時に追記しました」になりうる）</li>
+<li><strong>出口：</strong> 書き分けた文が 3 本を超えたとき、または H2 と本番の違いによる不具合が 1 件出たときに、見直す。代替案は、(1) 開発・受入・E2E も PostgreSQL にする（JDK だけで動く利点とデモ（ADR-011）を失う）、(2) 両方で動く <code>NOT EXISTS</code> に統一し、PostgreSQL ではセーブポイントで重複を受ける（Java が複雑になる）</li>
+</ul>
+<p>設定クラス（<code>データベースの種類の設定</code>）は、<code>shared</code> ではなくルートパッケージに置く（ADR-015 の ArchUnit の規則で、<code>shared</code> はドメインの環として扱われるため）。</p>
 
 
 
