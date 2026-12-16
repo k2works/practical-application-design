@@ -42,6 +42,7 @@ class 認可Test {
             new 要求("GET", "/customers", "顧客"),
             new 要求("GET", "/customers/new", "顧客"),
             new 要求("GET", "/customers/CST000001", "顧客"),
+            new 要求("POST", "/customers/CST000001/guidance", "顧客"),
             new 要求("GET", "/proposals", "提案"),
             new 要求("GET", "/api/v1/proposals?customer=CST000001", "提案"),
             new 要求("POST", "/api/v1/proposals", "提案"),

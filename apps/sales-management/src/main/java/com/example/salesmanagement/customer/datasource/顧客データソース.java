@@ -1,6 +1,7 @@
 package com.example.salesmanagement.customer.datasource;
 
 import com.example.salesmanagement.customer.domain.会員番号;
+import com.example.salesmanagement.customer.domain.案内可否;
 import com.example.salesmanagement.customer.domain.電話番号;
 import com.example.salesmanagement.customer.domain.顧客;
 import com.example.salesmanagement.customer.domain.顧客リポジトリ;
@@ -44,9 +45,15 @@ public class 顧客データソース implements 顧客リポジトリ {
                 顧客.顧客番号().値(),
                 顧客.顧客名().値(),
                 Optional.ofNullable(顧客.識別().電話番号()).map(電話番号::値).orElse(null),
-                Optional.ofNullable(顧客.識別().会員番号()).map(会員番号::値).orElse(null));
+                Optional.ofNullable(顧客.識別().会員番号()).map(会員番号::値).orElse(null),
+                顧客.案内().name());
         mapper.取引先を登録する(行, 操作者.ログインID());
         mapper.顧客を登録する(行, 操作者.ログインID());
+    }
+
+    @Override
+    public void 案内可否を変える(顧客番号 顧客番号, 案内可否 値) {
+        mapper.案内可否を変える(顧客番号.値(), 値 == 案内可否.可, 操作者.ログインID());
     }
 
     @Override
@@ -72,6 +79,7 @@ public class 顧客データソース implements 顧客リポジトリ {
                 new 顧客名(行.顧客名()),
                 new 顧客識別(
                         Optional.ofNullable(行.電話番号()).map(電話番号::new).orElse(null),
-                        Optional.ofNullable(行.会員番号()).map(会員番号::new).orElse(null)));
+                        Optional.ofNullable(行.会員番号()).map(会員番号::new).orElse(null)),
+                案内可否.から(行.案内可否()));
     }
 }

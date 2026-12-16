@@ -10,6 +10,8 @@ public interface 顧客Mapper {
 
     void 取引先を登録する(@Param("行") 顧客の行 行, @Param("操作者") String 操作者);
 
+    void 案内可否を変える(@Param("顧客番号") String 顧客番号, @Param("案内可否") boolean 可, @Param("操作者") String 操作者);
+
     void 顧客を登録する(@Param("行") 顧客の行 行, @Param("操作者") String 操作者);
 
     List<顧客の行> 顧客番号で探す(@Param("顧客番号") String 顧客番号);

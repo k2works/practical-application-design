@@ -1,6 +1,9 @@
 # Docs Update Log
 
 ## 2026-12-16
+* **Update**: [bolt_51-1_plan](/development/bolt_51-1_plan.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [03-顧客を探す・登録する](/manual/03-顧客を探す・登録する.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [ui_design](/design/ui_design.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [iteration_plan-9](/development/iteration_plan-9.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [release_plan](/development/release_plan.md) を更新（claude-code/claude-sonnet-5-5）
 * **Verification**: [bolt_50-1_plan](/development/bolt_50-1_plan.md) を human:k2works が検証

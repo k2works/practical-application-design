@@ -8,11 +8,13 @@
       <arg column="顧客名" javaType="java.lang.String"/>
       <arg column="電話番号" javaType="java.lang.String"/>
       <arg column="会員番号" javaType="java.lang.String"/>
+      <arg column="案内可否" javaType="java.lang.String"/>
     </constructor>
   </resultMap>
 
   <sql id="顧客の列">
-    c."取引先コード" AS 顧客番号, c."顧客名" AS 顧客名, c."電話番号" AS 電話番号, c."会員番号" AS 会員番号
+    c."取引先コード" AS 顧客番号, c."顧客名" AS 顧客名, c."電話番号" AS 電話番号, c."会員番号" AS 会員番号,
+    CASE WHEN c."案内可否" THEN '可' ELSE '不可' END AS 案内可否
   </sql>
 
   <insert id="取引先を登録する">
@@ -22,12 +24,18 @@
 
   <insert id="顧客を登録する">
     INSERT INTO "顧客マスタ" (
-      "取引先コード", "顧客枝番", "顧客区分", "顧客名", "電話番号", "会員番号", "作成者", "更新者")
+      "取引先コード", "顧客枝番", "顧客区分", "顧客名", "電話番号", "会員番号", "案内可否", "作成者", "更新者")
     VALUES (
       #{行.顧客番号}, '00', CAST('最終消費者' AS "顧客区分"), #{行.顧客名},
-      #{行.電話番号, jdbcType=VARCHAR}, #{行.会員番号, jdbcType=VARCHAR}, #{操作者}, #{操作者})
+      #{行.電話番号, jdbcType=VARCHAR}, #{行.会員番号, jdbcType=VARCHAR}, #{行.案内可否} = '可', #{操作者}, #{操作者})
   </insert>
 
+  <update id="案内可否を変える">
+    UPDATE "顧客マスタ"
+    SET "案内可否" = #{案内可否}, "バージョン" = "バージョン" + 1,
+        "更新日時" = CURRENT_TIMESTAMP, "更新者" = #{操作者}
+    WHERE "取引先コード" = #{顧客番号} AND "顧客枝番" = '00'
+  </update>
   <select id="顧客番号で探す" resultMap="顧客の行の対応">
     SELECT <include refid="顧客の列"/>
     FROM "顧客マスタ" c

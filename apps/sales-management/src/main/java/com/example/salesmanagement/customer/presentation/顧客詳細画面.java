@@ -33,6 +33,7 @@ public class 顧客詳細画面 {
         model.addAttribute("memberNumber", 会員番号(詳細));
         model.addAttribute("phone", 電話番号(詳細));
         model.addAttribute("history", 詳細.購買履歴());
+        model.addAttribute("guidance", 詳細.顧客().案内().name());
         model.addAttribute("first", 詳細.初回());
         model.addAttribute("proposals", 詳細.提案());
         return "customer/show";

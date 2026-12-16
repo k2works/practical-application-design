@@ -3,9 +3,12 @@ package com.example.salesmanagement.database;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.example.salesmanagement.customer.application.案内可否の変更;
 import com.example.salesmanagement.customer.application.顧客の検索;
 import com.example.salesmanagement.customer.application.顧客の登録;
 import com.example.salesmanagement.customer.domain.顧客の検索語;
+import com.example.salesmanagement.customer.domain.案内可否;
+import com.example.salesmanagement.customer.domain.顧客リポジトリ;
 import com.example.salesmanagement.customer.domain.会員番号;
 import com.example.salesmanagement.customer.domain.重複の候補がある;
 import com.example.salesmanagement.customer.domain.顧客;
@@ -36,6 +39,12 @@ class PostgresCustomerTest {
     private 顧客の検索 検索;
 
     @Autowired
+    private 案内可否の変更 案内の変更;
+
+    @Autowired
+    private 顧客リポジトリ 顧客一覧;
+
+    @Autowired
     private JdbcTemplate jdbc;
 
     @DynamicPropertySource
@@ -61,6 +70,17 @@ class PostgresCustomerTest {
                         "SELECT count(*) FROM \"監査ログデータ\" WHERE \"レコードID\" = ? AND \"テーブル名\" = '顧客マスタ'",
                         Integer.class, 登録した.顧客番号().値()))
                 .isEqualTo(1);
+    }
+
+    @Test
+    void 案内可否を可に変えて読み直せ初期値は不可() {
+        String 電話 = "090" + String.format("%08d", Math.abs(UUID.randomUUID().getLeastSignificantBits()) % 100_000_000L);
+        顧客 登録した = 登録.登録する(new 顧客名("案内の確認"), new 顧客識別(new 電話番号(電話), null));
+        assertThat(顧客一覧.顧客番号で探す(登録した.顧客番号()).orElseThrow().案内()).isEqualTo(案内可否.不可);
+
+        案内の変更.変える(登録した.顧客番号(), 案内可否.可);
+
+        assertThat(顧客一覧.顧客番号で探す(登録した.顧客番号()).orElseThrow().案内()).isEqualTo(案内可否.可);
     }
 
     @Test

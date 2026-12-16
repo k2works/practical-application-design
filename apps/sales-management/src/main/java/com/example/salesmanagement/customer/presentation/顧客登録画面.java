@@ -3,6 +3,7 @@ package com.example.salesmanagement.customer.presentation;
 import com.example.salesmanagement.customer.application.顧客の登録;
 import com.example.salesmanagement.customer.application.顧客の閲覧の記録;
 import com.example.salesmanagement.customer.domain.会員番号;
+import com.example.salesmanagement.customer.domain.案内可否;
 import com.example.salesmanagement.customer.domain.重複の候補がある;
 import com.example.salesmanagement.customer.domain.電話番号;
 import com.example.salesmanagement.customer.domain.顧客;
@@ -47,7 +48,7 @@ public class 顧客登録画面 {
     @PostMapping
     public String 登録する(@ModelAttribute("input") 顧客登録の入力 入力, Model model, RedirectAttributes 転送) {
         try {
-            顧客 登録した顧客 = 登録.登録する(new 顧客名(入力.name()), 識別(入力));
+            顧客 登録した顧客 = 登録.登録する(new 顧客名(入力.name()), 識別(入力), 案内可否.から(入力.guidance()));
             転送.addAttribute("registered", 登録した顧客.顧客番号().値());
             return "redirect:/customers/new";
         } catch (重複の候補がある 重複) {
