@@ -80,7 +80,7 @@ tasks.withType<Test>().configureEach {
 // ブラウザを使う検証は e2eTest で行う。
 // 未完成の受け入れシナリオには @wip を付け、junit-platform.properties で check と CI から除く。
 tasks.test {
-    useJUnitPlatform { excludeTags("postgres", "e2e") }
+    useJUnitPlatform { excludeTags("postgres", "e2e", "manual") }
 }
 
 tasks.register<Test>("acceptanceWip") {
@@ -115,6 +115,20 @@ val e2eTest = tasks.register<Test>("e2eTest") {
         excludeEngines("junit-platform-suite")
     }
     shouldRunAfter(tasks.test)
+}
+
+// マニュアルの画面キャプチャを撮り直す。docs/manual/assets の PNG を上書きするので、既定の検証には入れない。
+tasks.register<Test>("manualCapture") {
+    group = "documentation"
+    description = "マニュアルの画面キャプチャを再生成する（docs/manual/assets）"
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    useJUnitPlatform {
+        includeTags("manual")
+        excludeEngines("junit-platform-suite")
+    }
+    systemProperty("manual.assets", rootProject.layout.projectDirectory.dir("../../docs/manual/assets").asFile.absolutePath)
+    outputs.upToDateWhen { false }
 }
 
 // ブラウザの取得。Linux の CI では -PwithDeps を付けて、OS のライブラリも入れる。
