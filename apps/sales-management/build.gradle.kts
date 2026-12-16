@@ -80,7 +80,7 @@ tasks.withType<Test>().configureEach {
 // ブラウザを使う検証は e2eTest で行う。
 // 未完成の受け入れシナリオには @wip を付け、junit-platform.properties で check と CI から除く。
 tasks.test {
-    useJUnitPlatform { excludeTags("postgres", "e2e", "manual") }
+    useJUnitPlatform { excludeTags("postgres", "e2e", "manual", "measure") }
 }
 
 tasks.register<Test>("acceptanceWip") {
@@ -128,6 +128,20 @@ tasks.register<Test>("manualCapture") {
         excludeEngines("junit-platform-suite")
     }
     systemProperty("manual.assets", rootProject.layout.projectDirectory.dir("../../docs/manual/assets").asFile.absolutePath)
+    outputs.upToDateWhen { false }
+}
+
+// 遅い回線を模して、販売の確定までの時間を計る。結果は標準出力に出す。既定の検証には入れない。
+tasks.register<Test>("measureSale") {
+    group = "verification"
+    description = "遅い回線を模して、販売の確定までの時間を計る"
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    useJUnitPlatform {
+        includeTags("measure")
+        excludeEngines("junit-platform-suite")
+    }
+    testLogging.showStandardStreams = true
     outputs.upToDateWhen { false }
 }
 
