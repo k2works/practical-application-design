@@ -1,6 +1,8 @@
 package com.example.salesmanagement.database;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doAnswer;
 
 import com.example.salesmanagement.product.application.商品の登録;
 import com.example.salesmanagement.product.domain.単価;
@@ -23,6 +25,8 @@ import com.example.salesmanagement.shared.販売単位;
 import com.example.salesmanagement.shared.金額;
 import com.example.salesmanagement.testsupport.販売の仕込み;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 import org.junit.jupiter.api.Tag;
@@ -32,6 +36,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.context.DynamicPropertySource;
 
 /** 本番と同じ PostgreSQL で、売上の集計が取消を打ち消し、区分別・商品別の合計が売上の合計と一致する（US-20）。 */
@@ -49,7 +54,7 @@ class PostgresSalesSummaryTest {
     @Autowired
     private 売上の明細の照会 明細照会;
 
-    @Autowired
+    @MockitoSpyBean
     private 売上リポジトリ 売上;
 
     @Autowired
@@ -61,6 +66,19 @@ class PostgresSalesSummaryTest {
         registry.add("spring.datasource.url", () -> url);
         registry.add("spring.datasource.username", () -> SalesDatabase.APP_USER);
         registry.add("spring.datasource.password", () -> SalesDatabase.APP_PASSWORD);
+    }
+
+    @Test
+    void 集計の照会は_PostgreSQL_の接続で_REPEATABLE_READ_で読む() {
+        List<String> 読んだときの分離レベル = new ArrayList<>();
+        doAnswer(呼び出し -> {
+            読んだときの分離レベル.add(jdbc.queryForObject("SHOW transaction_isolation", String.class));
+            return 呼び出し.callRealMethod();
+        }).when(売上).直営小売の合計(any());
+
+        照会.照会する(集計期間.任意(LocalDate.of(2040, 6, 1), LocalDate.of(2040, 6, 7)));
+
+        assertThat(読んだときの分離レベル).isNotEmpty().allMatch("repeatable read"::equals);
     }
 
     @Test

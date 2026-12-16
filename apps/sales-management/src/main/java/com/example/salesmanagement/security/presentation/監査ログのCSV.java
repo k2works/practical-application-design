@@ -3,7 +3,6 @@ package com.example.salesmanagement.security.presentation;
 import com.example.salesmanagement.security.domain.監査ログの一覧;
 import com.example.salesmanagement.security.domain.監査記録;
 import com.example.salesmanagement.shared.CSVの文字;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -11,9 +10,6 @@ import java.util.stream.Collectors;
 public final class 監査ログのCSV {
 
     private static final List<String> 見出し = List.of("日時", "ログインID", "操作", "結果", "対象の表", "対象の行", "備考");
-
-    /** 画面と同じ「日付 空白 時刻」。秒まで書く。 */
-    private static final DateTimeFormatter 日時 = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     private 監査ログのCSV() {
     }
@@ -26,7 +22,7 @@ public final class 監査ログのCSV {
 
     private static String 行(監査記録 記録) {
         return List.of(
-                        日時.format(記録.日時()),
+                        CSVの文字.日時(記録.日時()),
                         CSVの文字.書く(記録.ログインID()),
                         記録.操作().name(),
                         記録.結果().name(),

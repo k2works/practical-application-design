@@ -3,7 +3,6 @@ package com.example.salesmanagement.retail.presentation;
 import com.example.salesmanagement.retail.domain.販売ごとの明細の一覧;
 import com.example.salesmanagement.retail.domain.販売ごとの明細の行;
 import com.example.salesmanagement.shared.CSVの文字;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 /**
@@ -14,8 +13,6 @@ public final class 販売ごとの明細のCSV {
 
     private static final List<String> 見出し = List.of(
             "販売番号", "販売日時", "種別", "後入力", "行", "商品コード", "商品名", "数量または重量", "単位", "金額（税込）");
-
-    private static final DateTimeFormatter 日時の形式 = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     private 販売ごとの明細のCSV() {
     }
@@ -29,7 +26,7 @@ public final class 販売ごとの明細のCSV {
     private static String 行(販売ごとの明細の行 行) {
         return String.join(",",
                 CSVの文字.書く(行.販売番号()),
-                行.日時().format(日時の形式),
+                CSVの文字.日時(行.日時()),
                 行.取消() ? "取消" : "販売",
                 行.後入力() ? "後入力" : "",
                 Integer.toString(行.行番号()),

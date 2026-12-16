@@ -23,7 +23,7 @@ public record 監査ログの応答(boolean truncated, List<行> items) {
         return new 監査ログの応答(一覧.上限を超えた(), 一覧.見せる記録().map(監査ログの応答::行にする).toList());
     }
 
-    /** 秒まで書く（秒が 0 でも省かない）。画面・API・CSV で同じ書き方にする。 */
+    /** 秒まで書く（秒が 0 でも省かない）。画面と API の書き方（T 区切り）。CSV は空白区切り（CSVの文字.日時）。 */
     static String 日時の文字(LocalDateTime 日時) {
         return DateTimeFormatter.ISO_LOCAL_DATE_TIME.format(日時);
     }

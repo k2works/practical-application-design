@@ -79,6 +79,21 @@ class PostgresSaleDetailsTest {
     }
 
     @Test
+    void 取消は取消日時が期間の終了日の最後の1秒までなら入り_翌日の0時なら入らない() {
+        LocalDate 日 = LocalDate.of(2045, 5, 5);
+        String 商品 = 商品を登録する();
+        String 最後の秒 = 販売の仕込み.仕込む(jdbc, 商品, 日.minusDays(30).atTime(9, 0));
+        String 翌日の零時 = 販売の仕込み.仕込む(jdbc, 商品, 日.minusDays(30).atTime(9, 1));
+        取り消す(最後の秒, 日.atTime(23, 59, 59));
+        取り消す(翌日の零時, 日.plusDays(1).atStartOfDay());
+
+        var 明細 = 照会.照会する(集計期間.任意(日, 日));
+
+        assertThat(明細.行().stream().map(行 -> 行.販売番号().equals(最後の秒) + ":" + 行.取消()).toList())
+                .containsExactly("true:true");
+    }
+
+    @Test
     void 上限を1行超える期間は断る() {
         LocalDate 日 = LocalDate.of(2045, 4, 5);
         String 商品 = 商品を登録する();

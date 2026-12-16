@@ -39,7 +39,8 @@ public interface 店頭販売Mapper {
     List<販売の明細の行> 明細(@Param("番号") String 番号);
 
     List<期間の明細の行> 期間の明細(
-            @Param("開始") LocalDate 開始, @Param("終了") LocalDate 終了, @Param("件数") int 件数);
+            @Param("開始") LocalDate 開始, @Param("終了") LocalDate 終了,
+            @Param("終了の翌日") LocalDate 終了の翌日, @Param("件数") int 件数);
 
     取消の対象の行 取消の対象を探す(@Param("番号") String 番号);
 
