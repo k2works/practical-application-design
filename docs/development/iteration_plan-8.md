@@ -4,7 +4,7 @@ title: "IT8 Bolt 計画 - IT7 の持ち越しの返済と導入の準備"
 description: "IT8（2027-05-20〜06-02）で、IT7 のレビューで持ち越した指摘を返し、実機の確認と導入の準備を進めるための Bolt 計画。"
 tags: [plan, iteration, bolt]
 status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T13:05:58Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T14:20:01Z }
 sources:
   - id: release-plan
     resource: /development/release_plan.md
@@ -73,6 +73,7 @@ Should・Could のストーリー（US-05、06、10、15、17、18、21）、後
 | :--- | :--- | :--- | :--- | :--- |
 | Q19 | 後入力の画面に、顧客番号の確認のため氏名を表示のみで出してよいか | 出す（提案の画面と同じ扱い。保存しない） | 専務 | 49-1 |
 | Q20 | 販売ごとの CSV に、控えの番号の列を足すか | 足す（紙の控えとの突き合わせのため。後入力の販売にだけ入る） | 専務 | 49-1 |
+| Q21 | 販売ごとの CSV の上限（10,000 行）を、そのままにするか | そのまま。月まるごとが必要なら週ごとに出す。12 月の実績で足りなければ次の IT で上げる（Bolt 50-1 の見積もり） | 専務 | 50-1 |
 | Q15 | 販路の固定と売上の識別子（ADR-016） | IT8 では決めない。Phase 2 の前に決める | 開発者 | — |
 
 ## 対象範囲の設計
