@@ -34,6 +34,7 @@ import com.example.salesmanagement.shared.金額;
 import com.example.salesmanagement.shared.顧客番号;
 import com.example.salesmanagement.testsupport.同時に実行する;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -81,8 +82,8 @@ class PostgresProposalTest {
         顧客番号 顧客 = 顧客を登録する();
         提案番号 番号 = 記録.記録する(依頼(顧客, 商品を登録する(), 反応.未確認));
 
-        追記.追記する(番号, new 反応の記録(反応.喜んだ, "また買う"));
-        追記.追記する(番号, new 反応の記録(反応.ふつう, null));
+        追記.追記する(番号, new 反応の記録(反応.喜んだ, "また買う"), UUID.randomUUID());
+        追記.追記する(番号, new 反応の記録(反応.ふつう, null), UUID.randomUUID());
 
         List<提案の概要> 提案 = 履歴.照会する(顧客).stream().toList();
         assertThat(提案).hasSize(1);
@@ -115,6 +116,50 @@ class PostgresProposalTest {
         同時に実行する.業務上の失敗だけを許して成功した数(2, () -> 記録.記録する(依頼));
 
         assertThat(履歴.照会する(顧客).stream().count()).isEqualTo(1);
+    }
+
+    @Test
+    void 同じ追記要求は二重に追記されない() {
+        顧客番号 顧客 = 顧客を登録する();
+        提案番号 番号 = 記録.記録する(依頼(顧客, 商品を登録する(), 反応.未確認));
+        UUID 要求 = UUID.randomUUID();
+
+        追記.追記する(番号, new 反応の記録(反応.喜んだ, null), 要求);
+        追記.追記する(番号, new 反応の記録(反応.喜んだ, null), 要求);
+
+        assertThat(反応の数(番号)).isEqualTo(2);
+    }
+
+    @Test
+    void 同じ追記要求を同時に送っても_1件だけ追記される() throws InterruptedException {
+        顧客番号 顧客 = 顧客を登録する();
+        提案番号 番号 = 記録.記録する(依頼(顧客, 商品を登録する(), 反応.未確認));
+        UUID 要求 = UUID.randomUUID();
+
+        同時に実行する.業務上の失敗だけを許して成功した数(
+                2, () -> 追記.追記する(番号, new 反応の記録(反応.喜んだ, null), 要求));
+
+        assertThat(反応の数(番号)).isEqualTo(2);
+    }
+
+    @Test
+    void 追記要求はデータベースの一意制約でも二重にならない() {
+        顧客番号 顧客 = 顧客を登録する();
+        提案番号 番号 = 記録.記録する(依頼(顧客, 商品を登録する(), 反応.未確認));
+        UUID 要求 = UUID.randomUUID();
+        追記.追記する(番号, new 反応の記録(反応.喜んだ, null), 要求);
+
+        assertThatThrownBy(() -> jdbc.update(
+                "INSERT INTO \"提案反応データ\" (\"提案ID\", \"反応連番\", \"反応\", \"反応日時\", \"追記要求ID\","
+                        + " \"作成者\", \"更新者\") SELECT \"ID\", 99, '喜んだ', CURRENT_TIMESTAMP, CAST(? AS UUID), 't', 't'"
+                        + " FROM \"提案履歴データ\" WHERE \"提案番号\" = ?", 要求.toString(), 番号.値()))
+                .hasMessageContaining("duplicate");
+    }
+
+    private int 反応の数(提案番号 番号) {
+        return Objects.requireNonNull(jdbc.queryForObject(
+                "SELECT COUNT(*) FROM \"提案反応データ\" r JOIN \"提案履歴データ\" h ON h.\"ID\" = r.\"提案ID\""
+                        + " WHERE h.\"提案番号\" = ?", Integer.class, 番号.値()));
     }
 
     @Test

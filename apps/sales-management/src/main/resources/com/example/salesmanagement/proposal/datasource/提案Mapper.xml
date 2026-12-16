@@ -42,12 +42,17 @@
   </insert>
 
   <insert id="反応を追記する">
-    INSERT INTO "提案反応データ" ("提案ID", "反応連番", "反応", "メモ", "反応日時", "作成者", "更新者")
+    INSERT INTO "提案反応データ" ("提案ID", "反応連番", "反応", "メモ", "反応日時", "追記要求ID", "作成者", "更新者")
     SELECT h."ID",
       COALESCE((SELECT MAX(r."反応連番") FROM "提案反応データ" r WHERE r."提案ID" = h."ID"), 0) + 1,
-      #{行.反応}, #{行.メモ,jdbcType=VARCHAR}, #{行.反応日時}, #{操作者}, #{操作者}
+      #{行.反応}, #{行.メモ,jdbcType=VARCHAR}, #{行.反応日時},
+      CAST(#{行.追記要求ID,jdbcType=VARCHAR} AS UUID), #{操作者}, #{操作者}
     FROM "提案履歴データ" h WHERE h."提案番号" = #{行.提案番号}
   </insert>
+
+  <select id="追記済み" resultType="boolean">
+    SELECT EXISTS (SELECT 1 FROM "提案反応データ" WHERE "追記要求ID" = CAST(#{追記要求ID} AS UUID))
+  </select>
 
   <select id="存在する" resultType="boolean">
     SELECT EXISTS (SELECT 1 FROM "提案履歴データ" WHERE "提案番号" = #{提案番号})

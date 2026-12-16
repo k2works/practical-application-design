@@ -79,7 +79,7 @@ public class 提案Steps {
     public void 反応を追記する(String 反応, int 件数, String 現在) throws IOException, InterruptedException {
         HttpResponse<String> 応答 = 店舗スタッフ.フォームを送る(
                 "/proposals?customer=" + 顧客番号(), "/proposals/" + 提案番号 + "/reactions",
-                Map.of("customer", 顧客番号(), "reaction", 反応));
+                Map.of("customer", 顧客番号(), "reaction", 反応, "requestId", UUID.randomUUID().toString()));
         assertThat(応答.statusCode()).as("反応の追記の応答").isEqualTo(302);
         assertThat(jdbc.queryForObject(
                 "SELECT count(*) FROM \"提案反応データ\" r JOIN \"提案履歴データ\" h ON h.\"ID\" = r.\"提案ID\""

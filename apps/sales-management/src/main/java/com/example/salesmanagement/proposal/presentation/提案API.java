@@ -41,7 +41,7 @@ public class 提案API {
     @PostMapping("/{number}/reactions")
     @ResponseStatus(HttpStatus.CREATED)
     public void 追記する(@PathVariable String number, @RequestBody 反応の追記の要求 要求) {
-        追記.追記する(new 提案番号(number), 要求.記録());
+        追記.追記する(new 提案番号(number), 要求.記録(), 要求.追記要求ID());
     }
 
     /** 新しい順。 */

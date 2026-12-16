@@ -139,12 +139,25 @@ class 提案記録画面Test {
                 .andExpect(content().string(Matchers.containsString("喜んだ")));
 
         mockMvc.perform(post("/proposals/" + 番号 + "/reactions").with(csrf())
-                        .param("customer", 顧客).param("reaction", "ふつう").param("memo", "少し甘い"))
+                        .param("customer", 顧客).param("reaction", "ふつう").param("memo", "少し甘い")
+                        .param("requestId", UUID.randomUUID().toString()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrlPattern("/proposals?customer=" + 顧客 + "&added=PR*"));
+
+        同じ要求を二度送る(番号, 顧客);
         mockMvc.perform(get("/proposals").param("customer", 顧客))
                 .andExpect(content().string(Matchers.containsString("少し甘い")))
-                .andExpect(content().string(Matchers.containsString("追記 1 回")));
+                .andExpect(content().string(Matchers.containsString("追記 2 回")));
+    }
+
+    private void 同じ要求を二度送る(String 番号, String 顧客) throws Exception {
+        String 同じ要求 = UUID.randomUUID().toString();
+        for (int 回 = 0; 回 < 2; 回++) {
+            mockMvc.perform(post("/proposals/" + 番号 + "/reactions").with(csrf())
+                            .param("customer", 顧客).param("reaction", "ふつう").param("memo", "少し甘い")
+                            .param("requestId", 同じ要求))
+                    .andExpect(status().is3xxRedirection());
+        }
     }
 
     @Test

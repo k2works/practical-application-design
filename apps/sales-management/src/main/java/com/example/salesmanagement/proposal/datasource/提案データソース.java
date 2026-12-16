@@ -52,7 +52,7 @@ public class 提案データソース implements 提案リポジトリ {
                         提案.調理法().orElse(null), 提案.販売番号().orElse(null), 記録要求ID.toString()),
                 操作者.ログインID());
         提案.内容().商品().forEach(商品 -> mapper.商品を登録する(番号, 商品.値(), 操作者.ログインID()));
-        追記する(提案.番号(), 提案.最初の反応(), 提案.提案日時());
+        追記する(提案.番号(), 提案.最初の反応(), 提案.提案日時(), null);
     }
 
     @Override
@@ -61,14 +61,19 @@ public class 提案データソース implements 提案リポジトリ {
     }
 
     @Override
-    public void 反応を追記する(提案番号 番号, 反応の記録 記録, LocalDateTime 日時) {
-        追記する(番号, 記録, 日時);
+    public void 反応を追記する(提案番号 番号, 反応の記録 記録, LocalDateTime 日時, UUID 追記要求ID) {
+        追記する(番号, 記録, 日時, 追記要求ID.toString());
     }
 
-    private void 追記する(提案番号 番号, 反応の記録 記録, LocalDateTime 日時) {
+    @Override
+    public boolean 追記済み(UUID 追記要求ID) {
+        return mapper.追記済み(追記要求ID.toString());
+    }
+
+    private void 追記する(提案番号 番号, 反応の記録 記録, LocalDateTime 日時, String 追記要求ID) {
         try {
             mapper.反応を追記する(
-                    new 反応の行(番号.値(), 記録.反応().name(), 記録.メモの値(), 日時), 操作者.ログインID());
+                    new 反応の行(番号.値(), 記録.反応().name(), 記録.メモの値(), 日時, 追記要求ID), 操作者.ログインID());
         } catch (DuplicateKeyException _) {
             throw new 業務ルール違反("ほかの端末が同時に追記しました。開き直して、もう一度記録してください");
         }

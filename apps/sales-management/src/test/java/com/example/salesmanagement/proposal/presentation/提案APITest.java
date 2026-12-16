@@ -158,7 +158,8 @@ class 提案APITest {
 
         mockMvc.perform(post("/api/v1/proposals/" + 番号 + "/reactions").with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"reaction\":\"合わなかった\",\"memo\":\"味が濃い\"}"))
+                        .content("{\"requestId\":\"" + UUID.randomUUID()
+                                + "\",\"reaction\":\"合わなかった\",\"memo\":\"味が濃い\"}"))
                 .andExpect(status().isCreated());
 
         mockMvc.perform(get("/api/v1/proposals").param("customer", 顧客))
@@ -176,9 +177,36 @@ class 提案APITest {
     void いない提案への追記は断る() throws Exception {
         mockMvc.perform(post("/api/v1/proposals/PR000000000/reactions").with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"reaction\":\"ふつう\"}"))
+                        .content("{\"requestId\":\"" + UUID.randomUUID() + "\",\"reaction\":\"ふつう\"}"))
                 .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.detail").value("提案が見つかりません"));
+    }
+
+    @Test
+    void 追記要求IDがなければ断る() throws Exception {
+        String 番号 = 提案を作る(顧客を登録する(), 商品を登録する());
+
+        mockMvc.perform(post("/api/v1/proposals/" + 番号 + "/reactions").with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"reaction\":\"ふつう\"}"))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.detail").value("追記要求 ID がありません"));
+    }
+
+    @Test
+    void 同じ追記要求を二度送っても反応は1件だけ増える() throws Exception {
+        String 顧客 = 顧客を登録する();
+        String 番号 = 提案を作る(顧客, 商品を登録する());
+        String 本文 = "{\"requestId\":\"" + UUID.randomUUID() + "\",\"reaction\":\"ふつう\"}";
+
+        for (int 回 = 0; 回 < 2; 回++) {
+            mockMvc.perform(post("/api/v1/proposals/" + 番号 + "/reactions").with(csrf())
+                            .contentType(MediaType.APPLICATION_JSON).content(本文))
+                    .andExpect(status().isCreated());
+        }
+
+        mockMvc.perform(get("/api/v1/proposals").param("customer", 顧客))
+                .andExpect(jsonPath("$[0].reactionCount").value(2));
     }
 
     @Test

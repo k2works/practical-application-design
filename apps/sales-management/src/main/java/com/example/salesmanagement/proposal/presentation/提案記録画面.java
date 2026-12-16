@@ -65,7 +65,7 @@ public class 提案記録画面 {
     public String 追記する(
             @PathVariable String number, @ModelAttribute 追記の入力 入力, Model model, HttpServletResponse 応答) {
         try {
-            追記.追記する(new 提案番号(number), 入力.記録());
+            追記.追記する(new 提案番号(number), 入力.記録(), 入力.追記要求ID(number));
             return "redirect:" + UriComponentsBuilder.fromPath(画面のパス)
                     .queryParam(顧客の指定, 入力.customer()).queryParam("added", number).build().toUriString();
         } catch (業務ルール違反 違反) {

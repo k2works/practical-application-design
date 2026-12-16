@@ -1,6 +1,8 @@
 # Docs Update Log
 
 ## 2026-12-16
+* **Update**: [bolt_44-1_plan](/development/bolt_44-1_plan.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [data-model](/design/data-model.md) を更新（claude-code/claude-sonnet-5-5）
 * **Verification**: [iteration_plan-7](/development/iteration_plan-7.md) を human:k2works が検証
 * **Update**: [release_plan](/development/release_plan.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [iteration_plan-7](/development/iteration_plan-7.md) を更新（claude-code/claude-sonnet-5-5）
