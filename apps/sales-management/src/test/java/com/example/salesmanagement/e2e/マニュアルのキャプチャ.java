@@ -2,6 +2,19 @@ package com.example.salesmanagement.e2e;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.example.salesmanagement.customer.application.顧客の登録;
+import com.example.salesmanagement.customer.domain.会員番号;
+import com.example.salesmanagement.customer.domain.顧客名;
+import com.example.salesmanagement.customer.domain.顧客識別;
+import com.example.salesmanagement.proposal.application.提案の依頼;
+import com.example.salesmanagement.proposal.application.提案の記録;
+import com.example.salesmanagement.proposal.domain.反応;
+import com.example.salesmanagement.proposal.domain.反応の記録;
+import com.example.salesmanagement.proposal.domain.提案の内容;
+import com.example.salesmanagement.proposal.domain.提案商品の一覧;
+import com.example.salesmanagement.shared.商品コード;
+import com.example.salesmanagement.shared.顧客番号;
+import java.time.LocalDate;
 import com.example.salesmanagement.product.application.商品の登録;
 import com.example.salesmanagement.product.domain.単価;
 import com.example.salesmanagement.product.domain.取扱区分;
@@ -59,6 +72,12 @@ class マニュアルのキャプチャ {
     private 商品の登録 商品登録;
 
     @Autowired
+    private 顧客の登録 顧客登録;
+
+    @Autowired
+    private 提案の記録 提案記録;
+
+    @Autowired
     private Clock 時計;
 
     @Autowired
@@ -80,18 +99,32 @@ class マニュアルのキャプチャ {
             page.getByLabel("取消の理由").waitFor();
             page.screenshot(new Page.ScreenshotOptions().setPath(出力先("05-cancel-select.png")).setFullPage(true));
             撮影(page, "/customers", "03-customers.png");
+            撮影(page, "/retail-sales/backfill", "09-backfill.png");
         });
-        撮れている("04-retail-sales.png", "05-cancel-list.png", "05-cancel-select.png", "03-customers.png");
+        撮れている("04-retail-sales.png", "05-cancel-list.png", "05-cancel-select.png", "03-customers.png",
+                "09-backfill.png");
+    }
+
+    @Test
+    void 提案の記録の画面を撮る() throws Exception {
+        String 顧客 = 見本の顧客を登録する();
+        String 商品 = 商品を登録する("ローストビーフ（見本）");
+        提案を仕込む(顧客, 商品);
+        撮る("staff", page -> 撮影(page, "/proposals?customer=" + 顧客, "07-proposal.png"));
+        撮れている("07-proposal.png");
     }
 
     @Test
     void 専務の画面を撮る() throws Exception {
-        商品を登録する("ハム（見本）");
+        String 商品 = 商品を登録する("ハム（見本）");
+        販売の仕込み.仕込む(jdbc, 商品, LocalDateTime.now(時計));
+        販売の仕込み.仕込む(jdbc, 商品, LocalDateTime.now(時計).minusDays(1));
         撮る("senmu", page -> {
             撮影(page, "/products", "02-products.png");
             撮影(page, "/users", "06-users.png");
+            撮影(page, "/sales-dashboard?unit=day&date=" + LocalDate.now(時計), "08-sales.png");
         });
-        撮れている("02-products.png", "06-users.png");
+        撮れている("02-products.png", "06-users.png", "08-sales.png");
     }
 
     private void 撮れている(String... ファイル名) throws java.io.IOException {
@@ -121,6 +154,33 @@ class マニュアルのキャプチャ {
             page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("ログイン").setExact(true)).click();
             page.waitForLoadState();
             撮影.accept(page);
+        }
+    }
+
+    /** 見本の顧客。氏名はダミーで、実在の人の情報は使わない。 */
+    private String 見本の顧客を登録する() {
+        SecurityContextHolder.getContext().setAuthentication(
+                UsernamePasswordAuthenticationToken.authenticated("senmu", "n/a", List.of()));
+        try {
+            return 顧客登録.登録する(
+                    new 顧客名("見本 顧客"),
+                    new 顧客識別(null, new 会員番号("M-MANUAL")))
+                    .顧客番号().値();
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+    }
+
+    private void 提案を仕込む(String 顧客, String 商品) {
+        SecurityContextHolder.getContext().setAuthentication(
+                UsernamePasswordAuthenticationToken.authenticated("staff", "n/a", List.of()));
+        try {
+            提案記録.記録する(new 提案の依頼(
+                    UUID.randomUUID(), new 顧客番号(顧客),
+                    new 提案の内容(new 提案商品の一覧(List.of(new 商品コード(商品))), "焼く", null),
+                    new 反応の記録(反応.喜んだ, "家族で食べるとのこと")));
+        } finally {
+            SecurityContextHolder.clearContext();
         }
     }
 

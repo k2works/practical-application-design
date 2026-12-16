@@ -1,6 +1,12 @@
 # Docs Update Log
 
 ## 2026-12-16
+* **Update**: [09-紙の控えの後入力](/manual/09-紙の控えの後入力.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [08-売上](/manual/08-売上.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [07-提案の記録](/manual/07-提案の記録.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [bolt_39-1_plan](/development/bolt_39-1_plan.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [00-はじめに](/manual/00-はじめに.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [operation](/design/operation.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [bolt_38-2_plan](/development/bolt_38-2_plan.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [ui_design](/design/ui_design.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [bolt_38-1_plan](/development/bolt_38-1_plan.md) を更新（claude-code/claude-sonnet-5-5）
