@@ -31,13 +31,14 @@
       <p class="error" role="alert" th:if="${rows.上限に達した()}">販売が 200 件に達しました。新しい順に 200 件を表示しています。古い販売は表示されていないかもしれません。</p>
       <table th:if="${!rows.無い()}">
         <thead>
-          <tr><th>店頭販売番号</th><th>時刻</th><th>顧客</th><th>合計（税込）</th><th>状態</th><th></th></tr>
+          <tr><th>店頭販売番号</th><th>時刻</th><th>顧客</th><th>内容</th><th>合計（税込）</th><th>状態</th><th></th></tr>
         </thead>
         <tbody>
           <tr th:each="行 : ${rows}">
             <td th:text="${行.番号()}"></td>
             <td th:text="${#temporals.format(行.販売日時(), 'HH:mm')}"></td>
             <td th:text="${行.顧客().orElse('匿名')}"></td>
+            <td th:text="${行.内容()}"></td>
             <td class="number" th:text="${#numbers.formatInteger(行.合計(), 1, 'COMMA')} + ' 円'"></td>
             <td th:text="${行.取消済み()} ? '取消済み' : '確定'"></td>
             <td>
@@ -53,6 +54,20 @@
       <h2>取り消す販売：<span th:text="${selected}"></span></h2>
       <p th:if="${selectedRow != null}"
          th:text="${#temporals.format(selectedRow.販売日時(), 'HH:mm')} + '　' + ${selectedRow.顧客().orElse('匿名')} + '　合計 ' + ${#numbers.formatInteger(selectedRow.合計(), 1, 'COMMA')} + ' 円'"></p>
+      <h3>明細</h3>
+      <table th:if="${!lines.無い()}">
+        <thead>
+          <tr><th>商品</th><th>数量</th><th>金額</th></tr>
+        </thead>
+        <tbody>
+          <tr th:each="明細 : ${lines}">
+            <td th:text="${明細.商品名()}"></td>
+            <td class="number" th:text="${明細.数量().stripTrailingZeros().toPlainString()} + ' ' + ${明細.単位()}"></td>
+            <td class="number" th:text="${#numbers.formatInteger(明細.金額().円(), 1, 'COMMA')} + ' 円'"></td>
+          </tr>
+        </tbody>
+      </table>
+      <p>内容を確かめて、よければ理由を選んで「取り消す」を押してください。</p>
       <form th:action="@{/retail-sales/cancel}" method="post">
         <input type="hidden" name="number" th:value="${selected}">
         <input type="hidden" name="date" th:value="${date}">

@@ -15,6 +15,8 @@ import com.example.salesmanagement.retail.domain.記録した販売;
 import com.example.salesmanagement.retail.domain.販売の金額;
 import com.example.salesmanagement.retail.domain.販売の一覧;
 import com.example.salesmanagement.retail.domain.販売の概要;
+import com.example.salesmanagement.retail.domain.販売の明細;
+import com.example.salesmanagement.retail.domain.販売の明細の一覧;
 import com.example.salesmanagement.retail.domain.販売回数;
 import com.example.salesmanagement.retail.domain.販売明細;
 import com.example.salesmanagement.shared.annotation.livingdocument.GuidedTour;
@@ -65,7 +67,15 @@ public class 店頭販売データソース implements 店頭販売リポジト�
     @Override
     public 販売の一覧 その日の販売(LocalDate 日) {
         return new 販売の一覧(mapper.その日の販売(日, 販売の一覧.最大件数).stream()
-                .map(行 -> new 販売の概要(行.番号(), 行.販売日時(), 行.顧客コード(), 行.合計(), 行.取消済み()))
+                .map(行 -> new 販売の概要(行.番号(), 行.販売日時(), 行.顧客コード(), 行.合計(), 行.取消済み(),
+                        行.先頭の商品名(), 行.点数()))
+                .toList());
+    }
+
+    @Override
+    public 販売の明細の一覧 明細(String 販売番号) {
+        return new 販売の明細の一覧(mapper.明細(販売番号).stream()
+                .map(行 -> new 販売の明細(行.商品名(), 行.数量(), 行.単位(), new 金額(行.金額())))
                 .toList());
     }
 

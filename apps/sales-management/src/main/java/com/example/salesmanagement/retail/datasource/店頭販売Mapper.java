@@ -28,6 +28,8 @@ public interface 店頭販売Mapper {
 
     List<販売の概要の行> その日の販売(@Param("日") LocalDate 日, @Param("件数") int 件数);
 
+    List<販売の明細の行> 明細(@Param("番号") String 番号);
+
     取消の対象の行 取消の対象を探す(@Param("番号") String 番号);
 
     void 取消を登録する(@Param("行") 取消の行 行, @Param("操作者") String 操作者);

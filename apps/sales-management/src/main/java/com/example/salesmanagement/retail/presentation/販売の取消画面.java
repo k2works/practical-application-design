@@ -6,6 +6,7 @@ import com.example.salesmanagement.retail.domain.取消の理由;
 import com.example.salesmanagement.retail.domain.販売の一覧;
 import com.example.salesmanagement.retail.domain.販売の取消;
 import com.example.salesmanagement.retail.domain.販売の概要;
+import com.example.salesmanagement.retail.domain.販売の明細の一覧;
 import com.example.salesmanagement.shared.権限違反;
 import com.example.salesmanagement.shared.監査の記録;
 import com.example.salesmanagement.shared.監査操作;
@@ -14,6 +15,7 @@ import com.example.salesmanagement.shared.記録の対象;
 import jakarta.servlet.http.HttpServletResponse;
 import java.time.LocalDate;
 import java.util.Arrays;
+import java.util.List;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
@@ -56,7 +58,9 @@ public class 販売の取消画面 {
         LocalDate 日 = date == null ? 一覧.今日() : date;
         販売の一覧 販売 = 表示を用意する(model, 日);
         model.addAttribute("selected", selected);
-        model.addAttribute("selectedRow", 選んだ販売(販売, selected));
+        販売の概要 選んだ = 選んだ販売(販売, selected);
+        model.addAttribute("selectedRow", 選んだ);
+        model.addAttribute("lines", 選んだ == null ? new 販売の明細の一覧(List.of()) : 一覧.明細(日, selected));
         model.addAttribute("cancelled", cancelled);
         return 画面;
     }
@@ -82,10 +86,16 @@ public class 販売の取消画面 {
     private String 直す画面(取消の入力 入力, 業務ルール違反 違反, Model model, HttpServletResponse 応答) {
         販売の一覧 販売 = 表示を用意する(model, 入力.date() == null ? 一覧.今日() : 入力.date());
         model.addAttribute("selected", 入力.number());
-        model.addAttribute("selectedRow", 選んだ販売(販売, 入力.number()));
+        販売の概要 選んだ = 選んだ販売(販売, 入力.number());
+        model.addAttribute("selectedRow", 選んだ);
+        model.addAttribute("lines", 選んだ == null ? new 販売の明細の一覧(List.of()) : 一覧.明細(販売の日(入力), 入力.number()));
         model.addAttribute("error", 違反.getMessage());
         応答.setStatus(HttpStatus.UNPROCESSABLE_CONTENT.value());
         return 画面;
+    }
+
+    private LocalDate 販売の日(取消の入力 入力) {
+        return 入力.date() == null ? 一覧.今日() : 入力.date();
     }
 
     /** 選んだ販売の行。取り消す前に、時刻・顧客・合計を見せるため。 */

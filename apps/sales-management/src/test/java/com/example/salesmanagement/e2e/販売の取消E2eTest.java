@@ -106,6 +106,8 @@ class 販売の取消E2eTest {
             Objects.requireNonNull(page.navigate("http://localhost:" + port + "/retail-sales/cancel"));
             assertThat(page.getByLabel("日付")).hasCount(0);
             page.getByLabel("選ぶ " + 番号).click();
+            assertThat(page.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setName("明細"))).isVisible();
+            assertThat(page.getByText("仕込みの商品").last()).isVisible();
             assertThat(page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("取り消す"))).isVisible();
             page.getByLabel("取消の理由").selectOption("入力の誤り");
             page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("取り消す")).click();

@@ -116,13 +116,34 @@
       <arg column="顧客コード" javaType="java.lang.String"/>
       <arg column="合計" javaType="_long"/>
       <arg column="取消済み" javaType="_boolean"/>
+      <arg column="先頭の商品名" javaType="java.lang.String"/>
+      <arg column="点数" javaType="_int"/>
     </constructor>
   </resultMap>
+
+  <resultMap id="販売の明細の対応" type="com.example.salesmanagement.retail.datasource.販売の明細の行">
+    <constructor>
+      <arg column="商品名" javaType="java.lang.String"/>
+      <arg column="数量" javaType="java.math.BigDecimal"/>
+      <arg column="単位" javaType="java.lang.String"/>
+      <arg column="金額" javaType="_long"/>
+    </constructor>
+  </resultMap>
+
+  <select id="明細" resultMap="販売の明細の対応">
+    SELECT d."商品名" AS 商品名, d."数量" AS 数量, d."単位" AS 単位, CAST(d."金額" AS BIGINT) AS 金額
+    FROM "店頭販売明細" d
+    JOIN "店頭販売データ" s ON s."ID" = d."店頭販売ID"
+    WHERE s."店頭販売番号" = #{番号}
+    ORDER BY d."行番号"
+  </select>
 
   <select id="その日の販売" resultMap="販売の概要の対応">
     SELECT s."店頭販売番号" AS 番号, s."販売日時" AS 販売日時, s."顧客コード" AS 顧客コード,
       CAST(s."販売合計" AS BIGINT) AS 合計,
-      EXISTS (SELECT 1 FROM "店頭販売取消データ" c WHERE c."店頭販売ID" = s."ID") AS 取消済み
+      EXISTS (SELECT 1 FROM "店頭販売取消データ" c WHERE c."店頭販売ID" = s."ID") AS 取消済み,
+      (SELECT d."商品名" FROM "店頭販売明細" d WHERE d."店頭販売ID" = s."ID" ORDER BY d."行番号" LIMIT 1) AS 先頭の商品名,
+      CAST((SELECT COUNT(*) FROM "店頭販売明細" d WHERE d."店頭販売ID" = s."ID") AS INTEGER) AS 点数
     FROM "店頭販売データ" s
     WHERE s."販売日" = #{日}
     ORDER BY s."販売日時" DESC
