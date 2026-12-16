@@ -4,7 +4,7 @@ title: "開発戦略 - B 社 販売管理システム Phase 1"
 description: "Phase 1 の IT1〜IT5 を序盤・中盤・終盤の局面に分け、TDD のアプローチ、デモ項目による受け入れ、承認ゲート、ドキュメントの同期の方針を定める。"
 tags: [plan, development, tdd]
 status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T10:48:42Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T13:05:58Z }
 sources:
   - id: release-plan
     resource: /development/release_plan.md
@@ -37,7 +37,7 @@ sources:
 | :--- | :--- | :--- | :--- |
 | 序盤 | IT1〜IT2（2/1〜2/26） | アウトサイドイン | 縦に一本通し、横断の仕組み（認証・認可・監査・画面の枠）を先に固める |
 | 中盤 | IT3〜IT4（3/1〜3/26） | インサイドアウト | 価格・顧客・販売・取消の業務ルールをドメインに作り込む |
-| 終盤 | IT5（3/29〜4/9）、IT6、IT7（5/6〜5/19）と導入 | アウトサイドイン | 業務の場面から、売上・提案・後入力をつないで確かめる |
+| 終盤 | IT5（3/29〜4/9）、IT6、IT7（5/6〜5/19）、IT8（5/20〜6/2）と導入 | アウトサイドイン | 業務の場面から、売上・提案・後入力をつないで確かめる |
 
 ```plantuml
 @startuml
