@@ -1,6 +1,12 @@
 # Docs Update Log
 
 ## 2026-12-16
+* **Verification**: [09-紙の控えの後入力](/manual/09-紙の控えの後入力.md) を human:k2works が検証
+* **Verification**: [08-売上](/manual/08-売上.md) を human:k2works が検証
+* **Verification**: [07-提案の記録](/manual/07-提案の記録.md) を human:k2works が検証
+* **Verification**: [sales-management_it5_review_20261216](/review/sales-management_it5_review_20261216.md) を human:k2works が検証
+* **Verification**: [iteration_report-5](/development/iteration_report-5.md) を human:k2works が検証
+* **Verification**: [retrospective-5](/development/retrospective-5.md) を human:k2works が検証
 * **Update**: [sales-management_it5_review_20261216](/review/sales-management_it5_review_20261216.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [retrospective-5](/development/retrospective-5.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [iteration_report-5](/development/iteration_report-5.md) を更新（claude-code/claude-sonnet-5-5）

@@ -3,19 +3,21 @@ type: Report
 title: "IT5 完了報告書 - 提案・売上・後入力"
 description: "IT5 の達成状況、品質の指標、レビューの結果、残っている課題。"
 tags: [report, iteration]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T06:20:54Z }
 sources:
   - id: iteration-plan-5
     resource: /development/iteration_plan-5.md
     title: "IT5 Bolt 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-16T06:24:37Z }
 ---
 
 # IT5 完了報告書
 
 ## 要約
 
-販売の直後に提案と反応を記録して顧客の履歴に出せ、専務が売上を期間で見て明細を CSV で出せ、システムが止まった間の紙の控えを復旧後に入力できる状態になりました。Bolt 34-1 から 39-1 の 10 件がすべて完了し（35-1 の実機の確認は、手順の用意まで）、デモ項目の 3 シナリオが自動で通ります。開発者の承認は、IT5 の完了後にまとめて受けます。
+販売の直後に提案と反応を記録して顧客の履歴に出せ、専務が売上を期間で見て明細を CSV で出せ、システムが止まった間の紙の控えを復旧後に入力できる状態になりました。Bolt 34-1 から 39-1 の 10 件がすべて完了し（35-1 の実機の確認は、手順の用意まで）、デモ項目の 3 シナリオが自動で通ります。2026-12-16 に、開発者が承認しました。
 
 ## 達成状況
 

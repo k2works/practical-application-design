@@ -3,17 +3,19 @@ type: Report
 title: "IT5 ふりかえり"
 description: "IT5 の Keep、Problem、Try と、IT6 への引き継ぎ。"
 tags: [report, iteration, retrospective]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T06:20:54Z }
 sources:
   - id: iteration-plan-5
     resource: /development/iteration_plan-5.md
     title: "IT5 Bolt 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-16T06:24:37Z }
 ---
 
 # IT5 ふりかえり
 
-2026-12-16 に、AI が作業の記録とレビューの結果から起こした案です。開発者の承認は、IT5 の完了後にまとめて受けます。
+2026-12-16 に、AI が作業の記録とレビューの結果から起こした案です。2026-12-16 に、開発者が承認しました（IT5 の承認項目をまとめて承認）。
 
 ## Keep（続ける）
 
