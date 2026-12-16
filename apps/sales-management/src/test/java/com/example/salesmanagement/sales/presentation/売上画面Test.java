@@ -111,6 +111,13 @@ class 売上画面Test {
     }
 
     @Test
+    void 比べる期間の売上がなければ_読める文で伝える() throws Exception {
+        mockMvc.perform(get("/sales-dashboard").param("unit", "week").param("date", "2042-07-09"))
+                .andExpect(content().string(Matchers.containsString("前週比 なし（比べる期間の売上がありません）")))
+                .andExpect(content().string(Matchers.not(Matchers.containsString("前期なし"))));
+    }
+
+    @Test
     void 販売ごとの明細の_CSV_を出すリンクは_表示している期間の開始と終了を持つ() throws Exception {
         mockMvc.perform(get("/sales-dashboard").param("unit", "week").param("date", "2042-07-09"))
                 .andExpect(content().string(Matchers.containsString(

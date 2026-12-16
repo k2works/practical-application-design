@@ -1,12 +1,17 @@
 package com.example.salesmanagement.e2e;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserType;
+import com.microsoft.playwright.Download;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
 import com.microsoft.playwright.options.AriaRole;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Function;
@@ -70,6 +75,26 @@ class 売上画面E2eTest {
             assertThat(page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("販売ごとの明細を CSV で出力する")))
                     .hasAttribute("href", java.util.regex.Pattern.compile(
                             ".*/api/v1/sales/sale-details\\.csv\\?from=2042-07-01&to=2042-07-31"));
+        }
+    }
+
+    @ParameterizedTest
+    @MethodSource("browsers")
+    void 販売ごとの明細の_CSV_を画面から取り出せる(Function<Playwright, BrowserType> browserType) throws IOException {
+        try (Playwright playwright = Playwright.create();
+                Browser browser = browserType.apply(playwright).launch();
+                Page page = browser.newPage(new Browser.NewPageOptions().setViewportSize(1024, 768))) {
+            ログインする(page);
+            Objects.requireNonNull(page.navigate("http://localhost:" + port
+                    + "/sales-dashboard?unit=month&date=2042-07-09"));
+
+            Download ダウンロード = page.waitForDownload(() -> page.getByRole(AriaRole.LINK,
+                    new Page.GetByRoleOptions().setName("販売ごとの明細を CSV で出力する")).click());
+
+            assertEquals("sale-details_2042-07-01_2042-07-31.csv", ダウンロード.suggestedFilename(), "ファイル名は期間を含む");
+            String 内容 = Files.readString(ダウンロード.path());
+            assertTrue(内容.contains("販売番号,控え番号,販売日時,種別,後入力,行,商品コード,商品名,数量または重量,単位,金額（税込）"),
+                    "見出しに控え番号の列がある");
         }
     }
 
