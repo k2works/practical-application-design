@@ -9,6 +9,9 @@
       <sequence increment="1" name="店頭販売取消データ_ID_seq" startValue="1"/>
       <sequence increment="1" name="店頭販売明細_ID_seq" startValue="1"/>
       <sequence increment="1" name="採番履歴データ_ID_seq" startValue="1"/>
+      <sequence increment="1" name="提案反応データ_ID_seq" startValue="1"/>
+      <sequence increment="1" name="提案商品明細_ID_seq" startValue="1"/>
+      <sequence increment="1" name="提案履歴データ_ID_seq" startValue="1"/>
       <sequence increment="1" name="監査ログデータ_ID_seq" startValue="1"/>
    </sequences>
    <tables>
@@ -117,6 +120,7 @@
          <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="商品コード" nullable="false" remarks="商品コード" size="20" type="varchar" typeCode="12">
             <child column="商品コード" foreignKey="売上明細_商品コード_fkey" implied="false" onDeleteCascade="false" schema="public" table="売上明細"/>
             <child column="商品コード" foreignKey="店頭販売明細_商品コード_fkey" implied="false" onDeleteCascade="false" schema="public" table="店頭販売明細"/>
+            <child column="商品コード" foreignKey="提案商品明細_商品コード_fkey" implied="false" onDeleteCascade="false" schema="public" table="提案商品明細"/>
             <child column="商品コード" foreignKey="販路別販売単価_商品コード_fkey" implied="false" onDeleteCascade="false" schema="public" table="販路別販売単価"/>
          </column>
          <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="商品正式名" nullable="false" remarks="正式名称" size="100" type="varchar" typeCode="12"/>
@@ -289,7 +293,9 @@
             <child column="店頭販売ID" foreignKey="店頭販売取消データ_店頭販売ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="店頭販売取消データ"/>
             <child column="店頭販売ID" foreignKey="店頭販売明細_店頭販売ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="店頭販売明細"/>
          </column>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="店頭販売番号" nullable="false" remarks="採番した番号" size="20" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="店頭販売番号" nullable="false" remarks="採番した番号" size="20" type="varchar" typeCode="12">
+            <child column="店頭販売番号" foreignKey="提案履歴データ_店頭販売番号_fkey" implied="false" onDeleteCascade="false" schema="public" table="提案履歴データ"/>
+         </column>
          <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="販売日" nullable="false" remarks="販売した日" size="13" type="date" typeCode="91"/>
          <column autoUpdated="false" defaultValue="null" digits="6" id="3" name="販売日時" nullable="false" remarks="販売した日時" size="29" type="timestamp" typeCode="93"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="担当者コード" nullable="false" remarks="担当した社員" size="10" type="varchar" typeCode="12">
@@ -454,6 +460,87 @@
             <column ascending="true" name="採番年月"/>
          </index>
       </table>
+      <table name="提案反応データ" remarks="提案への反応。追記し、反応連番が最大の行が現在の反応 [append-only]" schema="public" type="TABLE">
+         <column autoUpdated="true" defaultValue="nextval('&quot;提案反応データ_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="提案ID" nullable="false" remarks="提案" size="10" type="int4" typeCode="4">
+            <parent column="ID" foreignKey="提案反応データ_提案ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="提案履歴データ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="反応連番" nullable="false" remarks="提案ごとの追記の順。最初の反応が 1" size="10" type="int4" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="反応" nullable="false" remarks="喜んだ、ふつう、合わなかった、未確認" size="10" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="メモ" nullable="true" remarks="一言メモ。個人情報は書かない" size="200" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="6" id="5" name="反応日時" nullable="false" remarks="反応を記録した日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="6" name="作成日時" nullable="false" remarks="作成日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="8" name="更新日時" nullable="false" remarks="最終更新日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="9" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <primaryKey column="ID" sequenceNumberInPK="1"/>
+         <index name="提案反応データ_pkey" unique="true">
+            <column ascending="true" name="ID"/>
+         </index>
+         <index name="提案反応データ_提案ID_反応連番_key" unique="true">
+            <column ascending="true" name="提案ID"/>
+            <column ascending="true" name="反応連番"/>
+         </index>
+         <checkConstraint constraint="((&quot;反応&quot;)::text = ANY ((ARRAY['喜んだ'::character varying, 'ふつう'::character varying, '合わなかった'::character varying, '未確認'::character varying])::text[]))" name="提案反応データ_反応_check"/>
+         <checkConstraint constraint="(&quot;反応連番&quot; &gt;= 1)" name="提案反応データ_反応連番_check"/>
+      </table>
+      <table name="提案商品明細" remarks="提案した商品 [append-only]" schema="public" type="TABLE">
+         <column autoUpdated="true" defaultValue="nextval('&quot;提案商品明細_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="提案ID" nullable="false" remarks="提案" size="10" type="int4" typeCode="4">
+            <parent column="ID" foreignKey="提案商品明細_提案ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="提案履歴データ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="商品コード" nullable="false" remarks="提案した商品" size="20" type="varchar" typeCode="12">
+            <parent column="商品コード" foreignKey="提案商品明細_商品コード_fkey" implied="false" onDeleteCascade="false" schema="public" table="商品マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="3" name="作成日時" nullable="false" remarks="作成日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="5" name="更新日時" nullable="false" remarks="最終更新日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <primaryKey column="ID" sequenceNumberInPK="1"/>
+         <index name="提案商品明細_pkey" unique="true">
+            <column ascending="true" name="ID"/>
+         </index>
+         <index name="提案商品明細_提案ID_商品コード_key" unique="true">
+            <column ascending="true" name="提案ID"/>
+            <column ascending="true" name="商品コード"/>
+         </index>
+      </table>
+      <table name="提案履歴データ" remarks="来店客への提案。顧客は必須 [append-only]" schema="public" type="TABLE">
+         <column autoUpdated="true" defaultValue="nextval('&quot;提案履歴データ_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4">
+            <child column="提案ID" foreignKey="提案反応データ_提案ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="提案反応データ"/>
+            <child column="提案ID" foreignKey="提案商品明細_提案ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="提案商品明細"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="提案番号" nullable="false" remarks="採番した番号" size="20" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="6" id="2" name="提案日時" nullable="false" remarks="提案を記録した日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="顧客コード" nullable="false" remarks="提案した顧客" size="10" type="varchar" typeCode="12">
+            <parent column="取引先コード" foreignKey="提案履歴データ_顧客コード_顧客枝番_fkey" implied="false" onDeleteCascade="false" schema="public" table="顧客マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="顧客枝番" nullable="false" remarks="顧客の枝番" size="2" type="varchar" typeCode="12">
+            <parent column="顧客枝番" foreignKey="提案履歴データ_顧客コード_顧客枝番_fkey" implied="false" onDeleteCascade="false" schema="public" table="顧客マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="担当者コード" nullable="false" remarks="提案した社員" size="10" type="varchar" typeCode="12">
+            <parent column="社員コード" foreignKey="提案履歴データ_担当者コード_fkey" implied="false" onDeleteCascade="false" schema="public" table="社員マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="調理法" nullable="true" remarks="定型から選んだ、または自由入力した調理法。なければ空" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="店頭販売番号" nullable="true" remarks="引き継いだ販売の番号。購入なしの提案は空。他のコンテキストの表は読まないので、ID ではなく番号で持つ" size="20" type="varchar" typeCode="12">
+            <parent column="店頭販売番号" foreignKey="提案履歴データ_店頭販売番号_fkey" implied="false" onDeleteCascade="false" schema="public" table="店頭販売データ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="8" name="記録要求ID" nullable="false" remarks="端末が記録の操作ごとに発行する ID。二重送信を同じ提案として返す" size="2147483647" type="uuid" typeCode="1111"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="9" name="作成日時" nullable="false" remarks="作成日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="10" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="11" name="更新日時" nullable="false" remarks="最終更新日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="12" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <primaryKey column="ID" sequenceNumberInPK="1"/>
+         <index name="提案履歴データ_pkey" unique="true">
+            <column ascending="true" name="ID"/>
+         </index>
+         <index name="提案履歴データ_提案番号_key" unique="true">
+            <column ascending="true" name="提案番号"/>
+         </index>
+         <index name="提案履歴データ_記録要求ID_key" unique="true">
+            <column ascending="true" name="記録要求ID"/>
+         </index>
+      </table>
       <table name="消費税率マスタ" remarks="消費税率" schema="public" type="TABLE">
          <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="税率区分" nullable="false" remarks="税率区分" size="2147483647" type="税率区分" typeCode="12"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="適用開始日" nullable="false" remarks="適用開始日" size="13" type="date" typeCode="91"/>
@@ -514,6 +601,7 @@
             <child column="担当者コード" foreignKey="売上データ_担当者コード_fkey" implied="false" onDeleteCascade="false" schema="public" table="売上データ"/>
             <child column="担当者コード" foreignKey="店頭販売データ_担当者コード_fkey" implied="false" onDeleteCascade="false" schema="public" table="店頭販売データ"/>
             <child column="取消者コード" foreignKey="店頭販売取消データ_取消者コード_fkey" implied="false" onDeleteCascade="false" schema="public" table="店頭販売取消データ"/>
+            <child column="担当者コード" foreignKey="提案履歴データ_担当者コード_fkey" implied="false" onDeleteCascade="false" schema="public" table="提案履歴データ"/>
             <child column="自社担当者コード" foreignKey="顧客マスタ_自社担当者コード_fkey" implied="false" onDeleteCascade="false" schema="public" table="顧客マスタ"/>
          </column>
          <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="社員名" nullable="false" remarks="氏名" size="100" type="varchar" typeCode="12"/>
@@ -588,11 +676,13 @@
          <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="取引先コード" nullable="false" remarks="取引先コード" size="10" type="varchar" typeCode="12">
             <child column="顧客コード" foreignKey="売上データ_顧客コード_顧客枝番_fkey" implied="false" onDeleteCascade="false" schema="public" table="売上データ"/>
             <child column="顧客コード" foreignKey="店頭販売データ_顧客コード_顧客枝番_fkey" implied="false" onDeleteCascade="false" schema="public" table="店頭販売データ"/>
+            <child column="顧客コード" foreignKey="提案履歴データ_顧客コード_顧客枝番_fkey" implied="false" onDeleteCascade="false" schema="public" table="提案履歴データ"/>
             <parent column="取引先コード" foreignKey="顧客マスタ_取引先コード_fkey" implied="false" onDeleteCascade="false" schema="public" table="取引先マスタ"/>
          </column>
          <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="顧客枝番" nullable="false" remarks="最終消費者は 00" size="2" type="varchar" typeCode="12">
             <child column="顧客枝番" foreignKey="売上データ_顧客コード_顧客枝番_fkey" implied="false" onDeleteCascade="false" schema="public" table="売上データ"/>
             <child column="顧客枝番" foreignKey="店頭販売データ_顧客コード_顧客枝番_fkey" implied="false" onDeleteCascade="false" schema="public" table="店頭販売データ"/>
+            <child column="顧客枝番" foreignKey="提案履歴データ_顧客コード_顧客枝番_fkey" implied="false" onDeleteCascade="false" schema="public" table="提案履歴データ"/>
          </column>
          <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="顧客区分" nullable="false" remarks="最終消費者か事業者か" size="2147483647" type="顧客区分" typeCode="12"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="顧客名" nullable="false" remarks="氏名または名称" size="100" type="varchar" typeCode="12"/>
