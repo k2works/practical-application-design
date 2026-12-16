@@ -3,17 +3,19 @@ type: Report
 title: "IT4 コードレビュー"
 description: "IT4（Bolt 30-1〜33-2）の 5 視点のレビューの統合と、対応の方針。"
 tags: [review, it4]
-status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T01:54:17Z }
+status: stable
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T02:02:18Z }
 sources:
   - id: iteration-plan-4
     resource: /development/iteration_plan-4.md
     title: "IT4 Bolt 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-16T02:02:18Z }
 ---
 
 # IT4 コードレビュー
 
-対象は `fbb64118^..4598fd91`（計量売り、顧客と支払手段の紐づけ、販売の取消と赤伝、取消の画面、マニュアルのキャプチャ、回線の計測）です。programmer、tester、architect、technical-writer、user-representative の 5 視点で、2026-12-16 に実施しました。人の承認はまだです。
+対象は `fbb64118^..4598fd91`（計量売り、顧客と支払手段の紐づけ、販売の取消と赤伝、取消の画面、マニュアルのキャプチャ、回線の計測）です。programmer、tester、architect、technical-writer、user-representative の 5 視点で、2026-12-16 に実施しました。2026-12-16 に、開発者が承認しました。
 
 ## 総合評価
 

@@ -3,8 +3,8 @@ type: Plan
 title: "IT4 Bolt 計画 - 販売の確定と取消"
 description: "IT4（2027-03-15〜03-26）で、顧客の紐づけ、支払手段、販売の取消と売上の打ち消しを作り、IT3 のレビューの残りを返すための Bolt の分割、決定が必要な項目、設計図。"
 tags: [plan, iteration, bolt]
-status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T01:54:17Z }
+status: stable
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T02:02:17Z }
 sources:
   - id: release-plan
     resource: /development/release_plan.md
@@ -21,11 +21,13 @@ sources:
   - id: user-story
     resource: /requirements/user_story.md
     title: "ユーザーストーリー"
+verified:
+  - { by: human:k2works, at: 2026-12-16T02:02:17Z }
 ---
 
 # IT4 Bolt 計画 - 販売の確定と取消
 
-2026-12-15 に、AI が作った案です。2026-12-16 に全 Bolt が完了しました。人の承認はまだです（[完了報告書](iteration_report-4.md)）。
+2026-12-15 に、AI が作った案です。2026-12-16 に全 Bolt が完了しました。2026-12-16 に、開発者が承認しました（[完了報告書](iteration_report-4.md)）。
 
 ## ゴール
 
@@ -210,6 +212,7 @@ Cancel --> Sale : 取消を完了
 | :--- | :--- |
 | 2026-12-15 | 案を作成 |
 | 2026-12-16 | 全 Bolt（30-1〜33-2）が完了。レビューとふりかえり、完了報告書を作成 |
+| 2026-12-16 | IT4 を承認（Q1〜Q5 と AI の仮定、「都度」の Bolt のまとめての承認、顧客の氏名の下書き保持、売上の顧客の未記録） |
 
 ## 関連文書
 
