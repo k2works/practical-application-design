@@ -51,9 +51,9 @@ class PostgresAuditQueryTest {
         記録する(利用者 + "x", 監査操作.閲覧, "顧客マスタ", "CT-4", 日.atTime(10, 30));
 
         assertThat(レコード(利用者の全部(利用者))).containsExactly("CT-2", "CT-3", "CT-1");
-        assertThat(レコード(new 監査の絞り込み(日, 日, 利用者, 監査操作.閲覧, null, null))).containsExactly("CT-2", "CT-1");
-        assertThat(レコード(new 監査の絞り込み(日, 日, 利用者, null, "顧客マスタ", "CT-3"))).containsExactly("CT-3");
-        assertThat(レコード(new 監査の絞り込み(日, 日, 利用者, null, "商品マスタ", null))).isEmpty();
+        assertThat(レコード(new 監査の絞り込み(日, 日, 利用者, 監査操作.閲覧, null, null, false))).containsExactly("CT-2", "CT-1");
+        assertThat(レコード(new 監査の絞り込み(日, 日, 利用者, null, "顧客マスタ", "CT-3", false))).containsExactly("CT-3");
+        assertThat(レコード(new 監査の絞り込み(日, 日, 利用者, null, "商品マスタ", null, false))).isEmpty();
     }
 
     @Test
@@ -99,8 +99,33 @@ class PostgresAuditQueryTest {
         assertThat(一覧.見せる記録().findFirst().orElseThrow().対象().レコードID()).isEqualTo("G-" + (監査ログの一覧.最大件数 + 1));
     }
 
+    @Test
+    void 監査ログを開いた記録は既定で除き_含める指定か対象の表の指定で出す() {
+        String 利用者 = 利用者を用意する();
+        記録する(利用者, 監査操作.閲覧, "顧客マスタ", "CT-1", 日.atTime(9, 0));
+        記録する(利用者, 監査操作.閲覧, "監査ログデータ", "2031-05-01〜2031-05-10", 日.atTime(10, 0));
+        記録する(利用者, 監査操作.登録, "監査ログデータ", "X", 日.atTime(11, 0));
+
+        assertThat(レコード(new 監査の絞り込み(日, 日, 利用者, null, null, null, false)))
+                .containsExactly("X", "CT-1");
+        assertThat(レコード(new 監査の絞り込み(日, 日, 利用者, null, null, null, true))).hasSize(3);
+        assertThat(レコード(new 監査の絞り込み(日, 日, 利用者, null, "監査ログデータ", null, false))).hasSize(2);
+    }
+
+    @Test
+    void 期間にある対象の表を重複なく並べる() {
+        String 利用者 = 利用者を用意する();
+        記録する(利用者, 監査操作.閲覧, "顧客マスタ", "CT-1", 日.atTime(9, 0));
+        記録する(利用者, 監査操作.閲覧, "顧客マスタ", "CT-2", 日.atTime(10, 0));
+        記録する(利用者, 監査操作.閲覧, "商品マスタ", "P-1", 日.atTime(11, 0));
+        記録する(利用者, 監査操作.閲覧, "売上データ", "OLD", 日.minusDays(2).atTime(11, 0));
+
+        assertThat(監査.対象の表(日, 日).名前()).contains("顧客マスタ", "商品マスタ").doesNotContain("売上データ")
+                .doesNotHaveDuplicates();
+    }
+
     private 監査ログの一覧 利用者の全部(String 利用者) {
-        return 監査.絞り込む(new 監査の絞り込み(日, 日, 利用者, null, null, null));
+        return 監査.絞り込む(new 監査の絞り込み(日, 日, 利用者, null, null, null, false));
     }
 
     private List<String> レコード(監査ログの一覧 一覧) {

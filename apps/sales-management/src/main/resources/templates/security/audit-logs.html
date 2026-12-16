@@ -38,10 +38,17 @@
         </select>
       </label>
       <label>対象の表
-        <input type="text" name="table" th:value="${form.table()}" aria-label="対象の表">
+        <input type="text" name="table" list="table-names" th:value="${form.table()}" aria-label="対象の表">
+        <datalist id="table-names">
+          <option th:each="表 : ${tables}" th:value="${表}"></option>
+        </datalist>
       </label>
       <label>対象の行
         <input type="text" name="recordId" th:value="${form.recordId()}" aria-label="対象の行">
+      </label>
+      <label>
+        <input type="checkbox" name="includeAuditViews" value="true" th:checked="${form.includeAuditViews()}">
+        監査ログを開いた記録も含める
       </label>
       <button type="submit">表示する</button>
     </form>
@@ -52,7 +59,7 @@
         <span th:text="${maxItems} + ' 件を超えています。新しい順に ' + ${maxItems} + ' 件を表示しています。古い記録は表示されていません。条件を絞ってください。CSV は出力できません。'"></span>
       </p>
       <p>
-        <a th:href="@{/api/v1/audit-logs/export.csv(from=${form.from()},to=${form.to()},user=${form.user()},action=${form.action()},table=${form.table()},recordId=${form.recordId()})}">この条件を CSV で出力する</a>
+        <a th:href="@{/api/v1/audit-logs/export.csv(from=${form.from()},to=${form.to()},user=${form.user()},action=${form.action()},table=${form.table()},recordId=${form.recordId()},includeAuditViews=${form.includeAuditViews()})}">この条件を CSV で出力する</a>
       </p>
       <p th:if="${result.items().isEmpty()}">該当する記録はありません。</p>
       <table th:unless="${result.items().isEmpty()}" aria-label="監査ログ">

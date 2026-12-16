@@ -56,6 +56,51 @@ class 監査ログ画面Test {
     }
 
     @Test
+    void 終了だけが空なら今日まで_開始だけが空なら終了の7日間を見せる() throws Exception {
+        LocalDate 今日 = LocalDate.now(時計);
+        String 利用者 = 利用者を用意する();
+        記録する(利用者, "閲覧", "CT-D7", 今日.minusDays(7).atTime(10, 0));
+        記録する(利用者, "閲覧", "CT-D2", 今日.minusDays(2).atTime(10, 0));
+        記録する(利用者, "閲覧", "CT-D6", 今日.minusDays(6).atTime(10, 0));
+
+        mockMvc.perform(get("/audit-logs").param("from", 今日.minusDays(3).toString()).param("to", "")
+                        .param("user", 利用者))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("CT-D2")))
+                .andExpect(content().string(Matchers.not(Matchers.containsString("CT-D6"))))
+                .andExpect(content().string(Matchers.containsString("value=\"" + 今日 + "\"")));
+        mockMvc.perform(get("/audit-logs").param("from", "").param("to", 今日.toString()).param("user", 利用者))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("CT-D6")))
+                .andExpect(content().string(Matchers.not(Matchers.containsString("CT-D7"))))
+                .andExpect(content().string(Matchers.containsString("value=\"" + 今日.minusDays(6) + "\"")));
+    }
+
+    @Test
+    void 対象の表は期間にある表の名前から選べ_自分で打つこともできる() throws Exception {
+        String 利用者 = 利用者を用意する();
+        記録する(利用者, "閲覧", "CT-X", LocalDateTime.of(2036, 4, 4, 9, 0));
+
+        mockMvc.perform(get("/audit-logs").param("from", "2036-04-04").param("to", "2036-04-04").param("user", 利用者))
+                .andExpect(content().string(Matchers.containsString("<datalist")))
+                .andExpect(content().string(Matchers.containsString("<option value=\"顧客マスタ\"")));
+    }
+
+    @Test
+    void 監査ログを開いた記録は既定で出ず_含めるを選ぶと出る() throws Exception {
+        String 利用者 = 利用者を用意する();
+        jdbc.update("INSERT INTO \"監査ログデータ\" (\"ログインID\", \"操作\", \"結果\", \"テーブル名\", \"レコードID\","
+                + " \"操作日時\", \"作成者\", \"更新者\") VALUES (?, CAST('閲覧' AS \"監査操作\"), '成功', '監査ログデータ',"
+                + " 'SEEN-AUDIT', ?, 't', 't')", 利用者, LocalDateTime.of(2036, 5, 5, 9, 0));
+
+        mockMvc.perform(get("/audit-logs").param("from", "2036-05-05").param("to", "2036-05-05").param("user", 利用者))
+                .andExpect(content().string(Matchers.not(Matchers.containsString("SEEN-AUDIT"))));
+        mockMvc.perform(get("/audit-logs").param("from", "2036-05-05").param("to", "2036-05-05").param("user", 利用者)
+                        .param("includeAuditViews", "true"))
+                .andExpect(content().string(Matchers.containsString("SEEN-AUDIT")));
+    }
+
+    @Test
     void 利用者と操作と対象で絞り込める() throws Exception {
         String 利用者 = 利用者を用意する();
         記録する(利用者, "閲覧", "CT-A", LocalDateTime.of(2036, 3, 3, 9, 0));

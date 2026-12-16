@@ -1,5 +1,6 @@
 package com.example.salesmanagement.security.application;
 
+import com.example.salesmanagement.security.domain.対象の表の一覧;
 import com.example.salesmanagement.security.domain.監査の絞り込み;
 import com.example.salesmanagement.security.domain.監査ログの一覧;
 import com.example.salesmanagement.security.domain.監査記録リポジトリ;
@@ -33,6 +34,12 @@ public class 監査ログの照会 {
         監査ログの一覧 一覧 = 監査ログ.絞り込む(条件);
         監査.記録する(監査操作.閲覧, 対象(条件), "監査ログを表示");
         return 一覧;
+    }
+
+    /** 画面の候補に出す、期間にある対象の表。記録は残さない（名前だけで、記録の内容は出さない）。 */
+    @Transactional(readOnly = true)
+    public 対象の表の一覧 対象の表の候補(監査の絞り込み 条件) {
+        return 監査ログ.対象の表(条件.開始(), 条件.終了());
     }
 
     /** CSV に出す。 */

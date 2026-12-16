@@ -14,10 +14,14 @@ import org.jmolecules.ddd.annotation.ValueObject;
  */
 @ValueObject
 public record 監査の絞り込み(
-        LocalDate 開始, LocalDate 終了, String ログインIDの指定, 監査操作 操作の指定, String テーブル名の指定, String レコードIDの指定) {
+        LocalDate 開始, LocalDate 終了, String ログインIDの指定, 監査操作 操作の指定, String テーブル名の指定, String レコードIDの指定,
+        boolean 監査ログの閲覧を含む) {
 
     /** 見られる期間の最大の日数。 */
     public static final int 最大の日数 = 366;
+
+    /** 監査ログを開いた記録の、表の名前。 */
+    public static final String 監査ログの表 = "監査ログデータ";
 
     public 監査の絞り込み {
         if (開始 == null || 終了 == null) {
@@ -50,6 +54,14 @@ public record 監査の絞り込み(
 
     private static long 日数(LocalDate 開始, LocalDate 終了) {
         return ChronoUnit.DAYS.between(開始, 終了) + 1;
+    }
+
+    /**
+     * 監査ログを開いた記録（表 監査ログデータ、操作 閲覧）を、一覧から除くか。既定では除く。
+     * 含める指定と、対象の表に監査ログを指定したときは、除かない。
+     */
+    public boolean 監査ログの閲覧を除く() {
+        return !監査ログの閲覧を含む && !監査ログの表.equals(テーブル名の指定);
     }
 
     public Optional<String> ログインID() {

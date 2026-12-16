@@ -1,5 +1,6 @@
 package com.example.salesmanagement.security.datasource;
 
+import com.example.salesmanagement.security.domain.対象の表の一覧;
 import com.example.salesmanagement.security.domain.監査の絞り込み;
 import com.example.salesmanagement.security.domain.監査対象の設定;
 import com.example.salesmanagement.security.domain.監査ログの一覧;
@@ -8,6 +9,7 @@ import com.example.salesmanagement.security.domain.監査記録リポジトリ;
 import com.example.salesmanagement.security.domain.記録の結果;
 import com.example.salesmanagement.shared.監査操作;
 import com.example.salesmanagement.shared.記録の対象;
+import java.time.LocalDate;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Repository;
 
@@ -34,6 +36,11 @@ public class 監査データソース implements 監査記録リポジトリ {
                 .map(行 -> new 監査記録(行.ログインID(), 監査操作.valueOf(行.操作()), 記録の結果.valueOf(行.結果()),
                         new 記録の対象(行.テーブル名(), 行.レコードID()), 行.操作日時(), 行.備考()))
                 .toList());
+    }
+
+    @Override
+    public 対象の表の一覧 対象の表(LocalDate 開始, LocalDate 終了) {
+        return new 対象の表の一覧(mapper.対象の表(開始.atStartOfDay(), 終了.plusDays(1).atStartOfDay()));
     }
 
     @Override

@@ -17,6 +17,8 @@ public interface 監査Mapper {
 
     List<String> 記録しない操作を読む();
 
+    List<String> 対象の表(@Param("以降") LocalDateTime 以降, @Param("より前") LocalDateTime より前);
+
     List<監査記録の行> 絞り込む(
             @Param("条件") 監査の絞り込み 条件, @Param("以降") LocalDateTime 以降, @Param("より前") LocalDateTime より前,
             @Param("件数") int 件数);

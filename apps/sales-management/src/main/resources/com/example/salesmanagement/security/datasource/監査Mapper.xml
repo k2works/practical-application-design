@@ -19,6 +19,7 @@
     FROM "監査ログデータ"
     <where>
       "操作日時" &gt;= #{以降} AND "操作日時" &lt; #{より前}
+      <if test="条件.監査ログの閲覧を除く()">AND NOT ("テーブル名" = '監査ログデータ' AND "操作" = CAST('閲覧' AS "監査操作"))</if>
       <if test="条件.ログインIDの指定 != null">AND "ログインID" = #{条件.ログインIDの指定}</if>
       <if test="条件.操作の指定 != null">AND "操作" = CAST(#{条件.操作の指定} AS "監査操作")</if>
       <if test="条件.テーブル名の指定 != null">AND "テーブル名" = #{条件.テーブル名の指定}</if>
@@ -26,6 +27,12 @@
     </where>
     ORDER BY "操作日時" DESC, "ID" DESC
     LIMIT #{件数}
+  </select>
+
+  <select id="対象の表" resultType="string">
+    SELECT DISTINCT "テーブル名" FROM "監査ログデータ"
+    WHERE "操作日時" &gt;= #{以降} AND "操作日時" &lt; #{より前}
+    ORDER BY "テーブル名"
   </select>
 
   <select id="記録しない操作を読む" resultType="string">

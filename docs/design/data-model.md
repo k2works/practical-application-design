@@ -4,7 +4,7 @@ title: "データモデル設計 - B 社 販売管理システム"
 description: "B 社 販売管理システム Phase 1 のデータモデル。『実践データベース設計』第 2 部（販売管理システム）の設計規約（日本語テーブル名・ヘッダ明細・赤黒処理・採番・監査カラム・変更履歴）に準拠し、計量売り・温度帯・販路別価格・顧客識別・提案と案内・取消といった B 社の要件を取り込む。"
 tags: [design, data-model, database]
 status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T11:28:03Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T11:43:01Z }
 sources:
   - id: requirements
     resource: /requirements/requirements_definition.md
@@ -731,7 +731,7 @@ entity 案内送信結果データ {
 | 操作日時 | TIMESTAMP | 不可 | |
 | 備考 | TEXT | 可 | 失敗の理由など |
 
-追記のみで、更新・削除しません。
+追記のみで、更新・削除しません。期間での照会が全件を読まないよう、`操作日時`（新しい順）と `ID` に索引を持ちます（IT7 Bolt 44-2）。
 
 ### 7.5 追記のみの表と権限
 

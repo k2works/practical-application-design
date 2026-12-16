@@ -112,8 +112,8 @@ class 監査ログAPITest {
 
         String[] 行 = csv.split("\r\n");
         assertThat(行[0]).isEqualTo("﻿日時,ログインID,操作,結果,対象の表,対象の行,備考");
-        assertThat(行[1]).isEqualTo(日 + "T10:00:00," + 利用者 + ",登録,成功,顧客マスタ,CT-2,\"a,b\"");
-        assertThat(行[2]).isEqualTo(日 + "T09:00:00," + 利用者 + ",閲覧,成功,顧客マスタ,CT-1,'=1+1");
+        assertThat(行[1]).isEqualTo(日 + " 10:00:00," + 利用者 + ",登録,成功,顧客マスタ,CT-2,\"a,b\"");
+        assertThat(行[2]).isEqualTo(日 + " 09:00:00," + 利用者 + ",閲覧,成功,顧客マスタ,CT-1,'=1+1");
     }
 
     @Test
@@ -156,6 +156,18 @@ class 監査ログAPITest {
 
     private String 利用者を用意する() {
         return "al-" + UUID.randomUUID().toString().substring(0, 8);
+    }
+
+    @Test
+    void 監査ログを開いた記録は既定で除き_含める指定で出す() throws Exception {
+        String 利用者 = 利用者を用意する();
+        記録する(利用者, "閲覧", "CT-1", "9:00:00", null);
+        jdbc.update("INSERT INTO \"監査ログデータ\" (\"ログインID\", \"操作\", \"結果\", \"テーブル名\", \"レコードID\","
+                + " \"操作日時\", \"作成者\", \"更新者\") VALUES (?, CAST('閲覧' AS \"監査操作\"), '成功', '監査ログデータ',"
+                + " 'R', ?, 't', 't')", 利用者, LocalDateTime.parse(日 + "T10:00:00"));
+
+        絞り込む("user=" + 利用者).andExpect(jsonPath("$.items.length()").value(1));
+        絞り込む("user=" + 利用者 + "&includeAuditViews=true").andExpect(jsonPath("$.items.length()").value(2));
     }
 
     private void 記録する(String 利用者, String 操作, String 行, String 時刻, String 備考) {
