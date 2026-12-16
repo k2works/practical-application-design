@@ -23,6 +23,7 @@ class 表の持ち主Test {
             Map.entry("商品", "product"),
             Map.entry("販路別販売", "product"),
             Map.entry("店頭販売", "retail"),
+            Map.entry("提案", "proposal"),
             Map.entry("消費税率", "retail"),
             Map.entry("売上", "sales"),
             Map.entry("採番", "sales"),

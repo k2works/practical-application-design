@@ -74,6 +74,11 @@ public class 店頭販売データソース implements 店頭販売リポジト�
     }
 
     @Override
+    public boolean 顧客の販売である(String 店頭販売番号, 顧客番号 顧客) {
+        return mapper.顧客の販売である(店頭販売番号, 顧客.値());
+    }
+
+    @Override
     public boolean 控え番号がある(String 控え番号) {
         return mapper.控え番号がある(控え番号, 販売の記録.控えの外部システム);
     }

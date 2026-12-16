@@ -1,6 +1,7 @@
 package com.example.salesmanagement.retail.domain;
 
 import com.example.salesmanagement.shared.annotation.livingdocument.MustSee;
+import com.example.salesmanagement.shared.顧客番号;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Optional;
@@ -21,6 +22,9 @@ public interface 店頭販売リポジトリ {
 
     /** 指定した日の販売を、新しい順に返す。 */
     販売の一覧 その日の販売(LocalDate 日);
+
+    /** 販売が、その顧客のものか。提案が引き継ぐ販売の確認。 */
+    boolean 顧客の販売である(String 店頭販売番号, 顧客番号 顧客);
 
     /** 同じ控え番号の後入力が、すでにあるか。 */
     boolean 控え番号がある(String 控え番号);

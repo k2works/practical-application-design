@@ -102,6 +102,9 @@ class DatabasePermissionTest {
                 Map.entry("販路別販売単価", ""),
                 Map.entry("店頭販売データ", "[append-only]"),
                 Map.entry("店頭販売取消データ", "[append-only]"),
+                Map.entry("提案履歴データ", "[append-only]"),
+                Map.entry("提案商品明細", "[append-only]"),
+                Map.entry("提案反応データ", "[append-only]"),
                 Map.entry("店頭販売明細", "[append-only]"),
                 Map.entry("売上データ", "[append-only]"),
                 Map.entry("売上明細", "[append-only]")));

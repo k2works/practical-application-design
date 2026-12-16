@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.salesmanagement.proposal.datasource.提案Mapper">
+
+  <resultMap id="提案の概要の対応" type="com.example.salesmanagement.proposal.datasource.提案の概要の行">
+    <constructor>
+      <arg column="番号" javaType="java.lang.String"/>
+      <arg column="提案日時" javaType="java.time.LocalDateTime"/>
+      <arg column="調理法" javaType="java.lang.String"/>
+      <arg column="販売番号" javaType="java.lang.String"/>
+      <arg column="反応" javaType="java.lang.String"/>
+      <arg column="メモ" javaType="java.lang.String"/>
+      <arg column="反応の回数" javaType="_int"/>
+    </constructor>
+  </resultMap>
+
+  <resultMap id="提案の商品の対応" type="com.example.salesmanagement.proposal.datasource.提案の商品の行">
+    <constructor>
+      <arg column="提案番号" javaType="java.lang.String"/>
+      <arg column="商品コード" javaType="java.lang.String"/>
+    </constructor>
+  </resultMap>
+
+  <select id="要求の提案" resultType="java.lang.String">
+    SELECT "提案番号" FROM "提案履歴データ" WHERE "記録要求ID" = CAST(#{要求ID} AS UUID)
+  </select>
+
+  <insert id="提案を登録する">
+    INSERT INTO "提案履歴データ" (
+      "提案番号", "提案日時", "顧客コード", "顧客枝番", "担当者コード", "調理法", "店頭販売番号", "記録要求ID",
+      "作成者", "更新者")
+    VALUES (
+      #{行.番号}, #{行.提案日時}, #{行.顧客コード}, '00', #{行.担当者コード}, #{行.調理法,jdbcType=VARCHAR},
+      #{行.販売番号,jdbcType=VARCHAR},
+      CAST(#{行.記録要求ID} AS UUID), #{操作者}, #{操作者})
+  </insert>
+
+  <insert id="商品を登録する">
+    INSERT INTO "提案商品明細" ("提案ID", "商品コード", "作成者", "更新者")
+    SELECT h."ID", #{商品コード}, #{操作者}, #{操作者}
+    FROM "提案履歴データ" h WHERE h."提案番号" = #{提案番号}
+  </insert>
+
+  <insert id="反応を追記する">
+    INSERT INTO "提案反応データ" ("提案ID", "反応連番", "反応", "メモ", "反応日時", "作成者", "更新者")
+    SELECT h."ID",
+      COALESCE((SELECT MAX(r."反応連番") FROM "提案反応データ" r WHERE r."提案ID" = h."ID"), 0) + 1,
+      #{行.反応}, #{行.メモ,jdbcType=VARCHAR}, #{行.反応日時}, #{操作者}, #{操作者}
+    FROM "提案履歴データ" h WHERE h."提案番号" = #{行.提案番号}
+  </insert>
+
+  <select id="存在する" resultType="boolean">
+    SELECT EXISTS (SELECT 1 FROM "提案履歴データ" WHERE "提案番号" = #{提案番号})
+  </select>
+
+  <select id="顧客の提案" resultMap="提案の概要の対応">
+    SELECT h."提案番号" AS 番号, h."提案日時" AS 提案日時, h."調理法" AS 調理法, h."店頭販売番号" AS 販売番号,
+      r."反応" AS 反応, r."メモ" AS メモ,
+      (SELECT COUNT(*) FROM "提案反応データ" c WHERE c."提案ID" = h."ID") AS 反応の回数
+    FROM "提案履歴データ" h
+    JOIN "提案反応データ" r ON r."提案ID" = h."ID"
+      AND r."反応連番" = (SELECT MAX(m."反応連番") FROM "提案反応データ" m WHERE m."提案ID" = h."ID")
+    WHERE h."顧客コード" = #{顧客コード}
+    ORDER BY h."提案日時" DESC, h."ID" DESC
+    LIMIT #{件数}
+  </select>
+
+  <select id="提案の商品" resultMap="提案の商品の対応">
+    SELECT h."提案番号" AS 提案番号, m."商品コード" AS 商品コード
+    FROM "提案商品明細" m
+    JOIN "提案履歴データ" h ON h."ID" = m."提案ID"
+    WHERE h."提案番号" IN
+    <foreach collection="提案番号" item="番号" open="(" separator="," close=")">#{番号}</foreach>
+    ORDER BY h."提案番号", m."ID"
+  </select>
+</mapper>
