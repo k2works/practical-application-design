@@ -473,6 +473,7 @@
          <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
          <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="8" name="更新日時" nullable="false" remarks="最終更新日時" size="29" type="timestamp" typeCode="93"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="9" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="10" name="追記要求ID" nullable="true" remarks="端末が追記の操作ごとに発行する ID。二重送信を同じ追記として扱う。最初の反応は空" size="2147483647" type="uuid" typeCode="1111"/>
          <primaryKey column="ID" sequenceNumberInPK="1"/>
          <index name="提案反応データ_pkey" unique="true">
             <column ascending="true" name="ID"/>
@@ -480,6 +481,9 @@
          <index name="提案反応データ_提案ID_反応連番_key" unique="true">
             <column ascending="true" name="提案ID"/>
             <column ascending="true" name="反応連番"/>
+         </index>
+         <index name="提案反応データ_追記要求ID_key" unique="true">
+            <column ascending="true" name="追記要求ID"/>
          </index>
          <checkConstraint constraint="((&quot;反応&quot;)::text = ANY ((ARRAY['喜んだ'::character varying, 'ふつう'::character varying, '合わなかった'::character varying, '未確認'::character varying])::text[]))" name="提案反応データ_反応_check"/>
          <checkConstraint constraint="(&quot;反応連番&quot; &gt;= 1)" name="提案反応データ_反応連番_check"/>
@@ -578,6 +582,10 @@
          <primaryKey column="ID" sequenceNumberInPK="1"/>
          <index name="監査ログデータ_pkey" unique="true">
             <column ascending="true" name="ID"/>
+         </index>
+         <index name="監査ログデータ_操作日時" unique="false">
+            <column ascending="false" name="操作日時"/>
+            <column ascending="false" name="ID"/>
          </index>
          <checkConstraint constraint="((&quot;結果&quot;)::text = ANY ((ARRAY['成功'::character varying, '失敗'::character varying])::text[]))" name="監査ログデータ_結果_check"/>
       </table>
