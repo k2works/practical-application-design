@@ -101,6 +101,21 @@ class 販売の取消画面Test {
 
     @Test
     @WithMockUser("staff")
+    void 後入力の販売は一覧で印が付き_ふつうの販売には付かない() throws Exception {
+        String 後入力 = 今日の販売を仕込む();
+        String ふつう = 今日の販売を仕込む();
+        jdbc.update("UPDATE \"店頭販売データ\" SET \"後入力\" = TRUE WHERE \"店頭販売番号\" = ?", 後入力);
+
+        String 画面 = mockMvc.perform(get("/retail-sales/cancel"))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+
+        assertThat(行(画面, 後入力)).contains("後入力");
+        assertThat(行(画面, ふつう)).doesNotContain("後入力");
+    }
+
+    @Test
+    @WithMockUser("staff")
     void 店舗スタッフは前日以前の販売を取り消せず_拒否が監査に残る() throws Exception {
         String 番号 = 前日の販売を仕込む();
 
@@ -151,6 +166,12 @@ class 販売の取消画面Test {
 
     private java.time.LocalDate 前日() {
         return java.time.LocalDate.now(時計).minusDays(1);
+    }
+
+    private static String 行(String 画面, String 番号) {
+        int 開始 = 画面.indexOf("<td>" + 番号 + "</td>");
+        assertThat(開始).isGreaterThanOrEqualTo(0);
+        return 画面.substring(開始, 画面.indexOf("</tr>", 開始));
     }
 
     private String 今日の販売を仕込む() {

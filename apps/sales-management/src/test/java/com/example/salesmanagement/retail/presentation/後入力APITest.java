@@ -109,6 +109,19 @@ class 後入力APITest {
 
     @Test
     @WithMockUser("staff")
+    void 控え番号のない控えは_商品が違っても日時と合計が同じなら確認を求める() throws Exception {
+        LocalDateTime 日時 = LocalDateTime.now(時計).minusHours(6).withSecond(0).withNano(0);
+        String 一つ目 = 商品を登録する();
+        String 二つ目 = 商品を登録する();
+        入力する(new 控えの入力(UUID.randomUUID(), 日時, null, 一つ目, 1, 2160, null, false))
+                .andExpect(status().isCreated());
+
+        入力する(new 控えの入力(UUID.randomUUID(), 日時, null, 二つ目, 1, 2160, null, false))
+                .andExpect(status().isUnprocessableContent());
+    }
+
+    @Test
+    @WithMockUser("staff")
     void 控えの合計が明細の合計と違えば断る() throws Exception {
         入力する(new 控えの入力(UUID.randomUUID(), LocalDateTime.now(時計).minusHours(1), null, 商品を登録する(), 1, 1000, 1200L, false))
                 .andExpect(status().isUnprocessableContent())

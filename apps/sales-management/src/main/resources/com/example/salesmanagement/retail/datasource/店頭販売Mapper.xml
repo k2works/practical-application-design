@@ -119,6 +119,7 @@
       <arg column="取消済み" javaType="_boolean"/>
       <arg column="先頭の商品名" javaType="java.lang.String"/>
       <arg column="点数" javaType="_int"/>
+      <arg column="後入力" javaType="_boolean"/>
     </constructor>
   </resultMap>
 
@@ -166,7 +167,8 @@
       CAST(s."販売合計" AS BIGINT) AS 合計,
       EXISTS (SELECT 1 FROM "店頭販売取消データ" c WHERE c."店頭販売ID" = s."ID") AS 取消済み,
       (SELECT d."商品名" FROM "店頭販売明細" d WHERE d."店頭販売ID" = s."ID" ORDER BY d."行番号" LIMIT 1) AS 先頭の商品名,
-      CAST((SELECT COUNT(*) FROM "店頭販売明細" d WHERE d."店頭販売ID" = s."ID") AS INTEGER) AS 点数
+      CAST((SELECT COUNT(*) FROM "店頭販売明細" d WHERE d."店頭販売ID" = s."ID") AS INTEGER) AS 点数,
+      s."後入力" AS 後入力
     FROM "店頭販売データ" s
     WHERE s."販売日" = #{日}
     ORDER BY s."販売日時" DESC

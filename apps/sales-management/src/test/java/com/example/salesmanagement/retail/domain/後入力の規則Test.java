@@ -49,4 +49,21 @@ class 後入力の規則Test {
 
         assertThatCode(() -> new 後入力の規則(今, false).確かめる(七日前の朝)).doesNotThrowAnyException();
     }
+
+    @Test
+    void 八日前の終わりの1分は店舗スタッフには断る() {
+        LocalDateTime 八日前の夜 = LocalDateTime.of(2030, 3, 24, 23, 59);
+
+        後入力の規則 店舗スタッフ = new 後入力の規則(今, false);
+
+        assertThatThrownBy(() -> 店舗スタッフ.確かめる(八日前の夜))
+                .isInstanceOf(権限違反.class);
+    }
+
+    @Test
+    void いまちょうどは入力できる() {
+        後入力の規則 店舗スタッフ = new 後入力の規則(今, false);
+
+        assertThatCode(() -> 店舗スタッフ.確かめる(今)).doesNotThrowAnyException();
+    }
 }

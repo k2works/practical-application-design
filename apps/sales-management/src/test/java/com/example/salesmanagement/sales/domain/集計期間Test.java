@@ -89,4 +89,31 @@ class 集計期間Test {
                 .isInstanceOf(業務ルール違反.class)
                 .hasMessage("日付を指定してください");
     }
+
+    @Test
+    void 閏年の2月は29日まである() {
+        集計期間 期間 = 集計期間.月(LocalDate.of(2032, 2, 10));
+
+        assertThat(期間.終了()).isEqualTo(LocalDate.of(2032, 2, 29));
+        assertThat(期間.日数()).isEqualTo(29);
+    }
+
+    @Test
+    void 年をまたぐ週は前の年の月曜から始まる() {
+        // 2031-01-02 は木曜日。その週の月曜は 2030-12-30
+        集計期間 期間 = 集計期間.週(LocalDate.of(2031, 1, 2));
+
+        assertThat(期間.開始()).isEqualTo(LocalDate.of(2030, 12, 30));
+        assertThat(期間.終了()).isEqualTo(LocalDate.of(2031, 1, 5));
+    }
+
+    @Test
+    void 三十日の月の前期は直前の30日になる() {
+        // 4 月は 30 日。直前の 30 日は 2030-03-02 から 2030-03-31
+        集計期間 前 = 集計期間.月(LocalDate.of(2030, 4, 15)).前の期間();
+
+        assertThat(前.日数()).isEqualTo(30);
+        assertThat(前.開始()).isEqualTo(LocalDate.of(2030, 3, 2));
+        assertThat(前.終了()).isEqualTo(LocalDate.of(2030, 3, 31));
+    }
 }
