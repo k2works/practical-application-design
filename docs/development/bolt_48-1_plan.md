@@ -4,7 +4,7 @@ title: "Bolt 48-1 ステップ計画 - 追記の同時送信を両方成功に�
 description: "IT8 の Bolt 48-1。同じ追記要求 ID の同時送信が業務エラーにならず、両方成功して反応が 1 行だけ増えるようにする。"
 tags: [plan, bolt]
 status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T13:33:23Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T14:19:08Z }
 sources:
   - id: iteration-plan-8
     resource: /development/iteration_plan-8.md
@@ -43,8 +43,15 @@ sources:
 
 ## 結果
 
-- 追記の INSERT を `ON CONFLICT ("追記要求ID") DO NOTHING` にし、挿入した行数を返すようにした。0 行なら追記済みとして、監査も書かずに成功で返す。不要になった「追記済みか」の確認（リポジトリ・Mapper）は消した。
+- 追記の INSERT を `ON CONFLICT DO NOTHING` にし、挿入した行数を返すようにした。0 行なら追記済みとして、監査も書かずに成功で返す。不要になった「追記済みか」の確認（リポジトリ・Mapper）は消した。
 - H2 は `ON CONFLICT` を解釈できないため、MyBatis の databaseId（postgresql／h2）で SQL を書き分けた。DB の種類を教える設定クラス `データベースの種類の設定` を新しく足した（ルートのパッケージ。`shared` は ArchUnit でドメイン扱いのため置けなかった）。H2 は開発用で同時送信がないので `NOT EXISTS` で足りる。
 - PostgreSQL の同時送信テストは「2 回とも成功・反応 2 行・監査 1 件」。赤を 3 回確認してから実装した。
 - ゲート（check、e2eTest、postgresTest、guidedTour）と Sonar の Quality Gate は PASS。
 - 付録 B Q4-1 に、二重送信ではこのメッセージが出ないことを足した。
+
+## 追補（2026-12-17、CI で見つかった修正）
+
+- 最初の実装は `ON CONFLICT ("追記要求ID") DO NOTHING` と対象の列を指定していた。同時に 2 つの追記が来ると、もう一方の一意制約（提案 ID と反応連番）に先に当たってエラーになることがあり、CI の PostgreSQL テストが不安定に落ちた（ローカルでは 8 回続けて通り、再現しなかった）。
+- 再現のため、テストを 1 テスト内の 30 ラウンドの競争に強め、赤を 3 回続けて再現してから直した。
+- 修正：対象の列を指定しない `ON CONFLICT DO NOTHING` にし、0 行のときは「同じ追記要求 ID が入っているか」を確かめる。入っていれば追記済みとして成功、入っていなければ別の要求との連番の競合として、従来どおり業務エラーにする。修正後は 5 回続けて通り、全ゲートと Sonar も PASS。
+- 学び：同時実行のテストは、1 回の成功では保証にならない。競合の順序を変えて繰り返す（T35 の補足）。

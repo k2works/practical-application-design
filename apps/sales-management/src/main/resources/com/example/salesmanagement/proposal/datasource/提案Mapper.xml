@@ -49,11 +49,15 @@
     FROM "提案履歴データ" h WHERE h."提案番号" = #{行.提案番号}
   </sql>
 
-  <!-- 同じ追記要求 ID が同時に届いても、違反でトランザクションを中断せず、0 行として返す -->
+  <!--
+    同じ追記要求 ID が同時に届いても、違反でトランザクションを中断せず、0 行として返す。
+    対象の列は指定しない（追記要求 ID と、提案 ID・反応連番の、どちらの一意制約に先に当たっても同じ）。
+    0 行のとき、要求 ID が入っていれば追記済み、入っていなければ別の要求との連番の競合として、呼び出し側が区別する。
+  -->
   <insert id="反応を追記する" databaseId="postgresql">
     INSERT INTO "提案反応データ" ("提案ID", "反応連番", "反応", "メモ", "反応日時", "追記要求ID", "作成者", "更新者")
     <include refid="反応の追記の元"/>
-    ON CONFLICT ("追記要求ID") DO NOTHING
+    ON CONFLICT DO NOTHING
   </insert>
 
   <!-- H2 は ON CONFLICT を解釈できない。開発用で同時送信はないので、入っていなければ入れる -->
@@ -62,6 +66,10 @@
     <include refid="反応の追記の元"/>
     AND NOT EXISTS (SELECT 1 FROM "提案反応データ" WHERE "追記要求ID" = CAST(#{行.追記要求ID,jdbcType=VARCHAR} AS UUID))
   </insert>
+
+  <select id="追記済み" resultType="boolean">
+    SELECT EXISTS (SELECT 1 FROM "提案反応データ" WHERE "追記要求ID" = CAST(#{追記要求ID} AS UUID))
+  </select>
 
   <select id="存在する" resultType="boolean">
     SELECT EXISTS (SELECT 1 FROM "提案履歴データ" WHERE "提案番号" = #{提案番号})

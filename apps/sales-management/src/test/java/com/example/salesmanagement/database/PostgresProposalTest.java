@@ -51,6 +51,9 @@ import org.springframework.test.context.DynamicPropertySource;
 @WithMockUser("staff")
 class PostgresProposalTest {
 
+    /** 競合の順序は毎回同じではないので、何度も競わせる。 */
+    private static final int 追記の競わせる回数 = 30;
+
     @Autowired
     private 商品の登録 商品登録;
 
@@ -134,14 +137,17 @@ class PostgresProposalTest {
     void 同じ追記要求を同時に送ると_両方成功して_1件だけ追記される() throws InterruptedException {
         顧客番号 顧客 = 顧客を登録する();
         提案番号 番号 = 記録.記録する(依頼(顧客, 商品を登録する(), 反応.未確認));
-        UUID 要求 = UUID.randomUUID();
 
-        long 成功 = 同時に実行する.成功した数(
-                2, () -> 追記.追記する(番号, new 反応の記録(反応.喜んだ, null), 要求));
+        for (int 回 = 1; 回 <= 追記の競わせる回数; 回++) {
+            UUID 要求 = UUID.randomUUID();
 
-        assertThat(成功).isEqualTo(2);
-        assertThat(反応の数(番号)).isEqualTo(2);
-        assertThat(追記の監査の数(番号)).isEqualTo(1);
+            long 成功 = 同時に実行する.成功した数(
+                    2, () -> 追記.追記する(番号, new 反応の記録(反応.喜んだ, null), 要求));
+
+            assertThat(成功).as("%d 回目", 回).isEqualTo(2);
+            assertThat(反応の数(番号)).as("%d 回目", 回).isEqualTo(1 + 回);
+            assertThat(追記の監査の数(番号)).as("%d 回目", 回).isEqualTo(回);
+        }
     }
 
     @Test
