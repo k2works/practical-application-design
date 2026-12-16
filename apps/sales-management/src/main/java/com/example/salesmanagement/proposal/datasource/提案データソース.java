@@ -70,14 +70,14 @@ public class 提案データソース implements 提案リポジトリ {
         try {
             追記した行数 = mapper.反応を追記する(
                     new 反応の行(番号.値(), 記録.反応().name(), 記録.メモの値(), 日時, 追記要求ID), 操作者.ログインID());
-        } catch (DuplicateKeyException _) {
+        } catch (DuplicateKeyException _) { // H2 の同時送信（NOT EXISTS は競合を防げない）。PostgreSQL では ON CONFLICT が 0 行で返す
             throw 同時に追記された();
         }
         if (追記した行数 > 0) {
             return true;
         }
         // 0 行：同じ追記要求 ID がすでに入っているなら追記済み。そうでなければ、別の要求と連番が競合している。
-        if (追記要求ID != null && mapper.追記済み(追記要求ID)) {
+        if (追記要求ID != null && mapper.追記済み(番号.値(), 追記要求ID)) {
             return false;
         }
         throw 同時に追記された();

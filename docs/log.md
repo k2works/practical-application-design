@@ -1,6 +1,27 @@
 # Docs Update Log
 
 ## 2026-12-16
+* **Update**: [sales-management_it8_review_20261217](/review/sales-management_it8_review_20261217.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [retrospective-8](/development/retrospective-8.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [iteration_report-8](/development/iteration_report-8.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [付録B-トラブルシューティング](/manual/付録B-トラブルシューティング.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [09-紙の控えの後入力](/manual/09-紙の控えの後入力.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [08-売上](/manual/08-売上.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [release_plan](/development/release_plan.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [iteration_plan-8](/development/iteration_plan-8.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [bolt_50-1_plan](/development/bolt_50-1_plan.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [ui_design](/design/ui_design.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [operation](/design/operation.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [015-retail-owns-product-search-and-shared-customer-number](/adr/015-retail-owns-product-search-and-shared-customer-number.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [010-h2-for-development-acceptance-and-e2e](/adr/010-h2-for-development-acceptance-and-e2e.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [付録B-トラブルシューティング](/manual/付録B-トラブルシューティング.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [09-紙の控えの後入力](/manual/09-紙の控えの後入力.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [08-売上](/manual/08-売上.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [bolt_50-1_plan](/development/bolt_50-1_plan.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [ui_design](/design/ui_design.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [operation](/design/operation.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [015-retail-owns-product-search-and-shared-customer-number](/adr/015-retail-owns-product-search-and-shared-customer-number.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [010-h2-for-development-acceptance-and-e2e](/adr/010-h2-for-development-acceptance-and-e2e.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [bolt_50-1_plan](/development/bolt_50-1_plan.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [iteration_plan-8](/development/iteration_plan-8.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [bolt_48-1_plan](/development/bolt_48-1_plan.md) を更新（claude-code/claude-sonnet-5-5）

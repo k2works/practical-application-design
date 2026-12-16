@@ -36,6 +36,7 @@ class 認可Test {
             new 要求("POST", "/api/v1/retail-sales/preview", "店頭販売"),
             new 要求("GET", "/retail-sales/backfill", "後入力"),
             new 要求("POST", "/retail-sales/backfill", "後入力"),
+            new 要求("POST", "/retail-sales/backfill/customer-check", "後入力"),
             new 要求("GET", "/retail-sales/cancel", "販売の取消"),
             new 要求("POST", "/retail-sales/cancel", "販売の取消"),
             new 要求("GET", "/customers", "顧客"),

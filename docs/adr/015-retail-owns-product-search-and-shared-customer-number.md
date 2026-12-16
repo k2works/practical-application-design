@@ -4,7 +4,7 @@ title: "ADR-015: 店頭の商品検索は retail が持ち、顧客番号の型�
 description: "よく売れる順は retail の販売の記録から求める。product が retail を参照して循環しないよう、検索を retail に移す。"
 tags: [adr, architecture, retail, product, customer]
 status: stable
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T12:41:35Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T14:30:30Z }
 sources:
   - id: iteration-plan-3
     resource: /development/iteration_plan-3.md
@@ -85,3 +85,9 @@ US-04 は、店頭で商品を区分・名称・読み・よく売れる順で�
 - **shared の窓口が 1 本増えました。** 顧客の氏名の照会（`shared.顧客の氏名の照会`、customer が実装）です。提案の記録画面に氏名を表示するためだけに使い、保存せず、ログ・監査の備考にも書きません（Q11）。
 - URL とパッケージの持ち主がずれる例が 2 件目になりました。販売ごとの明細の CSV は retail のパッケージにあり、権限は売上の参照（`/api/v1/sales/**`）に載せています。
 
+
+## 追記（2026-12-17、IT8 Bolt 49-1）
+
+- **`shared.顧客の氏名の照会` の使い手が、2 つになりました。** 提案の記録画面と、後入力の画面（retail。「顧客を確かめる」）です。どちらも、**表示のためだけに**氏名を読み、保存・ログ・監査の備考には書きません（IT7 Q11、IT8 Q19）。向きは、この ADR の原則（コンテキストは shared の窓口を通る）のままです
+- **使い手の限定：** 窓口に依存してよいのを presentation（と、実装する customer）に限る ArchUnit の規則を足せば、アプリケーション層やデータソースが氏名を受け取って保存する経路を、テストで止められる。IT9 以降の候補として持ち越す
+- **照会の監査：** 氏名の照会は監査に残していない。個人情報の閲覧の追跡としては弱い、という指摘（IT8 レビュー architect）がある。「閲覧」として、氏名を書かずに記録するかは、専務の判断（IT8 Q23）
