@@ -3,6 +3,7 @@ package com.example.salesmanagement.sales.presentation;
 import com.example.salesmanagement.sales.domain.商品の売上;
 import com.example.salesmanagement.sales.domain.日別の売上;
 import com.example.salesmanagement.sales.domain.日別の売上の一覧;
+import com.example.salesmanagement.shared.CSVの文字;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -13,19 +14,16 @@ import java.util.stream.Collectors;
  */
 public final class 売上明細のCSV {
 
-    private static final String BOM = "\uFEFF";
-    private static final String 改行 = "\r\n";
     private static final List<String> 見出し = List.of(
             "日付", "商品区分", "商品コード", "商品名", "数量または重量", "金額（税込）", "単位");
-    private static final String 式の先頭 = "=+-@";
 
     private 売上明細のCSV() {
     }
 
     public static String 作る(日別の売上の一覧 売上) {
-        StringBuilder csv = new StringBuilder(BOM).append(String.join(",", 見出し)).append(改行);
+        StringBuilder csv = new StringBuilder(CSVの文字.BOM).append(String.join(",", 見出し)).append(CSVの文字.改行);
         for (日別の売上 日別 : 売上) {
-            csv.append(行(日別)).append(改行);
+            csv.append(行(日別)).append(CSVの文字.改行);
         }
         return csv.toString();
     }
@@ -34,12 +32,12 @@ public final class 売上明細のCSV {
         商品の売上 商品 = 日別.商品();
         return List.of(
                         日別.日().toString(),
-                        文字(商品.区分()),
-                        文字(商品.商品コード().値()),
-                        文字(商品.商品名()),
+                        CSVの文字.書く(商品.区分()),
+                        CSVの文字.書く(商品.商品コード().値()),
+                        CSVの文字.書く(商品.商品名()),
                         数(商品.数量()),
                         Long.toString(商品.金額()),
-                        文字(商品.単位()))
+                        CSVの文字.書く(商品.単位()))
                 .stream()
                 .collect(Collectors.joining(","));
     }
@@ -47,11 +45,5 @@ public final class 売上明細のCSV {
     private static String 数(BigDecimal 数量) {
         BigDecimal 整えた = 数量.stripTrailingZeros();
         return (整えた.scale() < 0 ? 整えた.setScale(0) : 整えた).toPlainString();
-    }
-
-    private static String 文字(String 値) {
-        String 無害 = !値.isEmpty() && 式の先頭.indexOf(値.charAt(0)) >= 0 ? "'" + 値 : 値;
-        boolean 囲む = 無害.contains(",") || 無害.contains("\"") || 無害.contains("\n") || 無害.contains("\r");
-        return 囲む ? "\"" + 無害.replace("\"", "\"\"") + "\"" : 無害;
     }
 }

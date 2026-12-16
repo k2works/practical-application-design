@@ -1,9 +1,13 @@
 package com.example.salesmanagement.security.datasource;
 
+import com.example.salesmanagement.security.domain.監査の絞り込み;
 import com.example.salesmanagement.security.domain.監査対象の設定;
+import com.example.salesmanagement.security.domain.監査ログの一覧;
 import com.example.salesmanagement.security.domain.監査記録;
 import com.example.salesmanagement.security.domain.監査記録リポジトリ;
+import com.example.salesmanagement.security.domain.記録の結果;
 import com.example.salesmanagement.shared.監査操作;
+import com.example.salesmanagement.shared.記録の対象;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Repository;
 
@@ -22,6 +26,14 @@ public class 監査データソース implements 監査記録リポジトリ {
     @Override
     public void 記録する(監査記録 記録) {
         mapper.追記する(記録);
+    }
+
+    @Override
+    public 監査ログの一覧 絞り込む(監査の絞り込み 条件) {
+        return new 監査ログの一覧(mapper.絞り込む(条件, 条件.以降(), 条件.より前(), 監査ログの一覧.最大件数).stream()
+                .map(行 -> new 監査記録(行.ログインID(), 監査操作.valueOf(行.操作()), 記録の結果.valueOf(行.結果()),
+                        new 記録の対象(行.テーブル名(), 行.レコードID()), 行.操作日時(), 行.備考()))
+                .toList());
     }
 
     @Override

@@ -4,7 +4,7 @@ title: "IT6 Bolt 計画 - 受け入れと仕上げ"
 description: "IT6（2027-04-12〜04-23）で、Phase 1 の実装済みストーリーの受入条件を突き合わせ、監査ログの照会を作り、IT5 のレビューの残りを返すための Bolt の分割、決定が必要な項目、完了条件。"
 tags: [plan, iteration, bolt]
 status: stable
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T06:41:48Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T09:46:27Z }
 sources:
   - id: release-plan
     resource: /development/release_plan.md
@@ -154,7 +154,7 @@ state "監査ログ（S-12）\n/audit-logs" as Audit
 Menu --> Audit : 専務（管理者）
 Audit --> Audit : 絞り込み（GET。条件が正しくなければ 422）
 Audit --> CSV : 「CSV で出力する」
-state "CSV\n/api/v1/audit-logs.csv" as CSV
+state "CSV\n/api/v1/audit-logs/export.csv" as CSV
 @enduml
 ```
 

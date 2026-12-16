@@ -62,7 +62,9 @@ class 認可Test {
             new 要求("POST", "/users/authz-nobody", "利用者の管理"),
             new 要求("POST", "/users/authz-nobody/stop", "利用者の管理"),
             new 要求("POST", "/users/authz-nobody/unlock", "利用者の管理"),
-            new 要求("GET", "/audit-logs", "監査ログの参照"));
+            new 要求("GET", "/audit-logs", "監査ログの参照"),
+            new 要求("GET", "/api/v1/audit-logs?from=2030-04-01&to=2030-04-01", "監査ログの参照"),
+            new 要求("GET", "/api/v1/audit-logs/export.csv?from=2030-04-01&to=2030-04-01", "監査ログの参照"));
 
     private static final List<String> すべての操作 = List.of(
             "店頭販売", "後入力", "販売の取消", "顧客", "提案", "案内", "商品の管理", "売上の参照", "利用者の管理", "監査ログの参照");

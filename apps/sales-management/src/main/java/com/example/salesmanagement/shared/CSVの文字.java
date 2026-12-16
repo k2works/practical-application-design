@@ -1,0 +1,32 @@
+package com.example.salesmanagement.shared;
+
+import org.jmolecules.ddd.annotation.ValueObject;
+
+/**
+ * CSV に書く文字の列の 1 つの値。式として読まれる先頭の文字（= + - @）の前に ' を足して無害にし、
+ * 区切りや引用符を含めば引用符で囲む。ファイルの約束は、UTF-8（BOM 付き）で Excel でも文字化けしないこと、
+ * 行は CRLF で区切ること。
+ */
+@ValueObject
+public record CSVの文字(String 値) {
+
+    /** ファイルの先頭に置く BOM。 */
+    public static final String BOM = String.valueOf((char) 0xFEFF);
+
+    /** 行の区切り。 */
+    public static final String 改行 = "\r\n";
+
+    private static final String 式の先頭 = "=+-@";
+
+    /** この値を、式として読まれず、区切りを壊さない形で書く。 */
+    public String 書く() {
+        String 無害 = !値.isEmpty() && 式の先頭.indexOf(値.charAt(0)) >= 0 ? "'" + 値 : 値;
+        boolean 囲む = 無害.contains(",") || 無害.contains("\"") || 無害.contains("\n") || 無害.contains("\r");
+        return 囲む ? "\"" + 無害.replace("\"", "\"\"") + "\"" : 無害;
+    }
+
+    /** 値を書く（`new CSVの文字(値).書く()` の短い書き方）。 */
+    public static String 書く(String 値) {
+        return new CSVの文字(値).書く();
+    }
+}

@@ -13,6 +13,21 @@
       #{記録.ログインID}, #{記録.ログインID})
   </insert>
 
+  <select id="絞り込む" resultType="com.example.salesmanagement.security.datasource.監査記録の行">
+    SELECT "ログインID" AS ログインID, CAST("操作" AS VARCHAR) AS 操作, "結果" AS 結果, "テーブル名" AS テーブル名,
+      "レコードID" AS レコードID, "操作日時" AS 操作日時, "備考" AS 備考
+    FROM "監査ログデータ"
+    <where>
+      "操作日時" &gt;= #{以降} AND "操作日時" &lt; #{より前}
+      <if test="条件.ログインIDの指定 != null">AND "ログインID" = #{条件.ログインIDの指定}</if>
+      <if test="条件.操作の指定 != null">AND "操作" = CAST(#{条件.操作の指定} AS "監査操作")</if>
+      <if test="条件.テーブル名の指定 != null">AND "テーブル名" = #{条件.テーブル名の指定}</if>
+      <if test="条件.レコードIDの指定 != null">AND "レコードID" = #{条件.レコードIDの指定}</if>
+    </where>
+    ORDER BY "操作日時" DESC, "ID" DESC
+    LIMIT #{件数}
+  </select>
+
   <select id="記録しない操作を読む" resultType="string">
     SELECT CAST("操作" AS VARCHAR) FROM "監査対象設定" WHERE "記録する" = FALSE
   </select>
