@@ -61,6 +61,11 @@ class ArchitectureRulesTest {
     }
 
     @Test
+    void 画面の層以外が顧客の氏名の照会を使うと違反になる() {
+        違反を検出する("namelookup", ArchitectureRules::顧客の氏名の照会は画面の層だけが使う);
+    }
+
+    @Test
     void 知らないコンテキストに置いたクラスは違反になる() {
         違反を検出する("misplaced", ArchitectureRules::クラスは決めたコンテキストと層に置く);
     }

@@ -12,6 +12,7 @@ import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -67,7 +68,7 @@ public class 販売の後入力画面 {
 
     /** 確定はせず、入力を残したまま、顧客番号の氏名を表示する（Q19）。 */
     @PostMapping("/customer-check")
-    public String 顧客を確かめる(@ModelAttribute("form") 後入力の入力 入力, Model model) {
+    public String 顧客を確かめる(@ModelAttribute("form") 後入力の入力 入力, BindingResult 変換の結果, Model model) {
         用意する(model, 入力);
         model.addAttribute("customerCheck", 確かめた結果(入力.customerNumber()));
         return 画面;

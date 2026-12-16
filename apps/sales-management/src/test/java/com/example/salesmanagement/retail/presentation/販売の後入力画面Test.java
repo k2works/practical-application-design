@@ -158,6 +158,23 @@ class 販売の後入力画面Test {
 
     @Test
     @WithMockUser("staff")
+    void 数量が数字でないまま確かめても画面に戻り_打った顧客番号と控え番号を残す() throws Exception {
+        String 控え = 新しい控え番号();
+
+        mockMvc.perform(post("/retail-sales/backfill/customer-check").with(csrf())
+                        .param("requestId", UUID.randomUUID().toString())
+                        .param("receiptNumber", 控え)
+                        .param("customerNumber", "CST-NONE-0000")
+                        .param("lines[0].quantity", "abc")
+                        .param("paperTotal", "12x"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("顧客が見つかりません")))
+                .andExpect(content().string(Matchers.containsString("value=\"" + 控え + "\"")))
+                .andExpect(content().string(Matchers.containsString("value=\"CST-NONE-0000\"")));
+    }
+
+    @Test
+    @WithMockUser("staff")
     void 顧客番号が空のまま確かめると番号を入れるよう案内する() throws Exception {
         mockMvc.perform(post("/retail-sales/backfill/customer-check").with(csrf())
                         .param("requestId", UUID.randomUUID().toString())

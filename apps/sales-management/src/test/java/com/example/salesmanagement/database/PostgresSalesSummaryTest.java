@@ -96,7 +96,7 @@ class PostgresSalesSummaryTest {
 
         assertThat(集計.合計()).isEqualTo(1728);
         assertThat(集計.前期の合計()).isEqualTo(864);
-        assertThat(集計.前期比().表示()).isEqualTo("+100.0%");
+        assertThat(集計.前期比().割合()).contains(new java.math.BigDecimal("100.0"));
         assertThat(集計.一致している()).isTrue();
         assertThat(集計.区分別().件数()).isEqualTo(2);
         assertThat(集計.商品別().stream().map(商品の売上::金額).toList()).containsExactlyInAnyOrder(864L, 864L);

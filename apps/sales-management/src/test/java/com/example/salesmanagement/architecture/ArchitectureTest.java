@@ -44,6 +44,11 @@ class ArchitectureTest {
     }
 
     @Test
+    void 顧客の氏名の照会は画面の層だけが使う() {
+        ArchitectureRules.顧客の氏名の照会は画面の層だけが使う(BASE).check(classes);
+    }
+
+    @Test
     void Utilという名前のクラスを作らない() {
         ArchitectureRules.Utilという名前のクラスを作らない(BASE).check(classes);
     }

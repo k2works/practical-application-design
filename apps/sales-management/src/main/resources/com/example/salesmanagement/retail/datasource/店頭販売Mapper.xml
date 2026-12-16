@@ -191,12 +191,14 @@
     </constructor>
   </resultMap>
 
-  <sql id="控え番号">CASE WHEN s."外部システム" = '紙の控え' THEN s."外部伝票番号" END</sql>
+  <!-- 控えの外部システムの名前は、保存する側と同じ定数を使う（各 select の先頭で bind する）。 -->
+  <sql id="控え番号">CASE WHEN s."外部システム" = #{控えの外部システム} THEN s."外部伝票番号" END</sql>
 
   <sql id="税込の金額">CAST(CASE WHEN d."税区分" = CAST('外税' AS "税区分") THEN d."金額" + d."消費税額" ELSE d."金額" END AS BIGINT)</sql>
 
   <!-- 販売の行は販売日、取消の行は取消日で期間に入れる（取消日時は半開区間で絞り、索引を効かせる）。取消は数量と金額を負にする。金額は税込（外税は消費税額を足す）。 -->
   <select id="期間の明細" resultMap="期間の明細の対応">
+    <bind name="控えの外部システム" value="@com.example.salesmanagement.retail.domain.販売の記録@控えの外部システム"/>
     SELECT t.販売番号, t.控え番号, t.日時, t.取消, t.後入力, t.行番号, t.商品コード, t.商品名, t.数量, t.単位, t.金額
     FROM (
       SELECT s."店頭販売番号" AS 販売番号, <include refid="控え番号"/> AS 控え番号, s."販売日時" AS 日時, FALSE AS 取消, s."後入力" AS 後入力,

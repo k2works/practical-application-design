@@ -179,6 +179,18 @@ final class ArchitectureRules {
                 .allowEmptyShould(true);
     }
 
+    /**
+     * 顧客の氏名の照会は、個人情報を画面に表示するための窓口なので、画面の層（と、その実装）だけが使う（ADR-015）。
+     * 表示のためではない使い方（集計・書き出し・監査など）が、気づかないうちに増えないようにする。
+     */
+    static ArchRule 顧客の氏名の照会は画面の層だけが使う(String base) {
+        return noClasses()
+                .that().resideOutsideOfPackages(base + ".*.presentation..", base + ".shared..",
+                        base + ".customer.application..")
+                .should().dependOnClassesThat().haveSimpleName("顧客の氏名の照会")
+                .allowEmptyShould(true);
+    }
+
     static ArchRule Utilという名前のクラスを作らない(String base) {
         return noClasses()
                 .that().resideInAPackage(base + "..")

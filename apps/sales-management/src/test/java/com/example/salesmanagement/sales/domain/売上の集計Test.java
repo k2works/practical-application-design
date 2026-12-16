@@ -76,7 +76,7 @@ class 売上の集計Test {
         売上の集計 集計 = new 売上の集計(期間, 3_000, 2_000, 商品別(商品("PD1", "A", "食肉/g", "1", 3_000)));
 
         assertThat(集計.一致している()).isTrue();
-        assertThat(集計.前期比().表示()).isEqualTo("+50.0%");
+        assertThat(集計.前期比().割合()).contains(new java.math.BigDecimal("50.0"));
     }
 
     @Test
