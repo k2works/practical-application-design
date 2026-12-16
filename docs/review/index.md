@@ -4,6 +4,7 @@
 
 ## レビュー一覧
 
+- [IT5 提案・売上・後入力のコードレビュー](sales-management_it5_review_20261216.md)（2026-12-16）
 - [IT4 販売の確定と取消のコードレビュー](sales-management_it4_review_20261216.md)（2026-12-16）
 - [IT3 商品・顧客のコードレビュー](sales-management_it3_review_20261215.md)（2026-12-15）
 - [IT2 利用者・権限・監査のコードレビュー](sales-management_it2_review_20261215.md)（2026-12-15）

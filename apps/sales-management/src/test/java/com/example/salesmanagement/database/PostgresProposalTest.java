@@ -32,6 +32,7 @@ import com.example.salesmanagement.shared.税率区分;
 import com.example.salesmanagement.shared.販売単位;
 import com.example.salesmanagement.shared.金額;
 import com.example.salesmanagement.shared.顧客番号;
+import com.example.salesmanagement.testsupport.同時に実行する;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Tag;
@@ -102,6 +103,17 @@ class PostgresProposalTest {
         提案番号 再送 = 記録.記録する(依頼);
 
         assertThat(再送).isEqualTo(最初);
+        assertThat(履歴.照会する(顧客).stream().count()).isEqualTo(1);
+    }
+
+    @Test
+    void 同じ記録要求を同時に送っても_1件だけ記録され_もう一方は記録済みを返すか業務ルール違反になる()
+            throws InterruptedException {
+        顧客番号 顧客 = 顧客を登録する();
+        提案の依頼 依頼 = 依頼(顧客, 商品を登録する(), 反応.ふつう);
+
+        同時に実行する.業務上の失敗だけを許して成功した数(2, () -> 記録.記録する(依頼));
+
         assertThat(履歴.照会する(顧客).stream().count()).isEqualTo(1);
     }
 

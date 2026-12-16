@@ -23,6 +23,7 @@ import com.example.salesmanagement.shared.税区分;
 import com.example.salesmanagement.shared.税率区分;
 import com.example.salesmanagement.shared.販売単位;
 import com.example.salesmanagement.shared.金額;
+import com.example.salesmanagement.testsupport.同時に実行する;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -91,6 +92,18 @@ class PostgresBackfillTest {
                         + " ?, TRUE, '紙の控え', ?, 't', 't')",
                 "TS-" + UUID.randomUUID().toString().substring(0, 15), UUID.randomUUID(), 控え))
                 .hasMessageContaining("duplicate");
+    }
+
+    @Test
+    void 同じ控え番号を同時に入力しても_1件だけ入り_もう一方は業務ルール違反になる() throws InterruptedException {
+        String 控え = "R-" + UUID.randomUUID().toString().substring(0, 8);
+        LocalDateTime 日時 = LocalDateTime.now(時計).minusHours(5);
+
+        long 成功 = 同時に実行する.業務上の失敗だけを許して成功した数(2, () -> 入力する(控え, 日時, 1500));
+
+        assertThat(成功).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM \"店頭販売データ\" WHERE \"外部伝票番号\" = ?",
+                Integer.class, 控え)).isEqualTo(1);
     }
 
     private 記録した販売 入力する(String 控え, LocalDateTime 日時, long 紙の金額) {

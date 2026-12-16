@@ -1,6 +1,17 @@
 # Docs Update Log
 
 ## 2026-12-16
+* **Update**: [sales-management_it5_review_20261216](/review/sales-management_it5_review_20261216.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [retrospective-5](/development/retrospective-5.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [iteration_report-5](/development/iteration_report-5.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [09-紙の控えの後入力](/manual/09-紙の控えの後入力.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [08-売上](/manual/08-売上.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [07-提案の記録](/manual/07-提案の記録.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [03-顧客を探す・登録する](/manual/03-顧客を探す・登録する.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [00-はじめに](/manual/00-はじめに.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [release_plan](/development/release_plan.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [operation](/design/operation.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [domain-model](/design/domain-model.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [09-紙の控えの後入力](/manual/09-紙の控えの後入力.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [08-売上](/manual/08-売上.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [07-提案の記録](/manual/07-提案の記録.md) を更新（claude-code/claude-sonnet-5-5）

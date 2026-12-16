@@ -11,6 +11,7 @@ import com.example.salesmanagement.shared.業務ルール違反;
 import com.example.salesmanagement.shared.顧客の存在の照会;
 import java.time.LocalDateTime;
 import java.util.Optional;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class 店頭販売の後入力 {
 
     private static final String 控えの重複 = "この控え番号はすでに入力されています";
+    private static final String 同時の重複 = "同じ控えが同時に入力されました。入力済みかどうかを確かめてください";
     private static final String 日時と合計の重複 =
             "日時と合計が同じ後入力の販売がすでにあります。重複でなければ「それでも入力する」を選んでください";
 
@@ -50,7 +52,12 @@ public class 店頭販売の後入力 {
         顧客を確かめる(内容.付帯());
         店頭販売 販売 = 記録係.組み立てる(内容, 今.toLocalDate());
         重複を確かめる(内容, 販売);
-        return 記録係.記録する(販売, 内容);
+        try {
+            return 記録係.記録する(販売, 内容);
+        } catch (DuplicateKeyException 重複) {
+            // 同じ控えや同じ要求が同時に届き、相手が先に記録した。この記録は取り消される。
+            throw new 業務ルール違反(同時の重複, 重複);
+        }
     }
 
     private void 重複を確かめる(後入力の内容 内容, 店頭販売 販売) {
