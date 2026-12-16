@@ -12,6 +12,7 @@ import com.example.salesmanagement.retail.domain.店頭販売リポジトリ;
 import com.example.salesmanagement.retail.domain.記録した明細;
 import com.example.salesmanagement.retail.domain.店頭販売番号;
 import com.example.salesmanagement.retail.domain.記録した販売;
+import com.example.salesmanagement.retail.domain.販売の記録;
 import com.example.salesmanagement.retail.domain.販売の金額;
 import com.example.salesmanagement.retail.domain.販売の一覧;
 import com.example.salesmanagement.retail.domain.販売の概要;
@@ -73,6 +74,16 @@ public class 店頭販売データソース implements 店頭販売リポジト�
     }
 
     @Override
+    public boolean 控え番号がある(String 控え番号) {
+        return mapper.控え番号がある(控え番号, 販売の記録.控えの外部システム);
+    }
+
+    @Override
+    public boolean 同じ日時と合計の後入力がある(LocalDateTime 販売日時, long 税込の合計) {
+        return mapper.同じ日時と合計の後入力がある(販売日時, 税込の合計);
+    }
+
+    @Override
     public 販売の明細の一覧 明細(String 販売番号) {
         return new 販売の明細の一覧(mapper.明細(販売番号).stream()
                 .map(行 -> new 販売の明細(行.商品名(), 行.数量(), 行.単位(), new 金額(行.金額())))
@@ -124,7 +135,10 @@ public class 店頭販売データソース implements 店頭販売リポジト�
                 販売.記録().確定要求ID().toString(),
                 販売.付帯().顧客().map(顧客番号::値).orElse(null),
                 販売.付帯().顧客().map(顧客 -> "00").orElse(null),
-                販売.付帯().支払().map(Enum::name).orElse(null));
+                販売.付帯().支払().map(Enum::name).orElse(null),
+                販売.記録().後入力(),
+                販売.記録().控え番号() == null ? null : 販売の記録.控えの外部システム,
+                販売.記録().控え番号());
     }
 
     private static 店頭販売明細の行 明細の行(String 番号, int 行番号, 販売明細 明細) {

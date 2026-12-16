@@ -27,10 +27,15 @@ public class 販売の組み立て {
 
     /** 販売できない商品の行は明細に入れず、理由に残す。 */
     public 下書きの評価 評価する(下書き 下書き, LocalDate 販売日) {
+        return 評価する(下書き, 販売日, 販売日);
+    }
+
+    /** 後入力：商品はいま売っているものから探し、税率は販売した日のものを使う。 */
+    public 下書きの評価 評価する(下書き 下書き, LocalDate 商品を探す日, LocalDate 税率の日) {
         List<販売明細> 明細 = new ArrayList<>();
         List<String> 理由 = new ArrayList<>();
         for (下書きの行 行 : 下書き) {
-            明細にする(行, 販売日)
+            明細にする(行, 商品を探す日, 税率の日)
                     .ifPresentOrElse(明細::add, () -> 理由.add(販売できない理由(行)));
         }
         if (下書き.行().isEmpty()) {
@@ -45,9 +50,9 @@ public class 販売の組み立て {
                 .orElseGet(() -> "商品コード " + 行.商品コード().値() + " は販売できません");
     }
 
-    private Optional<販売明細> 明細にする(下書きの行 行, LocalDate 販売日) {
-        return 商品一覧.店頭の商品を探す(行.商品コード(), 販売日)
-                .map(商品 -> 明細(商品, 行.個数(), 販売日));
+    private Optional<販売明細> 明細にする(下書きの行 行, LocalDate 商品を探す日, LocalDate 税率の日) {
+        return 商品一覧.店頭の商品を探す(行.商品コード(), 商品を探す日)
+                .map(商品 -> 明細(商品, 行.個数(), 税率の日));
     }
 
     private 販売明細 明細(店頭の商品 商品, int 個数, LocalDate 販売日) {

@@ -15,5 +15,8 @@ public record 店頭販売の行(
         String 確定要求ID,
         String 顧客コード,
         String 顧客枝番,
-        String 支払手段) {
+        String 支払手段,
+        boolean 後入力,
+        String 外部システム,
+        String 外部伝票番号) {
 }

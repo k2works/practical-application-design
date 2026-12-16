@@ -83,12 +83,13 @@
   <insert id="販売を登録する">
     INSERT INTO "店頭販売データ" (
       "店頭販売番号", "販売日", "販売日時", "担当者コード", "販売金額", "消費税額", "販売合計", "確定要求ID",
-      "顧客コード", "顧客枝番", "支払手段", "作成者", "更新者")
+      "顧客コード", "顧客枝番", "支払手段", "後入力", "外部システム", "外部伝票番号", "作成者", "更新者")
     VALUES (
       #{行.番号}, CAST(#{行.販売日時} AS DATE), #{行.販売日時}, #{行.担当者コード},
       #{行.販売金額}, #{行.消費税額}, #{行.販売合計}, CAST(#{行.確定要求ID} AS UUID),
       #{行.顧客コード,jdbcType=VARCHAR}, #{行.顧客枝番,jdbcType=VARCHAR},
-      CAST(#{行.支払手段,jdbcType=VARCHAR} AS "支払手段"), #{操作者}, #{操作者})
+      CAST(#{行.支払手段,jdbcType=VARCHAR} AS "支払手段"), #{行.後入力},
+      #{行.外部システム,jdbcType=VARCHAR}, #{行.外部伝票番号,jdbcType=VARCHAR}, #{操作者}, #{操作者})
   </insert>
 
   <insert id="明細を登録する">
@@ -129,6 +130,16 @@
       <arg column="金額" javaType="_long"/>
     </constructor>
   </resultMap>
+
+  <select id="控え番号がある" resultType="boolean">
+    SELECT EXISTS (SELECT 1 FROM "店頭販売データ"
+      WHERE "外部システム" = #{外部システム} AND "外部伝票番号" = #{控え番号})
+  </select>
+
+  <select id="同じ日時と合計の後入力がある" resultType="boolean">
+    SELECT EXISTS (SELECT 1 FROM "店頭販売データ"
+      WHERE "後入力" = TRUE AND "販売日時" = #{日時} AND CAST("販売合計" AS BIGINT) = #{合計})
+  </select>
 
   <select id="明細" resultMap="販売の明細の対応">
     SELECT d."商品名" AS 商品名, d."数量" AS 数量, d."単位" AS 単位, CAST(d."金額" AS BIGINT) AS 金額

@@ -44,6 +44,29 @@ class 店頭販売Test {
         assertThat(明細.税込金額()).isEqualTo(new 金額(税込));
     }
 
+    @ParameterizedTest
+    @CsvSource({
+        "外税, 2455, 2274, 181", "外税, 1080, 1000, 80", "内税, 1080, 1080, 80", "非課税, 1080, 1080, 0"})
+    void 紙の金額は税込の金額を正とし_現在の単価から計算し直さない(税区分 区分, long 紙の税込, long 本体, long 税) {
+        販売明細 明細 = 明細(区分, "0.08", 3, 899).紙の金額にする(new 金額(紙の税込));
+
+        assertThat(明細.税込金額()).isEqualTo(new 金額(紙の税込));
+        assertThat(明細.金額()).isEqualTo(new 金額(本体));
+        assertThat(明細.消費税額()).isEqualTo(new 金額(税));
+    }
+
+    @Test
+    void 紙の金額は負やゼロにできない() {
+        販売明細 明細 = 明細(税区分.外税, "0.08", 1, 100);
+
+        金額 零 = new 金額(0);
+
+        assertThatThrownBy(() -> {
+            var _ = 明細.紙の金額にする(零);
+        })
+                .isInstanceOf(業務ルール違反.class).hasMessage("紙の金額は 1 円以上で入力してください");
+    }
+
     @Test
     void 合計は明細の合計() {
         販売明細の集まり 集まり = new 販売明細の集まり(List.of(明細(税区分.外税, "0.08", 2, 1200), 明細(税区分.外税, "0.10", 1, 100)));

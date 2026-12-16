@@ -15,6 +15,10 @@ public record 金額(long 円) {
         return new 金額(Math.addExact(円, 他.円));
     }
 
+    public 金額 引く(金額 他) {
+        return new 金額(Math.subtractExact(円, 他.円));
+    }
+
     public 金額 掛ける(long 個数) {
         return new 金額(Math.multiplyExact(円, 個数));
     }
