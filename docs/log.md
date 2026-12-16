@@ -1,6 +1,11 @@
 # Docs Update Log
 
 ## 2026-12-16
+* **Update**: [sales-management_it4_review_20261216](/review/sales-management_it4_review_20261216.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [retrospective-4](/development/retrospective-4.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [iteration_report-4](/development/iteration_report-4.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [release_plan](/development/release_plan.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [iteration_plan-4](/development/iteration_plan-4.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [06-利用者・権限](/manual/06-利用者・権限.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [05-販売の取消](/manual/05-販売の取消.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [04-店頭販売](/manual/04-店頭販売.md) を更新（claude-code/claude-sonnet-5-5）
