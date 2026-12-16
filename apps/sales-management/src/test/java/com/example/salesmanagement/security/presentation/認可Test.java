@@ -35,12 +35,14 @@ class 認可Test {
             new 要求("POST", "/api/v1/retail-sales", "店頭販売"),
             new 要求("POST", "/api/v1/retail-sales/preview", "店頭販売"),
             new 要求("GET", "/retail-sales/backfill", "後入力"),
+            new 要求("POST", "/api/v1/retail-sales/backfill", "後入力"),
             new 要求("POST", "/retail-sales/backfill", "後入力"),
             new 要求("POST", "/retail-sales/backfill/customer-check", "後入力"),
             new 要求("GET", "/retail-sales/cancel", "販売の取消"),
             new 要求("POST", "/retail-sales/cancel", "販売の取消"),
             new 要求("GET", "/customers", "顧客"),
             new 要求("GET", "/customers/new", "顧客"),
+            new 要求("POST", "/customers", "顧客"),
             new 要求("GET", "/customers/CST000001", "顧客"),
             new 要求("POST", "/customers/CST000001/guidance", "顧客"),
             new 要求("GET", "/customers/CST000001/gifts", "顧客"),
@@ -48,6 +50,8 @@ class 認可Test {
             new 要求("POST", "/customers/CST000001/gifts/1", "顧客"),
             new 要求("POST", "/customers/CST000001/gifts/1/disable", "顧客"),
             new 要求("GET", "/proposals", "提案"),
+            new 要求("POST", "/proposals", "提案"),
+            new 要求("POST", "/proposals/PR0/reactions", "提案"),
             new 要求("GET", "/api/v1/proposals?customer=CST000001", "提案"),
             new 要求("POST", "/api/v1/proposals", "提案"),
             new 要求("POST", "/api/v1/proposals/PR0/reactions", "提案"),
@@ -118,7 +122,11 @@ class 認可Test {
     }
 
     static Stream<要求> 要求の一覧() {
-        return すべての要求.stream().limit(2);
+        return すべての要求.stream();
+    }
+
+    static List<要求> すべての要求の一覧() {
+        return すべての要求;
     }
 
     private int 送る(String loginId, 要求 要求) throws Exception {
