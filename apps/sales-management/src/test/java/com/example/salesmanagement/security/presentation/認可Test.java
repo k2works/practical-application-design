@@ -51,6 +51,7 @@ class 認可Test {
             new 要求("GET", "/products", "商品の管理"),
             new 要求("GET", "/gift-sets", "商品の管理"),
             new 要求("GET", "/sales-dashboard", "売上の参照"),
+            new 要求("GET", "/api/v1/sales/summary?unit=day&date=2030-04-01", "売上の参照"),
             new 要求("GET", "/users", "利用者の管理"),
             new 要求("GET", "/permissions", "利用者の管理"),
             new 要求("POST", "/permissions", "利用者の管理"),

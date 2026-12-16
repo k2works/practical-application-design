@@ -3,8 +3,12 @@ package com.example.salesmanagement.sales.datasource;
 import com.example.salesmanagement.sales.domain.売上;
 import com.example.salesmanagement.sales.domain.売上の伝票;
 import com.example.salesmanagement.sales.domain.売上リポジトリ;
+import com.example.salesmanagement.sales.domain.売上の実績;
+import com.example.salesmanagement.sales.domain.売上の実績の一覧;
+import com.example.salesmanagement.sales.domain.集計期間;
 import com.example.salesmanagement.sales.domain.売上明細;
 import com.example.salesmanagement.shared.annotation.livingdocument.GuidedTour;
+import com.example.salesmanagement.shared.商品コード;
 import com.example.salesmanagement.shared.採番;
 import com.example.salesmanagement.shared.操作者の提供;
 import com.example.salesmanagement.shared.業務ルール違反;
@@ -37,6 +41,18 @@ public class 売上データソース implements 売上リポジトリ {
         for (売上明細 明細 : 売上.明細()) {
             mapper.明細を登録する(明細の行(番号, 明細), ログインID);
         }
+    }
+
+    @Override
+    public long 直営小売の合計(集計期間 期間) {
+        return mapper.直営小売の合計(期間.開始(), 期間.終了());
+    }
+
+    @Override
+    public 売上の実績の一覧 直営小売の実績(集計期間 期間) {
+        return new 売上の実績の一覧(mapper.直営小売の実績(期間.開始(), 期間.終了()).stream()
+                .map(行 -> new 売上の実績(new 商品コード(行.商品コード()), 行.商品名(), 行.単位(), 行.数量(), 行.金額()))
+                .toList());
     }
 
     @Override

@@ -1,0 +1,113 @@
+package com.example.salesmanagement.database;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.example.salesmanagement.product.application.商品の登録;
+import com.example.salesmanagement.product.domain.単価;
+import com.example.salesmanagement.product.domain.取扱区分;
+import com.example.salesmanagement.product.domain.商品の内容;
+import com.example.salesmanagement.product.domain.商品区分;
+import com.example.salesmanagement.product.domain.商品名;
+import com.example.salesmanagement.product.domain.温度帯;
+import com.example.salesmanagement.product.domain.税の扱い;
+import com.example.salesmanagement.sales.application.売上の集計の照会;
+import com.example.salesmanagement.sales.domain.売上リポジトリ;
+import com.example.salesmanagement.sales.domain.売上の集計;
+import com.example.salesmanagement.sales.domain.商品の売上;
+import com.example.salesmanagement.sales.domain.集計期間;
+import com.example.salesmanagement.shared.円未満の丸め方;
+import com.example.salesmanagement.shared.税区分;
+import com.example.salesmanagement.shared.税率区分;
+import com.example.salesmanagement.shared.販売単位;
+import com.example.salesmanagement.shared.金額;
+import com.example.salesmanagement.testsupport.販売の仕込み;
+import java.time.LocalDate;
+import java.util.Objects;
+import java.util.UUID;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+
+/** 本番と同じ PostgreSQL で、売上の集計が取消を打ち消し、区分別・商品別の合計が売上の合計と一致する（US-20）。 */
+@Tag("postgres")
+@SpringBootTest
+@WithMockUser("senmu")
+class PostgresSalesSummaryTest {
+
+    @Autowired
+    private 商品の登録 商品登録;
+
+    @Autowired
+    private 売上の集計の照会 照会;
+
+    @Autowired
+    private 売上リポジトリ 売上;
+
+    @Autowired
+    private JdbcTemplate jdbc;
+
+    @DynamicPropertySource
+    static void database(DynamicPropertyRegistry registry) {
+        String url = SalesDatabase.専用のDB("salessummary");
+        registry.add("spring.datasource.url", () -> url);
+        registry.add("spring.datasource.username", () -> SalesDatabase.APP_USER);
+        registry.add("spring.datasource.password", () -> SalesDatabase.APP_PASSWORD);
+    }
+
+    @Test
+    void 取消を打ち消した合計と内訳が一致し_前期と比べられる() {
+        LocalDate 日 = LocalDate.of(2040, 5, 8);
+        String 食肉 = 商品を登録する(商品区分.食肉, 販売単位.計量売り);
+        String 加工品 = 商品を登録する(商品区分.加工品, 販売単位.個数売り);
+        仕込む(食肉, 日);
+        仕込む(加工品, 日);
+        String 取り消す = 仕込む(加工品, 日);
+        仕込む(食肉, 日.minusDays(1));
+        取り消す(取り消す, 日);
+
+        売上の集計 集計 = 照会.照会する(集計期間.日(日));
+
+        assertThat(集計.合計()).isEqualTo(1728);
+        assertThat(集計.前期の合計()).isEqualTo(864);
+        assertThat(集計.前期比().表示()).isEqualTo("+100.0%");
+        assertThat(集計.一致している()).isTrue();
+        assertThat(集計.区分別().件数()).isEqualTo(2);
+        assertThat(集計.商品別().stream().map(商品の売上::金額).toList()).containsExactlyInAnyOrder(864L, 864L);
+    }
+
+    @Test
+    void 取消だけの日は負の合計になり_内訳も負になる() {
+        LocalDate 販売日 = LocalDate.of(2040, 5, 15);
+        String 商品 = 商品を登録する(商品区分.総菜, 販売単位.個数売り);
+        取り消す(仕込む(商品, 販売日), 販売日.plusDays(1));
+
+        売上の集計 集計 = 照会.照会する(集計期間.日(販売日.plusDays(1)));
+
+        assertThat(集計.合計()).isEqualTo(-864);
+        assertThat(集計.一致している()).isTrue();
+    }
+
+    private String 仕込む(String 商品, LocalDate 日) {
+        return 販売の仕込み.仕込む(jdbc, 商品, 日.atTime(10, 0));
+    }
+
+    private void 取り消す(String 販売番号, LocalDate 取消日) {
+        long 販売ID = Objects.requireNonNull(jdbc.queryForObject(
+                "SELECT \"ID\" FROM \"店頭販売データ\" WHERE \"店頭販売番号\" = ?", Long.class, 販売番号));
+        売上.打ち消す(販売ID, 取消日, "EMP-002");
+    }
+
+    private String 商品を登録する(商品区分 区分, 販売単位 単位) {
+        return 商品登録.登録する(
+                new 商品の内容(
+                        new 商品名("PG 集計の商品-" + UUID.randomUUID(), "よみ"),
+                        new 取扱区分(区分, 単位, 区分 == 商品区分.総菜 ? 温度帯.常温 : 温度帯.冷蔵),
+                        new 税の扱い(税区分.外税, 税率区分.軽減税率, 円未満の丸め方.切り捨て)),
+                new 単価(new 金額(800))).商品コード().値();
+    }
+}

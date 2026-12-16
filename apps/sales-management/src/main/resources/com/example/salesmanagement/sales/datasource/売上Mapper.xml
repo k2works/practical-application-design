@@ -3,6 +3,36 @@
 <mapper namespace="com.example.salesmanagement.sales.datasource.売上Mapper">
 
   <!-- Phase 1 の元の伝票は店頭販売だけ。元の記録の ID は、店頭販売の側から受け取る。 -->
+  <!-- 売上日で期間を絞り、赤伝は負の値で入っているので足すだけで取消が打ち消される。外税だけ、金額に消費税額を足して税込にする。 -->
+  <select id="直営小売の合計" resultType="long">
+    SELECT COALESCE(CAST(SUM(s."売上合計") AS BIGINT), 0)
+    FROM "売上データ" s
+    WHERE s."販路" = CAST('直営小売' AS "販路") AND s."売上日" BETWEEN #{開始} AND #{終了}
+  </select>
+
+  <resultMap id="売上の実績の対応" type="com.example.salesmanagement.sales.datasource.売上の実績の行">
+    <constructor>
+      <arg column="商品コード" javaType="java.lang.String"/>
+      <arg column="商品名" javaType="java.lang.String"/>
+      <arg column="単位" javaType="java.lang.String"/>
+      <arg column="数量" javaType="java.math.BigDecimal"/>
+      <arg column="金額" javaType="_long"/>
+    </constructor>
+  </resultMap>
+
+  <select id="直営小売の実績" resultMap="売上の実績の対応">
+    SELECT m."商品コード" AS 商品コード, MAX(m."商品名") AS 商品名, m."単位" AS 単位,
+      SUM(m."売上数量") AS 数量,
+      CAST(SUM(CASE WHEN m."税区分" = CAST('外税' AS "税区分") THEN m."金額" + m."消費税額" ELSE m."金額" END) AS BIGINT) AS 金額
+    FROM "売上明細" m
+    JOIN "売上データ" s ON s."ID" = m."売上ID"
+    WHERE s."販路" = CAST('直営小売' AS "販路") AND s."売上日" BETWEEN #{開始} AND #{終了}
+    GROUP BY m."商品コード", m."単位"
+    HAVING SUM(m."売上数量") &lt;&gt; 0
+      OR SUM(CASE WHEN m."税区分" = CAST('外税' AS "税区分") THEN m."金額" + m."消費税額" ELSE m."金額" END) &lt;&gt; 0
+    ORDER BY m."商品コード", m."単位"
+  </select>
+
   <insert id="売上を登録する">
     INSERT INTO "売上データ" (
       "売上番号", "売上日", "販路", "伝票区分", "店頭販売ID", "担当者コード", "売上金額", "消費税額", "売上合計",

@@ -18,7 +18,9 @@ public final class SalesDatabase {
             .withDatabaseName("sales")
             .withUsername("sales_owner")
             .withPassword("sales_owner")
-            .withInitScript("db-local/01_create_app_user.sql");
+            .withInitScript("db-local/01_create_app_user.sql")
+            // テストの DB ごとに Spring のコンテキストが接続の組（既定 10 本）を持つ。増えても足りるようにする。
+            .withCommand("postgres", "-c", "max_connections=400");
 
     static {
         CONTAINER.start();
