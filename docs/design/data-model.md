@@ -4,7 +4,7 @@ title: "データモデル設計 - B 社 販売管理システム"
 description: "B 社 販売管理システム Phase 1 のデータモデル。『実践データベース設計』第 2 部（販売管理システム）の設計規約（日本語テーブル名・ヘッダ明細・赤黒処理・採番・監査カラム・変更履歴）に準拠し、計量売り・温度帯・販路別価格・顧客識別・提案と案内・取消といった B 社の要件を取り込む。"
 tags: [design, data-model, database]
 status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-15T08:55:05Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T01:02:05Z }
 sources:
   - id: requirements
     resource: /requirements/requirements_definition.md
@@ -550,11 +550,11 @@ entity 赤黒処理履歴データ {
 | :--- | :--- | :--- | :--- |
 | ID | SERIAL | 不可 | 主キー |
 | 店頭販売ID | INTEGER | 不可 | 外部キー。**一意制約**により、1 つの販売の取消は 1 回だけ（不変条件） |
-| 取消理由 | 取消理由 | 不可 | |
+| 取消理由 | VARCHAR(20) | 不可 | 入力の誤り／客の都合／商品の誤り／その他。CHECK で値を限る。その他は備考が必須（CHECK）。型は区分の型を使わず、DB 差を避けて文字列にした（IT4） |
 | 取消日時 | TIMESTAMP | 不可 | |
 | 取消者コード | VARCHAR(10) | 不可 | 社員マスタへの外部キー。当日は店舗スタッフ以上、前日以前は管理者のみ（ドメインのポリシー） |
 | 赤伝売上ID | INTEGER | 不可 | 打ち消した売上（赤伝）への外部キー。一意制約 |
-| 備考 | TEXT | 可 | |
+| 備考 | VARCHAR(200) | 可 | 理由の補足。個人情報は書かない。監査ログには出さない |
 
 ### 5.4 売上データ・売上明細
 

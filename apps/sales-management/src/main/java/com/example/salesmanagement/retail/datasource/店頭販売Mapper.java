@@ -23,6 +23,10 @@ public interface 店頭販売Mapper {
 
     List<最終来店日の行> 最終来店日(@Param("顧客コード") List<String> 顧客コード);
 
+    取消の対象の行 取消の対象を探す(@Param("番号") String 番号);
+
+    void 取消を登録する(@Param("行") 取消の行 行, @Param("操作者") String 操作者);
+
     long 販売のID(@Param("番号") String 番号);
 
     List<Long> 明細のID(@Param("販売ID") long 販売ID);

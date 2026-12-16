@@ -4,7 +4,7 @@ title: "ADR-015: 店頭の商品検索は retail が持ち、顧客番号の型�
 description: "よく売れる順は retail の販売の記録から求める。product が retail を参照して循環しないよう、検索を retail に移す。"
 tags: [adr, architecture, retail, product, customer]
 status: stable
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-15T10:49:19Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T01:02:05Z }
 sources:
   - id: iteration-plan-3
     resource: /development/iteration_plan-3.md
@@ -54,7 +54,7 @@ US-04 は、店頭で商品を区分・名称・読み・よく売れる順で�
 | 影響 | 対策 |
 | :--- | :--- |
 | 検索のたびに、product の問い合わせと retail の集計の 2 つを使う | 直近 30 日の件数は 1 回の集計で求める。遅くなったら索引を足す（スキーマの変更として都度確認する） |
-| 取消の仕組み（US-14）がまだなく、取消を除けない | 取消を作るときに、販売回数・最終来店日・購買履歴の 3 つの集計から除く。IT3 は確定した販売を数える |
+| 取消の仕組み（US-14）がまだなく、取消を除けない | 取消を作るときに、販売回数・最終来店日・購買履歴の初回の判定から除く。IT4（Bolt 32-1）で実施した。購買履歴の表示は、取り消した行を消さず「取消」の印を付けて残す（取り消したことが分かるため） |
 | 窓口が増え、shared が広がる | 上の 3 つの基準に当てはまるものだけを置く。ArchUnit で、窓口を使う側を限定することを検討する |
 
 ## 代替案

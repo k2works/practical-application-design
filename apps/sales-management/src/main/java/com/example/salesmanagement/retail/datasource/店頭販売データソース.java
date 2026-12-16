@@ -4,6 +4,8 @@ import com.example.salesmanagement.retail.domain.下書き;
 import com.example.salesmanagement.retail.domain.下書きの行;
 import com.example.salesmanagement.retail.domain.会計の付帯;
 import com.example.salesmanagement.retail.domain.支払手段;
+import com.example.salesmanagement.retail.domain.取消の記録;
+import com.example.salesmanagement.retail.domain.取消の対象;
 import com.example.salesmanagement.retail.domain.店頭販売;
 import com.example.salesmanagement.retail.domain.店頭販売の記録先;
 import com.example.salesmanagement.retail.domain.店頭販売リポジトリ;
@@ -55,6 +57,20 @@ public class 店頭販売データソース implements 店頭販売リポジト�
         }
         long 販売ID = mapper.販売のID(店頭販売.番号().値());
         return new 店頭販売の記録先(販売ID, new 記録した明細(mapper.明細のID(販売ID)));
+    }
+
+    @Override
+    public Optional<取消の対象> 取消の対象を探す(String 販売番号) {
+        return Optional.ofNullable(mapper.取消の対象を探す(販売番号))
+                .map(行 -> new 取消の対象(行.販売ID(), 行.販売日(), 行.取消済み()));
+    }
+
+    @Override
+    public void 取り消す(取消の記録 記録, long 赤伝売上ID) {
+        mapper.取消を登録する(
+                new 取消の行(記録.販売ID(), 記録.内容().理由().name(), 記録.内容().備考().orElse(null),
+                        記録.取消日時(), 記録.取消者コード(), 赤伝売上ID),
+                操作者.ログインID());
     }
 
     @Override

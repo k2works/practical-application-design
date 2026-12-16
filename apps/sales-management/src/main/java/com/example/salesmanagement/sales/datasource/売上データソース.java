@@ -7,6 +7,8 @@ import com.example.salesmanagement.sales.domain.売上明細;
 import com.example.salesmanagement.shared.annotation.livingdocument.GuidedTour;
 import com.example.salesmanagement.shared.採番;
 import com.example.salesmanagement.shared.操作者の提供;
+import com.example.salesmanagement.shared.業務ルール違反;
+import java.time.LocalDate;
 import org.springframework.stereotype.Repository;
 
 /**
@@ -35,6 +37,18 @@ public class 売上データソース implements 売上リポジトリ {
         for (売上明細 明細 : 売上.明細()) {
             mapper.明細を登録する(明細の行(番号, 明細), ログインID);
         }
+    }
+
+    @Override
+    public long 打ち消す(long 元の販売ID, LocalDate 計上日, String 担当者コード) {
+        String 番号 = 発番.発番する("SALES", 計上日);
+        String ログインID = 操作者.ログインID();
+        赤伝の指定 指定 = new 赤伝の指定(番号, 元の販売ID, 計上日, 担当者コード);
+        if (mapper.赤伝を登録する(指定, ログインID) == 0) {
+            throw new 業務ルール違反("打ち消す売上がありません");
+        }
+        mapper.赤伝の明細を登録する(指定, ログインID);
+        return mapper.売上のID(番号);
     }
 
     private static 売上の行 見出し(String 番号, 売上 売上) {

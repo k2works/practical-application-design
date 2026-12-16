@@ -40,7 +40,8 @@ class DatabasePermissionTest {
         "UPDATE \"店頭販売データ\" SET \"販売合計\" = 0",
         "DELETE FROM \"店頭販売明細\"",
         "UPDATE \"売上データ\" SET \"売上合計\" = 0",
-        "DELETE FROM \"売上明細\""
+        "DELETE FROM \"売上明細\"",
+        "UPDATE \"店頭販売取消データ\" SET \"取消理由\" = '客の都合'"
     })
     void 追記のみの表は更新も削除もできない(String sql) {
         権限がない(sql);
@@ -100,6 +101,7 @@ class DatabasePermissionTest {
                 Map.entry("商品マスタ", "[no-delete]"),
                 Map.entry("販路別販売単価", ""),
                 Map.entry("店頭販売データ", "[append-only]"),
+                Map.entry("店頭販売取消データ", "[append-only]"),
                 Map.entry("店頭販売明細", "[append-only]"),
                 Map.entry("売上データ", "[append-only]"),
                 Map.entry("売上明細", "[append-only]")));

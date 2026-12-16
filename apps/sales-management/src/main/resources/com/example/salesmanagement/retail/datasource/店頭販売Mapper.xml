@@ -22,12 +22,13 @@
     </constructor>
   </resultMap>
 
-  <!-- 直近に確定した販売に含まれる件数。1 回の販売に同じ商品が複数の行にあっても 1 件。取消の仕組みを作るときに除く。 -->
+  <!-- 直近に確定した販売に含まれる件数。1 回の販売に同じ商品が複数の行にあっても 1 件。取り消した販売は数えない。 -->
   <select id="販売回数を数える" resultMap="販売回数の対応">
     SELECT d."商品コード" AS 商品コード, CAST(COUNT(DISTINCT d."店頭販売ID") AS INTEGER) AS 件数
     FROM "店頭販売明細" d
     JOIN "店頭販売データ" s ON s."ID" = d."店頭販売ID"
     WHERE s."販売日時" >= #{以降}
+      AND NOT EXISTS (SELECT 1 FROM "店頭販売取消データ" c WHERE c."店頭販売ID" = s."ID")
     GROUP BY d."商品コード"
   </select>
 
@@ -38,12 +39,14 @@
       <arg column="数量" javaType="java.math.BigDecimal"/>
       <arg column="単位" javaType="java.lang.String"/>
       <arg column="金額" javaType="_long"/>
+      <arg column="取消" javaType="_boolean"/>
     </constructor>
   </resultMap>
 
   <select id="購買履歴" resultMap="購買の対応">
     SELECT s."販売日" AS 販売日, d."商品名" AS 商品名, d."数量" AS 数量, d."単位" AS 単位,
-      CAST(d."金額" AS BIGINT) AS 金額
+      CAST(d."金額" AS BIGINT) AS 金額,
+      EXISTS (SELECT 1 FROM "店頭販売取消データ" c WHERE c."店頭販売ID" = s."ID") AS 取消
     FROM "店頭販売明細" d
     JOIN "店頭販売データ" s ON s."ID" = d."店頭販売ID"
     WHERE s."顧客コード" = #{顧客コード} AND s."顧客枝番" = '00'
@@ -53,7 +56,9 @@
 
   <select id="最終来店日" resultType="com.example.salesmanagement.retail.datasource.最終来店日の行">
     SELECT s."顧客コード" AS 顧客コード, MAX(s."販売日") AS 最終来店日 FROM "店頭販売データ" s
-    WHERE s."顧客枝番" = '00' AND s."顧客コード" IN
+    WHERE s."顧客枝番" = '00'
+      AND NOT EXISTS (SELECT 1 FROM "店頭販売取消データ" c WHERE c."店頭販売ID" = s."ID")
+      AND s."顧客コード" IN
     <foreach collection="顧客コード" item="コード" open="(" separator="," close=")">#{コード}</foreach>
     GROUP BY s."顧客コード"
   </select>
@@ -87,6 +92,29 @@
       (SELECT "ID" FROM "店頭販売データ" WHERE "店頭販売番号" = #{行.番号}),
       #{行.行番号}, #{行.商品コード}, #{行.商品名}, CAST(#{行.販売単位} AS "販売単位"), #{行.数量}, #{行.単位},
       #{行.単価}, #{行.金額}, CAST(#{行.税区分} AS "税区分"), #{行.消費税率}, #{行.消費税額}, #{操作者}, #{操作者})
+  </insert>
+
+  <resultMap id="取消の対象の対応" type="com.example.salesmanagement.retail.datasource.取消の対象の行">
+    <constructor>
+      <arg column="ID" javaType="_long"/>
+      <arg column="販売日" javaType="java.time.LocalDate"/>
+      <arg column="取消済み" javaType="_boolean"/>
+    </constructor>
+  </resultMap>
+
+  <select id="取消の対象を探す" resultMap="取消の対象の対応">
+    SELECT s."ID" AS ID, s."販売日" AS 販売日,
+      EXISTS (SELECT 1 FROM "店頭販売取消データ" c WHERE c."店頭販売ID" = s."ID") AS 取消済み
+    FROM "店頭販売データ" s
+    WHERE s."店頭販売番号" = #{番号}
+  </select>
+
+  <insert id="取消を登録する">
+    INSERT INTO "店頭販売取消データ" (
+      "店頭販売ID", "取消理由", "取消日時", "取消者コード", "赤伝売上ID", "備考", "作成者", "更新者")
+    VALUES (
+      #{行.販売ID}, #{行.理由}, #{行.取消日時}, #{行.取消者コード}, #{行.赤伝売上ID},
+      #{行.備考,jdbcType=VARCHAR}, #{操作者}, #{操作者})
   </insert>
 
   <select id="販売のID" resultType="long">

@@ -24,14 +24,14 @@
     <section>
       <h2>購買履歴（直近 10 件）</h2>
       <p role="status" th:if="${history.初回である()}">初回</p>
-      <table th:if="${!history.初回である()}">
+      <table th:if="${!history.記録().isEmpty()}">
         <thead>
           <tr><th>日付</th><th>商品</th><th>数量</th><th>金額</th></tr>
         </thead>
         <tbody>
           <tr th:each="行 : ${history}">
             <td th:text="${行.販売日()}"></td>
-            <td th:text="${行.商品名()}"></td>
+            <td><span th:text="${行.商品名()}"></span> <strong th:if="${行.取消()}">取消</strong></td>
             <td class="number" th:text="${行.数量()}"></td>
             <td class="number" th:text="${#numbers.formatInteger(行.金額(), 1, 'COMMA')} + ' 円'"></td>
           </tr>
