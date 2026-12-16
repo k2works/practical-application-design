@@ -32,7 +32,7 @@ public class 店頭販売API {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public 販売の応答 確定する(@RequestBody 確定の要求 要求) {
-        return 販売の応答.から(確定.確定する(要求.requestId(), 要求.下書き()));
+        return 販売の応答.から(確定.確定する(要求.requestId(), 要求.下書き(), 要求.付帯()));
     }
 
     /** 下書きを評価する。何も記録しない。 */

@@ -1,8 +1,13 @@
 package com.example.salesmanagement.database;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.doAnswer;
 
+import com.example.salesmanagement.customer.application.顧客の登録;
+import com.example.salesmanagement.customer.domain.会員番号;
+import com.example.salesmanagement.customer.domain.顧客識別;
+import com.example.salesmanagement.customer.domain.顧客名;
 import com.example.salesmanagement.product.application.商品の登録;
 import com.example.salesmanagement.product.domain.単価;
 import com.example.salesmanagement.product.domain.取扱区分;
@@ -13,6 +18,12 @@ import com.example.salesmanagement.product.domain.商品名;
 import com.example.salesmanagement.product.domain.温度帯;
 import com.example.salesmanagement.product.domain.税の扱い;
 import com.example.salesmanagement.retail.application.店頭販売の確定;
+import com.example.salesmanagement.retail.domain.会計の付帯;
+import com.example.salesmanagement.retail.domain.支払手段;
+import com.example.salesmanagement.retail.domain.確定要求の内容違い;
+import com.example.salesmanagement.shared.購買履歴の照会;
+import com.example.salesmanagement.shared.業務ルール違反;
+import com.example.salesmanagement.shared.顧客番号;
 import com.example.salesmanagement.retail.domain.下書き;
 import com.example.salesmanagement.retail.domain.下書きの行;
 import com.example.salesmanagement.retail.domain.店頭販売リポジトリ;
@@ -58,6 +69,12 @@ class PostgresRetailSaleTest {
     private 店頭販売リポジトリ 販売一覧;
 
     @Autowired
+    private 顧客の登録 顧客登録;
+
+    @Autowired
+    private 購買履歴の照会 履歴;
+
+    @Autowired
     private JdbcTemplate jdbc;
 
     @DynamicPropertySource
@@ -78,6 +95,39 @@ class PostgresRetailSaleTest {
 
         assertThat(販売.番号().値()).startsWith("TS-");
         assertThat(販売.金額().税込()).isEqualTo(new 金額(2592));
+    }
+
+    @Test
+    void 顧客と支払手段つきで確定でき_再送は同じ記録を返し_履歴に出て_顧客違いの再送は断られる() {
+        商品 ハム = 登録する("顧客つきのハム");
+        顧客番号 顧客 = 顧客登録.登録する(new 顧客名("紐づけ PG"),
+                new 顧客識別(null, new 会員番号("M-" + UUID.randomUUID().toString().substring(0, 8)))).顧客番号();
+        UUID 確定要求ID = UUID.randomUUID();
+        下書き 内容 = new 下書き(List.of(new 下書きの行(ハム.商品コード(), 1)));
+        会計の付帯 付帯 = new 会計の付帯(顧客, 支払手段.キャッシュレス);
+
+        記録した販売 最初 = 確定.確定する(確定要求ID, 内容, 付帯);
+        記録した販売 再送 = 確定.確定する(確定要求ID, 内容, 付帯);
+
+        assertThat(再送).isEqualTo(最初);
+        assertThat(履歴.照会する(顧客, 10).初回である()).isFalse();
+        assertThat(jdbc.queryForObject(
+                "SELECT CAST(\"支払手段\" AS VARCHAR) || ':' || \"顧客枝番\" FROM \"店頭販売データ\""
+                        + " WHERE \"確定要求ID\" = CAST(? AS UUID)",
+                String.class, 確定要求ID.toString())).isEqualTo("キャッシュレス:00");
+        assertThatThrownBy(() -> 確定.確定する(確定要求ID, 内容, 会計の付帯.なし)).isInstanceOf(確定要求の内容違い.class);
+    }
+
+    @Test
+    void 存在しない顧客は断られ外部キーの例外にならない() {
+        商品 ハム = 登録する("顧客なしのハム");
+
+        下書き 内容 = new 下書き(List.of(new 下書きの行(ハム.商品コード(), 1)));
+        会計の付帯 付帯 = new 会計の付帯(new 顧客番号("CST999997"), null);
+        UUID 確定要求ID = UUID.randomUUID();
+
+        assertThatThrownBy(() -> 確定.確定する(確定要求ID, 内容, 付帯))
+                .isInstanceOf(業務ルール違反.class).hasMessage("顧客が見つかりません");
     }
 
     @Test

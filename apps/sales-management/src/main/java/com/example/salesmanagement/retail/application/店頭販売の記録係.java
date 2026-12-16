@@ -2,6 +2,7 @@ package com.example.salesmanagement.retail.application;
 
 import com.example.salesmanagement.retail.domain.下書き;
 import com.example.salesmanagement.retail.domain.下書きの評価;
+import com.example.salesmanagement.retail.domain.会計の付帯;
 import com.example.salesmanagement.retail.domain.店頭販売;
 import com.example.salesmanagement.retail.domain.記録した販売;
 import com.example.salesmanagement.retail.domain.販売の組み立て;
@@ -37,15 +38,15 @@ public class 店頭販売の記録係 {
     }
 
     @Transactional
-    public 記録した販売 記録する(UUID 確定要求ID, 下書き 下書き) {
+    public 記録した販売 記録する(UUID 確定要求ID, 下書き 下書き, 会計の付帯 付帯) {
         LocalDateTime 今 = LocalDateTime.now(時計);
         下書きの評価 評価 = 組み立て.評価する(下書き, 今.toLocalDate());
         if (!評価.確定できる()) {
             throw new 業務ルール違反(評価.理由().最初の理由());
         }
         店頭販売 販売 = new 店頭販売(
-                番号と人.番号(今.toLocalDate()), 番号と人.記録(確定要求ID, 今), 評価.明細());
+                番号と人.番号(今.toLocalDate()), 番号と人.記録(確定要求ID, 今), 評価.明細(), 付帯);
         記録先.記録する(販売);
-        return new 記録した販売(販売.番号(), 下書き, 販売.明細().金額());
+        return new 記録した販売(販売.番号(), 下書き, 付帯, 販売.明細().金額());
     }
 }

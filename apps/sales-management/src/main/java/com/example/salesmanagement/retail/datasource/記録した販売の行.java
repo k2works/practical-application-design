@@ -9,5 +9,7 @@ public record 記録した販売の行(
         long 消費税額,
         long 販売合計,
         String 商品コード,
-        int 数量) {
+        int 数量,
+        String 顧客コード,
+        String 支払手段) {
 }

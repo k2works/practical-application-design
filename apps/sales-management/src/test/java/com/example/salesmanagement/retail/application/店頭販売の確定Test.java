@@ -5,6 +5,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import com.example.salesmanagement.retail.domain.下書き;
+import com.example.salesmanagement.retail.domain.会計の付帯;
 import com.example.salesmanagement.retail.domain.下書きの行;
 import com.example.salesmanagement.retail.domain.店頭販売リポジトリ;
 import com.example.salesmanagement.retail.domain.店頭販売番号;
@@ -33,9 +34,9 @@ class 店頭販売の確定Test {
                 内容,
                 new 販売の金額(new 金額(100), new 金額(8), new 金額(108)));
         when(販売一覧.探す(確定要求ID)).thenReturn(Optional.empty()).thenReturn(Optional.of(相手の記録));
-        when(記録係.記録する(確定要求ID, 内容)).thenThrow(new DuplicateKeyException("確定要求ID"));
+        when(記録係.記録する(確定要求ID, 内容, 会計の付帯.なし)).thenThrow(new DuplicateKeyException("確定要求ID"));
 
-        記録した販売 応答 = new 店頭販売の確定(販売一覧, 記録係).確定する(確定要求ID, 内容);
+        記録した販売 応答 = new 店頭販売の確定(販売一覧, 記録係, 顧客 -> true).確定する(確定要求ID, 内容);
 
         assertThat(応答).isEqualTo(相手の記録);
     }

@@ -12,5 +12,8 @@ public record 店頭販売の行(
         long 販売金額,
         long 消費税額,
         long 販売合計,
-        String 確定要求ID) {
+        String 確定要求ID,
+        String 顧客コード,
+        String 顧客枝番,
+        String 支払手段) {
 }
