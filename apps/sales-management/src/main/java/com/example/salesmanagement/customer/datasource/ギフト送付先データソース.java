@@ -31,8 +31,9 @@ public class ギフト送付先データソース implements ギフト送付先�
     }
 
     @Override
-    public void 足す(顧客番号 顧客, 宛名 宛名, 住所 住所, 電話番号 電話) {
-        mapper.足す(顧客.値(), new 出荷先の行(0, 宛名.値(), 住所.値(), 電話.値(), true), 操作者.ログインID());
+    public boolean 足す(顧客番号 顧客, 宛名 宛名, 住所 住所, 電話番号 電話) {
+        return mapper.足す(顧客.値(), new 出荷先の行(0, 宛名.値(), 住所.値(), 電話.値(), true), 操作者.ログインID(),
+                ギフト送付先の集まり.上限) > 0;
     }
 
     @Override

@@ -8,7 +8,7 @@ import org.jmolecules.ddd.annotation.ValueObject;
 @ValueObject
 public record ギフト送付先の集まり(List<ギフト送付先> 全部) {
 
-    private static final int 上限 = 10;
+    public static final int 上限 = 10;
 
     public ギフト送付先の集まり {
         全部 = List.copyOf(全部);

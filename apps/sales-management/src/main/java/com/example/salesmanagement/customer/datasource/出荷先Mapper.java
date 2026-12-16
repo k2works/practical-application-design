@@ -10,7 +10,8 @@ public interface 出荷先Mapper {
 
     List<出荷先の行> 顧客の送付先(@Param("顧客") String 顧客);
 
-    void 足す(@Param("顧客") String 顧客, @Param("行") 出荷先の行 行, @Param("操作者") String 操作者);
+    int 足す(@Param("顧客") String 顧客, @Param("行") 出荷先の行 行, @Param("操作者") String 操作者,
+            @Param("上限") int 上限);
 
     int 直す(@Param("顧客") String 顧客, @Param("行") 出荷先の行 行, @Param("操作者") String 操作者);
 

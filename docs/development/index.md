@@ -26,7 +26,7 @@
 | IT5 | [Bolt 計画](iteration_plan-5.md)、[Bolt 34-1](bolt_34-1_plan.md)、[Bolt 34-2](bolt_34-2_plan.md)、[Bolt 35-1](bolt_35-1_plan.md)、[Bolt 36-1](bolt_36-1_plan.md)、[Bolt 36-2](bolt_36-2_plan.md)、[Bolt 36-3](bolt_36-3_plan.md)、[Bolt 37-1](bolt_37-1_plan.md)、[Bolt 37-2](bolt_37-2_plan.md)、[Bolt 38-1](bolt_38-1_plan.md)、[Bolt 38-2](bolt_38-2_plan.md)、[Bolt 39-1](bolt_39-1_plan.md) | [ふりかえり](retrospective-5.md) | [完了報告書](iteration_report-5.md) | クローズ |
 | IT6 | [Bolt 計画](iteration_plan-6.md)、[Bolt 40-1](bolt_40-1_plan.md)、[Bolt 40-2](bolt_40-2_plan.md)、[Bolt 41-1](bolt_41-1_plan.md)、[Bolt 41-2](bolt_41-2_plan.md)、[Bolt 42-1](bolt_42-1_plan.md)、[Bolt 42-2](bolt_42-2_plan.md)、[Bolt 43-1](bolt_43-1_plan.md) | [ふりかえり](retrospective-6.md) | [完了報告書](iteration_report-6.md) | クローズ（実機の確認は未実施） |
 | IT8 | [Bolt 計画](iteration_plan-8.md)、[Bolt 48-1](bolt_48-1_plan.md)、[Bolt 48-2](bolt_48-2_plan.md)、[Bolt 49-1](bolt_49-1_plan.md)、[Bolt 49-2](bolt_49-2_plan.md)、[Bolt 50-1](bolt_50-1_plan.md) | — | — | クローズ |
-| IT9 | [Bolt 計画](iteration_plan-9.md)、[Bolt 51-1](bolt_51-1_plan.md)、[Bolt 51-2](bolt_51-2_plan.md)、[Bolt 52-1](bolt_52-1_plan.md)、[Bolt 52-2](bolt_52-2_plan.md)、[Bolt 53-1](bolt_53-1_plan.md)、[Bolt 53-2](bolt_53-2_plan.md) | — | — | 計画済み（案） |
+| IT9 | [Bolt 計画](iteration_plan-9.md)、[Bolt 51-1](bolt_51-1_plan.md)、[Bolt 51-2](bolt_51-2_plan.md)、[Bolt 52-1](bolt_52-1_plan.md)、[Bolt 52-2](bolt_52-2_plan.md)、[Bolt 53-1](bolt_53-1_plan.md)、[Bolt 53-2](bolt_53-2_plan.md) | [ふりかえり](retrospective-9.md) | [完了報告書](iteration_report-9.md) | 実装完了（承認待ち） |
 | IT7 | [Bolt 計画](iteration_plan-7.md)、[Bolt 44-1](bolt_44-1_plan.md)、[Bolt 44-2](bolt_44-2_plan.md)、[Bolt 45-1](bolt_45-1_plan.md)、[Bolt 45-2](bolt_45-2_plan.md)、[Bolt 46-1](bolt_46-1_plan.md)、[Bolt 47-1](bolt_47-1_plan.md) | — | — | クローズ（2026-12-17 承認。[ふりかえり](retrospective-7.md)、[完了報告書](iteration_report-7.md)） |
 | IT3 | [Bolt 計画](iteration_plan-3.md)、[Bolt 23-1](bolt_23-1_plan.md)、[Bolt 24-2](bolt_24-2_plan.md)、[Bolt 25-1](bolt_25-1_plan.md)、[Bolt 25-2](bolt_25-2_plan.md)、[Bolt 26-1](bolt_26-1_plan.md)、[Bolt 27-1](bolt_27-1_plan.md)、[Bolt 27-2](bolt_27-2_plan.md)、[Bolt 28-1](bolt_28-1_plan.md)、[Bolt 29-1](bolt_29-1_plan.md) | [ふりかえり](retrospective-3.md) | [完了報告書](iteration_report-3.md) | クローズ |
 
@@ -101,6 +101,8 @@
 * [Bolt 48-2 ステップ計画 - 土台の返済](./bolt_48-2_plan.md) - IT8 の Bolt 48-2。集計の分離レベルを PostgreSQL で確かめ、日時の書式・取消日時の範囲・税込の式の重複を返す。
 * [Bolt 49-1 ステップ計画 - 後入力の氏名の確認と販売ごと CSV の控え番号](./bolt_49-1_plan.md) - IT8 の Bolt 49-1。後入力で顧客番号を確かめる氏名の表示（Q19）と、販売ごとの CSV の控え番号の列（Q20）。
 * [Bolt 49-2 ステップ計画 - 画面の仕上げと受入テスト](./bolt_49-2_plan.md) - IT8 の Bolt 49-2。前週比の読みにくさ、タブレットの注意、販売ごとの CSV のダウンロードの E2E。
+* [IT9 完了報告書 - 案内可否とギフト送付先](./iteration_report-9.md) - IT9 の達成状況、品質の指標、レビューの結果、残っている課題。
+* [IT9 ふりかえり](./retrospective-9.md) - IT9 の Keep、Problem、Try と、IT10 への引き継ぎ。
 * [Bolt 53-2 ステップ計画 - 導入の準備の更新（人の実施）](./bolt_53-2_plan.md) - IT9 の Bolt 53-2。実機の確認の足し分、平常と繁忙期の件数、訓練の環境と片付けの案。
 * [Bolt 53-1 ステップ計画 - 上限超えの案内とマニュアルの確認](./bolt_53-1_plan.md) - IT9 の Bolt 53-1。販売ごとの明細の上限超えを売上の画面で案内し、マニュアルのキャプチャと章を確かめる。
 * [Bolt 52-2 ステップ計画 - コードの返済](./bolt_52-2_plan.md) - IT9 の Bolt 52-2。紙の控えの直書き、前期比の表示、氏名の照会の使い手、顧客を確かめるの不正入力を返す。

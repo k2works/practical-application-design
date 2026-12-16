@@ -24,6 +24,7 @@ import org.springframework.web.server.ResponseStatusException;
 public class ギフト送付先画面 {
 
     private static final String 画面 = "customer/gifts";
+    private static final String 入力の名前 = "input";
 
     private final ギフト送付先の照会 照会;
     private final ギフト送付先の管理 管理;
@@ -35,27 +36,30 @@ public class ギフト送付先画面 {
 
     @GetMapping
     public String 開く(@PathVariable String number, Model model) {
-        model.addAttribute("input", ギフト送付先の入力.空());
+        model.addAttribute(入力の名前, ギフト送付先の入力.空());
         return 一覧を出す(number, model);
     }
 
     @PostMapping
-    public String 足す(@PathVariable String number, @ModelAttribute("input") ギフト送付先の入力 入力, Model model) {
-        return 変える(number, 入力, model, () -> 管理.足す(new 顧客番号(number), 入力.送付先にする()));
+    public String 足す(@PathVariable String number, @ModelAttribute(入力の名前) ギフト送付先の入力 入力, Model model) {
+        return 変える(number, model, 足す欄へ戻す(model, 入力), () -> 管理.足す(new 顧客番号(number), 入力.送付先にする()));
     }
 
     @PostMapping("/{seq}")
     public String 直す(@PathVariable String number, @PathVariable int seq,
-            @ModelAttribute("input") ギフト送付先の入力 入力, Model model) {
-        return 変える(number, 入力, model, () -> 管理.直す(new 顧客番号(number), seq, 入力.送付先にする()));
+            @ModelAttribute(入力の名前) ギフト送付先の入力 入力, Model model) {
+        return 変える(number, model, 行へ戻す(model, seq, 入力), () -> 管理.直す(new 顧客番号(number), seq, 入力.送付先にする()));
     }
 
     @PostMapping("/{seq}/disable")
     public String 無効にする(@PathVariable String number, @PathVariable int seq, Model model) {
-        return 変える(number, ギフト送付先の入力.空(), model, () -> 管理.無効にする(new 顧客番号(number), seq));
+        return 変える(number, model, 足す欄へ戻す(model, ギフト送付先の入力.空()), () -> 管理.無効にする(new 顧客番号(number), seq));
     }
 
-    private String 変える(String number, ギフト送付先の入力 入力, Model model, Runnable 変更) {
+    /**
+     * 変える。誤りのときは、入力を残して戻す（戻し方は呼び出し側が決める）。
+     */
+    private String 変える(String number, Model model, Runnable 入力を戻す, Runnable 変更) {
         try {
             変更.run();
             return "redirect:/customers/" + number + "/gifts";
@@ -64,8 +68,21 @@ public class ギフト送付先画面 {
         } catch (DuplicateKeyException _) {
             model.addAttribute("error", "ほかの端末と同時に足したため、もう一度押してください");
         }
-        model.addAttribute("input", 入力);
+        入力を戻す.run();
         return 一覧を出す(number, model);
+    }
+
+    private static Runnable 足す欄へ戻す(Model model, ギフト送付先の入力 入力) {
+        return () -> model.addAttribute(入力の名前, 入力);
+    }
+
+    /** 直すときの入力は、直そうとした行に戻し、足す欄には入れない（入ると、そのまま押して同じ送付先が 2 件になる）。 */
+    private static Runnable 行へ戻す(Model model, int 行, ギフト送付先の入力 入力) {
+        return () -> {
+            model.addAttribute(入力の名前, ギフト送付先の入力.空());
+            model.addAttribute("editSeq", 行);
+            model.addAttribute("edit", 入力);
+        };
     }
 
     private String 一覧を出す(String number, Model model) {

@@ -20,6 +20,7 @@ import com.example.salesmanagement.customer.domain.顧客;
 import com.example.salesmanagement.customer.domain.顧客名;
 import com.example.salesmanagement.customer.domain.顧客識別;
 import com.example.salesmanagement.customer.domain.電話番号;
+import com.example.salesmanagement.testsupport.同時に実行する;
 import java.util.UUID;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -111,6 +112,24 @@ class PostgresCustomerTest {
 
         assertThat(送付先の照会.開く(顧客.顧客番号()).有効な件数()).isEqualTo(10);
         assertThat(送付先の照会.開く(顧客.顧客番号()).全部()).hasSize(11);
+    }
+
+    @Test
+    void 有効9件の顧客に同時に足しても10件を超えない() throws InterruptedException {
+        // 数えてから足すまでの間に、別の端末が足しても超えない（T36：回数を決めて競わせる）
+        for (int 回 = 0; 回 < 5; 回++) {
+            String 電話 = "090" + String.format("%08d",
+                    Math.abs(UUID.randomUUID().getLeastSignificantBits()) % 100_000_000L);
+            顧客 顧客 = 登録.登録する(new 顧客名("送付先の競合"), new 顧客識別(new 電話番号(電話), null));
+            for (int i = 1; i <= 9; i++) {
+                送付先の管理.足す(顧客.顧客番号(), 送付先(i));
+            }
+
+            long 成功 = 同時に実行する.成功した数(4, () -> 送付先の管理.足す(顧客.顧客番号(), 送付先(10)));
+
+            assertThat(成功).isEqualTo(1);
+            assertThat(送付先の照会.開く(顧客.顧客番号()).有効な件数()).isEqualTo(10);
+        }
     }
 
     private static ギフト送付先 送付先(int 連番) {

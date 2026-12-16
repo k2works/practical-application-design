@@ -1,5 +1,6 @@
 package com.example.salesmanagement.customer.presentation;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -67,6 +68,21 @@ class ギフト送付先画面Test {
                 .andExpect(status().isOk())
                 .andExpect(content().string(Matchers.containsString("住所を 200 文字以内で入力してください")))
                 .andExpect(content().string(Matchers.containsString("山田 花子")));
+    }
+
+    @Test
+    void 直すときの誤りは直そうとした行に戻し_足す欄には入れない() throws Exception {
+        String 番号 = 顧客を登録する();
+        mockMvc.perform(足す(番号, "旧 宛名", "旧住所", "0312345678"));
+
+        String 画面 = mockMvc.perform(post("/customers/" + 番号 + "/gifts/1").with(csrf())
+                        .param("name", "直しかけ 宛名").param("address", "").param("phone", "0312345678"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("住所を 200 文字以内で入力してください")))
+                .andReturn().getResponse().getContentAsString();
+
+        // 直しかけの宛名は、直そうとした行の欄に 1 回だけ出る（足す欄には入らない）
+        assertThat(画面.split("value=\"直しかけ 宛名\"", -1).length - 1).isEqualTo(1);
     }
 
     @Test
