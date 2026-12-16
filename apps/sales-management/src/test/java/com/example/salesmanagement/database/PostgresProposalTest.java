@@ -131,15 +131,17 @@ class PostgresProposalTest {
     }
 
     @Test
-    void 同じ追記要求を同時に送っても_1件だけ追記される() throws InterruptedException {
+    void 同じ追記要求を同時に送ると_両方成功して_1件だけ追記される() throws InterruptedException {
         顧客番号 顧客 = 顧客を登録する();
         提案番号 番号 = 記録.記録する(依頼(顧客, 商品を登録する(), 反応.未確認));
         UUID 要求 = UUID.randomUUID();
 
-        同時に実行する.業務上の失敗だけを許して成功した数(
+        long 成功 = 同時に実行する.成功した数(
                 2, () -> 追記.追記する(番号, new 反応の記録(反応.喜んだ, null), 要求));
 
+        assertThat(成功).isEqualTo(2);
         assertThat(反応の数(番号)).isEqualTo(2);
+        assertThat(追記の監査の数(番号)).isEqualTo(1);
     }
 
     @Test
@@ -154,6 +156,12 @@ class PostgresProposalTest {
                         + " \"作成者\", \"更新者\") SELECT \"ID\", 99, '喜んだ', CURRENT_TIMESTAMP, CAST(? AS UUID), 't', 't'"
                         + " FROM \"提案履歴データ\" WHERE \"提案番号\" = ?", 要求.toString(), 番号.値()))
                 .hasMessageContaining("duplicate");
+    }
+
+    private int 追記の監査の数(提案番号 番号) {
+        return Objects.requireNonNull(jdbc.queryForObject(
+                "SELECT COUNT(*) FROM \"監査ログデータ\" WHERE \"テーブル名\" = '提案反応データ'"
+                        + " AND \"レコードID\" = ? AND \"備考\" = '提案への反応を追記'", Integer.class, 番号.値()));
     }
 
     private int 反応の数(提案番号 番号) {

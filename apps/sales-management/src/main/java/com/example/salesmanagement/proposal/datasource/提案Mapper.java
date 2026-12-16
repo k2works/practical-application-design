@@ -15,9 +15,7 @@ public interface 提案Mapper {
     void 商品を登録する(
             @Param("提案番号") String 提案番号, @Param("商品コード") String 商品コード, @Param("操作者") String 操作者);
 
-    void 反応を追記する(@Param("行") 反応の行 行, @Param("操作者") String 操作者);
-
-    boolean 追記済み(@Param("追記要求ID") String 追記要求ID);
+    int 反応を追記する(@Param("行") 反応の行 行, @Param("操作者") String 操作者);
 
     boolean 存在する(@Param("提案番号") String 提案番号);
 

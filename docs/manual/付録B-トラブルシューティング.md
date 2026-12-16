@@ -4,7 +4,7 @@ title: "付録 B トラブルシューティング"
 description: "画面に出るメッセージや、思ったとおりに動かないときの症状から引く Q&A。仕様で、不具合ではないものも示す。"
 tags: [manual]
 status: stable
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T12:41:35Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T13:33:23Z }
 sources:
   - id: user-story
     resource: /requirements/user_story.md
@@ -83,6 +83,8 @@ verified:
 ### Q4-1. 「ほかの端末が同時に追記しました。開き直して、もう一度記録してください」と出る
 
 同じ提案に、ほかの端末が、同時に反応を追記しました。画面を開き直して、履歴を確かめてから、もう一度追記します。
+
+同じ操作を続けて 2 回押した場合（二重送信）は、このメッセージは出ません。反応は 1 回だけ追記されます。
 
 ### Q4-2. 提案の画面で、顧客番号のとなりに氏名が出ない
 

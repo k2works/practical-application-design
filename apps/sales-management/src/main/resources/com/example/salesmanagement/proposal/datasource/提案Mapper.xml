@@ -41,18 +41,27 @@
     FROM "提案履歴データ" h WHERE h."提案番号" = #{提案番号}
   </insert>
 
-  <insert id="反応を追記する">
-    INSERT INTO "提案反応データ" ("提案ID", "反応連番", "反応", "メモ", "反応日時", "追記要求ID", "作成者", "更新者")
+  <sql id="反応の追記の元">
     SELECT h."ID",
       COALESCE((SELECT MAX(r."反応連番") FROM "提案反応データ" r WHERE r."提案ID" = h."ID"), 0) + 1,
       #{行.反応}, #{行.メモ,jdbcType=VARCHAR}, #{行.反応日時},
       CAST(#{行.追記要求ID,jdbcType=VARCHAR} AS UUID), #{操作者}, #{操作者}
     FROM "提案履歴データ" h WHERE h."提案番号" = #{行.提案番号}
+  </sql>
+
+  <!-- 同じ追記要求 ID が同時に届いても、違反でトランザクションを中断せず、0 行として返す -->
+  <insert id="反応を追記する" databaseId="postgresql">
+    INSERT INTO "提案反応データ" ("提案ID", "反応連番", "反応", "メモ", "反応日時", "追記要求ID", "作成者", "更新者")
+    <include refid="反応の追記の元"/>
+    ON CONFLICT ("追記要求ID") DO NOTHING
   </insert>
 
-  <select id="追記済み" resultType="boolean">
-    SELECT EXISTS (SELECT 1 FROM "提案反応データ" WHERE "追記要求ID" = CAST(#{追記要求ID} AS UUID))
-  </select>
+  <!-- H2 は ON CONFLICT を解釈できない。開発用で同時送信はないので、入っていなければ入れる -->
+  <insert id="反応を追記する" databaseId="h2">
+    INSERT INTO "提案反応データ" ("提案ID", "反応連番", "反応", "メモ", "反応日時", "追記要求ID", "作成者", "更新者")
+    <include refid="反応の追記の元"/>
+    AND NOT EXISTS (SELECT 1 FROM "提案反応データ" WHERE "追記要求ID" = CAST(#{行.追記要求ID,jdbcType=VARCHAR} AS UUID))
+  </insert>
 
   <select id="存在する" resultType="boolean">
     SELECT EXISTS (SELECT 1 FROM "提案履歴データ" WHERE "提案番号" = #{提案番号})

@@ -61,19 +61,14 @@ public class 提案データソース implements 提案リポジトリ {
     }
 
     @Override
-    public void 反応を追記する(提案番号 番号, 反応の記録 記録, LocalDateTime 日時, UUID 追記要求ID) {
-        追記する(番号, 記録, 日時, 追記要求ID.toString());
+    public boolean 反応を追記する(提案番号 番号, 反応の記録 記録, LocalDateTime 日時, UUID 追記要求ID) {
+        return 追記する(番号, 記録, 日時, 追記要求ID.toString());
     }
 
-    @Override
-    public boolean 追記済み(UUID 追記要求ID) {
-        return mapper.追記済み(追記要求ID.toString());
-    }
-
-    private void 追記する(提案番号 番号, 反応の記録 記録, LocalDateTime 日時, String 追記要求ID) {
+    private boolean 追記する(提案番号 番号, 反応の記録 記録, LocalDateTime 日時, String 追記要求ID) {
         try {
-            mapper.反応を追記する(
-                    new 反応の行(番号.値(), 記録.反応().name(), 記録.メモの値(), 日時, 追記要求ID), 操作者.ログインID());
+            return mapper.反応を追記する(
+                    new 反応の行(番号.値(), 記録.反応().name(), 記録.メモの値(), 日時, 追記要求ID), 操作者.ログインID()) > 0;
         } catch (DuplicateKeyException _) {
             throw new 業務ルール違反("ほかの端末が同時に追記しました。開き直して、もう一度記録してください");
         }
