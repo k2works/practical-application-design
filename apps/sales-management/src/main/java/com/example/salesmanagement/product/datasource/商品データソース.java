@@ -16,6 +16,7 @@ import com.example.salesmanagement.product.domain.適用期間;
 import com.example.salesmanagement.product.domain.販路別販売条件;
 import com.example.salesmanagement.shared.円未満の丸め方;
 import com.example.salesmanagement.shared.商品コード;
+import com.example.salesmanagement.shared.商品コードの一覧;
 import com.example.salesmanagement.shared.変更の種類;
 import com.example.salesmanagement.shared.変更履歴の記録;
 import com.example.salesmanagement.shared.採番;
@@ -80,6 +81,11 @@ public class 商品データソース implements 商品リポジトリ {
         return mapper.商品コードで探す(商品コード.値()).stream()
                 .findFirst()
                 .map(行 -> 商品にする(行, new 販売条件の履歴(条件)));
+    }
+
+    @Override
+    public 商品コードの一覧 分類の商品コードを探す(String 分類コード) {
+        return new 商品コードの一覧(mapper.分類の商品コード(分類コード).stream().map(商品コード::new).toList());
     }
 
     @Override

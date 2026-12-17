@@ -66,6 +66,11 @@ class ArchitectureRulesTest {
     }
 
     @Test
+    void 提案の層以外が案内の抽出の窓口を使うと違反になる() {
+        違反を検出する("noticelookup", ArchitectureRules::案内の抽出の窓口は提案の層だけが使う);
+    }
+
+    @Test
     void 知らないコンテキストに置いたクラスは違反になる() {
         違反を検出する("misplaced", ArchitectureRules::クラスは決めたコンテキストと層に置く);
     }

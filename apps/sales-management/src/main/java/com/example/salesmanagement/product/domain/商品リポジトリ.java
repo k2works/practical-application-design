@@ -1,6 +1,7 @@
 package com.example.salesmanagement.product.domain;
 
 import com.example.salesmanagement.shared.商品コード;
+import com.example.salesmanagement.shared.商品コードの一覧;
 import java.time.LocalDate;
 import java.util.Optional;
 import org.jmolecules.ddd.annotation.Repository;
@@ -31,6 +32,9 @@ public interface 商品リポジトリ {
     default Optional<String> 商品名を探す(商品コード 商品コード) {
         return 商品コードで探す(商品コード).map(商品 -> 商品.内容().名称().名称());
     }
+
+    /** 分類（下位の分類を含む）に属する商品のコード。販売終了の商品も含む。商品コードの順。 */
+    商品コードの一覧 分類の商品コードを探す(String 分類コード);
 
     /** 管理の一覧。販売終了の商品も含め、名称か読みの一部で探す。最大 100 件。 */
     商品の一覧 名称で探す(String 名称の一部);

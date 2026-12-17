@@ -29,6 +29,8 @@ public interface 商品Mapper {
 
     List<商品の行> 名称で探す(@Param("一部") String 一部);
 
+    List<String> 分類の商品コード(@Param("分類コード") String 分類コード);
+
     List<商品の行> 商品コードで探す(@Param("商品コード") String 商品コード);
 
     List<商品の行> 販売できる商品を探す(

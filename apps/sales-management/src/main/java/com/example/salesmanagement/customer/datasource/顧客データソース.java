@@ -14,6 +14,7 @@ import com.example.salesmanagement.shared.操作者の提供;
 import com.example.salesmanagement.shared.顧客番号;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Repository;
 
@@ -64,6 +65,15 @@ public class 顧客データソース implements 顧客リポジトリ {
     @Override
     public 顧客の一覧 探す(顧客の検索語 検索語) {
         return new 顧客の一覧(mapper.探す(検索語.種類().name(), 検索語.値()).stream().map(顧客データソース::顧客にする).toList());
+    }
+
+    @Override
+    public 顧客の一覧 案内可の顧客を探す(List<顧客番号> 候補) {
+        if (候補.isEmpty()) {
+            return new 顧客の一覧(List.of());
+        }
+        return new 顧客の一覧(mapper.案内可の顧客を探す(候補.stream().map(顧客番号::値).toList()).stream()
+                .map(顧客データソース::顧客にする).toList());
     }
 
     @Override

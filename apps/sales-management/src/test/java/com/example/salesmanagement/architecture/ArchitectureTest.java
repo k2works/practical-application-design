@@ -49,6 +49,11 @@ class ArchitectureTest {
     }
 
     @Test
+    void 案内の抽出の窓口は提案の層だけが使う() {
+        ArchitectureRules.案内の抽出の窓口は提案の層だけが使う(BASE).check(classes);
+    }
+
+    @Test
     void Utilという名前のクラスを作らない() {
         ArchitectureRules.Utilという名前のクラスを作らない(BASE).check(classes);
     }

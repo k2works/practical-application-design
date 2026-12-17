@@ -70,6 +70,35 @@
     GROUP BY s."顧客コード"
   </select>
 
+  <!-- 取り消していない販売だけを数える。購入した商品分類・ギフトは「買ったことがあるか」（商品の一覧は product の窓口で
+       展開して渡す。product の表は読まない）、最終購入日・来店回数（購買のある日の数）は顧客ごとの集計で絞る。 -->
+  <sql id="商品を買った">
+    EXISTS (SELECT 1 FROM "店頭販売データ" b
+      JOIN "店頭販売明細" bd ON bd."店頭販売ID" = b."ID"
+      WHERE b."顧客コード" = s."顧客コード" AND b."顧客枝番" = '00'
+        AND NOT EXISTS (SELECT 1 FROM "店頭販売取消データ" bx WHERE bx."店頭販売ID" = b."ID")
+        AND bd."商品コード" IN
+      <foreach collection="${商品}" item="コード" open="(" separator="," close=")">#{コード}</foreach>)
+  </sql>
+
+  <select id="購買の条件に合う顧客" resultType="java.lang.String">
+    SELECT s."顧客コード" FROM "店頭販売データ" s
+    WHERE s."顧客枝番" = '00'
+      AND NOT EXISTS (SELECT 1 FROM "店頭販売取消データ" c WHERE c."店頭販売ID" = s."ID")
+    GROUP BY s."顧客コード"
+    HAVING 1 = 1
+    <if test="条件.最終購入日.以降 != null">AND MAX(s."販売日") &gt;= #{条件.最終購入日.以降}</if>
+    <if test="条件.最終購入日.以前 != null">AND MAX(s."販売日") &lt;= #{条件.最終購入日.以前}</if>
+    <if test="条件.来店回数.最小 != null">AND COUNT(DISTINCT s."販売日") &gt;= #{条件.来店回数.最小}</if>
+    <if test="条件.来店回数.最大 != null">AND COUNT(DISTINCT s."販売日") &lt;= #{条件.来店回数.最大}</if>
+    <if test="分類の商品 != null">AND <include refid="商品を買った"><property name="商品" value="分類の商品"/></include></if>
+    <if test="条件.ギフト実績.name() == 'あり'">AND
+      <include refid="商品を買った"><property name="商品" value="ギフトの商品"/></include></if>
+    <if test="条件.ギフト実績.name() == 'なし' and !ギフトの商品.isEmpty()">AND NOT
+      <include refid="商品を買った"><property name="商品" value="ギフトの商品"/></include></if>
+    ORDER BY s."顧客コード"
+  </select>
+
   <select id="確定要求IDで探す" resultMap="記録した販売の対応">
     SELECT r."店頭販売番号" AS 番号, r."販売金額" AS 販売金額, r."消費税額" AS 消費税額, r."販売合計" AS 販売合計,
       d."商品コード" AS 商品コード, d."数量" AS 数量,

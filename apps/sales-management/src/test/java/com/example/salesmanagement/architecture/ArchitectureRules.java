@@ -191,6 +191,20 @@ final class ArchitectureRules {
                 .allowEmptyShould(true);
     }
 
+    /**
+     * 案内の抽出の窓口（購買の条件に合う顧客・案内可の顧客）は、案内の抽出（proposal）だけが使う（ADR-017）。
+     * 答える側（retail の datasource、customer の application）と shared は除く。
+     * 購買の記録や案内可否の読み方が、案内の抽出以外へ広がらないようにする。
+     */
+    static ArchRule 案内の抽出の窓口は提案の層だけが使う(String base) {
+        return noClasses()
+                .that().resideOutsideOfPackages(base + ".proposal..", base + ".shared..",
+                        base + ".retail.datasource..", base + ".customer.application..")
+                .should().dependOnClassesThat().haveSimpleNameStartingWith("購買の条件")
+                .orShould().dependOnClassesThat().haveSimpleName("案内可の顧客の照会")
+                .allowEmptyShould(true);
+    }
+
     static ArchRule Utilという名前のクラスを作らない(String base) {
         return noClasses()
                 .that().resideInAPackage(base + "..")

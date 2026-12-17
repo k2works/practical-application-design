@@ -117,4 +117,12 @@
       <if test="分類コード != null">AND p."商品分類コード" = #{分類コード}</if>
     ORDER BY p."商品コード"
   </select>
+
+  <!-- 分類のパス（MEAT~BEEF のように、上位から連ねる）で、下位の分類の商品も含める。 -->
+  <select id="分類の商品コード" resultType="java.lang.String">
+    SELECT p."商品コード" FROM "商品マスタ" p
+    JOIN "商品分類マスタ" c ON c."商品分類コード" = p."商品分類コード"
+    WHERE c."商品分類パス" = #{分類コード} OR c."商品分類パス" LIKE CONCAT(#{分類コード}, '~%')
+    ORDER BY p."商品コード"
+  </select>
 </mapper>

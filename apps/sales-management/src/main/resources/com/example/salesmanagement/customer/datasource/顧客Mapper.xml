@@ -58,6 +58,15 @@
     LIMIT 20
   </select>
 
+  <select id="案内可の顧客を探す" resultMap="顧客の行の対応">
+    SELECT <include refid="顧客の列"/>
+    FROM "顧客マスタ" c
+    WHERE c."顧客枝番" = '00' AND c."案内可否" = TRUE
+      AND c."取引先コード" IN
+    <foreach collection="顧客番号" item="番号" open="(" separator="," close=")">#{番号}</foreach>
+    ORDER BY c."取引先コード"
+  </select>
+
   <!-- 電話番号は、ハイフンの有無が違う旧データとも突き合わせる。 -->
   <select id="同じ識別を探す" resultMap="顧客の行の対応">
     SELECT <include refid="顧客の列"/>
