@@ -23,5 +23,6 @@
 | [ADR-015](015-retail-owns-product-search-and-shared-customer-number.md) | 店頭の商品検索は retail が持ち、顧客番号の型は共有カーネルに置く | 承認済み |
 | [ADR-016](016-sales-channel-and-slip-reference.md) | 販路を固定せず、売上は伝票種別と伝票番号で元の伝票を指す | 提案中（案） |
 | [ADR-017](017-notice-extraction-reads-purchases-and-customers-through-shared.md) | 案内の抽出は、購買・商品・顧客を shared の窓口で読む | 提案中（案） |
+| [ADR-018](018-gift-recipient-aggregate-root-comparison.md) | ギフト送付先を集約ルートにするかの比較（案） | 提案中（案） |
 
 ADR の作成には `creating-adr` スキルを使用してください。
