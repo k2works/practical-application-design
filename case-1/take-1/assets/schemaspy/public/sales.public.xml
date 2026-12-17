@@ -571,6 +571,50 @@
             <column ascending="true" name="記録要求ID"/>
          </index>
       </table>
+      <table name="案内下書き" remarks="案内の下書き。破棄は破棄日時を入れるだけで、消さない [no-delete]" schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="案内下書きID" nullable="false" remarks="下書きの番号（UUID）" size="36" type="varchar" typeCode="12">
+            <child column="案内下書きID" foreignKey="案内下書き除外_案内下書きID_fkey" implied="false" onDeleteCascade="false" schema="public" table="案内下書き除外"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="商品分類コード" nullable="true" remarks="購入した商品分類。指定しないときは NULL" size="10" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="期間の向き" nullable="false" remarks="最後に買った時期の向き（問わない・以内・以上前）" size="10" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="0" digits="0" id="3" name="期間の日数" nullable="false" remarks="最後に買った時期の日数。向きが「問わない」のときは 0" size="10" type="int4" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="ギフト実績" nullable="false" remarks="ギフトセットの購入（問わない・あり・なし）" size="10" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="来店回数の最小" nullable="true" remarks="来店回数の下限。指定しないときは NULL" size="10" type="int4" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="来店回数の最大" nullable="true" remarks="来店回数の上限。指定しないときは NULL" size="10" type="int4" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="件名" nullable="false" remarks="案内の件名" size="100" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="8" name="本文" nullable="false" remarks="案内の本文" size="2000" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="6" id="9" name="破棄日時" nullable="true" remarks="破棄した日時。破棄していないときは NULL" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="10" name="作成日時" nullable="false" remarks="作成日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="11" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="12" name="更新日時" nullable="false" remarks="最終更新日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="13" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <primaryKey column="案内下書きID" sequenceNumberInPK="1"/>
+         <index name="案内下書き_pkey" unique="true">
+            <column ascending="true" name="案内下書きID"/>
+         </index>
+         <checkConstraint constraint="((&quot;ギフト実績&quot;)::text = ANY ((ARRAY['問わない'::character varying, 'あり'::character varying, 'なし'::character varying])::text[]))" name="案内下書き_ギフト実績_check"/>
+         <checkConstraint constraint="((&quot;期間の向き&quot;)::text = ANY ((ARRAY['問わない'::character varying, '以内'::character varying, '以上前'::character varying])::text[]))" name="案内下書き_期間の向き_check"/>
+         <checkConstraint constraint="(&quot;期間の日数&quot; &gt;= 0)" name="案内下書き_期間の日数_check"/>
+      </table>
+      <table name="案内下書き除外" remarks="下書きで、案内の対象から外した顧客。顧客の番号だけを持つ" schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="案内下書きID" nullable="false" remarks="下書きの番号" size="36" type="varchar" typeCode="12">
+            <parent column="案内下書きID" foreignKey="案内下書き除外_案内下書きID_fkey" implied="false" onDeleteCascade="false" schema="public" table="案内下書き"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="顧客コード" nullable="false" remarks="外した顧客の取引先コード" size="10" type="varchar" typeCode="12">
+            <parent column="取引先コード" foreignKey="案内下書き除外_顧客コード_顧客枝番_fkey" implied="false" onDeleteCascade="false" schema="public" table="顧客マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="顧客枝番" nullable="false" remarks="外した顧客の枝番（最終消費者は 00）" size="2" type="varchar" typeCode="12">
+            <parent column="顧客枝番" foreignKey="案内下書き除外_顧客コード_顧客枝番_fkey" implied="false" onDeleteCascade="false" schema="public" table="顧客マスタ"/>
+         </column>
+         <primaryKey column="案内下書きID" sequenceNumberInPK="1"/>
+         <primaryKey column="顧客コード" sequenceNumberInPK="2"/>
+         <primaryKey column="顧客枝番" sequenceNumberInPK="3"/>
+         <index name="案内下書き除外_pkey" unique="true">
+            <column ascending="true" name="案内下書きID"/>
+            <column ascending="true" name="顧客コード"/>
+            <column ascending="true" name="顧客枝番"/>
+         </index>
+      </table>
       <table name="消費税率マスタ" remarks="消費税率" schema="public" type="TABLE">
          <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="税率区分" nullable="false" remarks="税率区分" size="2147483647" type="税率区分" typeCode="12"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="適用開始日" nullable="false" remarks="適用開始日" size="13" type="date" typeCode="91"/>
@@ -712,6 +756,7 @@
             <child column="顧客コード" foreignKey="売上データ_顧客コード_顧客枝番_fkey" implied="false" onDeleteCascade="false" schema="public" table="売上データ"/>
             <child column="顧客コード" foreignKey="店頭販売データ_顧客コード_顧客枝番_fkey" implied="false" onDeleteCascade="false" schema="public" table="店頭販売データ"/>
             <child column="顧客コード" foreignKey="提案履歴データ_顧客コード_顧客枝番_fkey" implied="false" onDeleteCascade="false" schema="public" table="提案履歴データ"/>
+            <child column="顧客コード" foreignKey="案内下書き除外_顧客コード_顧客枝番_fkey" implied="false" onDeleteCascade="false" schema="public" table="案内下書き除外"/>
             <parent column="取引先コード" foreignKey="顧客マスタ_取引先コード_fkey" implied="false" onDeleteCascade="false" schema="public" table="取引先マスタ"/>
          </column>
          <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="顧客枝番" nullable="false" remarks="最終消費者は 00" size="2" type="varchar" typeCode="12">
@@ -719,6 +764,7 @@
             <child column="顧客枝番" foreignKey="売上データ_顧客コード_顧客枝番_fkey" implied="false" onDeleteCascade="false" schema="public" table="売上データ"/>
             <child column="顧客枝番" foreignKey="店頭販売データ_顧客コード_顧客枝番_fkey" implied="false" onDeleteCascade="false" schema="public" table="店頭販売データ"/>
             <child column="顧客枝番" foreignKey="提案履歴データ_顧客コード_顧客枝番_fkey" implied="false" onDeleteCascade="false" schema="public" table="提案履歴データ"/>
+            <child column="顧客枝番" foreignKey="案内下書き除外_顧客コード_顧客枝番_fkey" implied="false" onDeleteCascade="false" schema="public" table="案内下書き除外"/>
          </column>
          <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="顧客区分" nullable="false" remarks="最終消費者か事業者か" size="2147483647" type="顧客区分" typeCode="12"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="顧客名" nullable="false" remarks="氏名または名称" size="100" type="varchar" typeCode="12"/>
