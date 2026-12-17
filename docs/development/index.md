@@ -29,7 +29,7 @@
 | IT9 | [Bolt 計画](iteration_plan-9.md)、[Bolt 51-1](bolt_51-1_plan.md)、[Bolt 51-2](bolt_51-2_plan.md)、[Bolt 52-1](bolt_52-1_plan.md)、[Bolt 52-2](bolt_52-2_plan.md)、[Bolt 53-1](bolt_53-1_plan.md)、[Bolt 53-1-1](bolt_53-1-1_plan.md)、[Bolt 53-2](bolt_53-2_plan.md) | [ふりかえり](retrospective-9.md) | [完了報告書](iteration_report-9.md) | クローズ（2026-12-17 承認） |
 | IT11 | [Bolt 計画](iteration_plan-11.md)、[Bolt 56-1](bolt_56-1_plan.md)、[Bolt 56-2](bolt_56-2_plan.md)、[Bolt 57-1](bolt_57-1_plan.md)、[Bolt 57-2](bolt_57-2_plan.md)、[Bolt 57-3](bolt_57-3_plan.md) | [ふりかえり](retrospective-11.md) | [完了報告書](iteration_report-11.md) | クローズ（2026-12-17 承認） |
 | IT12 | [Bolt 計画](iteration_plan-12.md)、[Bolt 58-1](bolt_58-1_plan.md)、[Bolt 58-2](bolt_58-2_plan.md)、[Bolt 58-3](bolt_58-3_plan.md)、[Bolt 59-1](bolt_59-1_plan.md)、[Bolt 59-2](bolt_59-2_plan.md) | [ふりかえり](retrospective-12.md) | [完了報告書](iteration_report-12.md) | クローズ（2026-12-17 承認） |
-| IT13 | [Bolt 計画](iteration_plan-13.md) | — | — | 計画済み（承認待ち） |
+| IT13 | [Bolt 計画](iteration_plan-13.md) | — | — | 計画済み（2026-12-17 承認） |
 | IT10 | [Bolt 計画](iteration_plan-10.md)、[Bolt 54-1](bolt_54-1_plan.md)、[Bolt 54-2](bolt_54-2_plan.md)、[Bolt 55-1](bolt_55-1_plan.md)、[Bolt 55-2](bolt_55-2_plan.md) | [ふりかえり](retrospective-10.md) | [完了報告書](iteration_report-10.md) | クローズ（2026-12-17 承認） |
 | IT7 | [Bolt 計画](iteration_plan-7.md)、[Bolt 44-1](bolt_44-1_plan.md)、[Bolt 44-2](bolt_44-2_plan.md)、[Bolt 45-1](bolt_45-1_plan.md)、[Bolt 45-2](bolt_45-2_plan.md)、[Bolt 46-1](bolt_46-1_plan.md)、[Bolt 47-1](bolt_47-1_plan.md) | — | — | クローズ（2026-12-17 承認。[ふりかえり](retrospective-7.md)、[完了報告書](iteration_report-7.md)） |
 | IT3 | [Bolt 計画](iteration_plan-3.md)、[Bolt 23-1](bolt_23-1_plan.md)、[Bolt 24-2](bolt_24-2_plan.md)、[Bolt 25-1](bolt_25-1_plan.md)、[Bolt 25-2](bolt_25-2_plan.md)、[Bolt 26-1](bolt_26-1_plan.md)、[Bolt 27-1](bolt_27-1_plan.md)、[Bolt 27-2](bolt_27-2_plan.md)、[Bolt 28-1](bolt_28-1_plan.md)、[Bolt 29-1](bolt_29-1_plan.md) | [ふりかえり](retrospective-3.md) | [完了報告書](iteration_report-3.md) | クローズ |
@@ -143,3 +143,4 @@
 * [Bolt 58-3 ステップ計画 - 売上ダッシュボードへの顧客紐づけの表示](./bolt_58-3_plan.md) - IT12 の Bolt 58-3。S-10 に、顧客紐づけ率・顧客別の購入実績の上位・顧客未紐づけの行を出す。氏名は画面だけに出し、監査には件数だけ残す。
 * [Bolt 59-1 ステップ計画 - IT11 持ち越しの返済（H6・M9・M12・M15・M16・M17）](./bolt_59-1_plan.md) - IT12 の Bolt 59-1。IT11 のレビューで持ち越した 6 件を返す。画面の振る舞いは変えず、テストで固定する。
 * [Bolt 59-2 ステップ計画 - 設計 3 文書への反映と計画の食い違いの修正](./bolt_59-2_plan.md) - IT12 の Bolt 59-2。US-21 の実装結果を設計 3 文書に反映し、IT12 計画の食い違いを直す。専務の回答は未着のため、取り込みは推奨のまま未確認と記録する。
+* [Bolt 60-1 ステップ計画 - 紐づけ率の前期との比べの核](./bolt_60-1_plan.md) - IT13 の Bolt 60-1。顧客紐づけ率を前の期間の率と比べ、増減をポイントで出す。読み取りだけで、表の形は変えない。
