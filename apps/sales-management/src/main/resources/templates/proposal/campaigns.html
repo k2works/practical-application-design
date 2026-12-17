@@ -62,16 +62,18 @@
     <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
 
     <section th:if="${targets != null}">
-      <h2 th:text="'対象 ' + ${targetCount} + ' 件（案内不可の顧客は含みません）'"></h2>
-      <p role="status" th:if="${total == 0}">条件に合う案内可の顧客はいません。条件を変えて、もう一度抽出してください。</p>
+      <h2 th:text="'対象 ' + ${targetCount} + ' 件（案内を希望しない顧客は含みません）'"></h2>
+      <p role="status" th:if="${total == 0}">条件に合う顧客はいません。条件を変えて、もう一度抽出してください。</p>
       <p role="alert" class="error" th:if="${over}"
          th:text="'条件に合う顧客が ' + ${total} + ' 件あります。一覧は ' + ${limit} + ' 件までです。条件を絞ってください。'"></p>
       <table th:if="${!#lists.isEmpty(targets)}">
-        <thead><tr><th>氏名</th><th>顧客番号</th><th></th></tr></thead>
+        <thead><tr><th>氏名</th><th>顧客番号</th><th>最終購入日</th><th>来店回数</th><th></th></tr></thead>
         <tbody>
           <tr th:each="行 : ${targets}">
             <td th:text="${行.氏名()}"></td>
             <td th:text="${行.顧客番号()}"></td>
+            <td th:text="${行.最終購入日()}"></td>
+            <td th:text="${行.来店回数()} + ' 回'"></td>
             <td><a th:href="${行.リンク()}" th:attr="aria-label='除外する ' + ${行.氏名()}">除外する</a></td>
           </tr>
         </tbody>
@@ -80,11 +82,13 @@
         <h3 th:text="'除外した顧客（' + ${#lists.size(excludedCustomers)} + ' 件）'"></h3>
         <p class="note">除外は、この画面の間だけ有効です。画面を離れると、元に戻ります。</p>
         <table>
-          <thead><tr><th>氏名</th><th>顧客番号</th><th></th></tr></thead>
+          <thead><tr><th>氏名</th><th>顧客番号</th><th>最終購入日</th><th>来店回数</th><th></th></tr></thead>
           <tbody>
             <tr th:each="行 : ${excludedCustomers}">
               <td th:text="${行.氏名()}"></td>
               <td th:text="${行.顧客番号()}"></td>
+            <td th:text="${行.最終購入日()}"></td>
+            <td th:text="${行.来店回数()} + ' 回'"></td>
               <td><a th:href="${行.リンク()}" th:attr="aria-label='戻す ' + ${行.氏名()}">戻す</a></td>
             </tr>
           </tbody>

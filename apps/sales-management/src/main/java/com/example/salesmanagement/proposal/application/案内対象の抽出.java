@@ -1,13 +1,19 @@
 package com.example.salesmanagement.proposal.application;
 
 import com.example.salesmanagement.proposal.domain.案内抽出条件;
+import com.example.salesmanagement.proposal.domain.抽出された顧客;
 import com.example.salesmanagement.shared.案内可の顧客;
 import com.example.salesmanagement.shared.案内可の顧客の照会;
 import com.example.salesmanagement.shared.監査の記録;
 import com.example.salesmanagement.shared.監査操作;
 import com.example.salesmanagement.shared.記録の対象;
+import com.example.salesmanagement.shared.購買の実績;
+import com.example.salesmanagement.shared.購買の実績の集まり;
 import com.example.salesmanagement.shared.顧客番号;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import org.springframework.stereotype.Service;
 
@@ -34,14 +40,35 @@ public class 案内対象の抽出 {
         this.監査 = 監査;
     }
 
+    /** 条件を指定して抽出する。抽出したことと件数だけを、監査に 1 回残す。 */
     public 案内対象の抽出結果 抽出する(案内抽出条件 条件) {
-        List<顧客番号> 候補 = 購買の候補.候補(条件);
-        List<案内可の顧客> 案内可の顧客 = IntStream.iterate(0, 先頭 -> 先頭 < 候補.size(), 先頭 -> 先頭 + 照会の分割)
-                .mapToObj(先頭 -> 候補.subList(先頭, Math.min(先頭 + 照会の分割, 候補.size())))
-                .flatMap(範囲 -> 案内可.絞る(範囲).顧客().stream())
-                .toList();
+        案内対象の抽出結果 結果 = 絞る(条件);
         // 抽出したことと件数だけを残す。氏名・顧客番号・条件の値は残さない
-        監査.記録する(監査操作.閲覧, new 記録の対象("案内抽出", "-"), "案内対象を抽出（" + 案内可の顧客.size() + " 件）");
+        監査.記録する(監査操作.閲覧, new 記録の対象("案内抽出", "-"), "案内対象を抽出（" + 結果.件数() + " 件）");
+        return 結果;
+    }
+
+    /**
+     * 同じ条件で、一覧を表示し直す（除外・戻すのとき）。直前の抽出で見えた顧客の一部を見せるだけで、新しい閲覧ではないので、
+     * 監査は残さない。
+     */
+    public 案内対象の抽出結果 表示し直す(案内抽出条件 条件) {
+        return 絞る(条件);
+    }
+
+    private 案内対象の抽出結果 絞る(案内抽出条件 条件) {
+        購買の実績の集まり 候補 = 購買の候補.候補(条件);
+        Map<顧客番号, 購買の実績> 実績 = 候補.実績().stream().collect(Collectors.toMap(購買の実績::顧客番号, Function.identity()));
+        List<顧客番号> 番号 = 候補.番号().番号();
+        List<抽出された顧客> 案内可の顧客 = IntStream.iterate(0, 先頭 -> 先頭 < 番号.size(), 先頭 -> 先頭 + 照会の分割)
+                .mapToObj(先頭 -> 番号.subList(先頭, Math.min(先頭 + 照会の分割, 番号.size())))
+                .flatMap(範囲 -> 案内可.絞る(範囲).顧客().stream())
+                .map(顧客 -> 抽出された顧客(顧客, 実績.get(顧客.顧客番号())))
+                .toList();
         return new 案内対象の抽出結果(案内可の顧客.size(), 案内可の顧客.stream().limit(一覧の上限).toList());
+    }
+
+    private static 抽出された顧客 抽出された顧客(案内可の顧客 顧客, 購買の実績 実績) {
+        return new 抽出された顧客(顧客.顧客番号(), 顧客.氏名(), 実績.最終購入日(), 実績.来店回数());
     }
 }

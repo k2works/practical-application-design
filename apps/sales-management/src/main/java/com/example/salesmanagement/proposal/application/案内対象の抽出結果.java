@@ -1,6 +1,6 @@
 package com.example.salesmanagement.proposal.application;
 
-import com.example.salesmanagement.shared.案内可の顧客;
+import com.example.salesmanagement.proposal.domain.抽出された顧客;
 import java.util.List;
 import org.jmolecules.ddd.annotation.ValueObject;
 
@@ -9,7 +9,7 @@ import org.jmolecules.ddd.annotation.ValueObject;
  * 氏名は表示のためだけに持ち、保存せず、ログ・監査に書かない（IT7 Q11）。
  */
 @ValueObject
-public record 案内対象の抽出結果(int 件数, List<案内可の顧客> 顧客) {
+public record 案内対象の抽出結果(int 件数, List<抽出された顧客> 顧客) {
 
     public 案内対象の抽出結果 {
         顧客 = List.copyOf(顧客);

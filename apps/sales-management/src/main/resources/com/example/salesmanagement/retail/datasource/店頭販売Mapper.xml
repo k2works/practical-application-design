@@ -81,8 +81,9 @@
       <foreach collection="${商品}" item="コード" open="(" separator="," close=")">#{コード}</foreach>)
   </sql>
 
-  <select id="購買の条件に合う顧客" resultType="java.lang.String">
-    SELECT s."顧客コード" FROM "店頭販売データ" s
+  <select id="購買の条件に合う顧客" resultType="com.example.salesmanagement.retail.datasource.購買の実績の行">
+    SELECT s."顧客コード" AS 顧客コード, MAX(s."販売日") AS 最終購入日, COUNT(DISTINCT s."販売日") AS 来店回数
+    FROM "店頭販売データ" s
     WHERE s."顧客枝番" = '00'
       AND NOT EXISTS (SELECT 1 FROM "店頭販売取消データ" c WHERE c."店頭販売ID" = s."ID")
     GROUP BY s."顧客コード"

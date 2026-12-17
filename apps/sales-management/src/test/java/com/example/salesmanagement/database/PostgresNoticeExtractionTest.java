@@ -36,6 +36,7 @@ import com.example.salesmanagement.shared.最終購入日の範囲;
 import com.example.salesmanagement.shared.税区分;
 import com.example.salesmanagement.shared.税率区分;
 import com.example.salesmanagement.shared.販売単位;
+import com.example.salesmanagement.shared.購買の実績;
 import com.example.salesmanagement.shared.購買の条件;
 import com.example.salesmanagement.shared.購買の条件に合う顧客の照会;
 import com.example.salesmanagement.shared.金額;
@@ -142,6 +143,25 @@ class PostgresNoticeExtractionTest {
 
         assertThat(二回以上).contains(三回).doesNotContain(同日二件);
         assertThat(一回以下).contains(同日二件).doesNotContain(三回);
+    }
+
+    @Test
+    void 購買の実績は_取り消していない販売の最後の日と来店の日の数を返す() {
+        顧客番号 顧客 = 顧客を登録する("実績");
+        String 商品 = 分類の商品("MEAT");
+        LocalDate 今日 = LocalDate.now();
+        販売を記録する(顧客, 商品, 今日.minusDays(40));
+        販売を記録する(顧客, 商品, 今日.minusDays(10));
+        販売を記録する(顧客, 商品, 今日.minusDays(10));
+        記録した販売 最近の取消 = 確定する(商品, 顧客);
+        取消.取り消す(最近の取消.番号().値(), new 販売の取消(取消の理由.入力の誤り, null));
+
+        購買の実績 実績 = 購買の照会.照会する(条件("MEAT", 最終購入日の範囲.なし(), ギフト実績の指定.問わない, 来店回数の範囲.なし()))
+                .実績().stream().filter(行 -> 行.顧客番号().equals(顧客)).findFirst().orElseThrow();
+
+        // 取り消した今日の販売は数えない。同じ日の 2 件は 1 回
+        assertThat(実績.最終購入日()).isEqualTo(今日.minusDays(10));
+        assertThat(実績.来店回数()).isEqualTo(2);
     }
 
     @Test
@@ -257,7 +277,7 @@ class PostgresNoticeExtractionTest {
     }
 
     private List<顧客番号> 合う顧客(購買の条件 条件) {
-        return 購買の照会.照会する(条件).番号();
+        return 購買の照会.照会する(条件).番号().番号();
     }
 
     /** 分類は、案内の抽出（proposal）と同じように、商品の窓口で商品の一覧に展開してから渡す。 */

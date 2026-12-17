@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.example.salesmanagement.proposal.domain.案内抽出条件;
 import com.example.salesmanagement.proposal.domain.最終購入からの期間;
+import com.example.salesmanagement.proposal.domain.抽出された顧客;
 import com.example.salesmanagement.shared.ギフト実績の指定;
 import com.example.salesmanagement.shared.分類の商品の照会;
 import com.example.salesmanagement.shared.商品コード;
@@ -16,10 +17,11 @@ import com.example.salesmanagement.shared.案内可の顧客;
 import com.example.salesmanagement.shared.案内可の顧客の集まり;
 import com.example.salesmanagement.shared.案内可の顧客の照会;
 import com.example.salesmanagement.shared.業務ルール違反;
+import com.example.salesmanagement.shared.購買の実績;
+import com.example.salesmanagement.shared.購買の実績の集まり;
 import com.example.salesmanagement.shared.購買の条件;
 import com.example.salesmanagement.shared.購買の条件に合う顧客の照会;
 import com.example.salesmanagement.shared.顧客番号;
-import com.example.salesmanagement.shared.顧客番号の一覧;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -55,7 +57,7 @@ class 案内対象の抽出Test {
         案内対象の抽出結果 結果 = 抽出(購買, 案内可).抽出する(条件);
 
         assertThat(結果.件数()).isEqualTo(2);
-        assertThat(結果.顧客()).extracting(案内可の顧客::氏名).containsExactly("氏名1", "氏名3");
+        assertThat(結果.顧客()).extracting(抽出された顧客::氏名).containsExactly("氏名1", "氏名3");
         assertThat(結果.上限を超えた()).isFalse();
         assertThat(受け取った候補).hasSize(1).first().isEqualTo(番号のリスト(1, 2, 3));
     }
@@ -65,7 +67,7 @@ class 案内対象の抽出Test {
         List<購買の条件> 渡した条件 = new ArrayList<>();
         購買の条件に合う顧客の照会 購買 = 購買の条件 -> {
             渡した条件.add(購買の条件);
-            return 顧客番号の一覧.空();
+            return 購買の実績の集まり.空();
         };
 
         抽出(購買, 候補 -> new 案内可の顧客の集まり(List.of())).抽出する(条件);
@@ -83,7 +85,7 @@ class 案内対象の抽出Test {
         List<購買の条件> 渡した条件 = new ArrayList<>();
         購買の条件に合う顧客の照会 購買 = 購買の条件 -> {
             渡した条件.add(購買の条件);
-            return 顧客番号の一覧.空();
+            return 購買の実績の集まり.空();
         };
         案内抽出条件 分類なし = 案内抽出条件.of(null, 最終購入からの期間.以内(30), ギフト実績の指定.問わない, 来店回数の範囲.なし());
 
@@ -97,7 +99,7 @@ class 案内対象の抽出Test {
         List<購買の条件> 渡した条件 = new ArrayList<>();
         購買の条件に合う顧客の照会 購買 = 購買の条件 -> {
             渡した条件.add(購買の条件);
-            return 顧客番号の一覧.空();
+            return 購買の実績の集まり.空();
         };
         案内抽出条件 ギフトあり = 案内抽出条件.of(null, 最終購入からの期間.問わない(), ギフト実績の指定.あり, 来店回数の範囲.なし());
 
@@ -145,7 +147,7 @@ class 案内対象の抽出Test {
 
     @Test
     void 合う顧客がいないときは0件を返す() {
-        案内対象の抽出結果 結果 = 抽出(購買の条件 -> 顧客番号の一覧.空(), 候補 -> new 案内可の顧客の集まり(List.of())).抽出する(条件);
+        案内対象の抽出結果 結果 = 抽出(購買の条件 -> 購買の実績の集まり.空(), 候補 -> new 案内可の顧客の集まり(List.of())).抽出する(条件);
 
         assertThat(結果.件数()).isZero();
         assertThat(結果.顧客()).isEmpty();
@@ -154,7 +156,7 @@ class 案内対象の抽出Test {
 
     @Test
     void 分類の商品が1000件ちょうどなら受け付け_1001件なら断る() {
-        購買の条件に合う顧客の照会 購買 = 購買の条件 -> 顧客番号の一覧.空();
+        購買の条件に合う顧客の照会 購買 = 購買の条件 -> 購買の実績の集まり.空();
         案内可の顧客の照会 案内可 = 候補 -> new 案内可の顧客の集まり(List.of());
 
         案内対象の抽出 ちょうど = new 案内対象の抽出(new 購買の候補(分類 -> 商品(分類, 1_000), 購買, 時計), 案内可, 記録なし);
@@ -179,6 +181,35 @@ class 案内対象の抽出Test {
     }
 
     @Test
+    void 一覧の顧客は_最終購入日と来店回数を氏名と並べて持つ() {
+        購買の条件に合う顧客の照会 購買 = 購買の条件 -> new 購買の実績の集まり(List.of(
+                new 購買の実績(new 顧客番号("CST000001"), LocalDate.of(2030, 3, 5), 4),
+                new 購買の実績(new 顧客番号("CST000002"), LocalDate.of(2029, 12, 24), 1),
+                new 購買の実績(new 顧客番号("CST000003"), LocalDate.of(2030, 6, 1), 2)));
+        案内可の顧客の照会 案内可 = 候補 -> new 案内可の顧客の集まり(List.of(顧客(1), 顧客(3)));
+
+        案内対象の抽出結果 結果 = 抽出(購買, 案内可).抽出する(条件);
+
+        assertThat(結果.顧客()).containsExactly(
+                new 抽出された顧客(new 顧客番号("CST000001"), "氏名1", LocalDate.of(2030, 3, 5), 4),
+                new 抽出された顧客(new 顧客番号("CST000003"), "氏名3", LocalDate.of(2030, 6, 1), 2));
+    }
+
+    @Test
+    void 表示し直しは監査を残さない() {
+        List<String> 残したもの = new ArrayList<>();
+        監査の記録 監査 = (操作, 対象, 備考) -> 残したもの.add(備考);
+        案内対象の抽出 抽出 = new 案内対象の抽出(new 購買の候補(肉の商品, 購買の条件 -> 番号の一覧(1, 2), 時計),
+                候補 -> new 案内可の顧客の集まり(List.of(顧客(1))), 監査);
+
+        案内対象の抽出結果 し直し = 抽出.表示し直す(条件);
+        抽出.抽出する(条件);
+
+        assertThat(し直し.件数()).isEqualTo(1);
+        assertThat(残したもの).containsExactly("案内対象を抽出（1 件）");
+    }
+
+    @Test
     void 条件の指定がない抽出は作れない() {
         assertThatThrownBy(案内抽出条件::指定なし).isInstanceOf(業務ルール違反.class);
     }
@@ -197,8 +228,12 @@ class 案内対象の抽出Test {
         return new 商品コードの一覧(IntStream.rangeClosed(1, 件数).mapToObj(n -> new 商品コード(接頭 + "-" + n)).toList());
     }
 
-    private static 顧客番号の一覧 番号の一覧(int... 番号) {
-        return new 顧客番号の一覧(番号のリスト(番号));
+    private static 購買の実績の集まり 番号の一覧(int... 番号) {
+        return new 購買の実績の集まり(IntStream.of(番号).mapToObj(n -> 実績(n, 1)).toList());
+    }
+
+    private static 購買の実績 実績(int 番号, int 来店回数) {
+        return new 購買の実績(new 顧客番号("CST%06d".formatted(番号)), LocalDate.of(2030, 4, 1), 来店回数);
     }
 
     private static List<顧客番号> 番号のリスト(int... 番号) {

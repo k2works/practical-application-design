@@ -158,8 +158,11 @@ class マニュアルのキャプチャ {
         撮る("staff", page -> {
             撮影(page, "/campaigns", "11-campaigns.png");
             撮影(page, "/campaigns?search=1&category=PROC&period=within&days=30", "11-campaigns-result.png");
+            page.getByText("除外する").first().click();
+            page.getByText("除外した顧客").first().waitFor();
+            撮る(page, "11-campaigns-excluded.png");
         });
-        撮れている("11-campaigns.png", "11-campaigns-result.png");
+        撮れている("11-campaigns.png", "11-campaigns-result.png", "11-campaigns-excluded.png");
     }
 
     @Test

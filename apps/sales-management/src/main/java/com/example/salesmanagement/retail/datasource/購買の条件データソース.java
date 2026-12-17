@@ -3,10 +3,11 @@ package com.example.salesmanagement.retail.datasource;
 import com.example.salesmanagement.shared.ギフト実績の指定;
 import com.example.salesmanagement.shared.商品コード;
 import com.example.salesmanagement.shared.商品コードの一覧;
+import com.example.salesmanagement.shared.購買の実績;
+import com.example.salesmanagement.shared.購買の実績の集まり;
 import com.example.salesmanagement.shared.購買の条件;
 import com.example.salesmanagement.shared.購買の条件に合う顧客の照会;
 import com.example.salesmanagement.shared.顧客番号;
-import com.example.salesmanagement.shared.顧客番号の一覧;
 import java.util.List;
 import org.springframework.stereotype.Repository;
 
@@ -24,14 +25,16 @@ public class 購買の条件データソース implements 購買の条件に合�
     }
 
     @Override
-    public 顧客番号の一覧 照会する(購買の条件 条件) {
+    public 購買の実績の集まり 照会する(購買の条件 条件) {
         List<String> 買った = 条件.買った商品() == null ? null : 値(条件.買った商品());
         List<String> ギフト = 値(条件.ギフトの商品());
         // 商品が 1 つも無い条件は、合う顧客がいない（SQL の IN は空にできない）
         if (買った != null && 買った.isEmpty() || 条件.ギフト実績() == ギフト実績の指定.あり && ギフト.isEmpty()) {
-            return 顧客番号の一覧.空();
+            return 購買の実績の集まり.空();
         }
-        return new 顧客番号の一覧(mapper.購買の条件に合う顧客(条件, 買った, ギフト).stream().map(顧客番号::new).toList());
+        return new 購買の実績の集まり(mapper.購買の条件に合う顧客(条件, 買った, ギフト).stream()
+                .map(行 -> new 購買の実績(new 顧客番号(行.顧客コード()), 行.最終購入日(), 行.来店回数()))
+                .toList());
     }
 
     private static List<String> 値(商品コードの一覧 一覧) {

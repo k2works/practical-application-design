@@ -5,8 +5,8 @@ import com.example.salesmanagement.shared.ギフト実績の指定;
 import com.example.salesmanagement.shared.分類の商品の照会;
 import com.example.salesmanagement.shared.商品コードの一覧;
 import com.example.salesmanagement.shared.業務ルール違反;
+import com.example.salesmanagement.shared.購買の実績の集まり;
 import com.example.salesmanagement.shared.購買の条件に合う顧客の照会;
-import com.example.salesmanagement.shared.顧客番号;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
@@ -35,11 +35,11 @@ public class 購買の候補 {
         this.時計 = 時計;
     }
 
-    /** 条件にすべて合う顧客の番号（顧客番号の順）。 */
-    public List<顧客番号> 候補(案内抽出条件 条件) {
+    /** 条件にすべて合う顧客と、その購買の実績（顧客番号の順）。 */
+    public 購買の実績の集まり 候補(案内抽出条件 条件) {
         商品コードの一覧 買った商品 = 条件.商品分類コード() == null ? null : 展開する(条件.商品分類コード());
         商品コードの一覧 ギフトの商品 = 条件.ギフト実績() == ギフト実績の指定.問わない ? new 商品コードの一覧(List.of()) : 展開する(ギフトの分類);
-        return 購買.照会する(条件.購買の条件(LocalDate.now(時計), 買った商品, ギフトの商品)).番号();
+        return 購買.照会する(条件.購買の条件(LocalDate.now(時計), 買った商品, ギフトの商品));
     }
 
     private 商品コードの一覧 展開する(String 分類コード) {

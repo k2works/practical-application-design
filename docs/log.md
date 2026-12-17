@@ -1,6 +1,10 @@
 # Docs Update Log
 
 ## 2026-12-17
+* **Update**: [付録B-トラブルシューティング](/manual/付録B-トラブルシューティング.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [11-案内の対象を絞る](/manual/11-案内の対象を絞る.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [bolt_56-2_plan](/development/bolt_56-2_plan.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [ui_design](/design/ui_design.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [bolt_56-2_plan](/development/bolt_56-2_plan.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [bolt_56-1_plan](/development/bolt_56-1_plan.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [017-notice-extraction-reads-purchases-and-customers-through-shared](/adr/017-notice-extraction-reads-purchases-and-customers-through-shared.md) を更新（claude-code/claude-sonnet-5-5）

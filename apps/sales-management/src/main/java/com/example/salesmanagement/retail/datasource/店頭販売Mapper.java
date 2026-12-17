@@ -27,7 +27,7 @@ public interface 店頭販売Mapper {
 
     List<最終来店日の行> 最終来店日(@Param("顧客コード") List<String> 顧客コード);
 
-    List<String> 購買の条件に合う顧客(
+    List<購買の実績の行> 購買の条件に合う顧客(
             @Param("条件") 購買の条件 条件, @Param("分類の商品") List<String> 分類の商品,
             @Param("ギフトの商品") List<String> ギフトの商品);
 
