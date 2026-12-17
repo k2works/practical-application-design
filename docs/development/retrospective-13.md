@@ -3,7 +3,7 @@ type: Report
 title: "IT13 ふりかえり"
 description: "IT13（US-21 の拡張：顧客紐づけ率の前の期間との比べ、IT12 の持ち越しの返済）の Keep・Problem・Try と、IT14 への引き継ぎ。"
 tags: [retrospective, it13]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T09:00:15Z }
 sources:
   - id: iteration-plan-13
@@ -12,6 +12,8 @@ sources:
   - id: it13-review
     resource: /review/sales-management_it13_review_20261217.md
     title: "IT13 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-17T10:13:45Z }
 ---
 
 # IT13 ふりかえり

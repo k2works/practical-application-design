@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 61-3 ステップ計画 - 規約と設計文書の反映（M2・版番号・M12・設計 3 文書）"
 description: "IT13 の Bolt 61-3。追記だけの表の更新の例外の条件と、Flyway の版番号の規則を data-model の規約に書き、IT13 の実装結果を設計に反映し、付録 B の説明を足す。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T08:41:41Z }
 sources:
   - id: iteration-plan-13
@@ -15,6 +15,8 @@ sources:
   - id: retrospective-12
     resource: /development/retrospective-12.md
     title: "IT12 ふりかえり"
+verified:
+  - { by: human:k2works, at: 2026-12-17T10:13:45Z }
 ---
 
 # Bolt 61-3 ステップ計画 - 規約と設計文書の反映

@@ -3,12 +3,14 @@ type: Plan
 title: "Bolt 62-1 ステップ計画 - 専務の確認事項の取り込み（Q21〜Q38）"
 description: "IT13 の Bolt 62-1。専務の回答の有無を確かめ、届いたものを計画・設計・マニュアルへ反映する。届かないものは、推奨のまま未確認と記録する。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T09:00:15Z }
 sources:
   - id: iteration-plan-13
     resource: /development/iteration_plan-13.md
     title: "IT13 Bolt 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-17T10:13:45Z }
 ---
 
 # Bolt 62-1 ステップ計画 - 専務の確認事項の取り込み

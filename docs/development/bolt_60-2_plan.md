@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 60-2 ステップ計画 - ダッシュボードへの前期との比べの表示"
 description: "IT13 の Bolt 60-2。S-10 の顧客紐づけ率に、前の期間の率と増減を出し、顧客未紐づけの行を上位の表の外へ出す。マニュアル・付録 B・画面案を更新する。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T08:32:20Z }
 sources:
   - id: iteration-plan-13
@@ -15,6 +15,8 @@ sources:
   - id: review-12
     resource: /review/sales-management_it12_review_20261217.md
     title: "IT12 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-17T10:13:45Z }
 ---
 
 # Bolt 60-2 ステップ計画 - ダッシュボードへの前期との比べの表示

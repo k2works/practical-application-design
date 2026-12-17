@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 60-1 ステップ計画 - 紐づけ率の前期との比べの核"
 description: "IT13 の Bolt 60-1。顧客紐づけ率を、前の期間の率と比べ、増減をポイントで出す。読み取りだけで、表の形は変えない。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T08:28:44Z }
 sources:
   - id: iteration-plan-13
@@ -12,6 +12,8 @@ sources:
   - id: user-story
     resource: /requirements/user_story.md
     title: "ユーザーストーリー（US-21）"
+verified:
+  - { by: human:k2works, at: 2026-12-17T10:13:45Z }
 ---
 
 # Bolt 60-1 ステップ計画 - 紐づけ率の前期との比べの核

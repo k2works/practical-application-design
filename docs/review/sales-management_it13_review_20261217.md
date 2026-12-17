@@ -3,12 +3,14 @@ type: Report
 title: "IT13 コードレビュー - 顧客紐づけ率の前期との比べ、IT12 持ち越しの返済"
 description: "IT13（Bolt 60-1〜62-1）の 5 視点（プログラマー・テスター・アーキテクト・テクニカルライター・ユーザー代表）のレビューの統合結果と、対応の方針。"
 tags: [review, it13]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T09:00:15Z }
 sources:
   - id: iteration-plan-13
     resource: /development/iteration_plan-13.md
     title: "IT13 Bolt 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-17T10:13:45Z }
 ---
 
 # IT13 コードレビュー

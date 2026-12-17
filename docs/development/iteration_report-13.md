@@ -3,8 +3,8 @@ type: Report
 title: "IT13 完了報告書 - 顧客紐づけ率の前の期間との比べ"
 description: "IT13（Bolt 60-1〜62-1）の達成状況、品質の指標、レビューの結果、計画との差、残っている課題。"
 tags: [report, it13]
-status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T09:00:15Z }
+status: stable
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T10:13:55Z }
 sources:
   - id: iteration-plan-13
     resource: /development/iteration_plan-13.md
@@ -15,6 +15,8 @@ sources:
   - id: it13-review
     resource: /review/sales-management_it13_review_20261217.md
     title: "IT13 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-17T10:13:45Z }
 ---
 
 # IT13 完了報告書 - 顧客紐づけ率の前の期間との比べ
@@ -52,7 +54,7 @@ US-21 の受入条件 4 件目（前の期間の率と並べて表示される�
 | ゲート（`check`・`e2eTest`・`postgresTest`・`guidedTour`） | BUILD SUCCESSFUL（4m25s）。`test` 1,193 件、`e2eTest` 68 件、`postgresTest` 104 件、失敗 0。最初の実行では、`spotbugsTest`（PostgreSQL のテストの SQL 連結）、`pmdMain`（if の条件のリテラル）、`spotbugsMain`（コンストラクタの例外）が失敗した。直して再実行した |
 | SonarQube の Quality Gate | PASS（新しい指摘 0、新しいコードのカバレッジ 94.8%、重複 0.0%、Bug 0、Vulnerability 0、Security Hotspot 1 件・既存） |
 | OKF | ERROR 0（コミット時に確認） |
-| CI（Sales Management CI） | 60-1・60-2 は成功。61-1 は取消（後続の push のため）。61-2 は Maven Central の取得失敗（外部要因）で失敗したため、失敗したジョブを再実行した。最後の push の結果は、クローズ前に確かめる |
+| CI（Sales Management CI） | 60-1・60-2 は成功。61-1 は取消（後続の push のため）。61-2 は Maven Central の取得失敗（外部要因）で失敗したため、失敗したジョブを再実行した。最後の push（`9eed4331`）は成功した |
 
 ## レビューの結果
 

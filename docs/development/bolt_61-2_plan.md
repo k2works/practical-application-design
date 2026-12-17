@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 61-2 ステップ計画 - 案内側の持ち越しの返済（M4・M9・M10）"
 description: "IT13 の Bolt 61-2。IT12 のレビューで持ち越した案内側の指摘を返す。画面の振る舞いは変えず、テストで固定する。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T08:40:24Z }
 sources:
   - id: iteration-plan-13
@@ -12,6 +12,8 @@ sources:
   - id: review-12
     resource: /review/sales-management_it12_review_20261217.md
     title: "IT12 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-17T10:13:45Z }
 ---
 
 # Bolt 61-2 ステップ計画 - 案内側の持ち越しの返済
