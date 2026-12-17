@@ -4,7 +4,7 @@ title: "ドメインモデル設計 - B 社 販売管理システム"
 description: "B 社 販売管理システムの Phase 1（商品・顧客・店頭販売・提案と案内・売上・利用者と監査）のドメインモデル。ユビキタス言語、コトを軸にした集約、値オブジェクト、区分オブジェクト、Rule と Policy、リポジトリのインターフェースを、オブジェクト指向開発ガイドに沿って定める。"
 tags: [design, domain-model, object-oriented]
 status: stable
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T02:16:46Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T02:17:35Z }
 sources:
   - id: requirements
     resource: /requirements/requirements_definition.md
@@ -412,6 +412,14 @@ end note
 | **案内対象ポリシー** | 指定された条件をすべて満たし（`complyWithAll`）、かつ案内を受け取る | US-17 |
 
 条件は組み合わせて指定でき、使う条件だけを `Policy` に加えます。
+
+注（IT10 Bolt 54-1・54-2 の実装。専務の回答前の推奨の既定で実装している）：
+
+- ギフト送付実績は、送付先ではなく「ギフトセット（商品分類 GIFT）を買った実績」で数える（Q26）。
+- 最終購入日からの期間は「N 日以内」「N 日より前」を選べる。来店回数は、取り消していない購買のある日の数で、同じ日の複数の販売は 1 回と数える（Q27）。最小・最大のどちらかだけも指定できる。
+- 条件は 1 つ以上指定する。条件が無いと全顧客になるため、断る。
+- 抽出は proposal が担い、購買（retail）・顧客（customer）・商品分類（product）は shared の窓口 3 つで読む（ADR-017）。案内不可の顧客は、案内可の照会で除く。
+- 一覧は 500 件まで。超えたら件数だけを示す（Q28）。
 
 ### 8.6 利用者・権限
 
