@@ -170,7 +170,7 @@ class 売上画面の顧客別Test {
 
         mockMvc.perform(get("/sales-dashboard").param("unit", "day").param("date", 日.toString()))
                 .andExpect(content().string(Matchers.containsString("件数 100%（1 / 1 件）")))
-                .andExpect(content().string(Matchers.containsString("前週比 +50 ポイント（前週 50%、1 / 2 件）")));
+                .andExpect(content().string(Matchers.containsString("前週との差 +50 ポイント（前週 50%、1 / 2 件）")));
     }
 
     @Test
@@ -182,7 +182,7 @@ class 売上画面の顧客別Test {
         販売の仕込み.仕込む(jdbc, 商品, 日.atTime(11, 0));
 
         mockMvc.perform(get("/sales-dashboard").param("unit", "day").param("date", 日.toString()))
-                .andExpect(content().string(Matchers.containsString("前週比 -50 ポイント（前週 100%、1 / 1 件）")));
+                .andExpect(content().string(Matchers.containsString("前週との差 -50 ポイント（前週 100%、1 / 1 件）")));
     }
 
     @Test
@@ -191,7 +191,17 @@ class 売上画面の顧客別Test {
         販売の仕込み.顧客つきで仕込む(jdbc, 商品を登録する(), 日.atTime(10, 0), 顧客を登録する("今週 " + UUID.randomUUID()));
 
         mockMvc.perform(get("/sales-dashboard").param("unit", "day").param("date", 日.toString()))
-                .andExpect(content().string(Matchers.containsString("前週比 なし（比べる期間の紐づけ率を出せません）")));
+                .andExpect(content().string(Matchers.containsString("前週との差 なし（前週の紐づけ率を出せません）")))
+                .andExpect(content().string(Matchers.containsString("前週比 なし（比べる期間の売上がありません）")));
+    }
+
+    @Test
+    void 今期に販売がなければ_今期の率が出せないと伝える() throws Exception {
+        LocalDate 日 = LocalDate.of(2047, 4, 10);
+        販売の仕込み.顧客つきで仕込む(jdbc, 商品を登録する(), 日.minusDays(7).atTime(10, 0), 顧客を登録する("前週 " + UUID.randomUUID()));
+
+        mockMvc.perform(get("/sales-dashboard").param("unit", "day").param("date", 日.toString()))
+                .andExpect(content().string(Matchers.containsString("前週との差 なし（この期間の紐づけ率を出せません）")));
     }
 
     @Test
@@ -202,7 +212,7 @@ class 売上画面の顧客別Test {
         販売の仕込み.顧客つきで仕込む(jdbc, 商品, 日.atTime(10, 0), 顧客を登録する("今月 " + UUID.randomUUID()));
 
         mockMvc.perform(get("/sales-dashboard").param("unit", "month").param("date", 日.toString()))
-                .andExpect(content().string(Matchers.containsString("前月比 ")))
+                .andExpect(content().string(Matchers.containsString("前月との差 ")))
                 .andExpect(content().string(Matchers.containsString("（前月 ")));
     }
 

@@ -22,9 +22,26 @@ public record 紐づけ率の増減(顧客紐づけの実績 今期, 顧客紐�
         return 差(今期.金額の率(), 前期.金額の率());
     }
 
+    /** 件数の率を比べられない理由。比べられるときは空。 */
+    public Optional<比べられない理由> 件数の比べられない理由() {
+        return 理由(今期.件数の率(), 前期.件数の率());
+    }
+
+    /** 金額の率を比べられない理由。比べられるときは空。 */
+    public Optional<比べられない理由> 金額の比べられない理由() {
+        return 理由(今期.金額の率(), 前期.金額の率());
+    }
+
     /** 件数か金額のどちらかで、前の期間と比べられるか。 */
     public boolean 比べられるか() {
         return 件数の増減().isPresent() || 金額の増減().isPresent();
+    }
+
+    private static Optional<比べられない理由> 理由(Optional<BigDecimal> 今期の率, Optional<BigDecimal> 前期の率) {
+        if (今期の率.isEmpty()) {
+            return Optional.of(比べられない理由.今期の率が出せない);
+        }
+        return 前期の率.isEmpty() ? Optional.of(比べられない理由.前の期間の率が出せない) : Optional.empty();
     }
 
     private static Optional<BigDecimal> 差(Optional<BigDecimal> 今期の率, Optional<BigDecimal> 前期の率) {

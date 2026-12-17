@@ -2,6 +2,7 @@ package com.example.salesmanagement.sales.presentation;
 
 import com.example.salesmanagement.sales.domain.紐づけ率の増減;
 import com.example.salesmanagement.sales.domain.十一位以下の集計;
+import com.example.salesmanagement.sales.domain.比べられない理由;
 import com.example.salesmanagement.sales.domain.集計期間;
 import com.example.salesmanagement.sales.domain.顧客の購入状況;
 import com.example.salesmanagement.sales.domain.顧客別の購入実績;
@@ -49,10 +50,12 @@ public record 顧客別の応答(
         return new 顧客別の応答(
                 率の表示(紐づけ.件数の率(), 紐づけ.紐づけた販売件数(), 紐づけ.販売件数(), " 件"),
                 率の表示(紐づけ.金額の率(), 紐づけ.紐づけた金額(), 紐づけ.金額(), " 円"),
-                比べ方の表示(期間, 増減.件数の増減(), 状況.前期の紐づけ().件数の率(),
-                        件数の表示(状況.前期の紐づけ().紐づけた販売件数(), 状況.前期の紐づけ().販売件数(), " 件")),
-                比べ方の表示(期間, 増減.金額の増減(), 状況.前期の紐づけ().金額の率(),
-                        件数の表示(状況.前期の紐づけ().紐づけた金額(), 状況.前期の紐づけ().金額(), " 円")),
+                比べ方の表示(期間, 増減.件数の増減(), 増減.件数の比べられない理由(),
+                        前の期間の説明(期間, 状況.前期の紐づけ().件数の率(),
+                                件数の表示(状況.前期の紐づけ().紐づけた販売件数(), 状況.前期の紐づけ().販売件数(), " 件"))),
+                比べ方の表示(期間, 増減.金額の増減(), 増減.金額の比べられない理由(),
+                        前の期間の説明(期間, 状況.前期の紐づけ().金額の率(),
+                                件数の表示(状況.前期の紐づけ().紐づけた金額(), 状況.前期の紐づけ().金額(), " 円"))),
                 IntStream.range(0, 上位.size()).mapToObj(添字 -> 行にする(添字 + 1, 上位.get(添字), 氏名)).toList(),
                 紐づけ.未紐づけの件数() > 0 || 紐づけ.未紐づけの金額() > 0,
                 紐づけ.未紐づけの件数(),
@@ -80,15 +83,25 @@ public record 顧客別の応答(
     }
 
     /**
-     * 例：前週比 +7 ポイント（前週 55%、11 / 20 件）。前の期間の件数も並べる（件数が少ないと、率は大きく振れる）。
-     * 比べられないときは、どちらの期間が原因かを区別せず、「なし」と伝える。
+     * 例：前週との差 +7 ポイント（前週 55%、11 / 20 件）。売上の「前週比」（割合）と区別するため、率の差は「との差」と書く。
+     * 前の期間の件数も並べる（件数が少ないと、率は大きく振れる）。比べられないときは、理由を伝える。
      */
-    private static String 比べ方の表示(集計期間 期間, Optional<BigDecimal> 増減, Optional<BigDecimal> 前の率, String 前の件数) {
-        return 増減.flatMap(差 -> 前の率.map(率 -> 期間.比べる名前() + " " + 符号つき(差) + " ポイント（"
-                        + 期間.比べる相手の名前() + " " + 割合(率) + "%、" + 前の件数 + "）"))
-                .orElse(期間.比べる名前() + " なし（比べる期間の紐づけ率を出せません）");
+    private static String 比べ方の表示(
+            集計期間 期間, Optional<BigDecimal> 増減, Optional<比べられない理由> 理由, String 前の期間の説明) {
+        return 増減.map(差 -> 期間.差の名前() + " " + 符号つき(差) + " ポイント（" + 前の期間の説明 + "）")
+                .orElseGet(() -> 期間.差の名前() + " なし（" + 理由の説明(期間, 理由.orElseThrow()) + "）");
     }
 
+    private static String 前の期間の説明(集計期間 期間, Optional<BigDecimal> 前の率, String 前の件数) {
+        return 前の率.map(率 -> 期間.比べる相手の名前() + " " + 割合(率) + "%、" + 前の件数).orElse("");
+    }
+
+    private static String 理由の説明(集計期間 期間, 比べられない理由 理由) {
+        return switch (理由) {
+            case 今期の率が出せない -> "この期間の紐づけ率を出せません";
+            case 前の期間の率が出せない -> 期間.比べる相手の名前() + "の紐づけ率を出せません";
+        };
+    }
     private static String 件数の表示(long 紐づけた, long 全体, String 単位) {
         return 桁区切り(紐づけた) + " / " + 桁区切り(全体) + 単位;
     }

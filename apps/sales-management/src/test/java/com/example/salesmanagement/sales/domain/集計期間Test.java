@@ -97,6 +97,10 @@ class 集計期間Test {
 
     @Test
     void 比べる相手の名前は期間の種類で決まる() {
+        assertThat(集計期間.日(LocalDate.of(2030, 4, 3)).差の名前()).isEqualTo("前週との差");
+        assertThat(集計期間.週(LocalDate.of(2030, 4, 3)).差の名前()).isEqualTo("前週との差");
+        assertThat(集計期間.月(LocalDate.of(2030, 4, 3)).差の名前()).isEqualTo("前月との差");
+        assertThat(集計期間.任意(LocalDate.of(2030, 4, 3), LocalDate.of(2030, 4, 12)).差の名前()).isEqualTo("前期との差");
         assertThat(集計期間.日(LocalDate.of(2030, 4, 3)).比べる名前()).isEqualTo("前週比");
         assertThat(集計期間.週(LocalDate.of(2030, 4, 3)).比べる名前()).isEqualTo("前週比");
         assertThat(集計期間.月(LocalDate.of(2030, 4, 3)).比べる名前()).isEqualTo("前月比");
