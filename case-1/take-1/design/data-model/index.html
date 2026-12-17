@@ -4376,6 +4376,41 @@
   
   
     <li class="md-nav__item">
+      <a href="../../development/bolt_61-3_plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bolt 61-3 計画
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../development/iteration_plan-11/" class="md-nav__link">
         
   
@@ -4639,6 +4674,111 @@
   
   
     <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/retrospective-13/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    IT13 ふりかえり
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/iteration_report-13/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    IT13 完了報告書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/bolt_62-1_plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bolt 62-1 計画
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
   
 
   
@@ -5723,6 +5863,41 @@
   
   
     <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../review/sales-management_it13_review_20261217/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    IT13 コードレビュー
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
   
 
   
@@ -10802,7 +10977,13 @@
 <li>売上の取消・訂正は、赤伝の追加で表す（5.4）ので、売上データの金額・明細は UPDATE しない。</li>
 <li><strong>IT1 の実装との差</strong>：<code>売上データ</code> にも <code>[append-only]</code> の印を付けている（更新する列がまだないため、設計より厳しい）。Phase 3 で <code>ステータス</code>・<code>請求ID</code> を更新するときに、印を <code>[no-delete]</code> に変え、列単位の GRANT を足す。</li>
 <li>保持期間を過ぎた記録の削除は、アプリケーションではなくマイグレーション用の DB 利用者で、承認を得て行う（運用要件で決める）。</li>
+<li><strong>追記だけの表の更新の例外</strong>（IT12 Bolt 58-1 のマイグレーション V20270702090000 が前例。IT13 Bolt 61-1 で PostgreSQL のテストにした）：追記だけの表の値を更新してよいのは、次の 4 つをすべて満たすときだけです。</li>
+<li>実行するのはマイグレーション（所有者の DB 利用者）だけ。アプリケーションの接続には UPDATE を付与しない（権限の統合テストで守る）</li>
+<li>取引の内容（金額・数量・日時・取消の関係）を変えない。空の値（NULL）を、元の記録から導ける値で埋めるだけにする。更新者・更新日時には移行の名前と時刻を残す。表と列のコメントを付け直すことは、表の形の変更に含めない</li>
+<li>一度だけ実行する。Flyway は適用済みの版を再実行しないので、これが一度きりを守る。<strong>新しい移行では、更新の条件に「対象の列が空」（<code>IS NULL</code>）を足し、すでに値がある行を触らない</strong>（前例の V20270702090000 にはこの条件がない。適用済みの版は書き換えられないので、規約だけを直す。前例の実行時点では、対象の列はすべて空だった）</li>
+<li>他のコンテキストの表を読んでよいのは、この一度きりの移行の中だけ。実行時の SQL では読まない（表の持ち主のテストで守る）</li>
 </ul>
+<p>この例外を使うときは、マイグレーションの冒頭に、対象の表・列・埋める根拠・件数を確かめる方法をコメントで書き、設計の該当表（5.x）の注にも残す。条件に当たらない更新（金額の訂正など）は、これまでどおり赤伝で表す。</p>
 <h3 id="76">7.6 マイグレーションの構成<a class="headerlink" href="#76" title="Permanent link">&para;</a></h3>
 <p>参照設計の「マイグレーションの構成」にならい、スキーマの変更を Flyway で版管理します。</p>
 <div class="highlight"><pre><span></span><code>src/main/resources/db/
@@ -10829,7 +11010,7 @@
 <tbody>
 <tr>
 <td style="text-align: left;">版番号</td>
-<td style="text-align: left;">作成日時の版番号（<code>VyyyyMMddHHmmss__説明.sql</code>）にする</td>
+<td style="text-align: left;">作成日時の版番号（<code>VyyyyMMddHHmmss__説明.sql</code>）にする。<strong>既存の最大の版番号より大きくする</strong>（小さい版を後から足すと、適用済みの DB で順序外になり、検証で落ちる）。版の日付は、作業の日付と一致しなくてよい（IT10 は 20261222、IT11・IT12 は 202707 台）。新しい版は、その時点の最大の版より後の日時にする</td>
 </tr>
 <tr>
 <td style="text-align: left;">日本語名のコメント</td>
