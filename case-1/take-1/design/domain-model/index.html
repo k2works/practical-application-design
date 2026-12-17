@@ -6309,6 +6309,41 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/018-gift-recipient-aggregate-root-comparison/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR-018 ギフト送付先を集約ルートにするかの比較（案）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -9684,7 +9719,7 @@
 </tr>
 <tr>
 <td style="text-align: left;">ギフト送付先の集まり</td>
-<td style="text-align: left;">1 顧客の送付先。有効なものは 10 件まで（コレクションオブジェクト。顧客の集約の中にある）。足せる・直せる・無効にできる・戻せるの判断を持ち（IT10 で、サービスと保管庫から移した）、保管庫は判断を通った操作を書くだけ。コレクションを持つクラスにほかの変数を置かない規約のため、識別子は持たせず、集約ルートにはしない</td>
+<td style="text-align: left;">1 顧客の送付先。有効なものは 10 件まで（コレクションオブジェクト。顧客の集約の中にある）。足せる・直せる・無効にできる・戻せるの判断を持ち（IT10 で、サービスと保管庫から移した）、保管庫は判断を通った操作を書くだけ。コレクションを持つクラスにほかの変数を置かない規約のため、集まり自身に識別子は持たせず、集約ルートにはしない。識別子を外側のルートに持たせる薄い案（<code>ギフト送付先の管理者</code>）は、規約と両立することを試作で確かめた（ADR-018、IT11 Bolt 57-2。採るかは承認後）</td>
 </tr>
 <tr>
 <td style="text-align: left;">調理法</td>
@@ -9701,6 +9736,26 @@
 <tr>
 <td style="text-align: left;">案内抽出条件</td>
 <td style="text-align: left;">購入した商品区分、最終購入日からの期間、ギフト送付実績の有無、来店回数の組み合わせ（<code>Rule</code> の組）</td>
+</tr>
+<tr>
+<td style="text-align: left;">抽出された顧客</td>
+<td style="text-align: left;">案内の対象として抽出した顧客の 1 行。顧客番号・氏名・電話番号・最終購入日・来店回数。電話番号は、宛名の画面だけに出す（IT11 Bolt 56-2、57-1。窓口が返す値を 1 つの型にまとめた）</td>
+</tr>
+<tr>
+<td style="text-align: left;">案内の下書き</td>
+<td style="text-align: left;">送信する前の案内（集約ルート）。番号（UUID）・案内抽出条件・件名・本文・除外した顧客の一覧だけを持つ。氏名・住所・電話番号は持たず、再開のたびに条件で抽出し直す。破棄は消さずに破棄日時を入れる（Q30、IT11 Bolt 57-1）</td>
+</tr>
+<tr>
+<td style="text-align: left;">案内の件名 / 案内の本文</td>
+<td style="text-align: left;">件名は 1〜100 文字、本文は 1〜2000 文字。前後の空白を除き、空は断る（IT11 Bolt 57-1）</td>
+</tr>
+<tr>
+<td style="text-align: left;">除外した顧客の一覧</td>
+<td style="text-align: left;">案内の対象から外した顧客番号の集まり（コレクションオブジェクト）。同じ顧客は重ねない。氏名は持たない（IT7 Q11）</td>
+</tr>
+<tr>
+<td style="text-align: left;">宛名 / 宛名一覧</td>
+<td style="text-align: left;">宛名は氏名と電話番号（電話番号がない顧客は空）。宛名一覧は、除外を除いた対象から作る。500 件を超える条件では作らない（Q31、Q32、IT11 Bolt 57-1。画面の印刷用で、保存しない）</td>
 </tr>
 </tbody>
 </table>
