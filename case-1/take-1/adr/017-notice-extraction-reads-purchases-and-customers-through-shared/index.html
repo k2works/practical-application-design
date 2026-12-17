@@ -8772,11 +8772,11 @@
 <li>案内の抽出は、<strong><code>proposal</code> が持ちます</strong>（<code>案内対象の抽出</code>）。表は直接読みません。</li>
 <li>窓口を <strong>3 つ</strong>、<code>shared</code> に置きます。</li>
 <li><strong>購買の条件に合う顧客の照会</strong>：retail が実装します。条件（商品分類・期間・ギフト・来店回数）に合う顧客番号を、1 本の SQL で返します。取り消した販売は数えません。</li>
-<li><strong>分類の商品の照会</strong>：product が実装します。商品分類（下位の分類を含む）に属する商品のコードを返します。retail は、これで商品分類の条件を商品コードの一覧に展開し、product の表（商品マスタ・商品分類マスタ）を SQL で読みません（表の持ち主の規則）。</li>
+<li><strong>分類の商品の照会</strong>：product が実装します。商品分類（下位の分類を含む）に属する商品のコードを返します。<code>proposal</code> が、これで商品分類の条件（ギフトの分類を含む）を商品コードの一覧に展開して retail に渡します。retail は商品コードの一覧だけを受け取り、product の表（商品マスタ・商品分類マスタ）も窓口も知りません（IT11 で、retail から proposal に移した）。</li>
 <li><strong>案内可の顧客の照会</strong>：customer が実装します。顧客番号の一覧から、案内可の顧客だけに絞り、氏名を表示用に返します。</li>
-<li>購買の条件の窓口と案内可の顧客の窓口の使い手は、<code>proposal</code> に限ります（ArchUnit の規則）。分類の商品の窓口の使い手は、購買の側の実装（retail の datasource）です。</li>
+<li>3 つの窓口の使い手は、<code>proposal</code> の application に限ります（ArchUnit の規則）。窓口を実装してよい場所も固定します（購買は retail の datasource、案内可は customer の application、分類の商品は product の application）。購買の条件（値）を知ってよいのは、<code>proposal</code> と retail の datasource だけです。</li>
 <li>受け取った氏名は、保存せず、ログ・監査の備考に書きません（IT7 Q11）。</li>
-<li>候補が多いときは、1,000 件ごとに分けて問い合わせます。</li>
+<li>候補が多いときは、1,000 件ごとに分けて問い合わせます。分類に属する商品が 1,000 件を超えるときは、IN の引数の上限の内に収めるため、「分類の商品が多すぎます。分類を絞ってください」として断ります（IT11）。</li>
 <li>案内可の判定は、窓口の 1 か所だけにします。顧客の枝番 <code>'00'</code>（最終消費者）の固定は、窓口の実装の中に閉じ込めます。</li>
 </ul>
 <h2 id="_4">却下した代替案<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
@@ -8802,7 +8802,7 @@
 </tr>
 <tr>
 <td style="text-align: left;"><code>proposal</code> が商品分類を商品コードに展開してから retail に渡す（retail は product を知らない）</td>
-<td style="text-align: left;">依存は星形になり、ギフトの定義（Q26）の変更も proposal だけで済む利点がある。IT10 のレビュー（architect）で提案された。IT10 では、retail の datasource が分類の窓口を呼ぶ形で実装済みで、付け替えは <code>購買の条件</code> の型と SQL の変更を伴うため、持ち越しにして IT11 で判断する（専務の Q26 の回答が出てからが望ましい）</td>
+<td style="text-align: left;"><strong>IT11 で採用した（却下を取り下げた）。</strong> 依存は星形になり、ギフトの定義（Q26）の変更も proposal だけで済む。IT10 では retail が分類を展開する形で実装したが、レビュー（architect）で、retail が別コンテキストの照会と業務ルール（ギフトの定義）を抱える点を指摘された。結果は変えず、<code>postgresTest</code> で確かめて移した</td>
 </tr>
 <tr>
 <td style="text-align: left;">1 つの窓口が、顧客の一覧を丸ごと返し、<code>proposal</code> が絞る</td>
