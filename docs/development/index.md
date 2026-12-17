@@ -27,8 +27,8 @@
 | IT6 | [Bolt 計画](iteration_plan-6.md)、[Bolt 40-1](bolt_40-1_plan.md)、[Bolt 40-2](bolt_40-2_plan.md)、[Bolt 41-1](bolt_41-1_plan.md)、[Bolt 41-2](bolt_41-2_plan.md)、[Bolt 42-1](bolt_42-1_plan.md)、[Bolt 42-2](bolt_42-2_plan.md)、[Bolt 43-1](bolt_43-1_plan.md) | [ふりかえり](retrospective-6.md) | [完了報告書](iteration_report-6.md) | クローズ（実機の確認は未実施） |
 | IT8 | [Bolt 計画](iteration_plan-8.md)、[Bolt 48-1](bolt_48-1_plan.md)、[Bolt 48-2](bolt_48-2_plan.md)、[Bolt 49-1](bolt_49-1_plan.md)、[Bolt 49-2](bolt_49-2_plan.md)、[Bolt 50-1](bolt_50-1_plan.md) | — | — | クローズ |
 | IT9 | [Bolt 計画](iteration_plan-9.md)、[Bolt 51-1](bolt_51-1_plan.md)、[Bolt 51-2](bolt_51-2_plan.md)、[Bolt 52-1](bolt_52-1_plan.md)、[Bolt 52-2](bolt_52-2_plan.md)、[Bolt 53-1](bolt_53-1_plan.md)、[Bolt 53-1-1](bolt_53-1-1_plan.md)、[Bolt 53-2](bolt_53-2_plan.md) | [ふりかえり](retrospective-9.md) | [完了報告書](iteration_report-9.md) | クローズ（2026-12-17 承認） |
-| IT11 | [Bolt 計画](iteration_plan-11.md) | — | — | 計画済み（2026-12-17 承認） |
 | IT11 | [Bolt 計画](iteration_plan-11.md)、[Bolt 56-1](bolt_56-1_plan.md)、[Bolt 56-2](bolt_56-2_plan.md)、[Bolt 57-1](bolt_57-1_plan.md)、[Bolt 57-2](bolt_57-2_plan.md)、[Bolt 57-3](bolt_57-3_plan.md) | [ふりかえり](retrospective-11.md) | [完了報告書](iteration_report-11.md) | クローズ（2026-12-17 承認） |
+| IT12 | [Bolt 計画](iteration_plan-12.md) | — | — | 計画済み（承認待ち） |
 | IT10 | [Bolt 計画](iteration_plan-10.md)、[Bolt 54-1](bolt_54-1_plan.md)、[Bolt 54-2](bolt_54-2_plan.md)、[Bolt 55-1](bolt_55-1_plan.md)、[Bolt 55-2](bolt_55-2_plan.md) | [ふりかえり](retrospective-10.md) | [完了報告書](iteration_report-10.md) | クローズ（2026-12-17 承認） |
 | IT7 | [Bolt 計画](iteration_plan-7.md)、[Bolt 44-1](bolt_44-1_plan.md)、[Bolt 44-2](bolt_44-2_plan.md)、[Bolt 45-1](bolt_45-1_plan.md)、[Bolt 45-2](bolt_45-2_plan.md)、[Bolt 46-1](bolt_46-1_plan.md)、[Bolt 47-1](bolt_47-1_plan.md) | — | — | クローズ（2026-12-17 承認。[ふりかえり](retrospective-7.md)、[完了報告書](iteration_report-7.md)） |
 | IT3 | [Bolt 計画](iteration_plan-3.md)、[Bolt 23-1](bolt_23-1_plan.md)、[Bolt 24-2](bolt_24-2_plan.md)、[Bolt 25-1](bolt_25-1_plan.md)、[Bolt 25-2](bolt_25-2_plan.md)、[Bolt 26-1](bolt_26-1_plan.md)、[Bolt 27-1](bolt_27-1_plan.md)、[Bolt 27-2](bolt_27-2_plan.md)、[Bolt 28-1](bolt_28-1_plan.md)、[Bolt 29-1](bolt_29-1_plan.md) | [ふりかえり](retrospective-3.md) | [完了報告書](iteration_report-3.md) | クローズ |
@@ -109,6 +109,7 @@
 * [Bolt 54-2 ステップ計画 - 案内対象の抽出の画面（S-07）](./bolt_54-2_plan.md) - IT10 の Bolt 54-2。条件の指定、件数と一覧、個別の除外、0 件の表示。
 * [Bolt 55-2 ステップ計画 - 専務確認の取り込みと設計書の反映](./bolt_55-2_plan.md) - IT10 の Bolt 55-2。推奨の既定を設計 3 文書に反映する。
 * [Bolt 55-1 ステップ計画 - IT9 の持ち越しの返済](./bolt_55-1_plan.md) - IT10 の Bolt 55-1。権限の網羅を逆向きにも確かめ、ギフト送付先の判断を集まりへ移し、監査テストを強める。
+* [IT12 Bolt 計画 - 顧客紐づけ率と顧客別実績（US-21）、IT11 の持ち越しの返済](./iteration_plan-12.md) - IT12（2027-07-15〜07-28）の計画。顧客紐づけ率、顧客別の購入実績の上位、IT11 の持ち越しの返済。スキーマの変更なし。
 * [IT11 Bolt 計画 - 案内の下書きと宛名一覧（US-18 の一部）、一覧の列、IT10 の持ち越しの返済](./iteration_plan-11.md) - IT11（2027-07-01〜07-14）の計画。案内の下書きの保存と再開、宛名一覧の出力、一覧の列、IT10 の持ち越しの返済。
 * [IT10 Bolt 計画 - 案内対象の抽出（US-17）、IT9 の持ち越しの返済](./iteration_plan-10.md) - IT10（2027-06-17〜06-30）の計画。案内対象の抽出（US-17）と、IT9 のレビューの持ち越しの返済、専務の確認事項の取り込み。
 * [IT11 完了報告書 - 案内の下書きと宛名一覧](./iteration_report-11.md) - IT11 の達成状況、品質の指標、レビューの結果、残っている課題。
