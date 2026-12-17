@@ -1,6 +1,8 @@
 # Docs Update Log
 
 ## 2026-12-17
+* **Update**: [iteration_plan-14](/development/iteration_plan-14.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [release_plan](/development/release_plan.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [release_plan](/development/release_plan.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [iteration_report-13](/development/iteration_report-13.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [iteration_plan-13](/development/iteration_plan-13.md) を更新（claude-code/claude-sonnet-5-5）
