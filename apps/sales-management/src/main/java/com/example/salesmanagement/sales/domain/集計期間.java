@@ -70,10 +70,15 @@ public record 集計期間(LocalDate 開始, LocalDate 終了) {
 
     /** 比べる相手の名前。日と週は「前週比」、月は「前月比」、任意の期間は「前期比」。 */
     public String 比べる名前() {
+        return 比べる相手の名前() + "比";
+    }
+
+    /** 比べる相手の呼び方。日と週は「前週」、月は「前月」、任意の期間は「前期」。 */
+    public String 比べる相手の名前() {
         if (日である() || 週である()) {
-            return "前週比";
+            return "前週";
         }
-        return 月である() ? "前月比" : "前期比";
+        return 月である() ? "前月" : "前期";
     }
 
     private boolean 日である() {

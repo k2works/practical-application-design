@@ -32,6 +32,7 @@ import com.example.salesmanagement.testsupport.販売の仕込み;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.LocalDate;
@@ -199,8 +200,7 @@ class PostgresSalesSummaryTest {
         String 販売 = 販売の仕込み.顧客つきで仕込む(jdbc, 商品, 販売日.atTime(10, 0), 顧客を登録する());
         取り消す(販売, 販売日.plusDays(1));
         仕込む(商品, 販売日);
-        所有者で実行する("UPDATE \"売上データ\" SET \"顧客コード\" = NULL, \"顧客枝番\" = NULL WHERE \"売上日\" BETWEEN '"
-                + 販売日 + "' AND '" + 販売日.plusDays(1) + "'");
+        顧客コードを空にする(販売日, 販売日.plusDays(1));
         assertThat(売上.直営小売の顧客紐づけ(集計期間.日(販売日)).紐づけた販売件数()).isZero();
 
         マイグレーションを流す();
@@ -213,6 +213,18 @@ class PostgresSalesSummaryTest {
     }
 
     /** 追記だけの表を書き換えられるのは所有者（Flyway）だけ。移行は本番でも所有者の権限で流れる。 */
+    private void 顧客コードを空にする(LocalDate 開始, LocalDate 終了) {
+        try (Connection connection = SalesDatabase.connectAsOwner(専用のURL);
+                PreparedStatement statement = connection.prepareStatement(
+                        "UPDATE \"売上データ\" SET \"顧客コード\" = NULL, \"顧客枝番\" = NULL WHERE \"売上日\" BETWEEN ? AND ?")) {
+            statement.setObject(1, 開始);
+            statement.setObject(2, 終了);
+            statement.executeUpdate();
+        } catch (SQLException 失敗) {
+            throw new IllegalStateException(失敗);
+        }
+    }
+
     private void 所有者で実行する(String sql) {
         try (Connection connection = SalesDatabase.connectAsOwner(専用のURL);
                 Statement statement = connection.createStatement()) {
@@ -227,7 +239,7 @@ class PostgresSalesSummaryTest {
                 "src/main/resources/db/migration/V20270702090000__copy_customer_to_sales.sql"));
         Stream.of(sql.split(";\\s*\\R"))
                 .filter(文 -> 文.lines().anyMatch(行 -> !行.isBlank() && !行.startsWith("--")))
-                .forEach(文 -> 所有者で実行する(文));
+                .forEach(this::所有者で実行する);
     }
     private String 顧客を登録する() {
         return 顧客登録.登録する(new 顧客名("PG 別実績"),

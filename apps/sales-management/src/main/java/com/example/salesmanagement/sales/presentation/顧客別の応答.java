@@ -1,6 +1,7 @@
 package com.example.salesmanagement.sales.presentation;
 
 import com.example.salesmanagement.sales.domain.紐づけ率の増減;
+import com.example.salesmanagement.sales.domain.集計期間;
 import com.example.salesmanagement.sales.domain.顧客の購入状況;
 import com.example.salesmanagement.sales.domain.顧客別の購入実績;
 import com.example.salesmanagement.sales.domain.顧客紐づけの実績;
@@ -36,15 +37,17 @@ public record 顧客別の応答(
     public record 行(int rank, String customerNumber, String name, long amount, long count) {
     }
 
-    static 顧客別の応答 から(顧客の購入状況 状況, 顧客の氏名の照会 氏名, String 比べる名前) {
+    static 顧客別の応答 から(顧客の購入状況 状況, 顧客の氏名の照会 氏名, 集計期間 期間) {
         顧客紐づけの実績 紐づけ = 状況.紐づけ();
         紐づけ率の増減 増減 = 状況.増減();
         List<顧客別の購入実績> 上位 = 状況.上位().stream().toList();
         return new 顧客別の応答(
                 率の表示(紐づけ.件数の率(), 紐づけ.紐づけた販売件数(), 紐づけ.販売件数(), " 件"),
                 率の表示(紐づけ.金額の率(), 紐づけ.紐づけた金額(), 紐づけ.金額(), " 円"),
-                比べ方の表示(比べる名前, 増減.件数の増減(), 状況.前期の紐づけ().件数の率()),
-                比べ方の表示(比べる名前, 増減.金額の増減(), 状況.前期の紐づけ().金額の率()),
+                比べ方の表示(期間, 増減.件数の増減(), 状況.前期の紐づけ().件数の率(),
+                        件数の表示(状況.前期の紐づけ().紐づけた販売件数(), 状況.前期の紐づけ().販売件数(), " 件")),
+                比べ方の表示(期間, 増減.金額の増減(), 状況.前期の紐づけ().金額の率(),
+                        件数の表示(状況.前期の紐づけ().紐づけた金額(), 状況.前期の紐づけ().金額(), " 円")),
                 IntStream.range(0, 上位.size()).mapToObj(添字 -> 行にする(添字 + 1, 上位.get(添字), 氏名)).toList(),
                 紐づけ.未紐づけの件数() > 0 || 紐づけ.未紐づけの金額() > 0,
                 紐づけ.未紐づけの件数(),
@@ -63,13 +66,19 @@ public record 顧客別の応答(
                 .orElse(全体 == 0 ? "なし（期間に販売がありません）" : "なし（取消が販売を上回っています）");
     }
 
-    /** 例：前週比 +7 ポイント（前週 55%）。比べられないときは、理由を伏せて「なし」と伝える。 */
-    private static String 比べ方の表示(String 比べる名前, Optional<BigDecimal> 増減, Optional<BigDecimal> 前の率) {
-        String 相手 = 比べる名前.replaceFirst("比$", "");
-        return 増減.flatMap(差 -> 前の率.map(率 -> 比べる名前 + " " + 符号つき(差) + " ポイント（" + 相手 + " " + 割合(率) + "%）"))
-                .orElse(比べる名前 + " なし（比べる期間の紐づけ率を出せません）");
+    /**
+     * 例：前週比 +7 ポイント（前週 55%、11 / 20 件）。前の期間の件数も並べる（件数が少ないと、率は大きく振れる）。
+     * 比べられないときは、どちらの期間が原因かを区別せず、「なし」と伝える。
+     */
+    private static String 比べ方の表示(集計期間 期間, Optional<BigDecimal> 増減, Optional<BigDecimal> 前の率, String 前の件数) {
+        return 増減.flatMap(差 -> 前の率.map(率 -> 期間.比べる名前() + " " + 符号つき(差) + " ポイント（"
+                        + 期間.比べる相手の名前() + " " + 割合(率) + "%、" + 前の件数 + "）"))
+                .orElse(期間.比べる名前() + " なし（比べる期間の紐づけ率を出せません）");
     }
 
+    private static String 件数の表示(long 紐づけた, long 全体, String 単位) {
+        return 桁区切り(紐づけた) + " / " + 桁区切り(全体) + 単位;
+    }
     private static String 符号つき(BigDecimal 差) {
         return (差.signum() > 0 ? "+" : "") + 割合(差);
     }
@@ -77,6 +86,7 @@ public record 顧客別の応答(
     private static String 割合(BigDecimal 値) {
         return 値.stripTrailingZeros().toPlainString();
     }
+
     static String 桁区切り(long 値) {
         return String.format(Locale.ROOT, "%,d", 値);
     }

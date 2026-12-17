@@ -24,10 +24,13 @@ import org.springframework.stereotype.Service;
  * 表は直接読まず、窓口だけを使う（ADR-017）。
  */
 @Service
-public class 案内対象の抽出 {
+public final class 案内対象の抽出 {
 
     /** 一覧に出す件数の上限の既定（IT10 Q28）。超えたら、件数だけを示す。設定（sales.proposal.list-limit）で差し替えられる。 */
     public static final int 既定の一覧の上限 = 500;
+
+    /** 一覧の上限の下限。これ未満の設定は、起動時に断る。 */
+    static final int 最小の上限 = 1;
 
     /** 案内可の窓口へ 1 回に渡す候補の数。引数の上限の内に収める。 */
     static final int 照会の分割 = 1_000;
@@ -43,6 +46,9 @@ public class 案内対象の抽出 {
         this.購買の候補 = 購買の候補;
         this.案内可 = 案内可;
         this.監査 = 監査;
+        if (上限 < 最小の上限) {
+            throw new IllegalArgumentException("一覧の上限は 1 以上にしてください: " + 上限);
+        }
         this.上限 = 上限;
     }
 

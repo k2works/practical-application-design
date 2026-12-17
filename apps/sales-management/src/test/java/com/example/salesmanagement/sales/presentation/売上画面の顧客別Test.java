@@ -91,14 +91,14 @@ class 売上画面の顧客別Test {
     }
 
     @Test
-    void 匿名だけなら_率は0パーセントで_上位の表は出さず未紐づけの行だけ出る() throws Exception {
+    void 匿名だけなら_率は0パーセントで_上位の表は出さず_未紐づけを表の外に書く() throws Exception {
         LocalDate 日 = LocalDate.of(2044, 3, 5);
         販売の仕込み.仕込む(jdbc, 商品を登録する(), 日.atTime(10, 0));
 
         mockMvc.perform(get("/sales-dashboard").param("unit", "day").param("date", 日.toString()))
                 .andExpect(content().string(Matchers.containsString("件数 0%（0 / 1 件）")))
                 .andExpect(content().string(Matchers.containsString("この期間に、顧客に紐づいた販売はありません。")))
-                .andExpect(content().string(Matchers.containsString("顧客未紐づけ")));
+                .andExpect(content().string(Matchers.containsString("顧客未紐づけ：1 件・864 円")));
     }
 
     @Test
@@ -140,7 +140,7 @@ class 売上画面の顧客別Test {
 
         mockMvc.perform(get("/sales-dashboard").param("unit", "day").param("date", 日.toString()))
                 .andExpect(content().string(Matchers.containsString("件数 100%（1 / 1 件）")))
-                .andExpect(content().string(Matchers.containsString("前週比 +50 ポイント（前週 50%）")));
+                .andExpect(content().string(Matchers.containsString("前週比 +50 ポイント（前週 50%、1 / 2 件）")));
     }
 
     @Test
@@ -152,7 +152,7 @@ class 売上画面の顧客別Test {
         販売の仕込み.仕込む(jdbc, 商品, 日.atTime(11, 0));
 
         mockMvc.perform(get("/sales-dashboard").param("unit", "day").param("date", 日.toString()))
-                .andExpect(content().string(Matchers.containsString("前週比 -50 ポイント（前週 100%）")));
+                .andExpect(content().string(Matchers.containsString("前週比 -50 ポイント（前週 100%、1 / 1 件）")));
     }
 
     @Test
@@ -162,6 +162,18 @@ class 売上画面の顧客別Test {
 
         mockMvc.perform(get("/sales-dashboard").param("unit", "day").param("date", 日.toString()))
                 .andExpect(content().string(Matchers.containsString("前週比 なし（比べる期間の紐づけ率を出せません）")));
+    }
+
+    @Test
+    void 前の月と比べるときは_前月比と前月の件数が出る() throws Exception {
+        LocalDate 日 = LocalDate.of(2046, 12, 14);
+        String 商品 = 商品を登録する();
+        販売の仕込み.顧客つきで仕込む(jdbc, 商品, LocalDate.of(2046, 11, 14).atTime(10, 0), 顧客を登録する("前月 " + UUID.randomUUID()));
+        販売の仕込み.顧客つきで仕込む(jdbc, 商品, 日.atTime(10, 0), 顧客を登録する("今月 " + UUID.randomUUID()));
+
+        mockMvc.perform(get("/sales-dashboard").param("unit", "month").param("date", 日.toString()))
+                .andExpect(content().string(Matchers.containsString("前月比 ")))
+                .andExpect(content().string(Matchers.containsString("（前月 ")));
     }
 
     @Test

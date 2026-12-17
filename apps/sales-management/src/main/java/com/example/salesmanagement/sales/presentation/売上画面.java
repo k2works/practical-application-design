@@ -45,7 +45,7 @@ public class 売上画面 {
         try {
             model.addAttribute("summary", 集計の応答.から(照会.照会する(指定.期間())));
             model.addAttribute("csvQuery", 指定);
-            model.addAttribute("customers", 顧客別の応答.から(顧客別照会.照会する(指定.期間()), 氏名, 指定.期間().比べる名前()));
+            model.addAttribute("customers", 顧客別の応答.から(顧客別照会.照会する(指定.期間()), 氏名, 指定.期間()));
         } catch (業務ルール違反 違反) {
             model.addAttribute("error", 違反.getMessage());
             response.setStatus(HttpStatus.UNPROCESSABLE_CONTENT.value());

@@ -145,6 +145,11 @@ class 案内対象の抽出Test {
     }
 
     @Test
+    void 一覧の上限が1未満なら_作れない() {
+        assertThatThrownBy(() -> 上限つきの抽出(1, 0)).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
     void 一覧の上限の既定は500() {
         assertThat(全員が案内可の抽出(1).一覧の上限()).isEqualTo(500);
     }
