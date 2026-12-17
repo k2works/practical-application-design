@@ -22,9 +22,11 @@ import com.example.salesmanagement.shared.税区分;
 import com.example.salesmanagement.shared.税率区分;
 import com.example.salesmanagement.shared.販売単位;
 import com.example.salesmanagement.shared.金額;
+import com.example.salesmanagement.sales.domain.売上リポジトリ;
 import com.example.salesmanagement.testsupport.販売の仕込み;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
@@ -54,6 +56,9 @@ class 売上画面の顧客別Test {
 
     @Autowired
     private 顧客の登録 顧客登録;
+
+    @Autowired
+    private 売上リポジトリ 売上;
 
     @Autowired
     private JdbcTemplate jdbc;
@@ -169,6 +174,36 @@ class 売上画面の顧客別Test {
         mockMvc.perform(get("/sales-dashboard").param("unit", "day").param("date", 日.toString()))
                 .andExpect(content().string(Matchers.containsString("顧客未紐づけ：1 件・864 円")))
                 .andExpect(content().string(Matchers.not(Matchers.containsString("<td colspan=\"2\">顧客未紐づけ"))));
+    }
+    @Test
+    void 取消だけの期間は_取消が販売を上回ると伝え_上位の表は出さない() throws Exception {
+        LocalDate 販売日 = LocalDate.of(2044, 10, 31);
+        LocalDate 取消日 = LocalDate.of(2044, 11, 1);
+        String 販売 = 販売の仕込み.顧客つきで仕込む(jdbc, 商品を登録する(), 販売日.atTime(10, 0), 顧客を登録する("取消 " + UUID.randomUUID()));
+        long 販売ID = Objects.requireNonNull(jdbc.queryForObject(
+                "SELECT \"ID\" FROM \"店頭販売データ\" WHERE \"店頭販売番号\" = ?", Long.class, 販売));
+        売上.打ち消す(販売ID, 取消日, "EMP-002");
+
+        mockMvc.perform(get("/sales-dashboard").param("unit", "day").param("date", 取消日.toString()))
+                .andExpect(content().string(Matchers.containsString("なし（取消が販売を上回っています）")))
+                .andExpect(content().string(Matchers.containsString("この期間に、顧客に紐づいた販売はありません。")))
+                .andExpect(content().string(Matchers.not(Matchers.containsString("aria-label=\"顧客別の購入実績\""))));
+    }
+
+    @Test
+    void 顧客ごとの購入金額と購入回数が_行に出る() throws Exception {
+        LocalDate 日 = LocalDate.of(2044, 11, 9);
+        String 商品 = 商品を登録する();
+        String 二回の顧客 = 顧客を登録する("二回 " + UUID.randomUUID());
+        販売の仕込み.顧客つきで仕込む(jdbc, 商品, 日.atTime(10, 0), 二回の顧客);
+        販売の仕込み.顧客つきで仕込む(jdbc, 商品, 日.atTime(11, 0), 二回の顧客);
+        販売の仕込み.顧客つきで仕込む(jdbc, 商品, 日.atTime(12, 0), 顧客を登録する("一回 " + UUID.randomUUID()));
+
+        mockMvc.perform(get("/sales-dashboard").param("unit", "day").param("date", 日.toString()))
+                .andExpect(content().string(Matchers.containsString("1,728 円")))
+                .andExpect(content().string(Matchers.containsString("2 回")))
+                .andExpect(content().string(Matchers.containsString("864 円")))
+                .andExpect(content().string(Matchers.containsString("1 回")));
     }
     private String 顧客を登録する(String 氏名) {
         return 顧客登録.登録する(new 顧客名(氏名),

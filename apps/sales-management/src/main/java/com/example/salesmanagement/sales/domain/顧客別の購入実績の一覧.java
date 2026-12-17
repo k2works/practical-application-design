@@ -23,6 +23,11 @@ public record 顧客別の購入実績の一覧(List<顧客別の購入実績> �
         return 実績.stream();
     }
 
+    /** 上位に入った顧客の人数。 */
+    public int 人数() {
+        return 実績.size();
+    }
+
     public boolean 空である() {
         return 実績.isEmpty();
     }

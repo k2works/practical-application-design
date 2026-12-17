@@ -73,6 +73,11 @@ public final class SalesDatabase {
         return DriverManager.getConnection(CONTAINER.getJdbcUrl(), APP_USER, APP_PASSWORD);
     }
 
+    /** 専用の DB（{@link #専用のDB}）に、所有者でつなぐ。 */
+    public static Connection connectAsOwner(String url) throws SQLException {
+        return DriverManager.getConnection(url, CONTAINER.getUsername(), CONTAINER.getPassword());
+    }
+
     public static Connection connectAsOwner() throws SQLException {
         return DriverManager.getConnection(
                 CONTAINER.getJdbcUrl(), CONTAINER.getUsername(), CONTAINER.getPassword());

@@ -4,7 +4,7 @@ title: "ユーザーストーリー - B 社 販売管理システム"
 description: "システムユースケースをイテレーションで実装・受け入れできる粒度に分解したユーザーストーリー（US-01〜46）と受入条件。MoSCoW で優先度付け。"
 tags: [requirements, user-story]
 status: stable
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T03:30:46Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T08:37:01Z }
 sources:
   - id: system-usecase
     resource: /requirements/system_usecase.md
@@ -490,6 +490,7 @@ sources:
 - [ ] 期間ごとの販売件数・金額のうち顧客紐づけ済みの割合が表示される
 - [ ] 顧客別の購入金額・回数の上位一覧が表示される（権限のある利用者のみ）
 - [ ] 匿名分は「顧客未紐づけ」としてまとめて表示される
+- [ ] 前の期間の紐づけ率と並べて表示される（増減をポイントで出す。IT13 で追加）
 
 ### エピック F：利用者・権限・監査
 

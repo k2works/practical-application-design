@@ -10,7 +10,7 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
-import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.IntStream;
 
 /**
  * 売上の画面に出す、顧客紐づけ率と顧客別の購入実績の上位。氏名は、画面に出すためだけに窓口から引き、ほかへは渡さない
@@ -39,13 +39,13 @@ public record 顧客別の応答(
     static 顧客別の応答 から(顧客の購入状況 状況, 顧客の氏名の照会 氏名, String 比べる名前) {
         顧客紐づけの実績 紐づけ = 状況.紐づけ();
         紐づけ率の増減 増減 = 状況.増減();
-        AtomicInteger 順位 = new AtomicInteger();
+        List<顧客別の購入実績> 上位 = 状況.上位().stream().toList();
         return new 顧客別の応答(
                 率の表示(紐づけ.件数の率(), 紐づけ.紐づけた販売件数(), 紐づけ.販売件数(), " 件"),
                 率の表示(紐づけ.金額の率(), 紐づけ.紐づけた金額(), 紐づけ.金額(), " 円"),
                 比べ方の表示(比べる名前, 増減.件数の増減(), 状況.前期の紐づけ().件数の率()),
                 比べ方の表示(比べる名前, 増減.金額の増減(), 状況.前期の紐づけ().金額の率()),
-                状況.上位().stream().map(実績 -> 行にする(順位.incrementAndGet(), 実績, 氏名)).toList(),
+                IntStream.range(0, 上位.size()).mapToObj(添字 -> 行にする(添字 + 1, 上位.get(添字), 氏名)).toList(),
                 紐づけ.未紐づけの件数() > 0 || 紐づけ.未紐づけの金額() > 0,
                 紐づけ.未紐づけの件数(),
                 紐づけ.未紐づけの金額());

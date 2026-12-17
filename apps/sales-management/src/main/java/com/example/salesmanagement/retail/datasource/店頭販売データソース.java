@@ -157,7 +157,7 @@ public class 店頭販売データソース implements 店頭販売リポジト�
                 金額.税込().円(),
                 販売.記録().確定要求ID().toString(),
                 販売.付帯().顧客().map(顧客番号::値).orElse(null),
-                販売.付帯().顧客().map(顧客 -> "00").orElse(null),
+                販売.付帯().顧客().map(顧客番号::枝番).orElse(null),
                 販売.付帯().支払().map(Enum::name).orElse(null),
                 販売.記録().後入力(),
                 販売.記録().控え番号() == null ? null : 販売の記録.控えの外部システム,

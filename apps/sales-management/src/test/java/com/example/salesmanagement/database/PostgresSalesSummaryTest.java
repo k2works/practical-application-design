@@ -29,15 +29,22 @@ import com.example.salesmanagement.shared.税率区分;
 import com.example.salesmanagement.shared.販売単位;
 import com.example.salesmanagement.shared.金額;
 import com.example.salesmanagement.testsupport.販売の仕込み;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.sql.Connection;
+import java.sql.SQLException;
+import java.sql.Statement;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.test.context.support.WithMockUser;
@@ -68,6 +75,9 @@ class PostgresSalesSummaryTest {
 
     @Autowired
     private JdbcTemplate jdbc;
+
+    @Value("${spring.datasource.url}")
+    private String 専用のURL;
 
     @DynamicPropertySource
     static void database(DynamicPropertyRegistry registry) {
@@ -172,6 +182,53 @@ class PostgresSalesSummaryTest {
                         顧客.get(7), 顧客.get(8), 顧客.get(9));
     }
 
+    @Test
+    void 顧客別の上位は_ちょうど10人なら_10人とも出る() {
+        LocalDate 販売日 = LocalDate.of(2042, 5, 3);
+        String 商品 = 商品を登録する(商品区分.加工品, 販売単位.個数売り);
+        IntStream.range(0, 10).mapToObj(番 -> 顧客を登録する())
+                .forEach(番号 -> 販売の仕込み.顧客つきで仕込む(jdbc, 商品, 販売日.atTime(10, 0), 番号));
+
+        assertThat(売上.直営小売の顧客別の上位(集計期間.日(販売日)).人数()).isEqualTo(10);
+    }
+
+    @Test
+    void マイグレーションは_空の顧客コードを元の販売と元の売上から埋め_更新者を残す() throws Exception {
+        LocalDate 販売日 = LocalDate.of(2042, 6, 3);
+        String 商品 = 商品を登録する(商品区分.加工品, 販売単位.個数売り);
+        String 販売 = 販売の仕込み.顧客つきで仕込む(jdbc, 商品, 販売日.atTime(10, 0), 顧客を登録する());
+        取り消す(販売, 販売日.plusDays(1));
+        仕込む(商品, 販売日);
+        所有者で実行する("UPDATE \"売上データ\" SET \"顧客コード\" = NULL, \"顧客枝番\" = NULL WHERE \"売上日\" BETWEEN '"
+                + 販売日 + "' AND '" + 販売日.plusDays(1) + "'");
+        assertThat(売上.直営小売の顧客紐づけ(集計期間.日(販売日)).紐づけた販売件数()).isZero();
+
+        マイグレーションを流す();
+
+        assertThat(売上.直営小売の顧客紐づけ(集計期間.日(販売日))).isEqualTo(new 顧客紐づけの実績(2, 1, 1728, 864));
+        assertThat(売上.直営小売の顧客紐づけ(集計期間.日(販売日.plusDays(1)))).isEqualTo(new 顧客紐づけの実績(-1, -1, -864, -864));
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM \"売上データ\" WHERE \"売上日\" BETWEEN ? AND ?"
+                + " AND \"顧客コード\" IS NOT NULL AND \"顧客枝番\" = '00' AND \"更新者\" = 'migration:V20270702090000'",
+                Long.class, 販売日, 販売日.plusDays(1))).isEqualTo(2L);
+    }
+
+    /** 追記だけの表を書き換えられるのは所有者（Flyway）だけ。移行は本番でも所有者の権限で流れる。 */
+    private void 所有者で実行する(String sql) {
+        try (Connection connection = SalesDatabase.connectAsOwner(専用のURL);
+                Statement statement = connection.createStatement()) {
+            statement.executeUpdate(sql);
+        } catch (SQLException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private void マイグレーションを流す() throws Exception {
+        String sql = Files.readString(Path.of(
+                "src/main/resources/db/migration/V20270702090000__copy_customer_to_sales.sql"));
+        Stream.of(sql.split(";\\s*\\R"))
+                .filter(文 -> 文.lines().anyMatch(行 -> !行.isBlank() && !行.startsWith("--")))
+                .forEach(文 -> 所有者で実行する(文));
+    }
     private String 顧客を登録する() {
         return 顧客登録.登録する(new 顧客名("PG 別実績"),
                 new 顧客識別(null, new 会員番号("M-" + UUID.randomUUID().toString().substring(0, 8)))).顧客番号().値();
