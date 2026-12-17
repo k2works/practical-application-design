@@ -14,6 +14,7 @@ import com.example.salesmanagement.shared.税区分;
 import com.example.salesmanagement.shared.販売単位;
 import com.example.salesmanagement.shared.販路;
 import com.example.salesmanagement.shared.金額;
+import com.example.salesmanagement.shared.顧客番号;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -141,6 +142,20 @@ class 店頭販売Test {
         assertThat(売上.伝票().計上日()).isEqualTo(販売日時.toLocalDate());
         assertThat(売上.伝票().元の販売ID()).isEqualTo(10L);
         assertThat(売上.明細().税込の合計()).isEqualTo(new 金額(2592));
+    }
+
+    @Test
+    void 売上は販売の顧客を引き継ぎ_匿名なら空になる() {
+        var 明細 = new 販売明細の集まり(List.of(明細(税区分.外税, "0.08", 1, 1000)));
+        var 記録先 = new 店頭販売の記録先(10L, new 記録した明細(List.of(11L)));
+
+        売上 顧客あり = new 売上を起こす().店頭販売から(
+                new 店頭販売(番号(), 販売の記録(), 明細, new 会計の付帯(new 顧客番号("CST000001"), null)),
+                記録先);
+        売上 匿名 = new 売上を起こす().店頭販売から(new 店頭販売(番号(), 販売の記録(), 明細), 記録先);
+
+        assertThat(顧客あり.伝票().顧客()).contains(new 顧客番号("CST000001"));
+        assertThat(匿名.伝票().顧客()).isEmpty();
     }
 
     @Test

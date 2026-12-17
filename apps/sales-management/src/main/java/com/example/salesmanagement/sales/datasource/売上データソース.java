@@ -9,11 +9,13 @@ import com.example.salesmanagement.sales.domain.日別の実績の一覧;
 import com.example.salesmanagement.sales.domain.売上の実績の一覧;
 import com.example.salesmanagement.sales.domain.集計期間;
 import com.example.salesmanagement.sales.domain.売上明細;
+import com.example.salesmanagement.sales.domain.顧客紐づけの実績;
 import com.example.salesmanagement.shared.annotation.livingdocument.GuidedTour;
 import com.example.salesmanagement.shared.商品コード;
 import com.example.salesmanagement.shared.採番;
 import com.example.salesmanagement.shared.操作者の提供;
 import com.example.salesmanagement.shared.業務ルール違反;
+import com.example.salesmanagement.shared.顧客番号;
 import java.time.LocalDate;
 import org.springframework.stereotype.Repository;
 
@@ -66,6 +68,12 @@ public class 売上データソース implements 売上リポジトリ {
     }
 
     @Override
+    public 顧客紐づけの実績 直営小売の顧客紐づけ(集計期間 期間) {
+        顧客紐づけの行 行 = mapper.直営小売の顧客紐づけ(期間.開始(), 期間.終了());
+        return new 顧客紐づけの実績(行.販売件数(), 行.紐づけた販売件数(), 行.金額(), 行.紐づけた金額());
+    }
+
+    @Override
     public long 打ち消す(long 元の販売ID, LocalDate 計上日, String 担当者コード) {
         String 番号 = 発番.発番する("SALES", 計上日);
         String ログインID = 操作者.ログインID();
@@ -85,6 +93,8 @@ public class 売上データソース implements 売上リポジトリ {
                 伝票.販路().name(),
                 伝票.元の販売ID(),
                 伝票.担当者コード(),
+                伝票.顧客().map(顧客番号::値).orElse(null),
+                伝票.顧客().map(顧客 -> "00").orElse(null),
                 売上.明細().金額の合計().円(),
                 売上.明細().消費税の合計().円(),
                 売上.明細().税込の合計().円());

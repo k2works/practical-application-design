@@ -4,6 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
 
+import com.example.salesmanagement.customer.application.顧客の登録;
+import com.example.salesmanagement.customer.domain.会員番号;
+import com.example.salesmanagement.customer.domain.顧客識別;
+import com.example.salesmanagement.customer.domain.顧客名;
 import com.example.salesmanagement.product.application.商品の登録;
 import com.example.salesmanagement.product.domain.単価;
 import com.example.salesmanagement.product.domain.取扱区分;
@@ -18,6 +22,7 @@ import com.example.salesmanagement.sales.domain.売上リポジトリ;
 import com.example.salesmanagement.sales.domain.売上の集計;
 import com.example.salesmanagement.sales.domain.商品の売上;
 import com.example.salesmanagement.sales.domain.集計期間;
+import com.example.salesmanagement.sales.domain.顧客紐づけの実績;
 import com.example.salesmanagement.shared.円未満の丸め方;
 import com.example.salesmanagement.shared.税区分;
 import com.example.salesmanagement.shared.税率区分;
@@ -53,6 +58,9 @@ class PostgresSalesSummaryTest {
 
     @Autowired
     private 売上の明細の照会 明細照会;
+
+    @Autowired
+    private 顧客の登録 顧客登録;
 
     @MockitoSpyBean
     private 売上リポジトリ 売上;
@@ -127,6 +135,21 @@ class PostgresSalesSummaryTest {
                 .containsExactly("2040-06-03:1728", "2040-06-04:-864");
         assertThat(明細.stream().mapToLong(日別 -> 日別.商品().金額()).sum())
                 .isEqualTo(照会.照会する(集計期間.任意(販売日, 販売日.plusDays(1))).合計());
+    }
+
+    @Test
+    void 顧客の紐づけは_元の販売をたどり_取消の赤伝は負で数える() {
+        LocalDate 販売日 = LocalDate.of(2042, 3, 3);
+        String 商品 = 商品を登録する(商品区分.加工品, 販売単位.個数売り);
+        String 顧客 = 顧客登録.登録する(new 顧客名("PG 紐づけ"),
+                new 顧客識別(null, new 会員番号("M-" + UUID.randomUUID().toString().substring(0, 8)))).顧客番号().値();
+        String 取り消す = 販売の仕込み.顧客つきで仕込む(jdbc, 商品, 販売日.atTime(10, 0), 顧客);
+        販売の仕込み.顧客つきで仕込む(jdbc, 商品, 販売日.atTime(11, 0), 顧客);
+        仕込む(商品, 販売日);
+        取り消す(取り消す, 販売日.plusDays(1));
+
+        assertThat(売上.直営小売の顧客紐づけ(集計期間.日(販売日))).isEqualTo(new 顧客紐づけの実績(3, 2, 2592, 1728));
+        assertThat(売上.直営小売の顧客紐づけ(集計期間.日(販売日.plusDays(1)))).isEqualTo(new 顧客紐づけの実績(-1, -1, -864, -864));
     }
 
     private String 仕込む(String 商品, LocalDate 日) {

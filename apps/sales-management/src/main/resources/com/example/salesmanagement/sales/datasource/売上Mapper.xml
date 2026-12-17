@@ -10,6 +10,33 @@
     WHERE s."販路" = CAST('直営小売' AS "販路") AND s."売上日" BETWEEN #{開始} AND #{終了}
   </select>
 
+  <resultMap id="顧客紐づけの対応" type="com.example.salesmanagement.sales.datasource.顧客紐づけの行">
+    <constructor>
+      <arg column="販売件数" javaType="_long"/>
+      <arg column="紐づけた販売件数" javaType="_long"/>
+      <arg column="金額" javaType="_long"/>
+      <arg column="紐づけた金額" javaType="_long"/>
+    </constructor>
+  </resultMap>
+
+  <!--
+    顧客の紐づけは、売上データの顧客コード（元の販売の顧客を、計上と赤伝のときに写したもの）で数える。
+    売上のコンテキストは、小売の表を読まない。赤伝は、件数を -1、金額を負で数えるので、
+    期間の内で足すだけで、取消が打ち消される（直営小売の合計と同じ）。
+  -->
+  <select id="直営小売の顧客紐づけ" resultMap="顧客紐づけの対応">
+    SELECT
+      COALESCE(CAST(SUM(CASE WHEN s."伝票区分" = CAST('通常' AS "伝票区分") THEN 1 ELSE -1 END) AS BIGINT), 0)
+        AS 販売件数,
+      COALESCE(CAST(SUM(CASE WHEN s."顧客コード" IS NULL THEN 0
+                             WHEN s."伝票区分" = CAST('通常' AS "伝票区分") THEN 1 ELSE -1 END) AS BIGINT), 0)
+        AS 紐づけた販売件数,
+      COALESCE(CAST(SUM(s."売上合計") AS BIGINT), 0) AS 金額,
+      COALESCE(CAST(SUM(CASE WHEN s."顧客コード" IS NULL THEN 0 ELSE s."売上合計" END) AS BIGINT), 0) AS 紐づけた金額
+    FROM "売上データ" s
+    WHERE s."販路" = CAST('直営小売' AS "販路") AND s."売上日" BETWEEN #{開始} AND #{終了}
+  </select>
+
   <resultMap id="売上の実績の対応" type="com.example.salesmanagement.sales.datasource.売上の実績の行">
     <constructor>
       <arg column="商品コード" javaType="java.lang.String"/>
@@ -59,12 +86,12 @@
 
   <insert id="売上を登録する">
     INSERT INTO "売上データ" (
-      "売上番号", "売上日", "販路", "伝票区分", "店頭販売ID", "担当者コード", "売上金額", "消費税額", "売上合計",
-      "ステータス", "作成者", "更新者")
+      "売上番号", "売上日", "販路", "伝票区分", "店頭販売ID", "担当者コード", "顧客コード", "顧客枝番", "売上金額", "消費税額",
+      "売上合計", "ステータス", "作成者", "更新者")
     VALUES (
       #{行.番号}, #{行.計上日}, CAST(#{行.販路} AS "販路"), CAST('通常' AS "伝票区分"),
       #{行.元の販売ID},
-      #{行.担当者コード}, #{行.売上金額}, #{行.消費税額}, #{行.売上合計},
+      #{行.担当者コード}, #{行.顧客コード,jdbcType=VARCHAR}, #{行.顧客枝番,jdbcType=VARCHAR}, #{行.売上金額}, #{行.消費税額}, #{行.売上合計},
       CAST('計上済' AS "売上ステータス"), #{操作者}, #{操作者})
   </insert>
 
@@ -83,10 +110,10 @@
   <!-- 赤伝：元の売上と明細の符号を逆にして追記する。元は残る。元の明細ごとに 1 回だけ（元売上明細 ID の一意制約）。 -->
   <insert id="赤伝を登録する">
     INSERT INTO "売上データ" (
-      "売上番号", "売上日", "販路", "伝票区分", "元伝票番号", "担当者コード", "売上金額", "消費税額", "売上合計",
-      "ステータス", "作成者", "更新者")
+      "売上番号", "売上日", "販路", "伝票区分", "元伝票番号", "担当者コード", "顧客コード", "顧客枝番", "売上金額", "消費税額",
+      "売上合計", "ステータス", "作成者", "更新者")
     SELECT #{指定.番号}, #{指定.計上日}, o."販路", CAST('赤伝' AS "伝票区分"), o."売上番号", #{指定.担当者コード},
-      -o."売上金額", -o."消費税額", -o."売上合計", CAST('計上済' AS "売上ステータス"), #{操作者}, #{操作者}
+      o."顧客コード", o."顧客枝番", -o."売上金額", -o."消費税額", -o."売上合計", CAST('計上済' AS "売上ステータス"), #{操作者}, #{操作者}
     FROM "売上データ" o
     WHERE o."店頭販売ID" = #{指定.元の販売ID}
   </insert>

@@ -17,6 +17,8 @@ public interface 売上Mapper {
 
     List<日別の実績の行> 直営小売の日別の実績(@Param("開始") LocalDate 開始, @Param("終了") LocalDate 終了);
 
+    顧客紐づけの行 直営小売の顧客紐づけ(@Param("開始") LocalDate 開始, @Param("終了") LocalDate 終了);
+
     void 売上を登録する(@Param("行") 売上の行 行, @Param("操作者") String 操作者);
 
     void 明細を登録する(@Param("行") 売上明細の行 行, @Param("操作者") String 操作者);

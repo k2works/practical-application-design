@@ -11,6 +11,8 @@ public record 売上の行(
         String 販路,
         long 元の販売ID,
         String 担当者コード,
+        String 顧客コード,
+        String 顧客枝番,
         long 売上金額,
         long 消費税額,
         long 売上合計) {
