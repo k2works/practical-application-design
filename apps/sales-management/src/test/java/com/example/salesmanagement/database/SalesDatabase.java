@@ -53,7 +53,8 @@ public final class SalesDatabase {
         migrate(CONTAINER.getJdbcUrl());
     }
 
-    private static void migrate(String url) {
+    /** 指定した DB へ、まだ適用していない移行を流す（Flyway の経路）。 */
+    static void migrate(String url) {
         Flyway.configure()
                 .dataSource(url, CONTAINER.getUsername(), CONTAINER.getPassword())
                 .locations(

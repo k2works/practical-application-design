@@ -74,6 +74,9 @@ tasks.withType<JavaCompile>().configureEach {
 
 tasks.withType<Test>().configureEach {
     useJUnitPlatform()
+    // 共有の DB には、案内可の顧客が積み上がる。宛名一覧の上限（既定 500）に当たって、別のテストが壊れないよう、
+    // どのテストでも大きな上限にする。上限そのものの振る舞いは、設定を差し替える単体のテストで確かめる。
+    systemProperty("sales.proposal.list-limit", "100000")
 }
 
 // test は Java だけで動く。PostgreSQL に固有の検証（権限、制約）は Docker を使う postgresTest、

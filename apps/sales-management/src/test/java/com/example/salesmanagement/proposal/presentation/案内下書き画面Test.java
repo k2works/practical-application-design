@@ -58,7 +58,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 
 /** S-07 案内作成の、下書きの保存・再開・破棄と、宛名一覧（印刷用）（US-18 の一部）。 */
 // 宛名一覧は上限を超えると断る。ほかのテストの顧客が積み上がっても落ちないよう、上限を大きくする（共有 DB を書き換えない。IT12 M9）
-@SpringBootTest(properties = "sales.proposal.list-limit=100000")
+@SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("dev")
 @WithMockUser("staff")

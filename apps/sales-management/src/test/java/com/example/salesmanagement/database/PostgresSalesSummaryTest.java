@@ -29,8 +29,6 @@ import com.example.salesmanagement.shared.税率区分;
 import com.example.salesmanagement.shared.販売単位;
 import com.example.salesmanagement.shared.金額;
 import com.example.salesmanagement.testsupport.販売の仕込み;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
@@ -41,7 +39,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.IntStream;
-import java.util.stream.Stream;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -209,7 +206,7 @@ class PostgresSalesSummaryTest {
         assertThat(以下.合計金額()).isEqualTo(864L * 2);
     }
     @Test
-    void マイグレーションは_空の顧客コードを元の販売と元の売上から埋め_更新者を残す() throws Exception {
+    void マイグレーションは_空の顧客コードを元の販売と元の売上から埋め_更新者を残す() {
         LocalDate 販売日 = LocalDate.of(2042, 6, 3);
         String 商品 = 商品を登録する(商品区分.加工品, 販売単位.個数売り);
         String 販売 = 販売の仕込み.顧客つきで仕込む(jdbc, 商品, 販売日.atTime(10, 0), 顧客を登録する());
@@ -240,6 +237,8 @@ class PostgresSalesSummaryTest {
         }
     }
 
+    private static final String 対象の移行の版 = "20270702090000";
+
     private void 所有者で実行する(String sql) {
         try (Connection connection = SalesDatabase.connectAsOwner(専用のURL);
                 Statement statement = connection.createStatement()) {
@@ -249,12 +248,13 @@ class PostgresSalesSummaryTest {
         }
     }
 
-    private void マイグレーションを流す() throws Exception {
-        String sql = Files.readString(Path.of(
-                "src/main/resources/db/migration/V20270702090000__copy_customer_to_sales.sql"));
-        Stream.of(sql.split(";\\s*\\R"))
-                .filter(文 -> 文.lines().anyMatch(行 -> !行.isBlank() && !行.startsWith("--")))
-                .forEach(this::所有者で実行する);
+    /**
+     * 対象の移行を、Flyway の経路で流し直す。適用の履歴から対象の版の 1 行を消し、Flyway に未適用として流させる
+     * （SQL を文に分けて流す代わり。置き換え・コールバック・実行の単位が、本番と同じになる）。
+     */
+    private void マイグレーションを流す() {
+        所有者で実行する("DELETE FROM flyway_schema_history WHERE version = '" + 対象の移行の版 + "'");
+        SalesDatabase.migrate(専用のURL);
     }
     private String 顧客を登録する() {
         return 顧客登録.登録する(new 顧客名("PG 別実績"),
