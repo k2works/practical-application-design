@@ -4,7 +4,7 @@ title: "データモデル設計 - B 社 販売管理システム"
 description: "B 社 販売管理システム Phase 1 のデータモデル。『実践データベース設計』第 2 部（販売管理システム）の設計規約（日本語テーブル名・ヘッダ明細・赤黒処理・採番・監査カラム・変更履歴）に準拠し、計量売り・温度帯・販路別価格・顧客識別・提案と案内・取消といった B 社の要件を取り込む。"
 tags: [design, data-model, database]
 status: stable
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T06:52:17Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T08:04:34Z }
 sources:
   - id: requirements
     resource: /requirements/requirements_definition.md
@@ -574,7 +574,7 @@ entity 赤黒処理履歴データ {
 | 元伝票番号 | VARCHAR(20) | 可 | 赤伝・黒伝のとき必須（`CHECK (伝票区分='通常' OR 元伝票番号 IS NOT NULL)`）。**元の売上の `売上番号` への外部キー**とする。赤伝は金額・数量が負、通常・黒伝は正であることも CHECK で守る |
 | 店頭販売ID | INTEGER | 可 | 店頭販売データへの外部キー。**店頭販売からの売上のとき設定**。一意制約により、同じ販売から二重計上しない（US-19）。赤伝は NULL にする（元の売上を元伝票番号で指す） |
 | 受注ID、出荷ID | INTEGER | 可 | 第 6 章のとおり。Phase 2・3 の販路で使う。`CHECK (店頭販売ID IS NULL OR (受注ID IS NULL AND 出荷ID IS NULL))` |
-| 顧客コード、顧客枝番 | VARCHAR | 可 | 顧客マスタへの外部キー。NULL は匿名の店頭販売 |
+| 顧客コード、顧客枝番 | VARCHAR | 可 | 顧客マスタへの外部キー。NULL は匿名の店頭販売。**計上のときに元の販売の顧客を写し、赤伝は元の売上の値を写す**（IT12 Bolt 58-1。US-21 の紐づけ率と顧客別の購入実績は、この列で数える）。IT11 までは空だったため、既存の行は、マイグレーション（V20270702090000）で、元の販売・元の売上から一度だけ埋める。表の形（列・制約）は変えない |
 | 担当者コード | VARCHAR(10) | 不可 | |
 | 売上金額、消費税額、売上合計 | DECIMAL(15,2) | 不可 | **赤伝は負の値** |
 | ステータス | 売上ステータス | 不可 | 第 6 章。Phase 1 は「計上済」。請求済・入金済は Phase 3 で更新 |
