@@ -1,5 +1,6 @@
 package com.example.salesmanagement.proposal.presentation;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -95,13 +96,23 @@ class 案内作成画面Test {
         顧客番号 番号 = 顧客を登録する(氏名, true);
         購入する(番号, 商品を登録する(商品区分.加工品, 販売単位.個数売り));
 
-        mockMvc.perform(get("/campaigns").param("search", "1").param("category", "PROC").param("excluded", 番号.値()))
-                .andExpect(status().isOk())
-                .andExpect(content().string(Matchers.containsString("除外した顧客")))
-                .andExpect(content().string(Matchers.containsString("戻す")))
-                .andExpect(content().string(Matchers.containsString(氏名)));
-        mockMvc.perform(get("/campaigns").param("search", "1").param("category", "PROC"))
-                .andExpect(content().string(Matchers.containsString("除外する")));
+        String 除外なし = mockMvc.perform(get("/campaigns").param("search", "1").param("category", "PROC"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        String 除外あり = mockMvc.perform(
+                        get("/campaigns").param("search", "1").param("category", "PROC").param("excluded", 番号.値()))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+
+        // 除外すると、対象が 1 件減り、除外した顧客の欄に 1 件移り、氏名はそちらにだけ出る。戻すリンクもできる
+        assertThat(対象の件数(除外あり)).isEqualTo(対象の件数(除外なし) - 1);
+        assertThat(除外なし).contains(氏名).doesNotContain("除外した顧客（");
+        assertThat(除外あり).contains("除外した顧客（1 件）", 氏名, "戻す");
+        assertThat(除外あり.indexOf(氏名)).isGreaterThan(除外あり.indexOf("除外した顧客（1 件）"));
+    }
+
+    private static int 対象の件数(String html) {
+        java.util.regex.Matcher 一致 = java.util.regex.Pattern.compile("対象 (\\d+) 件").matcher(html);
+        assertThat(一致.find()).isTrue();
+        return Integer.parseInt(一致.group(1));
     }
 
     @Test

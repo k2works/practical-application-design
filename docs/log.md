@@ -1,6 +1,14 @@
 # Docs Update Log
 
 ## 2026-12-17
+* **Update**: [sales-management_it10_review_20261217](/review/sales-management_it10_review_20261217.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [retrospective-10](/development/retrospective-10.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [iteration_report-10](/development/iteration_report-10.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [付録B-トラブルシューティング](/manual/付録B-トラブルシューティング.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [11-案内の対象を絞る](/manual/11-案内の対象を絞る.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [03-顧客を探す・登録する](/manual/03-顧客を探す・登録する.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [release_plan](/development/release_plan.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [017-notice-extraction-reads-purchases-and-customers-through-shared](/adr/017-notice-extraction-reads-purchases-and-customers-through-shared.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [bolt_55-2_plan](/development/bolt_55-2_plan.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [domain-model](/design/domain-model.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [data-model](/design/data-model.md) を更新（claude-code/claude-sonnet-5-5）

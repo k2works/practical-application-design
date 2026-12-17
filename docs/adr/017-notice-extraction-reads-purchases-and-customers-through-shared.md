@@ -4,7 +4,7 @@ title: "ADR-017: 案内の抽出は、購買・商品・顧客を shared の窓�
 description: "案内対象の抽出（US-17）は proposal が持ち、販売の記録は retail、商品分類は product、案内可否と氏名は customer が答える窓口を shared に置く。"
 tags: [adr, architecture, proposal, retail, customer]
 status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T01:42:33Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T02:30:59Z }
 sources:
   - id: iteration-plan-10
     resource: /development/iteration_plan-10.md
@@ -47,6 +47,7 @@ US-17 は、購買履歴の条件（商品区分・最終購入日からの期�
 | `proposal` が、販売の表・顧客の表を直接読む | コンテキストの境界を壊す。表の持ち主が変わると、`proposal` が壊れる（ADR-015 に反する） |
 | 窓口を 1 つにして、retail が顧客の案内可否まで JOIN する | retail が customer の表を読むことになり、ADR-015 の向きが崩れる |
 | retail の SQL が、商品マスタ・商品分類マスタを JOIN して分類を絞る | product の表を retail が読むことになり、表の持ち主の規則（ADR-015）に反する。実装の途中で、この規則のテストが検出した |
+| `proposal` が商品分類を商品コードに展開してから retail に渡す（retail は product を知らない） | 依存は星形になり、ギフトの定義（Q26）の変更も proposal だけで済む利点がある。IT10 のレビュー（architect）で提案された。IT10 では、retail の datasource が分類の窓口を呼ぶ形で実装済みで、付け替えは `購買の条件` の型と SQL の変更を伴うため、持ち越しにして IT11 で判断する（専務の Q26 の回答が出てからが望ましい） |
 | 1 つの窓口が、顧客の一覧を丸ごと返し、`proposal` が絞る | 顧客の件数が増えると、毎回全件を運ぶ。個人情報（氏名）も、不要な顧客の分まで渡る |
 
 ## 影響

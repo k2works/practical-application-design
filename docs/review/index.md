@@ -4,6 +4,7 @@
 
 ## レビュー一覧
 
+- [IT10 コードレビュー](sales-management_it10_review_20261217.md)（2026-12-17）
 - [IT9 コードレビュー](sales-management_it9_review_20261217.md)（2026-12-17）
 - [IT8 コードレビュー](sales-management_it8_review_20261217.md)（2026-12-17）
 - [IT7 持ち越しの返済と専務の判断のコードレビュー](sales-management_it7_review_20261217.md)（2026-12-17）
