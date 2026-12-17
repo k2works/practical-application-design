@@ -204,14 +204,18 @@ class 売上の顧客別実績Test {
     void 同額が10位と11位にまたがっても_上位と11位以下で顧客が重ならず欠けない() {
         LocalDate 日 = LocalDate.of(2043, 11, 6);
         String 商品 = 商品を登録する();
-        int 人数 = 顧客別の購入実績の一覧.上位の件数 + 2;
-        顧客を登録して仕込む(商品, 日, 人数);
+        List<String> 同額の顧客 = IntStream.range(0, 顧客別の購入実績の一覧.上位の件数 + 1)
+                .mapToObj(番 -> 顧客を登録する())
+                .sorted()
+                .toList();
+        同額の顧客.forEach(顧客 -> 仕込む(商品, 日, 顧客));
+        金額を変えて仕込む(商品, 日, 顧客を登録する(), 100);
 
         十一位以下の集計 以下 = 十一位以下(日);
-        long 上位の金額 = 上位(日).stream().mapToLong(顧客別の購入実績::購入金額).sum();
 
-        assertThat(上位(日).人数() + 以下.人数()).isEqualTo(人数);
-        assertThat(上位の金額 + 以下.合計金額()).isEqualTo(864L * 人数);
+        assertThat(上位(日)).extracting(実績 -> 実績.顧客().値())
+                .containsExactlyElementsOf(同額の顧客.subList(0, 顧客別の購入実績の一覧.上位の件数));
+        assertThat(以下).isEqualTo(new 十一位以下の集計(2, 864 + 100));
     }
 
     @Test

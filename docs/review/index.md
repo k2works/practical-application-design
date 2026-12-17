@@ -5,6 +5,7 @@
 ## レビュー一覧
 
 - [IT12 コードレビュー](sales-management_it12_review_20261217.md)（2026-12-17）
+- [IT14 コードレビュー](sales-management_it14_review_20261218.md)（2026-12-18）
 - [IT13 コードレビュー](sales-management_it13_review_20261217.md)（2026-12-17）
 - [IT11 コードレビュー](sales-management_it11_review_20261217.md)（2026-12-17）
 - [IT10 コードレビュー](sales-management_it10_review_20261217.md)（2026-12-17）

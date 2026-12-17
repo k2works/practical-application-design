@@ -113,6 +113,7 @@ class 売上画面の顧客別Test {
 
         String 画面 = mockMvc.perform(get("/sales-dashboard").param("unit", "day").param("date", 日.toString()))
                 .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("data-row=\"below-top\"")))
                 .andExpect(content().string(Matchers.containsString("11 位以下 2 人")))
                 .andExpect(content().string(Matchers.containsString("計 1,728 円")))
                 .andReturn().getResponse().getContentAsString();
@@ -129,8 +130,10 @@ class 売上画面の顧客別Test {
 
         mockMvc.perform(get("/sales-dashboard").param("unit", "day").param("date", 日.toString()))
                 .andExpect(status().isOk())
-                .andExpect(content().string(Matchers.not(Matchers.containsString("below-top"))));
+                .andExpect(content().string(Matchers.not(Matchers.containsString("below-top"))))
+                .andExpect(content().string(Matchers.not(Matchers.containsString("位以下"))));
     }
+
     @Test
     void 氏名は監査の備考にも_CSV_にも出ない() throws Exception {
         LocalDate 日 = LocalDate.of(2044, 4, 5);

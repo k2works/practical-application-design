@@ -57,7 +57,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 /** S-07 案内作成の、下書きの保存・再開・破棄と、宛名一覧（印刷用）（US-18 の一部）。 */
-// 宛名一覧は上限を超えると断る。ほかのテストの顧客が積み上がっても落ちないよう、上限を大きくする（共有 DB を書き換えない。IT12 M9）
+// 宛名一覧は上限を超えると断る。ほかのテストの顧客が積み上がっても落ちないよう、上限は build.gradle.kts で大きくしてある（共有 DB を書き換えない。IT12 M9、IT14 L6）
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("dev")
