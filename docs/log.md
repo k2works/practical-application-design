@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-17
+* **Update**: [sales-management_it10_review_20261217](/review/sales-management_it10_review_20261217.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [release_plan](/development/release_plan.md) を更新（claude-code/claude-sonnet-5-5）
 * **Verification**: [03-顧客を探す・登録する](/manual/03-顧客を探す・登録する.md) を human:k2works が検証
 * **Verification**: [付録B-トラブルシューティング](/manual/付録B-トラブルシューティング.md) を human:k2works が検証
