@@ -3,8 +3,8 @@ type: Plan
 title: "IT11 Bolt 計画 - 案内の下書きと宛名一覧（US-18 の一部）、一覧の列、IT10 の持ち越しの返済"
 description: "IT11（2027-07-01〜07-14）で、US-18 のうちメール送信を除く部分（下書きの保存と再開、宛名一覧の出力）を入れ、IT10 のレビューで持ち越した指摘を返す。"
 tags: [plan, iteration, bolt]
-status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T05:12:06Z }
+status: stable
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T05:14:07Z }
 sources:
   - id: release-plan
     resource: /development/release_plan.md
@@ -18,6 +18,8 @@ sources:
   - id: user-story
     resource: /requirements/user_story.md
     title: "ユーザーストーリー（US-18）"
+verified:
+  - { by: human:k2works, at: 2026-12-17T05:14:07Z }
 ---
 
 # IT11 Bolt 計画 - 案内の下書きと宛名一覧（US-18 の一部）、一覧の列、IT10 の持ち越しの返済
@@ -76,6 +78,8 @@ sources:
 全 Bolt の完了条件に、`check`・関係する E2E・`postgresTest`、SonarQube の Quality Gate、Bolt の計画の「結果」の記録、マニュアルと付録 B の該当箇所の確認（T33、T39）、新しい URL の認可Test と画面の権限の追加（T37）、個人情報（氏名・住所）を画面以外に出さないこと（IT7 Q11）を含めます。
 
 ## 決定が必要な項目
+
+2026-12-17 に、開発者が計画全体を承認しました。Q30〜Q32 と ADR（C・I）は、下の推奨のとおりに進めます。専務の回答が必要な Q31・Q32 は、回答が推奨と違えば 57-1 の前に直します。下書きの表を足すスキーマ変更は、57-1 の着手前に、別途承認を受けます。
 
 | # | 内容 | 推奨 | 決める人 | 必要な Bolt |
 | :--- | :--- | :--- | :--- | :--- |
@@ -220,6 +224,7 @@ Print --> List : 戻る
 | 日付 | 更新内容 | 更新者 |
 | :--- | :--- | :--- |
 | 2026-12-17 | 初版（案） | claude-code/claude-sonnet-5-5 |
+| 2026-12-17 | 開発者が承認。GitHub の Milestone IT11 を作り、Issue #20（US-18）を割り当てた | claude-code/claude-sonnet-5-5 |
 
 ## 関連文書
 
