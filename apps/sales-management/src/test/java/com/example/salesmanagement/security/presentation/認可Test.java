@@ -49,6 +49,7 @@ class 認可Test {
             new 要求("POST", "/customers/CST000001/gifts", "顧客"),
             new 要求("POST", "/customers/CST000001/gifts/1", "顧客"),
             new 要求("POST", "/customers/CST000001/gifts/1/disable", "顧客"),
+            new 要求("POST", "/customers/CST000001/gifts/1/enable", "顧客"),
             new 要求("GET", "/proposals", "提案"),
             new 要求("POST", "/proposals", "提案"),
             new 要求("POST", "/proposals/PR0/reactions", "提案"),

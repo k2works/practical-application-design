@@ -57,7 +57,7 @@ class 売上画面Test {
                         .param("csv", "too-large"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString(
-                        "販売ごとの明細は 10,000 行を超えるため出力できません。期間を短くして、もう一度押してください")));
+                        "販売ごとの明細は 10,000 行を超えるため出力できません。期間を短くして「表示する」を押してから、もう一度出力してください")));
     }
 
     @Test

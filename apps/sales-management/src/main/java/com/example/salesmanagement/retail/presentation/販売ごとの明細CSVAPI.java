@@ -61,7 +61,7 @@ public class 販売ごとの明細CSVAPI {
     private static ResponseEntity<byte[]> 売上の画面へ戻す(集計期間 期間) {
         return ResponseEntity.status(HttpStatus.FOUND)
                 .header(HttpHeaders.LOCATION,
-                        "/sales-dashboard?from=" + 期間.開始() + "&to=" + 期間.終了() + "&csv=too-large")
+                        "/sales-dashboard?from=" + 期間.開始() + "&to=" + 期間.終了() + "&unit=range&csv=too-large")
                 .build();
     }
 

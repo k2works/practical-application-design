@@ -66,7 +66,8 @@ class 案内可否画面Test {
 
         mockMvc.perform(get("/customers/" + 番号))
                 .andExpect(content().string(Matchers.containsString("案内：不可")));
-        mockMvc.perform(post("/customers/" + 番号 + "/guidance").with(csrf()).param("value", "可"))
+        mockMvc.perform(post("/customers/" + 番号 + "/guidance").with(csrf()).param("value", "可")
+                        .param("confirmed", "yes"))
                 .andExpect(status().isFound())
                 .andExpect(redirectedUrl("/customers/" + 番号));
         mockMvc.perform(get("/customers/" + 番号))
@@ -74,8 +75,30 @@ class 案内可否画面Test {
     }
 
     @Test
+    void 可にするときは希望の確認が要り_不可にするときは要らない() throws Exception {
+        String 番号 = 顧客を登録する();
+
+        mockMvc.perform(get("/customers/" + 番号))
+                .andExpect(content().string(Matchers.containsString("name=\"confirmed\"")));
+        mockMvc.perform(post("/customers/" + 番号 + "/guidance").with(csrf()).param("value", "可"))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(get("/customers/" + 番号))
+                .andExpect(content().string(Matchers.containsString("案内：不可")));
+
+        mockMvc.perform(post("/customers/" + 番号 + "/guidance").with(csrf()).param("value", "可")
+                        .param("confirmed", "yes"));
+        mockMvc.perform(get("/customers/" + 番号))
+                .andExpect(content().string(Matchers.not(Matchers.containsString("name=\"confirmed\""))));
+        mockMvc.perform(post("/customers/" + 番号 + "/guidance").with(csrf()).param("value", "不可"))
+                .andExpect(status().isFound());
+        mockMvc.perform(get("/customers/" + 番号))
+                .andExpect(content().string(Matchers.containsString("案内：不可")));
+    }
+
+    @Test
     void 存在しない顧客の変更は404() throws Exception {
-        mockMvc.perform(post("/customers/CST999999/guidance").with(csrf()).param("value", "可"))
+        mockMvc.perform(post("/customers/CST999999/guidance").with(csrf()).param("value", "可")
+                        .param("confirmed", "yes"))
                 .andExpect(status().isNotFound());
     }
 
@@ -83,7 +106,8 @@ class 案内可否画面Test {
     void 変更の監査に氏名は残らない() throws Exception {
         String 番号 = 顧客を登録する();
 
-        mockMvc.perform(post("/customers/" + 番号 + "/guidance").with(csrf()).param("value", "可"));
+        mockMvc.perform(post("/customers/" + 番号 + "/guidance").with(csrf()).param("value", "可")
+                        .param("confirmed", "yes"));
 
         Integer 件数 = jdbc.queryForObject(
                 "SELECT count(*) FROM \"監査ログデータ\" WHERE \"レコードID\" = ? AND \"備考\" LIKE '%変更 次郎%'",

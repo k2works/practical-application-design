@@ -18,7 +18,8 @@
   <header th:replace="~{security/menu :: menu}"></header>
   <main>
     <h1>ギフト送付先</h1>
-    <p>顧客番号：<span th:text="${customerNumber}"></span>（有効な送付先は 10 件までです）</p>
+    <p><strong th:if="${!customerName.isEmpty()}" th:text="${customerName} + ' 様'"></strong> 顧客番号：<span th:text="${customerNumber}"></span></p>
+    <p>有効な送付先：<span th:text="${activeCount}"></span> 件 / <span th:text="${limit}"></span> 件まで</p>
     <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
     <p th:if="${gifts.isEmpty()}">ギフト送付先はまだありません。</p>
     <table th:unless="${gifts.isEmpty()}">
@@ -43,6 +44,17 @@
         </tr>
       </tbody>
     </table>
+    <section th:unless="${disabledGifts.isEmpty()}">
+      <h2>使わなくした送付先</h2>
+      <ul>
+        <li th:each="送付先 : ${disabledGifts}">
+          <span th:text="${送付先.宛名().値()} + '（' + ${送付先.住所().値()} + '）'"></span>
+          <form th:action="@{/customers/{n}/gifts/{s}/enable(n=${customerNumber},s=${送付先.番号()})}" method="post" style="display:inline">
+            <button type="submit">戻す</button>
+          </form>
+        </li>
+      </ul>
+    </section>
     <h2>送付先を足す</h2>
     <form th:action="@{/customers/{n}/gifts(n=${customerNumber})}" th:object="${input}" method="post">
       <label>宛名 <input type="text" th:field="*{name}" maxlength="100" autocomplete="off"></label>

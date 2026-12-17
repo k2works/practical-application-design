@@ -2,7 +2,9 @@ package com.example.salesmanagement.customer.presentation;
 
 import com.example.salesmanagement.customer.application.ギフト送付先の照会;
 import com.example.salesmanagement.customer.application.ギフト送付先の管理;
+import com.example.salesmanagement.customer.domain.ギフト送付先の集まり;
 import com.example.salesmanagement.shared.業務ルール違反;
+import com.example.salesmanagement.shared.顧客の氏名の照会;
 import com.example.salesmanagement.shared.顧客番号;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
@@ -28,10 +30,12 @@ public class ギフト送付先画面 {
 
     private final ギフト送付先の照会 照会;
     private final ギフト送付先の管理 管理;
+    private final 顧客の氏名の照会 氏名照会;
 
-    public ギフト送付先画面(ギフト送付先の照会 照会, ギフト送付先の管理 管理) {
+    public ギフト送付先画面(ギフト送付先の照会 照会, ギフト送付先の管理 管理, 顧客の氏名の照会 氏名照会) {
         this.照会 = 照会;
         this.管理 = 管理;
+        this.氏名照会 = 氏名照会;
     }
 
     @GetMapping
@@ -49,6 +53,11 @@ public class ギフト送付先画面 {
     public String 直す(@PathVariable String number, @PathVariable int seq,
             @ModelAttribute(入力の名前) ギフト送付先の入力 入力, Model model) {
         return 変える(number, model, 行へ戻す(model, seq, 入力), () -> 管理.直す(new 顧客番号(number), seq, 入力.送付先にする()));
+    }
+
+    @PostMapping("/{seq}/enable")
+    public String 戻す(@PathVariable String number, @PathVariable int seq, Model model) {
+        return 変える(number, model, 足す欄へ戻す(model, ギフト送付先の入力.空()), () -> 管理.戻す(new 顧客番号(number), seq));
     }
 
     @PostMapping("/{seq}/disable")
@@ -88,7 +97,13 @@ public class ギフト送付先画面 {
     private String 一覧を出す(String number, Model model) {
         try {
             model.addAttribute("customerNumber", number);
-            model.addAttribute("gifts", 照会.開く(new 顧客番号(number)).有効なもの().全部());
+            ギフト送付先の集まり 今 = 照会.開く(new 顧客番号(number));
+            model.addAttribute("gifts", 今.有効なもの().全部());
+            model.addAttribute("disabledGifts", 今.無効なもの().全部());
+            model.addAttribute("activeCount", 今.有効な件数());
+            model.addAttribute("limit", ギフト送付先の集まり.上限);
+            // 氏名は、表示のためだけに取る（保存せず、ログ・監査の備考にも書かない）
+            model.addAttribute("customerName", 氏名照会.氏名(new 顧客番号(number)).orElse(""));
         } catch (業務ルール違反 違反) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, 違反.getMessage(), 違反);
         }

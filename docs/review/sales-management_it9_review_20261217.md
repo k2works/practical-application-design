@@ -4,7 +4,7 @@ title: "IT9 コードレビュー"
 description: "IT9（Bolt 51-1〜53-2）の 5 視点のレビューの統合と、対応の方針。"
 tags: [review, it9]
 status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T23:51:39Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T00:16:38Z }
 sources:
   - id: iteration-plan-9
     resource: /development/iteration_plan-9.md
@@ -30,6 +30,10 @@ sources:
 | 5 | 登録した直後に、ギフト送付先へ進む導線が無い（設計にはある） | technical-writer（高） | 登録の完了の文に、顧客の詳細へのリンクを置いた。設計書の注を直した |
 | 6 | 付録 B にギフト送付先のメッセージが無い。03 章が文を略している | technical-writer（中） | 付録 B に B.7 と早見表を足し、03 章に全文を書いた |
 | 7 | ER 図に `有効` が無く、作っていない列がある。UI 設計の IT3 の注と上限超えの記述が古い | architect、technical-writer（中） | 直した |
+
+## 持ち越しのうち、クローズ前に直したもの（Bolt 53-1-1）
+
+A（戻す）、B（案内を「可」にする確認）、C（氏名と件数の表示）、G（戻り先の単位と文言）、E のうち使われないメソッドの削除。ほかは、下の表のとおり IT10 に残す。
 
 ## 持ち越し（IT10 の候補）
 

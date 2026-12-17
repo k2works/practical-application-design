@@ -18,6 +18,10 @@ public record ギフト送付先の集まり(List<ギフト送付先> 全部) {
         return new ギフト送付先の集まり(全部.stream().filter(ギフト送付先::有効).toList());
     }
 
+    public ギフト送付先の集まり 無効なもの() {
+        return new ギフト送付先の集まり(全部.stream().filter(送付先 -> !送付先.有効()).toList());
+    }
+
     public int 有効な件数() {
         return 有効なもの().全部().size();
     }

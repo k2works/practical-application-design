@@ -34,6 +34,14 @@
         "バージョン" = "バージョン" + 1, "更新日時" = CURRENT_TIMESTAMP, "更新者" = #{操作者}
     WHERE "取引先コード" = #{顧客} AND "顧客枝番" = '00' AND "出荷先番号" = #{行.番号} AND "有効" = TRUE
   </update>
+  <!-- 戻すときも、有効な件数の上限を同じ文の中で確かめる。 -->
+  <update id="戻す">
+    UPDATE "出荷先マスタ"
+    SET "有効" = TRUE, "バージョン" = "バージョン" + 1, "更新日時" = CURRENT_TIMESTAMP, "更新者" = #{操作者}
+    WHERE "取引先コード" = #{顧客} AND "顧客枝番" = '00' AND "出荷先番号" = #{番号} AND "有効" = FALSE
+      AND (SELECT COUNT(*) FROM "出荷先マスタ" t
+           WHERE t."取引先コード" = #{顧客} AND t."顧客枝番" = '00' AND t."有効" = TRUE) &lt; #{上限}
+  </update>
   <update id="無効にする">
     UPDATE "出荷先マスタ"
     SET "有効" = FALSE, "バージョン" = "バージョン" + 1, "更新日時" = CURRENT_TIMESTAMP, "更新者" = #{操作者}

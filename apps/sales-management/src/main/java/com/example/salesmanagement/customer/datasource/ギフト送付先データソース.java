@@ -43,6 +43,11 @@ public class ギフト送付先データソース implements ギフト送付先�
     }
 
     @Override
+    public boolean 戻す(顧客番号 顧客, int 番号) {
+        return mapper.戻す(顧客.値(), 番号, 操作者.ログインID(), ギフト送付先の集まり.上限) > 0;
+    }
+
+    @Override
     public boolean 無効にする(顧客番号 顧客, int 番号) {
         return mapper.無効にする(顧客.値(), 番号, 操作者.ログインID()) > 0;
     }

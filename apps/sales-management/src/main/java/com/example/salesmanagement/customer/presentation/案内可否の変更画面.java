@@ -24,9 +24,15 @@ public class 案内可否の変更画面 {
     }
 
     @PostMapping("/{number}/guidance")
-    public String 変える(@PathVariable String number, @RequestParam String value) {
+    public String 変える(@PathVariable String number, @RequestParam String value,
+            @RequestParam(required = false) String confirmed) {
+        案内可否 新しい値 = 案内可否.から(value);
+        // 案内を「可」にするのは、お客さんが望んだと確かめたときだけ（断った人に案内が届かないように）
+        if (新しい値 == 案内可否.可 && !"yes".equals(confirmed)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "案内を可にするには、お客さんの希望の確認が要ります");
+        }
         try {
-            変更.変える(new 顧客番号(number), 案内可否.から(value));
+            変更.変える(new 顧客番号(number), 新しい値);
         } catch (業務ルール違反 違反) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, 違反.getMessage(), 違反);
         }

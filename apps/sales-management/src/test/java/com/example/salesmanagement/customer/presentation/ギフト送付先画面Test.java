@@ -86,6 +86,40 @@ class ギフト送付先画面Test {
     }
 
     @Test
+    void 氏名と有効な件数を出す() throws Exception {
+        String 番号 = 顧客を登録する();
+        mockMvc.perform(足す(番号, "山田 花子", "東京都", "0312345678"));
+
+        mockMvc.perform(get("/customers/" + 番号 + "/gifts"))
+                .andExpect(content().string(Matchers.containsString("送付先 画面 様")))
+                .andExpect(content().string(Matchers.containsString("有効な送付先：<span>1</span> 件 / <span>10</span> 件まで")));
+    }
+
+    @Test
+    void 使わなくした送付先は一覧にあり_戻せる_上限なら戻せない() throws Exception {
+        String 番号 = 顧客を登録する();
+        mockMvc.perform(足す(番号, "旧 宛名", "旧住所", "0312345678"));
+        mockMvc.perform(post("/customers/" + 番号 + "/gifts/1/disable").with(csrf()));
+
+        mockMvc.perform(get("/customers/" + 番号 + "/gifts"))
+                .andExpect(content().string(Matchers.containsString("使わなくした送付先")))
+                .andExpect(content().string(Matchers.containsString("旧 宛名（旧住所）")));
+        mockMvc.perform(post("/customers/" + 番号 + "/gifts/1/enable").with(csrf()))
+                .andExpect(redirectedUrl("/customers/" + 番号 + "/gifts"));
+        mockMvc.perform(get("/customers/" + 番号 + "/gifts"))
+                .andExpect(content().string(Matchers.not(Matchers.containsString("使わなくした送付先"))));
+
+        // 有効が 10 件のときは戻せない
+        mockMvc.perform(post("/customers/" + 番号 + "/gifts/1/disable").with(csrf()));
+        for (int i = 0; i < 10; i++) {
+            mockMvc.perform(足す(番号, "宛名" + i, "住所" + i, "0312345678"));
+        }
+        mockMvc.perform(post("/customers/" + 番号 + "/gifts/1/enable").with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("ギフト送付先は 10 件までです")));
+    }
+
+    @Test
     void 直すと内容が変わり無効にすると一覧から消える() throws Exception {
         String 番号 = 顧客を登録する();
         mockMvc.perform(足す(番号, "旧 宛名", "旧住所", "0312345678"));
@@ -99,7 +133,8 @@ class ギフト送付先画面Test {
         mockMvc.perform(post("/customers/" + 番号 + "/gifts/1/disable").with(csrf()))
                 .andExpect(redirectedUrl("/customers/" + 番号 + "/gifts"));
         mockMvc.perform(get("/customers/" + 番号 + "/gifts"))
-                .andExpect(content().string(Matchers.not(Matchers.containsString("新 宛名"))));
+                .andExpect(content().string(Matchers.not(Matchers.containsString("value=\"新 宛名\""))))
+                .andExpect(content().string(Matchers.containsString("使わなくした送付先")));
     }
 
     @Test

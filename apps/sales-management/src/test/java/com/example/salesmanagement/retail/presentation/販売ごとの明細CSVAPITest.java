@@ -136,7 +136,8 @@ class 販売ごとの明細CSVAPITest {
 
         mockMvc.perform(get("/api/v1/sales/sale-details.csv" + 期間).accept("text/html"))
                 .andExpect(status().isFound())
-                .andExpect(header().string("Location", "/sales-dashboard?from=" + 日 + "&to=" + 日 + "&csv=too-large"));
+                .andExpect(header().string("Location",
+                        "/sales-dashboard?from=" + 日 + "&to=" + 日 + "&unit=range&csv=too-large"));
         mockMvc.perform(get("/api/v1/sales/sale-details.csv" + 期間))
                 .andExpect(status().isUnprocessableContent());
     }

@@ -34,6 +34,7 @@ final class 画面の権限 {
             post("/customers/*/gifts", 操作.顧客),
             post("/customers/*/gifts/*", 操作.顧客),
             post("/customers/*/gifts/*/disable", 操作.顧客),
+            post("/customers/*/gifts/*/enable", 操作.顧客),
             post("/products", 操作.商品の管理),
             post("/products/**", 操作.商品の管理),
             get("/gift-sets", 操作.商品の管理),
