@@ -128,10 +128,26 @@ class 案内対象の抽出Test {
         案内対象の抽出結果 結果 = 全員が案内可の抽出(700).抽出する(条件);
 
         assertThat(結果.件数()).isEqualTo(700);
-        assertThat(結果.顧客()).hasSize(案内対象の抽出.一覧の上限);
+        assertThat(結果.顧客()).hasSize(案内対象の抽出.既定の一覧の上限);
         assertThat(結果.上限を超えた()).isTrue();
     }
 
+    @Test
+    void 一覧の上限は_差し替えられ_超えたら一覧を切る() {
+        案内対象の抽出結果 超え = 上限つきの抽出(5, 3).抽出する(条件);
+        案内対象の抽出結果 ちょうど = 上限つきの抽出(3, 3).抽出する(条件);
+
+        assertThat(超え.件数()).isEqualTo(5);
+        assertThat(超え.顧客()).hasSize(3);
+        assertThat(超え.上限を超えた()).isTrue();
+        assertThat(ちょうど.顧客()).hasSize(3);
+        assertThat(ちょうど.上限を超えた()).isFalse();
+    }
+
+    @Test
+    void 一覧の上限の既定は500() {
+        assertThat(全員が案内可の抽出(1).一覧の上限()).isEqualTo(500);
+    }
     @Test
     void ちょうど500件なら全部出し_501件なら500件に切る() {
         案内対象の抽出結果 ちょうど = 全員が案内可の抽出(500).抽出する(条件);
@@ -223,6 +239,10 @@ class 案内対象の抽出Test {
                 候補 -> new 案内可の顧客の集まり(候補.stream().map(番号 -> new 案内可の顧客(番号, "氏名")).toList()));
     }
 
+    private static 案内対象の抽出 上限つきの抽出(int 件数, int 上限) {
+        return new 案内対象の抽出(new 購買の候補(肉の商品, 購買の条件 -> 番号の一覧(IntStream.rangeClosed(1, 件数).toArray()), 時計),
+                候補 -> new 案内可の顧客の集まり(候補.stream().map(番号 -> new 案内可の顧客(番号, "氏名")).toList()), 記録なし, 上限);
+    }
     private static 商品コードの一覧 商品(String 分類, int 件数) {
         String 接頭 = "GIFT".equals(分類) ? "GIFT" : "MEAT";
         return new 商品コードの一覧(IntStream.rangeClosed(1, 件数).mapToObj(n -> new 商品コード(接頭 + "-" + n)).toList());

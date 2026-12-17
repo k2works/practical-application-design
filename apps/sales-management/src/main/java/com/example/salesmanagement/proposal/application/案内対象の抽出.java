@@ -15,6 +15,8 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 /**
@@ -24,8 +26,8 @@ import org.springframework.stereotype.Service;
 @Service
 public class 案内対象の抽出 {
 
-    /** 一覧に出す件数の上限（IT10 Q28）。超えたら、件数だけを示す。 */
-    public static final int 一覧の上限 = 500;
+    /** 一覧に出す件数の上限の既定（IT10 Q28）。超えたら、件数だけを示す。設定（sales.proposal.list-limit）で差し替えられる。 */
+    public static final int 既定の一覧の上限 = 500;
 
     /** 案内可の窓口へ 1 回に渡す候補の数。引数の上限の内に収める。 */
     static final int 照会の分割 = 1_000;
@@ -33,11 +35,24 @@ public class 案内対象の抽出 {
     private final 購買の候補 購買の候補;
     private final 案内可の顧客の照会 案内可;
     private final 監査の記録 監査;
+    private final int 上限;
 
-    public 案内対象の抽出(購買の候補 購買の候補, 案内可の顧客の照会 案内可, 監査の記録 監査) {
+    @Autowired
+    public 案内対象の抽出(購買の候補 購買の候補, 案内可の顧客の照会 案内可, 監査の記録 監査,
+            @Value("${sales.proposal.list-limit:500}") int 上限) {
         this.購買の候補 = 購買の候補;
         this.案内可 = 案内可;
         this.監査 = 監査;
+        this.上限 = 上限;
+    }
+
+    public 案内対象の抽出(購買の候補 購買の候補, 案内可の顧客の照会 案内可, 監査の記録 監査) {
+        this(購買の候補, 案内可, 監査, 既定の一覧の上限);
+    }
+
+    /** 一覧に出す件数の上限。 */
+    public int 一覧の上限() {
+        return 上限;
     }
 
     /** 条件を指定して抽出する。抽出したことと件数だけを、監査に 1 回残す。 */
@@ -65,7 +80,7 @@ public class 案内対象の抽出 {
                 .flatMap(範囲 -> 案内可.絞る(範囲).顧客().stream())
                 .map(顧客 -> 抽出された顧客(顧客, 実績.get(顧客.顧客番号())))
                 .toList();
-        return new 案内対象の抽出結果(案内可の顧客.size(), 案内可の顧客.stream().limit(一覧の上限).toList());
+        return new 案内対象の抽出結果(案内可の顧客.size(), 案内可の顧客.stream().limit(上限).toList());
     }
 
     private static 抽出された顧客 抽出された顧客(案内可の顧客 顧客, 購買の実績 実績) {

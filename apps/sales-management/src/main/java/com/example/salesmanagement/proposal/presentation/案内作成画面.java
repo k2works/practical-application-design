@@ -13,7 +13,6 @@ import com.example.salesmanagement.shared.顧客番号;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -65,9 +64,14 @@ public class 案内作成画面 {
 
     /** 保存した下書きを開く。条件で抽出し直し（監査は残さない）、除外を重ねる。 */
     private ModelAndView 再開する(String 番号, Model model) {
-        下書きを開いて文面を載せる(model, 番号).ifPresentOrElse(
-                開いた -> 再開した結果を載せる(model, 開いた, 番号),
-                () -> 枠を載せる(model, new 案内抽出の入力(Map.of())));
+        try {
+            案内の下書き 開いた = 下書き.開く(new 案内下書き番号(番号));
+            保存の欄に載せる(model, 開いた, 番号);
+            再開した結果を載せる(model, 開いた, 番号);
+        } catch (業務ルール違反 違反) {
+            model.addAttribute(誤りの欄, 違反.getMessage());
+            枠を載せる(model, new 案内抽出の入力(Map.of()));
+        }
         return new ModelAndView(画面, model.asMap());
     }
 
@@ -130,32 +134,28 @@ public class 案内作成画面 {
     private void 枠を載せる(Model model, 案内抽出の入力 入力) {
         model.addAttribute("input", 入力);
         model.addAttribute("categories", 商品区分.values());
-        model.addAttribute("limit", 案内対象の抽出.一覧の上限);
+        model.addAttribute("limit", 抽出.一覧の上限());
         model.addAttribute("hiddenConditions", 入力.条件の値());
     }
 
-    /** 下書きの番号がついているとき、保存した件名・本文を、保存の欄に戻す。 */
+    /** 下書きの番号がついているとき、保存した件名・本文を、保存の欄に戻す。開けなければ、理由を画面に出す。 */
     private void 文面を載せる(Model model, String 番号) {
         if (番号.isEmpty()) {
             return;
         }
-        下書きを開いて文面を載せる(model, 番号);
-    }
-
-    /** 下書きを開き、件名・本文・番号を保存の欄に載せる。開けなければ、理由を画面に出して、空を返す。 */
-    private Optional<案内の下書き> 下書きを開いて文面を載せる(Model model, String 番号) {
         try {
-            案内の下書き 開いた = 下書き.開く(new 案内下書き番号(番号));
-            model.addAttribute(番号の欄, 番号);
-            model.addAttribute(件名の欄, 開いた.件名().値());
-            model.addAttribute(本文の欄, 開いた.本文().値());
-            return Optional.of(開いた);
+            保存の欄に載せる(model, 下書き.開く(new 案内下書き番号(番号)), 番号);
         } catch (業務ルール違反 違反) {
             model.addAttribute(誤りの欄, 違反.getMessage());
-            return Optional.empty();
         }
     }
 
+    /** 開いた下書きの件名・本文・番号を、保存の欄に載せる（model への書き込みだけ）。 */
+    private void 保存の欄に載せる(Model model, 案内の下書き 開いた, String 番号) {
+        model.addAttribute(番号の欄, 番号);
+        model.addAttribute(件名の欄, 開いた.件名().値());
+        model.addAttribute(本文の欄, 開いた.本文().値());
+    }
     private void 抽出して載せる(Model model, 文脈 文脈, boolean 抽出する) {
         try {
             案内抽出条件 条件 = 文脈.入力().条件();

@@ -45,7 +45,6 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -58,7 +57,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 /** S-07 案内作成の、下書きの保存・再開・破棄と、宛名一覧（印刷用）（US-18 の一部）。 */
-@SpringBootTest
+// 宛名一覧は上限を超えると断る。ほかのテストの顧客が積み上がっても落ちないよう、上限を大きくする（共有 DB を書き換えない。IT12 M9）
+@SpringBootTest(properties = "sales.proposal.list-limit=100000")
 @AutoConfigureMockMvc
 @ActiveProfiles("dev")
 @WithMockUser("staff")
@@ -84,12 +84,6 @@ class 案内下書き画面Test {
 
     private final ListAppender<ILoggingEvent> 収集 = new ListAppender<>();
     private final Level 元のレベル = ルートのログ().getLevel();
-
-    /** 宛名一覧は 500 人を超えると断る。ほかのテストの顧客が積み上がっても落ちないよう、毎回、母集団を空にする（IT11 H6）。 */
-    @BeforeEach
-    void 案内の対象を空にする() {
-        jdbc.update("UPDATE \"顧客マスタ\" SET \"案内可否\" = FALSE WHERE \"案内可否\" = TRUE");
-    }
 
     @AfterEach
     void ログの収集をやめる() {
@@ -396,17 +390,18 @@ class 案内下書き画面Test {
         ログを集める();
 
         String 一覧 = mockMvc.perform(get("/campaigns").param("search", "1").param("category", "PROC"))
-                .andReturn().getResponse().getContentAsString();
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         String 宛名 = mockMvc.perform(get("/campaigns/labels").param("category", "PROC"))
-                .andReturn().getResponse().getContentAsString();
-        mockMvc.perform(保存("ログの件名", "本文", 顧客).param("category", "PROC"));
-        mockMvc.perform(get("/campaigns").param("draft", 番号("ログの件名")));
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        mockMvc.perform(保存("ログの件名", "本文", 顧客).param("category", "PROC"))
+                .andExpect(status().is3xxRedirection());
+        mockMvc.perform(get("/campaigns").param("draft", 番号("ログの件名"))).andExpect(status().isOk());
 
         assertThat(一覧).contains(氏名);
         assertThat(宛名).contains(氏名, 電話);
-        assertThat(収集.list).isNotEmpty();
-        assertThat(収集.list.stream().map(ILoggingEvent::getFormattedMessage).collect(Collectors.joining("\n")))
-                .doesNotContain(氏名).doesNotContain(電話);
+        String ログ = 収集.list.stream().map(ILoggingEvent::getFormattedMessage).collect(Collectors.joining("\n"));
+        // 無関係なログだけで通らないよう、この操作の経路（案内の画面）のログが集まっていることを確かめる
+        assertThat(ログ).contains("/campaigns").doesNotContain(氏名).doesNotContain(電話);
     }
 
     private void ログを集める() {
