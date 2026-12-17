@@ -3,7 +3,7 @@ type: Report
 title: "IT12 完了報告書 - 顧客紐づけ率と顧客別の購入実績"
 description: "IT12（Bolt 58-1〜59-2）の達成状況、品質の指標、レビューの結果、残っている課題。"
 tags: [report, it12]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T08:16:30Z }
 sources:
   - id: iteration-plan-12
@@ -12,6 +12,8 @@ sources:
   - id: retrospective-12
     resource: /development/retrospective-12.md
     title: "IT12 ふりかえり"
+verified:
+  - { by: human:k2works, at: 2026-12-17T08:19:33Z }
 ---
 
 # IT12 完了報告書 - 顧客紐づけ率と顧客別の購入実績

@@ -3,12 +3,14 @@ type: Plan
 title: "Bolt 58-1 ステップ計画 - 顧客紐づけ率の核"
 description: "IT12 の Bolt 58-1。期間の販売件数・金額のうち、顧客に紐づいた分の割合を出す読み取りモデル。スキーマの変更はない。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T07:30:36Z }
 sources:
   - id: iteration-plan-12
     resource: /development/iteration_plan-12.md
     title: "IT12 Bolt 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-17T08:19:33Z }
 ---
 
 # Bolt 58-1 ステップ計画 - 顧客紐づけ率の核

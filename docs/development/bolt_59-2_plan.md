@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 59-2 ステップ計画 - 設計 3 文書への反映と計画の食い違いの修正"
 description: "IT12 の Bolt 59-2。US-21 の実装結果を設計 3 文書に反映し、IT12 計画の食い違いを直す。専務の回答は未着のため、取り込みは推奨のまま未確認と記録する。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T08:04:34Z }
 sources:
   - id: iteration-plan-12
@@ -15,6 +15,8 @@ sources:
   - id: bolt-58-3-plan
     resource: /development/bolt_58-3_plan.md
     title: "Bolt 58-3 ステップ計画"
+verified:
+  - { by: human:k2works, at: 2026-12-17T08:19:33Z }
 ---
 
 # Bolt 59-2 ステップ計画 - 設計 3 文書への反映と計画の食い違いの修正

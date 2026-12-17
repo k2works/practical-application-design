@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 58-2 ステップ計画 - 顧客別の購入実績の上位"
 description: "IT12 の Bolt 58-2。期間の顧客別の購入金額・回数を、金額の大きい順に上位 10 件で返す読み取りモデル。氏名は引かない。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T07:39:42Z }
 sources:
   - id: iteration-plan-12
@@ -12,6 +12,8 @@ sources:
   - id: bolt-58-1-plan
     resource: /development/bolt_58-1_plan.md
     title: "Bolt 58-1 ステップ計画"
+verified:
+  - { by: human:k2works, at: 2026-12-17T08:19:33Z }
 ---
 
 # Bolt 58-2 ステップ計画 - 顧客別の購入実績の上位

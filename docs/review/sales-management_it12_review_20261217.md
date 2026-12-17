@@ -3,12 +3,14 @@ type: Report
 title: "IT12 コードレビュー - 顧客紐づけ率と顧客別の購入実績、IT11 持ち越しの返済"
 description: "IT12（Bolt 58-1〜59-2）の 5 視点（プログラマー・テスター・アーキテクト・テクニカルライター・ユーザー代表）のレビューの統合結果と、対応の方針。"
 tags: [review, it12]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T08:16:30Z }
 sources:
   - id: iteration-plan-12
     resource: /development/iteration_plan-12.md
     title: "IT12 Bolt 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-17T08:19:33Z }
 ---
 
 # IT12 コードレビュー

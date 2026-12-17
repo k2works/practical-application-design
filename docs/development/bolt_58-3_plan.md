@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 58-3 ステップ計画 - 売上ダッシュボードへの顧客紐づけの表示"
 description: "IT12 の Bolt 58-3。S-10 に、顧客紐づけ率・顧客別の購入実績の上位・顧客未紐づけの行を出す。氏名は画面だけに出し、監査には件数だけ残す。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T07:52:33Z }
 sources:
   - id: iteration-plan-12
@@ -15,6 +15,8 @@ sources:
   - id: bolt-58-2-plan
     resource: /development/bolt_58-2_plan.md
     title: "Bolt 58-2 ステップ計画"
+verified:
+  - { by: human:k2works, at: 2026-12-17T08:19:33Z }
 ---
 
 # Bolt 58-3 ステップ計画 - 売上ダッシュボードへの顧客紐づけの表示

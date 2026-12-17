@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 59-1 ステップ計画 - IT11 持ち越しの返済（H6・M9・M12・M15・M16・M17）"
 description: "IT12 の Bolt 59-1。IT11 のレビューで持ち越した 6 件を返す。画面の振る舞いは変えず、テストで固定する。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T08:03:10Z }
 sources:
   - id: iteration-plan-12
@@ -12,6 +12,8 @@ sources:
   - id: it11-review
     resource: /review/sales-management_it11_review_20261217.md
     title: "IT11 レビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-17T08:19:33Z }
 ---
 
 # Bolt 59-1 ステップ計画 - IT11 持ち越しの返済

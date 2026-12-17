@@ -3,7 +3,7 @@ type: Report
 title: "IT12 ふりかえり"
 description: "IT12（US-21：顧客紐づけ率と顧客別の購入実績、IT11 の持ち越しの返済）の Keep・Problem・Try と、IT13 への引き継ぎ。"
 tags: [retrospective, it12]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T08:16:30Z }
 sources:
   - id: iteration-plan-12
@@ -12,6 +12,8 @@ sources:
   - id: it12-review
     resource: /review/sales-management_it12_review_20261217.md
     title: "IT12 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-17T08:19:33Z }
 ---
 
 # IT12 ふりかえり
