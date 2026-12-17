@@ -3,12 +3,14 @@ type: Report
 title: "IT10 コードレビュー"
 description: "IT10（Bolt 54-1〜55-2）の 5 視点のレビューの統合と、対応の方針。"
 tags: [review, it10]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T03:20:37Z }
 sources:
   - id: iteration-plan-10
     resource: /development/iteration_plan-10.md
     title: "IT10 Bolt 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-17T05:00:35Z }
 ---
 
 # IT10 コードレビュー
