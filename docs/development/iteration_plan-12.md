@@ -3,7 +3,7 @@ type: Plan
 title: "IT12 Bolt 計画 - 顧客紐づけ率と顧客別実績（US-21）、IT11 の持ち越しの返済"
 description: "IT12（2027-07-15〜07-28）で、US-21（顧客紐づけ率と顧客別の購入実績の上位）を売上ダッシュボードに足し、IT11 のレビューで持ち越した指摘を返す。スキーマの変更はない。"
 tags: [plan, iteration, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T07:07:21Z }
 sources:
   - id: release-plan
@@ -18,6 +18,8 @@ sources:
   - id: user-story
     resource: /requirements/user_story.md
     title: "ユーザーストーリー（US-21）"
+verified:
+  - { by: human:k2works, at: 2026-12-17T07:08:08Z }
 ---
 
 # IT12 Bolt 計画 - 顧客紐づけ率と顧客別実績（US-21）、IT11 の持ち越しの返済
