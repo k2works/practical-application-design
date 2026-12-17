@@ -3,12 +3,14 @@ type: Plan
 title: "Bolt 53-1 ステップ計画 - 上限超えの案内とマニュアルの確認"
 description: "IT9 の Bolt 53-1。販売ごとの明細の上限超えを売上の画面で案内し、マニュアルのキャプチャを直し、顧客の章と付録 B を確かめる。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T23:34:02Z }
 sources:
   - id: iteration-plan-9
     resource: /development/iteration_plan-9.md
     title: "IT9 Bolt 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-17T00:45:18Z }
 ---
 
 # Bolt 53-1 ステップ計画 - 上限超えの案内とマニュアルの確認

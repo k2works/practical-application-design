@@ -3,12 +3,14 @@ type: Plan
 title: "Bolt 53-1-1 ステップ計画 - IT9 レビューの持ち越しの返済"
 description: "IT9 の Bolt 53-1-1。レビューの持ち越しのうち、利用者に関わる A・B・C と、小さな G・E・J を直す。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T00:16:38Z }
 sources:
   - id: review-9
     resource: /review/sales-management_it9_review_20261217.md
     title: "IT9 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-17T00:45:18Z }
 ---
 
 # Bolt 53-1-1 ステップ計画 - IT9 レビューの持ち越しの返済

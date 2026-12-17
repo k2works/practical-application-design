@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 51-2 ステップ計画 - ギフト送付先"
 description: "IT9 の Bolt 51-2。ギフト送付先（宛名・住所・電話番号）を複数登録・編集・無効にでき、変更が監査に残る（US-10 の後半）。新しいテーブル（出荷先マスタ）を足す。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T23:11:14Z }
 sources:
   - id: iteration-plan-9
@@ -12,6 +12,8 @@ sources:
   - id: bolt-51-1
     resource: /development/bolt_51-1_plan.md
     title: "Bolt 51-1 ステップ計画"
+verified:
+  - { by: human:k2works, at: 2026-12-17T00:45:18Z }
 ---
 
 # Bolt 51-2 ステップ計画 - ギフト送付先

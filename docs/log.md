@@ -1,6 +1,21 @@
 # Docs Update Log
 
 ## 2026-12-17
+* **Update**: [release_plan](/development/release_plan.md) を更新（claude-code/claude-sonnet-5-5）
+* **Verification**: [sales-management_it9_review_20261217](/review/sales-management_it9_review_20261217.md) を human:k2works が検証
+* **Verification**: [retrospective-9](/development/retrospective-9.md) を human:k2works が検証
+* **Verification**: [iteration_report-9](/development/iteration_report-9.md) を human:k2works が検証
+* **Verification**: [iteration_plan-9](/development/iteration_plan-9.md) を human:k2works が検証
+* **Verification**: [bolt_53-2_plan](/development/bolt_53-2_plan.md) を human:k2works が検証
+* **Verification**: [bolt_53-1_plan](/development/bolt_53-1_plan.md) を human:k2works が検証
+* **Verification**: [bolt_53-1-1_plan](/development/bolt_53-1-1_plan.md) を human:k2works が検証
+* **Verification**: [bolt_52-2_plan](/development/bolt_52-2_plan.md) を human:k2works が検証
+* **Verification**: [bolt_52-1_plan](/development/bolt_52-1_plan.md) を human:k2works が検証
+* **Verification**: [bolt_51-2_plan](/development/bolt_51-2_plan.md) を human:k2works が検証
+* **Verification**: [bolt_51-1_plan](/development/bolt_51-1_plan.md) を human:k2works が検証
+* **Verification**: [ui_design](/design/ui_design.md) を human:k2works が検証
+* **Verification**: [domain-model](/design/domain-model.md) を human:k2works が検証
+* **Verification**: [data-model](/design/data-model.md) を human:k2works が検証
 * **Update**: [bolt_53-1-1_plan](/development/bolt_53-1-1_plan.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [sales-management_it9_review_20261217](/review/sales-management_it9_review_20261217.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [付録B-トラブルシューティング](/manual/付録B-トラブルシューティング.md) を更新（claude-code/claude-sonnet-5-5）

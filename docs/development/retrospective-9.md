@@ -3,12 +3,14 @@ type: Report
 title: "IT9 ふりかえり"
 description: "IT9 の Keep、Problem、Try と、IT10 への引き継ぎ。"
 tags: [report, iteration, retrospective]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T23:51:39Z }
 sources:
   - id: iteration-plan-9
     resource: /development/iteration_plan-9.md
     title: "IT9 Bolt 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-17T00:45:18Z }
 ---
 
 # IT9 ふりかえり

@@ -3,12 +3,14 @@ type: Report
 title: "IT9 コードレビュー"
 description: "IT9（Bolt 51-1〜53-2）の 5 視点のレビューの統合と、対応の方針。"
 tags: [review, it9]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T00:16:38Z }
 sources:
   - id: iteration-plan-9
     resource: /development/iteration_plan-9.md
     title: "IT9 Bolt 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-17T00:45:18Z }
 ---
 
 # IT9 コードレビュー

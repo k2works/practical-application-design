@@ -3,7 +3,7 @@ type: Plan
 title: "IT9 Bolt 計画 - 案内可否とギフト送付先、IT8 の持ち越しの返済"
 description: "IT9（2027-06-03〜06-16）で、US-10（案内可否とギフト送付先）を入れ、IT8 のレビューで持ち越した指摘と権限テストの漏れを返し、導入の準備を進めるための Bolt 計画。"
 tags: [plan, iteration, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T21:48:44Z }
 sources:
   - id: release-plan
@@ -18,6 +18,8 @@ sources:
   - id: user-story
     resource: /requirements/user_story.md
     title: "ユーザーストーリー（US-10）"
+verified:
+  - { by: human:k2works, at: 2026-12-17T00:45:18Z }
 ---
 
 # IT9 Bolt 計画 - 案内可否とギフト送付先、IT8 の持ち越しの返済

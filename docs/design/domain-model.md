@@ -3,7 +3,7 @@ type: Design
 title: "ドメインモデル設計 - B 社 販売管理システム"
 description: "B 社 販売管理システムの Phase 1（商品・顧客・店頭販売・提案と案内・売上・利用者と監査）のドメインモデル。ユビキタス言語、コトを軸にした集約、値オブジェクト、区分オブジェクト、Rule と Policy、リポジトリのインターフェースを、オブジェクト指向開発ガイドに沿って定める。"
 tags: [design, domain-model, object-oriented]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T23:11:14Z }
 sources:
   - id: requirements
@@ -21,6 +21,8 @@ sources:
   - id: oo-guide
     resource: /reference/オブジェクト指向開発ガイド.md
     title: "オブジェクト指向開発ガイド"
+verified:
+  - { by: human:k2works, at: 2026-12-17T00:45:18Z }
 ---
 
 # ドメインモデル設計 - B 社 販売管理システム

@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 53-2 ステップ計画 - 導入の準備の更新（人の実施）"
 description: "IT9 の Bolt 53-2。実機の確認の手順に IT9 の変更を足し、訓練の環境と片付けを決める案を書き、件数の見積もりを平常と繁忙期の両方で更新する。実施は人が行う。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T23:34:59Z }
 sources:
   - id: bolt-50-1
@@ -18,6 +18,8 @@ sources:
   - id: operation
     resource: /design/operation.md
     title: "運用要件定義"
+verified:
+  - { by: human:k2works, at: 2026-12-17T00:45:18Z }
 ---
 
 # Bolt 53-2 ステップ計画 - 導入の準備の更新（人の実施）

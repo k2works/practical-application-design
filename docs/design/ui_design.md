@@ -3,7 +3,7 @@ type: Design
 title: "UI 設計 - B 社 販売管理システム"
 description: "B 社 販売管理システム Phase 1 の画面一覧、画面遷移、画面イメージ、インタラクション設計。店頭販売のタブレット画面を中心に、タスク単位の画面にし、画面項目をドメインモデルの構成と用語に合わせる。"
 tags: [design, ui, object-oriented]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T00:16:38Z }
 sources:
   - id: requirements
@@ -27,6 +27,8 @@ sources:
   - id: oo-guide
     resource: /reference/オブジェクト指向開発ガイド.md
     title: "オブジェクト指向開発ガイド"
+verified:
+  - { by: human:k2works, at: 2026-12-17T00:45:18Z }
 ---
 
 # UI 設計 - B 社 販売管理システム

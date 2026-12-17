@@ -3,12 +3,14 @@ type: Plan
 title: "Bolt 52-1 ステップ計画 - 権限の返済"
 description: "IT9 の Bolt 52-1。画面の権限の各行に認可Test の要求があることを機械で確かめ（T37）、停止した利用者の確認を全 URL に広げる（K）。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T23:17:25Z }
 sources:
   - id: iteration-plan-9
     resource: /development/iteration_plan-9.md
     title: "IT9 Bolt 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-17T00:45:18Z }
 ---
 
 # Bolt 52-1 ステップ計画 - 権限の返済

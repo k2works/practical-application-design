@@ -3,12 +3,14 @@ type: Plan
 title: "Bolt 51-1 ステップ計画 - 案内可否"
 description: "IT9 の Bolt 51-1。顧客に案内可否を持たせ、登録で選び、詳細で変更でき、変更が監査に残る（US-10 の前半）。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T22:52:04Z }
 sources:
   - id: iteration-plan-9
     resource: /development/iteration_plan-9.md
     title: "IT9 Bolt 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-17T00:45:18Z }
 ---
 
 # Bolt 51-1 ステップ計画 - 案内可否

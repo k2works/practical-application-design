@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 52-2 ステップ計画 - コードの返済"
 description: "IT9 の Bolt 52-2。IT8 のレビューの持ち越し C・D・E・G（紙の控えの直書き、前期比の表示、氏名の照会の使い手、顧客を確かめるの不正入力）を返す。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T23:25:39Z }
 sources:
   - id: iteration-plan-9
@@ -12,6 +12,8 @@ sources:
   - id: review-8
     resource: /review/sales-management_it8_review_20261217.md
     title: "IT8 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-17T00:45:18Z }
 ---
 
 # Bolt 52-2 ステップ計画 - コードの返済

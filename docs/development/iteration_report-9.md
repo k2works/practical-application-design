@@ -3,12 +3,14 @@ type: Report
 title: "IT9 完了報告書 - 案内可否とギフト送付先"
 description: "IT9 の達成状況、品質の指標、レビューの結果、残っている課題。"
 tags: [report, iteration]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T23:51:39Z }
 sources:
   - id: iteration-plan-9
     resource: /development/iteration_plan-9.md
     title: "IT9 Bolt 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-17T00:45:18Z }
 ---
 
 # IT9 完了報告書 - 案内可否とギフト送付先

@@ -3,7 +3,7 @@ type: Design
 title: "データモデル設計 - B 社 販売管理システム"
 description: "B 社 販売管理システム Phase 1 のデータモデル。『実践データベース設計』第 2 部（販売管理システム）の設計規約（日本語テーブル名・ヘッダ明細・赤黒処理・採番・監査カラム・変更履歴）に準拠し、計量売り・温度帯・販路別価格・顧客識別・提案と案内・取消といった B 社の要件を取り込む。"
 tags: [design, data-model, database]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T23:51:39Z }
 sources:
   - id: requirements
@@ -24,6 +24,8 @@ sources:
   - id: oo-guide
     resource: /reference/オブジェクト指向開発ガイド.md
     title: "オブジェクト指向開発ガイド"
+verified:
+  - { by: human:k2works, at: 2026-12-17T00:45:18Z }
 ---
 
 # データモデル設計 - B 社 販売管理システム
