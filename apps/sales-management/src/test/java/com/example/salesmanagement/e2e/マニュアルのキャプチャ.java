@@ -177,6 +177,7 @@ class マニュアルのキャプチャ {
         String 商品 = 商品を登録する("ハム（見本）");
         販売の仕込み.仕込む(jdbc, 商品, LocalDateTime.now(時計));
         販売の仕込み.仕込む(jdbc, 商品, LocalDateTime.now(時計).minusDays(1));
+        売上の見本を仕込む(商品, "見本 売上", "M-SALES-1");
         撮る("senmu", page -> {
             撮影(page, "/products", "02-products.png");
             撮影(page, "/users", "06-users.png");
@@ -229,6 +230,19 @@ class マニュアルのキャプチャ {
         try {
             送付先の管理.足す(new 顧客番号(顧客), new ギフト送付先(
                     0, new 宛名("見本 宛名"), new 住所("東京都千代田区（見本）1-1"), new 電話番号("0312345678"), true));
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+    }
+
+    /** 顧客に紐づいた販売の見本。案内可にはしない（案内の画面の見本に混ざらないようにする）。氏名はダミー。 */
+    private void 売上の見本を仕込む(String 商品, String 氏名, String 会員) {
+        SecurityContextHolder.getContext().setAuthentication(
+                UsernamePasswordAuthenticationToken.authenticated("senmu", "n/a", List.of()));
+        try {
+            顧客番号 番号 = 顧客登録.登録する(new 顧客名(氏名), new 顧客識別(null, new 会員番号(会員))).顧客番号();
+            確定.確定する(UUID.randomUUID(), new 下書き(List.of(new 下書きの行(new 商品コード(商品), 1))),
+                    new 会計の付帯(番号, null));
         } finally {
             SecurityContextHolder.clearContext();
         }

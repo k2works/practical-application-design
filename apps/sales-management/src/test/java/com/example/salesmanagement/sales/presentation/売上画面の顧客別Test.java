@@ -1,0 +1,141 @@
+package com.example.salesmanagement.sales.presentation;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.example.salesmanagement.customer.application.顧客の登録;
+import com.example.salesmanagement.customer.domain.会員番号;
+import com.example.salesmanagement.customer.domain.顧客識別;
+import com.example.salesmanagement.customer.domain.顧客名;
+import com.example.salesmanagement.product.application.商品の登録;
+import com.example.salesmanagement.product.domain.単価;
+import com.example.salesmanagement.product.domain.取扱区分;
+import com.example.salesmanagement.product.domain.商品の内容;
+import com.example.salesmanagement.product.domain.商品区分;
+import com.example.salesmanagement.product.domain.商品名;
+import com.example.salesmanagement.product.domain.温度帯;
+import com.example.salesmanagement.product.domain.税の扱い;
+import com.example.salesmanagement.shared.円未満の丸め方;
+import com.example.salesmanagement.shared.税区分;
+import com.example.salesmanagement.shared.税率区分;
+import com.example.salesmanagement.shared.販売単位;
+import com.example.salesmanagement.shared.金額;
+import com.example.salesmanagement.testsupport.販売の仕込み;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.UUID;
+import org.hamcrest.Matchers;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+
+/**
+ * 売上ダッシュボード（S-10）の、顧客紐づけ率と顧客別の購入実績の上位（US-21、Bolt 58-3）。
+ * 氏名は画面だけに出し、監査の備考には出さない（Q35、IT7 Q11）。期間は、テストごとに固有にして母集団を固定する（T53）。
+ */
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("dev")
+@WithMockUser("senmu")
+class 売上画面の顧客別Test {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private 商品の登録 商品登録;
+
+    @Autowired
+    private 顧客の登録 顧客登録;
+
+    @Autowired
+    private JdbcTemplate jdbc;
+
+    @Test
+    void 販売がない期間は_率がなく_紐づいた販売がないと伝える() throws Exception {
+        mockMvc.perform(get("/sales-dashboard").param("unit", "day").param("date", "2044-01-05"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("顧客紐づけ率")))
+                .andExpect(content().string(Matchers.containsString("なし（期間に販売がありません）")))
+                .andExpect(content().string(Matchers.containsString("この期間に、顧客に紐づいた販売はありません。")));
+    }
+
+    @Test
+    void 顧客ありと匿名が1件ずつなら_率と上位と未紐づけの行が出る() throws Exception {
+        LocalDate 日 = LocalDate.of(2044, 2, 5);
+        String 氏名 = "画面確認 " + UUID.randomUUID().toString().substring(0, 8);
+        String 商品 = 商品を登録する();
+        String 顧客 = 顧客を登録する(氏名);
+        販売の仕込み.顧客つきで仕込む(jdbc, 商品, 日.atTime(10, 0), 顧客);
+        販売の仕込み.仕込む(jdbc, 商品, 日.atTime(11, 0));
+
+        mockMvc.perform(get("/sales-dashboard").param("unit", "day").param("date", 日.toString()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("件数 50%（1 / 2 件）")))
+                .andExpect(content().string(Matchers.containsString("金額 50%（864 / 1,728 円）")))
+                .andExpect(content().string(Matchers.containsString(顧客)))
+                .andExpect(content().string(Matchers.containsString(氏名)))
+                .andExpect(content().string(Matchers.containsString("顧客未紐づけ")));
+    }
+
+    @Test
+    void 匿名だけなら_率は0パーセントで_上位の表は出さず未紐づけの行だけ出る() throws Exception {
+        LocalDate 日 = LocalDate.of(2044, 3, 5);
+        販売の仕込み.仕込む(jdbc, 商品を登録する(), 日.atTime(10, 0));
+
+        mockMvc.perform(get("/sales-dashboard").param("unit", "day").param("date", 日.toString()))
+                .andExpect(content().string(Matchers.containsString("件数 0%（0 / 1 件）")))
+                .andExpect(content().string(Matchers.containsString("この期間に、顧客に紐づいた販売はありません。")))
+                .andExpect(content().string(Matchers.containsString("顧客未紐づけ")));
+    }
+
+    @Test
+    void 氏名は監査の備考にも_CSV_にも出ない() throws Exception {
+        LocalDate 日 = LocalDate.of(2044, 4, 5);
+        String 氏名 = "秘密の氏名 " + UUID.randomUUID().toString().substring(0, 8);
+        String 顧客 = 顧客を登録する(氏名);
+        販売の仕込み.顧客つきで仕込む(jdbc, 商品を登録する(), 日.atTime(10, 0), 顧客);
+
+        mockMvc.perform(get("/sales-dashboard").param("unit", "day").param("date", 日.toString()))
+                .andExpect(content().string(Matchers.containsString(氏名)));
+        List<String> 備考 = jdbc.queryForList(
+                "SELECT \"備考\" FROM \"監査ログデータ\" WHERE \"備考\" LIKE '顧客別の購入実績を表示%' ORDER BY \"ID\" DESC",
+                String.class);
+        String 明細のCSV = mockMvc.perform(get("/api/v1/sales/details.csv")
+                        .param("unit", "day").param("date", 日.toString()))
+                .andReturn().getResponse().getContentAsString();
+
+        assertThat(備考).isNotEmpty().first().isEqualTo("顧客別の購入実績を表示（1 人）");
+        assertThat(String.join(" ", 備考)).doesNotContain(氏名).doesNotContain(顧客);
+        assertThat(明細のCSV).doesNotContain(氏名);
+    }
+
+    @Test
+    void 期間が正しくなければ_顧客別の表は出さない() throws Exception {
+        mockMvc.perform(get("/sales-dashboard").param("unit", "range")
+                        .param("from", "2044-05-05").param("to", "2044-05-03"))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(content().string(Matchers.not(Matchers.containsString("顧客紐づけ率"))));
+    }
+
+    private String 顧客を登録する(String 氏名) {
+        return 顧客登録.登録する(new 顧客名(氏名),
+                new 顧客識別(null, new 会員番号("M-" + UUID.randomUUID().toString().substring(0, 8)))).顧客番号().値();
+    }
+
+    private String 商品を登録する() {
+        return 商品登録.登録する(
+                new 商品の内容(
+                        new 商品名("顧客別画面の商品-" + UUID.randomUUID(), "よみ"),
+                        new 取扱区分(商品区分.加工品, 販売単位.個数売り, 温度帯.冷蔵),
+                        new 税の扱い(税区分.外税, 税率区分.軽減税率, 円未満の丸め方.切り捨て)),
+                new 単価(new 金額(800))).商品コード().値();
+    }
+}
