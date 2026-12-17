@@ -1,6 +1,14 @@
 # Docs Update Log
 
 ## 2026-12-17
+* **Update**: [sales-management_it11_review_20261217](/review/sales-management_it11_review_20261217.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [bolt_57-3_plan](/development/bolt_57-3_plan.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [付録B-トラブルシューティング](/manual/付録B-トラブルシューティング.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [11-案内の対象を絞る](/manual/11-案内の対象を絞る.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [ui_design](/design/ui_design.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [domain-model](/design/domain-model.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [data-model](/design/data-model.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [018-gift-recipient-aggregate-root-comparison](/adr/018-gift-recipient-aggregate-root-comparison.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [bolt_57-2_plan](/development/bolt_57-2_plan.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [018-gift-recipient-aggregate-root-comparison](/adr/018-gift-recipient-aggregate-root-comparison.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [iteration_plan-11](/development/iteration_plan-11.md) を更新（claude-code/claude-sonnet-5-5）

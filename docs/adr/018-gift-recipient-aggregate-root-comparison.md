@@ -4,7 +4,7 @@ title: "ADR-018: ギフト送付先を集約ルートにするかの比較（案
 description: "ギフト送付先を、識別子（顧客番号）と集まりだけを持つ薄い集約ルートにする案 B を試作し、PMD・Checkstyle・SpotBugs・ArchUnit と両立することを確かめた。採るかは承認後に決める。"
 tags: [adr, architecture, customer]
 status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T06:38:59Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T06:52:17Z }
 sources:
   - id: bolt-55-1-plan
     resource: /development/bolt_55-1_plan.md
@@ -63,6 +63,6 @@ IT10 の Bolt 55-1 で、この集まりを集約ルートにしようとした�
 
 ## 結果
 
-- 案 A のまま（実装は変えない）。設計書（domain-model）の注は、Bolt 55-1 のままで正しい。
+- 案 A のまま（実装は変えない）。設計書（domain-model）の注は、案 A のままで正しい（Bolt 57-2 で、この ADR に合わせて更新した）。
 - 案 B が規約と両立することが分かったので、「PMD の規約で集約ルートにできない」とは、もう書かない。「識別子を、集まりの外側のルートに持たせれば両立する」と書く。
 - 承認後、案 B に変えるかを決める。変える場合は、次の IT の Bolt にする。

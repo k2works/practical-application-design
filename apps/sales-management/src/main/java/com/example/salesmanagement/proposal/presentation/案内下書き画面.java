@@ -69,7 +69,7 @@ public class 案内下書き画面 {
             Model model) {
         案内抽出の入力 入力 = new 案内抽出の入力(値);
         List<String> 除外の番号 = 除外 == null ? List.of() : 除外;
-        model.addAttribute("backLink", 入力.リンク("/campaigns", "again", 除外の番号, ""));
+        model.addAttribute("backLink", 入力.リンク("/campaigns", "again", 除外の番号, 値.getOrDefault("draft", "")));
         try {
             宛名一覧 一覧 = 宛名.出力する(入力.条件(), 除外の番号.stream().map(顧客番号::new).toList());
             model.addAttribute("labels", 一覧.宛名());

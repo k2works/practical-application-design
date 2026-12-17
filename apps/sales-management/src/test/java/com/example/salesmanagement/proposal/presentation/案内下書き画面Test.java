@@ -296,6 +296,74 @@ class 案内下書き画面Test {
                 .andExpect(content().string(Matchers.not(Matchers.containsString("送信する"))));
     }
 
+    @Test
+    void 再開した下書きの条件を変えて保存すると_元は変えず_新しい下書きになる() throws Exception {
+        購入する(顧客を登録する("条件 " + 短い乱数(), null), 商品を登録する());
+        String 件名 = "条件の変更 " + 短い乱数();
+        mockMvc.perform(保存(件名, "本文", null).param("category", "PROC")).andExpect(status().is3xxRedirection());
+        String 番号 = 番号(件名);
+        int 前 = 下書きの数();
+
+        mockMvc.perform(保存(件名 + " 別条件", "本文", null).param("category", "MEAT").param("draft", 番号))
+                .andExpect(status().is3xxRedirection());
+
+        assertThat(下書きの数()).isEqualTo(前 + 1);
+        assertThat(jdbc.queryForObject("SELECT \"商品分類コード\" FROM \"案内下書き\" WHERE \"案内下書きID\" = ?",
+                String.class, 番号)).isEqualTo("PROC");
+        assertThat(jdbc.queryForObject("SELECT \"件名\" FROM \"案内下書き\" WHERE \"案内下書きID\" = ?",
+                String.class, 番号)).isEqualTo(件名);
+    }
+
+    @Test
+    void 結果にいない顧客番号を除外に混ぜても_保存でき_除外は残らない() throws Exception {
+        購入する(顧客を登録する("混ぜる " + 短い乱数(), null), 商品を登録する());
+        String 件名 = "存在しない番号 " + 短い乱数();
+
+        mockMvc.perform(保存(件名, "本文", null).param("category", "PROC").param("excluded", "CST999999"))
+                .andExpect(status().is3xxRedirection());
+
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM \"案内下書き除外\" WHERE \"案内下書きID\" = ?",
+                Integer.class, 番号(件名))).isZero();
+    }
+
+    @Test
+    void 宛名一覧と戻るリンクは_下書きの番号を引き継ぐ() throws Exception {
+        購入する(顧客を登録する("引き継ぐ " + 短い乱数(), null), 商品を登録する());
+        String 件名 = "引き継ぎ " + 短い乱数();
+        mockMvc.perform(保存(件名, "本文", null).param("category", "PROC")).andExpect(status().is3xxRedirection());
+        String 番号 = 番号(件名);
+
+        mockMvc.perform(get("/campaigns").param("draft", 番号))
+                .andExpect(content().string(
+                        Matchers.containsString("/campaigns/labels?category=PROC&amp;draft=" + 番号)));
+        mockMvc.perform(get("/campaigns/labels").param("category", "PROC").param("draft", 番号))
+                .andExpect(content().string(Matchers.containsString("draft=" + 番号)));
+    }
+
+    @Test
+    void 保存したあとで案内を希望しなくなった顧客は_再開にも宛名一覧にも出ない() throws Exception {
+        String 氏名 = "取り下げ " + 短い乱数();
+        顧客番号 顧客 = 顧客を登録する(氏名, 電話番号());
+        購入する(顧客, 商品を登録する());
+        String 件名 = "同意の取り下げ " + 短い乱数();
+        mockMvc.perform(保存(件名, "本文", null).param("category", "PROC")).andExpect(status().is3xxRedirection());
+        // 画面の要求のあとは認証の文脈が消えるので、同意の取り下げは表を直接更新して再現する
+        jdbc.update("UPDATE \"顧客マスタ\" SET \"案内可否\" = FALSE WHERE \"取引先コード\" = ? AND \"顧客枝番\" = '00'",
+                顧客.値());
+
+        mockMvc.perform(get("/campaigns").param("draft", 番号(件名)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.not(Matchers.containsString(氏名))));
+        mockMvc.perform(get("/campaigns/labels").param("category", "PROC"))
+                .andExpect(content().string(Matchers.not(Matchers.containsString(氏名))));
+    }
+
+    @Test
+    void 条件に合う顧客がいないときは_宛名一覧へのリンクを出さない() throws Exception {
+        mockMvc.perform(get("/campaigns").param("search", "1").param("minVisits", "9999"))
+                .andExpect(content().string(Matchers.not(Matchers.containsString("宛名一覧（印刷用）を開く"))));
+    }
+
     private MockHttpServletRequestBuilder 保存(String 件名, String 本文, 顧客番号 除外) {
         MockHttpServletRequestBuilder 要求 =
                 post("/campaigns/drafts").param("subject", 件名).param("body", 本文).with(csrf());
