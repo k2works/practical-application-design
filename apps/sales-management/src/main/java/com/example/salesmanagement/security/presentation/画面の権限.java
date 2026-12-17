@@ -28,6 +28,8 @@ final class 画面の権限 {
             post("/api/v1/proposals/**", 操作.提案),
             post("/api/v1/proposals", 操作.提案),
             get("/campaigns", 操作.案内),
+            get("/campaigns/**", 操作.案内),
+            post("/campaigns/**", 操作.案内),
             get("/products/**", 操作.商品の管理),
             post("/customers", 操作.顧客),
             post("/customers/*/guidance", 操作.顧客),

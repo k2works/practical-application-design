@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.salesmanagement.proposal.datasource.案内下書きMapper">
+
+  <resultMap id="案内下書きの対応" type="com.example.salesmanagement.proposal.datasource.案内下書きの行">
+    <constructor>
+      <arg column="番号" javaType="java.lang.String"/>
+      <arg column="商品分類コード" javaType="java.lang.String"/>
+      <arg column="期間の向き" javaType="java.lang.String"/>
+      <arg column="期間の日数" javaType="_int"/>
+      <arg column="ギフト実績" javaType="java.lang.String"/>
+      <arg column="来店回数の最小" javaType="java.lang.Integer"/>
+      <arg column="来店回数の最大" javaType="java.lang.Integer"/>
+      <arg column="件名" javaType="java.lang.String"/>
+      <arg column="本文" javaType="java.lang.String"/>
+    </constructor>
+  </resultMap>
+
+  <resultMap id="案内下書きの概要の対応" type="com.example.salesmanagement.proposal.datasource.案内下書きの概要の行">
+    <constructor>
+      <arg column="番号" javaType="java.lang.String"/>
+      <arg column="件名" javaType="java.lang.String"/>
+      <arg column="更新日時" javaType="java.time.LocalDateTime"/>
+      <arg column="除外件数" javaType="_int"/>
+    </constructor>
+  </resultMap>
+
+  <insert id="登録する">
+    INSERT INTO "案内下書き" (
+      "案内下書きID", "商品分類コード", "期間の向き", "期間の日数", "ギフト実績", "来店回数の最小", "来店回数の最大",
+      "件名", "本文", "作成日時", "作成者", "更新日時", "更新者")
+    VALUES (
+      #{行.番号}, #{行.商品分類コード,jdbcType=VARCHAR}, #{行.期間の向き}, #{行.期間の日数}, #{行.ギフト実績},
+      #{行.来店回数の最小,jdbcType=INTEGER}, #{行.来店回数の最大,jdbcType=INTEGER},
+      #{行.件名}, #{行.本文}, #{日時}, #{操作者}, #{日時}, #{操作者})
+  </insert>
+
+  <update id="更新する">
+    UPDATE "案内下書き"
+    SET "件名" = #{行.件名}, "本文" = #{行.本文}, "更新日時" = #{日時}, "更新者" = #{操作者}
+    WHERE "案内下書きID" = #{行.番号} AND "破棄日時" IS NULL
+  </update>
+
+  <delete id="除外を消す">
+    DELETE FROM "案内下書き除外" WHERE "案内下書きID" = #{番号}
+  </delete>
+
+  <insert id="除外を足す">
+    INSERT INTO "案内下書き除外" ("案内下書きID", "顧客コード", "顧客枝番") VALUES (#{番号}, #{顧客コード}, '00')
+  </insert>
+
+  <select id="探す" resultMap="案内下書きの対応">
+    SELECT "案内下書きID" AS 番号, "商品分類コード" AS 商品分類コード, "期間の向き" AS 期間の向き,
+           "期間の日数" AS 期間の日数, "ギフト実績" AS ギフト実績, "来店回数の最小" AS 来店回数の最小,
+           "来店回数の最大" AS 来店回数の最大, "件名" AS 件名, "本文" AS 本文
+    FROM "案内下書き"
+    WHERE "案内下書きID" = #{番号} AND "破棄日時" IS NULL
+  </select>
+
+  <select id="除外の顧客" resultType="java.lang.String">
+    SELECT "顧客コード" FROM "案内下書き除外" WHERE "案内下書きID" = #{番号} ORDER BY "顧客コード"
+  </select>
+
+  <select id="一覧" resultMap="案内下書きの概要の対応">
+    SELECT d."案内下書きID" AS 番号, d."件名" AS 件名, d."更新日時" AS 更新日時,
+           (SELECT COUNT(*) FROM "案内下書き除外" e WHERE e."案内下書きID" = d."案内下書きID") AS 除外件数
+    FROM "案内下書き" d
+    WHERE d."破棄日時" IS NULL
+    ORDER BY d."更新日時" DESC, d."案内下書きID"
+  </select>
+
+  <update id="破棄する">
+    UPDATE "案内下書き"
+    SET "破棄日時" = #{日時}, "更新日時" = #{日時}, "更新者" = #{操作者}
+    WHERE "案内下書きID" = #{番号} AND "破棄日時" IS NULL
+  </update>
+</mapper>

@@ -21,7 +21,8 @@
   <header th:replace="~{security/menu :: menu}"></header>
   <main>
     <h1>案内を作る</h1>
-    <p class="note">購買の履歴で、案内の対象にする顧客を絞ります。案内を希望しない顧客は、出ません。</p>
+    <p class="note">購買の履歴で、案内の対象にする顧客を絞ります。案内を希望しない顧客は、出ません。 <a th:href="@{/campaigns/drafts}">下書きの一覧</a></p>
+    <p class="note" role="status" th:if="${draftId != null and draftId != ''}">保存した下書きを開いています。直して保存すると、同じ下書きが更新されます。</p>
     <form th:action="@{/campaigns}" method="get">
       <input type="hidden" name="search" value="1">
       <fieldset>
@@ -80,7 +81,7 @@
       </table>
       <section th:if="${!#lists.isEmpty(excludedCustomers)}">
         <h3 th:text="'除外した顧客（' + ${#lists.size(excludedCustomers)} + ' 件）'"></h3>
-        <p class="note">除外は、この画面の間だけ有効です。画面を離れると、元に戻ります。</p>
+        <p class="note">除外は、下書きに保存すると残せます。保存しないで画面を離れると、元に戻ります。</p>
         <table>
           <thead><tr><th>氏名</th><th>顧客番号</th><th>最終購入日</th><th>来店回数</th><th></th></tr></thead>
           <tbody>
@@ -94,6 +95,18 @@
           </tbody>
         </table>
       </section>
+      <p th:if="${total > 0}"><a th:href="${labelsLink}">宛名一覧（印刷用）を開く</a></p>
+      <form th:action="@{/campaigns/drafts}" method="post" class="save">
+        <fieldset>
+          <legend>下書きに保存する（送信は、まだできません）</legend>
+          <input type="hidden" th:each="条件 : ${hiddenConditions}" th:name="${条件.key}" th:value="${条件.value}">
+          <input type="hidden" name="excluded" th:each="番号 : ${excludedNumbers}" th:value="${番号}">
+          <input type="hidden" name="draft" th:if="${draftId != null and draftId != ''}" th:value="${draftId}">
+          <div><label>件名 <input type="text" name="subject" maxlength="100" size="40" th:value="${subject}"></label></div>
+          <div><label>本文<br><textarea name="body" rows="6" cols="60" maxlength="2000" th:text="${body}"></textarea></label></div>
+          <button type="submit">下書きに保存</button>
+        </fieldset>
+      </form>
     </section>
   </main>
 </body>

@@ -82,7 +82,14 @@ class DatabasePermissionTest {
     /** 表を足したら、設計の一覧（データモデル 7.5）に合わせてここに足す。 */
     @Test
     void 表の権限の印が設計の一覧と一致する() throws SQLException {
-        assertThat(表ごとの印()).containsExactlyInAnyOrderEntriesOf(Map.ofEntries(
+        Map<String, String> 案内の表 = Map.of("案内下書き", "[no-delete]", "案内下書き除外", "");
+        Map<String, String> 期待 = new LinkedHashMap<>(案内の表);
+        期待.putAll(その他の表の印());
+        assertThat(表ごとの印()).containsExactlyInAnyOrderEntriesOf(期待);
+    }
+
+    private static Map<String, String> その他の表の印() {
+        return Map.ofEntries(
                 Map.entry("変更履歴データ", "[append-only]"),
                 Map.entry("監査ログデータ", "[append-only]"),
                 Map.entry("監査対象設定", ""),
@@ -108,7 +115,7 @@ class DatabasePermissionTest {
                 Map.entry("提案反応データ", "[append-only]"),
                 Map.entry("店頭販売明細", "[append-only]"),
                 Map.entry("売上データ", "[append-only]"),
-                Map.entry("売上明細", "[append-only]")));
+                Map.entry("売上明細", "[append-only]"));
     }
 
     private Map<String, String> 表ごとの印() throws SQLException {

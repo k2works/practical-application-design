@@ -161,8 +161,15 @@ class マニュアルのキャプチャ {
             page.getByText("除外する").first().click();
             page.getByText("除外した顧客").first().waitFor();
             撮る(page, "11-campaigns-excluded.png");
+            page.locator("input[name=subject]").fill("春のご案内");
+            page.locator("textarea[name=body]").fill("いつもご利用ありがとうございます。春の新商品をご案内します。");
+            page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("下書きに保存")).click();
+            page.getByText("保存した下書きです").first().waitFor();
+            撮る(page, "11-campaigns-drafts.png");
+            撮影(page, "/campaigns/labels?category=PROC&period=within&days=30", "11-campaigns-labels.png");
         });
-        撮れている("11-campaigns.png", "11-campaigns-result.png", "11-campaigns-excluded.png");
+        撮れている("11-campaigns.png", "11-campaigns-result.png", "11-campaigns-excluded.png",
+                "11-campaigns-drafts.png", "11-campaigns-labels.png");
     }
 
     @Test
