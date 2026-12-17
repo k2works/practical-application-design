@@ -4,7 +4,7 @@ title: "リリース計画 - B 社 販売管理システム Phase 1（MVP）"
 description: "Phase 1（US-01〜26）を 7 つの Unit に分け、ウォーキングスケルトンを先頭にした 5 回のイテレーションとリリース準備で、2027-04-23 の MVP リリースを目指す計画案。Phase 0 は 2026-12〜2027-01。"
 tags: [plan, release, phase1]
 status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T05:14:07Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T06:53:05Z }
 sources:
   - id: user-story
     resource: /requirements/user_story.md
@@ -194,6 +194,7 @@ gantt
 | IT8 | 0 | — | — | クローズ（2026-12-17 承認）（[Bolt 計画](iteration_plan-8.md)、[完了報告書](iteration_report-8.md)）。実機の確認と訓練は人の作業として残る |
 | IT9 | 3 | — | US-10（案内抽出での確認を除く） | 実装完了（[Bolt 計画](iteration_plan-9.md)、[完了報告書](iteration_report-9.md)）。クローズ（2026-12-17 承認。実機の確認と訓練は人の作業として残る） |
 | IT10 | 5 | — | US-17（ギフト条件は専務の回答まで暫定） | 実装完了（[Bolt 計画](iteration_plan-10.md)、[完了報告書](iteration_report-10.md)）。クローズ（2026-12-17 承認。専務の確認 Q26〜Q29、実機の確認と訓練は人の作業として残る） |
+| IT11 | 3 | — | US-18 の一部（送信を除く） | 実装完了（[Bolt 計画](iteration_plan-11.md)、[完了報告書](iteration_report-11.md)）。承認待ち（最後にまとめて受ける）。専務の確認 Q21〜Q32、実機の確認と訓練は人の作業として残る |
 | IT11 | 3 | — | US-18 の一部（下書き・宛名一覧） | 計画済み（[Bolt 計画](iteration_plan-11.md)。2026-12-17 承認） |
 
 - Phase 1 の 26 ストーリーのうち、受入条件をすべて満たしたのは US-01 と US-23 です。残りは 104 参考 SP です。
