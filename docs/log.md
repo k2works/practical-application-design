@@ -1,6 +1,9 @@
 # Docs Update Log
 
 ## 2026-12-17
+* **Update**: [executive_confirmation_list](/development/executive_confirmation_list.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [bolt_65-1_plan](/development/bolt_65-1_plan.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [domain-model](/design/domain-model.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [bolt_64-1_plan](/development/bolt_64-1_plan.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [bolt_63-2_plan](/development/bolt_63-2_plan.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [付録B-トラブルシューティング](/manual/付録B-トラブルシューティング.md) を更新（claude-code/claude-sonnet-5-5）
