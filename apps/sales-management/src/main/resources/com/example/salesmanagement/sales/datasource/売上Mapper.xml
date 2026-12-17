@@ -62,6 +62,30 @@
     LIMIT #{件数}
   </select>
 
+  <resultMap id="十一位以下の対応" type="com.example.salesmanagement.sales.datasource.十一位以下の行">
+    <constructor>
+      <arg column="人数" javaType="_long"/>
+      <arg column="合計金額" javaType="_long"/>
+    </constructor>
+  </resultMap>
+
+  <!-- 上位（直営小売の顧客別の上位）と同じ集まり・同じ並びで、先頭の件数を飛ばした残り -->
+  <select id="直営小売の顧客別の十一位以下" resultMap="十一位以下の対応">
+    SELECT COUNT(*) AS 人数, COALESCE(CAST(SUM(t.購入金額) AS BIGINT), 0) AS 合計金額
+    FROM (
+      SELECT s."顧客コード" AS 顧客コード,
+        SUM(s."売上合計") AS 購入金額,
+        SUM(CASE WHEN s."伝票区分" = CAST('通常' AS "伝票区分") THEN 1 ELSE -1 END) AS 購入回数
+      FROM "売上データ" s
+      WHERE s."販路" = CAST('直営小売' AS "販路") AND s."売上日" BETWEEN #{開始} AND #{終了}
+        AND s."顧客コード" IS NOT NULL
+      GROUP BY s."顧客コード"
+      HAVING SUM(s."売上合計") &gt; 0
+      ORDER BY 購入金額 DESC, 購入回数 DESC, s."顧客コード"
+      OFFSET #{件数} ROWS
+    ) t
+  </select>
+
   <resultMap id="売上の実績の対応" type="com.example.salesmanagement.sales.datasource.売上の実績の行">
     <constructor>
       <arg column="商品コード" javaType="java.lang.String"/>

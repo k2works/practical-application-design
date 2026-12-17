@@ -1,9 +1,11 @@
 package com.example.salesmanagement.sales.presentation;
 
 import com.example.salesmanagement.sales.domain.紐づけ率の増減;
+import com.example.salesmanagement.sales.domain.十一位以下の集計;
 import com.example.salesmanagement.sales.domain.集計期間;
 import com.example.salesmanagement.sales.domain.顧客の購入状況;
 import com.example.salesmanagement.sales.domain.顧客別の購入実績;
+import com.example.salesmanagement.sales.domain.顧客別の購入実績の一覧;
 import com.example.salesmanagement.sales.domain.顧客紐づけの実績;
 import com.example.salesmanagement.shared.顧客の氏名の照会;
 import com.example.salesmanagement.shared.顧客番号;
@@ -25,7 +27,10 @@ public record 顧客別の応答(
         List<行> rows,
         boolean hasUnlinked,
         long unlinkedCount,
-        long unlinkedAmount) {
+        long unlinkedAmount,
+        boolean hasBelowTop,
+        String belowTopLabel,
+        long belowTopAmount) {
 
     private static final String 氏名なし = "（氏名なし）";
 
@@ -51,7 +56,15 @@ public record 顧客別の応答(
                 IntStream.range(0, 上位.size()).mapToObj(添字 -> 行にする(添字 + 1, 上位.get(添字), 氏名)).toList(),
                 紐づけ.未紐づけの件数() > 0 || 紐づけ.未紐づけの金額() > 0,
                 紐づけ.未紐づけの件数(),
-                紐づけ.未紐づけの金額());
+                紐づけ.未紐づけの金額(),
+                状況.十一位以下().あるか(),
+                十一位以下の表示(状況.十一位以下()),
+                状況.十一位以下().合計金額());
+    }
+
+    /** 例：11 位以下 2 人。見出しの順位は、上位の件数から作る。氏名・顧客番号は出さない。 */
+    private static String 十一位以下の表示(十一位以下の集計 集計) {
+        return (顧客別の購入実績の一覧.上位の件数 + 1) + " 位以下 " + 桁区切り(集計.人数()) + " 人";
     }
 
     private static 行 行にする(int 順位, 顧客別の購入実績 実績, 顧客の氏名の照会 氏名) {

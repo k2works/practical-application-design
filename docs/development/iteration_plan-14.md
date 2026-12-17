@@ -3,7 +3,7 @@ type: Plan
 title: "IT14 Bolt 計画 - 持ち越しの返済と見え方の整理（US-21 の仕上げ）"
 description: "IT14（2027-08-12〜08-25）で、売上ダッシュボードの顧客別の表に「11 位以下」の行を足し、同じ言葉の 2 つの意味と理由の混ざりを直し、IT12・IT13 のレビューの持ち越しを返す。表の形・外部連携の変更はない。"
 tags: [plan, iteration, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T10:17:30Z }
 sources:
   - id: release-plan
@@ -18,6 +18,8 @@ sources:
   - id: report-13
     resource: /development/iteration_report-13.md
     title: "IT13 完了報告書"
+verified:
+  - { by: human:k2works, at: 2026-12-17T10:18:39Z }
 ---
 
 # IT14 Bolt 計画 - 持ち越しの返済と見え方の整理（US-21 の仕上げ）

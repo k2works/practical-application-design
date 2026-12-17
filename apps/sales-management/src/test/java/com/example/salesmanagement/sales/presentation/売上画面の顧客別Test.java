@@ -23,11 +23,13 @@ import com.example.salesmanagement.shared.税率区分;
 import com.example.salesmanagement.shared.販売単位;
 import com.example.salesmanagement.shared.金額;
 import com.example.salesmanagement.sales.domain.売上リポジトリ;
+import com.example.salesmanagement.sales.domain.顧客別の購入実績の一覧;
 import com.example.salesmanagement.testsupport.販売の仕込み;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.stream.IntStream;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -101,6 +103,34 @@ class 売上画面の顧客別Test {
                 .andExpect(content().string(Matchers.containsString("顧客未紐づけ：1 件・864 円")));
     }
 
+    @Test
+    void 顧客が12人なら_表の最後に11位以下の人数と合計金額が出て_氏名は出ない() throws Exception {
+        LocalDate 日 = LocalDate.of(2047, 3, 5);
+        String 商品 = 商品を登録する();
+        List<String> 氏名 = IntStream.range(0, 顧客別の購入実績の一覧.上位の件数 + 2)
+                .mapToObj(番 -> "十一位以下 " + UUID.randomUUID().toString().substring(0, 8)).toList();
+        氏名.forEach(名 -> 販売の仕込み.顧客つきで仕込む(jdbc, 商品, 日.atTime(10, 0), 顧客を登録する(名)));
+
+        String 画面 = mockMvc.perform(get("/sales-dashboard").param("unit", "day").param("date", 日.toString()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("11 位以下 2 人")))
+                .andExpect(content().string(Matchers.containsString("計 1,728 円")))
+                .andReturn().getResponse().getContentAsString();
+
+        assertThat(氏名.stream().filter(画面::contains).count()).isEqualTo(顧客別の購入実績の一覧.上位の件数);
+    }
+
+    @Test
+    void 顧客がちょうど10人なら_11位以下の行は出ない() throws Exception {
+        LocalDate 日 = LocalDate.of(2047, 3, 6);
+        String 商品 = 商品を登録する();
+        IntStream.range(0, 顧客別の購入実績の一覧.上位の件数).forEach(番 ->
+                販売の仕込み.顧客つきで仕込む(jdbc, 商品, 日.atTime(10, 0), 顧客を登録する("ちょうど " + UUID.randomUUID())));
+
+        mockMvc.perform(get("/sales-dashboard").param("unit", "day").param("date", 日.toString()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.not(Matchers.containsString("below-top"))));
+    }
     @Test
     void 氏名は監査の備考にも_CSV_にも出ない() throws Exception {
         LocalDate 日 = LocalDate.of(2044, 4, 5);

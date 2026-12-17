@@ -23,6 +23,7 @@ import com.example.salesmanagement.proposal.domain.反応;
 import com.example.salesmanagement.proposal.domain.反応の記録;
 import com.example.salesmanagement.proposal.domain.提案の内容;
 import com.example.salesmanagement.proposal.domain.提案商品の一覧;
+import com.example.salesmanagement.sales.domain.顧客別の購入実績の一覧;
 import com.example.salesmanagement.shared.商品コード;
 import com.example.salesmanagement.shared.顧客番号;
 import java.time.LocalDate;
@@ -51,6 +52,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -177,7 +179,9 @@ class マニュアルのキャプチャ {
         String 商品 = 商品を登録する("ハム（見本）");
         販売の仕込み.仕込む(jdbc, 商品, LocalDateTime.now(時計));
         販売の仕込み.仕込む(jdbc, 商品, LocalDateTime.now(時計).minusDays(1));
-        売上の見本を仕込む(商品, "見本 売上", "M-SALES-1");
+        // 上位 10 人と、「11 位以下」の行が写るよう、上位の件数より 2 人多く仕込む
+        IntStream.rangeClosed(1, 顧客別の購入実績の一覧.上位の件数 + 2)
+                .forEach(番 -> 売上の見本を仕込む(商品, "見本 売上 " + 番, "M-SALES-" + 番));
         撮る("senmu", page -> {
             撮影(page, "/products", "02-products.png");
             撮影(page, "/users", "06-users.png");

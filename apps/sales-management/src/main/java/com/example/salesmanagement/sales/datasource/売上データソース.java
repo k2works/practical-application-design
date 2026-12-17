@@ -1,5 +1,6 @@
 package com.example.salesmanagement.sales.datasource;
 
+import com.example.salesmanagement.sales.domain.十一位以下の集計;
 import com.example.salesmanagement.sales.domain.売上;
 import com.example.salesmanagement.sales.domain.売上の伝票;
 import com.example.salesmanagement.sales.domain.売上リポジトリ;
@@ -81,6 +82,12 @@ public class 売上データソース implements 売上リポジトリ {
                 mapper.直営小売の顧客別の上位(期間.開始(), 期間.終了(), 顧客別の購入実績の一覧.上位の件数).stream()
                         .map(行 -> new 顧客別の購入実績(new 顧客番号(行.顧客コード()), 行.購入金額(), 行.購入回数()))
                         .toList());
+    }
+
+    @Override
+    public 十一位以下の集計 直営小売の顧客別の十一位以下(集計期間 期間) {
+        十一位以下の行 行 = mapper.直営小売の顧客別の十一位以下(期間.開始(), 期間.終了(), 顧客別の購入実績の一覧.上位の件数);
+        return new 十一位以下の集計(行.人数(), 行.合計金額());
     }
 
     @Override

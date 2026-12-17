@@ -14,6 +14,7 @@ import com.example.salesmanagement.product.domain.商品区分;
 import com.example.salesmanagement.product.domain.商品名;
 import com.example.salesmanagement.product.domain.温度帯;
 import com.example.salesmanagement.product.domain.税の扱い;
+import com.example.salesmanagement.sales.domain.十一位以下の集計;
 import com.example.salesmanagement.sales.domain.売上リポジトリ;
 import com.example.salesmanagement.sales.domain.集計期間;
 import com.example.salesmanagement.sales.domain.顧客別の購入実績;
@@ -153,6 +154,92 @@ class 売上の顧客別実績Test {
         顧客別の購入実績の一覧 一覧 = 売上.直営小売の顧客別の上位(集計期間.任意(LocalDate.of(2043, 10, 1), LocalDate.of(2043, 10, 7)));
 
         assertThat(一覧).containsExactly(new 顧客別の購入実績(new 顧客番号(顧客), 1728, 2));
+    }
+
+    @Test
+    void 紐づけた顧客がいない期間は11位以下もない() {
+        十一位以下の集計 集計 = 十一位以下(LocalDate.of(2043, 11, 1));
+
+        assertThat(集計.あるか()).isFalse();
+        assertThat(集計.人数()).isZero();
+        assertThat(集計.合計金額()).isZero();
+    }
+
+    @Test
+    void ちょうど10人なら11位以下はない() {
+        LocalDate 日 = LocalDate.of(2043, 11, 3);
+        String 商品 = 商品を登録する();
+        顧客を登録して仕込む(商品, 日, 顧客別の購入実績の一覧.上位の件数);
+
+        assertThat(十一位以下(日).あるか()).isFalse();
+    }
+
+    @Test
+    void 顧客が11人なら11位の1人と金額が出る() {
+        LocalDate 日 = LocalDate.of(2043, 11, 4);
+        String 商品 = 商品を登録する();
+        顧客を登録して仕込む(商品, 日, 顧客別の購入実績の一覧.上位の件数 + 1);
+
+        十一位以下の集計 集計 = 十一位以下(日);
+
+        assertThat(集計.人数()).isEqualTo(1);
+        assertThat(集計.合計金額()).isEqualTo(864);
+    }
+
+    @Test
+    void 顧客が12人なら11位と12位の合計が出る() {
+        LocalDate 日 = LocalDate.of(2043, 11, 5);
+        String 商品 = 商品を登録する();
+        顧客を登録して仕込む(商品, 日, 顧客別の購入実績の一覧.上位の件数);
+        金額を変えて仕込む(商品, 日, 顧客を登録する(), 200);
+        金額を変えて仕込む(商品, 日, 顧客を登録する(), 100);
+
+        十一位以下の集計 集計 = 十一位以下(日);
+
+        assertThat(集計.人数()).isEqualTo(2);
+        assertThat(集計.合計金額()).isEqualTo(300);
+    }
+
+    @Test
+    void 同額が10位と11位にまたがっても_上位と11位以下で顧客が重ならず欠けない() {
+        LocalDate 日 = LocalDate.of(2043, 11, 6);
+        String 商品 = 商品を登録する();
+        int 人数 = 顧客別の購入実績の一覧.上位の件数 + 2;
+        顧客を登録して仕込む(商品, 日, 人数);
+
+        十一位以下の集計 以下 = 十一位以下(日);
+        long 上位の金額 = 上位(日).stream().mapToLong(顧客別の購入実績::購入金額).sum();
+
+        assertThat(上位(日).人数() + 以下.人数()).isEqualTo(人数);
+        assertThat(上位の金額 + 以下.合計金額()).isEqualTo(864L * 人数);
+    }
+
+    @Test
+    void 取り消して0円以下になった顧客は11位以下に数えない() {
+        LocalDate 日 = LocalDate.of(2043, 11, 7);
+        String 商品 = 商品を登録する();
+        顧客を登録して仕込む(商品, 日, 顧客別の購入実績の一覧.上位の件数);
+        取り消す(仕込む(商品, 日, 顧客を登録する()), 日);
+
+        assertThat(十一位以下(日).あるか()).isFalse();
+    }
+
+    @Test
+    void 匿名の販売は11位以下に数えない() {
+        LocalDate 日 = LocalDate.of(2043, 11, 8);
+        String 商品 = 商品を登録する();
+        顧客を登録して仕込む(商品, 日, 顧客別の購入実績の一覧.上位の件数);
+        販売の仕込み.仕込む(jdbc, 商品, 日.atTime(11, 0));
+
+        assertThat(十一位以下(日).あるか()).isFalse();
+    }
+
+    private 十一位以下の集計 十一位以下(LocalDate 日) {
+        return 売上.直営小売の顧客別の十一位以下(集計期間.日(日));
+    }
+
+    private void 顧客を登録して仕込む(String 商品, LocalDate 日, int 人数) {
+        IntStream.range(0, 人数).forEach(番 -> 仕込む(商品, 日, 顧客を登録する()));
     }
 
     private 顧客別の購入実績の一覧 上位(LocalDate 日) {

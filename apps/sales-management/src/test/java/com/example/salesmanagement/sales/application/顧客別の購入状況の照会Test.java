@@ -15,6 +15,7 @@ import com.example.salesmanagement.product.domain.商品名;
 import com.example.salesmanagement.product.domain.温度帯;
 import com.example.salesmanagement.product.domain.税の扱い;
 import com.example.salesmanagement.sales.domain.集計期間;
+import com.example.salesmanagement.sales.domain.顧客別の購入実績の一覧;
 import com.example.salesmanagement.sales.domain.顧客の購入状況;
 import com.example.salesmanagement.shared.円未満の丸め方;
 import com.example.salesmanagement.shared.税区分;
@@ -25,6 +26,7 @@ import com.example.salesmanagement.testsupport.販売の仕込み;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -78,6 +80,19 @@ class 顧客別の購入状況の照会Test {
 
         assertThat(状況.紐づけ().件数の率()).isEmpty();
         assertThat(状況.増減().比べられるか()).isFalse();
+    }
+
+    @Test
+    void 上位に入らなかった顧客は_11位以下として同じ時点で読む() {
+        LocalDate 日 = LocalDate.of(2042, 5, 12);
+        String 商品 = 商品を登録する();
+        IntStream.range(0, 顧客別の購入実績の一覧.上位の件数 + 2).forEach(番 -> 顧客つきで仕込む(商品, 日, 顧客を登録する()));
+
+        顧客の購入状況 状況 = 照会.照会する(集計期間.日(日));
+
+        assertThat(状況.上位().人数()).isEqualTo(顧客別の購入実績の一覧.上位の件数);
+        assertThat(状況.十一位以下().人数()).isEqualTo(2);
+        assertThat(状況.十一位以下().合計金額()).isEqualTo(864L * 2);
     }
 
     private String 匿名で仕込む(String 商品, LocalDate 日) {

@@ -194,6 +194,21 @@ class PostgresSalesSummaryTest {
     }
 
     @Test
+    void 顧客別の十一位以下は_上位の次から数え_10人なら出ない() {
+        LocalDate 十人の日 = LocalDate.of(2048, 1, 3);
+        LocalDate 十二人の日 = LocalDate.of(2048, 1, 4);
+        String 商品 = 商品を登録する(商品区分.加工品, 販売単位.個数売り);
+        IntStream.range(0, 10).mapToObj(番 -> 顧客を登録する())
+                .forEach(番号 -> 販売の仕込み.顧客つきで仕込む(jdbc, 商品, 十人の日.atTime(10, 0), 番号));
+        IntStream.range(0, 12).mapToObj(番 -> 顧客を登録する())
+                .forEach(番号 -> 販売の仕込み.顧客つきで仕込む(jdbc, 商品, 十二人の日.atTime(10, 0), 番号));
+
+        assertThat(売上.直営小売の顧客別の十一位以下(集計期間.日(十人の日)).あるか()).isFalse();
+        var 以下 = 売上.直営小売の顧客別の十一位以下(集計期間.日(十二人の日));
+        assertThat(以下.人数()).isEqualTo(2);
+        assertThat(以下.合計金額()).isEqualTo(864L * 2);
+    }
+    @Test
     void マイグレーションは_空の顧客コードを元の販売と元の売上から埋め_更新者を残す() throws Exception {
         LocalDate 販売日 = LocalDate.of(2042, 6, 3);
         String 商品 = 商品を登録する(商品区分.加工品, 販売単位.個数売り);
