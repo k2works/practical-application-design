@@ -2,6 +2,7 @@
 
 ## 2026-12-17
 * **Update**: [release_plan](/development/release_plan.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [release_plan](/development/release_plan.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [iteration_report-11](/development/iteration_report-11.md) を更新（claude-code/claude-sonnet-5-5）
 * **Verification**: [ui_design](/design/ui_design.md) を human:k2works が検証
 * **Verification**: [data-model](/design/data-model.md) を human:k2works が検証
