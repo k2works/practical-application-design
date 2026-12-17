@@ -125,6 +125,51 @@ class 売上画面の顧客別Test {
                 .andExpect(content().string(Matchers.not(Matchers.containsString("顧客紐づけ率"))));
     }
 
+    @Test
+    void 前の週より上がれば_ポイントの増減と前の週の率が出る() throws Exception {
+        LocalDate 日 = LocalDate.of(2044, 6, 8);
+        String 商品 = 商品を登録する();
+        販売の仕込み.顧客つきで仕込む(jdbc, 商品, 日.minusDays(7).atTime(10, 0), 顧客を登録する("前週 " + UUID.randomUUID()));
+        販売の仕込み.仕込む(jdbc, 商品, 日.minusDays(7).atTime(11, 0));
+        販売の仕込み.顧客つきで仕込む(jdbc, 商品, 日.atTime(10, 0), 顧客を登録する("今週 " + UUID.randomUUID()));
+
+        mockMvc.perform(get("/sales-dashboard").param("unit", "day").param("date", 日.toString()))
+                .andExpect(content().string(Matchers.containsString("件数 100%（1 / 1 件）")))
+                .andExpect(content().string(Matchers.containsString("前週比 +50 ポイント（前週 50%）")));
+    }
+
+    @Test
+    void 前の週より下がれば_負のポイントで出る() throws Exception {
+        LocalDate 日 = LocalDate.of(2044, 7, 13);
+        String 商品 = 商品を登録する();
+        販売の仕込み.顧客つきで仕込む(jdbc, 商品, 日.minusDays(7).atTime(10, 0), 顧客を登録する("前週 " + UUID.randomUUID()));
+        販売の仕込み.顧客つきで仕込む(jdbc, 商品, 日.atTime(10, 0), 顧客を登録する("今週 " + UUID.randomUUID()));
+        販売の仕込み.仕込む(jdbc, 商品, 日.atTime(11, 0));
+
+        mockMvc.perform(get("/sales-dashboard").param("unit", "day").param("date", 日.toString()))
+                .andExpect(content().string(Matchers.containsString("前週比 -50 ポイント（前週 100%）")));
+    }
+
+    @Test
+    void 前の週に販売がなければ_比べられないと伝える() throws Exception {
+        LocalDate 日 = LocalDate.of(2044, 8, 10);
+        販売の仕込み.顧客つきで仕込む(jdbc, 商品を登録する(), 日.atTime(10, 0), 顧客を登録する("今週 " + UUID.randomUUID()));
+
+        mockMvc.perform(get("/sales-dashboard").param("unit", "day").param("date", 日.toString()))
+                .andExpect(content().string(Matchers.containsString("前週比 なし（比べる期間の紐づけ率を出せません）")));
+    }
+
+    @Test
+    void 顧客未紐づけは_上位の表の行にせず_表の外に書く() throws Exception {
+        LocalDate 日 = LocalDate.of(2044, 9, 7);
+        String 商品 = 商品を登録する();
+        販売の仕込み.顧客つきで仕込む(jdbc, 商品, 日.atTime(10, 0), 顧客を登録する("上位 " + UUID.randomUUID()));
+        販売の仕込み.仕込む(jdbc, 商品, 日.atTime(11, 0));
+
+        mockMvc.perform(get("/sales-dashboard").param("unit", "day").param("date", 日.toString()))
+                .andExpect(content().string(Matchers.containsString("顧客未紐づけ：1 件・864 円")))
+                .andExpect(content().string(Matchers.not(Matchers.containsString("<td colspan=\"2\">顧客未紐づけ"))));
+    }
     private String 顧客を登録する(String 氏名) {
         return 顧客登録.登録する(new 顧客名(氏名),
                 new 顧客識別(null, new 会員番号("M-" + UUID.randomUUID().toString().substring(0, 8)))).顧客番号().値();

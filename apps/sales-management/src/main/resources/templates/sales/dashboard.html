@@ -60,11 +60,11 @@
         　<a th:href="@{/api/v1/sales/sale-details.csv(from=${summary.from()},to=${summary.to()})}">販売ごとの明細を CSV で出力する</a>
       </p>
       <h2>顧客紐づけ率</h2>
-      <p th:text="'件数 ' + ${customers.countRate()}"></p>
-      <p th:text="'金額 ' + ${customers.amountRate()}"></p>
+      <p th:text="'件数 ' + ${customers.countRate()} + '　' + ${customers.countChange()}"></p>
+      <p th:text="'金額 ' + ${customers.amountRate()} + '　' + ${customers.amountChange()}"></p>
       <h2>顧客別の購入実績（上位 10 人）</h2>
       <p th:if="${customers.rows().isEmpty()}">この期間に、顧客に紐づいた販売はありません。</p>
-      <table aria-label="顧客別の購入実績" th:unless="${customers.rows().isEmpty() and !customers.hasUnlinked()}">
+      <table aria-label="顧客別の購入実績" th:unless="${customers.rows().isEmpty()}">
         <thead><tr><th>順位</th><th>顧客番号</th><th>氏名</th><th>購入金額（税込）</th><th>購入回数</th></tr></thead>
         <tbody>
           <tr th:each="行 : ${customers.rows()}">
@@ -74,14 +74,9 @@
             <td class="number" th:text="${#numbers.formatInteger(行.amount(), 1, 'COMMA')} + ' 円'"></td>
             <td class="number" th:text="${#numbers.formatInteger(行.count(), 1, 'COMMA')} + ' 回'"></td>
           </tr>
-          <tr th:if="${customers.hasUnlinked()}">
-            <td></td>
-            <td colspan="2">顧客未紐づけ</td>
-            <td class="number" th:text="${#numbers.formatInteger(customers.unlinkedAmount(), 1, 'COMMA')} + ' 円'"></td>
-            <td class="number" th:text="${#numbers.formatInteger(customers.unlinkedCount(), 1, 'COMMA')} + ' 件'"></td>
-          </tr>
         </tbody>
       </table>
+      <p th:if="${customers.hasUnlinked()}" th:text="${'顧客未紐づけ：' + #numbers.formatInteger(customers.unlinkedCount(), 1, 'COMMA') + ' 件・' + #numbers.formatInteger(customers.unlinkedAmount(), 1, 'COMMA') + ' 円（顧客に紐づかない販売です。上位の表には含めません）'}"></p>
       <p class="note">購入金額の大きい順（同額は回数の多い順、さらに同じなら顧客番号の順）に 10 人までを出します。取り消して購入金額が 0 円以下になった顧客は出しません。氏名はこの画面だけに出し、CSV には出しません。</p>
       <h2>商品区分別</h2>
       <table aria-label="商品区分別">
