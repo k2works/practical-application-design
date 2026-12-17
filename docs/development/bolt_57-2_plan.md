@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 57-2 ステップ計画 - ギフト送付先の薄いルート案の比較と設計文書への反映"
 description: "IT11 の Bolt 57-2。ギフト送付先を集約ルートにする案を、PMD・ArchUnit の規約と両立するか試作で確かめ、ADR の案にする。専務の確認（Q21〜Q29）の状況を整理し、設計 3 文書に IT11 の内容を注として反映する。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T06:38:59Z }
 sources:
   - id: iteration-plan-11
@@ -15,6 +15,8 @@ sources:
   - id: bolt-57-1-plan
     resource: /development/bolt_57-1_plan.md
     title: "Bolt 57-1 ステップ計画（設計文書に反映する内容）"
+verified:
+  - { by: human:k2works, at: 2026-12-17T06:59:28Z }
 ---
 
 # Bolt 57-2 ステップ計画 - ギフト送付先の薄いルート案の比較と設計文書への反映

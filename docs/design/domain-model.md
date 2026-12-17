@@ -23,6 +23,7 @@ sources:
     title: "オブジェクト指向開発ガイド"
 verified:
   - { by: human:k2works, at: 2026-12-17T00:45:18Z }
+  - { by: human:k2works, at: 2026-12-17T06:59:28Z }
 ---
 
 # ドメインモデル設計 - B 社 販売管理システム

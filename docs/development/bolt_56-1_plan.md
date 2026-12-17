@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 56-1 ステップ計画 - 抽出の核の返済"
 description: "IT11 の Bolt 56-1。商品分類の展開を proposal に移し、条件ゼロの抜け道を塞ぎ、境界値のテストと ArchUnit の規則を固める。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T05:35:09Z }
 sources:
   - id: iteration-plan-11
@@ -12,6 +12,8 @@ sources:
   - id: review-10
     resource: /review/sales-management_it10_review_20261217.md
     title: "IT10 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-17T06:59:28Z }
 ---
 
 # Bolt 56-1 ステップ計画 - 抽出の核の返済

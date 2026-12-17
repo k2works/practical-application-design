@@ -3,8 +3,8 @@ type: Report
 title: "IT11 完了報告書 - 案内の下書きと宛名一覧"
 description: "IT11（Bolt 56-1〜57-3）の達成状況、品質の指標、レビューの結果、残っている課題。"
 tags: [report, it11]
-status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T06:53:05Z }
+status: stable
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T06:59:44Z }
 sources:
   - id: iteration-plan-11
     resource: /development/iteration_plan-11.md
@@ -12,6 +12,8 @@ sources:
   - id: retrospective-11
     resource: /development/retrospective-11.md
     title: "IT11 ふりかえり"
+verified:
+  - { by: human:k2works, at: 2026-12-17T06:59:28Z }
 ---
 
 # IT11 完了報告書 - 案内の下書きと宛名一覧
@@ -49,7 +51,7 @@ US-18 のうち、案内の下書きと宛名一覧を実装しました。店�
 
 - 専務の確認：Q32（住所の要否）が最も影響が大きい。回答で、宛名一覧の価値と、顧客マスタのスキーマが変わる。
 - ユーザーマニュアルは、11 章（11.3 下書き、11.4 宛名一覧）と付録 B を更新した。UI の変更あり。キャプチャは `manualCapture` で再生成した（見本の氏名のみ）。
-- 承認：IT11 の承認は、最後にまとめて受ける（Bolt 計画、スキーマ変更、ADR、レビュー、ふりかえり、報告書、設計文書）。
+- 承認：IT11 の承認は、2026-12-17 に、まとめて受けた（Bolt 計画、スキーマ変更、ADR、レビュー、ふりかえり、報告書、マニュアル、設計文書）。
 - 復旧訓練：ステージング環境（AWS）が未構築（IT9 から継続）。
 
 ## IT12 への引き継ぎ

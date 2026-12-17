@@ -1,6 +1,23 @@
 # Docs Update Log
 
 ## 2026-12-17
+* **Update**: [release_plan](/development/release_plan.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [iteration_report-11](/development/iteration_report-11.md) を更新（claude-code/claude-sonnet-5-5）
+* **Verification**: [ui_design](/design/ui_design.md) を human:k2works が検証
+* **Verification**: [data-model](/design/data-model.md) を human:k2works が検証
+* **Verification**: [domain-model](/design/domain-model.md) を human:k2works が検証
+* **Verification**: [付録B-トラブルシューティング](/manual/付録B-トラブルシューティング.md) を human:k2works が検証
+* **Verification**: [11-案内の対象を絞る](/manual/11-案内の対象を絞る.md) を human:k2works が検証
+* **Verification**: [iteration_report-11](/development/iteration_report-11.md) を human:k2works が検証
+* **Verification**: [retrospective-11](/development/retrospective-11.md) を human:k2works が検証
+* **Verification**: [sales-management_it11_review_20261217](/review/sales-management_it11_review_20261217.md) を human:k2works が検証
+* **Verification**: [018-gift-recipient-aggregate-root-comparison](/adr/018-gift-recipient-aggregate-root-comparison.md) を human:k2works が検証
+* **Verification**: [017-notice-extraction-reads-purchases-and-customers-through-shared](/adr/017-notice-extraction-reads-purchases-and-customers-through-shared.md) を human:k2works が検証
+* **Verification**: [bolt_57-3_plan](/development/bolt_57-3_plan.md) を human:k2works が検証
+* **Verification**: [bolt_57-2_plan](/development/bolt_57-2_plan.md) を human:k2works が検証
+* **Verification**: [bolt_57-1_plan](/development/bolt_57-1_plan.md) を human:k2works が検証
+* **Verification**: [bolt_56-2_plan](/development/bolt_56-2_plan.md) を human:k2works が検証
+* **Verification**: [bolt_56-1_plan](/development/bolt_56-1_plan.md) を human:k2works が検証
 * **Update**: [retrospective-11](/development/retrospective-11.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [iteration_report-11](/development/iteration_report-11.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [release_plan](/development/release_plan.md) を更新（claude-code/claude-sonnet-5-5）

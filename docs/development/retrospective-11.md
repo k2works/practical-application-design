@@ -3,7 +3,7 @@ type: Report
 title: "IT11 ふりかえり"
 description: "IT11（US-18 の一部：案内の下書きと宛名一覧、IT10 の持ち越しの返済）の Keep・Problem・Try と、IT12 への引き継ぎ。"
 tags: [retrospective, it11]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T06:53:05Z }
 sources:
   - id: iteration-plan-11
@@ -12,6 +12,8 @@ sources:
   - id: it11-review
     resource: /review/sales-management_it11_review_20261217.md
     title: "IT11 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-17T06:59:28Z }
 ---
 
 # IT11 ふりかえり

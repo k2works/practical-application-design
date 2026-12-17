@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 56-2 ステップ計画 - 一覧の列と除外"
 description: "IT11 の Bolt 56-2。抽出した顧客の一覧に最終購入日と来店回数を出し、除外のたびに抽出の記録が重ならないようにし、画面の言葉を揃える。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T05:49:48Z }
 sources:
   - id: iteration-plan-11
@@ -12,6 +12,8 @@ sources:
   - id: review-10
     resource: /review/sales-management_it10_review_20261217.md
     title: "IT10 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-17T06:59:28Z }
 ---
 
 # Bolt 56-2 ステップ計画 - 一覧の列と除外

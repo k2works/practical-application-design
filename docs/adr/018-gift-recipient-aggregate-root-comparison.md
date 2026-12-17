@@ -3,7 +3,7 @@ type: ADR
 title: "ADR-018: ギフト送付先を集約ルートにするかの比較（案）"
 description: "ギフト送付先を、識別子（顧客番号）と集まりだけを持つ薄い集約ルートにする案 B を試作し、PMD・Checkstyle・SpotBugs・ArchUnit と両立することを確かめた。採るかは承認後に決める。"
 tags: [adr, architecture, customer]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T06:52:17Z }
 sources:
   - id: bolt-55-1-plan
@@ -12,6 +12,8 @@ sources:
   - id: bolt-57-2-plan
     resource: /development/bolt_57-2_plan.md
     title: "Bolt 57-2 ステップ計画"
+verified:
+  - { by: human:k2works, at: 2026-12-17T06:59:28Z }
 ---
 
 # ADR-018: ギフト送付先を集約ルートにするかの比較（案）

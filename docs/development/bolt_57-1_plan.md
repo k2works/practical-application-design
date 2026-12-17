@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 57-1 ステップ計画 - 案内の下書きと宛名一覧"
 description: "IT11 の Bolt 57-1。US-18 のうち、下書きの保存と再開、宛名一覧（印刷用）を入れる。メール送信と送信結果の記録は入れない。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T06:38:59Z }
 sources:
   - id: iteration-plan-11
@@ -12,6 +12,8 @@ sources:
   - id: user-story
     resource: /requirements/user_story.md
     title: "ユーザーストーリー（US-18）"
+verified:
+  - { by: human:k2works, at: 2026-12-17T06:59:28Z }
 ---
 
 # Bolt 57-1 ステップ計画 - 案内の下書きと宛名一覧

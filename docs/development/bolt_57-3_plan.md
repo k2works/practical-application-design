@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 57-3 ステップ計画 - IT11 レビュー指摘への対応"
 description: "IT11 の 5 視点レビューで出た高優先度の指摘と、小さくて確実な指摘を直す。スキーマの変更と設計の判断を伴うものは、まとめての承認の項目へ送る。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T06:52:17Z }
 sources:
   - id: iteration-plan-11
@@ -12,6 +12,8 @@ sources:
   - id: it11-review
     resource: /review/sales-management_it11_review_20261217.md
     title: "IT11 統合レビューレポート"
+verified:
+  - { by: human:k2works, at: 2026-12-17T06:59:28Z }
 ---
 
 # Bolt 57-3 ステップ計画 - IT11 レビュー指摘への対応

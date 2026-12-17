@@ -14,6 +14,7 @@ sources:
     title: "ADR-015"
 verified:
   - { by: human:k2works, at: 2026-12-17T03:02:12Z }
+  - { by: human:k2works, at: 2026-12-17T06:59:28Z }
 ---
 
 # ADR-017: 案内の抽出は、購買・商品・顧客を shared の窓口で読む

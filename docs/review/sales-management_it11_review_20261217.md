@@ -3,12 +3,14 @@ type: Report
 title: "IT11 コードレビュー"
 description: "IT11（Bolt 56-1〜57-2）の 5 視点のレビューの統合と、対応の方針。"
 tags: [review, it11]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T06:52:17Z }
 sources:
   - id: iteration-plan-11
     resource: /development/iteration_plan-11.md
     title: "IT11 Bolt 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-17T06:59:28Z }
 ---
 
 # IT11 コードレビュー
