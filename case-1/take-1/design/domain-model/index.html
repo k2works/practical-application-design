@@ -5354,6 +5354,41 @@
   
   
     <li class="md-nav__item">
+      <a href="../../review/sales-management_it11_review_20261217/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    IT11 コードレビュー
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../review/sales-management_it10_review_20261217/" class="md-nav__link">
         
   
@@ -9271,215 +9306,44 @@
     "顧客": [0.74, 0.45]
     "売上": [0.45, 0.58]
     "利用者・監査": [0.15, 0.30]</code></pre>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">分類</th>
-<th style="text-align: left;">コンテキスト</th>
-<th style="text-align: left;">設計方針</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;">中核</td>
-<td style="text-align: left;">商品、店頭販売、提案・案内</td>
-<td style="text-align: left;">値オブジェクト・区分オブジェクト・<code>Rule</code> を最も厚く設計する。先に作り、動かして育てる</td>
-</tr>
-<tr>
-<td style="text-align: left;">補完</td>
-<td style="text-align: left;">顧客、売上</td>
-<td style="text-align: left;">中核から参照されるため、識別子と公開インターフェースを安定させる</td>
-</tr>
-<tr>
-<td style="text-align: left;">一般または補完</td>
-<td style="text-align: left;">利用者・監査</td>
-<td style="text-align: left;">認可の規則だけをドメインに持つ。仕組みは標準的な方式に任せる</td>
-</tr>
-</tbody>
-</table>
+<p>分類   コンテキスト   設計方針<br />
+  :---   :---   :---<br />
+  中核   商品、店頭販売、提案・案内   値オブジェクト・区分オブジェクト・<code>Rule</code> を最も厚く設計する。先に作り、動かして育てる<br />
+  補完   顧客、売上   中核から参照されるため、識別子と公開インターフェースを安定させる<br />
+  一般または補完   利用者・監査   認可の規則だけをドメインに持つ。仕組みは標準的な方式に任せる  </p>
 <p>「誰に何を売り、何を喜ばれたか」を記録して次の提案に活かすことが B 社の差別化の源泉（インセプションデッキ）なので、提案・案内と顧客の購買履歴を中核に近い扱いにします。</p>
 <h2 id="3">3. ユビキタス言語<a class="headerlink" href="#3" title="Permanent link">&para;</a></h2>
 <p>要件定義書・ユーザーストーリー・ADR で使われている言葉を、コードの名前と一致させます。聞き慣れない言葉や違和感のある言葉は、業務の専門家（専務、店舗スタッフ）に確認して直します。</p>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">業務の用語</th>
-<th style="text-align: left;">コードの名前（候補）</th>
-<th style="text-align: left;">意味</th>
-<th style="text-align: left;">種別</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;">商品</td>
-<td style="text-align: left;">商品</td>
-<td style="text-align: left;">食肉・加工品・総菜・半調理品・ギフトセット。販路を問わず 1 つの商品マスタに持つ</td>
-<td style="text-align: left;">モノ</td>
-</tr>
-<tr>
-<td style="text-align: left;">商品区分</td>
-<td style="text-align: left;">商品区分</td>
-<td style="text-align: left;">食肉・加工品・総菜・半調理品・ギフトセット</td>
-<td style="text-align: left;">区分</td>
-</tr>
-<tr>
-<td style="text-align: left;">販売単位</td>
-<td style="text-align: left;">販売単位</td>
-<td style="text-align: left;">計量売り（g）・個数売り・仕様売り</td>
-<td style="text-align: left;">区分</td>
-</tr>
-<tr>
-<td style="text-align: left;">温度帯</td>
-<td style="text-align: left;">温度帯</td>
-<td style="text-align: left;">冷蔵・冷凍・常温</td>
-<td style="text-align: left;">区分</td>
-</tr>
-<tr>
-<td style="text-align: left;">販路</td>
-<td style="text-align: left;">販路</td>
-<td style="text-align: left;">直営小売・EC・卸売</td>
-<td style="text-align: left;">区分</td>
-</tr>
-<tr>
-<td style="text-align: left;">販路別販売条件</td>
-<td style="text-align: left;">販路別販売条件</td>
-<td style="text-align: left;">商品の、販路ごとの価格の履歴。指定日に有効な条件がある販路で販売できる</td>
-<td style="text-align: left;">値の集まり</td>
-</tr>
-<tr>
-<td style="text-align: left;">価格</td>
-<td style="text-align: left;">価格</td>
-<td style="text-align: left;">販売単位に応じた単価（円/100g または 円/個）と適用期間</td>
-<td style="text-align: left;">値</td>
-</tr>
-<tr>
-<td style="text-align: left;">ギフトセット構成</td>
-<td style="text-align: left;">ギフトセット構成</td>
-<td style="text-align: left;">ギフトセットを構成する商品と数量</td>
-<td style="text-align: left;">値の集まり</td>
-</tr>
-<tr>
-<td style="text-align: left;">顧客</td>
-<td style="text-align: left;">顧客</td>
-<td style="text-align: left;">直営小売店・EC の買い手。匿名販売も許容する</td>
-<td style="text-align: left;">ヒト</td>
-</tr>
-<tr>
-<td style="text-align: left;">顧客識別</td>
-<td style="text-align: left;">顧客識別</td>
-<td style="text-align: left;">電話番号、会員番号のいずれか（または両方）</td>
-<td style="text-align: left;">値</td>
-</tr>
-<tr>
-<td style="text-align: left;">案内可否</td>
-<td style="text-align: left;">案内可否</td>
-<td style="text-align: left;">案内を受け取る希望の有無</td>
-<td style="text-align: left;">区分</td>
-</tr>
-<tr>
-<td style="text-align: left;">ギフト送付先</td>
-<td style="text-align: left;">ギフト送付先</td>
-<td style="text-align: left;">顧客が贈答で使う宛名・住所・電話番号</td>
-<td style="text-align: left;">実体（番号で区別。集まりの中）</td>
-</tr>
-<tr>
-<td style="text-align: left;">店頭販売</td>
-<td style="text-align: left;">店頭販売</td>
-<td style="text-align: left;">直営小売店での 1 回の会計。明細を持つ</td>
-<td style="text-align: left;">コト</td>
-</tr>
-<tr>
-<td style="text-align: left;">販売明細</td>
-<td style="text-align: left;">販売明細</td>
-<td style="text-align: left;">店頭販売の 1 行（商品・数量または重量・金額）</td>
-<td style="text-align: left;">コトの一部</td>
-</tr>
-<tr>
-<td style="text-align: left;">販売取消</td>
-<td style="text-align: left;">店頭販売取消</td>
-<td style="text-align: left;">確定した販売を取り消した事実。元の販売は残す</td>
-<td style="text-align: left;">コト</td>
-</tr>
-<tr>
-<td style="text-align: left;">計量売り</td>
-<td style="text-align: left;">（販売単位の 1 つ）</td>
-<td style="text-align: left;">実測重量（g）で売る。金額＝単価（円/100g）÷100×重量</td>
-<td style="text-align: left;">区分</td>
-</tr>
-<tr>
-<td style="text-align: left;">提案</td>
-<td style="text-align: left;">提案履歴</td>
-<td style="text-align: left;">来店客に提案した商品・調理法と、その反応</td>
-<td style="text-align: left;">コト</td>
-</tr>
-<tr>
-<td style="text-align: left;">反応</td>
-<td style="text-align: left;">反応</td>
-<td style="text-align: left;">喜んだ・ふつう・合わなかった・未確認</td>
-<td style="text-align: left;">区分</td>
-</tr>
-<tr>
-<td style="text-align: left;">案内</td>
-<td style="text-align: left;">案内</td>
-<td style="text-align: left;">顧客への季節商品・ギフトの連絡。宛先ごとに送信結果を持つ</td>
-<td style="text-align: left;">コト</td>
-</tr>
-<tr>
-<td style="text-align: left;">案内抽出条件</td>
-<td style="text-align: left;">案内抽出条件</td>
-<td style="text-align: left;">案内対象を絞る購買履歴の条件</td>
-<td style="text-align: left;">ルール</td>
-</tr>
-<tr>
-<td style="text-align: left;">売上</td>
-<td style="text-align: left;">売上</td>
-<td style="text-align: left;">販路別に計上された金額の記録。打ち消しも売上として残す</td>
-<td style="text-align: left;">コト</td>
-</tr>
-<tr>
-<td style="text-align: left;">計上</td>
-<td style="text-align: left;">売上を計上する</td>
-<td style="text-align: left;">店頭販売が確定した時に売上を起こすこと（販路ごとに契機が違う）</td>
-<td style="text-align: left;">動作</td>
-</tr>
-<tr>
-<td style="text-align: left;">赤伝</td>
-<td style="text-align: left;">赤伝（打ち消しの売上）</td>
-<td style="text-align: left;">取消時に、元の売上を指し、符号を反転した明細で計上する売上</td>
-<td style="text-align: left;">コト</td>
-</tr>
-<tr>
-<td style="text-align: left;">利用者</td>
-<td style="text-align: left;">利用者</td>
-<td style="text-align: left;">システムを使う従業員のアカウント。社員 1 人に 0 か 1 つ</td>
-<td style="text-align: left;">ヒト</td>
-</tr>
-<tr>
-<td style="text-align: left;">社員</td>
-<td style="text-align: left;">社員コード</td>
-<td style="text-align: left;">販売や提案を担当した人は、社員コードで記録する</td>
-<td style="text-align: left;">ヒト</td>
-</tr>
-<tr>
-<td style="text-align: left;">権限設定</td>
-<td style="text-align: left;">役割操作権限</td>
-<td style="text-align: left;">役割と、許可する操作の対応。画面から変更できる</td>
-<td style="text-align: left;">値の集まり</td>
-</tr>
-<tr>
-<td style="text-align: left;">役割</td>
-<td style="text-align: left;">役割</td>
-<td style="text-align: left;">店舗スタッフ・EC 担当・卸売営業・工場・経理・経営・管理者</td>
-<td style="text-align: left;">区分</td>
-</tr>
-<tr>
-<td style="text-align: left;">監査ログ</td>
-<td style="text-align: left;">監査記録</td>
-<td style="text-align: left;">顧客情報などの閲覧・編集の記録。追記のみ</td>
-<td style="text-align: left;">コト</td>
-</tr>
-</tbody>
-</table>
+<p>業務の用語   コードの名前（候補）   意味   種別<br />
+  :---   :---   :---   :---<br />
+  商品   商品   食肉・加工品・総菜・半調理品・ギフトセット。販路を問わず 1 つの商品マスタに持つ   モノ<br />
+  商品区分   商品区分   食肉・加工品・総菜・半調理品・ギフトセット   区分<br />
+  販売単位   販売単位   計量売り（g）・個数売り・仕様売り   区分<br />
+  温度帯   温度帯   冷蔵・冷凍・常温   区分<br />
+  販路   販路   直営小売・EC・卸売   区分<br />
+  販路別販売条件   販路別販売条件   商品の、販路ごとの価格の履歴。指定日に有効な条件がある販路で販売できる   値の集まり<br />
+  価格   価格   販売単位に応じた単価（円/100g または 円/個）と適用期間   値<br />
+  ギフトセット構成   ギフトセット構成   ギフトセットを構成する商品と数量   値の集まり<br />
+  顧客   顧客   直営小売店・EC の買い手。匿名販売も許容する   ヒト<br />
+  顧客識別   顧客識別   電話番号、会員番号のいずれか（または両方）   値<br />
+  案内可否   案内可否   案内を受け取る希望の有無   区分<br />
+  ギフト送付先   ギフト送付先   顧客が贈答で使う宛名・住所・電話番号   実体（番号で区別。集まりの中）<br />
+  店頭販売   店頭販売   直営小売店での 1 回の会計。明細を持つ   コト<br />
+  販売明細   販売明細   店頭販売の 1 行（商品・数量または重量・金額）   コトの一部<br />
+  販売取消   店頭販売取消   確定した販売を取り消した事実。元の販売は残す   コト<br />
+  計量売り   （販売単位の 1 つ）   実測重量（g）で売る。金額＝単価（円/100g）÷100×重量   区分<br />
+  提案   提案履歴   来店客に提案した商品・調理法と、その反応   コト<br />
+  反応   反応   喜んだ・ふつう・合わなかった・未確認   区分<br />
+  案内   案内   顧客への季節商品・ギフトの連絡。宛先ごとに送信結果を持つ   コト<br />
+  案内抽出条件   案内抽出条件   案内対象を絞る購買履歴の条件   ルール<br />
+  売上   売上   販路別に計上された金額の記録。打ち消しも売上として残す   コト<br />
+  計上   売上を計上する   店頭販売が確定した時に売上を起こすこと（販路ごとに契機が違う）   動作<br />
+  赤伝   赤伝（打ち消しの売上）   取消時に、元の売上を指し、符号を反転した明細で計上する売上   コト<br />
+  利用者   利用者   システムを使う従業員のアカウント。社員 1 人に 0 か 1 つ   ヒト<br />
+  社員   社員コード   販売や提案を担当した人は、社員コードで記録する   ヒト<br />
+  権限設定   役割操作権限   役割と、許可する操作の対応。画面から変更できる   値の集まり<br />
+  役割   役割   店舗スタッフ・EC 担当・卸売営業・工場・経理・経営・管理者   区分<br />
+  監査ログ   監査記録   顧客情報などの閲覧・編集の記録。追記のみ   コト  </p>
 <p>「確定」は、店頭販売が記録され売上が計上された状態を指します。「中断」した販売は、記録も売上計上もされません。</p>
 <h2 id="4">4. ヒト・モノ・コト<a class="headerlink" href="#4" title="Permanent link">&para;</a></h2>
 <p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2ZXJzaW9uPSIxLjEiIGRhdGEtZGlhZ3JhbS10eXBlPSJDTEFTUyIgc3R5bGU9IndpZHRoOjYxNXB4O2hlaWdodDo2NDZweDtiYWNrZ3JvdW5kOiNGRkZGRkY7IiB3aWR0aD0iNjE1cHgiIGhlaWdodD0iNjQ2cHgiIHZpZXdCb3g9IjAgMCA2MTUgNjQ2IiB6b29tQW5kUGFuPSJtYWduaWZ5IiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBjb250ZW50U3R5bGVUeXBlPSJ0ZXh0L2NzcyI+PD9wbGFudHVtbCAxLjIwMjYuMTA/PjxkZWZzLz48ZyBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgbGVuZ3RoQWRqdXN0PSJzcGFjaW5nIj48ZyBjbGFzcz0idGl0bGUiIGRhdGEtc291cmNlLWxpbmU9IjEiPjx0ZXh0IHg9IjIwOS4xNjIiIHk9IjIyLjk5NSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMTg5LjY3NiIgZm9udC13ZWlnaHQ9IjcwMCI+44OS44OI44O744Oi44OO44O744Kz44OIIC0gUGhhc2UgMTwvdGV4dD48L2c+PCEtLWNsdXN0ZXIg44OS44OILS0+PGcgY2xhc3M9ImNsdXN0ZXIiIGRhdGEtcXVhbGlmaWVkLW5hbWU9Ii4uIiBpZD0iZW50MDAwMSIgZGF0YS1zb3VyY2UtbGluZT0iNSI+PHBhdGggZD0iTTQ5Ni41LDI2NC41NzcgTDUyNS41LDI2NC41NzcgQTMuNzUsMy43NSAwIDAgMSA1MjgsMjY3LjA3NyBMNTM1LDI4Ni44NzQgTDU5Ny41LDI4Ni44NzQgQTIuNSwyLjUgMCAwIDEgNjAwLDI4OS4zNzQgTDYwMCw0NDQuMDc3IEEyLjUsMi41IDAgMCAxIDU5Ny41LDQ0Ni41NzcgTDQ5Ni41LDQ0Ni41NzcgQTIuNSwyLjUgMCAwIDEgNDk0LDQ0NC4wNzcgTDQ5NCwyNjcuMDc3IEEyLjUsMi41IDAgMCAxIDQ5Ni41LDI2NC41NzciIHN0eWxlPSJzdHJva2U6IzAwMDtzdHJva2Utd2lkdGg6MS41OyIgZmlsbD0ibm9uZSIvPjxsaW5lIHgxPSI0OTQiIHkxPSIyODYuODc0IiB4Mj0iNTM1IiB5Mj0iMjg2Ljg3NCIgc3R5bGU9InN0cm9rZTojMDAwO3N0cm9rZS13aWR0aDoxLjU7Ii8+PHRleHQgeD0iNDk4IiB5PSIyNzkuNTcyIiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIyOCIgZm9udC13ZWlnaHQ9IjcwMCI+44OS44OIPC90ZXh0PjwvZz48IS0tY2x1c3RlciDjg6Ljg44tLT48ZyBjbGFzcz0iY2x1c3RlciIgZGF0YS1xdWFsaWZpZWQtbmFtZT0iLi4iIGlkPSJlbnQwMDA0IiBkYXRhLXNvdXJjZS1saW5lPSI5Ij48cGF0aCBkPSJNNTAzLjUsOTQuNTc3IEw1MzIuNSw5NC41NzcgQTMuNzUsMy43NSAwIDAgMSA1MzUsOTcuMDc3IEw1NDIsMTE2Ljg3NCBMNTkwLjUsMTE2Ljg3NCBBMi41LDIuNSAwIDAgMSA1OTMsMTE5LjM3NCBMNTkzLDE5MS4wNzcgQTIuNSwyLjUgMCAwIDEgNTkwLjUsMTkzLjU3NyBMNTAzLjUsMTkzLjU3NyBBMi41LDIuNSAwIDAgMSA1MDEsMTkxLjA3NyBMNTAxLDk3LjA3NyBBMi41LDIuNSAwIDAgMSA1MDMuNSw5NC41NzciIHN0eWxlPSJzdHJva2U6IzAwMDtzdHJva2Utd2lkdGg6MS41OyIgZmlsbD0ibm9uZSIvPjxsaW5lIHgxPSI1MDEiIHkxPSIxMTYuODc0IiB4Mj0iNTQyIiB5Mj0iMTE2Ljg3NCIgc3R5bGU9InN0cm9rZTojMDAwO3N0cm9rZS13aWR0aDoxLjU7Ii8+PHRleHQgeD0iNTA1IiB5PSIxMDkuNTcyIiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIyOCIgZm9udC13ZWlnaHQ9IjcwMCI+44Oi44OOPC90ZXh0PjwvZz48IS0tY2x1c3RlciDjgrPjg4gtLT48ZyBjbGFzcz0iY2x1c3RlciIgZGF0YS1xdWFsaWZpZWQtbmFtZT0iLi4iIGlkPSJlbnQwMDA2IiBkYXRhLXNvdXJjZS1saW5lPSIxMiI+PHBhdGggZD0iTTguNSwxNzUuNTc3IEwzNy41LDE3NS41NzcgQTMuNzUsMy43NSAwIDAgMSA0MCwxNzguMDc3IEw0NywxOTcuODc0IEwzNjYuNSwxOTcuODc0IEEyLjUsMi41IDAgMCAxIDM2OSwyMDAuMzc0IEwzNjksNjA0LjA3NyBBMi41LDIuNSAwIDAgMSAzNjYuNSw2MDYuNTc3IEw4LjUsNjA2LjU3NyBBMi41LDIuNSAwIDAgMSA2LDYwNC4wNzcgTDYsMTc4LjA3NyBBMi41LDIuNSAwIDAgMSA4LjUsMTc1LjU3NyIgc3R5bGU9InN0cm9rZTojMDAwO3N0cm9rZS13aWR0aDoxLjU7IiBmaWxsPSIjRkZGRkUwIi8+PGxpbmUgeDE9IjYiIHkxPSIxOTcuODc0IiB4Mj0iNDciIHkyPSIxOTcuODc0IiBzdHlsZT0ic3Ryb2tlOiMwMDA7c3Ryb2tlLXdpZHRoOjEuNTsiLz48dGV4dCB4PSIxMCIgeT0iMTkwLjU3MiIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMjgiIGZvbnQtd2VpZ2h0PSI3MDAiPuOCs+ODiDwvdGV4dD48L2c+PCEtLWNsYXNzIOmhp+Wuoi0tPjxnIGNsYXNzPSJlbnRpdHkiIGRhdGEtcXVhbGlmaWVkLW5hbWU9Ii4uLi4uIiBpZD0iZW50MDAwMiIgZGF0YS1zb3VyY2UtbGluZT0iNiI+PHJlY3QgeD0iNTE3IiB5PSIzODIuNTc3IiB3aWR0aD0iNjAiIGhlaWdodD0iNDgiIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgcng9IjIuNSIgcnk9IjIuNSIvPjxlbGxpcHNlIGN4PSI1MzIiIGN5PSIzOTguNTc3IiByeD0iMTEiIHJ5PSIxMSIgZmlsbD0iI0FERDFCMiIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxwYXRoIGQ9Ik01MzQuOTY5LDQwNC4yMTggUTUzNC4zOTEsNDA0LjUxNCA1MzMuNzUsNDA0LjY1NSBRNTMzLjEwOSw0MDQuODExIDUzMi40MDYsNDA0LjgxMSBRNTI5LjkwNiw0MDQuODExIDUyOC41NzgsNDAzLjE3MSBRNTI3LjI2Niw0MDEuNTE0IDUyNy4yNjYsMzk4LjM4OSBRNTI3LjI2NiwzOTUuMjY0IDUyOC41NzgsMzkzLjYwOCBRNTI5LjkwNiwzOTEuOTUyIDUzMi40MDYsMzkxLjk1MiBRNTMzLjEwOSwzOTEuOTUyIDUzMy43NSwzOTIuMTA4IFE1MzQuNDA2LDM5Mi4yNjQgNTM0Ljk2OSwzOTIuNTYxIEw1MzQuOTY5LDM5NS4yOCBRNTM0LjM0NCwzOTQuNzAyIDUzMy43NSwzOTQuNDM2IFE1MzMuMTU2LDM5NC4xNTUgNTMyLjUzMSwzOTQuMTU1IFE1MzEuMTg4LDM5NC4xNTUgNTMwLjUsMzk1LjIzMyBRNTI5LjgxMywzOTYuMjk2IDUyOS44MTMsMzk4LjM4OSBRNTI5LjgxMyw0MDAuNDgzIDUzMC41LDQwMS41NjEgUTUzMS4xODgsNDAyLjYyNCA1MzIuNTMxLDQwMi42MjQgUTUzMy4xNTYsNDAyLjYyNCA1MzMuNzUsNDAyLjM1OCBRNTM0LjM0NCw0MDIuMDc3IDUzNC45NjksNDAxLjQ5OSBMNTM0Ljk2OSw0MDQuMjE4IFogIiBmaWxsPSIjMDAwIi8+PHRleHQgeD0iNTQ2IiB5PSI0MDMuNDI0IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIyOCI+6aGn5a6iPC90ZXh0PjxsaW5lIHgxPSI1MTgiIHkxPSI0MTQuNTc3IiB4Mj0iNTc2IiB5Mj0iNDE0LjU3NyIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PGxpbmUgeDE9IjUxOCIgeTE9IjQyMi41NzciIHgyPSI1NzYiIHkyPSI0MjIuNTc3IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiLz48L2c+PCEtLWNsYXNzIOWIqeeUqOiAhS0tPjxnIGNsYXNzPSJlbnRpdHkiIGRhdGEtcXVhbGlmaWVkLW5hbWU9Ii4uLi4uLiIgaWQ9ImVudDAwMDMiIGRhdGEtc291cmNlLWxpbmU9IjciPjxyZWN0IHg9IjUxMCIgeT0iMjk5LjU3NyIgd2lkdGg9Ijc0IiBoZWlnaHQ9IjQ4IiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIHJ4PSIyLjUiIHJ5PSIyLjUiLz48ZWxsaXBzZSBjeD0iNTI1IiBjeT0iMzE1LjU3NyIgcng9IjExIiByeT0iMTEiIGZpbGw9IiNBREQxQjIiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiLz48cGF0aCBkPSJNNTI3Ljk2OSwzMjEuMjE4IFE1MjcuMzkxLDMyMS41MTQgNTI2Ljc1LDMyMS42NTUgUTUyNi4xMDksMzIxLjgxMSA1MjUuNDA2LDMyMS44MTEgUTUyMi45MDYsMzIxLjgxMSA1MjEuNTc4LDMyMC4xNzEgUTUyMC4yNjYsMzE4LjUxNCA1MjAuMjY2LDMxNS4zODkgUTUyMC4yNjYsMzEyLjI2NCA1MjEuNTc4LDMxMC42MDggUTUyMi45MDYsMzA4Ljk1MiA1MjUuNDA2LDMwOC45NTIgUTUyNi4xMDksMzA4Ljk1MiA1MjYuNzUsMzA5LjEwOCBRNTI3LjQwNiwzMDkuMjY0IDUyNy45NjksMzA5LjU2MSBMNTI3Ljk2OSwzMTIuMjggUTUyNy4zNDQsMzExLjcwMiA1MjYuNzUsMzExLjQzNiBRNTI2LjE1NiwzMTEuMTU1IDUyNS41MzEsMzExLjE1NSBRNTI0LjE4OCwzMTEuMTU1IDUyMy41LDMxMi4yMzMgUTUyMi44MTMsMzEzLjI5NiA1MjIuODEzLDMxNS4zODkgUTUyMi44MTMsMzE3LjQ4MyA1MjMuNSwzMTguNTYxIFE1MjQuMTg4LDMxOS42MjQgNTI1LjUzMSwzMTkuNjI0IFE1MjYuMTU2LDMxOS42MjQgNTI2Ljc1LDMxOS4zNTggUTUyNy4zNDQsMzE5LjA3NyA1MjcuOTY5LDMxOC40OTkgTDUyNy45NjksMzIxLjIxOCBaICIgZmlsbD0iIzAwMCIvPjx0ZXh0IHg9IjUzOSIgeT0iMzIwLjQyNCIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iNDIiPuWIqeeUqOiAhTwvdGV4dD48bGluZSB4MT0iNTExIiB5MT0iMzMxLjU3NyIgeDI9IjU4MyIgeTI9IjMzMS41NzciIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIvPjxsaW5lIHgxPSI1MTEiIHkxPSIzMzkuNTc3IiB4Mj0iNTgzIiB5Mj0iMzM5LjU3NyIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PC9nPjwhLS1jbGFzcyDllYblk4EtLT48ZyBjbGFzcz0iZW50aXR5IiBkYXRhLXF1YWxpZmllZC1uYW1lPSIuLi4uLiIgaWQ9ImVudDAwMDUiIGRhdGEtc291cmNlLWxpbmU9IjEwIj48cmVjdCB4PSI1MTciIHk9IjEyOS41NzciIHdpZHRoPSI2MCIgaGVpZ2h0PSI0OCIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiByeD0iMi41IiByeT0iMi41Ii8+PGVsbGlwc2UgY3g9IjUzMiIgY3k9IjE0NS41NzciIHJ4PSIxMSIgcnk9IjExIiBmaWxsPSIjQUREMUIyIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PHBhdGggZD0iTTUzNC45NjksMTUxLjIxNyBRNTM0LjM5MSwxNTEuNTE0IDUzMy43NSwxNTEuNjU1IFE1MzMuMTA5LDE1MS44MTEgNTMyLjQwNiwxNTEuODExIFE1MjkuOTA2LDE1MS44MTEgNTI4LjU3OCwxNTAuMTcxIFE1MjcuMjY2LDE0OC41MTQgNTI3LjI2NiwxNDUuMzg5IFE1MjcuMjY2LDE0Mi4yNjQgNTI4LjU3OCwxNDAuNjA4IFE1MjkuOTA2LDEzOC45NTIgNTMyLjQwNiwxMzguOTUyIFE1MzMuMTA5LDEzOC45NTIgNTMzLjc1LDEzOS4xMDggUTUzNC40MDYsMTM5LjI2NCA1MzQuOTY5LDEzOS41NjEgTDUzNC45NjksMTQyLjI4IFE1MzQuMzQ0LDE0MS43MDIgNTMzLjc1LDE0MS40MzYgUTUzMy4xNTYsMTQxLjE1NSA1MzIuNTMxLDE0MS4xNTUgUTUzMS4xODgsMTQxLjE1NSA1MzAuNSwxNDIuMjMzIFE1MjkuODEzLDE0My4yOTYgNTI5LjgxMywxNDUuMzg5IFE1MjkuODEzLDE0Ny40ODMgNTMwLjUsMTQ4LjU2MSBRNTMxLjE4OCwxNDkuNjI0IDUzMi41MzEsMTQ5LjYyNCBRNTMzLjE1NiwxNDkuNjI0IDUzMy43NSwxNDkuMzU4IFE1MzQuMzQ0LDE0OS4wNzcgNTM0Ljk2OSwxNDguNDk5IEw1MzQuOTY5LDE1MS4yMTcgWiAiIGZpbGw9IiMwMDAiLz48dGV4dCB4PSI1NDYiIHk9IjE1MC40MjQiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjI4Ij7llYblk4E8L3RleHQ+PGxpbmUgeDE9IjUxOCIgeTE9IjE2MS41NzciIHgyPSI1NzYiIHkyPSIxNjEuNTc3IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiLz48bGluZSB4MT0iNTE4IiB5MT0iMTY5LjU3NyIgeDI9IjU3NiIgeTI9IjE2OS41NzciIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIvPjwvZz48IS0tY2xhc3Mg5bqX6aCt6LKp5aOyLS0+PGcgY2xhc3M9ImVudGl0eSIgZGF0YS1xdWFsaWZpZWQtbmFtZT0iLi4uLi4uLiIgaWQ9ImVudDAwMDciIGRhdGEtc291cmNlLWxpbmU9IjEzIj48cmVjdCB4PSIyNjUiIHk9IjIyNi41NzciIHdpZHRoPSI4OCIgaGVpZ2h0PSI0OCIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiByeD0iMi41IiByeT0iMi41Ii8+PGVsbGlwc2UgY3g9IjI4MCIgY3k9IjI0Mi41NzciIHJ4PSIxMSIgcnk9IjExIiBmaWxsPSIjQUREMUIyIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PHBhdGggZD0iTTI4Mi45NjksMjQ4LjIxNyBRMjgyLjM5MSwyNDguNTE0IDI4MS43NSwyNDguNjU1IFEyODEuMTA5LDI0OC44MTEgMjgwLjQwNiwyNDguODExIFEyNzcuOTA2LDI0OC44MTEgMjc2LjU3OCwyNDcuMTcxIFEyNzUuMjY2LDI0NS41MTQgMjc1LjI2NiwyNDIuMzg5IFEyNzUuMjY2LDIzOS4yNjQgMjc2LjU3OCwyMzcuNjA4IFEyNzcuOTA2LDIzNS45NTIgMjgwLjQwNiwyMzUuOTUyIFEyODEuMTA5LDIzNS45NTIgMjgxLjc1LDIzNi4xMDggUTI4Mi40MDYsMjM2LjI2NCAyODIuOTY5LDIzNi41NjEgTDI4Mi45NjksMjM5LjI4IFEyODIuMzQ0LDIzOC43MDIgMjgxLjc1LDIzOC40MzYgUTI4MS4xNTYsMjM4LjE1NSAyODAuNTMxLDIzOC4xNTUgUTI3OS4xODgsMjM4LjE1NSAyNzguNSwyMzkuMjMzIFEyNzcuODEzLDI0MC4yOTYgMjc3LjgxMywyNDIuMzg5IFEyNzcuODEzLDI0NC40ODMgMjc4LjUsMjQ1LjU2MSBRMjc5LjE4OCwyNDYuNjI0IDI4MC41MzEsMjQ2LjYyNCBRMjgxLjE1NiwyNDYuNjI0IDI4MS43NSwyNDYuMzU4IFEyODIuMzQ0LDI0Ni4wNzcgMjgyLjk2OSwyNDUuNDk5IEwyODIuOTY5LDI0OC4yMTcgWiAiIGZpbGw9IiMwMDAiLz48dGV4dCB4PSIyOTQiIHk9IjI0Ny40MjQiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjU2Ij7lupfpoK3osqnlo7I8L3RleHQ+PGxpbmUgeDE9IjI2NiIgeTE9IjI1OC41NzciIHgyPSIzNTIiIHkyPSIyNTguNTc3IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiLz48bGluZSB4MT0iMjY2IiB5MT0iMjY2LjU3NyIgeDI9IjM1MiIgeTI9IjI2Ni41NzciIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIvPjwvZz48IS0tY2xhc3Mg5bqX6aCt6LKp5aOy5Y+W5raILS0+PGcgY2xhc3M9ImVudGl0eSIgZGF0YS1xdWFsaWZpZWQtbmFtZT0iLi4uLi4uLi4uIiBpZD0iZW50MDAwOCIgZGF0YS1zb3VyY2UtbGluZT0iMTQiPjxyZWN0IHg9IjIyIiB5PSIyMTAuNTc3IiB3aWR0aD0iMTE2IiBoZWlnaHQ9IjQ4IiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIHJ4PSIyLjUiIHJ5PSIyLjUiLz48ZWxsaXBzZSBjeD0iMzciIGN5PSIyMjYuNTc3IiByeD0iMTEiIHJ5PSIxMSIgZmlsbD0iI0FERDFCMiIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxwYXRoIGQ9Ik0zOS45NjksMjMyLjIxNyBRMzkuMzkxLDIzMi41MTQgMzguNzUsMjMyLjY1NSBRMzguMTA5LDIzMi44MTEgMzcuNDA2LDIzMi44MTEgUTM0LjkwNiwyMzIuODExIDMzLjU3OCwyMzEuMTcxIFEzMi4yNjYsMjI5LjUxNCAzMi4yNjYsMjI2LjM4OSBRMzIuMjY2LDIyMy4yNjQgMzMuNTc4LDIyMS42MDggUTM0LjkwNiwyMTkuOTUyIDM3LjQwNiwyMTkuOTUyIFEzOC4xMDksMjE5Ljk1MiAzOC43NSwyMjAuMTA4IFEzOS40MDYsMjIwLjI2NCAzOS45NjksMjIwLjU2MSBMMzkuOTY5LDIyMy4yOCBRMzkuMzQ0LDIyMi43MDIgMzguNzUsMjIyLjQzNiBRMzguMTU2LDIyMi4xNTUgMzcuNTMxLDIyMi4xNTUgUTM2LjE4OCwyMjIuMTU1IDM1LjUsMjIzLjIzMyBRMzQuODEzLDIyNC4yOTYgMzQuODEzLDIyNi4zODkgUTM0LjgxMywyMjguNDgzIDM1LjUsMjI5LjU2MSBRMzYuMTg4LDIzMC42MjQgMzcuNTMxLDIzMC42MjQgUTM4LjE1NiwyMzAuNjI0IDM4Ljc1LDIzMC4zNTggUTM5LjM0NCwyMzAuMDc3IDM5Ljk2OSwyMjkuNDk5IEwzOS45NjksMjMyLjIxNyBaICIgZmlsbD0iIzAwMCIvPjx0ZXh0IHg9IjUxIiB5PSIyMzEuNDI0IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSI4NCI+5bqX6aCt6LKp5aOy5Y+W5raIPC90ZXh0PjxsaW5lIHgxPSIyMyIgeTE9IjI0Mi41NzciIHgyPSIxMzciIHkyPSIyNDIuNTc3IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiLz48bGluZSB4MT0iMjMiIHkxPSIyNTAuNTc3IiB4Mj0iMTM3IiB5Mj0iMjUwLjU3NyIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PC9nPjwhLS1jbGFzcyDmj5DmoYjlsaXmrbQtLT48ZyBjbGFzcz0iZW50aXR5IiBkYXRhLXF1YWxpZmllZC1uYW1lPSIuLi4uLi4uIiBpZD0iZW50MDAwOSIgZGF0YS1zb3VyY2UtbGluZT0iMTUiPjxyZWN0IHg9IjM2IiB5PSIzNzYuNTc3IiB3aWR0aD0iODgiIGhlaWdodD0iNDgiIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgcng9IjIuNSIgcnk9IjIuNSIvPjxlbGxpcHNlIGN4PSI1MSIgY3k9IjM5Mi41NzciIHJ4PSIxMSIgcnk9IjExIiBmaWxsPSIjQUREMUIyIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PHBhdGggZD0iTTUzLjk2OSwzOTguMjE4IFE1My4zOTEsMzk4LjUxNCA1Mi43NSwzOTguNjU1IFE1Mi4xMDksMzk4LjgxMSA1MS40MDYsMzk4LjgxMSBRNDguOTA2LDM5OC44MTEgNDcuNTc4LDM5Ny4xNzEgUTQ2LjI2NiwzOTUuNTE0IDQ2LjI2NiwzOTIuMzg5IFE0Ni4yNjYsMzg5LjI2NCA0Ny41NzgsMzg3LjYwOCBRNDguOTA2LDM4NS45NTIgNTEuNDA2LDM4NS45NTIgUTUyLjEwOSwzODUuOTUyIDUyLjc1LDM4Ni4xMDggUTUzLjQwNiwzODYuMjY0IDUzLjk2OSwzODYuNTYxIEw1My45NjksMzg5LjI4IFE1My4zNDQsMzg4LjcwMiA1Mi43NSwzODguNDM2IFE1Mi4xNTYsMzg4LjE1NSA1MS41MzEsMzg4LjE1NSBRNTAuMTg4LDM4OC4xNTUgNDkuNSwzODkuMjMzIFE0OC44MTMsMzkwLjI5NiA0OC44MTMsMzkyLjM4OSBRNDguODEzLDM5NC40ODMgNDkuNSwzOTUuNTYxIFE1MC4xODgsMzk2LjYyNCA1MS41MzEsMzk2LjYyNCBRNTIuMTU2LDM5Ni42MjQgNTIuNzUsMzk2LjM1OCBRNTMuMzQ0LDM5Ni4wNzcgNTMuOTY5LDM5NS40OTkgTDUzLjk2OSwzOTguMjE4IFogIiBmaWxsPSIjMDAwIi8+PHRleHQgeD0iNjUiIHk9IjM5Ny40MjQiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjU2Ij7mj5DmoYjlsaXmrbQ8L3RleHQ+PGxpbmUgeDE9IjM3IiB5MT0iNDA4LjU3NyIgeDI9IjEyMyIgeTI9IjQwOC41NzciIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIvPjxsaW5lIHgxPSIzNyIgeTE9IjQxNi41NzciIHgyPSIxMjMiIHkyPSI0MTYuNTc3IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiLz48L2c+PCEtLWNsYXNzIOahiOWGhS0tPjxnIGNsYXNzPSJlbnRpdHkiIGRhdGEtcXVhbGlmaWVkLW5hbWU9Ii4uLi4uIiBpZD0iZW50MDAxMCIgZGF0YS1zb3VyY2UtbGluZT0iMTYiPjxyZWN0IHg9IjUwIiB5PSI1NDIuNTc3IiB3aWR0aD0iNjAiIGhlaWdodD0iNDgiIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgcng9IjIuNSIgcnk9IjIuNSIvPjxlbGxpcHNlIGN4PSI2NSIgY3k9IjU1OC41NzciIHJ4PSIxMSIgcnk9IjExIiBmaWxsPSIjQUREMUIyIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PHBhdGggZD0iTTY3Ljk2OSw1NjQuMjE4IFE2Ny4zOTEsNTY0LjUxNCA2Ni43NSw1NjQuNjU1IFE2Ni4xMDksNTY0LjgxMSA2NS40MDYsNTY0LjgxMSBRNjIuOTA2LDU2NC44MTEgNjEuNTc4LDU2My4xNzEgUTYwLjI2Niw1NjEuNTE0IDYwLjI2Niw1NTguMzg5IFE2MC4yNjYsNTU1LjI2NCA2MS41NzgsNTUzLjYwOCBRNjIuOTA2LDU1MS45NTIgNjUuNDA2LDU1MS45NTIgUTY2LjEwOSw1NTEuOTUyIDY2Ljc1LDU1Mi4xMDggUTY3LjQwNiw1NTIuMjY0IDY3Ljk2OSw1NTIuNTYxIEw2Ny45NjksNTU1LjI4IFE2Ny4zNDQsNTU0LjcwMiA2Ni43NSw1NTQuNDM2IFE2Ni4xNTYsNTU0LjE1NSA2NS41MzEsNTU0LjE1NSBRNjQuMTg4LDU1NC4xNTUgNjMuNSw1NTUuMjMzIFE2Mi44MTMsNTU2LjI5NiA2Mi44MTMsNTU4LjM4OSBRNjIuODEzLDU2MC40ODMgNjMuNSw1NjEuNTYxIFE2NC4xODgsNTYyLjYyNCA2NS41MzEsNTYyLjYyNCBRNjYuMTU2LDU2Mi42MjQgNjYuNzUsNTYyLjM1OCBRNjcuMzQ0LDU2Mi4wNzcgNjcuOTY5LDU2MS40OTkgTDY3Ljk2OSw1NjQuMjE4IFogIiBmaWxsPSIjMDAwIi8+PHRleHQgeD0iNzkiIHk9IjU2My40MjQiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjI4Ij7moYjlhoU8L3RleHQ+PGxpbmUgeDE9IjUxIiB5MT0iNTc0LjU3NyIgeDI9IjEwOSIgeTI9IjU3NC41NzciIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIvPjxsaW5lIHgxPSI1MSIgeTE9IjU4Mi41NzciIHgyPSIxMDkiIHkyPSI1ODIuNTc3IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiLz48L2c+PCEtLWNsYXNzIOWjsuS4ii0tPjxnIGNsYXNzPSJlbnRpdHkiIGRhdGEtcXVhbGlmaWVkLW5hbWU9Ii4uLi4uIiBpZD0iZW50MDAxMSIgZGF0YS1zb3VyY2UtbGluZT0iMTciPjxyZWN0IHg9IjUwIiB5PSIyOTMuNTc3IiB3aWR0aD0iNjAiIGhlaWdodD0iNDgiIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgcng9IjIuNSIgcnk9IjIuNSIvPjxlbGxpcHNlIGN4PSI2NSIgY3k9IjMwOS41NzciIHJ4PSIxMSIgcnk9IjExIiBmaWxsPSIjQUREMUIyIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PHBhdGggZD0iTTY3Ljk2OSwzMTUuMjE4IFE2Ny4zOTEsMzE1LjUxNCA2Ni43NSwzMTUuNjU1IFE2Ni4xMDksMzE1LjgxMSA2NS40MDYsMzE1LjgxMSBRNjIuOTA2LDMxNS44MTEgNjEuNTc4LDMxNC4xNzEgUTYwLjI2NiwzMTIuNTE0IDYwLjI2NiwzMDkuMzg5IFE2MC4yNjYsMzA2LjI2NCA2MS41NzgsMzA0LjYwOCBRNjIuOTA2LDMwMi45NTIgNjUuNDA2LDMwMi45NTIgUTY2LjEwOSwzMDIuOTUyIDY2Ljc1LDMwMy4xMDggUTY3LjQwNiwzMDMuMjY0IDY3Ljk2OSwzMDMuNTYxIEw2Ny45NjksMzA2LjI4IFE2Ny4zNDQsMzA1LjcwMiA2Ni43NSwzMDUuNDM2IFE2Ni4xNTYsMzA1LjE1NSA2NS41MzEsMzA1LjE1NSBRNjQuMTg4LDMwNS4xNTUgNjMuNSwzMDYuMjMzIFE2Mi44MTMsMzA3LjI5NiA2Mi44MTMsMzA5LjM4OSBRNjIuODEzLDMxMS40ODMgNjMuNSwzMTIuNTYxIFE2NC4xODgsMzEzLjYyNCA2NS41MzEsMzEzLjYyNCBRNjYuMTU2LDMxMy42MjQgNjYuNzUsMzEzLjM1OCBRNjcuMzQ0LDMxMy4wNzcgNjcuOTY5LDMxMi40OTkgTDY3Ljk2OSwzMTUuMjE4IFogIiBmaWxsPSIjMDAwIi8+PHRleHQgeD0iNzkiIHk9IjMxNC40MjQiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjI4Ij7lo7LkuIo8L3RleHQ+PGxpbmUgeDE9IjUxIiB5MT0iMzI1LjU3NyIgeDI9IjEwOSIgeTI9IjMyNS41NzciIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIvPjxsaW5lIHgxPSI1MSIgeTE9IjMzMy41NzciIHgyPSIxMDkiIHkyPSIzMzMuNTc3IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiLz48L2c+PCEtLWNsYXNzIOebo+afu+iomOmMsi0tPjxnIGNsYXNzPSJlbnRpdHkiIGRhdGEtcXVhbGlmaWVkLW5hbWU9Ii4uLi4uLi4iIGlkPSJlbnQwMDEyIiBkYXRhLXNvdXJjZS1saW5lPSIxOCI+PHJlY3QgeD0iMzYiIHk9IjQ1OS41NzciIHdpZHRoPSI4OCIgaGVpZ2h0PSI0OCIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiByeD0iMi41IiByeT0iMi41Ii8+PGVsbGlwc2UgY3g9IjUxIiBjeT0iNDc1LjU3NyIgcng9IjExIiByeT0iMTEiIGZpbGw9IiNBREQxQjIiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiLz48cGF0aCBkPSJNNTMuOTY5LDQ4MS4yMTggUTUzLjM5MSw0ODEuNTE0IDUyLjc1LDQ4MS42NTUgUTUyLjEwOSw0ODEuODExIDUxLjQwNiw0ODEuODExIFE0OC45MDYsNDgxLjgxMSA0Ny41NzgsNDgwLjE3MSBRNDYuMjY2LDQ3OC41MTQgNDYuMjY2LDQ3NS4zODkgUTQ2LjI2Niw0NzIuMjY0IDQ3LjU3OCw0NzAuNjA4IFE0OC45MDYsNDY4Ljk1MiA1MS40MDYsNDY4Ljk1MiBRNTIuMTA5LDQ2OC45NTIgNTIuNzUsNDY5LjEwOCBRNTMuNDA2LDQ2OS4yNjQgNTMuOTY5LDQ2OS41NjEgTDUzLjk2OSw0NzIuMjggUTUzLjM0NCw0NzEuNzAyIDUyLjc1LDQ3MS40MzYgUTUyLjE1Niw0NzEuMTU1IDUxLjUzMSw0NzEuMTU1IFE1MC4xODgsNDcxLjE1NSA0OS41LDQ3Mi4yMzMgUTQ4LjgxMyw0NzMuMjk2IDQ4LjgxMyw0NzUuMzg5IFE0OC44MTMsNDc3LjQ4MyA0OS41LDQ3OC41NjEgUTUwLjE4OCw0NzkuNjI0IDUxLjUzMSw0NzkuNjI0IFE1Mi4xNTYsNDc5LjYyNCA1Mi43NSw0NzkuMzU4IFE1My4zNDQsNDc5LjA3NyA1My45NjksNDc4LjQ5OSBMNTMuOTY5LDQ4MS4yMTggWiAiIGZpbGw9IiMwMDAiLz48dGV4dCB4PSI2NSIgeT0iNDgwLjQyNCIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iNTYiPuebo+afu+iomOmMsjwvdGV4dD48bGluZSB4MT0iMzciIHkxPSI0OTEuNTc3IiB4Mj0iMTIzIiB5Mj0iNDkxLjU3NyIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PGxpbmUgeDE9IjM3IiB5MT0iNDk5LjU3NyIgeDI9IjEyMyIgeTI9IjQ5OS41NzciIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIvPjwvZz48IS0tbGluayDlupfpoK3osqnlo7IgdG8g5ZWG5ZOBLS0+PGcgY2xhc3M9ImxpbmsiIGRhdGEtZW50aXR5LTE9ImVudDAwMDciIGRhdGEtZW50aXR5LTI9ImVudDAwMDUiIGlkPSJsbmsxMyIgZGF0YS1zb3VyY2UtbGluZT0iMjEiIGRhdGEtbGluay10eXBlPSJkZXBlbmRlbmN5Ij48cGF0aCBkPSJNMzUzLjI1LDIzOS45MTcgQzM4Ny44NywyMzAuNjI3IDQzNy4yLDIxNS42NTcgNDc4LDE5Ni41NzcgQzQ5MS4yOCwxOTAuMzY3IDUwMC45MzMsMTg0Ljc2NSA1MTIuNjIzLDE3Ny4wNzUiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiIGZpbGw9Im5vbmUiIGlkPSLlupfpoK3osqnlo7ItdG8t5ZWG5ZOBIiBjb2RlTGluZT0iMjEiLz48cG9seWdvbiBwb2ludHM9IjUxNi44LDE3NC4zMjcsNTA3LjA4MywxNzUuOTMxLDUxMi42MjMsMTc3LjA3NSw1MTEuNDc5LDE4Mi42MTUsNTE2LjgsMTc0LjMyNyIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48dGV4dCB4PSIzOTIuNSIgeT0iMTkyLjY0NCIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMyIgdGV4dExlbmd0aD0iNzgiPuS9leOCkuWjsuOBo+OBn+OBizwvdGV4dD48L2c+PCEtLWxpbmsg5bqX6aCt6LKp5aOyIHRvIOmhp+Wuoi0tPjxnIGNsYXNzPSJsaW5rIiBkYXRhLWVudGl0eS0xPSJlbnQwMDA3IiBkYXRhLWVudGl0eS0yPSJlbnQwMDAyIiBpZD0ibG5rMTQiIGRhdGEtc291cmNlLWxpbmU9IjIyIiBkYXRhLWxpbmstdHlwZT0iZGVwZW5kZW5jeSI+PHBhdGggZD0iTTMzNi4wOSwyNzQuOTU3IEMzNTAuMDgsMjg3LjQ2NyAzNjcuOTIsMzAyLjU2NyAzODUsMzE0LjU3NyBDNDI4LjcyLDM0NS4zMTcgNDc4Ljk4MywzNzIuNTgyIDUxMi4wNTMsMzg5LjU3MiIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIgZmlsbD0ibm9uZSIgaWQ9IuW6l+mgreiyqeWjsi10by3poaflrqIiIGNvZGVMaW5lPSIyMiIvPjxwb2x5Z29uIHBvaW50cz0iNTE2LjUsMzkxLjg1Nyw1MTAuMzIzLDM4NC4xODYsNTEyLjA1MywzODkuNTcyLDUwNi42NjcsMzkxLjMwMiw1MTYuNSwzOTEuODU3IiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjx0ZXh0IHg9IjM4NiIgeT0iMzEwLjY0NCIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMyIgdGV4dExlbmd0aD0iOTEiPuiqsOOBq++8iOWMv+WQjeWPr++8iTwvdGV4dD48L2c+PCEtLWxpbmsg5bqX6aCt6LKp5aOyIHRvIOWIqeeUqOiAhS0tPjxnIGNsYXNzPSJsaW5rIiBkYXRhLWVudGl0eS0xPSJlbnQwMDA3IiBkYXRhLWVudGl0eS0yPSJlbnQwMDAzIiBpZD0ibG5rMTUiIGRhdGEtc291cmNlLWxpbmU9IjIzIiBkYXRhLWxpbmstdHlwZT0iZGVwZW5kZW5jeSI+PHBhdGggZD0iTTM1My4yNiwyNTcuNzE3IEMzODcuNjgsMjY0LjA4NyA0MzYuNzMsMjc0LjcwNyA0NzgsMjg5LjU3NyBDNDg4LjU1LDI5My4zNzcgNDk1LjEyOCwyOTYuMTcxIDUwNS4xNjgsMzAxLjE5MSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIgZmlsbD0ibm9uZSIgaWQ9IuW6l+mgreiyqeWjsi10by3liKnnlKjogIUiIGNvZGVMaW5lPSIyMyIvPjxwb2x5Z29uIHBvaW50cz0iNTA5LjY0LDMwMy40MjcsNTAzLjM3OSwyOTUuODI0LDUwNS4xNjgsMzAxLjE5MSw0OTkuODAxLDMwMi45OCw1MDkuNjQsMzAzLjQyNyIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48dGV4dCB4PSIzOTIuNSIgeT0iMjYwLjY5NCIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMyIgdGV4dExlbmd0aD0iNzgiPuiqsOOBjOWjsuOBo+OBn+OBizwvdGV4dD48L2c+PCEtLWxpbmsg5bqX6aCt6LKp5aOy5Y+W5raIIHRvIOW6l+mgreiyqeWjsi0tPjxnIGNsYXNzPSJsaW5rIiBkYXRhLWVudGl0eS0xPSJlbnQwMDA4IiBkYXRhLWVudGl0eS0yPSJlbnQwMDA3IiBpZD0ibG5rMTYiIGRhdGEtc291cmNlLWxpbmU9IjI0IiBkYXRhLWxpbmstdHlwZT0iZGVwZW5kZW5jeSI+PHBhdGggZD0iTTEzOC4yOCwyMzguNjE3IEMxNzcuNTUsMjQxLjM4NyAyMjMuODUyLDI0NC42NDUgMjU5LjcyMiwyNDcuMTc1IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7IiBmaWxsPSJub25lIiBpZD0i5bqX6aCt6LKp5aOy5Y+W5raILXRvLeW6l+mgreiyqeWjsiIgY29kZUxpbmU9IjI0Ii8+PHBvbHlnb24gcG9pbnRzPSIyNjQuNzEsMjQ3LjUyNywyNTYuMDE0LDI0Mi45MDQsMjU5LjcyMiwyNDcuMTc1LDI1NS40NTEsMjUwLjg4NCwyNjQuNzEsMjQ3LjUyNyIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48dGV4dCB4PSIxNjkiIHk9IjIzNy4yMTQiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTMiIHRleHRMZW5ndGg9IjY1Ij7ntITmnZ/jga7lj5bmtog8L3RleHQ+PC9nPjwhLS1saW5rIOaPkOahiOWxpeattCB0byDpoaflrqItLT48ZyBjbGFzcz0ibGluayIgZGF0YS1lbnRpdHktMT0iZW50MDAwOSIgZGF0YS1lbnRpdHktMj0iZW50MDAwMiIgaWQ9ImxuazE3IiBkYXRhLXNvdXJjZS1saW5lPSIyNSIgZGF0YS1saW5rLXR5cGU9ImRlcGVuZGVuY3kiPjxwYXRoIGQ9Ik0xMjQuMzgsNDA4LjkxNyBDMTk3LjYsNDIxLjc0NyAzNTAuMjIsNDQzLjA5NyA0NzgsNDI1LjU3NyBDNDkwLjg3LDQyMy44MTcgNDk5Ljk1Miw0MjEuNjg3IDUxMS43OTIsNDE4LjEyNyIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIgZmlsbD0ibm9uZSIgaWQ9IuaPkOahiOWxpeattC10by3poaflrqIiIGNvZGVMaW5lPSIyNSIvPjxwb2x5Z29uIHBvaW50cz0iNTE2LjU4LDQxNi42ODcsNTA2LjgwOSw0MTUuNDQ4LDUxMS43OTIsNDE4LjEyNyw1MDkuMTEzLDQyMy4xMDksNTE2LjU4LDQxNi42ODciIGZpbGw9IiMxODE4MTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PC9nPjwhLS1saW5rIOaPkOahiOWxpeattCB0byDllYblk4EtLT48ZyBjbGFzcz0ibGluayIgZGF0YS1lbnRpdHktMT0iZW50MDAwOSIgZGF0YS1lbnRpdHktMj0iZW50MDAwNSIgaWQ9ImxuazE4IiBkYXRhLXNvdXJjZS1saW5lPSIyNiIgZGF0YS1saW5rLXR5cGU9ImRlcGVuZGVuY3kiPjxwYXRoIGQ9Ik0xMjIuNzcsMzc2LjI5NyBDMTI4LjU4LDM3MS4zOTcgMTMzLjk0LDM2NS44MDcgMTM4LDM1OS41NzcgQzE3My40MywzMDUuMTQ3IDEyMS42MiwyNjIuMDM3IDE2OCwyMTYuNTc3IEMyNjQuNDUsMTIyLjAzNyA0NDAuNjc1LDEzNy4wNzggNTExLjU1NSwxNDcuNjY4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7IiBmaWxsPSJub25lIiBpZD0i5o+Q5qGI5bGl5q20LXRvLeWVhuWTgSIgY29kZUxpbmU9IjI2Ii8+PHBvbHlnb24gcG9pbnRzPSI1MTYuNSwxNDguNDA3LDUwOC4xOSwxNDMuMTIxLDUxMS41NTUsMTQ3LjY2OCw1MDcuMDA4LDE1MS4wMzMsNTE2LjUsMTQ4LjQwNyIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48L2c+PCEtLWxpbmsg5qGI5YaFIHRvIOmhp+Wuoi0tPjxnIGNsYXNzPSJsaW5rIiBkYXRhLWVudGl0eS0xPSJlbnQwMDEwIiBkYXRhLWVudGl0eS0yPSJlbnQwMDAyIiBpZD0ibG5rMTkiIGRhdGEtc291cmNlLWxpbmU9IjI3IiBkYXRhLWxpbmstdHlwZT0iZGVwZW5kZW5jeSI+PHBhdGggZD0iTTExMC40Niw1NzUuMjA3IEMxODEuNTQsNTk0LjEwNyAzNjQuOTEsNjMxLjE5NyA0NzgsNTQ4LjU3NyBDNTE2Ljk1LDUyMC4xMTcgNTMzLjQ0NSw0NjguMjggNTQwLjU5NSw0MzUuOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIgZmlsbD0ibm9uZSIgaWQ9IuahiOWGhS10by3poaflrqIiIGNvZGVMaW5lPSIyNyIvPjxwb2x5Z29uIHBvaW50cz0iNTQxLjY3LDQzMC45MTcsNTM1LjgyOSw0MzguODQ2LDU0MC41OTUsNDM1LjgsNTQzLjY0Miw0NDAuNTY2LDU0MS42Nyw0MzAuOTE3IiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjwvZz48IS0tbGluayDlo7LkuIogdG8g5bqX6aCt6LKp5aOyLS0+PGcgY2xhc3M9ImxpbmsiIGRhdGEtZW50aXR5LTE9ImVudDAwMTEiIGRhdGEtZW50aXR5LTI9ImVudDAwMDciIGlkPSJsbmsyMCIgZGF0YS1zb3VyY2UtbGluZT0iMjgiIGRhdGEtbGluay10eXBlPSJkZXBlbmRlbmN5Ij48cGF0aCBkPSJNMTEwLjIxLDMwOC45NTcgQzE0OS4zNywyOTcuMzk3IDIxNC4zOTQsMjc4LjIwMiAyNTkuNzM0LDI2NC44MjIiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiIGZpbGw9Im5vbmUiIGlkPSLlo7LkuIotdG8t5bqX6aCt6LKp5aOyIiBjb2RlTGluZT0iMjgiLz48cG9seWdvbiBwb2ludHM9IjI2NC41MywyNjMuNDA3LDI1NC43NjYsMjYyLjExOCwyNTkuNzM0LDI2NC44MjIsMjU3LjAzLDI2OS43OTEsMjY0LjUzLDI2My40MDciIGZpbGw9IiMxODE4MTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PHRleHQgeD0iMTgyIiB5PSIyNjguMzE0IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjEzIiB0ZXh0TGVuZ3RoPSIzOSI+5YWD5Lyd56WoPC90ZXh0PjwvZz48IS0tbGluayDlo7LkuIogdG8g5ZWG5ZOBLS0+PGcgY2xhc3M9ImxpbmsiIGRhdGEtZW50aXR5LTE9ImVudDAwMTEiIGRhdGEtZW50aXR5LTI9ImVudDAwMDUiIGlkPSJsbmsyMSIgZGF0YS1zb3VyY2UtbGluZT0iMjkiIGRhdGEtbGluay10eXBlPSJkZXBlbmRlbmN5Ij48cGF0aCBkPSJNMTEwLjQ1LDMwMi40NTcgQzEyMC42NCwyOTUuODI3IDEzMS4xOSwyODcuMTI3IDEzOCwyNzYuNTc3IEMxNzQuNjIsMjE5LjgxNyAxMTUuNzMsMTcwLjM2NyAxNjgsMTI3LjU3NyBDMjcwLjk0LDQzLjI5NyA0NDIuNTk2LDEwNi4zNzYgNTEyLjA1NiwxMzcuNDM2IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7IiBmaWxsPSJub25lIiBpZD0i5aOy5LiKLXRvLeWVhuWTgSIgY29kZUxpbmU9IjI5Ii8+PHBvbHlnb24gcG9pbnRzPSI1MTYuNjIsMTM5LjQ3Nyw1MTAuMDM3LDEzMi4xNTEsNTEyLjA1NiwxMzcuNDM2LDUwNi43NzEsMTM5LjQ1NSw1MTYuNjIsMTM5LjQ3NyIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48L2c+PCEtLWxpbmsg5aOy5LiKIHRvIOmhp+Wuoi0tPjxnIGNsYXNzPSJsaW5rIiBkYXRhLWVudGl0eS0xPSJlbnQwMDExIiBkYXRhLWVudGl0eS0yPSJlbnQwMDAyIiBpZD0ibG5rMjIiIGRhdGEtc291cmNlLWxpbmU9IjMwIiBkYXRhLWxpbmstdHlwZT0iZGVwZW5kZW5jeSI+PHBhdGggZD0iTTExMC4zMSwzMjMuNTI3IEMxNjQuNSwzMzQuNDk3IDI4NC4wMywzNTguNTE3IDM4NSwzNzcuNTc3IEM0MzAuOTEsMzg2LjIzNyA0NzkuMzc2LDM5NC44ODEgNTExLjY2Niw0MDAuNTYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7IiBmaWxsPSJub25lIiBpZD0i5aOy5LiKLXRvLemhp+WuoiIgY29kZUxpbmU9IjMwIi8+PHBvbHlnb24gcG9pbnRzPSI1MTYuNTksNDAxLjQyNyw1MDguNDE5LDM5NS45MjgsNTExLjY2Niw0MDAuNTYxLDUwNy4wMzMsNDAzLjgwNyw1MTYuNTksNDAxLjQyNyIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48L2c+PCEtLWxpbmsg55uj5p+76KiY6YyyIHRvIOWIqeeUqOiAhS0tPjxnIGNsYXNzPSJsaW5rIiBkYXRhLWVudGl0eS0xPSJlbnQwMDEyIiBkYXRhLWVudGl0eS0yPSJlbnQwMDAzIiBpZD0ibG5rMjMiIGRhdGEtc291cmNlLWxpbmU9IjMxIiBkYXRhLWxpbmstdHlwZT0iZGVwZW5kZW5jeSI+PHBhdGggZD0iTTExNi44OSw0NTkuMTE3IEMxNzEuNzksNDIzLjIxNyAyODEuMjIsMzU3LjYxNyAzODUsMzMwLjU3NyBDNDI2LjY5LDMxOS43MTcgNDcxLjQ5NSwzMTkuMTY2IDUwNC41NTUsMzIwLjYyNiIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIgZmlsbD0ibm9uZSIgaWQ9Iuebo+afu+iomOmMsi10by3liKnnlKjogIUiIGNvZGVMaW5lPSIzMSIvPjxwb2x5Z29uIHBvaW50cz0iNTA5LjU1LDMyMC44NDcsNTAwLjczNSwzMTYuNDU0LDUwNC41NTUsMzIwLjYyNiw1MDAuMzgyLDMyNC40NDYsNTA5LjU1LDMyMC44NDciIGZpbGw9IiMxODE4MTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PHRleHQgeD0iMjk2IiB5PSIzMjkuMjk0IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjEzIiB0ZXh0TGVuZ3RoPSIyNiI+6Kqw44GMPC90ZXh0PjwvZz48IS0tbGluayDnm6Pmn7voqJjpjLIgdG8g6aGn5a6iLS0+PGcgY2xhc3M9ImxpbmsiIGRhdGEtZW50aXR5LTE9ImVudDAwMTIiIGRhdGEtZW50aXR5LTI9ImVudDAwMDIiIGlkPSJsbmsyNCIgZGF0YS1zb3VyY2UtbGluZT0iMzIiIGRhdGEtbGluay10eXBlPSJkZXBlbmRlbmN5Ij48cGF0aCBkPSJNMTI0LjQyLDUwNi42NDcgQzE4My4wMyw1MzQuNTk3IDI5MC4xNCw1NzQuMzU3IDM3Nyw1NDMuNTc3IEM0NDAuMTksNTIxLjE3NyA0OTMuNzA0LDQ2Ny43MzcgNTIyLjYwNCw0MzQuNzY3IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7IiBmaWxsPSJub25lIiBpZD0i55uj5p+76KiY6YyyLXRvLemhp+WuoiIgY29kZUxpbmU9IjMyIi8+PHBvbHlnb24gcG9pbnRzPSI1MjUuOSw0MzEuMDA3LDUxNi45Niw0MzUuMTM4LDUyMi42MDQsNDM0Ljc2Nyw1MjIuOTc1LDQ0MC40MTIsNTI1LjksNDMxLjAwNyIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48dGV4dCB4PSIyOTYiIHk9IjUzOS42NDQiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTMiIHRleHRMZW5ndGg9IjI2Ij7kvZXjgpI8L3RleHQ+PC9nPjw/cGxhbnR1bWwtc3JjIFRMN0RKaTkwNkJwbEt0cDFDbVVsNzdtNk53NzEyZXNERFQzNDY2RFlnUDJnQTBINUpHbjFROFlXMFJLSU93SjZYemJrVnF3eVdnc3hiSUtqanR3cENfRkREcktiTEhPMXdvc2k2cllWT1JzRnpTbGVlXzhVOGYyNXBROUc1YzRUOExkU0xhNUxlMkdMWVlmaUlJS25ocWhBQmE5eEdkdjdBOFlHZUl1UEU0SHZNSVlOOFVXemFhY1YzU0dPVVRUM194WUFaZFg1ajZ3WDhFcVFrVEFNNjd5dkNoMGNIc2lGSDViTXpYVnFoemxXT1VuUjhzOVFBSDFmdEJXVjFkam02cXN0UHYydFdKa1VuYjB1cndnbnFCSVNwcENzVUZVY3N2dHZteGtXUmVMZjRFeUFzVW02Mm1ldlNCeFJrRDhBT1FvUE1Fall4Sm45ZlpzNFBGX2Y1TWxGU3ppV3pIX0lsMjJEYnhiemNjOFVMbkxCd1lsendPYktuVGxhbTlrVWs5c0dGczRqeUZUcGdQOHUtbVVxNzl2OTZxaFJIUWd3T3RVeW1OMjlHdHF1WEZkbXZRd3VEeWR2eHYwTV9XaTA/PjwvZz48L3N2Zz4=" class="uml" alt="uml diagram" title="" /></p>
@@ -9487,89 +9351,18 @@
 <h2 id="5">5. 集約<a class="headerlink" href="#5" title="Permanent link">&para;</a></h2>
 <h3 id="51">5.1 集約の一覧<a class="headerlink" href="#51" title="Permanent link">&para;</a></h3>
 <p>集約は、トランザクションの整合性が必要な範囲に限り、できるだけ小さくします。集約どうしは、識別子（値オブジェクト）で参照します。</p>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">集約</th>
-<th style="text-align: left;">ルート</th>
-<th style="text-align: left;">持つもの</th>
-<th style="text-align: left;">守る不変条件</th>
-<th style="text-align: left;">UC・US</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;">商品</td>
-<td style="text-align: left;">商品</td>
-<td style="text-align: left;">商品区分、販売単位、温度帯、規格、原価、販路別販売条件、ギフトセット構成、販売終了日</td>
-<td style="text-align: left;">区分と販売単位・温度帯が整合する。同じ販路で価格の適用期間が重ならない。ギフトセット構成は許された区分の商品だけで、空のままでは販売可にできない。物理削除しない</td>
-<td style="text-align: left;">UC-08、09 / US-01〜03、05</td>
-</tr>
-<tr>
-<td style="text-align: left;">顧客</td>
-<td style="text-align: left;">顧客</td>
-<td style="text-align: left;">顧客識別、氏名、連絡先、案内可否、ギフト送付先</td>
-<td style="text-align: left;">氏名を持つ。最終消費者は、電話番号か会員番号の少なくとも一方を持つ。識別キーの重複は候補提示の対象とする</td>
-<td style="text-align: left;">UC-01 / US-07、10</td>
-</tr>
-<tr>
-<td style="text-align: left;">店頭販売</td>
-<td style="text-align: left;">店頭販売</td>
-<td style="text-align: left;">販売明細の集まり、顧客 ID（任意）、担当者（社員コード）、販売日時、支払手段（任意）</td>
-<td style="text-align: left;">明細が 1 つ以上ある。明細の金額は、確定時点の商品の販売条件から計算した値。確定後は変更しない</td>
-<td style="text-align: left;">UC-04 / US-11〜13</td>
-</tr>
-<tr>
-<td style="text-align: left;">店頭販売取消</td>
-<td style="text-align: left;">店頭販売取消</td>
-<td style="text-align: left;">取消対象の店頭販売 ID、理由、取消者（社員コード）、日時</td>
-<td style="text-align: left;">1 つの販売に対して取消は 1 回だけ。取消できる利用者・期間の規則を満たす</td>
-<td style="text-align: left;">UC-04 / US-14</td>
-</tr>
-<tr>
-<td style="text-align: left;">提案履歴</td>
-<td style="text-align: left;">提案履歴</td>
-<td style="text-align: left;">顧客 ID、提案した商品、調理法、反応、メモ</td>
-<td style="text-align: left;">顧客に紐づく。反応は後から追記できる（追記は新しい記録として残す）</td>
-<td style="text-align: left;">UC-05 / US-16</td>
-</tr>
-<tr>
-<td style="text-align: left;">案内</td>
-<td style="text-align: left;">案内</td>
-<td style="text-align: left;">案内文、案内の宛先（顧客 ID）ごとの送信結果、下書きか送信済みか</td>
-<td style="text-align: left;">案内不可の顧客を宛先に含めない。送信済みの宛先に重ねて送らない</td>
-<td style="text-align: left;">UC-06 / US-17、18</td>
-</tr>
-<tr>
-<td style="text-align: left;">売上</td>
-<td style="text-align: left;">売上</td>
-<td style="text-align: left;">販路、計上日、商品 ID、顧客 ID（任意）、数量または重量、金額、税区分、元伝票の参照</td>
-<td style="text-align: left;">同じ元伝票・明細から二重に計上しない。打ち消しは元の売上を残したまま逆符号で追加する</td>
-<td style="text-align: left;">UC-28 / US-19</td>
-</tr>
-<tr>
-<td style="text-align: left;">利用者</td>
-<td style="text-align: left;">利用者</td>
-<td style="text-align: left;">社員コード、ログイン ID、役割の集まり、有効か停止か、初回設定済か、連続失敗回数とロック日時</td>
-<td style="text-align: left;">最後の管理者を外す変更・停止を拒否する。停止後も過去の操作記録は残す。初回のパスワード設定が済むまで業務の操作はできない。ロック中はログインできない</td>
-<td style="text-align: left;">UC-30 / US-22〜24</td>
-</tr>
-<tr>
-<td style="text-align: left;">権限設定</td>
-<td style="text-align: left;">役割操作権限</td>
-<td style="text-align: left;">役割と操作の対応の集まり</td>
-<td style="text-align: left;">変更は監査記録に残す</td>
-<td style="text-align: left;">UC-30 / US-24</td>
-</tr>
-<tr>
-<td style="text-align: left;">監査記録</td>
-<td style="text-align: left;">監査記録（追記だけの値）</td>
-<td style="text-align: left;">ログイン ID、監査操作、結果、対象、日時、備考</td>
-<td style="text-align: left;">追記のみ。書き換え・削除しない</td>
-<td style="text-align: left;">UC-31 / US-25、26</td>
-</tr>
-</tbody>
-</table>
+<p>集約   ルート   持つもの   守る不変条件   UC・US<br />
+  :---   :---   :---   :---   :---<br />
+  商品   商品   商品区分、販売単位、温度帯、規格、原価、販路別販売条件、ギフトセット構成、販売終了日   区分と販売単位・温度帯が整合する。同じ販路で価格の適用期間が重ならない。ギフトセット構成は許された区分の商品だけで、空のままでは販売可にできない。物理削除しない   UC-08、09 / US-01〜03、05<br />
+  顧客   顧客   顧客識別、氏名、連絡先、案内可否、ギフト送付先   氏名を持つ。最終消費者は、電話番号か会員番号の少なくとも一方を持つ。識別キーの重複は候補提示の対象とする   UC-01 / US-07、10<br />
+  店頭販売   店頭販売   販売明細の集まり、顧客 ID（任意）、担当者（社員コード）、販売日時、支払手段（任意）   明細が 1 つ以上ある。明細の金額は、確定時点の商品の販売条件から計算した値。確定後は変更しない   UC-04 / US-11〜13<br />
+  店頭販売取消   店頭販売取消   取消対象の店頭販売 ID、理由、取消者（社員コード）、日時   1 つの販売に対して取消は 1 回だけ。取消できる利用者・期間の規則を満たす   UC-04 / US-14<br />
+  提案履歴   提案履歴   顧客 ID、提案した商品、調理法、反応、メモ   顧客に紐づく。反応は後から追記できる（追記は新しい記録として残す）   UC-05 / US-16<br />
+  案内   案内   案内文、案内の宛先（顧客 ID）ごとの送信結果、下書きか送信済みか   案内不可の顧客を宛先に含めない。送信済みの宛先に重ねて送らない   UC-06 / US-17、18<br />
+  売上   売上   販路、計上日、商品 ID、顧客 ID（任意）、数量または重量、金額、税区分、元伝票の参照   同じ元伝票・明細から二重に計上しない。打ち消しは元の売上を残したまま逆符号で追加する   UC-28 / US-19<br />
+  利用者   利用者   社員コード、ログイン ID、役割の集まり、有効か停止か、初回設定済か、連続失敗回数とロック日時   最後の管理者を外す変更・停止を拒否する。停止後も過去の操作記録は残す。初回のパスワード設定が済むまで業務の操作はできない。ロック中はログインできない   UC-30 / US-22〜24<br />
+  権限設定   役割操作権限   役割と操作の対応の集まり   変更は監査記録に残す   UC-30 / US-24<br />
+  監査記録   監査記録（追記だけの値）   ログイン ID、監査操作、結果、対象、日時、備考   追記のみ。書き換え・削除しない   UC-31 / US-25、26  </p>
 <h3 id="52">5.2 集約の境界の判断<a class="headerlink" href="#52" title="Permanent link">&para;</a></h3>
 <ul>
 <li><strong>店頭販売と店頭販売取消を分ける理由</strong>：確定した販売は変更しない（コトの記録）。取消は「取り消した」という別のコトとして追加する。これにより、取消の履歴を残したまま、販売の状態は「取消の有無」から導ける。</li>
@@ -9583,717 +9376,178 @@
 <h2 id="6">6. 値オブジェクト<a class="headerlink" href="#6" title="Permanent link">&para;</a></h2>
 <p>業務の値は、すべて不変の値オブジェクトにします。生成時に範囲と形式を検査し、不正な値が存在できないようにします。変更は新しいインスタンスを返します。</p>
 <h3 id="61">6.1 共通<a class="headerlink" href="#61" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">値オブジェクト</th>
-<th style="text-align: left;">内容と制約</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;">金額</td>
-<td style="text-align: left;">円単位の整数。加算・減算・符号反転（打ち消し用）・比較を持つ。通貨は円のみ</td>
-</tr>
-<tr>
-<td style="text-align: left;">数量</td>
-<td style="text-align: left;">個数・パック数。1 以上の整数。0 以下は生成できない</td>
-</tr>
-<tr>
-<td style="text-align: left;">重量</td>
-<td style="text-align: left;">グラム単位の整数。1 以上。計量売りの実測値</td>
-</tr>
-<tr>
-<td style="text-align: left;">円未満の丸め方</td>
-<td style="text-align: left;">切り捨て・切り上げ・四捨五入。初期値は切り捨て（US-12）。商品ごとに持つ</td>
-</tr>
-<tr>
-<td style="text-align: left;">期間</td>
-<td style="text-align: left;">開始日と終了日（終了は任意）。開始日が終了日より後は生成できない。重なりの判定を持つ</td>
-</tr>
-<tr>
-<td style="text-align: left;">日付 / 日時</td>
-<td style="text-align: left;">業務日付と時刻を区別する。現在時刻は注入された時計から得る</td>
-</tr>
-<tr>
-<td style="text-align: left;">氏名</td>
-<td style="text-align: left;">空でない。前後の空白を除く</td>
-</tr>
-<tr>
-<td style="text-align: left;">電話番号</td>
-<td style="text-align: left;">数字のみ（ハイフン除去）。桁数の検査。下 4 桁の取り出し、部分一致の判定を持つ</td>
-</tr>
-<tr>
-<td style="text-align: left;">会員番号</td>
-<td style="text-align: left;">形式を検査する</td>
-</tr>
-<tr>
-<td style="text-align: left;">メールアドレス</td>
-<td style="text-align: left;">形式を検査する</td>
-</tr>
-<tr>
-<td style="text-align: left;">税率</td>
-<td style="text-align: left;">税率区分（標準税率・軽減税率・非課税）と、日付に応じた税率。税区分と組み合わせて税額を計算する（<a href="../data-model/">データモデル設計</a> 4.3）</td>
-</tr>
-</tbody>
-</table>
+<p>値オブジェクト   内容と制約<br />
+  :---   :---<br />
+  金額   円単位の整数。加算・減算・符号反転（打ち消し用）・比較を持つ。通貨は円のみ<br />
+  数量   個数・パック数。1 以上の整数。0 以下は生成できない<br />
+  重量   グラム単位の整数。1 以上。計量売りの実測値<br />
+  円未満の丸め方   切り捨て・切り上げ・四捨五入。初期値は切り捨て（US-12）。商品ごとに持つ<br />
+  期間   開始日と終了日（終了は任意）。開始日が終了日より後は生成できない。重なりの判定を持つ<br />
+  日付 / 日時   業務日付と時刻を区別する。現在時刻は注入された時計から得る<br />
+  氏名   空でない。前後の空白を除く<br />
+  電話番号   数字のみ（ハイフン除去）。桁数の検査。下 4 桁の取り出し、部分一致の判定を持つ<br />
+  会員番号   形式を検査する<br />
+  メールアドレス   形式を検査する<br />
+  税率   税率区分（標準税率・軽減税率・非課税）と、日付に応じた税率。税区分と組み合わせて税額を計算する（<a href="../data-model/">データモデル設計</a> 4.3）  </p>
 <h3 id="62">6.2 商品<a class="headerlink" href="#62" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">値オブジェクト</th>
-<th style="text-align: left;">内容と制約</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;">商品コード</td>
-<td style="text-align: left;">採番された識別子。商品を一意に指す</td>
-</tr>
-<tr>
-<td style="text-align: left;">商品名 / 商品名の読み</td>
-<td style="text-align: left;">空でない。読みは検索に使う</td>
-</tr>
-<tr>
-<td style="text-align: left;">規格</td>
-<td style="text-align: left;">内容量・入数。任意</td>
-</tr>
-<tr>
-<td style="text-align: left;">原価</td>
-<td style="text-align: left;">金額。任意</td>
-</tr>
-<tr>
-<td style="text-align: left;">上限（IT2）</td>
-<td style="text-align: left;">単価と原価は 100 万円まで、1 明細の個数は 999 まで、1 回の販売の明細は 100 行まで。非課税は税区分と税率区分の両方でそろえる。計量売りは登録できるが、店頭販売は IT4 まで理由を示して止める</td>
-</tr>
-<tr>
-<td style="text-align: left;">単価</td>
-<td style="text-align: left;">販売単位に応じた価格。計量売りは円/100g、個数売りは円/個。0 円は不可。単位が違う単価どうしは比較できない</td>
-</tr>
-<tr>
-<td style="text-align: left;">適用期間</td>
-<td style="text-align: left;">開始日と終了日（両端を含む）。終了日は任意で、なければ次の価格が決まるまで続く。開始日は終了日以前（IT3）</td>
-</tr>
-<tr>
-<td style="text-align: left;">販路別販売条件</td>
-<td style="text-align: left;">販路・単価・適用期間。同じ販路の期間が重ならない。販売可否は値として持たず、指定日に有効な条件があるかで表す</td>
-</tr>
-<tr>
-<td style="text-align: left;">販売条件の履歴</td>
-<td style="text-align: left;">販路別販売条件の集まり（コレクションオブジェクト）。指定日の有効な条件の取得と、価格の追加の規則を持つ。追加は、過去の日付を断り、終了日のない前の価格を新しい開始日の前日で閉じ、閉じたあとでも期間が重なる（開始日が同じ場合を含む）ときは断る（IT3、Q1）</td>
-</tr>
-<tr>
-<td style="text-align: left;">ギフトセット構成</td>
-<td style="text-align: left;">構成商品 ID と数量の集まり（コレクションオブジェクト）。許された区分の検査、温度帯の決定、参考原価の合計を持つ</td>
-</tr>
-<tr>
-<td style="text-align: left;">構成の版</td>
-<td style="text-align: left;">構成を変更するたびに増える版番号</td>
-</tr>
-<tr>
-<td style="text-align: left;">店頭の商品</td>
-<td style="text-align: left;">指定日に店頭で売る商品の内容（商品コード、名称、販売単位、単価、税）。ほかのコンテキストは、商品の集約の代わりにこれを受け取る（IT2）</td>
-</tr>
-</tbody>
-</table>
+<p>値オブジェクト   内容と制約<br />
+  :---   :---<br />
+  商品コード   採番された識別子。商品を一意に指す<br />
+  商品名 / 商品名の読み   空でない。読みは検索に使う<br />
+  規格   内容量・入数。任意<br />
+  原価   金額。任意<br />
+  上限（IT2）   単価と原価は 100 万円まで、1 明細の個数は 999 まで、1 回の販売の明細は 100 行まで。非課税は税区分と税率区分の両方でそろえる。計量売りは登録できるが、店頭販売は IT4 まで理由を示して止める<br />
+  単価   販売単位に応じた価格。計量売りは円/100g、個数売りは円/個。0 円は不可。単位が違う単価どうしは比較できない<br />
+  適用期間   開始日と終了日（両端を含む）。終了日は任意で、なければ次の価格が決まるまで続く。開始日は終了日以前（IT3）<br />
+  販路別販売条件   販路・単価・適用期間。同じ販路の期間が重ならない。販売可否は値として持たず、指定日に有効な条件があるかで表す<br />
+  販売条件の履歴   販路別販売条件の集まり（コレクションオブジェクト）。指定日の有効な条件の取得と、価格の追加の規則を持つ。追加は、過去の日付を断り、終了日のない前の価格を新しい開始日の前日で閉じ、閉じたあとでも期間が重なる（開始日が同じ場合を含む）ときは断る（IT3、Q1）<br />
+  ギフトセット構成   構成商品 ID と数量の集まり（コレクションオブジェクト）。許された区分の検査、温度帯の決定、参考原価の合計を持つ<br />
+  構成の版   構成を変更するたびに増える版番号<br />
+  店頭の商品   指定日に店頭で売る商品の内容（商品コード、名称、販売単位、単価、税）。ほかのコンテキストは、商品の集約の代わりにこれを受け取る（IT2）  </p>
 <h3 id="63">6.3 顧客・提案・案内<a class="headerlink" href="#63" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">値オブジェクト</th>
-<th style="text-align: left;">内容と制約</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;">顧客番号</td>
-<td style="text-align: left;">採番された識別子（CST + 6 桁）。共有カーネルに置く（ADR-015）</td>
-</tr>
-<tr>
-<td style="text-align: left;">顧客識別</td>
-<td style="text-align: left;">電話番号、会員番号のどちらか、または両方。顧客区分が最終消費者の場合は、少なくとも一方が必要</td>
-</tr>
-<tr>
-<td style="text-align: left;">ギフト送付先</td>
-<td style="text-align: left;">宛名・住所・電話番号・有効。顧客ごとに番号を持つ。使わなくなったら無効にする（消さない）。集まりの中の実体（IT9 で実装。IT10 で値から実体へ直した。宛名・住所は値オブジェクト）</td>
-</tr>
-<tr>
-<td style="text-align: left;">ギフト送付先の集まり</td>
-<td style="text-align: left;">1 顧客の送付先。有効なものは 10 件まで（コレクションオブジェクト。顧客の集約の中にある）。足せる・直せる・無効にできる・戻せるの判断を持ち（IT10 で、サービスと保管庫から移した）、保管庫は判断を通った操作を書くだけ。コレクションを持つクラスにほかの変数を置かない規約のため、集まり自身に識別子は持たせず、集約ルートにはしない。識別子を外側のルートに持たせる薄い案（<code>ギフト送付先の管理者</code>）は、規約と両立することを試作で確かめた（ADR-018、IT11 Bolt 57-2。採るかは承認後）</td>
-</tr>
-<tr>
-<td style="text-align: left;">調理法</td>
-<td style="text-align: left;">定型から選んだ値、または自由入力の文</td>
-</tr>
-<tr>
-<td style="text-align: left;">案内文</td>
-<td style="text-align: left;">件名と本文。空でない</td>
-</tr>
-<tr>
-<td style="text-align: left;">案内の宛先</td>
-<td style="text-align: left;">顧客 ID と送信結果（任意）。送信結果は送信済・失敗（理由付き）。結果の記録がない宛先が「未送信」で、値としては持たない</td>
-</tr>
-<tr>
-<td style="text-align: left;">案内抽出条件</td>
-<td style="text-align: left;">購入した商品区分、最終購入日からの期間、ギフト送付実績の有無、来店回数の組み合わせ（<code>Rule</code> の組）</td>
-</tr>
-<tr>
-<td style="text-align: left;">抽出された顧客</td>
-<td style="text-align: left;">案内の対象として抽出した顧客の 1 行。顧客番号・氏名・電話番号・最終購入日・来店回数。電話番号は、宛名の画面だけに出す（IT11 Bolt 56-2、57-1。窓口が返す値を 1 つの型にまとめた）</td>
-</tr>
-<tr>
-<td style="text-align: left;">案内の下書き</td>
-<td style="text-align: left;">送信する前の案内（集約ルート）。番号（UUID）・案内抽出条件・件名・本文・除外した顧客の一覧だけを持つ。氏名・住所・電話番号は持たず、再開のたびに条件で抽出し直す。破棄は消さずに破棄日時を入れる（Q30、IT11 Bolt 57-1）</td>
-</tr>
-<tr>
-<td style="text-align: left;">案内の件名 / 案内の本文</td>
-<td style="text-align: left;">件名は 1〜100 文字、本文は 1〜2000 文字。前後の空白を除き、空は断る（IT11 Bolt 57-1）</td>
-</tr>
-<tr>
-<td style="text-align: left;">除外した顧客の一覧</td>
-<td style="text-align: left;">案内の対象から外した顧客番号の集まり（コレクションオブジェクト）。同じ顧客は重ねない。氏名は持たない（IT7 Q11）</td>
-</tr>
-<tr>
-<td style="text-align: left;">宛名 / 宛名一覧</td>
-<td style="text-align: left;">宛名は氏名と電話番号（電話番号がない顧客は空）。宛名一覧は、除外を除いた対象から作る。500 件を超える条件では作らない（Q31、Q32、IT11 Bolt 57-1。画面の印刷用で、保存しない）</td>
-</tr>
-</tbody>
-</table>
+<p>値オブジェクト   内容と制約<br />
+  :---   :---<br />
+  顧客番号   採番された識別子（CST + 6 桁）。共有カーネルに置く（ADR-015）<br />
+  顧客識別   電話番号、会員番号のどちらか、または両方。顧客区分が最終消費者の場合は、少なくとも一方が必要<br />
+  ギフト送付先   宛名・住所・電話番号・有効。顧客ごとに番号を持つ。使わなくなったら無効にする（消さない）。集まりの中の実体（IT9 で実装。IT10 で値から実体へ直した。宛名・住所は値オブジェクト）<br />
+  ギフト送付先の集まり   1 顧客の送付先。有効なものは 10 件まで（コレクションオブジェクト。顧客の集約の中にある）。足せる・直せる・無効にできる・戻せるの判断を持ち（IT10 で、サービスと保管庫から移した）、保管庫は判断を通った操作を書くだけ。コレクションを持つクラスにほかの変数を置かない規約のため、集まり自身に識別子は持たせず、集約ルートにはしない。識別子を外側のルートに持たせる薄い案（<code>ギフト送付先の管理者</code>）は、規約と両立することを試作で確かめた（ADR-018、IT11 Bolt 57-2。採るかは承認後）<br />
+  調理法   定型から選んだ値、または自由入力の文<br />
+  案内文   件名と本文。空でない<br />
+  案内の宛先   顧客 ID と送信結果（任意）。送信結果は送信済・失敗（理由付き）。結果の記録がない宛先が「未送信」で、値としては持たない<br />
+  案内抽出条件   購入した商品区分、最終購入日からの期間、ギフト送付実績の有無、来店回数の組み合わせ（<code>Rule</code> の組）<br />
+  抽出された顧客   案内の対象として抽出した顧客の 1 行。顧客番号・氏名・電話番号・最終購入日・来店回数。電話番号は、宛名の画面だけに出す（IT11 Bolt 56-2、57-1。窓口が返す値を 1 つの型にまとめた）<br />
+  案内の下書き   送信する前の案内（集約ルート）。番号（UUID）・案内抽出条件・件名・本文・除外した顧客の一覧だけを持つ。氏名・住所・電話番号は持たず、再開のたびに条件で抽出し直す。破棄は消さずに破棄日時を入れる（Q30、IT11 Bolt 57-1）<br />
+  案内の件名 / 案内の本文   件名は 1〜100 文字、本文は 1〜2000 文字。前後の空白を除き、空は断る（IT11 Bolt 57-1）<br />
+  除外した顧客の一覧   案内の対象から外した顧客番号の集まり（コレクションオブジェクト）。同じ顧客は重ねない。氏名は持たない（IT7 Q11）<br />
+  宛名 / 宛名一覧   宛名は氏名と電話番号（電話番号がない顧客は空）。宛名一覧は、除外を除いた対象から作る。500 件を超える条件では作らない（Q31、Q32、IT11 Bolt 57-1。画面の印刷用で、保存しない）  </p>
 <h3 id="64">6.4 店頭販売・売上<a class="headerlink" href="#64" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">値オブジェクト</th>
-<th style="text-align: left;">内容と制約</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;">販売明細</td>
-<td style="text-align: left;">商品コード・販売単位・数量または重量・単価・金額・税区分・消費税率・消費税額・商品の構成版。金額と消費税額は生成時に計算する</td>
-</tr>
-<tr>
-<td style="text-align: left;">販売明細の集まり</td>
-<td style="text-align: left;">販売明細のコレクションオブジェクト。合計金額、重複の扱い、明細の追加・削除（新しい集まりを返す）を持つ</td>
-</tr>
-<tr>
-<td style="text-align: left;">店頭販売番号</td>
-<td style="text-align: left;">店頭販売を一意に指す。POS 取込では外部の伝票番号を保持する</td>
-</tr>
-<tr>
-<td style="text-align: left;">売上明細</td>
-<td style="text-align: left;">販路・計上日・商品・顧客・売上数量・金額・税区分・消費税額・元伝票。赤伝の明細は、元の売上明細を指し、数量と金額の符号を反転する</td>
-</tr>
-<tr>
-<td style="text-align: left;">売上数量</td>
-<td style="text-align: left;">売上明細の数量または重量。赤伝では負になる（販売明細の数量・重量は 1 以上のまま）</td>
-</tr>
-<tr>
-<td style="text-align: left;">元伝票</td>
-<td style="text-align: left;">売上の元になった店頭販売（将来は EC 注文・納品）への参照</td>
-</tr>
-<tr>
-<td style="text-align: left;">取消の理由</td>
-<td style="text-align: left;">区分オブジェクト。入力の誤り・客の都合・商品の誤り・その他。必須で、その他は備考が必須（IT4）</td>
-</tr>
-<tr>
-<td style="text-align: left;">取消の規則</td>
-<td style="text-align: left;">当日の販売は店舗スタッフ以上、前日以前は専務（管理者）だけが取り消せる。期間の上限はない。権限は shared の「前日以前の取消の権限」で security に尋ねる（IT4）</td>
-</tr>
-<tr>
-<td style="text-align: left;">店頭販売の記録先・記録した明細</td>
-<td style="text-align: left;">記録した店頭販売と明細の識別子。売上は、元の伝票をこの識別子で指す（IT2）</td>
-</tr>
-<tr>
-<td style="text-align: left;">後入力の内容・後入力の規則</td>
-<td style="text-align: left;">紙の控えから入れる販売の入力。過去の日時、行ごとの紙の税込金額（正）、控え番号（任意。同じ番号は二重に入れない）、控えの合計（任意。明細の合計と照合する）。規則は、いまより前の日時だけ、当日から 7 日前までは店舗スタッフ以上、それより前は専務だけ。入力した販売には「後入力」の印が付く（IT5。US-47）</td>
-</tr>
-<tr>
-<td style="text-align: left;">提案履歴・反応の記録・提案番号</td>
-<td style="text-align: left;">来店客に提案した商品（1 つ以上）と調理法、反応。追記だけで、反応の追記は新しい行として残る。顧客と、任意で販売を、番号で指す（氏名は持たない）。記録要求 ID の再送は、記録済みを返す（IT5。US-16）</td>
-</tr>
-<tr>
-<td style="text-align: left;">集計期間</td>
-<td style="text-align: left;">売上を見る期間（読み取り）。日・週（月曜始まり）・月・任意。任意は 366 日まで。前の期間は、日なら前の週の同じ曜日、月なら前の月、週と任意は直前の同じ長さの期間（IT7 Q13）。比べる名前は「前週比」「前月比」「前期比」</td>
-</tr>
-<tr>
-<td style="text-align: left;">前期比</td>
-<td style="text-align: left;">今期と前期の売上の比べ方。増減と割合（小数第 1 位で四捨五入）。「今期が前期の何パーセントか」（105%、96.5%）でも見せる。前期が 0 のときは、割合で比べない</td>
-</tr>
-<tr>
-<td style="text-align: left;">売上の実績・商品の売上</td>
-<td style="text-align: left;">期間に計上された、商品と単位ごとの数量と税込の金額。赤伝を引いた後の値。区分は、商品のコンテキストの窓口から引く（IT5）</td>
-</tr>
-<tr>
-<td style="text-align: left;">区分の売上・区分別の売上</td>
-<td style="text-align: left;">商品区分と単位ごとの数量と金額。同じ区分でも単位（g・個）が違えば別の行</td>
-</tr>
-<tr>
-<td style="text-align: left;">商品別の売上</td>
-<td style="text-align: left;">商品の売上のコレクションオブジェクト。金額の大きい順に並べ、上限（50 件）を越えた分は「その他」の 1 行にまとめる。まとめても金額の合計は変わらない</td>
-</tr>
-<tr>
-<td style="text-align: left;">売上の集計</td>
-<td style="text-align: left;">期間・売上の合計・前期の合計・商品別。区分別・前期比・「内訳の合計が売上の合計と一致しているか」を答える読み取りモデル（US-20）</td>
-</tr>
-</tbody>
-</table>
+<p>値オブジェクト   内容と制約<br />
+  :---   :---<br />
+  販売明細   商品コード・販売単位・数量または重量・単価・金額・税区分・消費税率・消費税額・商品の構成版。金額と消費税額は生成時に計算する<br />
+  販売明細の集まり   販売明細のコレクションオブジェクト。合計金額、重複の扱い、明細の追加・削除（新しい集まりを返す）を持つ<br />
+  店頭販売番号   店頭販売を一意に指す。POS 取込では外部の伝票番号を保持する<br />
+  売上明細   販路・計上日・商品・顧客・売上数量・金額・税区分・消費税額・元伝票。赤伝の明細は、元の売上明細を指し、数量と金額の符号を反転する<br />
+  売上数量   売上明細の数量または重量。赤伝では負になる（販売明細の数量・重量は 1 以上のまま）<br />
+  元伝票   売上の元になった店頭販売（将来は EC 注文・納品）への参照<br />
+  取消の理由   区分オブジェクト。入力の誤り・客の都合・商品の誤り・その他。必須で、その他は備考が必須（IT4）<br />
+  取消の規則   当日の販売は店舗スタッフ以上、前日以前は専務（管理者）だけが取り消せる。期間の上限はない。権限は shared の「前日以前の取消の権限」で security に尋ねる（IT4）<br />
+  店頭販売の記録先・記録した明細   記録した店頭販売と明細の識別子。売上は、元の伝票をこの識別子で指す（IT2）<br />
+  後入力の内容・後入力の規則   紙の控えから入れる販売の入力。過去の日時、行ごとの紙の税込金額（正）、控え番号（任意。同じ番号は二重に入れない）、控えの合計（任意。明細の合計と照合する）。規則は、いまより前の日時だけ、当日から 7 日前までは店舗スタッフ以上、それより前は専務だけ。入力した販売には「後入力」の印が付く（IT5。US-47）<br />
+  提案履歴・反応の記録・提案番号   来店客に提案した商品（1 つ以上）と調理法、反応。追記だけで、反応の追記は新しい行として残る。顧客と、任意で販売を、番号で指す（氏名は持たない）。記録要求 ID の再送は、記録済みを返す（IT5。US-16）<br />
+  集計期間   売上を見る期間（読み取り）。日・週（月曜始まり）・月・任意。任意は 366 日まで。前の期間は、日なら前の週の同じ曜日、月なら前の月、週と任意は直前の同じ長さの期間（IT7 Q13）。比べる名前は「前週比」「前月比」「前期比」<br />
+  前期比   今期と前期の売上の比べ方。増減と割合（小数第 1 位で四捨五入）。「今期が前期の何パーセントか」（105%、96.5%）でも見せる。前期が 0 のときは、割合で比べない<br />
+  売上の実績・商品の売上   期間に計上された、商品と単位ごとの数量と税込の金額。赤伝を引いた後の値。区分は、商品のコンテキストの窓口から引く（IT5）<br />
+  区分の売上・区分別の売上   商品区分と単位ごとの数量と金額。同じ区分でも単位（g・個）が違えば別の行<br />
+  商品別の売上   商品の売上のコレクションオブジェクト。金額の大きい順に並べ、上限（50 件）を越えた分は「その他」の 1 行にまとめる。まとめても金額の合計は変わらない<br />
+  売上の集計   期間・売上の合計・前期の合計・商品別。区分別・前期比・「内訳の合計が売上の合計と一致しているか」を答える読み取りモデル（US-20）  </p>
 <h3 id="65">6.5 利用者・監査<a class="headerlink" href="#65" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">値オブジェクト</th>
-<th style="text-align: left;">内容と制約</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;">ログイン ID</td>
-<td style="text-align: left;">空でない。一意</td>
-</tr>
-<tr>
-<td style="text-align: left;">役割の集まり</td>
-<td style="text-align: left;">役割のコレクションオブジェクト。1 つ以上。兼務可。管理者の有無を判定する</td>
-</tr>
-<tr>
-<td style="text-align: left;">社員コード</td>
-<td style="text-align: left;">社員を指す識別子。利用者と、販売・提案の担当者が持つ</td>
-</tr>
-<tr>
-<td style="text-align: left;">役割操作権限</td>
-<td style="text-align: left;">役割と操作の組の集まり（コレクションオブジェクト）。指定の役割に操作が許されるかを答える</td>
-</tr>
-<tr>
-<td style="text-align: left;">操作</td>
-<td style="text-align: left;">認可の単位となる業務の操作。店頭販売、販売の取消、顧客、提案、案内、商品の管理、売上の参照、利用者の管理、監査ログの参照（<a href="../../adr/014-authorization-by-url-and-role-operation-table/">ADR-014</a>）</td>
-</tr>
-<tr>
-<td style="text-align: left;">監査操作</td>
-<td style="text-align: left;">閲覧・登録・更新・取消・ログインの成否など、監査対象の操作の区分。他のコンテキストも使うため <code>shared</code> に置く</td>
-</tr>
-<tr>
-<td style="text-align: left;">監査の記録（窓口）</td>
-<td style="text-align: left;">業務の操作を監査ログに残す窓口。<code>shared</code> に置き、security が実装する。業務のコミット後に別のトランザクションで追記し、失敗は業務に伝えずエラーのログに出す（US-25、NFR-A-21）</td>
-</tr>
-<tr>
-<td style="text-align: left;">ログインの失敗</td>
-<td style="text-align: left;">続けて失敗した回数とロックした日時。ロックの規則（回数、時間。既定は 5 回、15 分）で、ロックされているかを答える。ロック中の失敗はロックを延ばさず、解けた後は数え直す</td>
-</tr>
-<tr>
-<td style="text-align: left;">パスワード</td>
-<td style="text-align: left;">利用者のパスワード。8 文字以上、72 バイト以内、ログイン ID と違い、推測されやすい値でない（NFR-S-02）。利用者が決める値は初期パスワードと違う（NFR-S-03）</td>
-</tr>
-<tr>
-<td style="text-align: left;">セッションの長さ</td>
-<td style="text-align: left;">無操作で切るまでの時間。店舗スタッフだけの利用者は 8 時間、ほかは 30 分（NFR-S-05、IT2 の決定 Q5）</td>
-</tr>
-<tr>
-<td style="text-align: left;">利用者の内容</td>
-<td style="text-align: left;">利用者の登録と変更で決める内容（ログイン ID、氏名、部門、役割）。登録では社員も一緒に作り、社員コードは <code>EMP-</code> と 3 桁の連番で採番する。ログイン ID は半角の英数字と <code>. _ -</code> の 3〜50 文字（US-23）</td>
-</tr>
-<tr>
-<td style="text-align: left;">管理者の条件</td>
-<td style="text-align: left;">役割の変更や停止の後も、有効な管理者が 1 人以上いることを確かめる</td>
-</tr>
-<tr>
-<td style="text-align: left;">操作の集まり</td>
-<td style="text-align: left;">役割に許す操作の集まり。役割操作権限は、役割ごとの置き換えで変える。管理者の操作は変えられない（US-24）</td>
-</tr>
-<tr>
-<td style="text-align: left;">監査対象の設定</td>
-<td style="text-align: left;">どの操作を記録するか。ログインの失敗と権限の変更は外せない</td>
-</tr>
-</tbody>
-</table>
+<p>値オブジェクト   内容と制約<br />
+  :---   :---<br />
+  ログイン ID   空でない。一意<br />
+  役割の集まり   役割のコレクションオブジェクト。1 つ以上。兼務可。管理者の有無を判定する<br />
+  社員コード   社員を指す識別子。利用者と、販売・提案の担当者が持つ<br />
+  役割操作権限   役割と操作の組の集まり（コレクションオブジェクト）。指定の役割に操作が許されるかを答える<br />
+  操作   認可の単位となる業務の操作。店頭販売、販売の取消、顧客、提案、案内、商品の管理、売上の参照、利用者の管理、監査ログの参照（<a href="../../adr/014-authorization-by-url-and-role-operation-table/">ADR-014</a>）<br />
+  監査操作   閲覧・登録・更新・取消・ログインの成否など、監査対象の操作の区分。他のコンテキストも使うため <code>shared</code> に置く<br />
+  監査の記録（窓口）   業務の操作を監査ログに残す窓口。<code>shared</code> に置き、security が実装する。業務のコミット後に別のトランザクションで追記し、失敗は業務に伝えずエラーのログに出す（US-25、NFR-A-21）<br />
+  ログインの失敗   続けて失敗した回数とロックした日時。ロックの規則（回数、時間。既定は 5 回、15 分）で、ロックされているかを答える。ロック中の失敗はロックを延ばさず、解けた後は数え直す<br />
+  パスワード   利用者のパスワード。8 文字以上、72 バイト以内、ログイン ID と違い、推測されやすい値でない（NFR-S-02）。利用者が決める値は初期パスワードと違う（NFR-S-03）<br />
+  セッションの長さ   無操作で切るまでの時間。店舗スタッフだけの利用者は 8 時間、ほかは 30 分（NFR-S-05、IT2 の決定 Q5）<br />
+  利用者の内容   利用者の登録と変更で決める内容（ログイン ID、氏名、部門、役割）。登録では社員も一緒に作り、社員コードは <code>EMP-</code> と 3 桁の連番で採番する。ログイン ID は半角の英数字と <code>. _ -</code> の 3〜50 文字（US-23）<br />
+  管理者の条件   役割の変更や停止の後も、有効な管理者が 1 人以上いることを確かめる<br />
+  操作の集まり   役割に許す操作の集まり。役割操作権限は、役割ごとの置き換えで変える。管理者の操作は変えられない（US-24）<br />
+  監査対象の設定   どの操作を記録するか。ログインの失敗と権限の変更は外せない  </p>
 <h2 id="7">7. 区分オブジェクト<a class="headerlink" href="#7" title="Permanent link">&para;</a></h2>
 <p>区分ごとの場合分けは、<code>if</code> や <code>switch</code> でなく、区分オブジェクト（列挙型と多態）に集めます。同じ区分の分岐が 2 か所以上に現れたら、置き換えの対象です。</p>
 <h3 id="71">7.1 商品区分<a class="headerlink" href="#71" title="Permanent link">&para;</a></h3>
 <p>商品区分は、組み合わせ可能な販売単位・温度帯と、ギフトセット構成になれるかを持ちます（US-01、05、要件定義書のバリエーション）。</p>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">商品区分</th>
-<th style="text-align: left;">選べる販売単位</th>
-<th style="text-align: left;">選べる温度帯</th>
-<th style="text-align: left;">構成商品になれるか</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;">食肉（精肉）</td>
-<td style="text-align: left;">計量売り、個数売り、仕様売り</td>
-<td style="text-align: left;">冷蔵、冷凍</td>
-<td style="text-align: left;">不可</td>
-</tr>
-<tr>
-<td style="text-align: left;">加工品</td>
-<td style="text-align: left;">個数売り</td>
-<td style="text-align: left;">冷蔵、冷凍</td>
-<td style="text-align: left;">可</td>
-</tr>
-<tr>
-<td style="text-align: left;">総菜</td>
-<td style="text-align: left;">個数売り</td>
-<td style="text-align: left;">常温（当日）</td>
-<td style="text-align: left;">不可</td>
-</tr>
-<tr>
-<td style="text-align: left;">半調理品</td>
-<td style="text-align: left;">個数売り</td>
-<td style="text-align: left;">冷蔵、冷凍</td>
-<td style="text-align: left;">可</td>
-</tr>
-<tr>
-<td style="text-align: left;">ギフトセット</td>
-<td style="text-align: left;">個数売り（セット）</td>
-<td style="text-align: left;">構成商品から決まる</td>
-<td style="text-align: left;">—</td>
-</tr>
-</tbody>
-</table>
+<p>商品区分   選べる販売単位   選べる温度帯   構成商品になれるか<br />
+  :---   :---   :---   :---<br />
+  食肉（精肉）   計量売り、個数売り、仕様売り   冷蔵、冷凍   不可<br />
+  加工品   個数売り   冷蔵、冷凍   可<br />
+  総菜   個数売り   常温（当日）   不可<br />
+  半調理品   個数売り   冷蔵、冷凍   可<br />
+  ギフトセット   個数売り（セット）   構成商品から決まる   —  </p>
 <p>「総菜に計量売りは選べない、総菜は常温のみ」（US-01）の判断は、商品区分が持ちます。商品登録の側に <code>if</code> を書きません。</p>
 <h3 id="72">7.2 販売単位<a class="headerlink" href="#72" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">販売単位</th>
-<th style="text-align: left;">金額の計算</th>
-<th style="text-align: left;">入力するもの</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;">計量売り</td>
-<td style="text-align: left;">単価（円/100g）÷ 100 × 実測重量。円未満は丸め方に従う</td>
-<td style="text-align: left;">重量（g）</td>
-</tr>
-<tr>
-<td style="text-align: left;">個数売り</td>
-<td style="text-align: left;">単価 × 数量</td>
-<td style="text-align: left;">数量</td>
-</tr>
-<tr>
-<td style="text-align: left;">仕様売り</td>
-<td style="text-align: left;">取引先別の単価 × 数量または重量（Phase 3）</td>
-<td style="text-align: left;">数量または重量、カット仕様</td>
-</tr>
-</tbody>
-</table>
+<p>販売単位   金額の計算   入力するもの<br />
+  :---   :---   :---<br />
+  計量売り   単価（円/100g）÷ 100 × 実測重量。円未満は丸め方に従う   重量（g）<br />
+  個数売り   単価 × 数量   数量<br />
+  仕様売り   取引先別の単価 × 数量または重量（Phase 3）   数量または重量、カット仕様  </p>
 <p>販売明細を作る時に、販売単位が金額の計算を行います（<code>金額を計算する(単価, 入力)</code>）。仕様売りは Phase 3 まで利用できないため、区分として宣言だけします。</p>
 <h3 id="73">7.3 温度帯<a class="headerlink" href="#73" title="Permanent link">&para;</a></h3>
 <p>冷蔵・冷凍・常温。ギフトセットの温度帯は、構成商品の最も厳しい温度帯とします（冷凍＞冷蔵＞常温）。厳しさの順序と選択は、温度帯が持ちます。</p>
 <h3 id="74">7.4 販路<a class="headerlink" href="#74" title="Permanent link">&para;</a></h3>
 <p>直営小売・EC・卸売。売上の計上時期（店頭は販売時、EC は出荷時、卸売は納品時）は、販路が持ちます。US-19 のとおり、販路は後から追加できる構造にします。Phase 1 で動くのは直営小売だけです。</p>
 <h3 id="75">7.5 その他の区分<a class="headerlink" href="#75" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">区分</th>
-<th style="text-align: left;">値</th>
-<th style="text-align: left;">持つ判断</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;">反応</td>
-<td style="text-align: left;">喜んだ・ふつう・合わなかった・未確認</td>
-<td style="text-align: left;">案内・企画への活用で「好意的か」の判定</td>
-</tr>
-<tr>
-<td style="text-align: left;">支払手段</td>
-<td style="text-align: left;">現金・キャッシュレス・未記録</td>
-<td style="text-align: left;">なし（記録のみ。決済は対象外）。画面の「記録しない」は「未記録」で、データベースでは値を持たない</td>
-</tr>
-<tr>
-<td style="text-align: left;">税区分</td>
-<td style="text-align: left;">外税・内税・非課税</td>
-<td style="text-align: left;">税込み金額・税額の計算。税率は税率区分（標準税率・軽減税率・非課税）と日付から決まる</td>
-</tr>
-<tr>
-<td style="text-align: left;">取消の理由</td>
-<td style="text-align: left;">入力の誤り・客の都合・商品の誤り・その他</td>
-<td style="text-align: left;">その他だけ、備考が必須（IT4 で確定）</td>
-</tr>
-<tr>
-<td style="text-align: left;">案内可否</td>
-<td style="text-align: left;">可・不可</td>
-<td style="text-align: left;">案内の対象にできるか</td>
-</tr>
-<tr>
-<td style="text-align: left;">案内の状態</td>
-<td style="text-align: left;">下書き・送信済み</td>
-<td style="text-align: left;">次に遷移できる状態（7.6）</td>
-</tr>
-<tr>
-<td style="text-align: left;">役割</td>
-<td style="text-align: left;">店舗スタッフ・EC 担当・卸売営業・工場・経理・経営・管理者</td>
-<td style="text-align: left;">管理者かどうか。実行できる操作は権限設定が持つ（8.6）</td>
-</tr>
-<tr>
-<td style="text-align: left;">利用者の状態</td>
-<td style="text-align: left;">有効・停止</td>
-<td style="text-align: left;">ログインできるか</td>
-</tr>
-</tbody>
-</table>
+<p>区分   値   持つ判断<br />
+  :---   :---   :---<br />
+  反応   喜んだ・ふつう・合わなかった・未確認   案内・企画への活用で「好意的か」の判定<br />
+  支払手段   現金・キャッシュレス・未記録   なし（記録のみ。決済は対象外）。画面の「記録しない」は「未記録」で、データベースでは値を持たない<br />
+  税区分   外税・内税・非課税   税込み金額・税額の計算。税率は税率区分（標準税率・軽減税率・非課税）と日付から決まる<br />
+  取消の理由   入力の誤り・客の都合・商品の誤り・その他   その他だけ、備考が必須（IT4 で確定）<br />
+  案内可否   可・不可   案内の対象にできるか<br />
+  案内の状態   下書き・送信済み   次に遷移できる状態（7.6）<br />
+  役割   店舗スタッフ・EC 担当・卸売営業・工場・経理・経営・管理者   管理者かどうか。実行できる操作は権限設定が持つ（8.6）<br />
+  利用者の状態   有効・停止   ログインできるか  </p>
 <h3 id="76">7.6 状態遷移<a class="headerlink" href="#76" title="Permanent link">&para;</a></h3>
 <p>状態の遷移ルールは、「現在の状態 → 遷移できる状態」の対応表を区分オブジェクトに持たせ、<code>if</code> で判定しません。コト（販売・売上）の状態は、記録から導きます。</p>
 <p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2ZXJzaW9uPSIxLjEiIGRhdGEtZGlhZ3JhbS10eXBlPSJTVEFURSIgc3R5bGU9IndpZHRoOjM4N3B4O2hlaWdodDo0MTRweDtiYWNrZ3JvdW5kOiNGRkZGRkY7IiB3aWR0aD0iMzg3cHgiIGhlaWdodD0iNDE0cHgiIHZpZXdCb3g9IjAgMCAzODcgNDE0IiB6b29tQW5kUGFuPSJtYWduaWZ5IiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBjb250ZW50U3R5bGVUeXBlPSJ0ZXh0L2NzcyI+PD9wbGFudHVtbCAxLjIwMjYuMTA/PjxkZWZzLz48ZyBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgbGVuZ3RoQWRqdXN0PSJzcGFjaW5nIj48ZyBjbGFzcz0idGl0bGUiIGRhdGEtc291cmNlLWxpbmU9IjEiPjx0ZXh0IHg9IjE1NS4yNSIgeT0iMjIuOTk1IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSI3MCIgZm9udC13ZWlnaHQ9IjcwMCI+5qGI5YaF44Gu54q25oWLPC90ZXh0PjwvZz48ZyBjbGFzcz0ic3RhcnRfZW50aXR5IiBkYXRhLXF1YWxpZmllZC1uYW1lPSIuc3RhcnQuIiBpZD0iZW50MDAwMSIgZGF0YS1zb3VyY2UtbGluZT0iMyI+PGVsbGlwc2UgY3g9IjQ1IiBjeT0iNTMuMjk3IiByeD0iMTAiIHJ5PSIxMCIgZmlsbD0iIzIyMiIgc3R5bGU9InN0cm9rZTojMjIyO3N0cm9rZS13aWR0aDoxOyIvPjwvZz48ZyBjbGFzcz0iZW50aXR5IiBkYXRhLXF1YWxpZmllZC1uYW1lPSIuLi4iIGlkPSJlbnQwMDAyIiBkYXRhLXNvdXJjZS1saW5lPSIzIj48cmVjdCB4PSIxNCIgeT0iMTQwLjI5NyIgd2lkdGg9IjYyIiBoZWlnaHQ9IjUwIiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIHJ4PSIxMi41IiByeT0iMTIuNSIvPjxsaW5lIHgxPSIxNCIgeTE9IjE2Ni41OTQiIHgyPSI3NiIgeTI9IjE2Ni41OTQiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIvPjx0ZXh0IHg9IjI0IiB5PSIxNTguMjkyIiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSI0MiI+5LiL5pu444GNPC90ZXh0PjwvZz48ZyBjbGFzcz0iZW50aXR5IiBkYXRhLXF1YWxpZmllZC1uYW1lPSIuLi4uIiBpZD0iZW50MDAwNSIgZGF0YS1zb3VyY2UtbGluZT0iNSI+PHJlY3QgeD0iNyIgeT0iMjY3LjI5NyIgd2lkdGg9Ijc2IiBoZWlnaHQ9IjUwIiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIHJ4PSIxMi41IiByeT0iMTIuNSIvPjxsaW5lIHgxPSI3IiB5MT0iMjkzLjU5NCIgeDI9IjgzIiB5Mj0iMjkzLjU5NCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PHRleHQgeD0iMTciIHk9IjI4NS4yOTIiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjU2Ij7pgIHkv6HmuIjjgb88L3RleHQ+PC9nPjxnIGNsYXNzPSJlbmRfZW50aXR5IiBkYXRhLXF1YWxpZmllZC1uYW1lPSIuZW5kLiIgaWQ9ImVudDAwMDciIGRhdGEtc291cmNlLWxpbmU9IjYiPjxlbGxpcHNlIGN4PSI0NSIgY3k9IjM4OS4yOTciIHJ4PSIxMSIgcnk9IjExIiBmaWxsPSJub25lIiBzdHlsZT0ic3Ryb2tlOiMyMjI7c3Ryb2tlLXdpZHRoOjE7Ii8+PGVsbGlwc2UgY3g9IjQ1IiBjeT0iMzg5LjI5NyIgcng9IjYiIHJ5PSI2IiBmaWxsPSIjMjIyIiBzdHlsZT0ic3Ryb2tlOiMyMjI7c3Ryb2tlLXdpZHRoOjE7Ii8+PC9nPjxnIGNsYXNzPSJlbnRpdHkiIGRhdGEtcXVhbGlmaWVkLW5hbWU9IkdNTjkiIGlkPSJlbnQwMDEwIiBkYXRhLXNvdXJjZS1saW5lPSI5Ij48cGF0aCBkPSJNMTE3LjUsMjcyLjE2NyBMMTE3LjUsMjg4LjI5NyBMODMuMjgsMjkyLjI5NyBMMTE3LjUsMjk2LjI5NyBMMTE3LjUsMzEyLjQzMyBBMCwwIDAgMCAwIDExNy41LDMxMi40MzMgTDM3Mi41LDMxMi40MzMgQTAsMCAwIDAgMCAzNzIuNSwzMTIuNDMzIEwzNzIuNSwyODIuMTY3IEwzNjIuNSwyNzIuMTY3IEwxMTcuNSwyNzIuMTY3IEEwLDAgMCAwIDAgMTE3LjUsMjcyLjE2NyIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiBmaWxsPSIjRkVGRkREIi8+PHBhdGggZD0iTTM2Mi41LDI3Mi4xNjcgTDM2Mi41LDI4Mi4xNjcgTDM3Mi41LDI4Mi4xNjcgTDM2Mi41LDI3Mi4xNjciIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgZmlsbD0iI0ZFRkZERCIvPjx0ZXh0IHg9IjEyMy41IiB5PSIyODkuMjM0IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjEzIiB0ZXh0TGVuZ3RoPSIyMzQiPuWum+WFiOOBlOOBqOOBrumAgeS/oee1kOaenO+8iOmAgeS/oea4iOODu+WkseaVl++8ieOBrzwvdGV4dD48dGV4dCB4PSIxMjMuNSIgeT0iMzA0LjM2NyIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMyIgdGV4dExlbmd0aD0iMjM0Ij7lrpvlhYjjgavmjIHjgaTjgILlpLHmlZfjgZfjgZ/lrpvlhYjjga/lho3pgIHjgafjgY3jgos8L3RleHQ+PC9nPjwhLS1saW5rICpzdGFydCogdG8g5LiL5pu444GNLS0+PGcgY2xhc3M9ImxpbmsiIGRhdGEtZW50aXR5LTE9ImVudDAwMDEiIGRhdGEtZW50aXR5LTI9ImVudDAwMDIiIGlkPSJsbmszIiBkYXRhLXNvdXJjZS1saW5lPSIzIiBkYXRhLWxpbmstdHlwZT0iZGVwZW5kZW5jeSI+PHBhdGggZD0iTTQ1LDYzLjY3NyBDNDUsODAuNDA3IDQ1LDExMC44ODcgNDUsMTM0LjkyNyIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIgZmlsbD0ibm9uZSIgaWQ9IipzdGFydCotdG8t5LiL5pu444GNIi8+PHBvbHlnb24gcG9pbnRzPSI0NSwxMzkuOTI3LDQ5LDEzMC45MjcsNDUsMTM0LjkyNyw0MSwxMzAuOTI3LDQ1LDEzOS45MjciIGZpbGw9IiMxODE4MTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PHRleHQgeD0iNDYiIHk9IjEwNi4zNjQiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTMiIHRleHRMZW5ndGg9Ijc4Ij7moYjlhoXmlofjgpLkvZzjgos8L3RleHQ+PC9nPjwhLS1saW5rIOS4i+abuOOBjSB0byDkuIvmm7jjgY0tLT48ZyBjbGFzcz0ibGluayIgZGF0YS1lbnRpdHktMT0iZW50MDAwMiIgZGF0YS1lbnRpdHktMj0iZW50MDAwMiIgaWQ9ImxuazQiIGRhdGEtc291cmNlLWxpbmU9IjQiIGRhdGEtbGluay10eXBlPSJkZXBlbmRlbmN5Ij48cGF0aCBkPSJNNzYuMjMsMTU0LjA0NyBDOTQuMjQsMTUxLjc0NyAxMTEsMTU1LjQ5NyAxMTEsMTY1LjI5NyBDMTExLDE3NS4wOTcgOTkuMiwxNzkuNDggODEuMTksMTc3LjE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7IiBmaWxsPSJub25lIiBpZD0i5LiL5pu444GNLXRvLeS4i+abuOOBjSIvPjxwb2x5Z29uIHBvaW50cz0iNzYuMjMsMTc2LjU0Nyw4NC42NTEsMTgxLjY1NSw4MS4xOSwxNzcuMTgsODUuNjY0LDE3My43MTksNzYuMjMsMTc2LjU0NyIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48dGV4dCB4PSIxMTciIHk9IjE2OS44NjQiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTMiIHRleHRMZW5ndGg9IjEzMCI+5qGI5YaF5paH44O75a6b5YWI44KS5aSJ44GI44KLPC90ZXh0PjwvZz48IS0tbGluayDkuIvmm7jjgY0gdG8g6YCB5L+h5riI44G/LS0+PGcgY2xhc3M9ImxpbmsiIGRhdGEtZW50aXR5LTE9ImVudDAwMDIiIGRhdGEtZW50aXR5LTI9ImVudDAwMDUiIGlkPSJsbms2IiBkYXRhLXNvdXJjZS1saW5lPSI1IiBkYXRhLWxpbmstdHlwZT0iZGVwZW5kZW5jeSI+PHBhdGggZD0iTTQ1LDE5MC42OTcgQzQ1LDIxMi43MTcgNDUsMjM5Ljk1NyA0NSwyNjEuOTU3IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7IiBmaWxsPSJub25lIiBpZD0i5LiL5pu444GNLXRvLemAgeS/oea4iOOBvyIvPjxwb2x5Z29uIHBvaW50cz0iNDUsMjY2Ljk1Nyw0OSwyNTcuOTU3LDQ1LDI2MS45NTcsNDEsMjU3Ljk1Nyw0NSwyNjYuOTU3IiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjx0ZXh0IHg9IjQ2IiB5PSIyMzMuMzY0IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjEzIiB0ZXh0TGVuZ3RoPSI1MiI+6YCB5L+h44GZ44KLPC90ZXh0PjwvZz48IS0tbGluayDpgIHkv6HmuIjjgb8gdG8gKmVuZCotLT48ZyBjbGFzcz0ibGluayIgZGF0YS1lbnRpdHktMT0iZW50MDAwNSIgZGF0YS1lbnRpdHktMj0iZW50MDAwNyIgaWQ9ImxuazgiIGRhdGEtc291cmNlLWxpbmU9IjYiIGRhdGEtbGluay10eXBlPSJkZXBlbmRlbmN5Ij48cGF0aCBkPSJNNDUsMzE3Ljc1NyBDNDUsMzM3LjMzNyA0NSwzNTguNzg3IDQ1LDM3My4wOTciIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiIGZpbGw9Im5vbmUiIGlkPSLpgIHkv6HmuIjjgb8tdG8tKmVuZCoiLz48cG9seWdvbiBwb2ludHM9IjQ1LDM3OC4wOTcsNDksMzY5LjA5Nyw0NSwzNzMuMDk3LDQxLDM2OS4wOTcsNDUsMzc4LjA5NyIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48L2c+PD9wbGFudHVtbC1zcmMgQXlhaW9LYkxVQlFtdXNiUnctRjZUUy14alpyaHhVUllZalFBTFQzTGpMRHVpZ0Z4c1VtVFpuang1UW9XWWZ2RFF0X1NERWQ5dFpjRmN4Z3Y0REF1NUpWbFZoZmt6akZNM2cya2ZxaXc3cFRzTzZmeXNUM3VQRl8yUHBpdzdaVmsxLWc1UzF5dHBXSWZIOTQzQUdPd1pPaWhCeHlhTFE0ZUNwc1pIMjRfM0tLXzV6SXNuWWNGNnJTMFZHSUhVeHZybWhEdlN6eGx3SzBlMVJmaG9TUGRLd1VfdG1EcXI3Z3Vqak5GVVhlVkRvdnZ0RDA0YU54UzI0SnBPUkJoZHhScjBlcnV0QldTdzdRR3lyQnBLWEgwWlc0MD8+PC9nPjwvc3ZnPg==" class="uml" alt="uml diagram" title="" /></p>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">対象</th>
-<th style="text-align: left;">状態</th>
-<th style="text-align: left;">どうやって決まるか</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;">店頭販売</td>
-<td style="text-align: left;">確定 / 取消済み</td>
-<td style="text-align: left;">確定は記録されたこと。取消済みは、その販売に対する店頭販売取消が存在すること（導出）</td>
-</tr>
-<tr>
-<td style="text-align: left;">商品</td>
-<td style="text-align: left;">販売前 / 販売中 / 販売終了</td>
-<td style="text-align: left;">販路別販売条件の適用期間と販売終了日から、指定日について導く</td>
-</tr>
-<tr>
-<td style="text-align: left;">売上</td>
-<td style="text-align: left;">計上 / 打ち消し済み</td>
-<td style="text-align: left;">元の売上を指す赤伝が存在すること（導出）</td>
-</tr>
-<tr>
-<td style="text-align: left;">案内</td>
-<td style="text-align: left;">下書き / 送信済み</td>
-<td style="text-align: left;">上の遷移表</td>
-</tr>
-<tr>
-<td style="text-align: left;">利用者</td>
-<td style="text-align: left;">有効 / 停止</td>
-<td style="text-align: left;">利用者が持つ</td>
-</tr>
-</tbody>
-</table>
+<p>対象   状態   どうやって決まるか<br />
+  :---   :---   :---<br />
+  店頭販売   確定 / 取消済み   確定は記録されたこと。取消済みは、その販売に対する店頭販売取消が存在すること（導出）<br />
+  商品   販売前 / 販売中 / 販売終了   販路別販売条件の適用期間と販売終了日から、指定日について導く<br />
+  売上   計上 / 打ち消し済み   元の売上を指す赤伝が存在すること（導出）<br />
+  案内   下書き / 送信済み   上の遷移表<br />
+  利用者   有効 / 停止   利用者が持つ  </p>
 <h2 id="8-rule-policy">8. 業務ルール（Rule と Policy）<a class="headerlink" href="#8-rule-policy" title="Permanent link">&para;</a></h2>
 <p>業務ルールは「起きてよいこと・起きてはいけないこと」の判断です。判断のもとになるデータを持つオブジェクトにロジックを置き、複数のルールの組み合わせを <code>Rule&lt;T&gt;</code> と <code>Policy&lt;T&gt;</code> で表します。</p>
 <h3 id="81">8.1 商品<a class="headerlink" href="#81" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">ルール / ポリシー</th>
-<th style="text-align: left;">対象</th>
-<th style="text-align: left;">内容</th>
-<th style="text-align: left;">US</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;">区分と販売単位が整合する</td>
-<td style="text-align: left;">商品</td>
-<td style="text-align: left;">商品区分が選べる販売単位だけを指定している</td>
-<td style="text-align: left;">US-01</td>
-</tr>
-<tr>
-<td style="text-align: left;">区分と温度帯が整合する</td>
-<td style="text-align: left;">商品</td>
-<td style="text-align: left;">商品区分が選べる温度帯だけを指定している</td>
-<td style="text-align: left;">US-01</td>
-</tr>
-<tr>
-<td style="text-align: left;">商品名が空でない</td>
-<td style="text-align: left;">商品</td>
-<td style="text-align: left;">—</td>
-<td style="text-align: left;">US-01</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>商品登録ポリシー</strong></td>
-<td style="text-align: left;">商品</td>
-<td style="text-align: left;">上の 3 つをすべて満たす（<code>complyWithAll</code>）</td>
-<td style="text-align: left;">US-01</td>
-</tr>
-<tr>
-<td style="text-align: left;">適用期間が重ならない</td>
-<td style="text-align: left;">販路別販売条件</td>
-<td style="text-align: left;">同じ販路の価格の期間が重ならない</td>
-<td style="text-align: left;">US-02</td>
-</tr>
-<tr>
-<td style="text-align: left;">価格が設定されている</td>
-<td style="text-align: left;">商品・販路</td>
-<td style="text-align: left;">販路に、指定日に有効な販売条件がある。これが「販売可」を表す</td>
-<td style="text-align: left;">US-11</td>
-</tr>
-<tr>
-<td style="text-align: left;">直営小売で販売できる</td>
-<td style="text-align: left;">商品</td>
-<td style="text-align: left;">販売終了前で、直営小売に指定日の有効な販売条件がある</td>
-<td style="text-align: left;">US-02、04</td>
-</tr>
-<tr>
-<td style="text-align: left;">構成商品として許される</td>
-<td style="text-align: left;">ギフトセット構成</td>
-<td style="text-align: left;">加工品・半調理品だけ。ギフトセット・総菜・食肉は不可</td>
-<td style="text-align: left;">US-05</td>
-</tr>
-<tr>
-<td style="text-align: left;">構成が空でない</td>
-<td style="text-align: left;">ギフトセット</td>
-<td style="text-align: left;">構成が空のものは販売可にできない</td>
-<td style="text-align: left;">US-05</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>ギフトセット販売可ポリシー</strong></td>
-<td style="text-align: left;">ギフトセット</td>
-<td style="text-align: left;">構成が空でなく、構成商品がすべて許される</td>
-<td style="text-align: left;">US-05</td>
-</tr>
-</tbody>
-</table>
+<p>ルール / ポリシー   対象   内容   US<br />
+  :---   :---   :---   :---<br />
+  区分と販売単位が整合する   商品   商品区分が選べる販売単位だけを指定している   US-01<br />
+  区分と温度帯が整合する   商品   商品区分が選べる温度帯だけを指定している   US-01<br />
+  商品名が空でない   商品   —   US-01<br />
+<strong>商品登録ポリシー</strong>   商品   上の 3 つをすべて満たす（<code>complyWithAll</code>）   US-01<br />
+  適用期間が重ならない   販路別販売条件   同じ販路の価格の期間が重ならない   US-02<br />
+  価格が設定されている   商品・販路   販路に、指定日に有効な販売条件がある。これが「販売可」を表す   US-11<br />
+  直営小売で販売できる   商品   販売終了前で、直営小売に指定日の有効な販売条件がある   US-02、04<br />
+  構成商品として許される   ギフトセット構成   加工品・半調理品だけ。ギフトセット・総菜・食肉は不可   US-05<br />
+  構成が空でない   ギフトセット   構成が空のものは販売可にできない   US-05<br />
+<strong>ギフトセット販売可ポリシー</strong>   ギフトセット   構成が空でなく、構成商品がすべて許される   US-05  </p>
 <h3 id="82">8.2 顧客<a class="headerlink" href="#82" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">ルール / ポリシー</th>
-<th style="text-align: left;">内容</th>
-<th style="text-align: left;">US</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;">識別キーを持つ</td>
-<td style="text-align: left;">最終消費者は、電話番号か会員番号の少なくとも一方がある</td>
-<td style="text-align: left;">US-07</td>
-</tr>
-<tr>
-<td style="text-align: left;">同一人物の候補である</td>
-<td style="text-align: left;">電話番号が同じ、または会員番号が同じ</td>
-<td style="text-align: left;">US-07</td>
-</tr>
-<tr>
-<td style="text-align: left;">案内を受け取る</td>
-<td style="text-align: left;">案内可否が「可」</td>
-<td style="text-align: left;">US-10、17</td>
-</tr>
-</tbody>
-</table>
+<p>ルール / ポリシー   内容   US<br />
+  :---   :---   :---<br />
+  識別キーを持つ   最終消費者は、電話番号か会員番号の少なくとも一方がある   US-07<br />
+  同一人物の候補である   電話番号が同じ、または会員番号が同じ   US-07<br />
+  案内を受け取る   案内可否が「可」   US-10、17  </p>
 <p>顧客の重複確認は、「同一人物の候補である」ルールを使い、リポジトリが候補を返します（<code>同じ識別の顧客を探す</code>）。同一人物かどうかの最終判断は人が行います。</p>
 <h3 id="83">8.3 店頭販売<a class="headerlink" href="#83" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">ルール / ポリシー</th>
-<th style="text-align: left;">内容</th>
-<th style="text-align: left;">US</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;">明細が 1 つ以上ある</td>
-<td style="text-align: left;">—</td>
-<td style="text-align: left;">US-11</td>
-</tr>
-<tr>
-<td style="text-align: left;">重量が入力されている</td>
-<td style="text-align: left;">計量売りの明細に 1g 以上の重量がある</td>
-<td style="text-align: left;">US-12</td>
-</tr>
-<tr>
-<td style="text-align: left;">販売できる商品である</td>
-<td style="text-align: left;">商品が「直営小売で販売できる」を満たす</td>
-<td style="text-align: left;">US-11</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>販売確定ポリシー</strong></td>
-<td style="text-align: left;">上の 3 つをすべて満たす</td>
-<td style="text-align: left;">US-11、12</td>
-</tr>
-<tr>
-<td style="text-align: left;">当日の販売である</td>
-<td style="text-align: left;">取消対象が今日の販売</td>
-<td style="text-align: left;">US-14</td>
-</tr>
-<tr>
-<td style="text-align: left;">取消済みでない</td>
-<td style="text-align: left;">同じ販売への取消がまだない</td>
-<td style="text-align: left;">US-14</td>
-</tr>
-<tr>
-<td style="text-align: left;">取消を実行できる</td>
-<td style="text-align: left;">当日の販売は店舗スタッフ以上、前日以前は管理者（専務）のみ</td>
-<td style="text-align: left;">US-14</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>販売取消ポリシー</strong></td>
-<td style="text-align: left;">取消済みでなく、取消を実行できる</td>
-<td style="text-align: left;">US-14</td>
-</tr>
-</tbody>
-</table>
+<p>ルール / ポリシー   内容   US<br />
+  :---   :---   :---<br />
+  明細が 1 つ以上ある   —   US-11<br />
+  重量が入力されている   計量売りの明細に 1g 以上の重量がある   US-12<br />
+  販売できる商品である   商品が「直営小売で販売できる」を満たす   US-11<br />
+<strong>販売確定ポリシー</strong>   上の 3 つをすべて満たす   US-11、12<br />
+  当日の販売である   取消対象が今日の販売   US-14<br />
+  取消済みでない   同じ販売への取消がまだない   US-14<br />
+  取消を実行できる   当日の販売は店舗スタッフ以上、前日以前は管理者（専務）のみ   US-14<br />
+<strong>販売取消ポリシー</strong>   取消済みでなく、取消を実行できる   US-14  </p>
 <h3 id="84">8.4 売上<a class="headerlink" href="#84" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">ルール / ポリシー</th>
-<th style="text-align: left;">内容</th>
-<th style="text-align: left;">US</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;">計上済みでない</td>
-<td style="text-align: left;">同じ元伝票・明細から計上していない</td>
-<td style="text-align: left;">US-19</td>
-</tr>
-<tr>
-<td style="text-align: left;">計上時期になっている</td>
-<td style="text-align: left;">販路の計上時期の条件を満たす（店頭は確定時）</td>
-<td style="text-align: left;">US-19</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>売上計上ポリシー</strong></td>
-<td style="text-align: left;">上の 2 つを満たす</td>
-<td style="text-align: left;">US-19</td>
-</tr>
-</tbody>
-</table>
+<p>ルール / ポリシー   内容   US<br />
+  :---   :---   :---<br />
+  計上済みでない   同じ元伝票・明細から計上していない   US-19<br />
+  計上時期になっている   販路の計上時期の条件を満たす（店頭は確定時）   US-19<br />
+<strong>売上計上ポリシー</strong>   上の 2 つを満たす   US-19  </p>
 <h3 id="85">8.5 提案・案内<a class="headerlink" href="#85" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">ルール / ポリシー</th>
-<th style="text-align: left;">内容</th>
-<th style="text-align: left;">US</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;">購入した商品区分が条件に合う</td>
-<td style="text-align: left;">購買実績に、指定の商品区分が含まれる</td>
-<td style="text-align: left;">US-17</td>
-</tr>
-<tr>
-<td style="text-align: left;">最終購入日からの期間が条件に合う</td>
-<td style="text-align: left;">指定の期間内、または期間外</td>
-<td style="text-align: left;">US-17</td>
-</tr>
-<tr>
-<td style="text-align: left;">ギフト送付実績が条件に合う</td>
-<td style="text-align: left;">あり／なしの指定</td>
-<td style="text-align: left;">US-17</td>
-</tr>
-<tr>
-<td style="text-align: left;">来店回数が条件に合う</td>
-<td style="text-align: left;">指定の回数以上</td>
-<td style="text-align: left;">US-17</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>案内対象ポリシー</strong></td>
-<td style="text-align: left;">指定された条件をすべて満たし（<code>complyWithAll</code>）、かつ案内を受け取る</td>
-<td style="text-align: left;">US-17</td>
-</tr>
-</tbody>
-</table>
+<p>ルール / ポリシー   内容   US<br />
+  :---   :---   :---<br />
+  購入した商品区分が条件に合う   購買実績に、指定の商品区分が含まれる   US-17<br />
+  最終購入日からの期間が条件に合う   指定の期間内、または期間外   US-17<br />
+  ギフト送付実績が条件に合う   あり／なしの指定   US-17<br />
+  来店回数が条件に合う   指定の回数以上   US-17<br />
+<strong>案内対象ポリシー</strong>   指定された条件をすべて満たし（<code>complyWithAll</code>）、かつ案内を受け取る   US-17  </p>
 <p>条件は組み合わせて指定でき、使う条件だけを <code>Policy</code> に加えます。</p>
 <p>注（IT10 Bolt 54-1・54-2 の実装。専務の回答前の推奨の既定で実装している）：</p>
 <ul>
@@ -10304,129 +9558,37 @@
 <li>一覧は 500 件まで。超えたら件数だけを示す（Q28）。</li>
 </ul>
 <h3 id="86">8.6 利用者・権限<a class="headerlink" href="#86" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">ルール / ポリシー</th>
-<th style="text-align: left;">内容</th>
-<th style="text-align: left;">US</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;">役割が操作を許す</td>
-<td style="text-align: left;">権限設定で、利用者の役割のどれかに、その操作が許されている</td>
-<td style="text-align: left;">US-24</td>
-</tr>
-<tr>
-<td style="text-align: left;">管理者が残る</td>
-<td style="text-align: left;">変更後も管理者が 1 人以上いる</td>
-<td style="text-align: left;">US-23</td>
-</tr>
-<tr>
-<td style="text-align: left;">有効な利用者である</td>
-<td style="text-align: left;">停止されていない</td>
-<td style="text-align: left;">US-22</td>
-</tr>
-<tr>
-<td style="text-align: left;">ロックされていない</td>
-<td style="text-align: left;">連続失敗によるロックの期間中でない。回数と期間は非機能要件に従う</td>
-<td style="text-align: left;">US-22</td>
-</tr>
-<tr>
-<td style="text-align: left;">初回設定が済んでいる</td>
-<td style="text-align: left;">初回のパスワード設定を終えている</td>
-<td style="text-align: left;">US-22、23</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>ログイン許可ポリシー</strong></td>
-<td style="text-align: left;">有効な利用者で、ロックされていない</td>
-<td style="text-align: left;">US-22</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>操作許可ポリシー</strong></td>
-<td style="text-align: left;">有効で初回設定が済んだ利用者の役割が、操作を許す</td>
-<td style="text-align: left;">US-22、24</td>
-</tr>
-</tbody>
-</table>
+<p>ルール / ポリシー   内容   US<br />
+  :---   :---   :---<br />
+  役割が操作を許す   権限設定で、利用者の役割のどれかに、その操作が許されている   US-24<br />
+  管理者が残る   変更後も管理者が 1 人以上いる   US-23<br />
+  有効な利用者である   停止されていない   US-22<br />
+  ロックされていない   連続失敗によるロックの期間中でない。回数と期間は非機能要件に従う   US-22<br />
+  初回設定が済んでいる   初回のパスワード設定を終えている   US-22、23<br />
+<strong>ログイン許可ポリシー</strong>   有効な利用者で、ロックされていない   US-22<br />
+<strong>操作許可ポリシー</strong>   有効で初回設定が済んだ利用者の役割が、操作を許す   US-22、24  </p>
 <p>役割と操作の初期の対応は、店舗スタッフが店頭販売・販売の取消・顧客・提案・案内、経営が商品の管理・売上の参照、管理者がすべてです。EC 担当、卸売営業、工場、経理は、Phase 1 では操作がありません（IT2 の決定 Q1）。</p>
 <h2 id="9">9. ドメインサービス<a class="headerlink" href="#9" title="Permanent link">&para;</a></h2>
 <p>エンティティにも値オブジェクトにも属さない判断だけを、ドメインサービスとして切り出します。Phase 1 では、次のように最小限にとどめ、まずはドメインオブジェクトに置けないかを先に検討します。</p>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">ドメインサービス</th>
-<th style="text-align: left;">内容</th>
-<th style="text-align: left;">理由</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;">売上を起こす</td>
-<td style="text-align: left;">店頭販売から売上の明細を作る。取消時は元の売上から打ち消しの売上を作る</td>
-<td style="text-align: left;">店頭販売と売上の 2 つの集約にまたがる変換。店頭販売も売上も、相手を知らない形にするため</td>
-</tr>
-<tr>
-<td style="text-align: left;">顧客購買実績を組み立てる</td>
-<td style="text-align: left;">売上と店頭販売から、顧客別の購買実績（案内抽出条件の入力）を作る</td>
-<td style="text-align: left;">複数のコンテキストをまたぐ導出。参照系サービスから使う</td>
-</tr>
-</tbody>
-</table>
+<p>ドメインサービス   内容   理由<br />
+  :---   :---   :---<br />
+  売上を起こす   店頭販売から売上の明細を作る。取消時は元の売上から打ち消しの売上を作る   店頭販売と売上の 2 つの集約にまたがる変換。店頭販売も売上も、相手を知らない形にするため<br />
+  顧客購買実績を組み立てる   売上と店頭販売から、顧客別の購買実績（案内抽出条件の入力）を作る   複数のコンテキストをまたぐ導出。参照系サービスから使う  </p>
 <p><code>売上を起こす</code>は、ステートレスで動詞名にします。サービスクラス（アプリケーション層）には、この種の判断・計算を書きません。</p>
 <h2 id="10">10. リポジトリのインターフェース<a class="headerlink" href="#10" title="Permanent link">&para;</a></h2>
 <p>リポジトリのインターフェースはドメインモデルに置き、業務の言葉で宣言します。<code>save</code> や <code>select</code> のような技術の言葉は使いません。</p>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">リポジトリ</th>
-<th style="text-align: left;">主な操作（業務の言葉）</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;">店頭販売リポジトリ（retail）</td>
-<td style="text-align: left;">登録する、確定要求 ID で探す、直近の販売回数を数える（商品ごと。よく売れる順の根拠。ADR-015）。顧客の購買履歴（明細の行で直近 N 件）と最終来店日（複数の顧客をまとめて）は、shared の窓口として実装する。店頭販売番号で探す、当日の販売の一覧は US-14 で作る</td>
-</tr>
-<tr>
-<td style="text-align: left;">商品リポジトリ</td>
-<td style="text-align: left;">登録する、商品コードで探す、直営小売で販売できる商品を探す（区分・名称の一部。並びは retail が決める。ADR-015）、更新する</td>
-</tr>
-<tr>
-<td style="text-align: left;">顧客リポジトリ</td>
-<td style="text-align: left;">顧客番号を採番する、登録する、顧客番号で探す、同じ識別の顧客を探す（実装済み。電話番号はハイフンを除いて比べる）。識別（電話番号の全桁または下 4 桁・会員番号・氏名の一部）で探す（28-1）、更新する</td>
-</tr>
-<tr>
-<td style="text-align: left;">店頭販売取消リポジトリ</td>
-<td style="text-align: left;">登録する、販売の取消を探す</td>
-</tr>
-<tr>
-<td style="text-align: left;">提案履歴リポジトリ</td>
-<td style="text-align: left;">登録する、顧客の提案履歴（時系列）、反応を追記する</td>
-</tr>
-<tr>
-<td style="text-align: left;">案内リポジトリ</td>
-<td style="text-align: left;">下書きを保存する、送信結果を記録する、顧客への案内履歴</td>
-</tr>
-<tr>
-<td style="text-align: left;">売上リポジトリ</td>
-<td style="text-align: left;">計上する、元伝票で探す（二重計上の確認）、期間・販路・商品区分で集計する</td>
-</tr>
-<tr>
-<td style="text-align: left;">利用者リポジトリ</td>
-<td style="text-align: left;">登録する、ログイン ID で探す、管理者の人数、更新する</td>
-</tr>
-<tr>
-<td style="text-align: left;">権限設定リポジトリ</td>
-<td style="text-align: left;">現在の権限設定を得る、役割の操作を許可する、外す</td>
-</tr>
-<tr>
-<td style="text-align: left;">監査記録リポジトリ</td>
-<td style="text-align: left;">記録する、期間・利用者・対象で探す</td>
-</tr>
-</tbody>
-</table>
+<p>リポジトリ   主な操作（業務の言葉）<br />
+  :---   :---<br />
+  店頭販売リポジトリ（retail）   登録する、確定要求 ID で探す、直近の販売回数を数える（商品ごと。よく売れる順の根拠。ADR-015）。顧客の購買履歴（明細の行で直近 N 件）と最終来店日（複数の顧客をまとめて）は、shared の窓口として実装する。店頭販売番号で探す、当日の販売の一覧は US-14 で作る<br />
+  商品リポジトリ   登録する、商品コードで探す、直営小売で販売できる商品を探す（区分・名称の一部。並びは retail が決める。ADR-015）、更新する<br />
+  顧客リポジトリ   顧客番号を採番する、登録する、顧客番号で探す、同じ識別の顧客を探す（実装済み。電話番号はハイフンを除いて比べる）。識別（電話番号の全桁または下 4 桁・会員番号・氏名の一部）で探す（28-1）、更新する<br />
+  店頭販売取消リポジトリ   登録する、販売の取消を探す<br />
+  提案履歴リポジトリ   登録する、顧客の提案履歴（時系列）、反応を追記する<br />
+  案内リポジトリ   送信結果を記録する、顧客への案内履歴（送信前の下書きは案内下書きリポジトリが持つ。案内は送信するときに作る）<br />
+  売上リポジトリ   計上する、元伝票で探す（二重計上の確認）、期間・販路・商品区分で集計する<br />
+  利用者リポジトリ   登録する、ログイン ID で探す、管理者の人数、更新する<br />
+  権限設定リポジトリ   現在の権限設定を得る、役割の操作を許可する、外す<br />
+  監査記録リポジトリ   記録する、期間・利用者・対象で探す  </p>
 <p>参照専用の複雑な集計（売上の集計、顧客別の購入実績の上位）は、更新用のリポジトリに混ぜず、参照系サービスに閉じた参照用のインターフェースとして宣言します（アーキテクチャ D4）。</p>
 <h2 id="11">11. 主要なクラス<a class="headerlink" href="#11" title="Permanent link">&para;</a></h2>
 <h3 id="111">11.1 商品<a class="headerlink" href="#111" title="Permanent link">&para;</a></h3>
@@ -10437,60 +9599,18 @@
 <p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2ZXJzaW9uPSIxLjEiIGRhdGEtZGlhZ3JhbS10eXBlPSJDTEFTUyIgc3R5bGU9IndpZHRoOjEwMDFweDtoZWlnaHQ6OTI4cHg7YmFja2dyb3VuZDojRkZGRkZGOyIgd2lkdGg9IjEwMDFweCIgaGVpZ2h0PSI5MjhweCIgdmlld0JveD0iMCAwIDEwMDEgOTI4IiB6b29tQW5kUGFuPSJtYWduaWZ5IiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBjb250ZW50U3R5bGVUeXBlPSJ0ZXh0L2NzcyI+PD9wbGFudHVtbCAxLjIwMjYuMTA/PjxkZWZzLz48ZyBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgbGVuZ3RoQWRqdXN0PSJzcGFjaW5nIj48ZyBjbGFzcz0idGl0bGUiIGRhdGEtc291cmNlLWxpbmU9IjEiPjx0ZXh0IHg9IjM3Ny41ODYiIHk9IjIyLjk5NSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMjM5LjU1OCIgZm9udC13ZWlnaHQ9IjcwMCI+44Kv44Op44K55ZuzIC0g6aGn5a6i44O75o+Q5qGI44O75qGI5YaF44O75Yip55So6ICFPC90ZXh0PjwvZz48IS0tY2xhc3Mg6aGn5a6iLS0+PGcgY2xhc3M9ImVudGl0eSIgZGF0YS1xdWFsaWZpZWQtbmFtZT0iLi4iIGlkPSJlbnQwMDAxIiBkYXRhLXNvdXJjZS1saW5lPSIzIj48cmVjdCB4PSI1NS4yMSIgeT0iNTg2LjQ3NyIgd2lkdGg9IjIzMi41MTMiIGhlaWdodD0iMTg2LjY0MSIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiByeD0iMi41IiByeT0iMi41Ii8+PGVsbGlwc2UgY3g9IjExMy44NzQiIGN5PSI2MDYuNjEiIHJ4PSIxMSIgcnk9IjExIiBmaWxsPSIjQUREMUIyIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PHBhdGggZD0iTTExNi44NDMsNjEyLjI1IFExMTYuMjY1LDYxMi41NDcgMTE1LjYyNCw2MTIuNjg4IFExMTQuOTg0LDYxMi44NDQgMTE0LjI4MSw2MTIuODQ0IFExMTEuNzgxLDYxMi44NDQgMTEwLjQ1Myw2MTEuMjAzIFExMDkuMTQsNjA5LjU0NyAxMDkuMTQsNjA2LjQyMiBRMTA5LjE0LDYwMy4yOTcgMTEwLjQ1Myw2MDEuNjQxIFExMTEuNzgxLDU5OS45ODUgMTE0LjI4MSw1OTkuOTg1IFExMTQuOTg0LDU5OS45ODUgMTE1LjYyNCw2MDAuMTQxIFExMTYuMjgxLDYwMC4yOTcgMTE2Ljg0Myw2MDAuNTk0IEwxMTYuODQzLDYwMy4zMTMgUTExNi4yMTgsNjAyLjczNSAxMTUuNjI0LDYwMi40NjkgUTExNS4wMzEsNjAyLjE4OCAxMTQuNDA2LDYwMi4xODggUTExMy4wNjIsNjAyLjE4OCAxMTIuMzc0LDYwMy4yNjYgUTExMS42ODcsNjA0LjMyOCAxMTEuNjg3LDYwNi40MjIgUTExMS42ODcsNjA4LjUxNiAxMTIuMzc0LDYwOS41OTQgUTExMy4wNjIsNjEwLjY1NyAxMTQuNDA2LDYxMC42NTcgUTExNS4wMzEsNjEwLjY1NyAxMTUuNjI0LDYxMC4zOTEgUTExNi4yMTgsNjEwLjExIDExNi44NDMsNjA5LjUzMiBMMTE2Ljg0Myw2MTIuMjUgWiAiIGZpbGw9IiMwMDAiLz48dGV4dCB4PSIxMzIuMzc0IiB5PSI2MDIuNjE2IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjEyIiB0ZXh0TGVuZ3RoPSIxMTAuNjg0IiBmb250LXN0eWxlPSJpdGFsaWMiPsKr6ZuG57SE44Or44O844OI44O744OS44OIwrs8L3RleHQ+PHRleHQgeD0iMTczLjcxNyIgeT0iNjE4LjQ0MSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMjgiPumhp+WuojwvdGV4dD48bGluZSB4MT0iNTYuMjEiIHkxPSI2MjYuNzQzIiB4Mj0iMjg2LjcyMyIgeTI9IjYyNi43NDMiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIvPjxnIGRhdGEtdmlzaWJpbGl0eS1tb2RpZmllcj0iUFJJVkFURV9GSUVMRCI+PHJlY3QgeD0iNjMuMjEiIHk9IjYzNy4zOTEiIHdpZHRoPSI2IiBoZWlnaHQ9IjYiIGZpbGw9Im5vbmUiIHN0eWxlPSJzdHJva2U6I0M4MjkzMDtzdHJva2Utd2lkdGg6MTsiLz48L2c+PHRleHQgeD0iNzUuMjEiIHk9IjY0My43MzgiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjU2Ij7poaflrqLnlarlj7c8L3RleHQ+PGcgZGF0YS12aXNpYmlsaXR5LW1vZGlmaWVyPSJQUklWQVRFX0ZJRUxEIj48cmVjdCB4PSI2My4yMSIgeT0iNjUzLjY4OCIgd2lkdGg9IjYiIGhlaWdodD0iNiIgZmlsbD0ibm9uZSIgc3R5bGU9InN0cm9rZTojQzgyOTMwO3N0cm9rZS13aWR0aDoxOyIvPjwvZz48dGV4dCB4PSI3NS4yMSIgeT0iNjYwLjAzNCIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMjgiPuawj+WQjTwvdGV4dD48ZyBkYXRhLXZpc2liaWxpdHktbW9kaWZpZXI9IlBSSVZBVEVfRklFTEQiPjxyZWN0IHg9IjYzLjIxIiB5PSI2NjkuOTg1IiB3aWR0aD0iNiIgaGVpZ2h0PSI2IiBmaWxsPSJub25lIiBzdHlsZT0ic3Ryb2tlOiNDODI5MzA7c3Ryb2tlLXdpZHRoOjE7Ii8+PC9nPjx0ZXh0IHg9Ijc1LjIxIiB5PSI2NzYuMzMxIiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSI1NiI+6aGn5a6i6K2Y5YilPC90ZXh0PjxnIGRhdGEtdmlzaWJpbGl0eS1tb2RpZmllcj0iUFJJVkFURV9GSUVMRCI+PHJlY3QgeD0iNjMuMjEiIHk9IjY4Ni4yODIiIHdpZHRoPSI2IiBoZWlnaHQ9IjYiIGZpbGw9Im5vbmUiIHN0eWxlPSJzdHJva2U6I0M4MjkzMDtzdHJva2Utd2lkdGg6MTsiLz48L2c+PHRleHQgeD0iNzUuMjEiIHk9IjY5Mi42MjgiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjE1My45OTkiPuODoeODvOODq+OCouODieODrOOCue+8iOS7u+aEj++8iTwvdGV4dD48ZyBkYXRhLXZpc2liaWxpdHktbW9kaWZpZXI9IlBSSVZBVEVfRklFTEQiPjxyZWN0IHg9IjYzLjIxIiB5PSI3MDIuNTc4IiB3aWR0aD0iNiIgaGVpZ2h0PSI2IiBmaWxsPSJub25lIiBzdHlsZT0ic3Ryb2tlOiNDODI5MzA7c3Ryb2tlLXdpZHRoOjE7Ii8+PC9nPjx0ZXh0IHg9Ijc1LjIxIiB5PSI3MDguOTI1IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSI1NiI+5qGI5YaF5Y+v5ZCmPC90ZXh0PjxsaW5lIHgxPSI1Ni4yMSIgeTE9IjcxNi4yMjciIHgyPSIyODYuNzIzIiB5Mj0iNzE2LjIyNyIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PGcgZGF0YS12aXNpYmlsaXR5LW1vZGlmaWVyPSJQVUJMSUNfTUVUSE9EIj48ZWxsaXBzZSBjeD0iNjYuMjEiIGN5PSI3MjkuODc1IiByeD0iMyIgcnk9IjMiIGZpbGw9IiM4NEJFODQiIHN0eWxlPSJzdHJva2U6IzAzODA0ODtzdHJva2Utd2lkdGg6MTsiLz48L2c+PHRleHQgeD0iNzUuMjEiIHk9IjczMy4yMjIiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjE3OC41NCI+6K2Y5Yil44KS6L+95Yqg44GZ44KLKOitmOWIpSkgOiDpoaflrqI8L3RleHQ+PGcgZGF0YS12aXNpYmlsaXR5LW1vZGlmaWVyPSJQVUJMSUNfTUVUSE9EIj48ZWxsaXBzZSBjeD0iNjYuMjEiIGN5PSI3NDYuMTcyIiByeD0iMyIgcnk9IjMiIGZpbGw9IiM4NEJFODQiIHN0eWxlPSJzdHJva2U6IzAzODA0ODtzdHJva2Utd2lkdGg6MTsiLz48L2c+PHRleHQgeD0iNzUuMjEiIHk9Ijc0OS41MTkiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjE5Mi41MTMiPuahiOWGheOCkuWPl+OBkeWPluOCi+OBiygpIDogYm9vbGVhbjwvdGV4dD48ZyBkYXRhLXZpc2liaWxpdHktbW9kaWZpZXI9IlBVQkxJQ19NRVRIT0QiPjxlbGxpcHNlIGN4PSI2Ni4yMSIgY3k9Ijc2Mi40NjkiIHJ4PSIzIiByeT0iMyIgZmlsbD0iIzg0QkU4NCIgc3R5bGU9InN0cm9rZTojMDM4MDQ4O3N0cm9rZS13aWR0aDoxOyIvPjwvZz48dGV4dCB4PSI3NS4yMSIgeT0iNzY1LjgxNiIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMjA2LjUxMyI+5ZCM5LiA5Lq654mp44Gu5YCZ6KOc44GLKOS7likgOiBib29sZWFuPC90ZXh0PjwvZz48IS0tY2xhc3Mg44Ku44OV44OI6YCB5LuY5YWI44Gu6ZuG44G+44KKLS0+PGcgY2xhc3M9ImVudGl0eSIgZGF0YS1xdWFsaWZpZWQtbmFtZT0iLi4uLi4uLi4uLiIgaWQ9ImVudDAwMDIiIGRhdGEtc291cmNlLWxpbmU9IjEzIj48cmVjdCB4PSI4NS40NiIgeT0iODQ1LjI3NyIgd2lkdGg9IjE3MS45OTkiIGhlaWdodD0iNTYuMjY2IiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIHJ4PSIyLjUiIHJ5PSIyLjUiLz48ZWxsaXBzZSBjeD0iMTAwLjQ2IiBjeT0iODY1LjQxIiByeD0iMTEiIHJ5PSIxMSIgZmlsbD0iI0FERDFCMiIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxwYXRoIGQ9Ik0xMDMuNDI5LDg3MS4wNSBRMTAyLjg1MSw4NzEuMzQ3IDEwMi4yMSw4NzEuNDg4IFExMDEuNTY5LDg3MS42NDQgMTAwLjg2Niw4NzEuNjQ0IFE5OC4zNjYsODcxLjY0NCA5Ny4wMzgsODcwLjAwMyBROTUuNzI2LDg2OC4zNDcgOTUuNzI2LDg2NS4yMjIgUTk1LjcyNiw4NjIuMDk3IDk3LjAzOCw4NjAuNDQxIFE5OC4zNjYsODU4Ljc4NSAxMDAuODY2LDg1OC43ODUgUTEwMS41NjksODU4Ljc4NSAxMDIuMjEsODU4Ljk0MSBRMTAyLjg2Niw4NTkuMDk3IDEwMy40MjksODU5LjM5NCBMMTAzLjQyOSw4NjIuMTEzIFExMDIuODA0LDg2MS41MzUgMTAyLjIxLDg2MS4yNjkgUTEwMS42MTYsODYwLjk4OCAxMDAuOTkxLDg2MC45ODggUTk5LjY0OCw4NjAuOTg4IDk4Ljk2LDg2Mi4wNjYgUTk4LjI3Myw4NjMuMTI4IDk4LjI3Myw4NjUuMjIyIFE5OC4yNzMsODY3LjMxNiA5OC45Niw4NjguMzk0IFE5OS42NDgsODY5LjQ1NyAxMDAuOTkxLDg2OS40NTcgUTEwMS42MTYsODY5LjQ1NyAxMDIuMjEsODY5LjE5MSBRMTAyLjgwNCw4NjguOTEgMTAzLjQyOSw4NjguMzMyIEwxMDMuNDI5LDg3MS4wNSBaICIgZmlsbD0iIzAwMCIvPjx0ZXh0IHg9IjE0MS4xMTgiIHk9Ijg2MS40MTYiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTIiIHRleHRMZW5ndGg9Ijg2LjY4NCIgZm9udC1zdHlsZT0iaXRhbGljIj7Cq+OCs+ODrOOCr+OCt+ODp+ODs8K7PC90ZXh0Pjx0ZXh0IHg9IjExNC40NiIgeT0iODc3LjI0MSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMTM5Ljk5OSI+44Ku44OV44OI6YCB5LuY5YWI44Gu6ZuG44G+44KKPC90ZXh0PjxsaW5lIHgxPSI4Ni40NiIgeTE9Ijg4NS41NDIiIHgyPSIyNTYuNDU5IiB5Mj0iODg1LjU0MiIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PGxpbmUgeDE9Ijg2LjQ2IiB5MT0iODkzLjU0MiIgeDI9IjI1Ni40NTkiIHkyPSI4OTMuNTQyIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiLz48L2c+PCEtLWNsYXNzIOaPkOahiOWxpeattC0tPjxnIGNsYXNzPSJlbnRpdHkiIGRhdGEtcXVhbGlmaWVkLW5hbWU9Ii4uLi4iIGlkPSJlbnQwMDAzIiBkYXRhLXNvdXJjZS1saW5lPSIxNCI+PHJlY3QgeD0iNyIgeT0iMzIzLjUzNyIgd2lkdGg9IjE2Mi45MjMiIGhlaWdodD0iMTM3Ljc1IiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIHJ4PSIyLjUiIHJ5PSIyLjUiLz48ZWxsaXBzZSBjeD0iMzIuOTA4IiBjeT0iMzQzLjY3IiByeD0iMTEiIHJ5PSIxMSIgZmlsbD0iI0FERDFCMiIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxwYXRoIGQ9Ik0zNS44NzYsMzQ5LjMxIFEzNS4yOTgsMzQ5LjYwNyAzNC42NTgsMzQ5Ljc0OCBRMzQuMDE3LDM0OS45MDQgMzMuMzE0LDM0OS45MDQgUTMwLjgxNCwzNDkuOTA0IDI5LjQ4NiwzNDguMjYzIFEyOC4xNzMsMzQ2LjYwNyAyOC4xNzMsMzQzLjQ4MiBRMjguMTczLDM0MC4zNTcgMjkuNDg2LDMzOC43MDEgUTMwLjgxNCwzMzcuMDQ1IDMzLjMxNCwzMzcuMDQ1IFEzNC4wMTcsMzM3LjA0NSAzNC42NTgsMzM3LjIwMSBRMzUuMzE0LDMzNy4zNTcgMzUuODc2LDMzNy42NTQgTDM1Ljg3NiwzNDAuMzczIFEzNS4yNTEsMzM5Ljc5NSAzNC42NTgsMzM5LjUyOSBRMzQuMDY0LDMzOS4yNDggMzMuNDM5LDMzOS4yNDggUTMyLjA5NSwzMzkuMjQ4IDMxLjQwOCwzNDAuMzI2IFEzMC43MiwzNDEuMzg4IDMwLjcyLDM0My40ODIgUTMwLjcyLDM0NS41NzYgMzEuNDA4LDM0Ni42NTQgUTMyLjA5NSwzNDcuNzE3IDMzLjQzOSwzNDcuNzE3IFEzNC4wNjQsMzQ3LjcxNyAzNC42NTgsMzQ3LjQ1MSBRMzUuMjUxLDM0Ny4xNyAzNS44NzYsMzQ2LjU5MiBMMzUuODc2LDM0OS4zMSBaICIgZmlsbD0iIzAwMCIvPjx0ZXh0IHg9IjQ3LjMzMSIgeT0iMzM5LjY3NiIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMiIgdGV4dExlbmd0aD0iMTEwLjY4NCIgZm9udC1zdHlsZT0iaXRhbGljIj7Cq+mbhue0hOODq+ODvOODiOODu+OCs+ODiMK7PC90ZXh0Pjx0ZXh0IHg9Ijc0LjY3NCIgeT0iMzU1LjUwMSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iNTYiPuaPkOahiOWxpeattDwvdGV4dD48bGluZSB4MT0iOCIgeTE9IjM2My44MDMiIHgyPSIxNjguOTIzIiB5Mj0iMzYzLjgwMyIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PGcgZGF0YS12aXNpYmlsaXR5LW1vZGlmaWVyPSJQUklWQVRFX0ZJRUxEIj48cmVjdCB4PSIxNSIgeT0iMzc0LjQ1MSIgd2lkdGg9IjYiIGhlaWdodD0iNiIgZmlsbD0ibm9uZSIgc3R5bGU9InN0cm9rZTojQzgyOTMwO3N0cm9rZS13aWR0aDoxOyIvPjwvZz48dGV4dCB4PSIyNyIgeT0iMzgwLjc5OCIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iNTYiPumhp+WuoueVquWPtzwvdGV4dD48ZyBkYXRhLXZpc2liaWxpdHktbW9kaWZpZXI9IlBSSVZBVEVfRklFTEQiPjxyZWN0IHg9IjE1IiB5PSIzOTAuNzQ4IiB3aWR0aD0iNiIgaGVpZ2h0PSI2IiBmaWxsPSJub25lIiBzdHlsZT0ic3Ryb2tlOiNDODI5MzA7c3Ryb2tlLXdpZHRoOjE7Ii8+PC9nPjx0ZXh0IHg9IjI3IiB5PSIzOTcuMDk0IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIxMzYuOTIzIj7mj5DmoYjjgZfjgZ/llYblk4HjgrPjg7zjg4lbXTwvdGV4dD48ZyBkYXRhLXZpc2liaWxpdHktbW9kaWZpZXI9IlBSSVZBVEVfRklFTEQiPjxyZWN0IHg9IjE1IiB5PSI0MDcuMDQ1IiB3aWR0aD0iNiIgaGVpZ2h0PSI2IiBmaWxsPSJub25lIiBzdHlsZT0ic3Ryb2tlOiNDODI5MzA7c3Ryb2tlLXdpZHRoOjE7Ii8+PC9nPjx0ZXh0IHg9IjI3IiB5PSI0MTMuMzkxIiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSI0MiI+6Kq/55CG5rOVPC90ZXh0PjxnIGRhdGEtdmlzaWJpbGl0eS1tb2RpZmllcj0iUFJJVkFURV9GSUVMRCI+PHJlY3QgeD0iMTUiIHk9IjQyMy4zNDIiIHdpZHRoPSI2IiBoZWlnaHQ9IjYiIGZpbGw9Im5vbmUiIHN0eWxlPSJzdHJva2U6I0M4MjkzMDtzdHJva2Utd2lkdGg6MTsiLz48L2c+PHRleHQgeD0iMjciIHk9IjQyOS42ODgiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjI4Ij7lj43lv5w8L3RleHQ+PGcgZGF0YS12aXNpYmlsaXR5LW1vZGlmaWVyPSJQUklWQVRFX0ZJRUxEIj48cmVjdCB4PSIxNSIgeT0iNDM5LjYzOCIgd2lkdGg9IjYiIGhlaWdodD0iNiIgZmlsbD0ibm9uZSIgc3R5bGU9InN0cm9rZTojQzgyOTMwO3N0cm9rZS13aWR0aDoxOyIvPjwvZz48dGV4dCB4PSIyNyIgeT0iNDQ1Ljk4NSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMjgiPuODoeODojwvdGV4dD48bGluZSB4MT0iOCIgeTE9IjQ1My4yODciIHgyPSIxNjguOTIzIiB5Mj0iNDUzLjI4NyIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PC9nPjwhLS1jbGFzcyDmoYjlhoUtLT48ZyBjbGFzcz0iZW50aXR5IiBkYXRhLXF1YWxpZmllZC1uYW1lPSIuLiIgaWQ9ImVudDAwMDQiIGRhdGEtc291cmNlLWxpbmU9IjIxIj48cmVjdCB4PSIxODYuMTIiIHk9IjY4Ljc0NyIgd2lkdGg9IjEzOC42ODQiIGhlaWdodD0iMTA1LjE1NiIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiByeD0iMi41IiByeT0iMi41Ii8+PGVsbGlwc2UgY3g9IjIwMS4xMiIgY3k9Ijg4Ljg4IiByeD0iMTEiIHJ5PSIxMSIgZmlsbD0iI0FERDFCMiIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxwYXRoIGQ9Ik0yMDQuMDg5LDk0LjUyIFEyMDMuNTExLDk0LjgxNyAyMDIuODcsOTQuOTU4IFEyMDIuMjI5LDk1LjExNCAyMDEuNTI2LDk1LjExNCBRMTk5LjAyNiw5NS4xMTQgMTk3LjY5OCw5My40NzMgUTE5Ni4zODYsOTEuODE3IDE5Ni4zODYsODguNjkyIFExOTYuMzg2LDg1LjU2NyAxOTcuNjk4LDgzLjkxMSBRMTk5LjAyNiw4Mi4yNTUgMjAxLjUyNiw4Mi4yNTUgUTIwMi4yMjksODIuMjU1IDIwMi44Nyw4Mi40MTEgUTIwMy41MjYsODIuNTY3IDIwNC4wODksODIuODY0IEwyMDQuMDg5LDg1LjU4MyBRMjAzLjQ2NCw4NS4wMDUgMjAyLjg3LDg0LjczOSBRMjAyLjI3Niw4NC40NTggMjAxLjY1MSw4NC40NTggUTIwMC4zMDgsODQuNDU4IDE5OS42Miw4NS41MzYgUTE5OC45MzMsODYuNTk4IDE5OC45MzMsODguNjkyIFExOTguOTMzLDkwLjc4NiAxOTkuNjIsOTEuODY0IFEyMDAuMzA4LDkyLjkyNyAyMDEuNjUxLDkyLjkyNyBRMjAyLjI3Niw5Mi45MjcgMjAyLjg3LDkyLjY2MSBRMjAzLjQ2NCw5Mi4zOCAyMDQuMDg5LDkxLjgwMiBMMjA0LjA4OSw5NC41MiBaICIgZmlsbD0iIzAwMCIvPjx0ZXh0IHg9IjIxMy4xMiIgeT0iODQuODg2IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjEyIiB0ZXh0TGVuZ3RoPSIxMTAuNjg0IiBmb250LXN0eWxlPSJpdGFsaWMiPsKr6ZuG57SE44Or44O844OI44O744Kz44OIwrs8L3RleHQ+PHRleHQgeD0iMjU0LjQ2MiIgeT0iMTAwLjcxMSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMjgiPuahiOWGhTwvdGV4dD48bGluZSB4MT0iMTg3LjEyIiB5MT0iMTA5LjAxMiIgeDI9IjMyMy44MDQiIHkyPSIxMDkuMDEyIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiLz48ZyBkYXRhLXZpc2liaWxpdHktbW9kaWZpZXI9IlBSSVZBVEVfRklFTEQiPjxyZWN0IHg9IjE5NC4xMiIgeT0iMTE5LjY2MSIgd2lkdGg9IjYiIGhlaWdodD0iNiIgZmlsbD0ibm9uZSIgc3R5bGU9InN0cm9rZTojQzgyOTMwO3N0cm9rZS13aWR0aDoxOyIvPjwvZz48dGV4dCB4PSIyMDYuMTIiIHk9IjEyNi4wMDgiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjQyIj7moYjlhoXmloc8L3RleHQ+PGcgZGF0YS12aXNpYmlsaXR5LW1vZGlmaWVyPSJQUklWQVRFX0ZJRUxEIj48cmVjdCB4PSIxOTQuMTIiIHk9IjEzNS45NTgiIHdpZHRoPSI2IiBoZWlnaHQ9IjYiIGZpbGw9Im5vbmUiIHN0eWxlPSJzdHJva2U6I0M4MjkzMDtzdHJva2Utd2lkdGg6MTsiLz48L2c+PHRleHQgeD0iMjA2LjEyIiB5PSIxNDIuMzA0IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIyOCI+54q25oWLPC90ZXh0PjxsaW5lIHgxPSIxODcuMTIiIHkxPSIxNDkuNjA2IiB4Mj0iMzIzLjgwNCIgeTI9IjE0OS42MDYiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIvPjxnIGRhdGEtdmlzaWJpbGl0eS1tb2RpZmllcj0iUFVCTElDX01FVEhPRCI+PGVsbGlwc2UgY3g9IjE5Ny4xMiIgY3k9IjE2My4yNTUiIHJ4PSIzIiByeT0iMyIgZmlsbD0iIzg0QkU4NCIgc3R5bGU9InN0cm9rZTojMDM4MDQ4O3N0cm9rZS13aWR0aDoxOyIvPjwvZz48dGV4dCB4PSIyMDYuMTIiIHk9IjE2Ni42MDEiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjEwOC41NDEiPumAgeS/oeOBmeOCiygpIDog5qGI5YaFPC90ZXh0PjwvZz48IS0tY2xhc3Mg5qGI5YaF44Gu5a6b5YWILS0+PGcgY2xhc3M9ImVudGl0eSIgZGF0YS1xdWFsaWZpZWQtbmFtZT0iLi4uLi4iIGlkPSJlbnQwMDA1IiBkYXRhLXNvdXJjZS1saW5lPSIyNiI+PHJlY3QgeD0iMjA0LjQ2IiB5PSIzNDcuOTc3IiB3aWR0aD0iMTAyIiBoZWlnaHQ9Ijg4Ljg1OSIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiByeD0iMi41IiByeT0iMi41Ii8+PGVsbGlwc2UgY3g9IjIxOS40NiIgY3k9IjM2OC4xMSIgcng9IjExIiByeT0iMTEiIGZpbGw9IiNBREQxQjIiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiLz48cGF0aCBkPSJNMjIyLjQyOSwzNzMuNzUgUTIyMS44NTEsMzc0LjA0NyAyMjEuMjEsMzc0LjE4OCBRMjIwLjU2OSwzNzQuMzQ0IDIxOS44NjYsMzc0LjM0NCBRMjE3LjM2NiwzNzQuMzQ0IDIxNi4wMzgsMzcyLjcwMyBRMjE0LjcyNiwzNzEuMDQ3IDIxNC43MjYsMzY3LjkyMiBRMjE0LjcyNiwzNjQuNzk3IDIxNi4wMzgsMzYzLjE0MSBRMjE3LjM2NiwzNjEuNDg1IDIxOS44NjYsMzYxLjQ4NSBRMjIwLjU2OSwzNjEuNDg1IDIyMS4yMSwzNjEuNjQxIFEyMjEuODY2LDM2MS43OTcgMjIyLjQyOSwzNjIuMDk0IEwyMjIuNDI5LDM2NC44MTMgUTIyMS44MDQsMzY0LjIzNSAyMjEuMjEsMzYzLjk2OSBRMjIwLjYxNiwzNjMuNjg4IDIxOS45OTEsMzYzLjY4OCBRMjE4LjY0OCwzNjMuNjg4IDIxNy45NiwzNjQuNzY2IFEyMTcuMjczLDM2NS44MjggMjE3LjI3MywzNjcuOTIyIFEyMTcuMjczLDM3MC4wMTYgMjE3Ljk2LDM3MS4wOTQgUTIxOC42NDgsMzcyLjE1NyAyMTkuOTkxLDM3Mi4xNTcgUTIyMC42MTYsMzcyLjE1NyAyMjEuMjEsMzcxLjg5MSBRMjIxLjgwNCwzNzEuNjEgMjIyLjQyOSwzNzEuMDMyIEwyMjIuNDI5LDM3My43NSBaICIgZmlsbD0iIzAwMCIvPjx0ZXh0IHg9IjI1NS4xMTgiIHk9IjM2NC4xMTYiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTIiIHRleHRMZW5ndGg9IjI2LjY4NCIgZm9udC1zdHlsZT0iaXRhbGljIj7Cq+WApMK7PC90ZXh0Pjx0ZXh0IHg9IjIzMy40NiIgeT0iMzc5Ljk0MSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iNzAiPuahiOWGheOBruWum+WFiDwvdGV4dD48bGluZSB4MT0iMjA1LjQ2IiB5MT0iMzg4LjI0MiIgeDI9IjMwNS40NiIgeTI9IjM4OC4yNDIiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIvPjxnIGRhdGEtdmlzaWJpbGl0eS1tb2RpZmllcj0iUFJJVkFURV9GSUVMRCI+PHJlY3QgeD0iMjEyLjQ2IiB5PSIzOTguODkxIiB3aWR0aD0iNiIgaGVpZ2h0PSI2IiBmaWxsPSJub25lIiBzdHlsZT0ic3Ryb2tlOiNDODI5MzA7c3Ryb2tlLXdpZHRoOjE7Ii8+PC9nPjx0ZXh0IHg9IjIyNC40NiIgeT0iNDA1LjIzOCIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iNTYiPumhp+WuoueVquWPtzwvdGV4dD48ZyBkYXRhLXZpc2liaWxpdHktbW9kaWZpZXI9IlBSSVZBVEVfRklFTEQiPjxyZWN0IHg9IjIxMi40NiIgeT0iNDE1LjE4OCIgd2lkdGg9IjYiIGhlaWdodD0iNiIgZmlsbD0ibm9uZSIgc3R5bGU9InN0cm9rZTojQzgyOTMwO3N0cm9rZS13aWR0aDoxOyIvPjwvZz48dGV4dCB4PSIyMjQuNDYiIHk9IjQyMS41MzQiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjU2Ij7pgIHkv6HntZDmnpw8L3RleHQ+PGxpbmUgeDE9IjIwNS40NiIgeTE9IjQyOC44MzYiIHgyPSIzMDUuNDYiIHkyPSI0MjguODM2IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiLz48L2c+PCEtLWNsYXNzIOWIqeeUqOiAhS0tPjxnIGNsYXNzPSJlbnRpdHkiIGRhdGEtcXVhbGlmaWVkLW5hbWU9Ii4uLiIgaWQ9ImVudDAwMDYiIGRhdGEtc291cmNlLWxpbmU9IjMwIj48cmVjdCB4PSI2MjguMTkiIHk9IjI1OC4zNDciIHdpZHRoPSIzNTguNTQiIGhlaWdodD0iMjY4LjEyNSIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiByeD0iMi41IiByeT0iMi41Ii8+PGVsbGlwc2UgY3g9Ijc0OS44NjgiIGN5PSIyNzguNDgiIHJ4PSIxMSIgcnk9IjExIiBmaWxsPSIjQUREMUIyIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PHBhdGggZD0iTTc1Mi44MzYsMjg0LjEyIFE3NTIuMjU4LDI4NC40MTcgNzUxLjYxOCwyODQuNTU4IFE3NTAuOTc3LDI4NC43MTQgNzUwLjI3NCwyODQuNzE0IFE3NDcuNzc0LDI4NC43MTQgNzQ2LjQ0NiwyODMuMDczIFE3NDUuMTMzLDI4MS40MTcgNzQ1LjEzMywyNzguMjkyIFE3NDUuMTMzLDI3NS4xNjcgNzQ2LjQ0NiwyNzMuNTExIFE3NDcuNzc0LDI3MS44NTUgNzUwLjI3NCwyNzEuODU1IFE3NTAuOTc3LDI3MS44NTUgNzUxLjYxOCwyNzIuMDExIFE3NTIuMjc0LDI3Mi4xNjcgNzUyLjgzNiwyNzIuNDY0IEw3NTIuODM2LDI3NS4xODMgUTc1Mi4yMTEsMjc0LjYwNSA3NTEuNjE4LDI3NC4zMzkgUTc1MS4wMjQsMjc0LjA1OCA3NTAuMzk5LDI3NC4wNTggUTc0OS4wNTUsMjc0LjA1OCA3NDguMzY4LDI3NS4xMzYgUTc0Ny42OCwyNzYuMTk4IDc0Ny42OCwyNzguMjkyIFE3NDcuNjgsMjgwLjM4NiA3NDguMzY4LDI4MS40NjQgUTc0OS4wNTUsMjgyLjUyNyA3NTAuMzk5LDI4Mi41MjcgUTc1MS4wMjQsMjgyLjUyNyA3NTEuNjE4LDI4Mi4yNjEgUTc1Mi4yMTEsMjgxLjk4IDc1Mi44MzYsMjgxLjQwMiBMNzUyLjgzNiwyODQuMTIgWiAiIGZpbGw9IiMwMDAiLz48dGV4dCB4PSI3NjguMzY4IiB5PSIyNzQuNDg2IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjEyIiB0ZXh0TGVuZ3RoPSIxMTAuNjg0IiBmb250LXN0eWxlPSJpdGFsaWMiPsKr6ZuG57SE44Or44O844OI44O744OS44OIwrs8L3RleHQ+PHRleHQgeD0iODAyLjcxIiB5PSIyOTAuMzExIiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSI0MiI+5Yip55So6ICFPC90ZXh0PjxsaW5lIHgxPSI2MjkuMTkiIHkxPSIyOTguNjEyIiB4Mj0iOTg1LjczIiB5Mj0iMjk4LjYxMiIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PGcgZGF0YS12aXNpYmlsaXR5LW1vZGlmaWVyPSJQUklWQVRFX0ZJRUxEIj48cmVjdCB4PSI2MzYuMTkiIHk9IjMwOS4yNjEiIHdpZHRoPSI2IiBoZWlnaHQ9IjYiIGZpbGw9Im5vbmUiIHN0eWxlPSJzdHJva2U6I0M4MjkzMDtzdHJva2Utd2lkdGg6MTsiLz48L2c+PHRleHQgeD0iNjQ4LjE5IiB5PSIzMTUuNjA4IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSI3NS4zNTkiPuODreOCsOOCpOODsyBJRDwvdGV4dD48ZyBkYXRhLXZpc2liaWxpdHktbW9kaWZpZXI9IlBSSVZBVEVfRklFTEQiPjxyZWN0IHg9IjYzNi4xOSIgeT0iMzI1LjU1OCIgd2lkdGg9IjYiIGhlaWdodD0iNiIgZmlsbD0ibm9uZSIgc3R5bGU9InN0cm9rZTojQzgyOTMwO3N0cm9rZS13aWR0aDoxOyIvPjwvZz48dGV4dCB4PSI2NDguMTkiIHk9IjMzMS45MDQiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjcwIj7npL7lk6HjgrPjg7zjg4k8L3RleHQ+PGcgZGF0YS12aXNpYmlsaXR5LW1vZGlmaWVyPSJQUklWQVRFX0ZJRUxEIj48cmVjdCB4PSI2MzYuMTkiIHk9IjM0MS44NTUiIHdpZHRoPSI2IiBoZWlnaHQ9IjYiIGZpbGw9Im5vbmUiIHN0eWxlPSJzdHJva2U6I0M4MjkzMDtzdHJva2Utd2lkdGg6MTsiLz48L2c+PHRleHQgeD0iNjQ4LjE5IiB5PSIzNDguMjAxIiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIyOCI+54q25oWLPC90ZXh0PjxnIGRhdGEtdmlzaWJpbGl0eS1tb2RpZmllcj0iUFJJVkFURV9GSUVMRCI+PHJlY3QgeD0iNjM2LjE5IiB5PSIzNTguMTUyIiB3aWR0aD0iNiIgaGVpZ2h0PSI2IiBmaWxsPSJub25lIiBzdHlsZT0ic3Ryb2tlOiNDODI5MzA7c3Ryb2tlLXdpZHRoOjE7Ii8+PC9nPjx0ZXh0IHg9IjY0OC4xOSIgeT0iMzY0LjQ5OCIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iNzAiPuWIneWbnuioreWumua4iDwvdGV4dD48ZyBkYXRhLXZpc2liaWxpdHktbW9kaWZpZXI9IlBSSVZBVEVfRklFTEQiPjxyZWN0IHg9IjYzNi4xOSIgeT0iMzc0LjQ0OCIgd2lkdGg9IjYiIGhlaWdodD0iNiIgZmlsbD0ibm9uZSIgc3R5bGU9InN0cm9rZTojQzgyOTMwO3N0cm9rZS13aWR0aDoxOyIvPjwvZz48dGV4dCB4PSI2NDguMTkiIHk9IjM4MC43OTUiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9Ijg0Ij7pgKPntprlpLHmlZflm57mlbA8L3RleHQ+PGcgZGF0YS12aXNpYmlsaXR5LW1vZGlmaWVyPSJQUklWQVRFX0ZJRUxEIj48cmVjdCB4PSI2MzYuMTkiIHk9IjM5MC43NDUiIHdpZHRoPSI2IiBoZWlnaHQ9IjYiIGZpbGw9Im5vbmUiIHN0eWxlPSJzdHJva2U6I0M4MjkzMDtzdHJva2Utd2lkdGg6MTsiLz48L2c+PHRleHQgeD0iNjQ4LjE5IiB5PSIzOTcuMDkyIiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSI3MCI+44Ot44OD44Kv5pel5pmCPC90ZXh0PjxsaW5lIHgxPSI2MjkuMTkiIHkxPSI0MDQuMzk0IiB4Mj0iOTg1LjczIiB5Mj0iNDA0LjM5NCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PGcgZGF0YS12aXNpYmlsaXR5LW1vZGlmaWVyPSJQVUJMSUNfTUVUSE9EIj48ZWxsaXBzZSBjeD0iNjM5LjE5IiBjeT0iNDE4LjA0MiIgcng9IjMiIHJ5PSIzIiBmaWxsPSIjODRCRTg0IiBzdHlsZT0ic3Ryb2tlOiMwMzgwNDg7c3Ryb2tlLXdpZHRoOjE7Ii8+PC9nPjx0ZXh0IHg9IjY0OC4xOSIgeT0iNDIxLjM4OSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMTkyLjUxMyI+44Ot44Kw44Kk44Oz44Gn44GN44KL44GLKCkgOiBib29sZWFuPC90ZXh0PjxnIGRhdGEtdmlzaWJpbGl0eS1tb2RpZmllcj0iUFVCTElDX01FVEhPRCI+PGVsbGlwc2UgY3g9IjYzOS4xOSIgY3k9IjQzNC4zMzkiIHJ4PSIzIiByeT0iMyIgZmlsbD0iIzg0QkU4NCIgc3R5bGU9InN0cm9rZTojMDM4MDQ4O3N0cm9rZS13aWR0aDoxOyIvPjwvZz48dGV4dCB4PSI2NDguMTkiIHk9IjQzNy42ODYiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjMxMy40MTMiPuODreODg+OCr+OBleOCjOOBpuOBhOOCiyjml6XmmYIsIOODreODg+OCr+OBruimj+WJhykgOiBib29sZWFuPC90ZXh0PjxnIGRhdGEtdmlzaWJpbGl0eS1tb2RpZmllcj0iUFVCTElDX01FVEhPRCI+PGVsbGlwc2UgY3g9IjYzOS4xOSIgY3k9IjQ1MC42MzYiIHJ4PSIzIiByeT0iMyIgZmlsbD0iIzg0QkU4NCIgc3R5bGU9InN0cm9rZTojMDM4MDQ4O3N0cm9rZS13aWR0aDoxOyIvPjwvZz48dGV4dCB4PSI2NDguMTkiIHk9IjQ1My45ODMiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjMzMi41NCI+44OR44K544Ov44O844OJ44KS6Kit5a6a44GZ44KLKOODkeOCueODr+ODvOODieODj+ODg+OCt+ODpSkgOiDliKnnlKjogIU8L3RleHQ+PGcgZGF0YS12aXNpYmlsaXR5LW1vZGlmaWVyPSJQVUJMSUNfTUVUSE9EIj48ZWxsaXBzZSBjeD0iNjM5LjE5IiBjeT0iNDY2LjkzMyIgcng9IjMiIHJ5PSIzIiBmaWxsPSIjODRCRTg0IiBzdHlsZT0ic3Ryb2tlOiMwMzgwNDg7c3Ryb2tlLXdpZHRoOjE7Ii8+PC9nPjx0ZXh0IHg9IjY0OC4xOSIgeT0iNDcwLjI3OSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMjIwLjU0Ij7jg63jgrDjgqTjg7PjgavlpLHmlZfjgZnjgoso5pel5pmCKSA6IOWIqeeUqOiAhTwvdGV4dD48ZyBkYXRhLXZpc2liaWxpdHktbW9kaWZpZXI9IlBVQkxJQ19NRVRIT0QiPjxlbGxpcHNlIGN4PSI2MzkuMTkiIGN5PSI0ODMuMjMiIHJ4PSIzIiByeT0iMyIgZmlsbD0iIzg0QkU4NCIgc3R5bGU9InN0cm9rZTojMDM4MDQ4O3N0cm9rZS13aWR0aDoxOyIvPjwvZz48dGV4dCB4PSI2NDguMTkiIHk9IjQ4Ni41NzYiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjE3OC41NCI+44Ot44OD44Kv44KS6Kej6Zmk44GZ44KLKCkgOiDliKnnlKjogIU8L3RleHQ+PGcgZGF0YS12aXNpYmlsaXR5LW1vZGlmaWVyPSJQVUJMSUNfTUVUSE9EIj48ZWxsaXBzZSBjeD0iNjM5LjE5IiBjeT0iNDk5LjUyNyIgcng9IjMiIHJ5PSIzIiBmaWxsPSIjODRCRTg0IiBzdHlsZT0ic3Ryb2tlOiMwMzgwNDg7c3Ryb2tlLXdpZHRoOjE7Ii8+PC9nPjx0ZXh0IHg9IjY0OC4xOSIgeT0iNTAyLjg3MyIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMTUwLjU0Ij7lgZzmraLjgZnjgoso5pel5pmCKSA6IOWIqeeUqOiAhTwvdGV4dD48ZyBkYXRhLXZpc2liaWxpdHktbW9kaWZpZXI9IlBVQkxJQ19NRVRIT0QiPjxlbGxpcHNlIGN4PSI2MzkuMTkiIGN5PSI1MTUuODIzIiByeD0iMyIgcnk9IjMiIGZpbGw9IiM4NEJFODQiIHN0eWxlPSJzdHJva2U6IzAzODA0ODtzdHJva2Utd2lkdGg6MTsiLz48L2c+PHRleHQgeD0iNjQ4LjE5IiB5PSI1MTkuMTciIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjI0OC41NCI+5b255Ymy44KS5aSJ5pu044GZ44KLKOW9ueWJsuOBrumbhuOBvuOCiikgOiDliKnnlKjogIU8L3RleHQ+PC9nPjwhLS1jbGFzcyDlvbnlibLjga7pm4bjgb7jgootLT48ZyBjbGFzcz0iZW50aXR5IiBkYXRhLXF1YWxpZmllZC1uYW1lPSIuLi4uLi4iIGlkPSJlbnQwMDA3IiBkYXRhLXNvdXJjZS1saW5lPSI0NSI+PHJlY3QgeD0iNzA1LjIiIHk9IjY0My41MDciIHdpZHRoPSIyMDQuNTEzIiBoZWlnaHQ9IjcyLjU2MyIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiByeD0iMi41IiByeT0iMi41Ii8+PGVsbGlwc2UgY3g9Ijc2MS4yMDciIGN5PSI2NjMuNjQiIHJ4PSIxMSIgcnk9IjExIiBmaWxsPSIjQUREMUIyIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PHBhdGggZD0iTTc2NC4xNzYsNjY5LjI4IFE3NjMuNTk3LDY2OS41NzcgNzYyLjk1Nyw2NjkuNzE4IFE3NjIuMzE2LDY2OS44NzQgNzYxLjYxMyw2NjkuODc0IFE3NTkuMTEzLDY2OS44NzQgNzU3Ljc4NSw2NjguMjMzIFE3NTYuNDcyLDY2Ni41NzcgNzU2LjQ3Miw2NjMuNDUyIFE3NTYuNDcyLDY2MC4zMjcgNzU3Ljc4NSw2NTguNjcxIFE3NTkuMTEzLDY1Ny4wMTUgNzYxLjYxMyw2NTcuMDE1IFE3NjIuMzE2LDY1Ny4wMTUgNzYyLjk1Nyw2NTcuMTcxIFE3NjMuNjEzLDY1Ny4zMjcgNzY0LjE3Niw2NTcuNjI0IEw3NjQuMTc2LDY2MC4zNDMgUTc2My41NTEsNjU5Ljc2NSA3NjIuOTU3LDY1OS40OTkgUTc2Mi4zNjMsNjU5LjIxOCA3NjEuNzM4LDY1OS4yMTggUTc2MC4zOTQsNjU5LjIxOCA3NTkuNzA3LDY2MC4yOTYgUTc1OS4wMTksNjYxLjM1OCA3NTkuMDE5LDY2My40NTIgUTc1OS4wMTksNjY1LjU0NiA3NTkuNzA3LDY2Ni42MjQgUTc2MC4zOTQsNjY3LjY4NyA3NjEuNzM4LDY2Ny42ODcgUTc2Mi4zNjMsNjY3LjY4NyA3NjIuOTU3LDY2Ny40MjEgUTc2My41NTEsNjY3LjE0IDc2NC4xNzYsNjY2LjU2MiBMNzY0LjE3Niw2NjkuMjggWiAiIGZpbGw9IiMwMDAiLz48dGV4dCB4PSI3ODAuMzY1IiB5PSI2NTkuNjQ2IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjEyIiB0ZXh0TGVuZ3RoPSI4Ni42ODQiIGZvbnQtc3R5bGU9Iml0YWxpYyI+wqvjgrPjg6zjgq/jgrfjg6fjg7PCuzwvdGV4dD48dGV4dCB4PSI3ODEuNzA3IiB5PSI2NzUuNDcxIiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSI4NCI+5b255Ymy44Gu6ZuG44G+44KKPC90ZXh0PjxsaW5lIHgxPSI3MDYuMiIgeTE9IjY4My43NzIiIHgyPSI5MDguNzEzIiB5Mj0iNjgzLjc3MiIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PGxpbmUgeDE9IjcwNi4yIiB5MT0iNjkxLjc3MiIgeDI9IjkwOC43MTMiIHkyPSI2OTEuNzcyIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiLz48ZyBkYXRhLXZpc2liaWxpdHktbW9kaWZpZXI9IlBVQkxJQ19NRVRIT0QiPjxlbGxpcHNlIGN4PSI3MTYuMiIgY3k9IjcwNS40MjEiIHJ4PSIzIiByeT0iMyIgZmlsbD0iIzg0QkU4NCIgc3R5bGU9InN0cm9rZTojMDM4MDQ4O3N0cm9rZS13aWR0aDoxOyIvPjwvZz48dGV4dCB4PSI3MjUuMiIgeT0iNzA4Ljc2OCIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMTc4LjUxMyI+566h55CG6ICF44KS5ZCr44KA44GLKCkgOiBib29sZWFuPC90ZXh0PjwvZz48IS0tY2xhc3Mg55uj5p+76KiY6YyyLS0+PGcgY2xhc3M9ImVudGl0eSIgZGF0YS1xdWFsaWZpZWQtbmFtZT0iLi4uLiIgaWQ9ImVudDAwMDgiIGRhdGEtc291cmNlLWxpbmU9IjQ4Ij48cmVjdCB4PSI2ODYuNzgiIHk9IjQ0LjI5NyIgd2lkdGg9IjI0MS4zNTkiIGhlaWdodD0iMTU0LjA0NyIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiByeD0iMi41IiByeT0iMi41Ii8+PGVsbGlwc2UgY3g9Ijc3My44NjciIGN5PSI2NC40MyIgcng9IjExIiByeT0iMTEiIGZpbGw9IiNBREQxQjIiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiLz48cGF0aCBkPSJNNzc2LjgzNiw3MC4wNyBRNzc2LjI1OCw3MC4zNjcgNzc1LjYxNyw3MC41MDggUTc3NC45NzcsNzAuNjY0IDc3NC4yNzQsNzAuNjY0IFE3NzEuNzc0LDcwLjY2NCA3NzAuNDQ1LDY5LjAyMyBRNzY5LjEzMyw2Ny4zNjcgNzY5LjEzMyw2NC4yNDIgUTc2OS4xMzMsNjEuMTE3IDc3MC40NDUsNTkuNDYxIFE3NzEuNzc0LDU3LjgwNSA3NzQuMjc0LDU3LjgwNSBRNzc0Ljk3Nyw1Ny44MDUgNzc1LjYxNyw1Ny45NjEgUTc3Ni4yNzQsNTguMTE3IDc3Ni44MzYsNTguNDE0IEw3NzYuODM2LDYxLjEzMyBRNzc2LjIxMSw2MC41NTUgNzc1LjYxNyw2MC4yODkgUTc3NS4wMjQsNjAuMDA4IDc3NC4zOTksNjAuMDA4IFE3NzMuMDU1LDYwLjAwOCA3NzIuMzY3LDYxLjA4NiBRNzcxLjY4LDYyLjE0OCA3NzEuNjgsNjQuMjQyIFE3NzEuNjgsNjYuMzM2IDc3Mi4zNjcsNjcuNDE0IFE3NzMuMDU1LDY4LjQ3NyA3NzQuMzk5LDY4LjQ3NyBRNzc1LjAyNCw2OC40NzcgNzc1LjYxNyw2OC4yMTEgUTc3Ni4yMTEsNjcuOTMgNzc2LjgzNiw2Ny4zNTIgTDc3Ni44MzYsNzAuMDcgWiAiIGZpbGw9IiMwMDAiLz48dGV4dCB4PSI3OTIuMzY3IiB5PSI2MC40MzYiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTIiIHRleHRMZW5ndGg9IjYyLjY4NCIgZm9udC1zdHlsZT0iaXRhbGljIj7Cq+WApOODu+OCs+ODiMK7PC90ZXh0Pjx0ZXh0IHg9Ijc5NS43MDkiIHk9Ijc2LjI2MSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iNTYiPuebo+afu+iomOmMsjwvdGV4dD48bGluZSB4MT0iNjg3Ljc4IiB5MT0iODQuNTYzIiB4Mj0iOTI3LjEzOSIgeTI9Ijg0LjU2MyIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PGcgZGF0YS12aXNpYmlsaXR5LW1vZGlmaWVyPSJQUklWQVRFX0ZJRUxEIj48cmVjdCB4PSI2OTQuNzgiIHk9Ijk1LjIxMSIgd2lkdGg9IjYiIGhlaWdodD0iNiIgZmlsbD0ibm9uZSIgc3R5bGU9InN0cm9rZTojQzgyOTMwO3N0cm9rZS13aWR0aDoxOyIvPjwvZz48dGV4dCB4PSI3MDYuNzgiIHk9IjEwMS41NTgiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjIxNS4zNTkiPuODreOCsOOCpOODsyBJRO+8iOippuOBl+OBn+OCguOBruOCkuWQq+OCgO+8iTwvdGV4dD48ZyBkYXRhLXZpc2liaWxpdHktbW9kaWZpZXI9IlBSSVZBVEVfRklFTEQiPjxyZWN0IHg9IjY5NC43OCIgeT0iMTExLjUwOCIgd2lkdGg9IjYiIGhlaWdodD0iNiIgZmlsbD0ibm9uZSIgc3R5bGU9InN0cm9rZTojQzgyOTMwO3N0cm9rZS13aWR0aDoxOyIvPjwvZz48dGV4dCB4PSI3MDYuNzgiIHk9IjExNy44NTQiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjU2Ij7nm6Pmn7vmk43kvZw8L3RleHQ+PGcgZGF0YS12aXNpYmlsaXR5LW1vZGlmaWVyPSJQUklWQVRFX0ZJRUxEIj48cmVjdCB4PSI2OTQuNzgiIHk9IjEyNy44MDUiIHdpZHRoPSI2IiBoZWlnaHQ9IjYiIGZpbGw9Im5vbmUiIHN0eWxlPSJzdHJva2U6I0M4MjkzMDtzdHJva2Utd2lkdGg6MTsiLz48L2c+PHRleHQgeD0iNzA2Ljc4IiB5PSIxMzQuMTUxIiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIyOCI+57WQ5p6cPC90ZXh0PjxnIGRhdGEtdmlzaWJpbGl0eS1tb2RpZmllcj0iUFJJVkFURV9GSUVMRCI+PHJlY3QgeD0iNjk0Ljc4IiB5PSIxNDQuMTAyIiB3aWR0aD0iNiIgaGVpZ2h0PSI2IiBmaWxsPSJub25lIiBzdHlsZT0ic3Ryb2tlOiNDODI5MzA7c3Ryb2tlLXdpZHRoOjE7Ii8+PC9nPjx0ZXh0IHg9IjcwNi43OCIgeT0iMTUwLjQ0OCIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMjgiPuWvvuixoTwvdGV4dD48ZyBkYXRhLXZpc2liaWxpdHktbW9kaWZpZXI9IlBSSVZBVEVfRklFTEQiPjxyZWN0IHg9IjY5NC43OCIgeT0iMTYwLjM5OCIgd2lkdGg9IjYiIGhlaWdodD0iNiIgZmlsbD0ibm9uZSIgc3R5bGU9InN0cm9rZTojQzgyOTMwO3N0cm9rZS13aWR0aDoxOyIvPjwvZz48dGV4dCB4PSI3MDYuNzgiIHk9IjE2Ni43NDUiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjI4Ij7ml6XmmYI8L3RleHQ+PGcgZGF0YS12aXNpYmlsaXR5LW1vZGlmaWVyPSJQUklWQVRFX0ZJRUxEIj48cmVjdCB4PSI2OTQuNzgiIHk9IjE3Ni42OTUiIHdpZHRoPSI2IiBoZWlnaHQ9IjYiIGZpbGw9Im5vbmUiIHN0eWxlPSJzdHJva2U6I0M4MjkzMDtzdHJva2Utd2lkdGg6MTsiLz48L2c+PHRleHQgeD0iNzA2Ljc4IiB5PSIxODMuMDQyIiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIyOCI+5YKZ6ICDPC90ZXh0PjxsaW5lIHgxPSI2ODcuNzgiIHkxPSIxOTAuMzQ0IiB4Mj0iOTI3LjEzOSIgeTI9IjE5MC4zNDQiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIvPjwvZz48IS0tY2xhc3Mg5b255YmyLS0+PGcgY2xhc3M9ImVudGl0eSIgZGF0YS1xdWFsaWZpZWQtbmFtZT0iLi4iIGlkPSJlbnQwMDA5IiBkYXRhLXNvdXJjZS1saW5lPSI1NiI+PHJlY3QgeD0iNDA4LjA4IiB5PSI4MzMuMTE3IiB3aWR0aD0iNDEwLjc3MyIgaGVpZ2h0PSI4MC41OTQiIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgcng9IjIuNSIgcnk9IjIuNSIvPjxlbGxpcHNlIGN4PSI1OTUuMjE3IiBjeT0iODQ5LjExNyIgcng9IjExIiByeT0iMTEiIGZpbGw9IiNFQjkzN0YiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiLz48cGF0aCBkPSJNNTk5LjMyNiw4NTUuMTE3IEw1OTEuNjA3LDg1NS4xMTcgTDU5MS42MDcsODQyLjcyNiBMNTk5LjMyNiw4NDIuNzI2IEw1OTkuMzI2LDg0NC44ODIgTDU5NC4wNiw4NDQuODgyIEw1OTQuMDYsODQ3LjU1NCBMNTk4LjgyNiw4NDcuNTU0IEw1OTguODI2LDg0OS43MTEgTDU5NC4wNiw4NDkuNzExIEw1OTQuMDYsODUyLjk2MSBMNTk5LjMyNiw4NTIuOTYxIEw1OTkuMzI2LDg1NS4xMTcgWiAiIGZpbGw9IiMwMDAiLz48dGV4dCB4PSI2MTUuNzE3IiB5PSI4NTMuOTY0IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIyOCI+5b255YmyPC90ZXh0PjxsaW5lIHgxPSI0MDkuMDgiIHkxPSI4NjUuMTE3IiB4Mj0iODE3Ljg1MyIgeTI9Ijg2NS4xMTciIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIvPjx0ZXh0IHg9IjQxNC4wOCIgeT0iODgyLjExMiIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMzk4Ljc3MyI+5bqX6IiX44K544K/44OD44OVIC8gRUMg5ouF5b2TIC8g5Y245aOy5Za25qWtIC8g5bel5aC0IC8g57WM55CGIC8g57WM5Za2IC8g566h55CG6ICFPC90ZXh0PjxsaW5lIHgxPSI0MDkuMDgiIHkxPSI4ODkuNDE0IiB4Mj0iODE3Ljg1MyIgeTI9Ijg4OS40MTQiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIvPjxnIGRhdGEtdmlzaWJpbGl0eS1tb2RpZmllcj0iUFVCTElDX01FVEhPRCI+PGVsbGlwc2UgY3g9IjQxOS4wOCIgY3k9IjkwMy4wNjIiIHJ4PSIzIiByeT0iMyIgZmlsbD0iIzg0QkU4NCIgc3R5bGU9InN0cm9rZTojMDM4MDQ4O3N0cm9rZS13aWR0aDoxOyIvPjwvZz48dGV4dCB4PSI0MjguMDgiIHk9IjkwNi40MDkiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjEzNi41MTMiPueuoeeQhuiAheOBiygpIDogYm9vbGVhbjwvdGV4dD48L2c+PCEtLWNsYXNzIOW9ueWJsuaTjeS9nOaoqemZkC0tPjxnIGNsYXNzPSJlbnRpdHkiIGRhdGEtcXVhbGlmaWVkLW5hbWU9Ii4uLi4uLiIgaWQ9ImVudDAwMTAiIGRhdGEtc291cmNlLWxpbmU9IjYwIj48cmVjdCB4PSI0MDAuNzUiIHk9IjYyNy4yMTciIHdpZHRoPSIyNjkuNDEzIiBoZWlnaHQ9IjEwNS4xNTYiIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgcng9IjIuNSIgcnk9IjIuNSIvPjxlbGxpcHNlIGN4PSI0ODkuMjA3IiBjeT0iNjQ3LjM1IiByeD0iMTEiIHJ5PSIxMSIgZmlsbD0iI0FERDFCMiIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxwYXRoIGQ9Ik00OTIuMTc2LDY1Mi45OSBRNDkxLjU5OCw2NTMuMjg3IDQ5MC45NTcsNjUzLjQyOCBRNDkwLjMxNiw2NTMuNTg0IDQ4OS42MTMsNjUzLjU4NCBRNDg3LjExMyw2NTMuNTg0IDQ4NS43ODUsNjUxLjk0MyBRNDg0LjQ3Myw2NTAuMjg3IDQ4NC40NzMsNjQ3LjE2MiBRNDg0LjQ3Myw2NDQuMDM3IDQ4NS43ODUsNjQyLjM4MSBRNDg3LjExMyw2NDAuNzI1IDQ4OS42MTMsNjQwLjcyNSBRNDkwLjMxNiw2NDAuNzI1IDQ5MC45NTcsNjQwLjg4MSBRNDkxLjYxMyw2NDEuMDM3IDQ5Mi4xNzYsNjQxLjMzNCBMNDkyLjE3Niw2NDQuMDUzIFE0OTEuNTUxLDY0My40NzUgNDkwLjk1Nyw2NDMuMjA5IFE0OTAuMzYzLDY0Mi45MjggNDg5LjczOCw2NDIuOTI4IFE0ODguMzk0LDY0Mi45MjggNDg3LjcwNyw2NDQuMDA2IFE0ODcuMDE5LDY0NS4wNjggNDg3LjAxOSw2NDcuMTYyIFE0ODcuMDE5LDY0OS4yNTYgNDg3LjcwNyw2NTAuMzM0IFE0ODguMzk0LDY1MS4zOTcgNDg5LjczOCw2NTEuMzk3IFE0OTAuMzYzLDY1MS4zOTcgNDkwLjk1Nyw2NTEuMTMxIFE0OTEuNTUxLDY1MC44NSA0OTIuMTc2LDY1MC4yNzIgTDQ5Mi4xNzYsNjUyLjk5IFogIiBmaWxsPSIjMDAwIi8+PHRleHQgeD0iNTE0LjM2NSIgeT0iNjQzLjM1NiIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMiIgdGV4dExlbmd0aD0iNzQuNjg0IiBmb250LXN0eWxlPSJpdGFsaWMiPsKr6ZuG57SE44Or44O844OIwrs8L3RleHQ+PHRleHQgeD0iNTA5LjcwNyIgeT0iNjU5LjE4MSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iODQiPuW9ueWJsuaTjeS9nOaoqemZkDwvdGV4dD48bGluZSB4MT0iNDAxLjc1IiB5MT0iNjY3LjQ4MyIgeDI9IjY2OS4xNjMiIHkyPSI2NjcuNDgzIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiLz48bGluZSB4MT0iNDAxLjc1IiB5MT0iNjc1LjQ4MyIgeDI9IjY2OS4xNjMiIHkyPSI2NzUuNDgzIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiLz48ZyBkYXRhLXZpc2liaWxpdHktbW9kaWZpZXI9IlBVQkxJQ19NRVRIT0QiPjxlbGxpcHNlIGN4PSI0MTEuNzUiIGN5PSI2ODkuMTMxIiByeD0iMyIgcnk9IjMiIGZpbGw9IiM4NEJFODQiIHN0eWxlPSJzdHJva2U6IzAzODA0ODtzdHJva2Utd2lkdGg6MTsiLz48L2c+PHRleHQgeD0iNDIwLjc1IiB5PSI2OTIuNDc4IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIyNDMuNDEzIj7oqLHjgZnjgYso5b255Ymy44Gu6ZuG44G+44KKLCDmk43kvZwpIDogYm9vbGVhbjwvdGV4dD48ZyBkYXRhLXZpc2liaWxpdHktbW9kaWZpZXI9IlBVQkxJQ19NRVRIT0QiPjxlbGxpcHNlIGN4PSI0MTEuNzUiIGN5PSI3MDUuNDI4IiByeD0iMyIgcnk9IjMiIGZpbGw9IiM4NEJFODQiIHN0eWxlPSJzdHJva2U6IzAzODA0ODtzdHJva2Utd2lkdGg6MTsiLz48L2c+PHRleHQgeD0iNDIwLjc1IiB5PSI3MDguNzc0IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIyMjkuNDQxIj7oqLHlj6/jgZnjgoso5b255YmyLCDmk43kvZwpIDog5b255Ymy5pON5L2c5qip6ZmQPC90ZXh0PjxnIGRhdGEtdmlzaWJpbGl0eS1tb2RpZmllcj0iUFVCTElDX01FVEhPRCI+PGVsbGlwc2UgY3g9IjQxMS43NSIgY3k9IjcyMS43MjUiIHJ4PSIzIiByeT0iMyIgZmlsbD0iIzg0QkU4NCIgc3R5bGU9InN0cm9rZTojMDM4MDQ4O3N0cm9rZS13aWR0aDoxOyIvPjwvZz48dGV4dCB4PSI0MjAuNzUiIHk9IjcyNS4wNzEiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjIwMS40NDEiPuWkluOBmSjlvbnlibIsIOaTjeS9nCkgOiDlvbnlibLmk43kvZzmqKnpmZA8L3RleHQ+PC9nPjwhLS1yZXZlcnNlIGxpbmsg6aGn5a6iIHRvIOOCruODleODiOmAgeS7mOWFiOOBrumbhuOBvuOCii0tPjxnIGNsYXNzPSJsaW5rIiBkYXRhLWVudGl0eS0xPSJlbnQwMDAxIiBkYXRhLWVudGl0eS0yPSJlbnQwMDAyIiBpZD0ibG5rMTEiIGRhdGEtc291cmNlLWxpbmU9IjY2IiBkYXRhLWxpbmstdHlwZT0iY29tcG9zaXRpb24iPjxwYXRoIGQ9Ik0xNzEuNDYsNzg1LjUxNyBDMTcxLjQ2LDgxMS42ODcgMTcxLjQ2LDgyNi4xNjcgMTcxLjQ2LDg0NS4xMzciIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiIGZpbGw9Im5vbmUiIGlkPSLpoaflrqItYmFja3RvLeOCruODleODiOmAgeS7mOWFiOOBrumbhuOBvuOCiiIgY29kZUxpbmU9IjY2Ii8+PHBvbHlnb24gcG9pbnRzPSIxNzEuNDYsNzczLjUxNywxNjcuNDYsNzc5LjUxNywxNzEuNDYsNzg1LjUxNywxNzUuNDYsNzc5LjUxNywxNzEuNDYsNzczLjUxNyIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48L2c+PCEtLXJldmVyc2UgbGluayDmoYjlhoUgdG8g5qGI5YaF44Gu5a6b5YWILS0+PGcgY2xhc3M9ImxpbmsiIGRhdGEtZW50aXR5LTE9ImVudDAwMDQiIGRhdGEtZW50aXR5LTI9ImVudDAwMDUiIGlkPSJsbmsxMiIgZGF0YS1zb3VyY2UtbGluZT0iNjciIGRhdGEtbGluay10eXBlPSJjb21wb3NpdGlvbiI+PHBhdGggZD0iTTI1NS40NiwxODYuMjA3IEMyNTUuNDYsMjM2LjYwNyAyNTUuNDYsMzAwLjI2NyAyNTUuNDYsMzQ3LjY4NyIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIgZmlsbD0ibm9uZSIgaWQ9IuahiOWGhS1iYWNrdG8t5qGI5YaF44Gu5a6b5YWIIiBjb2RlTGluZT0iNjciLz48cG9seWdvbiBwb2ludHM9IjI1NS40NiwxNzQuMjA3LDI1MS40NiwxODAuMjA3LDI1NS40NiwxODYuMjA3LDI1OS40NiwxODAuMjA3LDI1NS40NiwxNzQuMjA3IiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjx0ZXh0IHg9IjI0OS4wMzkiIHk9IjMzNi43NjgiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTMiPio8L3RleHQ+PC9nPjwhLS1saW5rIOahiOWGheOBruWum+WFiCB0byDpoaflrqItLT48ZyBjbGFzcz0ibGluayIgZGF0YS1lbnRpdHktMT0iZW50MDAwNSIgZGF0YS1lbnRpdHktMj0iZW50MDAwMSIgaWQ9ImxuazEzIiBkYXRhLXNvdXJjZS1saW5lPSI2OCIgZGF0YS1saW5rLXR5cGU9ImRlcGVuZGVuY3kiPjxwYXRoIGQ9Ik0yNDIuNjEsNDM3LjA2NyBDMjMwLjk4LDQ3Ni41NjcgMjE0Ljg5Miw1MzEuMjYgMjAwLjE1Miw1ODEuMzMiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtZGFzaGFycmF5OjcsNzsiIGZpbGw9Im5vbmUiIGlkPSLmoYjlhoXjga7lrpvlhYgtdG8t6aGn5a6iIiBjb2RlTGluZT0iNjgiLz48cG9seWdvbiBwb2ludHM9IjE5OC43NCw1ODYuMTI3LDIwNS4xMTksNTc4LjYyMywyMDAuMTUyLDU4MS4zMywxOTcuNDQ0LDU3Ni4zNjQsMTk4Ljc0LDU4Ni4xMjciIGZpbGw9IiMxODE4MTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PC9nPjwhLS1saW5rIOaPkOahiOWxpeattCB0byDpoaflrqItLT48ZyBjbGFzcz0ibGluayIgZGF0YS1lbnRpdHktMT0iZW50MDAwMyIgZGF0YS1lbnRpdHktMj0iZW50MDAwMSIgaWQ9ImxuazE0IiBkYXRhLXNvdXJjZS1saW5lPSI2OSIgZGF0YS1saW5rLXR5cGU9ImRlcGVuZGVuY3kiPjxwYXRoIGQ9Ik0xMDguMzQsNDYxLjc2NyBDMTE5LjE4LDQ5OS4wMzcgMTMxLjM1Myw1NDAuODg2IDE0My4xMzMsNTgxLjM3NiIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1kYXNoYXJyYXk6Nyw3OyIgZmlsbD0ibm9uZSIgaWQ9IuaPkOahiOWxpeattC10by3poaflrqIiIGNvZGVMaW5lPSI2OSIvPjxwb2x5Z29uIHBvaW50cz0iMTQ0LjUzLDU4Ni4xNzcsMTQ1Ljg1Nyw1NzYuNDE4LDE0My4xMzMsNTgxLjM3NiwxMzguMTc1LDU3OC42NTMsMTQ0LjUzLDU4Ni4xNzciIGZpbGw9IiMxODE4MTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PC9nPjwhLS1yZXZlcnNlIGxpbmsg5Yip55So6ICFIHRvIOW9ueWJsuOBrumbhuOBvuOCii0tPjxnIGNsYXNzPSJsaW5rIiBkYXRhLWVudGl0eS0xPSJlbnQwMDA2IiBkYXRhLWVudGl0eS0yPSJlbnQwMDA3IiBpZD0ibG5rMTUiIGRhdGEtc291cmNlLWxpbmU9IjcwIiBkYXRhLWxpbmstdHlwZT0iY29tcG9zaXRpb24iPjxwYXRoIGQ9Ik04MDcuNDYsNTM4LjkwNyBDODA3LjQ2LDU4MS43MDcgODA3LjQ2LDYxMy42MDcgODA3LjQ2LDY0My4xMzciIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiIGZpbGw9Im5vbmUiIGlkPSLliKnnlKjogIUtYmFja3RvLeW9ueWJsuOBrumbhuOBvuOCiiIgY29kZUxpbmU9IjcwIi8+PHBvbHlnb24gcG9pbnRzPSI4MDcuNDYsNTI2LjkwNyw4MDMuNDYsNTMyLjkwNyw4MDcuNDYsNTM4LjkwNyw4MTEuNDYsNTMyLjkwNyw4MDcuNDYsNTI2LjkwNyIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48L2c+PCEtLXJldmVyc2UgbGluayDlvbnlibLjga7pm4bjgb7jgoogdG8g5b255YmyLS0+PGcgY2xhc3M9ImxpbmsiIGRhdGEtZW50aXR5LTE9ImVudDAwMDciIGRhdGEtZW50aXR5LTI9ImVudDAwMDkiIGlkPSJsbmsxNiIgZGF0YS1zb3VyY2UtbGluZT0iNzEiIGRhdGEtbGluay10eXBlPSJhZ2dyZWdhdGlvbiI+PHBhdGggZD0iTTc2Mi44OTMsNzI0LjgyIEM3MjkuNDczLDc1Ny44MyA2ODguMzUsNzk4LjQ0NyA2NTMuNjYsODMyLjcwNyIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIgZmlsbD0ibm9uZSIgaWQ9IuW9ueWJsuOBrumbhuOBvuOCii1iYWNrdG8t5b255YmyIiBjb2RlTGluZT0iNzEiLz48cG9seWdvbiBwb2ludHM9Ijc3MS40Myw3MTYuMzg3LDc2NC4zNSw3MTcuNzU3LDc2Mi44OTMsNzI0LjgyLDc2OS45NzIsNzIzLjQ0OSw3NzEuNDMsNzE2LjM4NyIgZmlsbD0ibm9uZSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48dGV4dCB4PSI2NTMuNjI4IiB5PSI4MjIuMTAxIiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjEzIj4qPC90ZXh0PjwvZz48IS0tbGluayDlvbnlibLmk43kvZzmqKnpmZAgdG8g5b255YmyLS0+PGcgY2xhc3M9ImxpbmsiIGRhdGEtZW50aXR5LTE9ImVudDAwMTAiIGRhdGEtZW50aXR5LTI9ImVudDAwMDkiIGlkPSJsbmsxNyIgZGF0YS1zb3VyY2UtbGluZT0iNzIiIGRhdGEtbGluay10eXBlPSJkZXBlbmRlbmN5Ij48cGF0aCBkPSJNNTU2LjU3LDczMi42NDcgQzU2OS4zOCw3NjQuMTI3IDU4My42MDUsNzk5LjA1NiA1OTUuNDA1LDgyOC4wNDYiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtZGFzaGFycmF5OjcsNzsiIGZpbGw9Im5vbmUiIGlkPSLlvbnlibLmk43kvZzmqKnpmZAtdG8t5b255YmyIiBjb2RlTGluZT0iNzIiLz48cG9seWdvbiBwb2ludHM9IjU5Ny4yOSw4MzIuNjc3LDU5Ny42MDIsODIyLjgzMyw1OTUuNDA1LDgyOC4wNDYsNTkwLjE5Miw4MjUuODQ5LDU5Ny4yOSw4MzIuNjc3IiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjwvZz48IS0tbGluayDnm6Pmn7voqJjpjLIgdG8g5Yip55So6ICFLS0+PGcgY2xhc3M9ImxpbmsiIGRhdGEtZW50aXR5LTE9ImVudDAwMDgiIGRhdGEtZW50aXR5LTI9ImVudDAwMDYiIGlkPSJsbmsxOCIgZGF0YS1zb3VyY2UtbGluZT0iNzMiIGRhdGEtbGluay10eXBlPSJkZXBlbmRlbmN5Ij48cGF0aCBkPSJNODA3LjQ2LDE5OC43MTcgQzgwNy40NiwyMTcuMjc3IDgwNy40NiwyMzIuNjc3IDgwNy40NiwyNTMuMDM3IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWRhc2hhcnJheTo3LDc7IiBmaWxsPSJub25lIiBpZD0i55uj5p+76KiY6YyyLXRvLeWIqeeUqOiAhSIgY29kZUxpbmU9IjczIi8+PHBvbHlnb24gcG9pbnRzPSI4MDcuNDYsMjU4LjAzNyw4MTEuNDYsMjQ5LjAzNyw4MDcuNDYsMjUzLjAzNyw4MDMuNDYsMjQ5LjAzNyw4MDcuNDYsMjU4LjAzNyIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48L2c+PD9wbGFudHVtbC1zcmMgWkxOQktYZjE1RHRGTHFvdkNhUkRGY01uSVJCOER3SW9DMmFOZ0pBd3FBbklMWjdUZWVEQTNNZTA0UUNZM3E0My03d1h5WjZOc3BFaV84TlNkY3VHSGVwUHRVYS16dE5rd0prcHRzT2Q5cW5XRFUxYk9EVU9FSkw3cDVQczd3anhtRWwyWU9raUJPc2laR2lIQ2owa2t4ekFOWlhZNjV5ZG5zVGNERE9TNnNqYjVqb3BVVTI3bTYtMUlvVldRc0k0R2tQRmVudEpKSG9XU3FjVnVpWjFVQW5weGJLc3EyeEc5XzJpeHR5OFowZzgwbHozTEp0U3NpcndOU214M3hUSHdVaU5XcXVEdXFOWmpRYnlXUXJ2WkpqU3NXS2gzTW52SzlzLUNqX2czMEpLSlIwclQ1OVdoUUFKOTIxT291Q0l6TUx3VWQ5WVY4Zlc2NXpmTmVNUkRwVGtqMG5NNVNEZkJ4U2JPU3J3aVhpdmZuYTBMV01VZTR2Uk9RalB0eTI4Skx4NDFiWnRtOVE4Nk0yZFZYeXJPOVYwenU2VlhhQlFMbjZDbm1MSEVVbEZlVkh6WmFDcjdPa1FzUzc0MGd2UkZmZXlldnktcXhydHE3M1oyLThxR0pPd0NNbmlqR2RVd25JbEU3YXZqU0E5djJCUHhqQTVZMm1KS3hCWEhiT0pCZ2JIZzQxbW9NNHJHeEhHNVdwZC1fVVlHaGRkU1I2enJWN2xZRXJiVUc2bDAzaTJiWVRzcE9fbFBQTnZVcnBGVFhYdmg5bDhpN3paUGppaExSMndBUXZpRnR0RWxUWjRfQjU4ZkVYQTk4dnFKQ3ZmUlk5TDQ2YjYzTlRkME1pVmg1WFYxTktTbUtlME1tNmgyRFF5djRXNTZrdTZMQnNZV3o3NU84MUxhWnRtY2dmVFFqaWxMYkNUbEVRRTd1dDR2R2wteU9xNkFwdks3VWVtZ2ZmLTdnZXNvaGdWUXdOcE5HRmsxZ0FyOUlmeF91bzVUelNPRlA0bEJYeUxjSkVEclFUVFp3Sk5ocEYtOXhYZDdYQ2Z1Qk5mTGhFYVRsQU53VUFxRnlCMW1SSlprZmNTc0FieGZPdE1vZWRJUDUzajBKTkhfbDdBSFZOR1czNmdnOUQzUklHTEtRcDdjZFZvWk1hUGF6MWd6enZuTFp1VmZJMHdPTWFscEFjS1lRYVZ0dE03YjE5bEtmd1RhYURiM1NhLUp2WGxwMF9sSkI0U21SanJpWjVzWFJhSko1dzhHYUwtTlhQbXp1bUN6dG81a2JPNnRLZ1pwS0NGOXl6R2VHZkdYT2pJa1BNRUZ0cmdjYi1sVDJwZFBfTVJ0eDJmR2xJZ2MzbmVJVlNDbEhsdURCVEtKM3Y5M2wtN2RaQ0NfVlNQNlhidk9HcVJVajU5dkMzR0c3MHI2UzVMREplUVFseXVVZFBxcl9kWlRmOTFkdjlZekQ3bGo0d2xoZW0tekNpNC1oUDdmX3Z2RS1EVj8+PC9nPjwvc3ZnPg==" class="uml" alt="uml diagram" title="" /></p>
 <h2 id="12">12. 参照用の組み立て（読み取りモデル）<a class="headerlink" href="#12" title="Permanent link">&para;</a></h2>
 <p>次のものは、集約でも値でもなく、参照系サービスが複数の集約から組み立てて画面や案内抽出に渡す読み取り専用の値です。更新はしません。</p>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">読み取り用の値</th>
-<th style="text-align: left;">組み立て元</th>
-<th style="text-align: left;">使う場面</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;">顧客の購買履歴</td>
-<td style="text-align: left;">店頭販売、取消、提案履歴、案内</td>
-<td style="text-align: left;">顧客の特定・履歴の画面（US-09）</td>
-</tr>
-<tr>
-<td style="text-align: left;">顧客購買実績</td>
-<td style="text-align: left;">売上、店頭販売、顧客</td>
-<td style="text-align: left;">案内抽出条件の入力（US-17）</td>
-</tr>
-<tr>
-<td style="text-align: left;">売上の集計</td>
-<td style="text-align: left;">売上</td>
-<td style="text-align: left;">日次・月次・商品区分別・顧客別（US-20、21）</td>
-</tr>
-<tr>
-<td style="text-align: left;">商品の販売実績ランキング</td>
-<td style="text-align: left;">売上</td>
-<td style="text-align: left;">商品検索の並び順（直近 30 日）（US-04）</td>
-</tr>
-</tbody>
-</table>
+<p>読み取り用の値   組み立て元   使う場面<br />
+  :---   :---   :---<br />
+  顧客の購買履歴   店頭販売、取消、提案履歴、案内   顧客の特定・履歴の画面（US-09）<br />
+  顧客購買実績   売上、店頭販売、顧客   案内抽出条件の入力（US-17）<br />
+  売上の集計   売上   日次・月次・商品区分別・顧客別（US-20、21）<br />
+  商品の販売実績ランキング   売上   商品検索の並び順（直近 30 日）（US-04）  </p>
 <h2 id="13-phase-23">13. Phase 2・3 に増えるもの<a class="headerlink" href="#13-phase-23" title="Permanent link">&para;</a></h2>
 <p>ADR-001 のとおり、商品と売上のモデルは変えず、パッケージを足して受けます。</p>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">Phase</th>
-<th style="text-align: left;">追加されるコト・モノ</th>
-<th style="text-align: left;">既存モデルへの影響</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;">2</td>
-<td style="text-align: left;">入荷、在庫ロット、棚卸、引当、EC 注文、出荷、商品企画</td>
-<td style="text-align: left;">販売明細に在庫ロットへの参照の余地を足す。販路 EC を使う。売上は変えない</td>
-</tr>
-<tr>
-<td style="text-align: left;">3</td>
-<td style="text-align: left;">取引先、カット仕様、卸売受注、製造指示、納品、請求データ</td>
-<td style="text-align: left;">販売単位の「仕様売り」を使う。販路 卸売を使う。売上は変えない</td>
-</tr>
-</tbody>
-</table>
+<p>Phase   追加されるコト・モノ   既存モデルへの影響<br />
+  :---   :---   :---<br />
+  2   入荷、在庫ロット、棚卸、引当、EC 注文、出荷、商品企画   販売明細に在庫ロットへの参照の余地を足す。販路 EC を使う。売上は変えない<br />
+  3   取引先、カット仕様、卸売受注、製造指示、納品、請求データ   販売単位の「仕様売り」を使う。販路 卸売を使う。売上は変えない  </p>
 <h2 id="14">14. オブジェクト指向開発ガイドへの適合<a class="headerlink" href="#14" title="Permanent link">&para;</a></h2>
 <p>ガイド 第 12 章「コード」「設計」の観点から、この設計書で確認する項目です。</p>
 <ul class="task-list">
@@ -10507,326 +9627,74 @@
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 部分を作りながら全体を育てる（実装時に、商品と店頭販売の価格計算から着手して検証する）</li>
 </ul>
 <h2 id="15">15. トレーサビリティ<a class="headerlink" href="#15" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">ユーザーストーリー</th>
-<th style="text-align: left;">主なドメインオブジェクト</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;">US-01 商品を登録する</td>
-<td style="text-align: left;">商品、商品区分、商品登録ポリシー</td>
-</tr>
-<tr>
-<td style="text-align: left;">US-02 販路別の価格と適用日を設定する</td>
-<td style="text-align: left;">販路別販売条件、販売条件の履歴、期間</td>
-</tr>
-<tr>
-<td style="text-align: left;">US-03 商品を更新し販売終了にする</td>
-<td style="text-align: left;">商品（販売終了日）。物理削除しない</td>
-</tr>
-<tr>
-<td style="text-align: left;">US-04 商品を検索する</td>
-<td style="text-align: left;">商品リポジトリ、直営小売で販売できる（ルール）、商品の販売実績ランキング</td>
-</tr>
-<tr>
-<td style="text-align: left;">US-05 ギフトセット構成を登録する</td>
-<td style="text-align: left;">ギフトセット構成、ギフトセット販売可ポリシー、温度帯</td>
-</tr>
-<tr>
-<td style="text-align: left;">US-07 顧客を登録する</td>
-<td style="text-align: left;">顧客、顧客識別、同一人物の候補か</td>
-</tr>
-<tr>
-<td style="text-align: left;">US-08 顧客を特定する</td>
-<td style="text-align: left;">顧客リポジトリ、電話番号（下 4 桁）の判定</td>
-</tr>
-<tr>
-<td style="text-align: left;">US-09 購買履歴・提案履歴を照会する</td>
-<td style="text-align: left;">顧客の購買履歴（読み取り）、監査記録</td>
-</tr>
-<tr>
-<td style="text-align: left;">US-10 案内可否とギフト送付先</td>
-<td style="text-align: left;">案内可否、ギフト送付先の集まり</td>
-</tr>
-<tr>
-<td style="text-align: left;">US-11 個数売りの販売を記録する</td>
-<td style="text-align: left;">店頭販売、販売明細、販売単位（個数売り）、販売確定ポリシー</td>
-</tr>
-<tr>
-<td style="text-align: left;">US-12 計量売りの販売を記録する</td>
-<td style="text-align: left;">販売単位（計量売り）、重量、円未満の丸め方</td>
-</tr>
-<tr>
-<td style="text-align: left;">US-13 販売に顧客を紐づける</td>
-<td style="text-align: left;">店頭販売（顧客に紐づける）、匿名可</td>
-</tr>
-<tr>
-<td style="text-align: left;">US-14 販売を取り消す</td>
-<td style="text-align: left;">店頭販売取消、販売取消ポリシー、売上を起こす（打ち消し）</td>
-</tr>
-<tr>
-<td style="text-align: left;">US-16 提案内容と反応を記録する</td>
-<td style="text-align: left;">提案履歴、反応</td>
-</tr>
-<tr>
-<td style="text-align: left;">US-17 案内対象を抽出する</td>
-<td style="text-align: left;">案内抽出条件、案内対象ポリシー、顧客購買実績</td>
-</tr>
-<tr>
-<td style="text-align: left;">US-18 案内を送信し記録する</td>
-<td style="text-align: left;">案内、案内の宛先、案内の状態</td>
-</tr>
-<tr>
-<td style="text-align: left;">US-19 売上を販路別に計上する</td>
-<td style="text-align: left;">売上、販路、売上を起こす、売上計上ポリシー</td>
-</tr>
-<tr>
-<td style="text-align: left;">US-20、21 売上の参照</td>
-<td style="text-align: left;">売上の集計（読み取り）</td>
-</tr>
-<tr>
-<td style="text-align: left;">US-22〜24 ログイン・利用者・権限</td>
-<td style="text-align: left;">利用者、役割、操作許可ポリシー</td>
-</tr>
-<tr>
-<td style="text-align: left;">US-25、26 監査</td>
-<td style="text-align: left;">監査記録</td>
-</tr>
-</tbody>
-</table>
+<p>ユーザーストーリー   主なドメインオブジェクト<br />
+  :---   :---<br />
+  US-01 商品を登録する   商品、商品区分、商品登録ポリシー<br />
+  US-02 販路別の価格と適用日を設定する   販路別販売条件、販売条件の履歴、期間<br />
+  US-03 商品を更新し販売終了にする   商品（販売終了日）。物理削除しない<br />
+  US-04 商品を検索する   商品リポジトリ、直営小売で販売できる（ルール）、商品の販売実績ランキング<br />
+  US-05 ギフトセット構成を登録する   ギフトセット構成、ギフトセット販売可ポリシー、温度帯<br />
+  US-07 顧客を登録する   顧客、顧客識別、同一人物の候補か<br />
+  US-08 顧客を特定する   顧客リポジトリ、電話番号（下 4 桁）の判定<br />
+  US-09 購買履歴・提案履歴を照会する   顧客の購買履歴（読み取り）、監査記録<br />
+  US-10 案内可否とギフト送付先   案内可否、ギフト送付先の集まり<br />
+  US-11 個数売りの販売を記録する   店頭販売、販売明細、販売単位（個数売り）、販売確定ポリシー<br />
+  US-12 計量売りの販売を記録する   販売単位（計量売り）、重量、円未満の丸め方<br />
+  US-13 販売に顧客を紐づける   店頭販売（顧客に紐づける）、匿名可<br />
+  US-14 販売を取り消す   店頭販売取消、販売取消ポリシー、売上を起こす（打ち消し）<br />
+  US-16 提案内容と反応を記録する   提案履歴、反応<br />
+  US-17 案内対象を抽出する   案内抽出条件、案内対象ポリシー、顧客購買実績<br />
+  US-18 案内を送信し記録する   案内、案内の宛先、案内の状態<br />
+  US-19 売上を販路別に計上する   売上、販路、売上を起こす、売上計上ポリシー<br />
+  US-20、21 売上の参照   売上の集計（読み取り）<br />
+  US-22〜24 ログイン・利用者・権限   利用者、役割、操作許可ポリシー<br />
+  US-25、26 監査   監査記録  </p>
 <p>US-06（商品の CSV 一括登録）と US-15（POS 取込）は、ドメインモデルでなく取込アダプターの責務です（アーキテクチャ 9 章）。ドメインは、<code>商品登録ポリシー</code>・<code>店頭販売</code>をそのまま使います。</p>
 <h2 id="16">16. 未決事項<a class="headerlink" href="#16" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">#</th>
-<th style="text-align: left;">項目</th>
-<th style="text-align: left;">現在の仮定</th>
-<th style="text-align: left;">決める相手・時期</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;">1</td>
-<td style="text-align: left;">用語の確認</td>
-<td style="text-align: left;">3 章の用語を業務の言葉として使う</td>
-<td style="text-align: left;">専務、店舗スタッフ（ステークホルダーレビュー）</td>
-</tr>
-<tr>
-<td style="text-align: left;">2</td>
-<td style="text-align: left;">円未満の丸め方の初期値</td>
-<td style="text-align: left;">切り捨て</td>
-<td style="text-align: left;">専務</td>
-</tr>
-<tr>
-<td style="text-align: left;">3</td>
-<td style="text-align: left;">提案履歴の「反応の追記」</td>
-<td style="text-align: left;">新しい記録として追加し、古い記録は書き換えない</td>
-<td style="text-align: left;">ドメインモデルのレビュー</td>
-</tr>
-<tr>
-<td style="text-align: left;">4</td>
-<td style="text-align: left;">総菜の税率区分（持ち帰りは軽減、店内飲食は標準）</td>
-<td style="text-align: left;">税区分・税率区分は商品ごとに持ち、税率は消費税率マスタで管理する（データモデル設計で決定済み）。総菜の区分だけ経理に確認する</td>
-<td style="text-align: left;">経理</td>
-</tr>
-<tr>
-<td style="text-align: left;">5</td>
-<td style="text-align: left;">販売明細に持つ構成の版の範囲</td>
-<td style="text-align: left;">ギフトセット商品の明細だけが構成の版を持つ</td>
-<td style="text-align: left;">データモデル設計時</td>
-</tr>
-<tr>
-<td style="text-align: left;">6</td>
-<td style="text-align: left;">案内の宛先ごとの再送制御</td>
-<td style="text-align: left;">失敗した宛先だけ再送できる。送信済みには重ねて送らない</td>
-<td style="text-align: left;">専務</td>
-</tr>
-<tr>
-<td style="text-align: left;">7</td>
-<td style="text-align: left;">識別子の方式</td>
-<td style="text-align: left;">業務上意味のある識別子（商品コード・顧客番号）は自然キーに近い採番とする</td>
-<td style="text-align: left;">データモデル設計</td>
-</tr>
-</tbody>
-</table>
+<p>#   項目   現在の仮定   決める相手・時期<br />
+  :---   :---   :---   :---<br />
+  1   用語の確認   3 章の用語を業務の言葉として使う   専務、店舗スタッフ（ステークホルダーレビュー）<br />
+  2   円未満の丸め方の初期値   切り捨て   専務<br />
+  3   提案履歴の「反応の追記」   新しい記録として追加し、古い記録は書き換えない   ドメインモデルのレビュー<br />
+  4   総菜の税率区分（持ち帰りは軽減、店内飲食は標準）   税区分・税率区分は商品ごとに持ち、税率は消費税率マスタで管理する（データモデル設計で決定済み）。総菜の区分だけ経理に確認する   経理<br />
+  5   販売明細に持つ構成の版の範囲   ギフトセット商品の明細だけが構成の版を持つ   データモデル設計時<br />
+  6   案内の宛先ごとの再送制御   失敗した宛先だけ再送できる。送信済みには重ねて送らない   専務<br />
+  7   識別子の方式   業務上意味のある識別子（商品コード・顧客番号）は自然キーに近い採番とする   データモデル設計  </p>
 <h2 id="17">17. 共有カーネル<a class="headerlink" href="#17" title="Permanent link">&para;</a></h2>
 <p>参照設計の「共有カーネル」にならい、複数のモジュールが共通で使う値オブジェクトと区分を、1 か所に置きます。共有するものは小さく保ち、変更は関係するモジュールの合意で行います。</p>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">共有するもの</th>
-<th style="text-align: left;">種類</th>
-<th style="text-align: left;">使うモジュール</th>
-<th style="text-align: left;">備考</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;">商品 ID、顧客 ID、利用者 ID、社員コード、売上 ID</td>
-<td style="text-align: left;">識別子（値オブジェクト）</td>
-<td style="text-align: left;">全モジュール</td>
-<td style="text-align: left;">集約どうしは、識別子だけで参照する（5.1）</td>
-</tr>
-<tr>
-<td style="text-align: left;">金額（円）</td>
-<td style="text-align: left;">値オブジェクト</td>
-<td style="text-align: left;">商品、店頭販売、売上</td>
-<td style="text-align: left;">円未満の丸めは商品の丸めルールに従う。税込・税抜を区別する</td>
-</tr>
-<tr>
-<td style="text-align: left;">重量（g）・個数</td>
-<td style="text-align: left;">値オブジェクト</td>
-<td style="text-align: left;">商品、店頭販売、売上</td>
-<td style="text-align: left;">単位を持ち、販売単位と整合する</td>
-</tr>
-<tr>
-<td style="text-align: left;">販売日・期間</td>
-<td style="text-align: left;">値オブジェクト</td>
-<td style="text-align: left;">商品（販路別単価）、店頭販売、売上</td>
-<td style="text-align: left;">期間の重なりの判定を持つ</td>
-</tr>
-<tr>
-<td style="text-align: left;">税区分・税率区分</td>
-<td style="text-align: left;">区分オブジェクト</td>
-<td style="text-align: left;">商品、店頭販売、売上</td>
-<td style="text-align: left;">税率は日付から決める</td>
-</tr>
-<tr>
-<td style="text-align: left;">販路</td>
-<td style="text-align: left;">区分オブジェクト</td>
-<td style="text-align: left;">商品、売上</td>
-<td style="text-align: left;">直営小売・EC・卸売</td>
-</tr>
-<tr>
-<td style="text-align: left;">販売単位</td>
-<td style="text-align: left;">区分オブジェクト</td>
-<td style="text-align: left;">商品、店頭販売、売上</td>
-<td style="text-align: left;">計量売り・個数売り・仕様売り。金額の計算を持つ</td>
-</tr>
-<tr>
-<td style="text-align: left;">役割</td>
-<td style="text-align: left;">区分オブジェクト</td>
-<td style="text-align: left;">利用者、各モジュールの入口（認可）</td>
-<td style="text-align: left;">操作許可ポリシーが判断する</td>
-</tr>
-</tbody>
-</table>
+<p>共有するもの   種類   使うモジュール   備考<br />
+  :---   :---   :---   :---<br />
+  商品 ID、顧客 ID、利用者 ID、社員コード、売上 ID   識別子（値オブジェクト）   全モジュール   集約どうしは、識別子だけで参照する（5.1）<br />
+  金額（円）   値オブジェクト   商品、店頭販売、売上   円未満の丸めは商品の丸めルールに従う。税込・税抜を区別する<br />
+  重量（g）・個数   値オブジェクト   商品、店頭販売、売上   単位を持ち、販売単位と整合する<br />
+  販売日・期間   値オブジェクト   商品（販路別単価）、店頭販売、売上   期間の重なりの判定を持つ<br />
+  税区分・税率区分   区分オブジェクト   商品、店頭販売、売上   税率は日付から決める<br />
+  販路   区分オブジェクト   商品、売上   直営小売・EC・卸売<br />
+  販売単位   区分オブジェクト   商品、店頭販売、売上   計量売り・個数売り・仕様売り。金額の計算を持つ<br />
+  役割   区分オブジェクト   利用者、各モジュールの入口（認可）   操作許可ポリシーが判断する  </p>
 <h2 id="18">18. ドメインモデルの操作<a class="headerlink" href="#18" title="Permanent link">&para;</a></h2>
 <p>参照設計の「ドメインモデルの操作」にならい、各集約が受け付ける操作（コマンド）、答える問い（クエリ）、記録するコト（イベントに相当する追記）を一覧にします。画面の API（UI 設計）と、データモデルのテーブルは、この一覧から導きます。</p>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">集約</th>
-<th style="text-align: left;">コマンド（登録系）</th>
-<th style="text-align: left;">クエリ（参照系）</th>
-<th style="text-align: left;">記録するコト（追記）</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;">商品</td>
-<td style="text-align: left;">登録する、更新する、販路別単価を追加する、ギフトセット構成を追加する（新しい版）、販売終了にする</td>
-<td style="text-align: left;">検索する、指定日の販売条件を得る、よく売れる商品を得る</td>
-<td style="text-align: left;">商品の変更（変更履歴）</td>
-</tr>
-<tr>
-<td style="text-align: left;">顧客</td>
-<td style="text-align: left;">登録する、更新する、案内可否を変える、ギフト送付先を追加する・直す・無効にする・戻す</td>
-<td style="text-align: left;">識別キーで検索する、購買履歴・提案履歴を得る</td>
-<td style="text-align: left;">閲覧（監査）、変更（変更履歴）</td>
-</tr>
-<tr>
-<td style="text-align: left;">店頭販売</td>
-<td style="text-align: left;">確定する</td>
-<td style="text-align: left;">当日の販売を得る</td>
-<td style="text-align: left;">店頭販売の確定（店頭販売と売上を同時に記録）</td>
-</tr>
-<tr>
-<td style="text-align: left;">店頭販売取消</td>
-<td style="text-align: left;">取り消す</td>
-<td style="text-align: left;">取消済みか</td>
-<td style="text-align: left;">店頭販売の取消（赤伝の売上を同時に記録）</td>
-</tr>
-<tr>
-<td style="text-align: left;">提案履歴</td>
-<td style="text-align: left;">記録する、反応を追記する</td>
-<td style="text-align: left;">顧客の提案履歴を得る</td>
-<td style="text-align: left;">提案、反応</td>
-</tr>
-<tr>
-<td style="text-align: left;">案内</td>
-<td style="text-align: left;">下書きを作る、対象を抽出する、宛先を除外する、送信する、失敗した宛先を再送する</td>
-<td style="text-align: left;">案内対象を得る、送信結果を得る</td>
-<td style="text-align: left;">案内の送信、送信結果</td>
-</tr>
-<tr>
-<td style="text-align: left;">売上</td>
-<td style="text-align: left;">計上する（店頭販売から）、赤伝にする（取消から）</td>
-<td style="text-align: left;">期間・販路・商品・顧客で集計する</td>
-<td style="text-align: left;">売上の計上、赤伝</td>
-</tr>
-<tr>
-<td style="text-align: left;">利用者</td>
-<td style="text-align: left;">登録する、初回パスワードを設定する、役割を割り当てる、停止する、ロックを解除する</td>
-<td style="text-align: left;">ログインできるか</td>
-<td style="text-align: left;">登録、役割の変更、停止（変更履歴）、ログイン失敗</td>
-</tr>
-<tr>
-<td style="text-align: left;">権限設定</td>
-<td style="text-align: left;">役割の操作を許可する、外す</td>
-<td style="text-align: left;">操作が許されるか</td>
-<td style="text-align: left;">権限の変更（監査）</td>
-</tr>
-<tr>
-<td style="text-align: left;">監査記録</td>
-<td style="text-align: left;">追記する</td>
-<td style="text-align: left;">条件で照会する</td>
-<td style="text-align: left;">閲覧、ログイン成否</td>
-</tr>
-</tbody>
-</table>
+<p>集約   コマンド（登録系）   クエリ（参照系）   記録するコト（追記）<br />
+  :---   :---   :---   :---<br />
+  商品   登録する、更新する、販路別単価を追加する、ギフトセット構成を追加する（新しい版）、販売終了にする   検索する、指定日の販売条件を得る、よく売れる商品を得る   商品の変更（変更履歴）<br />
+  顧客   登録する、更新する、案内可否を変える、ギフト送付先を追加する・直す・無効にする・戻す   識別キーで検索する、購買履歴・提案履歴を得る   閲覧（監査）、変更（変更履歴）<br />
+  店頭販売   確定する   当日の販売を得る   店頭販売の確定（店頭販売と売上を同時に記録）<br />
+  店頭販売取消   取り消す   取消済みか   店頭販売の取消（赤伝の売上を同時に記録）<br />
+  提案履歴   記録する、反応を追記する   顧客の提案履歴を得る   提案、反応<br />
+  案内   下書きを作る、対象を抽出する、宛先を除外する、送信する、失敗した宛先を再送する   案内対象を得る、送信結果を得る   案内の送信、送信結果<br />
+  売上   計上する（店頭販売から）、赤伝にする（取消から）   期間・販路・商品・顧客で集計する   売上の計上、赤伝<br />
+  利用者   登録する、初回パスワードを設定する、役割を割り当てる、停止する、ロックを解除する   ログインできるか   登録、役割の変更、停止（変更履歴）、ログイン失敗<br />
+  権限設定   役割の操作を許可する、外す   操作が許されるか   権限の変更（監査）<br />
+  監査記録   追記する   条件で照会する   閲覧、ログイン成否  </p>
 <p>操作の一覧は、画面の操作（UI 設計 3）と一致させます。画面から呼べる操作は、コマンドとクエリのどちらかです。</p>
 <h2 id="19">19. 後続工程への引継ぎ<a class="headerlink" href="#19" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">ID</th>
-<th style="text-align: left;">引継ぎ内容</th>
-<th style="text-align: left;">引継ぎ先</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;">DM-01</td>
-<td style="text-align: left;">集約ごとのテーブル、追記のみの表、赤黒処理の表現</td>
-<td style="text-align: left;">データモデル設計（作成済み）</td>
-</tr>
-<tr>
-<td style="text-align: left;">DM-02</td>
-<td style="text-align: left;">画面ごとに使うコマンド・クエリと、役割ごとの表示項目</td>
-<td style="text-align: left;">UI 設計（作成済み）、API 契約</td>
-</tr>
-<tr>
-<td style="text-align: left;">DM-03</td>
-<td style="text-align: left;">不変条件（5.1 の一覧）を、単体テストとシナリオに対応させる</td>
-<td style="text-align: left;">テスト戦略</td>
-</tr>
-<tr>
-<td style="text-align: left;">DM-04</td>
-<td style="text-align: left;">顧客情報の保持期間、顧客の検索の応答時間</td>
-<td style="text-align: left;">非機能要件</td>
-</tr>
-<tr>
-<td style="text-align: left;">DM-05</td>
-<td style="text-align: left;">総菜の税率区分、円未満の丸めの初期値、用語の確認</td>
-<td style="text-align: left;">経理、専務への確認</td>
-</tr>
-</tbody>
-</table>
+<p>ID   引継ぎ内容   引継ぎ先<br />
+  :---   :---   :---<br />
+  DM-01   集約ごとのテーブル、追記のみの表、赤黒処理の表現   データモデル設計（作成済み）<br />
+  DM-02   画面ごとに使うコマンド・クエリと、役割ごとの表示項目   UI 設計（作成済み）、API 契約<br />
+  DM-03   不変条件（5.1 の一覧）を、単体テストとシナリオに対応させる   テスト戦略<br />
+  DM-04   顧客情報の保持期間、顧客の検索の応答時間   非機能要件<br />
+  DM-05   総菜の税率区分、円未満の丸めの初期値、用語の確認   経理、専務への確認  </p>
 <h2 id="20">20. 関連文書<a class="headerlink" href="#20" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../architecture_backend/">バックエンドアーキテクチャ</a></li>

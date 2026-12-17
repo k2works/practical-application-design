@@ -5355,6 +5355,41 @@
   
   
     <li class="md-nav__item">
+      <a href="../../review/sales-management_it11_review_20261217/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    IT11 コードレビュー
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../review/sales-management_it10_review_20261217/" class="md-nav__link">
         
   
@@ -10187,7 +10222,7 @@
 </tr>
 <tr>
 <td style="text-align: left;">案内データ</td>
-<td style="text-align: left;">案内文と状態。<code>案内ステータス</code>（下書き／送信済み）は、第 6 章のステータスと同様に持つ。送信すると「送信済み」にし、<code>送信日時</code> を設定する。<code>CHECK ((案内ステータス='送信済み') = (送信日時 IS NOT NULL))</code>。下書きの間だけ宛先を変更できる（ドメインで守る）。楽観ロックのため <code>バージョン</code> を持つ</td>
+<td style="text-align: left;">案内文と状態。送信前の下書きは、別の表（案内下書き）が持ち、案内データは送信するときに作る想定である（IT11 のレビューで、案 a に揃えた。送信を実装する Bolt で、<code>案内ステータス</code> の下書きを残すかを決める）。<code>案内ステータス</code>（下書き／送信済み）は、第 6 章のステータスと同様に持つ。送信すると「送信済み」にし、<code>送信日時</code> を設定する。<code>CHECK ((案内ステータス='送信済み') = (送信日時 IS NOT NULL))</code>。下書きの間だけ宛先を変更できる（ドメインで守る）。楽観ロックのため <code>バージョン</code> を持つ</td>
 </tr>
 <tr>
 <td style="text-align: left;">案内宛先データ</td>
@@ -10361,7 +10396,7 @@
 </tr>
 <tr>
 <td style="text-align: left;">下書き中だけ変更する</td>
-<td style="text-align: left;">案内宛先データ（下書き中の除外は DELETE で行う。送信済みの案内の宛先は、ドメインが変更を拒否する）</td>
+<td style="text-align: left;">案内宛先データ（下書き中の除外は DELETE で行う。送信済みの案内の宛先は、ドメインが変更を拒否する）、案内下書き除外（保存のたびに入れ直す。IT11）</td>
 <td style="text-align: left;">通常の権限（送信済みの保護はドメインと送信結果の追記で守る）</td>
 </tr>
 <tr>
