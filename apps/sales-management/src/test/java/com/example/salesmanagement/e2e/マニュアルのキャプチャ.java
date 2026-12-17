@@ -153,8 +153,8 @@ class マニュアルのキャプチャ {
     @Test
     void 案内作成の画面を撮る() throws Exception {
         String 商品 = 商品を登録する("ハム（案内の見本）");
-        案内の見本を仕込む(商品, "見本 花子", "M-NOTICE-1");
-        案内の見本を仕込む(商品, "見本 太郎", "M-NOTICE-2");
+        案内の見本を仕込む(商品, "見本 花子", "M-NOTICE-1", "0300000000");
+        案内の見本を仕込む(商品, "見本 太郎", "M-NOTICE-2", null);
         撮る("staff", page -> {
             撮影(page, "/campaigns", "11-campaigns.png");
             撮影(page, "/campaigns?search=1&category=PROC&period=within&days=30", "11-campaigns-result.png");
@@ -235,11 +235,11 @@ class マニュアルのキャプチャ {
     }
 
     /** 案内可の見本の顧客を作り、加工品を 1 回買った販売を足す。氏名はダミー。 */
-    private void 案内の見本を仕込む(String 商品, String 氏名, String 会員) {
+    private void 案内の見本を仕込む(String 商品, String 氏名, String 会員, String 電話) {
         SecurityContextHolder.getContext().setAuthentication(
                 UsernamePasswordAuthenticationToken.authenticated("senmu", "n/a", List.of()));
         try {
-            顧客番号 番号 = 顧客登録.登録する(new 顧客名(氏名), new 顧客識別(null, new 会員番号(会員))).顧客番号();
+            顧客番号 番号 = 顧客登録.登録する(new 顧客名(氏名), new 顧客識別(電話 == null ? null : new 電話番号(電話), new 会員番号(会員))).顧客番号();
             案内可否変更.変える(番号, 案内可否.可);
             確定.確定する(UUID.randomUUID(), new 下書き(List.of(new 下書きの行(new 商品コード(商品), 1))),
                     new 会計の付帯(番号, null));
