@@ -6,7 +6,13 @@ import com.example.salesmanagement.customer.application.ギフト送付先の管
 import com.example.salesmanagement.customer.application.顧客の登録;
 import com.example.salesmanagement.customer.domain.ギフト送付先;
 import com.example.salesmanagement.customer.domain.住所;
+import com.example.salesmanagement.customer.application.案内可否の変更;
 import com.example.salesmanagement.customer.domain.会員番号;
+import com.example.salesmanagement.customer.domain.案内可否;
+import com.example.salesmanagement.retail.application.店頭販売の確定;
+import com.example.salesmanagement.retail.domain.下書き;
+import com.example.salesmanagement.retail.domain.下書きの行;
+import com.example.salesmanagement.retail.domain.会計の付帯;
 import com.example.salesmanagement.customer.domain.宛名;
 import com.example.salesmanagement.customer.domain.電話番号;
 import com.example.salesmanagement.customer.domain.顧客名;
@@ -86,6 +92,12 @@ class マニュアルのキャプチャ {
     private ギフト送付先の管理 送付先の管理;
 
     @Autowired
+    private 店頭販売の確定 確定;
+
+    @Autowired
+    private 案内可否の変更 案内可否変更;
+
+    @Autowired
     private Clock 時計;
 
     @Autowired
@@ -136,6 +148,18 @@ class マニュアルのキャプチャ {
             撮る(page, "09-backfill-check.png");
         });
         撮れている("03-customer-detail.png", "03-gifts.png", "09-backfill-check.png");
+    }
+
+    @Test
+    void 案内作成の画面を撮る() throws Exception {
+        String 商品 = 商品を登録する("ハム（案内の見本）");
+        案内の見本を仕込む(商品, "見本 花子", "M-NOTICE-1");
+        案内の見本を仕込む(商品, "見本 太郎", "M-NOTICE-2");
+        撮る("staff", page -> {
+            撮影(page, "/campaigns", "11-campaigns.png");
+            撮影(page, "/campaigns?search=1&category=PROC&period=within&days=30", "11-campaigns-result.png");
+        });
+        撮れている("11-campaigns.png", "11-campaigns-result.png");
     }
 
     @Test
@@ -195,6 +219,20 @@ class マニュアルのキャプチャ {
         try {
             送付先の管理.足す(new 顧客番号(顧客), new ギフト送付先(
                     0, new 宛名("見本 宛名"), new 住所("東京都千代田区（見本）1-1"), new 電話番号("0312345678"), true));
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+    }
+
+    /** 案内可の見本の顧客を作り、加工品を 1 回買った販売を足す。氏名はダミー。 */
+    private void 案内の見本を仕込む(String 商品, String 氏名, String 会員) {
+        SecurityContextHolder.getContext().setAuthentication(
+                UsernamePasswordAuthenticationToken.authenticated("senmu", "n/a", List.of()));
+        try {
+            顧客番号 番号 = 顧客登録.登録する(new 顧客名(氏名), new 顧客識別(null, new 会員番号(会員))).顧客番号();
+            案内可否変更.変える(番号, 案内可否.可);
+            確定.確定する(UUID.randomUUID(), new 下書き(List.of(new 下書きの行(new 商品コード(商品), 1))),
+                    new 会計の付帯(番号, null));
         } finally {
             SecurityContextHolder.clearContext();
         }

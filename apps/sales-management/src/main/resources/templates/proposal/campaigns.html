@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>案内を作る - B 社 販売管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/menu.css}">
+  <style>
+    body { font-family: sans-serif; margin: 0; padding-left: 1rem; padding-right: 1rem; }
+    input, select, button { min-height: 2.5rem; font-size: 1rem; }
+    fieldset { max-width: 48rem; margin: 1rem 0; }
+    fieldset div { margin: 0.5rem 0; }
+    input[type=number] { width: 6rem; }
+    table { border-collapse: collapse; margin: 1rem 0; }
+    th, td { border: 1px solid #888; padding: 0.5rem 0.75rem; }
+    .error { color: #a40000; font-weight: bold; }
+    .note { color: #555; }
+  </style>
+</head>
+<body>
+  <header th:replace="~{security/menu :: menu}"></header>
+  <main>
+    <h1>案内を作る</h1>
+    <p class="note">購買の履歴で、案内の対象にする顧客を絞ります。案内を希望しない顧客は、出ません。</p>
+    <form th:action="@{/campaigns}" method="get">
+      <input type="hidden" name="search" value="1">
+      <fieldset>
+        <legend>案内の対象を絞る（指定した条件のすべてに合う顧客）</legend>
+        <div>
+          <label>購入した商品区分
+            <select name="category">
+              <option value="">指定しない</option>
+              <option th:each="区分 : ${categories}" th:value="${区分.分類コード()}" th:text="${区分.name()}"
+                      th:selected="${区分.分類コード() == input.値('category')}"></option>
+            </select></label>
+        </div>
+        <div>
+          <label>最後に買った時期
+            <select name="period">
+              <option value="" th:selected="${input.値('period') == ''}">問わない</option>
+              <option value="within" th:selected="${input.値('period') == 'within'}">次の日数以内</option>
+              <option value="before" th:selected="${input.値('period') == 'before'}">次の日数より前</option>
+            </select></label>
+          <label>日数 <input type="text" inputmode="numeric" name="days" th:value="${input.値('days')}"></label> 日
+        </div>
+        <div>
+          <label>ギフトセットの購入
+            <select name="gift">
+              <option value="" th:selected="${input.値('gift') == ''}">問わない</option>
+              <option value="yes" th:selected="${input.値('gift') == 'yes'}">あり</option>
+              <option value="no" th:selected="${input.値('gift') == 'no'}">なし</option>
+            </select></label>
+        </div>
+        <div>
+          来店回数
+          <label><input type="text" inputmode="numeric" name="minVisits" th:value="${input.値('minVisits')}"> 回以上</label>
+          <label><input type="text" inputmode="numeric" name="maxVisits" th:value="${input.値('maxVisits')}"> 回以下</label>
+        </div>
+        <button type="submit">抽出する</button>
+      </fieldset>
+    </form>
+    <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
+
+    <section th:if="${targets != null}">
+      <h2 th:text="'対象 ' + ${targetCount} + ' 件（案内不可の顧客は含みません）'"></h2>
+      <p role="status" th:if="${total == 0}">条件に合う案内可の顧客はいません。条件を変えて、もう一度抽出してください。</p>
+      <p role="alert" class="error" th:if="${over}"
+         th:text="'条件に合う顧客が ' + ${total} + ' 件あります。一覧は ' + ${limit} + ' 件までです。条件を絞ってください。'"></p>
+      <table th:if="${!#lists.isEmpty(targets)}">
+        <thead><tr><th>氏名</th><th>顧客番号</th><th></th></tr></thead>
+        <tbody>
+          <tr th:each="行 : ${targets}">
+            <td th:text="${行.氏名()}"></td>
+            <td th:text="${行.顧客番号()}"></td>
+            <td><a th:href="${行.リンク()}" th:attr="aria-label='除外する ' + ${行.氏名()}">除外する</a></td>
+          </tr>
+        </tbody>
+      </table>
+      <section th:if="${!#lists.isEmpty(excludedCustomers)}">
+        <h3 th:text="'除外した顧客（' + ${#lists.size(excludedCustomers)} + ' 件）'"></h3>
+        <p class="note">除外は、この画面の間だけ有効です。画面を離れると、元に戻ります。</p>
+        <table>
+          <thead><tr><th>氏名</th><th>顧客番号</th><th></th></tr></thead>
+          <tbody>
+            <tr th:each="行 : ${excludedCustomers}">
+              <td th:text="${行.氏名()}"></td>
+              <td th:text="${行.顧客番号()}"></td>
+              <td><a th:href="${行.リンク()}" th:attr="aria-label='戻す ' + ${行.氏名()}">戻す</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </section>
+  </main>
+</body>
+</html>

@@ -3,6 +3,9 @@ package com.example.salesmanagement.proposal.application;
 import com.example.salesmanagement.proposal.domain.案内抽出条件;
 import com.example.salesmanagement.shared.案内可の顧客;
 import com.example.salesmanagement.shared.案内可の顧客の照会;
+import com.example.salesmanagement.shared.監査の記録;
+import com.example.salesmanagement.shared.監査操作;
+import com.example.salesmanagement.shared.記録の対象;
 import com.example.salesmanagement.shared.購買の条件に合う顧客の照会;
 import com.example.salesmanagement.shared.顧客番号;
 import java.time.Clock;
@@ -26,11 +29,13 @@ public class 案内対象の抽出 {
 
     private final 購買の条件に合う顧客の照会 購買;
     private final 案内可の顧客の照会 案内可;
+    private final 監査の記録 監査;
     private final Clock 時計;
 
-    public 案内対象の抽出(購買の条件に合う顧客の照会 購買, 案内可の顧客の照会 案内可, Clock 時計) {
+    public 案内対象の抽出(購買の条件に合う顧客の照会 購買, 案内可の顧客の照会 案内可, 監査の記録 監査, Clock 時計) {
         this.購買 = 購買;
         this.案内可 = 案内可;
+        this.監査 = 監査;
         this.時計 = 時計;
     }
 
@@ -40,6 +45,8 @@ public class 案内対象の抽出 {
                 .mapToObj(先頭 -> 候補.subList(先頭, Math.min(先頭 + 照会の分割, 候補.size())))
                 .flatMap(範囲 -> 案内可.絞る(範囲).顧客().stream())
                 .toList();
+        // 抽出したことと件数だけを残す。氏名・顧客番号・条件の値は残さない
+        監査.記録する(監査操作.閲覧, new 記録の対象("案内抽出", "-"), "案内対象を抽出（" + 案内可の顧客.size() + " 件）");
         return new 案内対象の抽出結果(案内可の顧客.size(), 案内可の顧客.stream().limit(一覧の上限).toList());
     }
 }
