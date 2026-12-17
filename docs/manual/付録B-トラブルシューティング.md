@@ -14,6 +14,7 @@ sources:
     title: "運用設計"
 verified:
   - { by: human:k2works, at: 2026-12-16T10:39:26Z }
+  - { by: human:k2works, at: 2026-12-17T03:02:12Z }
 ---
 
 # 付録 B トラブルシューティング

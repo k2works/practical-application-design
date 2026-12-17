@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 54-1 ステップ計画 - 案内抽出の核"
 description: "IT10 の Bolt 54-1。案内抽出条件と、販売の側・顧客の側を読む窓口を作り、案内可の顧客だけを 1 本の SQL で抽出する。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T01:42:33Z }
 sources:
   - id: iteration-plan-10
@@ -12,6 +12,8 @@ sources:
   - id: user-story
     resource: /requirements/user_story.md
     title: "ユーザーストーリー（US-17）"
+verified:
+  - { by: human:k2works, at: 2026-12-17T03:02:12Z }
 ---
 
 # Bolt 54-1 ステップ計画 - 案内抽出の核

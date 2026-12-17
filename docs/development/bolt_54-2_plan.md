@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 54-2 ステップ計画 - 案内対象の抽出の画面（S-07）"
 description: "IT10 の Bolt 54-2。条件の指定、件数と一覧、個別の除外、0 件の表示と再抽出を、店舗スタッフが PC で使える画面にする。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T02:00:48Z }
 sources:
   - id: iteration-plan-10
@@ -12,6 +12,8 @@ sources:
   - id: bolt-54-1
     resource: /development/bolt_54-1_plan.md
     title: "Bolt 54-1 ステップ計画"
+verified:
+  - { by: human:k2works, at: 2026-12-17T03:02:12Z }
 ---
 
 # Bolt 54-2 ステップ計画 - 案内対象の抽出の画面（S-07）

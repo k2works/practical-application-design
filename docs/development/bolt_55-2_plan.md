@@ -3,12 +3,14 @@ type: Plan
 title: "Bolt 55-2 ステップ計画 - 専務確認の取り込みと設計書の反映"
 description: "IT10 の Bolt 55-2。専務の確認事項（Q21〜Q29）の推奨の既定を、設計書・マニュアル・付録 B に反映し、文書の整合を確かめる。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T02:17:35Z }
 sources:
   - id: iteration-plan-10
     resource: /development/iteration_plan-10.md
     title: "IT10 Bolt 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-17T03:02:12Z }
 ---
 
 # Bolt 55-2 ステップ計画 - 専務確認の取り込みと設計書の反映

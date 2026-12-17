@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 55-1 ステップ計画 - IT9 の持ち越しの返済（D・F・H・I・J・K、T44）"
 description: "IT10 の Bolt 55-1。ギフト送付先の集まりを集約ルートにし、権限の網羅を逆方向にも確かめ、ArchUnit を型の参照にし、監査テストを「誰が」まで強め、設計書の細部を直す。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T02:16:46Z }
 sources:
   - id: iteration-plan-10
@@ -12,6 +12,8 @@ sources:
   - id: it9-review
     resource: /review/sales-management_it9_review_20261217.md
     title: "IT9 レビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-17T03:02:12Z }
 ---
 
 # Bolt 55-1 ステップ計画 - IT9 の持ち越しの返済

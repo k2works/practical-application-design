@@ -3,7 +3,7 @@ type: ADR
 title: "ADR-017: 案内の抽出は、購買・商品・顧客を shared の窓口で読む"
 description: "案内対象の抽出（US-17）は proposal が持ち、販売の記録は retail、商品分類は product、案内可否と氏名は customer が答える窓口を shared に置く。"
 tags: [adr, architecture, proposal, retail, customer]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T02:30:59Z }
 sources:
   - id: iteration-plan-10
@@ -12,6 +12,8 @@ sources:
   - id: adr-015
     resource: /adr/015-retail-owns-product-search-and-shared-customer-number.md
     title: "ADR-015"
+verified:
+  - { by: human:k2works, at: 2026-12-17T03:02:12Z }
 ---
 
 # ADR-017: 案内の抽出は、購買・商品・顧客を shared の窓口で読む

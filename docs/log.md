@@ -1,6 +1,18 @@
 # Docs Update Log
 
 ## 2026-12-17
+* **Update**: [release_plan](/development/release_plan.md) を更新（claude-code/claude-sonnet-5-5）
+* **Verification**: [03-顧客を探す・登録する](/manual/03-顧客を探す・登録する.md) を human:k2works が検証
+* **Verification**: [付録B-トラブルシューティング](/manual/付録B-トラブルシューティング.md) を human:k2works が検証
+* **Verification**: [11-案内の対象を絞る](/manual/11-案内の対象を絞る.md) を human:k2works が検証
+* **Verification**: [iteration_report-10](/development/iteration_report-10.md) を human:k2works が検証
+* **Verification**: [retrospective-10](/development/retrospective-10.md) を human:k2works が検証
+* **Verification**: [sales-management_it10_review_20261217](/review/sales-management_it10_review_20261217.md) を human:k2works が検証
+* **Verification**: [017-notice-extraction-reads-purchases-and-customers-through-shared](/adr/017-notice-extraction-reads-purchases-and-customers-through-shared.md) を human:k2works が検証
+* **Verification**: [bolt_55-2_plan](/development/bolt_55-2_plan.md) を human:k2works が検証
+* **Verification**: [bolt_55-1_plan](/development/bolt_55-1_plan.md) を human:k2works が検証
+* **Verification**: [bolt_54-2_plan](/development/bolt_54-2_plan.md) を human:k2works が検証
+* **Verification**: [bolt_54-1_plan](/development/bolt_54-1_plan.md) を human:k2works が検証
 * **Update**: [sales-management_it10_review_20261217](/review/sales-management_it10_review_20261217.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [retrospective-10](/development/retrospective-10.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [iteration_report-10](/development/iteration_report-10.md) を更新（claude-code/claude-sonnet-5-5）

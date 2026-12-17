@@ -3,7 +3,7 @@ type: Report
 title: "IT10 ふりかえり"
 description: "IT10（US-17 案内対象の抽出、IT9 の持ち越しの返済）の Keep・Problem・Try と、IT11 への引き継ぎ。"
 tags: [retrospective, it10]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T02:30:59Z }
 sources:
   - id: iteration-plan-10
@@ -12,6 +12,8 @@ sources:
   - id: it10-review
     resource: /review/sales-management_it10_review_20261217.md
     title: "IT10 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-17T03:02:12Z }
 ---
 
 # IT10 ふりかえり

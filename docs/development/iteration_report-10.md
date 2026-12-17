@@ -3,7 +3,7 @@ type: Report
 title: "IT10 完了報告書 - 案内対象の抽出"
 description: "IT10（Bolt 54-1〜55-2）の達成状況、品質の指標、レビューの結果、残っている課題。"
 tags: [report, it10]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T02:30:59Z }
 sources:
   - id: iteration-plan-10
@@ -12,6 +12,8 @@ sources:
   - id: retrospective-10
     resource: /development/retrospective-10.md
     title: "IT10 ふりかえり"
+verified:
+  - { by: human:k2works, at: 2026-12-17T03:02:12Z }
 ---
 
 # IT10 完了報告書 - 案内対象の抽出
