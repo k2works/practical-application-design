@@ -9,6 +9,8 @@ import com.example.salesmanagement.sales.domain.日別の実績の一覧;
 import com.example.salesmanagement.sales.domain.売上の実績の一覧;
 import com.example.salesmanagement.sales.domain.集計期間;
 import com.example.salesmanagement.sales.domain.売上明細;
+import com.example.salesmanagement.sales.domain.顧客別の購入実績;
+import com.example.salesmanagement.sales.domain.顧客別の購入実績の一覧;
 import com.example.salesmanagement.sales.domain.顧客紐づけの実績;
 import com.example.salesmanagement.shared.annotation.livingdocument.GuidedTour;
 import com.example.salesmanagement.shared.商品コード;
@@ -71,6 +73,14 @@ public class 売上データソース implements 売上リポジトリ {
     public 顧客紐づけの実績 直営小売の顧客紐づけ(集計期間 期間) {
         顧客紐づけの行 行 = mapper.直営小売の顧客紐づけ(期間.開始(), 期間.終了());
         return new 顧客紐づけの実績(行.販売件数(), 行.紐づけた販売件数(), 行.金額(), 行.紐づけた金額());
+    }
+
+    @Override
+    public 顧客別の購入実績の一覧 直営小売の顧客別の上位(集計期間 期間) {
+        return new 顧客別の購入実績の一覧(
+                mapper.直営小売の顧客別の上位(期間.開始(), 期間.終了(), 顧客別の購入実績の一覧.上位の件数).stream()
+                        .map(行 -> new 顧客別の購入実績(new 顧客番号(行.顧客コード()), 行.購入金額(), 行.購入回数()))
+                        .toList());
     }
 
     @Override

@@ -37,6 +37,31 @@
     WHERE s."販路" = CAST('直営小売' AS "販路") AND s."売上日" BETWEEN #{開始} AND #{終了}
   </select>
 
+  <resultMap id="顧客別の購入の対応" type="com.example.salesmanagement.sales.datasource.顧客別の購入の行">
+    <constructor>
+      <arg column="顧客コード" javaType="java.lang.String"/>
+      <arg column="購入金額" javaType="_long"/>
+      <arg column="購入回数" javaType="_long"/>
+    </constructor>
+  </resultMap>
+
+  <!--
+    顧客ごとに、売上合計（赤伝は負）と件数（通常は +1、赤伝は -1）を足す。購入金額が 0 以下の顧客（期間の内で取り消した顧客）
+    は出さない。匿名の分は顧客コードが空なので出ない。並びは、購入金額・購入回数の大きい順、同じなら顧客コードの順。
+  -->
+  <select id="直営小売の顧客別の上位" resultMap="顧客別の購入の対応">
+    SELECT s."顧客コード" AS 顧客コード,
+      CAST(SUM(s."売上合計") AS BIGINT) AS 購入金額,
+      CAST(SUM(CASE WHEN s."伝票区分" = CAST('通常' AS "伝票区分") THEN 1 ELSE -1 END) AS BIGINT) AS 購入回数
+    FROM "売上データ" s
+    WHERE s."販路" = CAST('直営小売' AS "販路") AND s."売上日" BETWEEN #{開始} AND #{終了}
+      AND s."顧客コード" IS NOT NULL
+    GROUP BY s."顧客コード"
+    HAVING SUM(s."売上合計") &gt; 0
+    ORDER BY 購入金額 DESC, 購入回数 DESC, s."顧客コード"
+    LIMIT #{件数}
+  </select>
+
   <resultMap id="売上の実績の対応" type="com.example.salesmanagement.sales.datasource.売上の実績の行">
     <constructor>
       <arg column="商品コード" javaType="java.lang.String"/>

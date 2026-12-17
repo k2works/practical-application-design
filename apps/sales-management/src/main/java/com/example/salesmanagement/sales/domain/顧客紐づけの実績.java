@@ -25,6 +25,16 @@ public record 顧客紐づけの実績(long 販売件数, long 紐づけた販�
         return 率(紐づけた金額, 金額);
     }
 
+    /** 顧客に紐づかない（匿名の）販売の件数。 */
+    public long 未紐づけの件数() {
+        return 販売件数 - 紐づけた販売件数;
+    }
+
+    /** 顧客に紐づかない（匿名の）販売の金額。 */
+    public long 未紐づけの金額() {
+        return 金額 - 紐づけた金額;
+    }
+
     private static Optional<BigDecimal> 率(long 部分, long 全体) {
         if (全体 <= 0) {
             return Optional.empty();

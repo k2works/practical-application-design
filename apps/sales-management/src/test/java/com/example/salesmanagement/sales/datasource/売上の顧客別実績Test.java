@@ -1,0 +1,191 @@
+package com.example.salesmanagement.sales.datasource;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.example.salesmanagement.customer.application.顧客の登録;
+import com.example.salesmanagement.customer.domain.会員番号;
+import com.example.salesmanagement.customer.domain.顧客識別;
+import com.example.salesmanagement.customer.domain.顧客名;
+import com.example.salesmanagement.product.application.商品の登録;
+import com.example.salesmanagement.product.domain.単価;
+import com.example.salesmanagement.product.domain.取扱区分;
+import com.example.salesmanagement.product.domain.商品の内容;
+import com.example.salesmanagement.product.domain.商品区分;
+import com.example.salesmanagement.product.domain.商品名;
+import com.example.salesmanagement.product.domain.温度帯;
+import com.example.salesmanagement.product.domain.税の扱い;
+import com.example.salesmanagement.sales.domain.売上リポジトリ;
+import com.example.salesmanagement.sales.domain.集計期間;
+import com.example.salesmanagement.sales.domain.顧客別の購入実績;
+import com.example.salesmanagement.sales.domain.顧客別の購入実績の一覧;
+import com.example.salesmanagement.shared.円未満の丸め方;
+import com.example.salesmanagement.shared.税区分;
+import com.example.salesmanagement.shared.税率区分;
+import com.example.salesmanagement.shared.販売単位;
+import com.example.salesmanagement.shared.金額;
+import com.example.salesmanagement.shared.顧客番号;
+import com.example.salesmanagement.testsupport.販売の仕込み;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
+import java.util.stream.IntStream;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.ActiveProfiles;
+
+/**
+ * 顧客別の購入実績の上位（US-21、Bolt 58-2）の SQL。購入金額の大きい順、同額なら回数の多い順、さらに同じなら顧客番号の順。
+ * 購入金額が 0 以下の顧客は出さない。期間は、テストごとに固有にして、母集団を固定する（T53）。
+ */
+@SpringBootTest
+@ActiveProfiles("dev")
+@WithMockUser("senmu")
+class 売上の顧客別実績Test {
+
+    @Autowired
+    private 売上リポジトリ 売上;
+
+    @Autowired
+    private 商品の登録 商品登録;
+
+    @Autowired
+    private 顧客の登録 顧客登録;
+
+    @Autowired
+    private JdbcTemplate jdbc;
+
+    @Test
+    void 販売が1件もない期間は空() {
+        assertThat(上位(LocalDate.of(2043, 1, 1)).空である()).isTrue();
+    }
+
+    @Test
+    void 匿名の販売だけなら空() {
+        LocalDate 日 = LocalDate.of(2043, 2, 3);
+        販売の仕込み.仕込む(jdbc, 商品を登録する(), 日.atTime(10, 0));
+
+        assertThat(上位(日).空である()).isTrue();
+    }
+
+    @Test
+    void 購入金額の大きい順に並ぶ() {
+        LocalDate 日 = LocalDate.of(2043, 3, 3);
+        String 商品 = 商品を登録する();
+        String 少ない = 顧客を登録する();
+        String 多い = 顧客を登録する();
+        仕込む(商品, 日, 少ない);
+        仕込む(商品, 日, 多い);
+        仕込む(商品, 日, 多い);
+
+        assertThat(上位(日)).containsExactly(
+                new 顧客別の購入実績(new 顧客番号(多い), 1728, 2),
+                new 顧客別の購入実績(new 顧客番号(少ない), 864, 1));
+    }
+
+    @Test
+    void 同額なら回数の多い順() {
+        LocalDate 日 = LocalDate.of(2043, 4, 3);
+        String 商品 = 商品を登録する();
+        String 一回 = 顧客を登録する();
+        String 二回 = 顧客を登録する();
+        金額を変えて仕込む(商品, 日, 一回, 864);
+        金額を変えて仕込む(商品, 日, 二回, 432);
+        金額を変えて仕込む(商品, 日, 二回, 432);
+
+        assertThat(上位(日)).extracting(実績 -> 実績.顧客().値()).containsExactly(二回, 一回);
+    }
+
+    @Test
+    void 同額で同じ回数なら顧客番号の順_入れた順ではない() {
+        LocalDate 日 = LocalDate.of(2043, 5, 3);
+        String 商品 = 商品を登録する();
+        String 先 = 顧客を登録する();
+        String 後 = 顧客を登録する();
+        仕込む(商品, 日, 後);
+        仕込む(商品, 日, 先);
+
+        assertThat(上位(日)).extracting(実績 -> 実績.顧客().値()).containsExactly(先, 後);
+    }
+
+    @Test
+    void 顧客が11人いても上位10人だけ() {
+        LocalDate 日 = LocalDate.of(2043, 6, 3);
+        String 商品 = 商品を登録する();
+        List<String> 顧客 = IntStream.range(0, 11).mapToObj(番 -> 顧客を登録する()).toList();
+        顧客.forEach(番号 -> 仕込む(商品, 日, 番号));
+
+        assertThat(上位(日).stream().count()).isEqualTo(顧客別の購入実績の一覧.上位の件数);
+    }
+
+    @Test
+    void 同じ期間の内で取り消した顧客は出ない() {
+        LocalDate 日 = LocalDate.of(2043, 7, 3);
+        String 商品 = 商品を登録する();
+        String 顧客 = 顧客を登録する();
+        取り消す(仕込む(商品, 日, 顧客), 日);
+
+        assertThat(上位(日).空である()).isTrue();
+    }
+
+    @Test
+    void 期間の前の販売を期間の内で取り消した顧客は出ない() {
+        LocalDate 販売日 = LocalDate.of(2043, 8, 31);
+        LocalDate 取消日 = LocalDate.of(2043, 9, 1);
+        String 商品 = 商品を登録する();
+        取り消す(仕込む(商品, 販売日, 顧客を登録する()), 取消日);
+
+        assertThat(上位(取消日).空である()).isTrue();
+    }
+
+    @Test
+    void 期間の端は含め_前日と翌日は含めない() {
+        String 商品 = 商品を登録する();
+        String 顧客 = 顧客を登録する();
+        仕込む(商品, LocalDate.of(2043, 9, 30), 顧客);
+        仕込む(商品, LocalDate.of(2043, 10, 1), 顧客);
+        仕込む(商品, LocalDate.of(2043, 10, 7), 顧客);
+        仕込む(商品, LocalDate.of(2043, 10, 8), 顧客);
+
+        顧客別の購入実績の一覧 一覧 = 売上.直営小売の顧客別の上位(集計期間.任意(LocalDate.of(2043, 10, 1), LocalDate.of(2043, 10, 7)));
+
+        assertThat(一覧).containsExactly(new 顧客別の購入実績(new 顧客番号(顧客), 1728, 2));
+    }
+
+    private 顧客別の購入実績の一覧 上位(LocalDate 日) {
+        return 売上.直営小売の顧客別の上位(集計期間.日(日));
+    }
+
+    private String 仕込む(String 商品, LocalDate 日, String 顧客) {
+        return 販売の仕込み.顧客つきで仕込む(jdbc, 商品, 日.atTime(10, 0), 顧客);
+    }
+
+    /** 売上の合計を、指定した金額に差し替える（仕込みは、いつも 864 円）。差し替えは、期間と顧客で絞る。 */
+    private void 金額を変えて仕込む(String 商品, LocalDate 日, String 顧客, long 売上合計) {
+        String 販売 = 仕込む(商品, 日, 顧客);
+        jdbc.update("UPDATE \"売上データ\" SET \"売上合計\" = ? WHERE \"売上番号\" = ?", 売上合計, "S-" + 販売.substring(3));
+    }
+
+    private void 取り消す(String 販売番号, LocalDate 取消日) {
+        long 販売ID = Objects.requireNonNull(jdbc.queryForObject(
+                "SELECT \"ID\" FROM \"店頭販売データ\" WHERE \"店頭販売番号\" = ?", Long.class, 販売番号));
+        売上.打ち消す(販売ID, 取消日, "EMP-002");
+    }
+
+    private String 顧客を登録する() {
+        return 顧客登録.登録する(new 顧客名("別実績 " + UUID.randomUUID().toString().substring(0, 8)),
+                new 顧客識別(null, new 会員番号("M-" + UUID.randomUUID().toString().substring(0, 8)))).顧客番号().値();
+    }
+
+    private String 商品を登録する() {
+        return 商品登録.登録する(
+                new 商品の内容(
+                        new 商品名("別実績の商品-" + UUID.randomUUID(), "よみ"),
+                        new 取扱区分(商品区分.加工品, 販売単位.個数売り, 温度帯.冷蔵),
+                        new 税の扱い(税区分.外税, 税率区分.軽減税率, 円未満の丸め方.切り捨て)),
+                new 単価(new 金額(800))).商品コード().値();
+    }
+}

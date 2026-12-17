@@ -34,6 +34,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -150,6 +151,30 @@ class PostgresSalesSummaryTest {
 
         assertThat(売上.直営小売の顧客紐づけ(集計期間.日(販売日))).isEqualTo(new 顧客紐づけの実績(3, 2, 2592, 1728));
         assertThat(売上.直営小売の顧客紐づけ(集計期間.日(販売日.plusDays(1)))).isEqualTo(new 顧客紐づけの実績(-1, -1, -864, -864));
+    }
+
+    @Test
+    void 顧客別の上位は_金額と回数と顧客番号の順で_10人までに絞り_取消した分は打ち消す() {
+        LocalDate 販売日 = LocalDate.of(2042, 4, 3);
+        String 商品 = 商品を登録する(商品区分.加工品, 販売単位.個数売り);
+        List<String> 顧客 = IntStream.range(0, 12).mapToObj(番 -> 顧客を登録する()).toList();
+        顧客.forEach(番号 -> 販売の仕込み.顧客つきで仕込む(jdbc, 商品, 販売日.atTime(10, 0), 番号));
+        販売の仕込み.顧客つきで仕込む(jdbc, 商品, 販売日.atTime(11, 0), 顧客.get(5));
+        取り消す(販売の仕込み.顧客つきで仕込む(jdbc, 商品, 販売日.atTime(12, 0), 顧客.get(0)), 販売日);
+        取り消す(販売の仕込み.顧客つきで仕込む(jdbc, 商品, 販売日.atTime(13, 0), 顧客.get(1)), 販売日);
+
+        var 上位 = 売上.直営小売の顧客別の上位(集計期間.日(販売日));
+
+        assertThat(上位.stream().count()).isEqualTo(10);
+        assertThat(上位.stream().findFirst().orElseThrow().顧客().値()).isEqualTo(顧客.get(5));
+        assertThat(上位.stream().map(実績 -> 実績.顧客().値()).skip(1).toList())
+                .containsExactly(顧客.get(0), 顧客.get(1), 顧客.get(2), 顧客.get(3), 顧客.get(4), 顧客.get(6),
+                        顧客.get(7), 顧客.get(8), 顧客.get(9));
+    }
+
+    private String 顧客を登録する() {
+        return 顧客登録.登録する(new 顧客名("PG 別実績"),
+                new 顧客識別(null, new 会員番号("M-" + UUID.randomUUID().toString().substring(0, 8)))).顧客番号().値();
     }
 
     private String 仕込む(String 商品, LocalDate 日) {
