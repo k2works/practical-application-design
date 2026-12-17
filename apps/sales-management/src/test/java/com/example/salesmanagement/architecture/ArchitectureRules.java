@@ -7,6 +7,10 @@ import static com.tngtech.archunit.library.Architectures.layeredArchitecture;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
 
 import com.example.salesmanagement.shared.annotation.livingdocument.MustSee;
+import com.example.salesmanagement.shared.案内可の顧客の照会;
+import com.example.salesmanagement.shared.購買の条件;
+import com.example.salesmanagement.shared.購買の条件に合う顧客の照会;
+import com.example.salesmanagement.shared.顧客の氏名の照会;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ArchRule;
@@ -185,9 +189,9 @@ final class ArchitectureRules {
      */
     static ArchRule 顧客の氏名の照会は画面の層だけが使う(String base) {
         return noClasses()
-                .that().resideOutsideOfPackages(base + ".*.presentation..", base + ".shared..",
-                        base + ".customer.application..")
-                .should().dependOnClassesThat().haveSimpleName("顧客の氏名の照会")
+                .that().resideOutsideOfPackages(base + ".*.presentation..", base + ".shared..")
+                .and().areNotAssignableTo(顧客の氏名の照会.class)
+                .should().dependOnClassesThat().areAssignableTo(顧客の氏名の照会.class)
                 .allowEmptyShould(true);
     }
 
@@ -198,10 +202,14 @@ final class ArchitectureRules {
      */
     static ArchRule 案内の抽出の窓口は提案の層だけが使う(String base) {
         return noClasses()
-                .that().resideOutsideOfPackages(base + ".proposal..", base + ".shared..",
-                        base + ".retail.datasource..", base + ".customer.application..")
-                .should().dependOnClassesThat().haveSimpleNameStartingWith("購買の条件")
-                .orShould().dependOnClassesThat().haveSimpleName("案内可の顧客の照会")
+                .that().resideOutsideOfPackages(base + ".proposal..", base + ".shared..")
+                .and().areNotAssignableTo(購買の条件に合う顧客の照会.class)
+                .and().areNotAssignableTo(案内可の顧客の照会.class)
+                // SQL に条件を渡す retail の Mapper（購買の側の実装が使う道具）だけは、条件の値を受け取ってよい
+                .and().doNotHaveFullyQualifiedName(base + ".retail.datasource.店頭販売Mapper")
+                .should().dependOnClassesThat().areAssignableTo(購買の条件に合う顧客の照会.class)
+                .orShould().dependOnClassesThat().areAssignableTo(案内可の顧客の照会.class)
+                .orShould().dependOnClassesThat().areAssignableTo(購買の条件.class)
                 .allowEmptyShould(true);
     }
 

@@ -55,6 +55,37 @@ class ギフト送付先の集まりTest {
         assertThat(new 住所(" 東京都千代田区 ").値()).isEqualTo("東京都千代田区");
     }
 
+    @Test
+    void 有効な送付先がなければ_直せない_無効にできない() {
+        ギフト送付先の集まり 集まり = new ギフト送付先の集まり(List.of(送付先(1, true), 送付先(2, false)));
+
+        集まり.直せることを確かめる(1);
+        集まり.無効にできることを確かめる(1);
+        assertThatThrownBy(() -> 集まり.直せることを確かめる(2)).isInstanceOf(業務ルール違反.class)
+                .hasMessage("ギフト送付先が見つかりません");
+        assertThatThrownBy(() -> 集まり.無効にできることを確かめる(3)).isInstanceOf(業務ルール違反.class)
+                .hasMessage("ギフト送付先が見つかりません");
+    }
+
+    @Test
+    void 戻せるのは_無効な送付先で_有効な件数が上限に満たないとき() {
+        ギフト送付先の集まり 集まり = new ギフト送付先の集まり(List.of(送付先(1, true), 送付先(2, false)));
+
+        集まり.戻せることを確かめる(2);
+        assertThatThrownBy(() -> 集まり.戻せることを確かめる(1)).isInstanceOf(業務ルール違反.class)
+                .hasMessage("ギフト送付先が見つかりません");
+    }
+
+    @Test
+    void 有効な送付先が上限のときは_戻せない() {
+        List<ギフト送付先> 送付先 = new ArrayList<>(送付先を作る(10, true));
+        送付先.add(送付先(11, false));
+        ギフト送付先の集まり 集まり = new ギフト送付先の集まり(送付先);
+
+        assertThatThrownBy(() -> 集まり.戻せることを確かめる(11)).isInstanceOf(業務ルール違反.class)
+                .hasMessageContaining("10 件まで");
+    }
+
     private static List<ギフト送付先> 送付先を作る(int 件数, boolean 有効) {
         List<ギフト送付先> 一覧 = new ArrayList<>();
         for (int 番号 = 1; 番号 <= 件数; 番号++) {

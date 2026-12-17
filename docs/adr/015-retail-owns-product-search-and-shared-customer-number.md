@@ -4,7 +4,7 @@ title: "ADR-015: 店頭の商品検索は retail が持ち、顧客番号の型�
 description: "よく売れる順は retail の販売の記録から求める。product が retail を参照して循環しないよう、検索を retail に移す。"
 tags: [adr, architecture, retail, product, customer]
 status: stable
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T14:30:30Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T02:16:46Z }
 sources:
   - id: iteration-plan-3
     resource: /development/iteration_plan-3.md
@@ -84,6 +84,12 @@ US-04 は、店頭で商品を区分・名称・読み・よく売れる順で�
 - **retail→sales の向きの使い方が広がりました。** 販売ごとの明細の照会（retail）が、sales の `集計期間`（期間の値）を引数に取ります。許した理由（売上を起こす）の外ですが、期間の値を借りるだけで、sales の表は読みません。次に retail が期間を使うときは、期間を shared に移すかを決めます（IT7 のレビュー指摘、持ち越し）。
 - **shared の窓口が 1 本増えました。** 顧客の氏名の照会（`shared.顧客の氏名の照会`、customer が実装）です。提案の記録画面に氏名を表示するためだけに使い、保存せず、ログ・監査の備考にも書きません（Q11）。
 - URL とパッケージの持ち主がずれる例が 2 件目になりました。販売ごとの明細の CSV は retail のパッケージにあり、権限は売上の参照（`/api/v1/sales/**`）に載せています。
+
+## 追記（2026-12-17、IT10 Bolt 55-1）
+
+- **URL とパッケージの持ち主がずれる例が 3 件目になりました（IT9 のレビュー指摘 H）。** 販売ごとの明細の CSV（retail）が、上限を超えたときに sales の画面（`/sales-dashboard`）へ戻す URL を文字列で持っています。retail が、sales の画面の URL を知っている状態です。
+- **コードは今は直しません。** 持ち主の側で URL を渡す形（呼ぶ側が戻り先を引数で渡す、または sales が戻り先を決める）にもできますが、知っている URL は 1 箇所（1 文字列）だけで、変わる見込みがありません。付け替えの費用（呼び出しの形と CSV の画面テスト）に対して、防ぐ誤りが小さいからです。
+- **歯止めを置きます。** 実際の URL から権限の行をたどるテスト（`実際のURLの権限Test`、Bolt 55-1）が、画面の権限の足し忘れを見ます。retail が知る URL が増えるときは、このずれを解消してから足します。
 
 
 ## 追記（2026-12-17、IT8 Bolt 49-1）

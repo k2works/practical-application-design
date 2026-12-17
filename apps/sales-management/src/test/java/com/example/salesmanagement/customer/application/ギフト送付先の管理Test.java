@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import com.example.salesmanagement.security.presentation.利用者の準備;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.test.context.support.WithMockUser;
@@ -121,6 +122,27 @@ class ギフト送付先の管理Test {
                 "SELECT COALESCE(\"備考\", '') FROM \"監査ログデータ\" WHERE \"レコードID\" = ?", String.class, 顧客.値());
         assertThat(備考).contains("ギフト送付先を登録（有効 1 件）", "ギフト送付先を表示")
                 .noneMatch(b -> b.contains("秘密") || b.contains("0312345678"));
+    }
+
+    @Test
+    void 直す_無効にする_戻すも監査に残り_操作した利用者が分かる() {
+        利用者の準備.用意する(jdbc, "staff", "有効", "店舗スタッフ");
+        顧客番号 顧客 = 顧客を登録する();
+        管理.足す(顧客, 送付先("宛名", "住所"));
+        int 番号 = 照会.開く(顧客).有効なもの().全部().get(0).番号();
+
+        管理.直す(顧客, 番号, 送付先("直した宛名", "直した住所"));
+        管理.無効にする(顧客, 番号);
+        管理.戻す(顧客, 番号);
+
+        List<java.util.Map<String, Object>> 記録 = jdbc.queryForList(
+                "SELECT m.\"ログインID\" AS \"ログインID\", COALESCE(a.\"備考\", '') AS \"備考\""
+                        + " FROM \"監査ログデータ\" a JOIN \"利用者マスタ\" m ON m.\"利用者ID\" = a.\"利用者ID\""
+                        + " WHERE a.\"レコードID\" = ? ORDER BY a.\"ID\"", 顧客.値());
+        assertThat(記録).extracting(行 -> 行.get("備考")).contains(
+                "ギフト送付先を登録（有効 1 件）", "ギフト送付先を変更（有効 1 件）",
+                "ギフト送付先を無効にした（有効 0 件）", "ギフト送付先を戻した（有効 1 件）");
+        assertThat(記録).extracting(行 -> 行.get("ログインID")).containsOnly("staff");
     }
 
     private 顧客番号 顧客を登録する() {
