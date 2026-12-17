@@ -26,7 +26,8 @@ public record 来店回数の範囲(Integer 最小, Integer 最大) {
         return new 来店回数の範囲(null, null);
     }
 
+    /** 絞り込みになっているか。最小が 0 だけなら、購買のある顧客はすべて合うので、指定していないのと同じ。 */
     public boolean 指定あり() {
-        return 最小 != null || 最大 != null;
+        return 最小 != null && 最小 > 0 || 最大 != null;
     }
 }

@@ -26,7 +26,9 @@ import com.example.salesmanagement.retail.domain.記録した販売;
 import com.example.salesmanagement.retail.domain.販売の取消;
 import com.example.salesmanagement.shared.ギフト実績の指定;
 import com.example.salesmanagement.shared.円未満の丸め方;
+import com.example.salesmanagement.shared.分類の商品の照会;
 import com.example.salesmanagement.shared.商品コード;
+import com.example.salesmanagement.shared.商品コードの一覧;
 import com.example.salesmanagement.shared.来店回数の範囲;
 import com.example.salesmanagement.shared.案内可の顧客;
 import com.example.salesmanagement.shared.案内可の顧客の照会;
@@ -79,6 +81,9 @@ class PostgresNoticeExtractionTest {
 
     @Autowired
     private 案内可の顧客の照会 案内可の照会;
+
+    @Autowired
+    private 分類の商品の照会 商品の窓口;
 
     @Autowired
     private JdbcTemplate jdbc;
@@ -137,6 +142,38 @@ class PostgresNoticeExtractionTest {
 
         assertThat(二回以上).contains(三回).doesNotContain(同日二件);
         assertThat(一回以下).contains(同日二件).doesNotContain(三回);
+    }
+
+    @Test
+    void 来店回数の最小と最大が同じなら_その回数だけに合う() {
+        顧客番号 二回 = 顧客を登録する("二回");
+        顧客番号 三回 = 顧客を登録する("三回ちょうど");
+        String 商品 = 分類の商品("MEAT");
+        販売を記録する(二回, 商品, LocalDate.now());
+        販売を記録する(二回, 商品, LocalDate.now().minusDays(1));
+        販売を記録する(三回, 商品, LocalDate.now());
+        販売を記録する(三回, 商品, LocalDate.now().minusDays(1));
+        販売を記録する(三回, 商品, LocalDate.now().minusDays(2));
+
+        List<顧客番号> ちょうど三回 = 合う顧客(条件(null, 最終購入日の範囲.なし(), ギフト実績の指定.問わない, 来店回数の範囲.of(3, 3)));
+
+        assertThat(ちょうど三回).contains(三回).doesNotContain(二回);
+    }
+
+    @Test
+    void 取り消したギフトだけの顧客は_ギフトなしに合い_ありには合わない() {
+        顧客番号 取消のギフトだけ = 顧客を登録する("取消のギフトだけ");
+        String 商品 = 分類の商品("MEAT");
+        記録した販売 販売 = 確定する(商品, 取消のギフトだけ);
+        取消.取り消す(販売.番号().値(), new 販売の取消(取消の理由.客の都合, null));
+        // ギフトセットは計量売りで確定できないので、取消のあとで分類を付け替える
+        jdbc.update("UPDATE \"商品マスタ\" SET \"商品分類コード\" = 'GIFT' WHERE \"商品コード\" = ?", 商品);
+        販売を記録する(取消のギフトだけ, 分類の商品("MEAT"), LocalDate.now());
+
+        assertThat(合う顧客(条件(null, 最終購入日の範囲.なし(), ギフト実績の指定.なし, 来店回数の範囲.なし())))
+                .contains(取消のギフトだけ);
+        assertThat(合う顧客(条件(null, 最終購入日の範囲.なし(), ギフト実績の指定.あり, 来店回数の範囲.なし())))
+                .doesNotContain(取消のギフトだけ);
     }
 
     @Test
@@ -223,8 +260,11 @@ class PostgresNoticeExtractionTest {
         return 購買の照会.照会する(条件).番号();
     }
 
-    private static 購買の条件 条件(String 分類, 最終購入日の範囲 日, ギフト実績の指定 ギフト, 来店回数の範囲 来店) {
-        return new 購買の条件(分類, 日, ギフト, 来店);
+    /** 分類は、案内の抽出（proposal）と同じように、商品の窓口で商品の一覧に展開してから渡す。 */
+    private 購買の条件 条件(String 分類, 最終購入日の範囲 日, ギフト実績の指定 ギフト, 来店回数の範囲 来店) {
+        商品コードの一覧 買った = 分類 == null ? null : 商品の窓口.商品(分類);
+        商品コードの一覧 ギフトの商品 = ギフト == ギフト実績の指定.問わない ? new 商品コードの一覧(List.of()) : 商品の窓口.商品("GIFT");
+        return new 購買の条件(買った, 日, ギフト, ギフトの商品, 来店);
     }
 
     private 顧客番号 顧客を登録する(String 氏名) {

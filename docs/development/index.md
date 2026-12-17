@@ -125,3 +125,5 @@
 * [IT8 ふりかえり](./retrospective-8.md) - IT8 の Keep、Problem、Try と、IT9 への引き継ぎ。
 * [IT7 完了報告書 - 持ち越しの返済と専務の判断の取り込み](./iteration_report-7.md) - IT7 の達成状況、品質の指標、レビューの結果、残っている課題。
 * [IT7 ふりかえり](./retrospective-7.md) - IT7 の Keep、Problem、Try と、IT8 への引き継ぎ。
+* [Bolt 56-1 ステップ計画 - 抽出の核の返済](./bolt_56-1_plan.md) - IT11 の Bolt 56-1。商品分類の展開を proposal に移し、条件ゼロの抜け道を塞ぎ、境界値のテストと ArchUnit の規則を固める。
+* [Bolt 56-2 ステップ計画 - 一覧の列と除外](./bolt_56-2_plan.md) - IT11 の Bolt 56-2。抽出した顧客の一覧に最終購入日と来店回数を出し、除外のたびに抽出の記録が重ならないようにし、画面の言葉を揃える。

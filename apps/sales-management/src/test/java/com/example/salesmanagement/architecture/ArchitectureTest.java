@@ -54,6 +54,16 @@ class ArchitectureTest {
     }
 
     @Test
+    void 購買の条件は案内の抽出と購買の側だけが使う() {
+        ArchitectureRules.購買の条件は案内の抽出と購買の側だけが使う(BASE).check(classes);
+    }
+
+    @Test
+    void 案内の抽出の窓口は答える側だけが実装する() {
+        ArchitectureRules.案内の抽出の窓口は答える側だけが実装する(BASE).check(classes);
+    }
+
+    @Test
     void Utilという名前のクラスを作らない() {
         ArchitectureRules.Utilという名前のクラスを作らない(BASE).check(classes);
     }

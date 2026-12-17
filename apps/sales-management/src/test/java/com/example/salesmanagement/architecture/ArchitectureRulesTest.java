@@ -71,6 +71,16 @@ class ArchitectureRulesTest {
     }
 
     @Test
+    void 購買の条件を提案と購買の側以外が使うと違反になる() {
+        違反を検出する("conditionuse", ArchitectureRules::購買の条件は案内の抽出と購買の側だけが使う);
+    }
+
+    @Test
+    void 窓口を答える側以外が実装すると違反になる() {
+        違反を検出する("windowimpl", ArchitectureRules::案内の抽出の窓口は答える側だけが実装する);
+    }
+
+    @Test
     void 知らないコンテキストに置いたクラスは違反になる() {
         違反を検出する("misplaced", ArchitectureRules::クラスは決めたコンテキストと層に置く);
     }

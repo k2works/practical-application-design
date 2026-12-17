@@ -7,6 +7,7 @@ import static com.tngtech.archunit.library.Architectures.layeredArchitecture;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
 
 import com.example.salesmanagement.shared.annotation.livingdocument.MustSee;
+import com.example.salesmanagement.shared.分類の商品の照会;
 import com.example.salesmanagement.shared.案内可の顧客の照会;
 import com.example.salesmanagement.shared.購買の条件;
 import com.example.salesmanagement.shared.購買の条件に合う顧客の照会;
@@ -14,6 +15,7 @@ import com.example.salesmanagement.shared.顧客の氏名の照会;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ArchRule;
+import com.tngtech.archunit.lang.CompositeArchRule;
 import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
 import java.lang.annotation.Annotation;
@@ -196,21 +198,43 @@ final class ArchitectureRules {
     }
 
     /**
-     * 案内の抽出の窓口（購買の条件に合う顧客・案内可の顧客）は、案内の抽出（proposal）だけが使う（ADR-017）。
-     * 答える側（retail の datasource、customer の application）と shared は除く。
-     * 購買の記録や案内可否の読み方が、案内の抽出以外へ広がらないようにする。
+     * 案内の抽出の窓口（購買の条件に合う顧客・案内可の顧客・分類の商品）は、案内の抽出（proposal の application）だけが使う
+     * （ADR-017）。答える側（窓口を実装するクラス）と shared は除く。購買の記録・案内可否・商品分類の読み方が、
+     * 案内の抽出以外へ広がらないようにする。
      */
     static ArchRule 案内の抽出の窓口は提案の層だけが使う(String base) {
         return noClasses()
-                .that().resideOutsideOfPackages(base + ".proposal..", base + ".shared..")
+                .that().resideOutsideOfPackages(base + ".proposal.application..", base + ".shared..")
                 .and().areNotAssignableTo(購買の条件に合う顧客の照会.class)
                 .and().areNotAssignableTo(案内可の顧客の照会.class)
-                // SQL に条件を渡す retail の Mapper（購買の側の実装が使う道具）だけは、条件の値を受け取ってよい
-                .and().doNotHaveFullyQualifiedName(base + ".retail.datasource.店頭販売Mapper")
+                .and().areNotAssignableTo(分類の商品の照会.class)
                 .should().dependOnClassesThat().areAssignableTo(購買の条件に合う顧客の照会.class)
                 .orShould().dependOnClassesThat().areAssignableTo(案内可の顧客の照会.class)
-                .orShould().dependOnClassesThat().areAssignableTo(購買の条件.class)
+                .orShould().dependOnClassesThat().areAssignableTo(分類の商品の照会.class)
                 .allowEmptyShould(true);
+    }
+
+    /**
+     * 購買の条件（値）を知ってよいのは、条件を作る proposal と、購買の側（retail の datasource。SQL に渡す道具の Mapper を含む）だけ。
+     * 窓口とは別に、値の型の広がりを止める。
+     */
+    static ArchRule 購買の条件は案内の抽出と購買の側だけが使う(String base) {
+        return noClasses()
+                .that().resideOutsideOfPackages(base + ".proposal..", base + ".retail.datasource..", base + ".shared..")
+                .should().dependOnClassesThat().areAssignableTo(購買の条件.class)
+                .allowEmptyShould(true);
+    }
+
+    /** 窓口を実装してよいのは、答える側の層だけ。購買は retail の datasource、案内可は customer、分類の商品は product の application。 */
+    static ArchRule 案内の抽出の窓口は答える側だけが実装する(String base) {
+        return CompositeArchRule
+                .of(実装する場所(購買の条件に合う顧客の照会.class, base + ".retail.datasource.."))
+                .and(実装する場所(案内可の顧客の照会.class, base + ".customer.application.."))
+                .and(実装する場所(分類の商品の照会.class, base + ".product.application.."));
+    }
+
+    private static ArchRule 実装する場所(Class<?> 窓口, String パッケージ) {
+        return classes().that().implement(窓口).should().resideInAPackage(パッケージ).allowEmptyShould(true);
     }
 
     static ArchRule Utilという名前のクラスを作らない(String base) {

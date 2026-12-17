@@ -1,6 +1,7 @@
 package com.example.salesmanagement.proposal.domain;
 
 import com.example.salesmanagement.shared.ギフト実績の指定;
+import com.example.salesmanagement.shared.商品コードの一覧;
 import com.example.salesmanagement.shared.来店回数の範囲;
 import com.example.salesmanagement.shared.業務ルール違反;
 import com.example.salesmanagement.shared.購買の条件;
@@ -40,9 +41,9 @@ public record 案内抽出条件(String 商品分類コード, 最終購入か�
         return 指定の数(商品分類コード, 期間, ギフト実績, 来店回数);
     }
 
-    /** 購買の記録を持つ側へ渡す条件。期間は、基準日から日付の範囲にする。 */
-    public 購買の条件 購買の条件(LocalDate 基準日) {
-        return new 購買の条件(商品分類コード, 期間.範囲(基準日), ギフト実績, 来店回数);
+    /** 購買の記録を持つ側へ渡す条件。期間は基準日から日付の範囲にし、商品分類は展開した商品の一覧で渡す。 */
+    public 購買の条件 購買の条件(LocalDate 基準日, 商品コードの一覧 買った商品, 商品コードの一覧 ギフトの商品) {
+        return new 購買の条件(買った商品, 期間.範囲(基準日), ギフト実績, ギフトの商品, 来店回数);
     }
 
     private static int 指定の数(String 商品分類コード, 最終購入からの期間 期間, ギフト実績の指定 ギフト実績, 来店回数の範囲 来店回数) {
