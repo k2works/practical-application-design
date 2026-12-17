@@ -4376,41 +4376,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../../development/bolt_61-3_plan/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Bolt 61-3 計画
-  
-
-    
-  </span>
-  
-  
-    
-  
-  
-    <span class="md-status md-status--draft"></span>
-  
-
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../development/iteration_plan-11/" class="md-nav__link">
         
   
@@ -10837,12 +10802,7 @@
 <li>売上の取消・訂正は、赤伝の追加で表す（5.4）ので、売上データの金額・明細は UPDATE しない。</li>
 <li><strong>IT1 の実装との差</strong>：<code>売上データ</code> にも <code>[append-only]</code> の印を付けている（更新する列がまだないため、設計より厳しい）。Phase 3 で <code>ステータス</code>・<code>請求ID</code> を更新するときに、印を <code>[no-delete]</code> に変え、列単位の GRANT を足す。</li>
 <li>保持期間を過ぎた記録の削除は、アプリケーションではなくマイグレーション用の DB 利用者で、承認を得て行う（運用要件で決める）。</li>
-<li><strong>追記だけの表の更新の例外</strong>（IT12 Bolt 58-1 のマイグレーション V20270702090000 が前例。IT13 Bolt 61-1 で PostgreSQL のテストにした）：追記だけの表の値を更新してよいのは、次の 3 つをすべて満たすときだけです。</li>
-<li>実行するのはマイグレーション（所有者の DB 利用者）だけ。アプリケーションの接続には UPDATE を付与しない（権限の統合テストで守る）</li>
-<li>取引の内容（金額・数量・日時・取消の関係）を変えない。空の値（NULL）を、元の記録から導ける値で埋めるだけにする</li>
-<li>一度だけ実行し、再び実行しても結果が変わらない（すでに値がある行は触らない）。表の形（列・制約）は変えない</li>
 </ul>
-<p>この例外を使うときは、マイグレーションの冒頭に、対象の表・列・埋める根拠・件数を確かめる方法をコメントで書き、設計の該当表（5.x）の注にも残す。条件に当たらない更新（金額の訂正など）は、これまでどおり赤伝で表す。</p>
 <h3 id="76">7.6 マイグレーションの構成<a class="headerlink" href="#76" title="Permanent link">&para;</a></h3>
 <p>参照設計の「マイグレーションの構成」にならい、スキーマの変更を Flyway で版管理します。</p>
 <div class="highlight"><pre><span></span><code>src/main/resources/db/
@@ -10869,7 +10829,7 @@
 <tbody>
 <tr>
 <td style="text-align: left;">版番号</td>
-<td style="text-align: left;">作成日時の版番号（<code>VyyyyMMddHHmmss__説明.sql</code>）にする。<strong>既存の最大の版番号より大きくする</strong>（小さい版を後から足すと、適用済みの DB で順序外になり、検証で落ちる）。日付は、その IT の計画期間の日付を目安にし、同じ日に複数あれば時刻で順序を付ける（IT13 までの版は、IT10 が 20261222、IT11・IT12 が 202707 台）</td>
+<td style="text-align: left;">作成日時の版番号（<code>VyyyyMMddHHmmss__説明.sql</code>）にする</td>
 </tr>
 <tr>
 <td style="text-align: left;">日本語名のコメント</td>
