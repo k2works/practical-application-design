@@ -4,7 +4,7 @@ title: "UI 設計 - B 社 販売管理システム"
 description: "B 社 販売管理システム Phase 1 の画面一覧、画面遷移、画面イメージ、インタラクション設計。店頭販売のタブレット画面を中心に、タスク単位の画面にし、画面項目をドメインモデルの構成と用語に合わせる。"
 tags: [design, ui, object-oriented]
 status: stable
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T07:52:33Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T08:16:30Z }
 sources:
   - id: requirements
     resource: /requirements/requirements_definition.md
@@ -594,14 +594,14 @@ Menu --> Audit : 監査ログ
   --
   合計　**184,300 円**　　前日比　+8%
   顧客紐づけ率
-  　件数 62%（79 / 128 件）
+  　件数 61.7%（79 / 128 件）
   　金額 58%（106,900 / 184,300 円）
   顧客別の購入実績（上位 10 人）
   {#
     順位 | 顧客番号 | 氏名 | 購入金額 | 購入回数
     1 | CST000012 | 見本 花子 | 21,600 円 | 3 回
     2 | CST000031 | 見本 太郎 | 17,280 円 | 2 回
-    | 顧客未紐づけ | | 77,400 円 | 49 回
+    | 顧客未紐づけ | | 77,400 円 | 49 件
   }
   --
   商品区分別

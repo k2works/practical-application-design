@@ -7,7 +7,7 @@ import org.jmolecules.ddd.annotation.ValueObject;
 
 /**
  * 期間の顧客別の購入実績の上位。購入金額の大きい順、同額なら購入回数の多い順、さらに同じなら顧客番号の順（Q33）。
- * 購入金額が 0 以下の顧客（期間の内で取り消した顧客）は含まない。
+ * 購入金額が 0 以下の顧客（取り消して 0 円以下になった顧客）は含まない。
  */
 @ValueObject
 public record 顧客別の購入実績の一覧(List<顧客別の購入実績> 実績) implements Iterable<顧客別の購入実績> {
