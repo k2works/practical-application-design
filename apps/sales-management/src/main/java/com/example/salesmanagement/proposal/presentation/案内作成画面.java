@@ -13,6 +13,7 @@ import com.example.salesmanagement.shared.顧客番号;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -64,18 +65,22 @@ public class 案内作成画面 {
 
     /** 保存した下書きを開く。条件で抽出し直し（監査は残さない）、除外を重ねる。 */
     private ModelAndView 再開する(String 番号, Model model) {
+        下書きを開いて文面を載せる(model, 番号).ifPresentOrElse(
+                開いた -> 再開した結果を載せる(model, 開いた, 番号),
+                () -> 枠を載せる(model, new 案内抽出の入力(Map.of())));
+        return new ModelAndView(画面, model.asMap());
+    }
+
+    private void 再開した結果を載せる(Model model, 案内の下書き 開いた, String 番号) {
+        案内抽出の入力 入力 = 案内抽出の入力.から(開いた.条件());
+        枠を載せる(model, 入力);
         try {
-            案内の下書き 開いた = 下書き.開く(new 案内下書き番号(番号));
-            案内抽出の入力 入力 = 案内抽出の入力.から(開いた.条件());
-            枠を載せる(model, 入力);
-            文面を載せる(model, 開いた, 番号);
             List<String> 除外 = 開いた.除外().番号().map(顧客番号::値).toList();
             結果を載せる(model, new 文脈(入力, 除外, 番号), 抽出.表示し直す(開いた.条件()));
         } catch (業務ルール違反 違反) {
             model.addAttribute(誤りの欄, 違反.getMessage());
             枠を載せる(model, new 案内抽出の入力(Map.of()));
         }
-        return new ModelAndView(画面, model.asMap());
     }
 
     /**
@@ -109,10 +114,9 @@ public class 案内作成画面 {
         return new ModelAndView(画面, model.asMap());
     }
 
-    /** 抽出の結果にいる顧客のうち、除外に指定された顧客。結果にいない番号は、保存しない。 */
+    /** 抽出の結果にいる顧客のうち、除外に指定された顧客。結果にいない番号は、保存しない（判断は、結果が持つ）。 */
     private List<顧客番号> 実際に除外する顧客(案内抽出条件 条件, List<String> 除外の番号) {
-        return 抽出.表示し直す(条件).顧客().stream()
-                .map(抽出された顧客::顧客番号).filter(番号 -> 除外の番号.contains(番号.値())).toList();
+        return 抽出.表示し直す(条件).除外に当たる顧客(除外の番号);
     }
 
     private void 書き込む(String 番号, 案内抽出条件 条件, 文面 文面, List<顧客番号> 除外) {
@@ -135,17 +139,21 @@ public class 案内作成画面 {
         if (番号.isEmpty()) {
             return;
         }
-        try {
-            文面を載せる(model, 下書き.開く(new 案内下書き番号(番号)), 番号);
-        } catch (業務ルール違反 違反) {
-            model.addAttribute(誤りの欄, 違反.getMessage());
-        }
+        下書きを開いて文面を載せる(model, 番号);
     }
 
-    private static void 文面を載せる(Model model, 案内の下書き 開いた, String 番号) {
-        model.addAttribute(番号の欄, 番号);
-        model.addAttribute(件名の欄, 開いた.件名().値());
-        model.addAttribute(本文の欄, 開いた.本文().値());
+    /** 下書きを開き、件名・本文・番号を保存の欄に載せる。開けなければ、理由を画面に出して、空を返す。 */
+    private Optional<案内の下書き> 下書きを開いて文面を載せる(Model model, String 番号) {
+        try {
+            案内の下書き 開いた = 下書き.開く(new 案内下書き番号(番号));
+            model.addAttribute(番号の欄, 番号);
+            model.addAttribute(件名の欄, 開いた.件名().値());
+            model.addAttribute(本文の欄, 開いた.本文().値());
+            return Optional.of(開いた);
+        } catch (業務ルール違反 違反) {
+            model.addAttribute(誤りの欄, 違反.getMessage());
+            return Optional.empty();
+        }
     }
 
     private void 抽出して載せる(Model model, 文脈 文脈, boolean 抽出する) {
@@ -160,8 +168,7 @@ public class 案内作成画面 {
     private void 結果を載せる(Model model, 文脈 文脈, 案内対象の抽出結果 結果) {
         List<行> 対象 = new ArrayList<>();
         List<行> 除外した = new ArrayList<>();
-        List<String> 実際に除外 = 結果.顧客().stream()
-                .map(顧客 -> 顧客.顧客番号().値()).filter(文脈.除外()::contains).toList();
+        List<String> 実際に除外 = 結果.除外に当たる顧客(文脈.除外()).stream().map(顧客番号::値).toList();
         for (抽出された顧客 顧客 : 結果.顧客()) {
             (実際に除外.contains(顧客.顧客番号().値()) ? 除外した : 対象).add(行にする(文脈, 顧客, 実際に除外));
         }

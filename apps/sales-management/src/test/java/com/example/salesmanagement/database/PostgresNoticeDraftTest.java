@@ -15,8 +15,12 @@ import com.example.salesmanagement.proposal.domain.最終購入からの期間;
 import com.example.salesmanagement.shared.ギフト実績の指定;
 import com.example.salesmanagement.shared.来店回数の範囲;
 import com.example.salesmanagement.shared.顧客番号;
+import java.sql.Timestamp;
+import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -117,6 +121,21 @@ class PostgresNoticeDraftTest {
     }
 
     @Test
+    void 一覧は_更新の新しい順で_同じ時刻なら番号の順() {
+        案内下書き番号 古い = 時刻つきで保存する("並び 古い", LocalDateTime.of(2031, 1, 1, 10, 0));
+        案内下書き番号 新しい = 時刻つきで保存する("並び 新しい", LocalDateTime.of(2031, 1, 3, 10, 0));
+        案内下書き番号 同時刻の一つ目 = 時刻つきで保存する("並び 同時刻 1", LocalDateTime.of(2031, 1, 2, 10, 0));
+        案内下書き番号 同時刻の二つ目 = 時刻つきで保存する("並び 同時刻 2", LocalDateTime.of(2031, 1, 2, 10, 0));
+        List<案内下書き番号> 同時刻の番号順 = Stream.of(同時刻の一つ目, 同時刻の二つ目)
+                .sorted(Comparator.comparing(案内下書き番号::値)).toList();
+        List<案内下書き番号> 対象 = List.of(古い, 新しい, 同時刻の一つ目, 同時刻の二つ目);
+
+        List<案内下書き番号> 並び = 管理.一覧().概要().stream().map(案内の下書きの概要::番号).filter(対象::contains).toList();
+
+        assertThat(並び).containsExactly(新しい, 同時刻の番号順.get(0), 同時刻の番号順.get(1), 古い);
+    }
+
+    @Test
     void 下書きの表には_氏名と住所と電話番号の列がない() {
         List<String> 列 = jdbc.queryForList(
                 "SELECT column_name FROM information_schema.columns WHERE table_name IN ('案内下書き', '案内下書き除外')",
@@ -135,6 +154,13 @@ class PostgresNoticeDraftTest {
                 "SELECT \"件名\" || ' ' || \"本文\" FROM \"案内下書き\"", String.class);
 
         assertThat(String.join(" ", 文字)).doesNotContain("秘密の氏名");
+    }
+
+    private 案内下書き番号 時刻つきで保存する(String 件名, LocalDateTime 更新日時) {
+        案内下書き番号 番号 = 管理.新しく保存する(条件(), 件名, "本文", List.of());
+        jdbc.update("UPDATE \"案内下書き\" SET \"更新日時\" = ? WHERE \"案内下書きID\" = ?",
+                Timestamp.valueOf(更新日時), 番号.値());
+        return 番号;
     }
 
     private static 案内の下書きの概要 概要(List<案内の下書きの概要> 一覧, 案内下書き番号 番号) {

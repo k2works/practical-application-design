@@ -17,6 +17,8 @@ import org.jmolecules.ddd.annotation.ValueObject;
 @ValueObject
 public record 案内抽出条件(String 商品分類コード, 最終購入からの期間 期間, ギフト実績の指定 ギフト実績, 来店回数の範囲 来店回数) {
 
+    private static final String ギフトの分類 = "GIFT";
+
     public 案内抽出条件 {
         if (期間 == null || ギフト実績 == null || 来店回数 == null) {
             throw new 業務ルール違反("条件の指定が足りません");
@@ -35,6 +37,11 @@ public record 案内抽出条件(String 商品分類コード, 最終購入か�
     /** 1 つも指定しない条件。作ると断られる（画面で、指定が無いときの案内を出すために使う）。 */
     public static 案内抽出条件 指定なし() {
         return new 案内抽出条件(null, 最終購入からの期間.問わない(), ギフト実績の指定.問わない, 来店回数の範囲.なし());
+    }
+
+    /** ギフトの実績を絞るときの商品分類（ギフトセット。IT10 Q26）。ギフトを問わないときは、展開する分類がない。 */
+    public Optional<String> ギフトの商品分類() {
+        return ギフト実績 == ギフト実績の指定.問わない ? Optional.empty() : Optional.of(ギフトの分類);
     }
 
     public int 指定の数() {

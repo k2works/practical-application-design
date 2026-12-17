@@ -8,6 +8,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import ch.qos.logback.classic.Level;
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
 import com.example.salesmanagement.customer.application.案内可否の変更;
 import com.example.salesmanagement.customer.application.顧客の登録;
 import com.example.salesmanagement.customer.domain.会員番号;
@@ -38,8 +42,12 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.stream.Collectors;
 import org.hamcrest.Matchers;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -73,6 +81,21 @@ class 案内下書き画面Test {
 
     @Autowired
     private JdbcTemplate jdbc;
+
+    private final ListAppender<ILoggingEvent> 収集 = new ListAppender<>();
+    private final Level 元のレベル = ルートのログ().getLevel();
+
+    /** 宛名一覧は 500 人を超えると断る。ほかのテストの顧客が積み上がっても落ちないよう、毎回、母集団を空にする（IT11 H6）。 */
+    @BeforeEach
+    void 案内の対象を空にする() {
+        jdbc.update("UPDATE \"顧客マスタ\" SET \"案内可否\" = FALSE WHERE \"案内可否\" = TRUE");
+    }
+
+    @AfterEach
+    void ログの収集をやめる() {
+        ルートのログ().detachAppender(収集);
+        ルートのログ().setLevel(元のレベル);
+    }
 
     @Test
     void 保存すると下書きの一覧へ移り_件名が出る() throws Exception {
@@ -362,6 +385,38 @@ class 案内下書き画面Test {
     void 条件に合う顧客がいないときは_宛名一覧へのリンクを出さない() throws Exception {
         mockMvc.perform(get("/campaigns").param("search", "1").param("minVisits", "9999"))
                 .andExpect(content().string(Matchers.not(Matchers.containsString("宛名一覧（印刷用）を開く"))));
+    }
+
+    @Test
+    void 案内の操作のログに_氏名と電話番号は出ない() throws Exception {
+        String 氏名 = "ログ " + 短い乱数();
+        String 電話 = 電話番号();
+        顧客番号 顧客 = 顧客を登録する(氏名, 電話);
+        購入する(顧客, 商品を登録する());
+        ログを集める();
+
+        String 一覧 = mockMvc.perform(get("/campaigns").param("search", "1").param("category", "PROC"))
+                .andReturn().getResponse().getContentAsString();
+        String 宛名 = mockMvc.perform(get("/campaigns/labels").param("category", "PROC"))
+                .andReturn().getResponse().getContentAsString();
+        mockMvc.perform(保存("ログの件名", "本文", 顧客).param("category", "PROC"));
+        mockMvc.perform(get("/campaigns").param("draft", 番号("ログの件名")));
+
+        assertThat(一覧).contains(氏名);
+        assertThat(宛名).contains(氏名, 電話);
+        assertThat(収集.list).isNotEmpty();
+        assertThat(収集.list.stream().map(ILoggingEvent::getFormattedMessage).collect(Collectors.joining("\n")))
+                .doesNotContain(氏名).doesNotContain(電話);
+    }
+
+    private void ログを集める() {
+        ルートのログ().setLevel(Level.DEBUG);
+        収集.start();
+        ルートのログ().addAppender(収集);
+    }
+
+    private static Logger ルートのログ() {
+        return (Logger) LoggerFactory.getLogger(Logger.ROOT_LOGGER_NAME);
     }
 
     private MockHttpServletRequestBuilder 保存(String 件名, String 本文, 顧客番号 除外) {
