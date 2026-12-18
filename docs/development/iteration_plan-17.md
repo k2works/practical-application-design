@@ -3,7 +3,7 @@ type: Plan
 title: "IT17 Bolt 計画 - 顧客別の表の返済と画面の整理（US-21）"
 description: "IT17（2027-09-23〜10-06）で、IT16 のレビューの持ち越し（集計の統合、型の整理、テストの弱さ）を返し、長くなった画面の注記を整理する。専務の回答を待たずに進められる範囲に絞る。スキーマ・外部連携の変更はない。"
 tags: [plan, iteration, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-18T04:55:09Z }
 sources:
   - id: release-plan
@@ -18,6 +18,8 @@ sources:
   - id: report-16
     resource: /development/iteration_report-16.md
     title: "IT16 完了報告書"
+verified:
+  - { by: human:k2works, at: 2026-12-18T05:11:58Z }
 ---
 
 # IT17 Bolt 計画 - 顧客別の表の返済と画面の整理
