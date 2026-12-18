@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.example.salesmanagement.sales.domain.十一位以下の集計;
 import com.example.salesmanagement.sales.domain.集計期間;
 import com.example.salesmanagement.sales.domain.顧客の購入状況;
+import com.example.salesmanagement.sales.domain.表の顧客の内訳;
 import com.example.salesmanagement.sales.domain.顧客別の購入実績;
 import com.example.salesmanagement.sales.domain.顧客別の購入実績の一覧;
 import com.example.salesmanagement.sales.domain.顧客紐づけの実績;
@@ -75,7 +76,7 @@ class 顧客別の応答Test {
     void 初めて購入の行は_期間に初めて購入した人数を出し_0人でも出す() {
         顧客別の応答 応答 = 応答にする(番号 -> Optional.empty(), new 十一位以下の集計(2, 1728, 3));
         顧客の購入状況 なし = new 顧客の購入状況(紐づけ, 紐づけ, new 顧客別の購入実績の一覧(List.of(new 顧客別の購入実績(顧客, 864, 1))),
-                new 十一位以下の集計(0, 0, 0), 0, 0);
+                new 十一位以下の集計(0, 0, 0), new 表の顧客の内訳(0, 0));
 
         assertThat(応答.first()).contains(new 顧客別の応答.初めて購入の行("期間に初めて購入 2 人"));
         assertThat(顧客別の応答.から(なし, 番号 -> Optional.empty(), 期間).first())
@@ -84,21 +85,21 @@ class 顧客別の応答Test {
 
     @Test
     void 顧客がいなければ_初めて購入の行は出さない() {
-        顧客の購入状況 状況 = new 顧客の購入状況(紐づけ, 紐づけ, new 顧客別の購入実績の一覧(List.of()), new 十一位以下の集計(0, 0, 0), 0, 0);
+        顧客の購入状況 状況 = new 顧客の購入状況(紐づけ, 紐づけ, new 顧客別の購入実績の一覧(List.of()), new 十一位以下の集計(0, 0, 0), new 表の顧客の内訳(0, 0));
 
         assertThat(顧客別の応答.から(状況, 番号 -> Optional.empty(), 期間).first()).isEmpty();
     }
 
     @Test
     void 顧客がいなければ_繰り返し購入の行は出さない() {
-        顧客の購入状況 状況 = new 顧客の購入状況(紐づけ, 紐づけ, new 顧客別の購入実績の一覧(List.of()), new 十一位以下の集計(0, 0, 0), 0, 0);
+        顧客の購入状況 状況 = new 顧客の購入状況(紐づけ, 紐づけ, new 顧客別の購入実績の一覧(List.of()), new 十一位以下の集計(0, 0, 0), new 表の顧客の内訳(0, 0));
 
         assertThat(顧客別の応答.から(状況, 番号 -> Optional.empty(), 期間).repeat()).isEmpty();
     }
 
     @Test
     void 顧客がいなければ_紐づけ済みの計は出さない() {
-        顧客の購入状況 状況 = new 顧客の購入状況(紐づけ, 紐づけ, new 顧客別の購入実績の一覧(List.of()), new 十一位以下の集計(0, 0, 0), 0, 0);
+        顧客の購入状況 状況 = new 顧客の購入状況(紐づけ, 紐づけ, new 顧客別の購入実績の一覧(List.of()), new 十一位以下の集計(0, 0, 0), new 表の顧客の内訳(0, 0));
 
         assertThat(顧客別の応答.から(状況, 番号 -> Optional.empty(), 期間).linkedTotal()).isEmpty();
     }
@@ -107,8 +108,8 @@ class 顧客別の応答Test {
     void 顧客に紐づかない販売は_件数だけが正でも_金額だけが正でも出す() {
         顧客紐づけの実績 件数だけ = new 顧客紐づけの実績(3, 1, 3000, 3000);
         顧客紐づけの実績 金額だけ = new 顧客紐づけの実績(1, 1, 3000, 2864);
-        顧客の購入状況 件数だけの状況 = new 顧客の購入状況(件数だけ, 件数だけ, new 顧客別の購入実績の一覧(List.of()), new 十一位以下の集計(0, 0, 0), 0, 0);
-        顧客の購入状況 金額だけの状況 = new 顧客の購入状況(金額だけ, 金額だけ, new 顧客別の購入実績の一覧(List.of()), new 十一位以下の集計(0, 0, 0), 0, 0);
+        顧客の購入状況 件数だけの状況 = new 顧客の購入状況(件数だけ, 件数だけ, new 顧客別の購入実績の一覧(List.of()), new 十一位以下の集計(0, 0, 0), new 表の顧客の内訳(0, 0));
+        顧客の購入状況 金額だけの状況 = new 顧客の購入状況(金額だけ, 金額だけ, new 顧客別の購入実績の一覧(List.of()), new 十一位以下の集計(0, 0, 0), new 表の顧客の内訳(0, 0));
 
         assertThat(顧客別の応答.から(件数だけの状況, 番号 -> Optional.empty(), 期間).unlinked())
                 .contains(new 顧客別の応答.未紐づけの行(2, 0));
@@ -119,8 +120,8 @@ class 顧客別の応答Test {
     @Test
     void 顧客に紐づかない販売があれば_件数と金額を出し_なければ出さない() {
         顧客紐づけの実績 匿名あり = new 顧客紐づけの実績(3, 1, 3000, 864);
-        顧客の購入状況 あり = new 顧客の購入状況(匿名あり, 匿名あり, new 顧客別の購入実績の一覧(List.of()), new 十一位以下の集計(0, 0, 0), 0, 0);
-        顧客の購入状況 なし = new 顧客の購入状況(紐づけ, 紐づけ, new 顧客別の購入実績の一覧(List.of()), new 十一位以下の集計(0, 0, 0), 0, 0);
+        顧客の購入状況 あり = new 顧客の購入状況(匿名あり, 匿名あり, new 顧客別の購入実績の一覧(List.of()), new 十一位以下の集計(0, 0, 0), new 表の顧客の内訳(0, 0));
+        顧客の購入状況 なし = new 顧客の購入状況(紐づけ, 紐づけ, new 顧客別の購入実績の一覧(List.of()), new 十一位以下の集計(0, 0, 0), new 表の顧客の内訳(0, 0));
 
         assertThat(顧客別の応答.から(あり, 番号 -> Optional.empty(), 期間).unlinked())
                 .contains(new 顧客別の応答.未紐づけの行(2, 2136));
@@ -131,7 +132,7 @@ class 顧客別の応答Test {
     void 比べ方の文言は_期間の種類で前週_前月_前期に変わり_比べられない理由で出し分ける(
             集計期間 期間, 顧客紐づけの実績 今期, 顧客紐づけの実績 前期, String 期待) {
         顧客の購入状況 状況 = new 顧客の購入状況(今期, 前期,
-                new 顧客別の購入実績の一覧(List.of(new 顧客別の購入実績(顧客, 864, 1))), new 十一位以下の集計(0, 0, 0), 0, 0);
+                new 顧客別の購入実績の一覧(List.of(new 顧客別の購入実績(顧客, 864, 1))), new 十一位以下の集計(0, 0, 0), new 表の顧客の内訳(0, 0));
 
         assertThat(顧客別の応答.から(状況, 番号 -> Optional.empty(), 期間).countChange()).isEqualTo(期待);
     }
@@ -151,7 +152,7 @@ class 顧客別の応答Test {
     }
     private static 顧客別の応答 応答にする(顧客の氏名の照会 氏名, 十一位以下の集計 十一位以下) {
         顧客の購入状況 状況 = new 顧客の購入状況(紐づけ, 紐づけ,
-                new 顧客別の購入実績の一覧(List.of(new 顧客別の購入実績(顧客, 864, 1))), 十一位以下, 1, 2);
+                new 顧客別の購入実績の一覧(List.of(new 顧客別の購入実績(顧客, 864, 1))), 十一位以下, new 表の顧客の内訳(1, 1 + Math.min(1, 十一位以下.人数())));
         return 顧客別の応答.から(状況, 氏名, 期間);
     }
 }
