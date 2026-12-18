@@ -4,7 +4,7 @@ title: "IT17 完了報告書 - 顧客別の表の返済と画面の整理"
 description: "IT17（Bolt 72-1〜74-1）の達成状況、品質の指標、レビューの結果、計画との差、残っている課題。"
 tags: [report, it17]
 status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-18T05:56:27Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-18T06:01:29Z }
 sources:
   - id: iteration-plan-17
     resource: /development/iteration_plan-17.md
@@ -51,7 +51,7 @@ IT16 の持ち越し M1〜M4・M6・M13 と、H3 の画面の一文は、すべ�
 | :--- | :--- |
 | ゲート（`check`・`e2eTest`・`postgresTest`・`guidedTour`） | 成功 |
 | SonarQube の Quality Gate | PASS（新しいコードのカバレッジ 95.0%、重複 0.0%、新しい指摘 0） |
-| CI（GitHub Actions） | {{CI}} |
+| CI（GitHub Actions） | テストと静的解析・E2E・PostgreSQL の検証・依存の脆弱性の検査は success（a1a9ec1b）。「設計ドキュメントの生成」と、途中の push（75e8abaa）は、Maven Central の依存の取得で失敗した（a1a9ec1b は 429 Too Many Requests） |
 | OKF | ERROR 0 / WARN 16（既存） |
 
 ## レビューの結果
