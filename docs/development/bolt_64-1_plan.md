@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 64-1 ステップ計画 - テストと構造の返済（L4 残り・L5・L6・M7 #5）"
 description: "IT14 の Bolt 64-1。IT12・IT13 のレビューで持ち越したテストと構造の指摘を返す。画面の振る舞いは変えず、テストで固定する。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T23:30:51Z }
 sources:
   - id: iteration-plan-14
@@ -15,6 +15,8 @@ sources:
   - id: review-13
     resource: /review/sales-management_it13_review_20261217.md
     title: "IT13 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-18T00:01:29Z }
 ---
 
 # Bolt 64-1 ステップ計画 - テストと構造の返済

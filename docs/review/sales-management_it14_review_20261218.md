@@ -3,12 +3,14 @@ type: Report
 title: "IT14 コードレビュー - 「11 位以下」の行、紐づけ率の言葉の整理、持ち越しの返済"
 description: "IT14（Bolt 63-1〜65-1）の 5 視点（プログラマー・テスター・アーキテクト・テクニカルライター・ユーザー代表）のレビューの統合結果と、対応の方針。"
 tags: [review, it14]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T23:44:47Z }
 sources:
   - id: iteration-plan-14
     resource: /development/iteration_plan-14.md
     title: "IT14 Bolt 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-18T00:01:29Z }
 ---
 
 # IT14 コードレビュー

@@ -20,6 +20,7 @@ sources:
     title: "IT13 完了報告書"
 verified:
   - { by: human:k2works, at: 2026-12-17T10:18:39Z }
+  - { by: human:k2works, at: 2026-12-18T00:01:29Z }
 ---
 
 # IT14 Bolt 計画 - 持ち越しの返済と見え方の整理（US-21 の仕上げ）

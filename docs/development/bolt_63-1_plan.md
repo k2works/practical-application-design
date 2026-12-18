@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 63-1 ステップ計画 - 顧客別の表の「11 位以下」の行"
 description: "IT14 の Bolt 63-1。顧客別の購入実績の表に、上位 10 人に入らなかった顧客の人数と合計金額の行を足す。読み取りだけで、表の形は変えない。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T23:22:11Z }
 sources:
   - id: iteration-plan-14
@@ -12,6 +12,8 @@ sources:
   - id: review-12
     resource: /review/sales-management_it12_review_20261217.md
     title: "IT12 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-18T00:01:29Z }
 ---
 
 # Bolt 63-1 ステップ計画 - 顧客別の表の「11 位以下」の行

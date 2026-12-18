@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 65-1 ステップ計画 - 専務の確認用の一覧と、設計への反映"
 description: "IT14 の Bolt 65-1。専務の確認事項（Q21〜Q40）を 1 枚の確認用の一覧にまとめ、実機の確認と一緒に依頼できるようにする。IT14 の実装を設計に反映する。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T23:32:01Z }
 sources:
   - id: iteration-plan-14
@@ -12,6 +12,8 @@ sources:
   - id: retrospective-13
     resource: /development/retrospective-13.md
     title: "IT13 ふりかえり"
+verified:
+  - { by: human:k2works, at: 2026-12-18T00:01:29Z }
 ---
 
 # Bolt 65-1 ステップ計画 - 専務の確認用の一覧と、設計への反映

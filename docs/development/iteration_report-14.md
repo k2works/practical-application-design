@@ -3,7 +3,7 @@ type: Report
 title: "IT14 完了報告書 - 「11 位以下」の行、紐づけ率の言葉の整理、持ち越しの返済"
 description: "IT14（Bolt 63-1〜65-1）の達成状況、品質の指標、レビューの結果、計画との差、残っている課題。"
 tags: [report, it14]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T23:44:47Z }
 sources:
   - id: iteration-plan-14
@@ -15,6 +15,8 @@ sources:
   - id: it14-review
     resource: /review/sales-management_it14_review_20261218.md
     title: "IT14 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-18T00:01:29Z }
 ---
 
 # IT14 完了報告書 - 「11 位以下」の行、紐づけ率の言葉の整理、持ち越しの返済

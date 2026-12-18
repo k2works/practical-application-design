@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 63-2 ステップ計画 - 紐づけ率の増減の言葉と、比べられない理由の整理"
 description: "IT14 の Bolt 63-2。紐づけ率の「前週比 +50 ポイント」を、売上の「前週比」と読み違えない言葉にし、比べられない理由を、今期の率が出せない場合と前の期間の率が出せない場合に分ける。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T23:26:10Z }
 sources:
   - id: iteration-plan-14
@@ -15,6 +15,8 @@ sources:
   - id: retrospective-13
     resource: /development/retrospective-13.md
     title: "IT13 ふりかえり"
+verified:
+  - { by: human:k2works, at: 2026-12-18T00:01:29Z }
 ---
 
 # Bolt 63-2 ステップ計画 - 紐づけ率の増減の言葉と、比べられない理由の整理
