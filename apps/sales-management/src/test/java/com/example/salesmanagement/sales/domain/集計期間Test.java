@@ -6,6 +6,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.example.salesmanagement.shared.業務ルール違反;
 import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.ParameterizedTest;
 
 /** 売上を見る期間。日・週（月曜始まり）・月・任意。前期は、直前の同じ長さの期間（IT5 Q6）。 */
 class 集計期間Test {
@@ -168,5 +170,19 @@ class 集計期間Test {
         assertThat(前.日数()).isEqualTo(31);
         assertThat(前.開始()).isEqualTo(LocalDate.of(2030, 3, 1));
         assertThat(前.終了()).isEqualTo(LocalDate.of(2030, 3, 31));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "2044-11-30, 2044-11-30, false",
+        "2044-12-01, 2044-12-01, true",
+        "2044-11-30, 2044-12-01, true",
+        "2044-12-31, 2045-01-01, true",
+        "2045-01-01, 2045-01-01, false",
+        "2044-01-01, 2044-11-30, false",
+        "2044-11-01, 2045-01-31, true"
+    })
+    void 期間に12月の日が1日でもあれば_12月を含む(LocalDate 開始, LocalDate 終了, boolean 含む) {
+        assertThat(集計期間.任意(開始, 終了).十二月を含む()).isEqualTo(含む);
     }
 }

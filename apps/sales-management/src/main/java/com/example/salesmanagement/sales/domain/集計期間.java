@@ -3,6 +3,7 @@ package com.example.salesmanagement.sales.domain;
 import com.example.salesmanagement.shared.業務ルール違反;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.Month;
 import java.time.temporal.ChronoUnit;
 import java.time.temporal.TemporalAdjusters;
 import org.jmolecules.ddd.annotation.ValueObject;
@@ -84,6 +85,14 @@ public record 集計期間(LocalDate 開始, LocalDate 終了) {
             return "前週";
         }
         return 月である() ? "前月" : "前期";
+    }
+
+    /**
+     * 期間に 12 月の日が 1 日でもあるか。歳暮の大口の注文で、顧客別の表が偏ることを画面で伝える（US-21）。
+     * 期間は 366 日までなので、開始の年の 12 月 1 日が終了以前なら、12 月の日がある。
+     */
+    public boolean 十二月を含む() {
+        return !LocalDate.of(開始.getYear(), Month.DECEMBER, 1).isAfter(終了);
     }
 
     private boolean 日である() {

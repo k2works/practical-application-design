@@ -34,7 +34,8 @@ public record 顧客別の応答(
         Optional<十一位以下の行> belowTop,
         Optional<紐づけ済みの計の行> linkedTotal,
         Optional<繰り返し購入の行> repeat,
-        Optional<初めて購入の行> first) {
+        Optional<初めて購入の行> first,
+        boolean december) {
 
     private static final String 氏名なし = "（氏名なし）";
 
@@ -84,7 +85,8 @@ public record 顧客別の応答(
                 十一位以下の行(状況.十一位以下()),
                 紐づけ済みの計の行(状況.紐づけ済みの合計()),
                 繰り返し購入の行(状況.繰り返し購入の集計()),
-                初めて購入の行(状況.初めて購入した顧客の集計()));
+                初めて購入の行(状況.初めて購入した顧客の集計()),
+                期間.十二月を含む());
     }
 
     private static Optional<未紐づけの行> 未紐づけの行(顧客紐づけの実績 紐づけ) {

@@ -123,6 +123,7 @@ class 売上画面の顧客別Test {
                 .andExpect(content().string(Matchers.containsString("紐づけ済み 計 12 人")))
                 .andExpect(content().string(Matchers.containsString("計 10,368 円")))
                 .andExpect(content().string(Matchers.containsString("計 12 回")))
+                .andExpect(content().string(Matchers.containsString("data-note=\"below-top\"")))
                 .andExpect(content().string(Matchers.containsString("表に出る顧客すべての合計です")))
                 .andExpect(content().string(Matchers.containsString("同じか、それより大きくなります")))
                 .andReturn().getResponse().getContentAsString();
@@ -297,6 +298,40 @@ class 売上画面の顧客別Test {
                 .andExpect(content().string(Matchers.containsString("2 回")))
                 .andExpect(content().string(Matchers.containsString("864 円")))
                 .andExpect(content().string(Matchers.containsString("1 回")));
+    }
+
+    private static final String 歳暮の一言 = "12 月は歳暮の大口の注文が上位に並びます";
+
+    @Test
+    void 十二月の期間は_歳暮の一言と_行ごとの注記が出る() throws Exception {
+        LocalDate 日 = LocalDate.of(2049, 12, 5);
+        販売の仕込み.顧客つきで仕込む(jdbc, 商品を登録する(), 日.atTime(10, 0), 顧客を登録する("歳暮 " + UUID.randomUUID()));
+
+        mockMvc.perform(get("/sales-dashboard").param("unit", "day").param("date", 日.toString()))
+                .andExpect(content().string(Matchers.containsString(歳暮の一言)))
+                .andExpect(content().string(Matchers.containsString("data-note=\"linked-total\"")))
+                .andExpect(content().string(Matchers.containsString("data-note=\"repeat\"")))
+                .andExpect(content().string(Matchers.containsString("data-note=\"first\"")))
+                .andExpect(content().string(Matchers.containsString("使い始めて数か月は、多くの人が「初めて」と出ます")))
+                .andExpect(content().string(Matchers.not(Matchers.containsString("data-note=\"below-top\""))));
+    }
+
+    @Test
+    void 十二月でも顧客がいなければ_歳暮の一言は出ない() throws Exception {
+        mockMvc.perform(get("/sales-dashboard").param("unit", "day").param("date", "2049-12-06"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.not(Matchers.containsString(歳暮の一言))))
+                .andExpect(content().string(Matchers.not(Matchers.containsString("data-note="))));
+    }
+
+    @Test
+    void 十二月を含まない期間は_歳暮の一言が出ない() throws Exception {
+        LocalDate 日 = LocalDate.of(2049, 11, 5);
+        販売の仕込み.顧客つきで仕込む(jdbc, 商品を登録する(), 日.atTime(10, 0), 顧客を登録する("平月 " + UUID.randomUUID()));
+
+        mockMvc.perform(get("/sales-dashboard").param("unit", "day").param("date", 日.toString()))
+                .andExpect(content().string(Matchers.containsString("data-note=\"repeat\"")))
+                .andExpect(content().string(Matchers.not(Matchers.containsString(歳暮の一言))));
     }
 
     private String 顧客を登録する(String 氏名) {
