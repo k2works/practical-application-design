@@ -1,0 +1,31 @@
+package com.example.salesmanagement.sales.domain;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+
+/**
+ * 上位に入らなかった顧客の集計（US-21）。顧客は、取り消したあとの購入金額が 0 円より大きい人だけなので、
+ * 人数が 1 人以上なら合計金額は 1 円以上、人数が 0 人なら合計金額も 0 円（IT14 L3）。
+ */
+class 十一位以下の集計Test {
+
+    @Test
+    void 顧客がいなければ_行を出さない() {
+        assertThat(new 十一位以下の集計(0, 0).あるか()).isFalse();
+    }
+
+    @Test
+    void 顧客がいれば_行を出す() {
+        assertThat(new 十一位以下の集計(2, 1728).あるか()).isTrue();
+    }
+
+    @ParameterizedTest(name = "人数 {0}・合計金額 {1} は作れない")
+    @CsvSource({"-1, 0", "0, 1", "0, -1", "1, 0", "2, -864"})
+    void 人数と合計金額が食い違う値は_作れない(long 人数, long 合計金額) {
+        assertThatThrownBy(() -> new 十一位以下の集計(人数, 合計金額)).isInstanceOf(IllegalArgumentException.class);
+    }
+}

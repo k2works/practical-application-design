@@ -3,7 +3,7 @@ type: Plan
 title: "IT15 Bolt 計画 - 見え方の仕上げと型の返済（US-21 の仕上げ）"
 description: "IT15（2027-08-26〜09-08）で、顧客別の表の「11 位以下」の行に回数と平均、紐づけ済み全体の合計の行を足し、紐づけ率の比べ方を型で保証し、IT14 のレビューの持ち越しを返す。表の形・外部連携の変更はない。"
 tags: [plan, iteration, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-18T00:07:21Z }
 sources:
   - id: release-plan
@@ -18,6 +18,8 @@ sources:
   - id: report-14
     resource: /development/iteration_report-14.md
     title: "IT14 完了報告書"
+verified:
+  - { by: human:k2works, at: 2026-12-18T00:32:55Z }
 ---
 
 # IT15 Bolt 計画 - 見え方の仕上げと型の返済（US-21 の仕上げ）

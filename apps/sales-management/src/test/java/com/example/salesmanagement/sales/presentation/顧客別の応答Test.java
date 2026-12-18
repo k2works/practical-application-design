@@ -13,7 +13,11 @@ import com.example.salesmanagement.shared.顧客番号;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 /**
  * 売上の画面に出す、顧客別の応答の組み立て（US-21）。氏名は、画面に出すためだけに窓口から引く。引けない顧客は
@@ -43,18 +47,49 @@ class 顧客別の応答Test {
     void 十一位以下がなければ_行を出さない() {
         顧客別の応答 応答 = 応答にする(番号 -> Optional.empty(), new 十一位以下の集計(0, 0));
 
-        assertThat(応答.hasBelowTop()).isFalse();
+        assertThat(応答.belowTop()).isEmpty();
     }
 
     @Test
     void 十一位以下は_上位の件数の次の順位から始め_人数と合計金額だけを出す() {
         顧客別の応答 応答 = 応答にする(番号 -> Optional.empty(), new 十一位以下の集計(2, 1728));
 
-        assertThat(応答.hasBelowTop()).isTrue();
-        assertThat(応答.belowTopLabel()).isEqualTo("11 位以下 2 人");
-        assertThat(応答.belowTopAmount()).isEqualTo(1728);
+        assertThat(応答.belowTop()).contains(new 顧客別の応答.十一位以下の行("11 位以下 2 人", 1728));
     }
 
+    @Test
+    void 顧客に紐づかない販売があれば_件数と金額を出し_なければ出さない() {
+        顧客紐づけの実績 匿名あり = new 顧客紐づけの実績(3, 1, 3000, 864);
+        顧客の購入状況 あり = new 顧客の購入状況(匿名あり, 匿名あり, new 顧客別の購入実績の一覧(List.of()), new 十一位以下の集計(0, 0));
+        顧客の購入状況 なし = new 顧客の購入状況(紐づけ, 紐づけ, new 顧客別の購入実績の一覧(List.of()), new 十一位以下の集計(0, 0));
+
+        assertThat(顧客別の応答.から(あり, 番号 -> Optional.empty(), 期間).unlinked())
+                .contains(new 顧客別の応答.未紐づけの行(2, 2136));
+        assertThat(顧客別の応答.から(なし, 番号 -> Optional.empty(), 期間).unlinked()).isEmpty();
+    }
+    @ParameterizedTest(name = "{0} の件数の比べ方は「{3}」")
+    @MethodSource("比べ方の文言の表")
+    void 比べ方の文言は_期間の種類で前週_前月_前期に変わり_比べられない理由で出し分ける(
+            集計期間 期間, 顧客紐づけの実績 今期, 顧客紐づけの実績 前期, String 期待) {
+        顧客の購入状況 状況 = new 顧客の購入状況(今期, 前期,
+                new 顧客別の購入実績の一覧(List.of(new 顧客別の購入実績(顧客, 864, 1))), new 十一位以下の集計(0, 0));
+
+        assertThat(顧客別の応答.から(状況, 番号 -> Optional.empty(), 期間).countChange()).isEqualTo(期待);
+    }
+
+    static Stream<Arguments> 比べ方の文言の表() {
+        顧客紐づけの実績 五十パーセント = new 顧客紐づけの実績(2, 1, 2000, 1000);
+        顧客紐づけの実績 全部 = new 顧客紐づけの実績(2, 2, 2000, 2000);
+        顧客紐づけの実績 販売なし = new 顧客紐づけの実績(0, 0, 0, 0);
+        LocalDate 日 = LocalDate.of(2030, 4, 3);
+        return Stream.of(
+                Arguments.of(集計期間.日(日), 全部, 五十パーセント, "前週との差 +50 ポイント（前週 50%、1 / 2 件）"),
+                Arguments.of(集計期間.週(日), 五十パーセント, 全部, "前週との差 -50 ポイント（前週 100%、2 / 2 件）"),
+                Arguments.of(集計期間.月(日), 全部, 販売なし, "前月との差 なし（前月の紐づけ率を出せません）"),
+                Arguments.of(集計期間.任意(日, 日.plusDays(2)), 全部, 販売なし, "前期との差 なし（前期の紐づけ率を出せません）"),
+                Arguments.of(集計期間.月(日), 販売なし, 全部, "前月との差 なし（この期間の紐づけ率を出せません）"),
+                Arguments.of(集計期間.日(日), 販売なし, 販売なし, "前週との差 なし（この期間の紐づけ率を出せません）"));
+    }
     private static 顧客別の応答 応答にする(顧客の氏名の照会 氏名, 十一位以下の集計 十一位以下) {
         顧客の購入状況 状況 = new 顧客の購入状況(紐づけ, 紐づけ,
                 new 顧客別の購入実績の一覧(List.of(new 顧客別の購入実績(顧客, 864, 1))), 十一位以下);

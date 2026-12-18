@@ -2,6 +2,7 @@ package com.example.salesmanagement.sales.presentation;
 
 import com.example.salesmanagement.sales.domain.紐づけ率の増減;
 import com.example.salesmanagement.sales.domain.十一位以下の集計;
+import com.example.salesmanagement.sales.domain.比べた結果;
 import com.example.salesmanagement.sales.domain.比べられない理由;
 import com.example.salesmanagement.sales.domain.集計期間;
 import com.example.salesmanagement.sales.domain.顧客の購入状況;
@@ -26,12 +27,8 @@ public record 顧客別の応答(
         String countChange,
         String amountChange,
         List<行> rows,
-        boolean hasUnlinked,
-        long unlinkedCount,
-        long unlinkedAmount,
-        boolean hasBelowTop,
-        String belowTopLabel,
-        long belowTopAmount) {
+        Optional<未紐づけの行> unlinked,
+        Optional<十一位以下の行> belowTop) {
 
     private static final String 氏名なし = "（氏名なし）";
 
@@ -43,6 +40,14 @@ public record 顧客別の応答(
     public record 行(int rank, String customerNumber, String name, long amount, long count) {
     }
 
+    /** 顧客に紐づかない（匿名の）販売の件数と金額。上位の表の外に出す。 */
+    public record 未紐づけの行(long count, long amount) {
+    }
+
+    /** 上位に入らなかった顧客の見出し（例：11 位以下 2 人）と合計金額。氏名・顧客番号は持たない。 */
+    public record 十一位以下の行(String label, long amount) {
+    }
+
     static 顧客別の応答 から(顧客の購入状況 状況, 顧客の氏名の照会 氏名, 集計期間 期間) {
         顧客紐づけの実績 紐づけ = 状況.紐づけ();
         紐づけ率の増減 増減 = 状況.増減();
@@ -50,19 +55,25 @@ public record 顧客別の応答(
         return new 顧客別の応答(
                 率の表示(紐づけ.件数の率(), 紐づけ.紐づけた販売件数(), 紐づけ.販売件数(), " 件"),
                 率の表示(紐づけ.金額の率(), 紐づけ.紐づけた金額(), 紐づけ.金額(), " 円"),
-                比べ方の表示(期間, 増減.件数の増減(), 増減.件数の比べられない理由(),
+                比べ方の表示(期間, 増減.件数の比べた結果(),
                         前の期間の説明(期間, 状況.前期の紐づけ().件数の率(),
                                 件数の表示(状況.前期の紐づけ().紐づけた販売件数(), 状況.前期の紐づけ().販売件数(), " 件"))),
-                比べ方の表示(期間, 増減.金額の増減(), 増減.金額の比べられない理由(),
+                比べ方の表示(期間, 増減.金額の比べた結果(),
                         前の期間の説明(期間, 状況.前期の紐づけ().金額の率(),
                                 件数の表示(状況.前期の紐づけ().紐づけた金額(), 状況.前期の紐づけ().金額(), " 円"))),
                 IntStream.range(0, 上位.size()).mapToObj(添字 -> 行にする(添字 + 1, 上位.get(添字), 氏名)).toList(),
-                紐づけ.未紐づけの件数() > 0 || 紐づけ.未紐づけの金額() > 0,
-                紐づけ.未紐づけの件数(),
-                紐づけ.未紐づけの金額(),
-                状況.十一位以下().あるか(),
-                十一位以下の表示(状況.十一位以下()),
-                状況.十一位以下().合計金額());
+                未紐づけの行(紐づけ),
+                十一位以下の行(状況.十一位以下()));
+    }
+
+    private static Optional<未紐づけの行> 未紐づけの行(顧客紐づけの実績 紐づけ) {
+        return 紐づけ.未紐づけの件数() > 0 || 紐づけ.未紐づけの金額() > 0
+                ? Optional.of(new 未紐づけの行(紐づけ.未紐づけの件数(), 紐づけ.未紐づけの金額()))
+                : Optional.empty();
+    }
+
+    private static Optional<十一位以下の行> 十一位以下の行(十一位以下の集計 集計) {
+        return 集計.あるか() ? Optional.of(new 十一位以下の行(十一位以下の表示(集計), 集計.合計金額())) : Optional.empty();
     }
 
     /** 例：11 位以下 2 人。見出しの順位は、上位の件数から作る。氏名・顧客番号は出さない。 */
@@ -86,10 +97,11 @@ public record 顧客別の応答(
      * 例：前週との差 +7 ポイント（前週 55%、11 / 20 件）。売上の「前週比」（割合）と区別するため、率の差は「との差」と書く。
      * 前の期間の件数も並べる（件数が少ないと、率は大きく振れる）。比べられないときは、理由を伝える。
      */
-    private static String 比べ方の表示(
-            集計期間 期間, Optional<BigDecimal> 増減, Optional<比べられない理由> 理由, String 前の期間の説明) {
-        return 増減.map(差 -> 期間.差の名前() + " " + 符号つき(差) + " ポイント（" + 前の期間の説明 + "）")
-                .orElseGet(() -> 期間.差の名前() + " なし（" + 理由の説明(期間, 理由.orElseThrow()) + "）");
+    private static String 比べ方の表示(集計期間 期間, 比べた結果 結果, String 前の期間の説明) {
+        return switch (結果) {
+            case 比べた結果.比べられた 比べた -> 期間.差の名前() + " " + 符号つき(比べた.差()) + " ポイント（" + 前の期間の説明 + "）";
+            case 比べた結果.比べられない 比べない -> 期間.差の名前() + " なし（" + 理由の説明(期間, 比べない.理由()) + "）";
+        };
     }
 
     private static String 前の期間の説明(集計期間 期間, Optional<BigDecimal> 前の率, String 前の件数) {

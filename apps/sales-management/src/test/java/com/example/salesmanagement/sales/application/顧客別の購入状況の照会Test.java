@@ -14,6 +14,7 @@ import com.example.salesmanagement.product.domain.商品区分;
 import com.example.salesmanagement.product.domain.商品名;
 import com.example.salesmanagement.product.domain.温度帯;
 import com.example.salesmanagement.product.domain.税の扱い;
+import com.example.salesmanagement.sales.domain.比べた結果;
 import com.example.salesmanagement.sales.domain.集計期間;
 import com.example.salesmanagement.sales.domain.顧客別の購入実績の一覧;
 import com.example.salesmanagement.sales.domain.顧客の購入状況;
@@ -68,7 +69,7 @@ class 顧客別の購入状況の照会Test {
 
         assertThat(状況.紐づけ().件数の率()).contains(new BigDecimal("100.0"));
         assertThat(状況.前期の紐づけ().件数の率()).contains(new BigDecimal("50.0"));
-        assertThat(状況.増減().件数の増減()).contains(new BigDecimal("50.0"));
+        assertThat(状況.増減().件数の比べた結果()).isEqualTo(new 比べた結果.比べられた(new BigDecimal("50.0")));
     }
 
     @Test
