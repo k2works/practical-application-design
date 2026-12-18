@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 76-1 ステップ計画 - 「初めて」の SQL の比較と、稼働後に確かめる手順（IT17 M7・M8）"
 description: "IT18 の Bolt 76-1。「初めて」の数え方の SQL を 2 通り比べて速い方にし、稼働後に行数と表示時間を確かめる手順を運用の文書に書く。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-18T10:58:01Z }
 sources:
   - id: iteration-plan-18
@@ -12,6 +12,8 @@ sources:
   - id: review-17
     resource: /review/sales-management_it17_review_20261218.md
     title: "IT17 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-18T11:51:43Z }
 ---
 
 # Bolt 76-1 ステップ計画 - SQL の比較と確かめる手順

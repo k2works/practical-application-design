@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 77-1 ステップ計画 - テストと型の低の持ち越し（IT17）"
 description: "IT18 の Bolt 77-1。IT17 のレビューの、テストと型の低の指摘を返す。画面の表示は変えない。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-18T11:11:00Z }
 sources:
   - id: iteration-plan-18
@@ -12,6 +12,8 @@ sources:
   - id: review-17
     resource: /review/sales-management_it17_review_20261218.md
     title: "IT17 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-18T11:51:43Z }
 ---
 
 # Bolt 77-1 ステップ計画 - テストと型の低

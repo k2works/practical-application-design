@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 75-1 ステップ計画 - 使い始めの日の表示（IT17 H2）"
 description: "IT18 の Bolt 75-1。直営小売の最初の売上日を読み、売上ダッシュボードの「期間に初めて購入」の下の文に出す。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-18T10:49:20Z }
 sources:
   - id: iteration-plan-18
@@ -12,6 +12,8 @@ sources:
   - id: review-17
     resource: /review/sales-management_it17_review_20261218.md
     title: "IT17 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-18T11:51:43Z }
 ---
 
 # Bolt 75-1 ステップ計画 - 使い始めの日の表示

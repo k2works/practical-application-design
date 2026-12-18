@@ -3,7 +3,7 @@ type: Report
 title: "IT18 完了報告書 - 使い始めの日の表示と返済"
 description: "IT18（Bolt 75-1〜78-1）の達成状況、品質の指標、レビューの結果、計画との差、残っている課題。"
 tags: [report, it18]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-18T11:43:28Z }
 sources:
   - id: iteration-plan-18
@@ -15,6 +15,8 @@ sources:
   - id: it18-review
     resource: /review/sales-management_it18_review_20261218.md
     title: "IT18 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-18T11:51:43Z }
 ---
 
 # IT18 完了報告書 - 使い始めの日の表示と返済

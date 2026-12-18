@@ -3,12 +3,14 @@ type: Runbook
 title: "売上ダッシュボードの表示時間の確認手順"
 description: "稼働後に、売上データの行数と売上ダッシュボードの表示時間を確かめ、索引の追加を検討するかを判断する手順。"
 tags: [operation, performance]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-18T10:58:01Z }
 sources:
   - id: data-model
     resource: /design/data-model.md
     title: "データモデル設計 9 章"
+verified:
+  - { by: human:k2works, at: 2026-12-18T11:51:43Z }
 ---
 
 # 売上ダッシュボードの表示時間の確認手順

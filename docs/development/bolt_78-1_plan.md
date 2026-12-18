@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 78-1 ステップ計画 - 画面の低の持ち越し（IT17）"
 description: "IT18 の Bolt 78-1。顧客未紐づけの行を表の直下に置き、2 つの説明を短くし、12 月を含むキャプチャを足す。文は着手の前に承認を受ける（D3）。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-18T11:24:50Z }
 sources:
   - id: iteration-plan-18
@@ -12,6 +12,8 @@ sources:
   - id: review-17
     resource: /review/sales-management_it17_review_20261218.md
     title: "IT17 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-18T11:51:43Z }
 ---
 
 # Bolt 78-1 ステップ計画 - 画面の低

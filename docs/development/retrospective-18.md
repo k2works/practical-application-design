@@ -3,7 +3,7 @@ type: Report
 title: "IT18 ふりかえり"
 description: "IT18（US-21 の返済：使い始めの日の表示、SQL の比較、低の指摘）の Keep・Problem・Try と、次への引き継ぎ。"
 tags: [retrospective, it18]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-18T11:39:26Z }
 sources:
   - id: iteration-plan-18
@@ -12,6 +12,8 @@ sources:
   - id: it18-review
     resource: /review/sales-management_it18_review_20261218.md
     title: "IT18 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-18T11:51:43Z }
 ---
 
 # IT18 ふりかえり

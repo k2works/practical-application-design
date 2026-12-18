@@ -1,6 +1,15 @@
 # Docs Update Log
 
 ## 2026-12-18
+* **Update**: [release_plan](/development/release_plan.md) を更新（claude-code/claude-sonnet-5-5）
+* **Verification**: [iteration_report-18](/development/iteration_report-18.md) を human:k2works が検証
+* **Verification**: [retrospective-18](/development/retrospective-18.md) を human:k2works が検証
+* **Verification**: [sales-management_it18_review_20261218](/review/sales-management_it18_review_20261218.md) を human:k2works が検証
+* **Verification**: [sales_dashboard_check](/operation/sales_dashboard_check.md) を human:k2works が検証
+* **Verification**: [bolt_78-1_plan](/development/bolt_78-1_plan.md) を human:k2works が検証
+* **Verification**: [bolt_77-1_plan](/development/bolt_77-1_plan.md) を human:k2works が検証
+* **Verification**: [bolt_76-1_plan](/development/bolt_76-1_plan.md) を human:k2works が検証
+* **Verification**: [bolt_75-1_plan](/development/bolt_75-1_plan.md) を human:k2works が検証
 * **Update**: [iteration_report-18](/development/iteration_report-18.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [sales-management_it18_review_20261218](/review/sales-management_it18_review_20261218.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [retrospective-18](/development/retrospective-18.md) を更新（claude-code/claude-sonnet-5-5）

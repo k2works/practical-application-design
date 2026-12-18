@@ -3,12 +3,14 @@ type: Report
 title: "IT18 コードレビュー - 使い始めの日の表示と返済"
 description: "IT18（Bolt 75-1〜78-1）の 5 視点（プログラマー・テスター・アーキテクト・テクニカルライター・ユーザー代表）のレビューの統合結果と、対応の方針。"
 tags: [review, it18]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-18T11:39:26Z }
 sources:
   - id: iteration-plan-18
     resource: /development/iteration_plan-18.md
     title: "IT18 Bolt 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-18T11:51:43Z }
 ---
 
 # IT18 コードレビュー
