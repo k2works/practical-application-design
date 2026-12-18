@@ -96,7 +96,7 @@
       <p data-row="repeat" th:if="${customers.repeat().isPresent()}" th:text="${customers.repeat().get().label()}"></p>
       <p class="note" data-note="repeat" th:if="${customers.repeat().isPresent()}">紐づけ済みの顧客のうち、期間の購入回数が 2 回以上の人数です（同じ日に 2 回買った場合も 2 回と数えます。案内の来店回数とは数え方が違います）。</p>
       <p data-row="first" th:if="${customers.first().isPresent()}" th:text="${customers.first().get().label()}"></p>
-      <p class="note" data-note="first" th:if="${customers.first().isPresent()}">期間より前に購入がない顧客の人数です。会員になった日ではなく、売上の履歴で決めます（匿名で買っていた人が、初めて会員として買ったときも、数えます）。売上の記録は使い始めた日からしかないので、使い始めて数か月は、多くの人が「初めて」と出ます。</p>
+      <p class="note" data-note="first" th:if="${customers.first().isPresent()}" th:with="since=${customers.first().get().since()}">期間より前に購入がない顧客の人数です。会員になった日ではなく、売上の履歴で決めます（匿名で買っていた人が、初めて会員として買ったときも、数えます）。売上の記録は <span th:text="${since}" th:remove="tag"></span> からしかないので、その日に近い期間は、多くの人が「初めて」と出ます。</p>
       <p th:if="${customers.unlinked().isPresent()}" th:text="${'顧客未紐づけ：' + #numbers.formatInteger(customers.unlinked().get().count(), 1, 'COMMA') + ' 件・' + #numbers.formatInteger(customers.unlinked().get().amount(), 1, 'COMMA') + ' 円（顧客に紐づかない販売です。上位の表には含めません）'}"></p>
       <p class="note">購入金額の大きい順（同額は回数の多い順、さらに同じなら顧客番号の順）に 10 人までを出します。氏名はこの画面だけに出し、CSV には出しません。</p>
       <h2>商品区分別</h2>

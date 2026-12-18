@@ -7,6 +7,7 @@ import com.example.salesmanagement.sales.domain.比べられない理由;
 import com.example.salesmanagement.sales.domain.紐づけ済みの合計;
 import com.example.salesmanagement.sales.domain.初めて購入した顧客の集計;
 import com.example.salesmanagement.sales.domain.繰り返し購入の集計;
+import com.example.salesmanagement.sales.domain.記録の開始日;
 import com.example.salesmanagement.sales.domain.集計期間;
 import com.example.salesmanagement.sales.domain.顧客の購入状況;
 import com.example.salesmanagement.sales.domain.顧客別の購入実績;
@@ -63,8 +64,8 @@ public record 顧客別の応答(
     public record 繰り返し購入の行(String label) {
     }
 
-    /** 期間に初めて購入した顧客の人数（例：期間に初めて購入 2 人）。 */
-    public record 初めて購入の行(String label) {
+    /** 期間に初めて購入した顧客の人数（例：期間に初めて購入 2 人）と、売上の記録の開始日（例：2027-01-05）。 */
+    public record 初めて購入の行(String label, String since) {
     }
 
     static 顧客別の応答 から(顧客の購入状況 状況, 顧客の氏名の照会 氏名, 集計期間 期間) {
@@ -85,7 +86,7 @@ public record 顧客別の応答(
                 十一位以下の行(状況.十一位以下()),
                 紐づけ済みの計の行(状況.紐づけ済みの合計()),
                 繰り返し購入の行(状況.繰り返し購入の集計()),
-                初めて購入の行(状況.初めて購入した顧客の集計()),
+                初めて購入の行(状況.初めて購入した顧客の集計(), 状況.開始日()),
                 期間.十二月を含む());
     }
 
@@ -111,10 +112,10 @@ public record 顧客別の応答(
                 "2 回以上購入 " + 桁区切り(集計.人数()) + " 人（紐づけ済みの " + 割合(率) + "%）"));
     }
 
-    private static Optional<初めて購入の行> 初めて購入の行(初めて購入した顧客の集計 集計) {
-        return 集計.あるか()
-                ? Optional.of(new 初めて購入の行("期間に初めて購入 " + 桁区切り(集計.人数()) + " 人"))
-                : Optional.empty();
+    /** 紐づけ済みの顧客がいれば、売上の行があるので、開始日もある。 */
+    private static Optional<初めて購入の行> 初めて購入の行(初めて購入した顧客の集計 集計, Optional<記録の開始日> 開始日) {
+        return 開始日.filter(日 -> 集計.あるか())
+                .map(開始 -> new 初めて購入の行("期間に初めて購入 " + 桁区切り(集計.人数()) + " 人", 開始.日().toString()));
     }
 
     /** 例：11 位以下 2 人。見出しの順位は、上位の件数から作る。氏名・顧客番号は出さない。 */

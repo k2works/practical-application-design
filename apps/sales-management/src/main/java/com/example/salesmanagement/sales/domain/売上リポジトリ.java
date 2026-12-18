@@ -1,6 +1,7 @@
 package com.example.salesmanagement.sales.domain;
 
 import java.time.LocalDate;
+import java.util.Optional;
 import org.jmolecules.ddd.annotation.Repository;
 
 /**
@@ -44,6 +45,9 @@ public interface 売上リポジトリ {
      * 初めては、会員になった日ではなく、売上の履歴で決める。該当する顧客がいなければ、どちらも 0。
      */
     表の顧客の内訳 直営小売の表の顧客の内訳(集計期間 期間);
+
+    /** 直営小売の売上の記録がある、最も早い売上日（US-21）。匿名の販売と、取り消した販売も含む。売上がなければ、ない。 */
+    Optional<記録の開始日> 直営小売の記録の開始日();
 
     /**
      * 店頭販売から起こした売上を、赤伝で打ち消す。元の売上は残し、金額と数量の符号を逆にした伝票を追記する。

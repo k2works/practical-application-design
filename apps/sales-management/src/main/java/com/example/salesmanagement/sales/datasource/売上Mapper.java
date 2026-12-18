@@ -27,6 +27,8 @@ public interface 売上Mapper {
 
     表の顧客の内訳の行 直営小売の表の顧客の内訳(@Param("開始") LocalDate 開始, @Param("終了") LocalDate 終了);
 
+    LocalDate 直営小売の記録の開始日();
+
     void 売上を登録する(@Param("行") 売上の行 行, @Param("操作者") String 操作者);
 
     void 明細を登録する(@Param("行") 売上明細の行 行, @Param("操作者") String 操作者);

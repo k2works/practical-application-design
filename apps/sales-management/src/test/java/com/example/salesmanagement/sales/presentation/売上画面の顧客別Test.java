@@ -40,6 +40,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 売上ダッシュボード（S-10）の、顧客紐づけ率と顧客別の購入実績の上位（US-21、Bolt 58-3）。
@@ -300,6 +301,19 @@ class 売上画面の顧客別Test {
                 .andExpect(content().string(Matchers.containsString("1 回")));
     }
 
+    @Test
+    @Transactional
+    void 初めて購入の説明に_売上の記録の開始日が出る() throws Exception {
+        String 商品 = 商品を登録する();
+        販売の仕込み.仕込む(jdbc, 商品, LocalDate.of(1900, 1, 5).atTime(10, 0));
+        LocalDate 日 = 重ならない日付.次();
+        販売の仕込み.顧客つきで仕込む(jdbc, 商品, 日.atTime(10, 0), 顧客を登録する("開始日 " + UUID.randomUUID()));
+
+        mockMvc.perform(get("/sales-dashboard").param("unit", "day").param("date", 日.toString()))
+                .andExpect(content().string(Matchers.containsString(
+                        "売上の記録は 1900-01-05 からしかないので、その日に近い期間は、多くの人が「初めて」と出ます。")));
+    }
+
     private static final String 歳暮の一言 = "12 月は歳暮の大口の注文が上位に並びます。固定客の動きは、12 月以外の月か、前の年の 12 月で見てください。";
 
     @Test
@@ -312,7 +326,6 @@ class 売上画面の顧客別Test {
                 .andExpect(content().string(Matchers.containsString("data-note=\"linked-total\"")))
                 .andExpect(content().string(Matchers.containsString("data-note=\"repeat\"")))
                 .andExpect(content().string(Matchers.containsString("data-note=\"first\"")))
-                .andExpect(content().string(Matchers.containsString("使い始めて数か月は、多くの人が「初めて」と出ます")))
                 .andExpect(content().string(Matchers.not(Matchers.containsString("data-note=\"below-top\""))));
     }
 

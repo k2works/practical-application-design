@@ -1,5 +1,6 @@
 package com.example.salesmanagement.sales.domain;
 
+import java.util.Optional;
 import org.jmolecules.ddd.annotation.ValueObject;
 
 /**
@@ -10,7 +11,7 @@ import org.jmolecules.ddd.annotation.ValueObject;
 @ValueObject
 public record 顧客の購入状況(
         顧客紐づけの実績 紐づけ, 顧客紐づけの実績 前期の紐づけ, 顧客別の購入実績の一覧 上位, 十一位以下の集計 十一位以下,
-        表の顧客の内訳 内訳) {
+        表の顧客の内訳 内訳, Optional<記録の開始日> 開始日) {
 
     /** 内訳の人数が、紐づけ済みの人数を超える状況は作れない（集計を作れることで確かめる）。 */
     public 顧客の購入状況 {

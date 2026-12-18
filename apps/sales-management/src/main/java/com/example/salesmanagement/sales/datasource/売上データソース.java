@@ -2,6 +2,7 @@ package com.example.salesmanagement.sales.datasource;
 
 import com.example.salesmanagement.sales.domain.十一位以下の集計;
 import com.example.salesmanagement.sales.domain.表の顧客の内訳;
+import com.example.salesmanagement.sales.domain.記録の開始日;
 import com.example.salesmanagement.sales.domain.売上;
 import com.example.salesmanagement.sales.domain.売上の伝票;
 import com.example.salesmanagement.sales.domain.売上リポジトリ;
@@ -21,6 +22,7 @@ import com.example.salesmanagement.shared.操作者の提供;
 import com.example.salesmanagement.shared.業務ルール違反;
 import com.example.salesmanagement.shared.顧客番号;
 import java.time.LocalDate;
+import java.util.Optional;
 import org.springframework.stereotype.Repository;
 
 /**
@@ -95,6 +97,11 @@ public class 売上データソース implements 売上リポジトリ {
     public 表の顧客の内訳 直営小売の表の顧客の内訳(集計期間 期間) {
         表の顧客の内訳の行 行 = mapper.直営小売の表の顧客の内訳(期間.開始(), 期間.終了());
         return new 表の顧客の内訳(行.二回以上(), 行.初めて());
+    }
+
+    @Override
+    public Optional<記録の開始日> 直営小売の記録の開始日() {
+        return Optional.ofNullable(mapper.直営小売の記録の開始日()).map(記録の開始日::new);
     }
 
     @Override
