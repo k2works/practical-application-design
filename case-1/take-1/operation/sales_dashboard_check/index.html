@@ -6426,6 +6426,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        記録
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -10737,7 +10748,7 @@
 <h2 id="_2">いつ確かめるか<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
 <ul>
 <li>稼働して 1 か月後。</li>
-<li>その後は、半年ごと。歳暮の後（1 月）は、行が増えた直後なので含める。</li>
+<li>その後は、毎年 1 月と 7 月（1 月は、歳暮で行が増えた直後）。</li>
 <li>画面の表示が遅いという声があったとき。</li>
 </ul>
 <h2 id="_3">確かめること<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
@@ -10757,19 +10768,37 @@
 </tr>
 <tr>
 <td style="text-align: left;">2</td>
-<td style="text-align: left;">売上データの行数</td>
-<td style="text-align: left;">本番の DB に、読み取りで <code>SELECT COUNT(*) FROM "売上データ";</code> を実行する。本番の DB につなぐ手順は、本番の環境の手順書ができてから、そこに従う（今はまだない）</td>
+<td style="text-align: left;">売上データの行数（本番の DB につなぐ手順ができてから）</td>
+<td style="text-align: left;">読み取りで <code>SELECT COUNT(*) FROM "売上データ";</code> を実行する。見込み（1 日 200 件で、5 年で約 37 万行。<a href="../../design/data-model/">データモデル設計</a> 9 章）より多く増えていれば、次の確認を早める。手順は本番の環境の手順書に従う（今はまだない）</td>
 </tr>
 </tbody>
 </table>
 <p>画面を開くと、顧客別の購入実績の閲覧が監査ログに残ります。確認のために開いた日時は、記録しておきます。</p>
 <h2 id="_4">判断<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
-<p>性能の目標（NFR-P-06：集計の表示は 3 秒以内、5 年分のデータ量で）に対して、次のどちらかを超えたら、索引（顧客コード、売上日）の追加を検討します。索引の追加はスキーマの変更なので、承認を受けてから行います。</p>
-<ul>
-<li>画面の表示が 1.5 秒を超える。</li>
-<li>問い合わせの 1 本が 1 秒を超える（DB の実行時間が分かる場合）。</li>
-</ul>
+<p>性能の目標（NFR-P-06：集計の表示は 3 秒以内、5 年分のデータ量で）に対して、データが増える余裕を残すため、半分の 1.5 秒を超えたら、遅い問い合わせを調べて、索引（顧客コード、売上日）の追加を検討します。索引の追加はスキーマの変更なので、承認を受けてから行います。索引を足すときは、<a href="../../development/bolt_76-1_plan/">Bolt 76-1 の実測</a> を見て、SQL の書き方も見直します。</p>
 <p>索引を足しても超える場合は、遅い問い合わせを特定してから、次の手を考えます。</p>
+<h2 id="_5">記録<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
+<p>確かめた結果は、この表に足して、前回と比べます。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">日付</th>
+<th style="text-align: right;">行数</th>
+<th style="text-align: right;">「月」の表示時間</th>
+<th style="text-align: right;">1 年の表示時間</th>
+<th style="text-align: left;">確かめた人</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">（稼働後に記入）</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
 
 
 
