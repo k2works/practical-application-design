@@ -8,8 +8,8 @@
   <!-- 売上明細の金額を税込にする。外税だけ、金額に消費税額を足す。 -->
   <sql id="税込の金額">CASE WHEN m."税区分" = CAST('外税' AS "税区分") THEN m."金額" + m."消費税額" ELSE m."金額" END</sql>
 
-  <!-- 顧客ごとに足した購入金額と回数を、上位と同じ並びで返す。上位は先頭から、11 位以下は残りを取る。 -->
-  <sql id="顧客別の集計">
+  <!-- 顧客ごとに足した購入金額と回数。取り消して 0 円以下になった顧客は入れない。数えるだけの問い合わせは、並びのないこの断片を使う。 -->
+  <sql id="顧客別の集まり">
     SELECT s."顧客コード" AS 顧客コード,
       CAST(SUM(s."売上合計") AS BIGINT) AS 購入金額,
       CAST(SUM(<include refid="符号つきの件数"/>) AS BIGINT) AS 購入回数
@@ -18,6 +18,11 @@
       AND s."顧客コード" IS NOT NULL
     GROUP BY s."顧客コード"
     HAVING SUM(s."売上合計") &gt; 0
+  </sql>
+
+  <!-- 上位の並び。上位は先頭から、11 位以下は残りを取る。 -->
+  <sql id="顧客別の集計">
+    <include refid="顧客別の集まり"/>
     ORDER BY 購入金額 DESC, 購入回数 DESC, s."顧客コード"
   </sql>
 
@@ -87,20 +92,29 @@
     FROM (<include refid="顧客別の集計"/> OFFSET #{件数} ROWS) t
   </select>
 
-  <!-- 上位・11 位以下と同じ集まり（顧客別の集計）のうち、購入回数が 2 回以上の顧客を数える。回数は赤伝を引いた符号つき。 -->
-  <select id="直営小売の繰り返し購入の人数" resultType="long">
-    SELECT COUNT(*) FROM (<include refid="顧客別の集計"/>) t WHERE t.購入回数 &gt;= 2
-  </select>
+  <resultMap id="表の顧客の内訳の対応" type="com.example.salesmanagement.sales.datasource.表の顧客の内訳の行">
+    <constructor>
+      <arg column="二回以上" javaType="_long"/>
+      <arg column="初めて" javaType="_long"/>
+    </constructor>
+  </resultMap>
 
   <!--
-    表に出る顧客（顧客別の集計）のうち、期間の開始日より前に、同じ顧客の売上の行がない顧客を数える。
-    会員になった日ではなく、売上の履歴で決める（売上は顧客の表を読まない）。期間の前の販売を取り消した顧客も、行はあるので数えない。
+    表に出る顧客（顧客別の集まり）のうち、購入回数（赤伝を引いた符号つき）が 2 回以上の顧客と、
+    期間の開始日より前に、同じ顧客の売上の行がない顧客を、1 回で数える。
+    初めては、会員になった日ではなく、売上の履歴で決める（売上は顧客の表を読まない）。期間の前の販売を取り消した顧客も、行はあるので数えない。
   -->
-  <select id="直営小売の初めて購入した顧客の人数" resultType="long">
-    SELECT COUNT(*) FROM (<include refid="顧客別の集計"/>) t
-    WHERE NOT EXISTS (
-      SELECT 1 FROM "売上データ" p
-      WHERE p."顧客コード" = t.顧客コード AND p."販路" = CAST('直営小売' AS "販路") AND p."売上日" &lt; #{開始})
+  <select id="直営小売の表の顧客の内訳" resultMap="表の顧客の内訳の対応">
+    SELECT COALESCE(SUM(CASE WHEN u.購入回数 &gt;= 2 THEN 1 ELSE 0 END), 0) AS 二回以上,
+      COALESCE(SUM(u.初めて), 0) AS 初めて
+    FROM (
+      SELECT t.購入回数,
+        CASE WHEN EXISTS (
+          SELECT 1 FROM "売上データ" p
+          WHERE p."顧客コード" = t.顧客コード AND p."販路" = CAST('直営小売' AS "販路") AND p."売上日" &lt; #{開始})
+        THEN 0 ELSE 1 END AS 初めて
+      FROM (<include refid="顧客別の集まり"/>) t
+    ) u
   </select>
 
   <resultMap id="売上の実績の対応" type="com.example.salesmanagement.sales.datasource.売上の実績の行">

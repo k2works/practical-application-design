@@ -320,7 +320,7 @@ class 売上の顧客別実績Test {
         仕込む(商品, LocalDate.of(2044, 2, 4), 同じ日);
         仕込む(商品, LocalDate.of(2044, 2, 4), 同じ日);
 
-        assertThat(売上.直営小売の繰り返し購入の人数(集計期間.任意(LocalDate.of(2044, 2, 3), LocalDate.of(2044, 2, 4))))
+        assertThat(売上.直営小売の表の顧客の内訳(集計期間.任意(LocalDate.of(2044, 2, 3), LocalDate.of(2044, 2, 4))).二回以上())
                 .isEqualTo(2);
     }
 
@@ -395,7 +395,7 @@ class 売上の顧客別実績Test {
         仕込む(商品, 開始, 顧客を登録する());
         仕込む(商品, 終了.plusDays(1), 顧客を登録する());
 
-        assertThat(売上.直営小売の初めて購入した顧客の人数(集計期間.任意(開始, 終了))).isEqualTo(1);
+        assertThat(売上.直営小売の表の顧客の内訳(集計期間.任意(開始, 終了)).初めて()).isEqualTo(1);
     }
 
     @Test
@@ -443,11 +443,11 @@ class 売上の顧客別実績Test {
     }
 
     private long 初めて購入した人数(LocalDate 日) {
-        return 売上.直営小売の初めて購入した顧客の人数(集計期間.日(日));
+        return 売上.直営小売の表の顧客の内訳(集計期間.日(日)).初めて();
     }
 
     private long 繰り返し購入の人数(LocalDate 日) {
-        return 売上.直営小売の繰り返し購入の人数(集計期間.日(日));
+        return 売上.直営小売の表の顧客の内訳(集計期間.日(日)).二回以上();
     }
 
     private 十一位以下の集計 十一位以下(LocalDate 日) {

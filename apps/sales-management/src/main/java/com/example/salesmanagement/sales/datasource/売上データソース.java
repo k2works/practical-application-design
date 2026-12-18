@@ -1,6 +1,7 @@
 package com.example.salesmanagement.sales.datasource;
 
 import com.example.salesmanagement.sales.domain.十一位以下の集計;
+import com.example.salesmanagement.sales.domain.表の顧客の内訳;
 import com.example.salesmanagement.sales.domain.売上;
 import com.example.salesmanagement.sales.domain.売上の伝票;
 import com.example.salesmanagement.sales.domain.売上リポジトリ;
@@ -91,13 +92,9 @@ public class 売上データソース implements 売上リポジトリ {
     }
 
     @Override
-    public long 直営小売の繰り返し購入の人数(集計期間 期間) {
-        return mapper.直営小売の繰り返し購入の人数(期間.開始(), 期間.終了());
-    }
-
-    @Override
-    public long 直営小売の初めて購入した顧客の人数(集計期間 期間) {
-        return mapper.直営小売の初めて購入した顧客の人数(期間.開始(), 期間.終了());
+    public 表の顧客の内訳 直営小売の表の顧客の内訳(集計期間 期間) {
+        表の顧客の内訳の行 行 = mapper.直営小売の表の顧客の内訳(期間.開始(), 期間.終了());
+        return new 表の顧客の内訳(行.二回以上(), 行.初めて());
     }
 
     @Override

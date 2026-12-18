@@ -104,7 +104,7 @@ class PostgresSalesSummaryTest {
     }
 
     @Test
-    void 顧客別の購入状況の照会は_上位と11位以下と2回以上と初めての4つを_同じ_REPEATABLE_READ_の中で読む() {
+    void 顧客別の購入状況の照会は_上位と11位以下と内訳の3つを_同じ_REPEATABLE_READ_の中で読む() {
         List<String> 読んだときの分離レベル = new ArrayList<>();
         List<String> 読んだときの取引 = new ArrayList<>();
         Supplier<String> 分離レベル = () -> {
@@ -122,16 +122,12 @@ class PostgresSalesSummaryTest {
         doAnswer(呼び出し -> {
             読んだときの分離レベル.add(分離レベル.get());
             return 呼び出し.callRealMethod();
-        }).when(売上).直営小売の繰り返し購入の人数(any());
-        doAnswer(呼び出し -> {
-            読んだときの分離レベル.add(分離レベル.get());
-            return 呼び出し.callRealMethod();
-        }).when(売上).直営小売の初めて購入した顧客の人数(any());
+        }).when(売上).直営小売の表の顧客の内訳(any());
 
         購入状況照会.照会する(集計期間.任意(LocalDate.of(2040, 7, 1), LocalDate.of(2040, 7, 7)));
 
-        assertThat(読んだときの分離レベル).hasSize(4).allMatch("repeatable read"::equals);
-        assertThat(読んだときの取引).hasSize(4).containsOnly(読んだときの取引.get(0));
+        assertThat(読んだときの分離レベル).hasSize(3).allMatch("repeatable read"::equals);
+        assertThat(読んだときの取引).hasSize(3).containsOnly(読んだときの取引.get(0));
     }
 
     @Test
@@ -252,7 +248,7 @@ class PostgresSalesSummaryTest {
         顧客.subList(0, 5).forEach(番号 -> 販売の仕込み.顧客つきで仕込む(jdbc, 商品, 販売日.atTime(11, 0), 番号));
         取り消す(販売の仕込み.顧客つきで仕込む(jdbc, 商品, 販売日.atTime(12, 0), 顧客.get(11)), 販売日);
 
-        assertThat(売上.直営小売の繰り返し購入の人数(集計期間.日(販売日))).isEqualTo(5);
+        assertThat(売上.直営小売の表の顧客の内訳(集計期間.日(販売日)).二回以上()).isEqualTo(5);
     }
 
     @Test
@@ -265,7 +261,7 @@ class PostgresSalesSummaryTest {
         IntStream.range(0, 3).mapToObj(番 -> 顧客を登録する())
                 .forEach(番号 -> 販売の仕込み.顧客つきで仕込む(jdbc, 商品, 販売日.atTime(10, 0), 番号));
 
-        assertThat(売上.直営小売の初めて購入した顧客の人数(集計期間.日(販売日))).isEqualTo(3);
+        assertThat(売上.直営小売の表の顧客の内訳(集計期間.日(販売日)).初めて()).isEqualTo(3);
     }
 
     @Test
