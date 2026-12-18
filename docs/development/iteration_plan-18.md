@@ -3,8 +3,8 @@ type: Plan
 title: "IT18 Bolt 計画 - 使い始めの日の表示と返済（US-21）"
 description: "IT18（2027-10-07〜10-20）で、売上ダッシュボードに売上の記録が始まった日を出し、IT17 のレビューの持ち越し（「初めて」の SQL の比較、低の指摘、索引を確かめる手順）を返す。専務の回答を待たずに進められる範囲に絞る。スキーマ・外部連携の変更はない。"
 tags: [plan, iteration, bolt]
-status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-18T07:15:19Z }
+status: stable
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-18T09:53:07Z }
 sources:
   - id: release-plan
     resource: /development/release_plan.md
@@ -18,11 +18,14 @@ sources:
   - id: report-17
     resource: /development/iteration_report-17.md
     title: "IT17 完了報告書"
+verified:
+  - { by: human:k2works, at: 2026-12-18T09:53:01Z }
+  - { by: human:k2works, at: 2026-12-18T09:53:08Z }
 ---
 
 # IT18 Bolt 計画 - 使い始めの日の表示と返済
 
-2026-12-18 に、AI が作った案です。範囲（「使い始めの日と返済」）は、同日、開発者が選びました。承認は、この計画全体と、下の「決定が必要な項目」に対して受けます。
+2026-12-18 に、AI が作った案です。範囲（「使い始めの日と返済」）は、同日、開発者が選びました。同日、開発者がこの計画を承認しました。D1 と D2 は推奨のとおりです。D3 は、78-1 の Bolt 計画で承認を受けます。
 
 ## ゴール
 
