@@ -2,8 +2,12 @@ package com.example.salesmanagement.database;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import org.flywaydb.core.Flyway;
 import org.testcontainers.postgresql.PostgreSQLContainer;
@@ -55,17 +59,41 @@ public final class SalesDatabase {
 
     /** 指定した DB へ、まだ適用していない移行を流す（Flyway の経路）。 */
     static void migrate(String url) {
+        migrate(url, List.of());
+    }
+
+    /** 指定した DB へ、まだ適用していない移行を流す。追加の場所の移行も、本番と同じ設定で流す。 */
+    static void migrate(String url, List<String> 追加の場所) {
+        List<String> 場所 = new ArrayList<>(List.of(
+                "classpath:db/migration",
+                "classpath:db/vendor/postgresql",
+                "classpath:db/callback/postgresql"));
+        場所.addAll(追加の場所);
         Flyway.configure()
                 .dataSource(url, CONTAINER.getUsername(), CONTAINER.getPassword())
-                .locations(
-                        "classpath:db/migration",
-                        "classpath:db/vendor/postgresql",
-                        "classpath:db/callback/postgresql")
+                .locations(場所.toArray(String[]::new))
                 .placeholders(Map.of("appUser", APP_USER))
                 // 履歴から 1 行を消して流し直すテストが、後から版が足されても壊れないようにする（IT14 レビュー）
                 .outOfOrder(true)
                 .load()
                 .migrate();
+    }
+
+    /** 専用の DB（{@link #専用のDB}）で、適用に成功した移行のうち、指定した版の件数。 */
+    static int 成功した移行の件数(String url, String 版) {
+        try (Connection connection = connectAsOwner(url);
+                PreparedStatement statement = connection.prepareStatement(
+                        "SELECT COUNT(*) FROM flyway_schema_history WHERE version = ? AND success")) {
+            statement.setString(1, 版);
+            try (ResultSet 結果 = statement.executeQuery()) {
+                if (!結果.next()) {
+                    throw new IllegalStateException("件数を数えられませんでした");
+                }
+                return 結果.getInt(1);
+            }
+        } catch (SQLException 失敗) {
+            throw new IllegalStateException(失敗);
+        }
     }
 
     public static String jdbcUrl() {

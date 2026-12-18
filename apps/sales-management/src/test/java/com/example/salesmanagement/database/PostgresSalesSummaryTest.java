@@ -18,6 +18,7 @@ import com.example.salesmanagement.product.domain.温度帯;
 import com.example.salesmanagement.product.domain.税の扱い;
 import com.example.salesmanagement.sales.application.売上の明細の照会;
 import com.example.salesmanagement.sales.application.売上の集計の照会;
+import com.example.salesmanagement.sales.application.顧客別の購入状況の照会;
 import com.example.salesmanagement.sales.domain.売上リポジトリ;
 import com.example.salesmanagement.sales.domain.売上の集計;
 import com.example.salesmanagement.sales.domain.商品の売上;
@@ -38,6 +39,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.function.Supplier;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -64,6 +66,9 @@ class PostgresSalesSummaryTest {
 
     @Autowired
     private 売上の明細の照会 明細照会;
+
+    @Autowired
+    private 顧客別の購入状況の照会 購入状況照会;
 
     @Autowired
     private 顧客の登録 顧客登録;
@@ -96,6 +101,32 @@ class PostgresSalesSummaryTest {
         照会.照会する(集計期間.任意(LocalDate.of(2040, 6, 1), LocalDate.of(2040, 6, 7)));
 
         assertThat(読んだときの分離レベル).isNotEmpty().allMatch("repeatable read"::equals);
+    }
+
+    @Test
+    void 顧客別の購入状況の照会は_上位と11位以下と2回以上と初めての4つを_同じ_REPEATABLE_READ_の中で読む() {
+        List<String> 読んだときの分離レベル = new ArrayList<>();
+        Supplier<String> 分離レベル = () -> jdbc.queryForObject("SHOW transaction_isolation", String.class);
+        doAnswer(呼び出し -> {
+            読んだときの分離レベル.add(分離レベル.get());
+            return 呼び出し.callRealMethod();
+        }).when(売上).直営小売の顧客別の上位(any());
+        doAnswer(呼び出し -> {
+            読んだときの分離レベル.add(分離レベル.get());
+            return 呼び出し.callRealMethod();
+        }).when(売上).直営小売の顧客別の十一位以下(any());
+        doAnswer(呼び出し -> {
+            読んだときの分離レベル.add(分離レベル.get());
+            return 呼び出し.callRealMethod();
+        }).when(売上).直営小売の繰り返し購入の人数(any());
+        doAnswer(呼び出し -> {
+            読んだときの分離レベル.add(分離レベル.get());
+            return 呼び出し.callRealMethod();
+        }).when(売上).直営小売の初めて購入した顧客の人数(any());
+
+        購入状況照会.照会する(集計期間.任意(LocalDate.of(2040, 7, 1), LocalDate.of(2040, 7, 7)));
+
+        assertThat(読んだときの分離レベル).hasSize(4).allMatch("repeatable read"::equals);
     }
 
     @Test

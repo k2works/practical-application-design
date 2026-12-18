@@ -4,7 +4,7 @@ title: "Bolt 67-1 ステップ計画 - テスト基盤と規約の返済（M8）
 description: "IT15 の Bolt 67-1。テスト共通の上限設定を、Gradle を通さない実行でも効く形にし（IDE での実行は未確認）、移行のコールバックは冪等に書く規約を書き、画面案の「前日比」を直す。実装の途中で、IT14 の H1 の修正が空振りしていたことが分かり、直した。"
 tags: [plan, bolt]
 status: stable
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-18T01:22:48Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-18T02:12:15Z }
 sources:
   - id: iteration-plan-15
     resource: /development/iteration_plan-15.md
@@ -45,7 +45,7 @@ IT15 の計画どおり、遅れたときの最初の落とし先は M8 でし�
 
 ## 結果
 
-- 2026-12-18 完了。テスト共通の上限（`sales.proposal.list-limit=100000`）を、`build.gradle.kts` から、テストの資源 `src/test/resources/config/application.properties` に移した。`テストの共通設定Test` が、Gradle を通さずに値を読んで確かめる。赤は、`systemProperty` を外した状態で確かめた。IDE のネイティブ実行そのものは、ここでは動かせていない（Spring の設定の読み込みを使うテストで、同じ条件を作って確かめた）
+- 2026-12-18 完了。テスト共通の上限（`sales.proposal.list-limit=100000`）を、`build.gradle.kts` から、テストの資源 `src/test/resources/config/application.properties` に移した。`テストの共通設定Test`（IT16 で `proposal.application` から `testsupport` に移し、`dev` プロファイルで読む形にした）が、Gradle を通さずに値を読んで確かめる。赤は、`systemProperty` を外した状態で確かめた。IDE のネイティブ実行そのものは、ここでは動かせていない（Spring の設定の読み込みを使うテストで、同じ条件を作って確かめた）
 - 規約：`data-model.md` 7.6 に「コールバックは冪等」を足した。画面案の salt 図の「前日比」を「前週比」に直した
 - **IT14 の H1 の修正が、空振りしていた。** `SalesDatabase.migrate` の `.outOfOrder(true)` が、改行の文字（`\n`）のまま、コメントの行に入っていて、実際には効いていなかった。レビューの記録は「修正済み」だったが、実際は未修正だった。正しい改行に直した（次の移行を足しても、履歴から 1 行を消して流し直すテストが通る）。同じ壊れ方（行末の `\n` の文字）が、ほかのソースにないことを検索で確かめた
 - 計画との差：計画書を、実装を始めたあとに書いた（Bolt 66-1・66-2 は先に書いた。T65 に反する）。理由は、M8 が小さく、調べながら進めたため。次からは、小さくても先に書く

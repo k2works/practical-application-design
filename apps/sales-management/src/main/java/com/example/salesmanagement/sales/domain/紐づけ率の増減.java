@@ -28,10 +28,12 @@ public record 紐づけ率の増減(顧客紐づけの実績 今期, 顧客紐�
     }
 
     private static 比べた結果 比べる(Optional<BigDecimal> 今期の率, Optional<BigDecimal> 前期の率) {
-        return 今期の率
-                .map(今 -> 前期の率
-                        .<比べた結果>map(前 -> new 比べた結果.比べられた(今.subtract(前)))
-                        .orElseGet(() -> new 比べた結果.比べられない(比べられない理由.前の期間の率が出せない)))
-                .orElseGet(() -> new 比べた結果.比べられない(比べられない理由.今期の率が出せない));
+        if (今期の率.isEmpty()) {
+            return new 比べた結果.比べられない(比べられない理由.今期の率が出せない);
+        }
+        if (前期の率.isEmpty()) {
+            return new 比べた結果.比べられない(比べられない理由.前の期間の率が出せない);
+        }
+        return new 比べた結果.比べられた(今期の率.get().subtract(前期の率.get()));
     }
 }
