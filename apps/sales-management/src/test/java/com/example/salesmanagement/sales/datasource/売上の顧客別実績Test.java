@@ -299,6 +299,18 @@ class 売上の顧客別実績Test {
     }
 
     @Test
+    void ちょうど2回でなく_3回の顧客も数える() {
+        LocalDate 日 = LocalDate.of(2045, 1, 3);
+        String 商品 = 商品を登録する();
+        String 三回 = 顧客を登録する();
+        仕込む(商品, 日, 三回);
+        仕込む(商品, 日, 三回);
+        仕込む(商品, 日, 三回);
+
+        assertThat(繰り返し購入の人数(日)).isEqualTo(1);
+    }
+
+    @Test
     void 違う日の2回も_同じ日の2回も_2回と数える() {
         String 商品 = 商品を登録する();
         String 別の日 = 顧客を登録する();
@@ -376,8 +388,9 @@ class 売上の顧客別実績Test {
 
     @Test
     void 期間の初日に初めて購入した顧客は数え_終了日の翌日の購入は数えない() {
-        LocalDate 開始 = LocalDate.of(2044, 8, 10);
-        LocalDate 終了 = LocalDate.of(2044, 8, 12);
+        // 画面のテストと共有の DB なので、日付を重ねない（画面のテストは 2044 年）
+        LocalDate 開始 = LocalDate.of(2045, 8, 10);
+        LocalDate 終了 = LocalDate.of(2045, 8, 12);
         String 商品 = 商品を登録する();
         仕込む(商品, 開始, 顧客を登録する());
         仕込む(商品, 終了.plusDays(1), 顧客を登録する());

@@ -1,6 +1,12 @@
 # Docs Update Log
 
 ## 2026-12-18
+* **Update**: [sales-management_it16_review_20261218](/review/sales-management_it16_review_20261218.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [付録B-トラブルシューティング](/manual/付録B-トラブルシューティング.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [08-売上](/manual/08-売上.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [iteration_plan-16](/development/iteration_plan-16.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [executive_confirmation_list](/development/executive_confirmation_list.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [bolt_71-1_plan](/development/bolt_71-1_plan.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [bolt_71-1_plan](/development/bolt_71-1_plan.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [08-売上](/manual/08-売上.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [executive_confirmation_list](/development/executive_confirmation_list.md) を更新（claude-code/claude-sonnet-5-5）

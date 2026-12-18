@@ -106,7 +106,11 @@ class PostgresSalesSummaryTest {
     @Test
     void 顧客別の購入状況の照会は_上位と11位以下と2回以上と初めての4つを_同じ_REPEATABLE_READ_の中で読む() {
         List<String> 読んだときの分離レベル = new ArrayList<>();
-        Supplier<String> 分離レベル = () -> jdbc.queryForObject("SHOW transaction_isolation", String.class);
+        List<String> 読んだときの取引 = new ArrayList<>();
+        Supplier<String> 分離レベル = () -> {
+            読んだときの取引.add(jdbc.queryForObject("SELECT txid_current()::text", String.class));
+            return jdbc.queryForObject("SHOW transaction_isolation", String.class);
+        };
         doAnswer(呼び出し -> {
             読んだときの分離レベル.add(分離レベル.get());
             return 呼び出し.callRealMethod();
@@ -127,6 +131,7 @@ class PostgresSalesSummaryTest {
         購入状況照会.照会する(集計期間.任意(LocalDate.of(2040, 7, 1), LocalDate.of(2040, 7, 7)));
 
         assertThat(読んだときの分離レベル).hasSize(4).allMatch("repeatable read"::equals);
+        assertThat(読んだときの取引).hasSize(4).containsOnly(読んだときの取引.get(0));
     }
 
     @Test
@@ -239,7 +244,7 @@ class PostgresSalesSummaryTest {
         assertThat(以下.平均金額()).isEqualTo(864);
     }
     @Test
-    void 繰り返し購入の人数は_上位と11位以下の両方から_購入回数が2回以上の顧客を数える() {
+    void 繰り返し購入の人数は_期間に2回以上購入した顧客を数え_取り消した顧客は数えない() {
         LocalDate 販売日 = LocalDate.of(2048, 2, 3);
         String 商品 = 商品を登録する(商品区分.加工品, 販売単位.個数売り);
         List<String> 顧客 = IntStream.range(0, 12).mapToObj(番 -> 顧客を登録する()).toList();
