@@ -74,9 +74,12 @@ class 顧客の購入状況Test {
         顧客別の購入実績の一覧 上位 = new 顧客別の購入実績の一覧(List.of(new 顧客別の購入実績(new 顧客番号("CST000001"), 864, 1)));
         十一位以下の集計 以下 = new 十一位以下の集計(0, 0, 0);
 
-        assertThatThrownBy(() -> new 顧客の購入状況(紐づけ, 紐づけ, 上位, 以下, new 表の顧客の内訳(2, 0)))
+        表の顧客の内訳 二回以上が多い = new 表の顧客の内訳(2, 0);
+        表の顧客の内訳 初めてが多い = new 表の顧客の内訳(0, 2);
+
+        assertThatThrownBy(() -> new 顧客の購入状況(紐づけ, 紐づけ, 上位, 以下, 二回以上が多い))
                 .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new 顧客の購入状況(紐づけ, 紐づけ, 上位, 以下, new 表の顧客の内訳(0, 2)))
+        assertThatThrownBy(() -> new 顧客の購入状況(紐づけ, 紐づけ, 上位, 以下, 初めてが多い))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 }

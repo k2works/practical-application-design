@@ -4,7 +4,7 @@ title: "IT17 Bolt 計画 - 顧客別の表の返済と画面の整理（US-21）
 description: "IT17（2027-09-23〜10-06）で、IT16 のレビューの持ち越し（集計の統合、型の整理、テストの弱さ）を返し、長くなった画面の注記を整理する。専務の回答を待たずに進められる範囲に絞る。スキーマ・外部連携の変更はない。"
 tags: [plan, iteration, bolt]
 status: stable
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-18T04:55:09Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-18T05:56:27Z }
 sources:
   - id: release-plan
     resource: /development/release_plan.md
@@ -157,10 +157,10 @@ S10 --> S10 : 期間を変えて「表示」（GET。12 月を含む期間のと
 
 ## 完了条件（Definition of Done）
 
-- [ ] 画面の注記が行ごとに分かれ、12 月の一言と使い始めの一文が、境界値の表のとおりに出る
-- [ ] 持ち越し（M1〜M4・M6・M13）を返した（落とした分は、理由と次の IT を記録）
-- [ ] `check`（`ArchitectureTest` を含む）・`e2eTest`・`postgresTest`・`guidedTour` が成功し、SonarQube の Quality Gate が PASS
-- [ ] マニュアル（売上の章・付録 B）とキャプチャが実装と一致した
-- [ ] 設計文書に反映した
-- [ ] IDE のネイティブ実行の結果を記録した（T75）
-- [ ] レビュー・ふりかえり・完了報告書を作り、OKF ERROR 0
+- [x] 画面の注記が行ごとに分かれ、12 月の一言と使い始めの一文が、境界値の表のとおりに出る（実績：Bolt 74-1）
+- [x] 持ち越し（M1〜M4・M6・M13）を返した（実績：落とした項目なし）
+- [x] `check`（`ArchitectureTest` を含む）・`e2eTest`・`postgresTest`・`guidedTour` が成功し、SonarQube の Quality Gate が PASS
+- [x] マニュアル（売上の章・付録 B）とキャプチャが実装と一致した
+- [x] 設計文書に反映した（実績：`domain-model.md`・`ui_design.md`・`data-model.md`）
+- [ ] IDE のネイティブ実行の結果を記録した（T75）（**未実施。人の作業。IT18 に持ち越し**）
+- [x] レビュー・ふりかえり・完了報告書を作り、OKF ERROR 0（実績：[レビュー](../review/sales-management_it17_review_20261218.md)・[ふりかえり](retrospective-17.md)・[完了報告書](iteration_report-17.md)）
