@@ -12208,6 +12208,38 @@
 </table>
 <p>索引の最終決定は、性能要件（非機能要件（未作成））と実測で行います。</p>
 <p><strong>IT16 の確認（2026-12-18）</strong>：売上データには、顧客コードと売上日の索引が、まだありません（移行の SQL で確かめた）。顧客別の表の「期間に初めて購入」（IT16 Bolt 69-2）は、期間より前の同じ顧客の行を <code>NOT EXISTS</code> で探すので、売上が増えると遅くなりうる。現在の件数では、索引なしで進める。遅くなったら、売上データ（顧客コード、売上日）の索引を、スキーマ変更（承認の項目）として足す。</p>
+<p><strong>IT17 の実測（Bolt 72-2、2026-12-18）</strong>：「2 回以上」「初めて」を 1 本で数える問い合わせを、開発機の PostgreSQL 18 のコンテナで測った（顧客 5,000 人、販売の半分が顧客つき、5 年分、索引は主キーだけ）。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">売上データの行数</th>
+<th style="text-align: right;">1 か月の期間</th>
+<th style="text-align: right;">1 年の期間</th>
+<th style="text-align: right;">1 年の期間（索引あり）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">10 万</td>
+<td style="text-align: right;">0.15 秒</td>
+<td style="text-align: right;">0.29 秒</td>
+<td style="text-align: right;">0.01 秒</td>
+</tr>
+<tr>
+<td style="text-align: right;">50 万</td>
+<td style="text-align: right;">0.28 秒</td>
+<td style="text-align: right;">0.30 秒</td>
+<td style="text-align: right;">0.05 秒</td>
+</tr>
+<tr>
+<td style="text-align: right;">100 万</td>
+<td style="text-align: right;">1.27 秒</td>
+<td style="text-align: right;">1.16 秒</td>
+<td style="text-align: right;">0.08 秒</td>
+</tr>
+</tbody>
+</table>
+<p>目安：<strong>売上データが 50 万行を超えたら、本番の環境で測り直す。問い合わせの 1 本が 1 秒を超えたら、売上データ（顧客コード、売上日）の索引を、スキーマ変更（承認の項目）として足す。</strong> 数値は開発機のもので、本番の環境では変わる。</p>
 <h2 id="10">10. 楽観ロック<a class="headerlink" href="#10" title="Permanent link">&para;</a></h2>
 <p>第 6・9 章のとおり、同時に更新される可能性のあるテーブル（商品マスタ、顧客マスタ、利用者マスタ、案内データ）に <code>バージョン</code> カラムを置き、更新時に版を検査します。追記のみのテーブル（店頭販売・売上・提案・監査）には置きません。</p>
 <h2 id="11-phase-23">11. Phase 2・3 の拡張<a class="headerlink" href="#11-phase-23" title="Permanent link">&para;</a></h2>
