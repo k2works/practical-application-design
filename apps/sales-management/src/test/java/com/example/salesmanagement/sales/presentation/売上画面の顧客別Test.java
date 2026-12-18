@@ -122,6 +122,8 @@ class 売上画面の顧客別Test {
                 .andExpect(content().string(Matchers.containsString("紐づけ済み 計 12 人")))
                 .andExpect(content().string(Matchers.containsString("計 10,368 円")))
                 .andExpect(content().string(Matchers.containsString("計 12 回")))
+                .andExpect(content().string(Matchers.containsString("表に出る顧客すべての合計です")))
+                .andExpect(content().string(Matchers.containsString("同じか、それより大きくなります")))
                 .andReturn().getResponse().getContentAsString();
 
         assertThat(氏名.stream().filter(画面::contains).count()).isEqualTo(顧客別の購入実績の一覧.上位の件数);
