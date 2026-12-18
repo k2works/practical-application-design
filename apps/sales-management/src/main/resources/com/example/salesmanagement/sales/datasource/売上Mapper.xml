@@ -92,6 +92,17 @@
     SELECT COUNT(*) FROM (<include refid="顧客別の集計"/>) t WHERE t.購入回数 &gt;= 2
   </select>
 
+  <!--
+    表に出る顧客（顧客別の集計）のうち、期間の開始日より前に、同じ顧客の売上の行がない顧客を数える。
+    会員になった日ではなく、売上の履歴で決める（売上は顧客の表を読まない）。期間の前の販売を取り消した顧客も、行はあるので数えない。
+  -->
+  <select id="直営小売の初めて購入した顧客の人数" resultType="long">
+    SELECT COUNT(*) FROM (<include refid="顧客別の集計"/>) t
+    WHERE NOT EXISTS (
+      SELECT 1 FROM "売上データ" p
+      WHERE p."顧客コード" = t.顧客コード AND p."販路" = CAST('直営小売' AS "販路") AND p."売上日" &lt; #{開始})
+  </select>
+
   <resultMap id="売上の実績の対応" type="com.example.salesmanagement.sales.datasource.売上の実績の行">
     <constructor>
       <arg column="商品コード" javaType="java.lang.String"/>

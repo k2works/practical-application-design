@@ -4,7 +4,7 @@ title: "データモデル設計 - B 社 販売管理システム"
 description: "B 社 販売管理システム Phase 1 のデータモデル。『実践データベース設計』第 2 部（販売管理システム）の設計規約（日本語テーブル名・ヘッダ明細・赤黒処理・採番・監査カラム・変更履歴）に準拠し、計量売り・温度帯・販路別価格・顧客識別・提案と案内・取消といった B 社の要件を取り込む。"
 tags: [design, data-model, database]
 status: stable
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-18T01:02:56Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-18T01:57:59Z }
 sources:
   - id: requirements
     resource: /requirements/requirements_definition.md
@@ -889,6 +889,8 @@ src/main/resources/db/
 | 変更履歴の照会 | 変更履歴データ（テーブル名）、（レコードID）、（変更日時） |
 
 索引の最終決定は、性能要件（非機能要件（未作成））と実測で行います。
+
+**IT16 の確認（2026-12-18）**：売上データには、顧客コードと売上日の索引が、まだありません（移行の SQL で確かめた）。顧客別の表の「期間に初めて購入」（IT16 Bolt 69-2）は、期間より前の同じ顧客の行を `NOT EXISTS` で探すので、売上が増えると遅くなりうる。現在の件数では、索引なしで進める。遅くなったら、売上データ（顧客コード、売上日）の索引を、スキーマ変更（承認の項目）として足す。
 
 ## 10. 楽観ロック
 

@@ -220,6 +220,19 @@ class PostgresSalesSummaryTest {
     }
 
     @Test
+    void 初めて購入した顧客の人数は_期間より前に売上の行がない顧客だけを数える() {
+        LocalDate 販売日 = LocalDate.of(2048, 3, 3);
+        String 商品 = 商品を登録する(商品区分.加工品, 販売単位.個数売り);
+        String 前にもある = 顧客を登録する();
+        販売の仕込み.顧客つきで仕込む(jdbc, 商品, 販売日.minusDays(1).atTime(10, 0), 前にもある);
+        販売の仕込み.顧客つきで仕込む(jdbc, 商品, 販売日.atTime(10, 0), 前にもある);
+        IntStream.range(0, 3).mapToObj(番 -> 顧客を登録する())
+                .forEach(番号 -> 販売の仕込み.顧客つきで仕込む(jdbc, 商品, 販売日.atTime(10, 0), 番号));
+
+        assertThat(売上.直営小売の初めて購入した顧客の人数(集計期間.日(販売日))).isEqualTo(3);
+    }
+
+    @Test
     void マイグレーションは_空の顧客コードを元の販売と元の売上から埋め_更新者を残す() {
         LocalDate 販売日 = LocalDate.of(2042, 6, 3);
         String 商品 = 商品を登録する(商品区分.加工品, 販売単位.個数売り);

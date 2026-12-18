@@ -345,6 +345,78 @@ class 売上の顧客別実績Test {
         assertThat(繰り返し購入の人数(日)).isZero();
     }
 
+    @Test
+    void 期間の中に初めて購入した顧客だけを数える() {
+        LocalDate 日 = LocalDate.of(2044, 7, 10);
+        String 商品 = 商品を登録する();
+        仕込む(商品, 日, 顧客を登録する());
+        仕込む(商品, 日, 顧客を登録する());
+        String 前にもある = 顧客を登録する();
+        仕込む(商品, 日.minusDays(1), 前にもある);
+        仕込む(商品, 日, 前にもある);
+
+        assertThat(初めて購入した人数(日)).isEqualTo(2);
+    }
+
+    @Test
+    void 期間の初日に初めて購入した顧客は数え_終了日の翌日の購入は数えない() {
+        LocalDate 開始 = LocalDate.of(2044, 8, 10);
+        LocalDate 終了 = LocalDate.of(2044, 8, 12);
+        String 商品 = 商品を登録する();
+        仕込む(商品, 開始, 顧客を登録する());
+        仕込む(商品, 終了.plusDays(1), 顧客を登録する());
+
+        assertThat(売上.直営小売の初めて購入した顧客の人数(集計期間.任意(開始, 終了))).isEqualTo(1);
+    }
+
+    @Test
+    void 期間の中に2回購入した初めての顧客は_1人と数える() {
+        LocalDate 日 = LocalDate.of(2044, 9, 10);
+        String 商品 = 商品を登録する();
+        String 顧客 = 顧客を登録する();
+        仕込む(商品, 日, 顧客);
+        仕込む(商品, 日, 顧客);
+
+        assertThat(初めて購入した人数(日)).isEqualTo(1);
+    }
+
+    @Test
+    void 期間の前の販売を期間の内で取り消した顧客は_初めてではない() {
+        LocalDate 日 = LocalDate.of(2044, 10, 10);
+        String 商品 = 商品を登録する();
+        String 顧客 = 顧客を登録する();
+        金額を変えて仕込む(商品, 日, 顧客, 3000);
+        取り消す(仕込む(商品, 日.minusDays(10), 顧客), 日);
+
+        assertThat(上位(日).空である()).isFalse();
+        assertThat(初めて購入した人数(日)).isZero();
+    }
+
+    @Test
+    void 期間の前の販売がすべて取り消されていても_期間の前に購入があった顧客は初めてではない() {
+        LocalDate 日 = LocalDate.of(2044, 11, 10);
+        String 商品 = 商品を登録する();
+        String 顧客 = 顧客を登録する();
+        取り消す(仕込む(商品, 日.minusDays(10), 顧客), 日.minusDays(9));
+        仕込む(商品, 日, 顧客);
+
+        assertThat(初めて購入した人数(日)).isZero();
+    }
+
+    @Test
+    void 取り消して0円以下になった顧客と匿名の販売は_初めてとして数えない() {
+        LocalDate 日 = LocalDate.of(2044, 12, 10);
+        String 商品 = 商品を登録する();
+        取り消す(仕込む(商品, 日, 顧客を登録する()), 日);
+        販売の仕込み.仕込む(jdbc, 商品, 日.atTime(11, 0));
+
+        assertThat(初めて購入した人数(日)).isZero();
+    }
+
+    private long 初めて購入した人数(LocalDate 日) {
+        return 売上.直営小売の初めて購入した顧客の人数(集計期間.日(日));
+    }
+
     private long 繰り返し購入の人数(LocalDate 日) {
         return 売上.直営小売の繰り返し購入の人数(集計期間.日(日));
     }

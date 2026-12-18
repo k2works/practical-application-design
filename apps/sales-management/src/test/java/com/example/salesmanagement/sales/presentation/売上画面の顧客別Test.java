@@ -142,7 +142,10 @@ class 売上画面の顧客別Test {
                 .andExpect(status().isOk())
                 .andExpect(content().string(Matchers.containsString("data-row=\"repeat\"")))
                 .andExpect(content().string(Matchers.containsString("2 回以上購入 3 人（紐づけ済みの 25%）")))
-                .andExpect(content().string(Matchers.containsString("案内の来店回数とは数え方が違います")));
+                .andExpect(content().string(Matchers.containsString("案内の来店回数とは数え方が違います")))
+                .andExpect(content().string(Matchers.containsString("data-row=\"first\"")))
+                .andExpect(content().string(Matchers.containsString("期間に初めて購入 12 人")))
+                .andExpect(content().string(Matchers.containsString("会員になった日ではなく、売上の履歴で決めます")));
     }
 
     @Test

@@ -5,6 +5,7 @@ import com.example.salesmanagement.sales.domain.十一位以下の集計;
 import com.example.salesmanagement.sales.domain.比べた結果;
 import com.example.salesmanagement.sales.domain.比べられない理由;
 import com.example.salesmanagement.sales.domain.紐づけ済みの合計;
+import com.example.salesmanagement.sales.domain.初めて購入した顧客の集計;
 import com.example.salesmanagement.sales.domain.繰り返し購入の集計;
 import com.example.salesmanagement.sales.domain.集計期間;
 import com.example.salesmanagement.sales.domain.顧客の購入状況;
@@ -32,7 +33,8 @@ public record 顧客別の応答(
         Optional<未紐づけの行> unlinked,
         Optional<十一位以下の行> belowTop,
         Optional<紐づけ済みの計の行> linkedTotal,
-        Optional<繰り返し購入の行> repeat) {
+        Optional<繰り返し購入の行> repeat,
+        Optional<初めて購入の行> first) {
 
     private static final String 氏名なし = "（氏名なし）";
 
@@ -60,6 +62,10 @@ public record 顧客別の応答(
     public record 繰り返し購入の行(String label) {
     }
 
+    /** 期間に初めて購入した顧客の人数（例：期間に初めて購入 2 人）。 */
+    public record 初めて購入の行(String label) {
+    }
+
     static 顧客別の応答 から(顧客の購入状況 状況, 顧客の氏名の照会 氏名, 集計期間 期間) {
         顧客紐づけの実績 紐づけ = 状況.紐づけ();
         紐づけ率の増減 増減 = 状況.増減();
@@ -77,7 +83,8 @@ public record 顧客別の応答(
                 未紐づけの行(紐づけ),
                 十一位以下の行(状況.十一位以下()),
                 紐づけ済みの計の行(状況.紐づけ済みの合計()),
-                繰り返し購入の行(状況.繰り返し購入の集計()));
+                繰り返し購入の行(状況.繰り返し購入の集計()),
+                初めて購入の行(状況.紐づけ済みの合計(), 状況.初めて購入した顧客の集計()));
     }
 
     private static Optional<未紐づけの行> 未紐づけの行(顧客紐づけの実績 紐づけ) {
@@ -101,6 +108,12 @@ public record 顧客別の応答(
         return 集計.あるか()
                 ? Optional.of(new 繰り返し購入の行("2 回以上購入 " + 桁区切り(集計.人数()) + " 人（紐づけ済みの "
                         + 集計.割合().map(顧客別の応答::割合).orElse("—") + "%）"))
+                : Optional.empty();
+    }
+
+    private static Optional<初めて購入の行> 初めて購入の行(紐づけ済みの合計 合計, 初めて購入した顧客の集計 集計) {
+        return 合計.あるか()
+                ? Optional.of(new 初めて購入の行("期間に初めて購入 " + 桁区切り(集計.人数()) + " 人"))
                 : Optional.empty();
     }
 

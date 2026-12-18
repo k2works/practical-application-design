@@ -27,6 +27,8 @@ public interface 売上Mapper {
 
     long 直営小売の繰り返し購入の人数(@Param("開始") LocalDate 開始, @Param("終了") LocalDate 終了);
 
+    long 直営小売の初めて購入した顧客の人数(@Param("開始") LocalDate 開始, @Param("終了") LocalDate 終了);
+
     void 売上を登録する(@Param("行") 売上の行 行, @Param("操作者") String 操作者);
 
     void 明細を登録する(@Param("行") 売上明細の行 行, @Param("操作者") String 操作者);
