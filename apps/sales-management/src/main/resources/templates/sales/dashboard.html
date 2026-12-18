@@ -78,7 +78,7 @@
           <tr data-row="below-top" th:if="${customers.belowTop().isPresent()}">
             <td colspan="3">
               <span th:text="${customers.belowTop().get().label()} + '（1 人あたり平均 ' + ${#numbers.formatInteger(customers.belowTop().get().average(), 1, 'COMMA')} + ' 円）'"></span>
-              <br><span class="note" data-note="below-top">11 位以下の顧客は、人数・合計金額・購入回数の合計・1 人あたりの平均金額だけを出します。</span>
+              <br><span class="note" data-note="below-top">11 位以下は、氏名を出さず、まとめた値だけです。</span>
             </td>
             <td class="number" th:text="'計 ' + ${#numbers.formatInteger(customers.belowTop().get().amount(), 1, 'COMMA')} + ' 円'"></td>
             <td class="number" th:text="'計 ' + ${#numbers.formatInteger(customers.belowTop().get().count(), 1, 'COMMA')} + ' 回'"></td>
@@ -93,11 +93,11 @@
           </tr>
         </tbody>
       </table>
+      <p data-row="unlinked" th:if="${customers.unlinked().isPresent()}" th:text="${'顧客未紐づけ：' + #numbers.formatInteger(customers.unlinked().get().count(), 1, 'COMMA') + ' 件・' + #numbers.formatInteger(customers.unlinked().get().amount(), 1, 'COMMA') + ' 円（顧客に紐づかない販売です。上位の表には含めません）'}"></p>
       <p data-row="repeat" th:if="${customers.repeat().isPresent()}" th:text="${customers.repeat().get().label()}"></p>
-      <p class="note" data-note="repeat" th:if="${customers.repeat().isPresent()}">紐づけ済みの顧客のうち、期間の購入回数が 2 回以上の人数です（同じ日に 2 回買った場合も 2 回と数えます。案内の来店回数とは数え方が違います）。</p>
+      <p class="note" data-note="repeat" th:if="${customers.repeat().isPresent()}">期間に 2 回以上買った顧客の人数です（同じ日の 2 回も数えます。案内の来店回数とは数え方が違います）。</p>
       <p data-row="first" th:if="${customers.first().isPresent()}" th:text="${customers.first().get().label()}"></p>
       <p class="note" data-note="first" th:if="${customers.first().isPresent()}" th:with="since=${customers.first().get().since()}">期間より前に購入がない顧客の人数です。会員になった日ではなく、売上の履歴で決めます（匿名で買っていた人が、初めて会員として買ったときも、数えます）。売上の記録は <span th:text="${since}" th:remove="tag"></span> からしかないので、その日に近い期間は、多くの人が「初めて」と出ます。</p>
-      <p th:if="${customers.unlinked().isPresent()}" th:text="${'顧客未紐づけ：' + #numbers.formatInteger(customers.unlinked().get().count(), 1, 'COMMA') + ' 件・' + #numbers.formatInteger(customers.unlinked().get().amount(), 1, 'COMMA') + ' 円（顧客に紐づかない販売です。上位の表には含めません）'}"></p>
       <p class="note">購入金額の大きい順（同額は回数の多い順、さらに同じなら顧客番号の順）に 10 人までを出します。氏名はこの画面だけに出し、CSV には出しません。</p>
       <h2>商品区分別</h2>
       <table aria-label="商品区分別">

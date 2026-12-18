@@ -125,7 +125,7 @@ class 売上画面の顧客別Test {
                 .andExpect(content().string(Matchers.containsString("紐づけ済み 計 12 人")))
                 .andExpect(content().string(Matchers.containsString("計 10,368 円")))
                 .andExpect(content().string(Matchers.containsString("計 12 回")))
-                .andExpect(content().string(Matchers.containsString("data-note=\"below-top\"")))
+                .andExpect(content().string(Matchers.containsString("11 位以下は、氏名を出さず、まとめた値だけです。")))
                 .andExpect(content().string(Matchers.containsString("表に出る顧客すべての合計です")))
                 .andExpect(content().string(Matchers.containsString("同じか、それより大きくなります")))
                 .andReturn().getResponse().getContentAsString();
@@ -145,7 +145,8 @@ class 売上画面の顧客別Test {
         mockMvc.perform(get("/sales-dashboard").param("unit", "day").param("date", 日.toString()))
                 .andExpect(status().isOk())
                 .andExpect(content().string(Matchers.containsString("data-row=\"repeat\">2 回以上購入 3 人（紐づけ済みの 25%）</p>")))
-                .andExpect(content().string(Matchers.containsString("案内の来店回数とは数え方が違います")))
+                .andExpect(content().string(Matchers.containsString(
+                        "期間に 2 回以上買った顧客の人数です（同じ日の 2 回も数えます。案内の来店回数とは数え方が違います）。")))
                 .andExpect(content().string(Matchers.containsString("data-row=\"first\">期間に初めて購入 12 人</p>")))
                 .andExpect(content().string(Matchers.containsString("会員になった日ではなく、売上の履歴で決めます")));
     }
@@ -268,7 +269,9 @@ class 売上画面の顧客別Test {
 
         mockMvc.perform(get("/sales-dashboard").param("unit", "day").param("date", 日.toString()))
                 .andExpect(content().string(Matchers.containsString("顧客未紐づけ：1 件・864 円")))
-                .andExpect(content().string(Matchers.not(Matchers.containsString("<td colspan=\"2\">顧客未紐づけ"))));
+                .andExpect(content().string(Matchers.not(Matchers.containsString("<td colspan=\"2\">顧客未紐づけ"))))
+                .andExpect(content().string(Matchers.stringContainsInOrder(
+                        "</table>", "data-row=\"unlinked\"", "data-row=\"repeat\"")));
     }
 
     @Test
