@@ -4376,6 +4376,41 @@
   
   
     <li class="md-nav__item">
+      <a href="../../development/bolt_67-1_plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bolt 67-1 計画
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../development/bolt_63-1_plan/" class="md-nav__link">
         
   
@@ -11439,6 +11474,10 @@
 <tr>
 <td style="text-align: left;">権限</td>
 <td style="text-align: left;">付与と剥奪は <code>afterMigrate</code> のコールバックで行い、表の作成と同じ配備で反映する。新しい表を足したら、同じ変更でコールバックを更新する</td>
+</tr>
+<tr>
+<td style="text-align: left;">コールバックは冪等</td>
+<td style="text-align: left;"><code>afterMigrate</code> は、移行のたびに毎回実行される（適用する版がなくても、順序外の版を流し直したときも実行される）。何度流しても同じ結果になるよう書く（権限の付与・剥奪は、すでに付いている・外れていてもエラーにしない。データを足す処理は、すでにあれば足さない）。新しいコールバックを足すときは、続けて 2 回流して権限が変わらないことを、<code>DatabasePermissionTest</code>（<code>移行を繰り返しても権限は変わらない</code>）と同じ形で確かめる（IT14 レビュー、IT15 Bolt 67-1）</td>
 </tr>
 <tr>
 <td style="text-align: left;">連番</td>
