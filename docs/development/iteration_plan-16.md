@@ -23,6 +23,7 @@ sources:
     title: "専務の確認用の一覧"
 verified:
   - { by: human:k2works, at: 2026-12-18T01:34:52Z }
+  - { by: human:k2works, at: 2026-12-18T02:46:34Z }
 ---
 
 # IT16 Bolt 計画 - 固定客の指標と持ち越しの返済（US-21 の仕上げ）

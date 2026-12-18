@@ -3,7 +3,7 @@ type: Report
 title: "IT16 ふりかえり"
 description: "IT16（US-21 の拡張：2 回以上購入・期間に初めて購入の人数、テストと型の持ち越しの返済）の Keep・Problem・Try と、IT17 への引き継ぎ。"
 tags: [retrospective, it16]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-18T02:25:50Z }
 sources:
   - id: iteration-plan-16
@@ -12,6 +12,8 @@ sources:
   - id: it16-review
     resource: /review/sales-management_it16_review_20261218.md
     title: "IT16 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-18T02:46:34Z }
 ---
 
 # IT16 ふりかえり

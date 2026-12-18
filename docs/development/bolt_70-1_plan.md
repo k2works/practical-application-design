@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 70-1 ステップ計画 - テストと型の返済（IT15 M8・M11・M12・M14、退行を防ぐテスト）"
 description: "IT16 の Bolt 70-1。境界値の表 6 の裏づけ、OR のミューテーションを殺す例、テスト共通設定の置き場所、outOfOrder の退行を防ぐテスト、上位と 11 位以下を同じ時点で読むことの確認、比べるのガード節化。画面の振る舞いは変えない。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-18T02:12:15Z }
 sources:
   - id: iteration-plan-16
@@ -12,6 +12,8 @@ sources:
   - id: review-15
     resource: /review/sales-management_it15_review_20261218.md
     title: "IT15 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-18T02:46:34Z }
 ---
 
 # Bolt 70-1 ステップ計画 - テストと型の返済

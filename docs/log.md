@@ -1,6 +1,15 @@
 # Docs Update Log
 
 ## 2026-12-18
+* **Verification**: [08-売上](/manual/08-売上.md) を human:k2works が検証
+* **Verification**: [sales-management_it16_review_20261218](/review/sales-management_it16_review_20261218.md) を human:k2works が検証
+* **Verification**: [iteration_report-16](/development/iteration_report-16.md) を human:k2works が検証
+* **Verification**: [retrospective-16](/development/retrospective-16.md) を human:k2works が検証
+* **Verification**: [bolt_71-1_plan](/development/bolt_71-1_plan.md) を human:k2works が検証
+* **Verification**: [bolt_70-1_plan](/development/bolt_70-1_plan.md) を human:k2works が検証
+* **Verification**: [bolt_69-2_plan](/development/bolt_69-2_plan.md) を human:k2works が検証
+* **Verification**: [bolt_69-1_plan](/development/bolt_69-1_plan.md) を human:k2works が検証
+* **Verification**: [iteration_plan-16](/development/iteration_plan-16.md) を human:k2works が検証
 * **Update**: [retrospective-16](/development/retrospective-16.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [iteration_report-16](/development/iteration_report-16.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [user_story](/requirements/user_story.md) を更新（claude-code/claude-sonnet-5-5）

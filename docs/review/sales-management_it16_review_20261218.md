@@ -3,12 +3,14 @@ type: Report
 title: "IT16 コードレビュー - 固定客の指標（2 回以上購入・初めて購入）と持ち越しの返済"
 description: "IT16（Bolt 69-1〜71-1）の 5 視点（プログラマー・テスター・アーキテクト・テクニカルライター・ユーザー代表）のレビューの統合結果と、対応の方針。"
 tags: [review, it16]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-18T02:21:58Z }
 sources:
   - id: iteration-plan-16
     resource: /development/iteration_plan-16.md
     title: "IT16 Bolt 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-18T02:46:34Z }
 ---
 
 # IT16 コードレビュー

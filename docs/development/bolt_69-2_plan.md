@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 69-2 ステップ計画 - 「期間に初めて購入した顧客」の人数（Q47）"
 description: "IT16 の Bolt 69-2。顧客別の表に、期間の中に購入があり、期間より前に購入がない顧客の人数を足す。売上データだけで数え、顧客の表は読まない。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-18T01:57:59Z }
 sources:
   - id: iteration-plan-16
@@ -12,6 +12,8 @@ sources:
   - id: bolt-69-1
     resource: /development/bolt_69-1_plan.md
     title: "Bolt 69-1 ステップ計画"
+verified:
+  - { by: human:k2works, at: 2026-12-18T02:46:34Z }
 ---
 
 # Bolt 69-2 ステップ計画 - 「期間に初めて購入した顧客」の人数

@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 71-1 ステップ計画 - 文書と確認用の一覧（IT15 M9・M10・M13、Q38 の実装合わせ、Q46・Q47）"
 description: "IT16 の Bolt 71-1。専務の確認用の一覧を、実装に合わせて直し（Q38）、Q46・Q47 を足す。画面の細部を 1 問に束ねる案、季節の注意、設計文書への IT16 の反映、開発戦略の一文、用語の揺れを直す。コードは変えない。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-18T02:21:58Z }
 sources:
   - id: iteration-plan-16
@@ -12,6 +12,8 @@ sources:
   - id: review-15
     resource: /review/sales-management_it15_review_20261218.md
     title: "IT15 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-18T02:46:34Z }
 ---
 
 # Bolt 71-1 ステップ計画 - 文書と確認用の一覧

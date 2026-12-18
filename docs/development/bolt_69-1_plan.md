@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 69-1 ステップ計画 - 「2 回以上購入した顧客」の人数（Q46）"
 description: "IT16 の Bolt 69-1。顧客別の表に、期間に 2 回以上購入した顧客の人数と、紐づけ済みの顧客に対する割合を足す。読み取りだけで、表の形は変えない。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-18T01:49:36Z }
 sources:
   - id: iteration-plan-16
@@ -12,6 +12,8 @@ sources:
   - id: review-15
     resource: /review/sales-management_it15_review_20261218.md
     title: "IT15 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-18T02:46:34Z }
 ---
 
 # Bolt 69-1 ステップ計画 - 「2 回以上購入した顧客」の人数

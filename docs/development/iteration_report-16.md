@@ -3,7 +3,7 @@ type: Report
 title: "IT16 完了報告書 - 固定客の指標（2 回以上購入・初めて購入）と持ち越しの返済"
 description: "IT16（Bolt 69-1〜71-1）の達成状況、品質の指標、レビューの結果、計画との差、残っている課題。"
 tags: [report, it16]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-18T02:25:50Z }
 sources:
   - id: iteration-plan-16
@@ -15,6 +15,8 @@ sources:
   - id: it16-review
     resource: /review/sales-management_it16_review_20261218.md
     title: "IT16 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-18T02:46:34Z }
 ---
 
 # IT16 完了報告書 - 固定客の指標（2 回以上購入・初めて購入）と持ち越しの返済
