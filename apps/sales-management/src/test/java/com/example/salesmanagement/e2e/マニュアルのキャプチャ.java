@@ -179,9 +179,12 @@ class マニュアルのキャプチャ {
         String 商品 = 商品を登録する("ハム（見本）");
         販売の仕込み.仕込む(jdbc, 商品, LocalDateTime.now(時計));
         販売の仕込み.仕込む(jdbc, 商品, LocalDateTime.now(時計).minusDays(1));
-        // 上位 10 人と、「11 位以下」の行が写るよう、上位の件数より 2 人多く仕込む
-        IntStream.rangeClosed(1, 顧客別の購入実績の一覧.上位の件数 + 2)
-                .forEach(番 -> 売上の見本を仕込む(商品, "見本 売上 " + 番, "M-SALES-" + 番));
+        // 上位 10 人と、「11 位以下」「紐づけ済み 計」の行が写るよう、上位の件数より 2 人多く仕込む。
+        // 11 位以下の 2 人は、回数・金額に差が出るよう、1 人は 1 個を 1 回、もう 1 人は 1 個を 2 回買う（上位は 3 個を 1 回）
+        IntStream.rangeClosed(1, 顧客別の購入実績の一覧.上位の件数)
+                .forEach(番 -> 売上の見本を仕込む(商品, "見本 売上 " + 番, "M-SALES-" + 番, 3, 1));
+        売上の見本を仕込む(商品, "見本 売上 " + (顧客別の購入実績の一覧.上位の件数 + 1), "M-SALES-" + (顧客別の購入実績の一覧.上位の件数 + 1), 1, 1);
+        売上の見本を仕込む(商品, "見本 売上 " + (顧客別の購入実績の一覧.上位の件数 + 2), "M-SALES-" + (顧客別の購入実績の一覧.上位の件数 + 2), 1, 2);
         撮る("senmu", page -> {
             撮影(page, "/products", "02-products.png");
             撮影(page, "/users", "06-users.png");
@@ -240,13 +243,15 @@ class マニュアルのキャプチャ {
     }
 
     /** 顧客に紐づいた販売の見本。案内可にはしない（案内の画面の見本に混ざらないようにする）。氏名はダミー。 */
-    private void 売上の見本を仕込む(String 商品, String 氏名, String 会員) {
+    private void 売上の見本を仕込む(String 商品, String 氏名, String 会員, int 数量, int 回数) {
         SecurityContextHolder.getContext().setAuthentication(
                 UsernamePasswordAuthenticationToken.authenticated("senmu", "n/a", List.of()));
         try {
             顧客番号 番号 = 顧客登録.登録する(new 顧客名(氏名), new 顧客識別(null, new 会員番号(会員))).顧客番号();
-            確定.確定する(UUID.randomUUID(), new 下書き(List.of(new 下書きの行(new 商品コード(商品), 1))),
-                    new 会計の付帯(番号, null));
+            for (int 回 = 0; 回 < 回数; 回++) {
+                確定.確定する(UUID.randomUUID(), new 下書き(List.of(new 下書きの行(new 商品コード(商品), 数量))),
+                        new 会計の付帯(番号, null));
+            }
         } finally {
             SecurityContextHolder.clearContext();
         }

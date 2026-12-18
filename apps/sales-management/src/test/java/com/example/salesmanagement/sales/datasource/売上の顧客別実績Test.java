@@ -201,6 +201,18 @@ class 売上の顧客別実績Test {
     }
 
     @Test
+    void 十一位以下の購入回数は_顧客ごとの回数を足す() {
+        LocalDate 日 = LocalDate.of(2043, 11, 9);
+        String 商品 = 商品を登録する();
+        顧客を登録して仕込む(商品, 日, 顧客別の購入実績の一覧.上位の件数);
+        金額を変えて仕込む(商品, 日, 顧客を登録する(), 200);
+        String 二回の顧客 = 顧客を登録する();
+        金額を変えて仕込む(商品, 日, 二回の顧客, 50);
+        金額を変えて仕込む(商品, 日, 二回の顧客, 50);
+
+        assertThat(十一位以下(日)).isEqualTo(new 十一位以下の集計(2, 300, 3));
+    }
+    @Test
     void 同額が10位と11位にまたがっても_上位と11位以下で顧客が重ならず欠けない() {
         LocalDate 日 = LocalDate.of(2043, 11, 6);
         String 商品 = 商品を登録する();
@@ -215,7 +227,7 @@ class 売上の顧客別実績Test {
 
         assertThat(上位(日)).extracting(実績 -> 実績.顧客().値())
                 .containsExactlyElementsOf(同額の顧客.subList(0, 顧客別の購入実績の一覧.上位の件数));
-        assertThat(以下).isEqualTo(new 十一位以下の集計(2, 864 + 100));
+        assertThat(以下).isEqualTo(new 十一位以下の集計(2, 864 + 100, 2));
     }
 
     @Test

@@ -4,6 +4,7 @@ import com.example.salesmanagement.sales.domain.紐づけ率の増減;
 import com.example.salesmanagement.sales.domain.十一位以下の集計;
 import com.example.salesmanagement.sales.domain.比べた結果;
 import com.example.salesmanagement.sales.domain.比べられない理由;
+import com.example.salesmanagement.sales.domain.紐づけ済みの合計;
 import com.example.salesmanagement.sales.domain.集計期間;
 import com.example.salesmanagement.sales.domain.顧客の購入状況;
 import com.example.salesmanagement.sales.domain.顧客別の購入実績;
@@ -28,7 +29,8 @@ public record 顧客別の応答(
         String amountChange,
         List<行> rows,
         Optional<未紐づけの行> unlinked,
-        Optional<十一位以下の行> belowTop) {
+        Optional<十一位以下の行> belowTop,
+        Optional<紐づけ済みの計の行> linkedTotal) {
 
     private static final String 氏名なし = "（氏名なし）";
 
@@ -44,8 +46,12 @@ public record 顧客別の応答(
     public record 未紐づけの行(long count, long amount) {
     }
 
-    /** 上位に入らなかった顧客の見出し（例：11 位以下 2 人）と合計金額。氏名・顧客番号は持たない。 */
-    public record 十一位以下の行(String label, long amount) {
+    /** 上位に入らなかった顧客の見出し（例：11 位以下 2 人）、合計金額、購入回数の合計、1 人あたりの平均金額。氏名・顧客番号は持たない。 */
+    public record 十一位以下の行(String label, long amount, long count, long average) {
+    }
+
+    /** 表に出る顧客（上位と 11 位以下）の見出し（例：紐づけ済み 計 12 人）、合計金額、購入回数の合計。 */
+    public record 紐づけ済みの計の行(String label, long amount, long count) {
     }
 
     static 顧客別の応答 から(顧客の購入状況 状況, 顧客の氏名の照会 氏名, 集計期間 期間) {
@@ -63,7 +69,8 @@ public record 顧客別の応答(
                                 件数の表示(状況.前期の紐づけ().紐づけた金額(), 状況.前期の紐づけ().金額(), " 円"))),
                 IntStream.range(0, 上位.size()).mapToObj(添字 -> 行にする(添字 + 1, 上位.get(添字), 氏名)).toList(),
                 未紐づけの行(紐づけ),
-                十一位以下の行(状況.十一位以下()));
+                十一位以下の行(状況.十一位以下()),
+                紐づけ済みの計の行(状況.紐づけ済みの合計()));
     }
 
     private static Optional<未紐づけの行> 未紐づけの行(顧客紐づけの実績 紐づけ) {
@@ -73,7 +80,14 @@ public record 顧客別の応答(
     }
 
     private static Optional<十一位以下の行> 十一位以下の行(十一位以下の集計 集計) {
-        return 集計.あるか() ? Optional.of(new 十一位以下の行(十一位以下の表示(集計), 集計.合計金額())) : Optional.empty();
+        return 集計.あるか() ? Optional.of(new 十一位以下の行(十一位以下の表示(集計), 集計.合計金額(), 集計.購入回数(), 集計.平均金額()))
+                : Optional.empty();
+    }
+
+    private static Optional<紐づけ済みの計の行> 紐づけ済みの計の行(紐づけ済みの合計 合計) {
+        return 合計.あるか()
+                ? Optional.of(new 紐づけ済みの計の行("紐づけ済み 計 " + 桁区切り(合計.人数()) + " 人", 合計.金額(), 合計.回数()))
+                : Optional.empty();
     }
 
     /** 例：11 位以下 2 人。見出しの順位は、上位の件数から作る。氏名・顧客番号は出さない。 */

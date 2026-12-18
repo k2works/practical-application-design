@@ -76,12 +76,14 @@
     <constructor>
       <arg column="人数" javaType="_long"/>
       <arg column="合計金額" javaType="_long"/>
+      <arg column="購入回数" javaType="_long"/>
     </constructor>
   </resultMap>
 
   <!-- 上位（直営小売の顧客別の上位）と同じ集まり・同じ並びで、先頭の件数を飛ばした残り -->
   <select id="直営小売の顧客別の十一位以下" resultMap="十一位以下の対応">
-    SELECT COUNT(*) AS 人数, COALESCE(CAST(SUM(t.購入金額) AS BIGINT), 0) AS 合計金額
+    SELECT COUNT(*) AS 人数, COALESCE(CAST(SUM(t.購入金額) AS BIGINT), 0) AS 合計金額,
+      COALESCE(CAST(SUM(t.購入回数) AS BIGINT), 0) AS 購入回数
     FROM (<include refid="顧客別の集計"/> OFFSET #{件数} ROWS) t
   </select>
 

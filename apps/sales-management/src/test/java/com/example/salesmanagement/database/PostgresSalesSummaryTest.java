@@ -204,6 +204,8 @@ class PostgresSalesSummaryTest {
         var 以下 = 売上.直営小売の顧客別の十一位以下(集計期間.日(十二人の日));
         assertThat(以下.人数()).isEqualTo(2);
         assertThat(以下.合計金額()).isEqualTo(864L * 2);
+        assertThat(以下.購入回数()).isEqualTo(2);
+        assertThat(以下.平均金額()).isEqualTo(864);
     }
     @Test
     void マイグレーションは_空の顧客コードを元の販売と元の売上から埋め_更新者を残す() {

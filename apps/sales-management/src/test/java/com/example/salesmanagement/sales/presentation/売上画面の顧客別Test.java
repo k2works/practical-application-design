@@ -115,7 +115,13 @@ class 売上画面の顧客別Test {
                 .andExpect(status().isOk())
                 .andExpect(content().string(Matchers.containsString("data-row=\"below-top\"")))
                 .andExpect(content().string(Matchers.containsString("11 位以下 2 人")))
+                .andExpect(content().string(Matchers.containsString("1 人あたり平均 864 円")))
                 .andExpect(content().string(Matchers.containsString("計 1,728 円")))
+                .andExpect(content().string(Matchers.containsString("計 2 回")))
+                .andExpect(content().string(Matchers.containsString("data-row=\"linked-total\"")))
+                .andExpect(content().string(Matchers.containsString("紐づけ済み 計 12 人")))
+                .andExpect(content().string(Matchers.containsString("計 10,368 円")))
+                .andExpect(content().string(Matchers.containsString("計 12 回")))
                 .andReturn().getResponse().getContentAsString();
 
         assertThat(氏名.stream().filter(画面::contains).count()).isEqualTo(顧客別の購入実績の一覧.上位の件数);
@@ -131,7 +137,8 @@ class 売上画面の顧客別Test {
         mockMvc.perform(get("/sales-dashboard").param("unit", "day").param("date", 日.toString()))
                 .andExpect(status().isOk())
                 .andExpect(content().string(Matchers.not(Matchers.containsString("below-top"))))
-                .andExpect(content().string(Matchers.not(Matchers.containsString("位以下"))));
+                .andExpect(content().string(Matchers.not(Matchers.containsString("1 人あたり平均"))))
+                .andExpect(content().string(Matchers.containsString("紐づけ済み 計 10 人")));
     }
 
     @Test
