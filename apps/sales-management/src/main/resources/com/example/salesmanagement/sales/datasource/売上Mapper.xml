@@ -102,19 +102,17 @@
   <!--
     表に出る顧客（顧客別の集まり）のうち、購入回数（赤伝を引いた符号つき）が 2 回以上の顧客と、
     期間の開始日より前に、同じ顧客の売上の行がない顧客を、1 回で数える。
+    前の行は、顧客ごとの EXISTS で探すと索引がないと顧客の数だけ読むので、先に顧客コードの一覧にして外部結合する（IT18 Bolt 76-1）。
     初めては、会員になった日ではなく、売上の履歴で決める（売上は顧客の表を読まない）。期間の前の販売を取り消した顧客も、行はあるので数えない。
   -->
   <select id="直営小売の表の顧客の内訳" resultMap="表の顧客の内訳の対応">
-    SELECT COALESCE(SUM(CASE WHEN u.購入回数 &gt;= 2 THEN 1 ELSE 0 END), 0) AS 二回以上,
-      COALESCE(SUM(u.初めて), 0) AS 初めて
-    FROM (
-      SELECT t.購入回数,
-        CASE WHEN EXISTS (
-          SELECT 1 FROM "売上データ" p
-          WHERE p."顧客コード" = t.顧客コード AND p."販路" = CAST('直営小売' AS "販路") AND p."売上日" &lt; #{開始})
-        THEN 0 ELSE 1 END AS 初めて
-      FROM (<include refid="顧客別の集まり"/>) t
-    ) u
+    SELECT COALESCE(SUM(CASE WHEN t.購入回数 &gt;= 2 THEN 1 ELSE 0 END), 0) AS 二回以上,
+      COALESCE(SUM(CASE WHEN p.顧客コード IS NULL THEN 1 ELSE 0 END), 0) AS 初めて
+    FROM (<include refid="顧客別の集まり"/>) t
+    LEFT JOIN (
+      SELECT DISTINCT q."顧客コード" AS 顧客コード FROM "売上データ" q
+      WHERE q."販路" = CAST('直営小売' AS "販路") AND q."売上日" &lt; #{開始} AND q."顧客コード" IS NOT NULL
+    ) p ON p.顧客コード = t.顧客コード
   </select>
 
   <!-- 「初めて」は、記録より前の購入を知らないので、いつから記録があるかを画面に出す。匿名の販売も含む。 -->
