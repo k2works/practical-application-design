@@ -9,7 +9,7 @@ import org.jmolecules.ddd.annotation.ValueObject;
 @ValueObject
 public record 紐づけ済みの合計(long 人数, long 金額, long 回数) {
 
-    /** 顧客がいるか。画面は、いるときだけ行を出す。 */
+    /** 顧客がいるか。 */
     public boolean あるか() {
         return 人数 > 0;
     }

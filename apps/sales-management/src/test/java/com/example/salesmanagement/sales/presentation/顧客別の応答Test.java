@@ -158,6 +158,20 @@ class 顧客別の応答Test {
                 .contains(new 顧客別の応答.未紐づけの行(2, 2136));
         assertThat(顧客別の応答.から(なし, 番号 -> Optional.empty(), 期間).unlinked()).isEmpty();
     }
+    @Test
+    void 歳暮の一言は_12月を含む期間で表に行があるときだけ出す() {
+        集計期間 十二月 = 集計期間.日(LocalDate.of(2030, 12, 4));
+
+        assertThat(顧客別の応答.から(一人だけの状況(new 表の顧客の内訳(0, 0)), 番号 -> Optional.empty(), 十二月).seasonNote()).isTrue();
+        assertThat(顧客別の応答.から(一人だけの状況(new 表の顧客の内訳(0, 0)), 番号 -> Optional.empty(), 期間).seasonNote()).isFalse();
+        assertThat(顧客別の応答.から(顧客がいない状況(), 番号 -> Optional.empty(), 十二月).seasonNote()).isFalse();
+    }
+
+    private static 顧客の購入状況 顧客がいない状況() {
+        return new 顧客の購入状況(紐づけ, 紐づけ, new 顧客別の購入実績の一覧(List.of()), new 十一位以下の集計(0, 0, 0),
+                new 表の顧客の内訳(0, 0), Optional.empty());
+    }
+
     @ParameterizedTest(name = "{0} の件数の比べ方は「{3}」")
     @MethodSource("比べ方の文言の表")
     void 比べ方の文言は_期間の種類で前週_前月_前期に変わり_比べられない理由で出し分ける(
@@ -166,7 +180,7 @@ class 顧客別の応答Test {
                 new 顧客別の購入実績の一覧(List.of(new 顧客別の購入実績(顧客, 864, 1))), new 十一位以下の集計(0, 0, 0), new 表の顧客の内訳(0, 0),
                         Optional.empty());
 
-        assertThat(顧客別の応答.から(状況, 番号 -> Optional.empty(), 期間).countChange()).isEqualTo(期待);
+        assertThat(顧客別の応答.から(状況, 番号 -> Optional.empty(), 期間).rate().countChange()).isEqualTo(期待);
     }
 
     static Stream<Arguments> 比べ方の文言の表() {

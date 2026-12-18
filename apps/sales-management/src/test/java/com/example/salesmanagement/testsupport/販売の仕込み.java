@@ -28,6 +28,12 @@ public final class 販売の仕込み {
         return 仕込む(jdbc, 商品コード, 日時, false, 顧客コード);
     }
 
+    /** 仕込んだ販売の売上を、卸売の販路に書き換える。直営小売の集計に入らないことを確かめるため。 */
+    public static void 卸売にする(JdbcTemplate jdbc, String 販売番号) {
+        jdbc.update("UPDATE \"売上データ\" SET \"販路\" = CAST('卸売' AS \"販路\") WHERE \"売上番号\" = ?",
+                "S-" + 販売番号.substring(3));
+    }
+
     private static String 仕込む(JdbcTemplate jdbc, String 商品コード, LocalDateTime 日時, boolean 後入力, String 顧客コード) {
         String 番号 = "TS-" + UUID.randomUUID().toString().substring(0, 15);
         jdbc.update("INSERT INTO \"店頭販売データ\" (\"店頭販売番号\", \"販売日\", \"販売日時\", \"担当者コード\","

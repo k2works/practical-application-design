@@ -68,8 +68,7 @@ class 売上の記録の開始日Test {
     @Test
     void 卸売の売上は_より早くても使わない() {
         String 卸売 = 仕込む(早い日.minusDays(1));
-        jdbc.update("UPDATE \"売上データ\" SET \"販路\" = CAST('卸売' AS \"販路\") WHERE \"売上番号\" = ?",
-                "S-" + 卸売.substring(3));
+        販売の仕込み.卸売にする(jdbc, 卸売);
         仕込む(早い日);
 
         assertThat(売上.直営小売の記録の開始日()).contains(new 記録の開始日(早い日));

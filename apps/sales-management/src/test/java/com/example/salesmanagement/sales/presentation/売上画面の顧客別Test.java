@@ -27,6 +27,7 @@ import com.example.salesmanagement.sales.domain.顧客別の購入実績の一�
 import com.example.salesmanagement.testsupport.販売の仕込み;
 import com.example.salesmanagement.testsupport.重ならない日付;
 import java.time.LocalDate;
+import java.time.Month;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -318,7 +319,7 @@ class 売上画面の顧客別Test {
 
     @Test
     void 十二月の期間は_歳暮の一言と_行ごとの注記が出る() throws Exception {
-        LocalDate 日 = LocalDate.of(2049, 12, 5);
+        LocalDate 日 = 重ならない日付.次の(Month.DECEMBER);
         販売の仕込み.顧客つきで仕込む(jdbc, 商品を登録する(), 日.atTime(10, 0), 顧客を登録する("歳暮 " + UUID.randomUUID()));
 
         mockMvc.perform(get("/sales-dashboard").param("unit", "day").param("date", 日.toString()))
@@ -331,7 +332,9 @@ class 売上画面の顧客別Test {
 
     @Test
     void 十二月でも顧客がいなければ_歳暮の一言は出ない() throws Exception {
-        mockMvc.perform(get("/sales-dashboard").param("unit", "day").param("date", "2049-12-06"))
+        String 日 = 重ならない日付.次の(Month.DECEMBER).toString();
+
+        mockMvc.perform(get("/sales-dashboard").param("unit", "day").param("date", 日))
                 .andExpect(status().isOk())
                 .andExpect(content().string(Matchers.not(Matchers.containsString(歳暮の一言))))
                 .andExpect(content().string(Matchers.not(Matchers.containsString("data-note="))));
@@ -339,7 +342,7 @@ class 売上画面の顧客別Test {
 
     @Test
     void 十二月を含まない期間は_歳暮の一言が出ない() throws Exception {
-        LocalDate 日 = LocalDate.of(2049, 11, 5);
+        LocalDate 日 = 重ならない日付.次の(Month.NOVEMBER);
         販売の仕込み.顧客つきで仕込む(jdbc, 商品を登録する(), 日.atTime(10, 0), 顧客を登録する("平月 " + UUID.randomUUID()));
 
         mockMvc.perform(get("/sales-dashboard").param("unit", "day").param("date", 日.toString()))

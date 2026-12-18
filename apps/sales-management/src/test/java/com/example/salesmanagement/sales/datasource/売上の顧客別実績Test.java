@@ -450,8 +450,7 @@ class 売上の顧客別実績Test {
         String 商品 = 商品を登録する();
         String 顧客 = 顧客を登録する();
         String 卸売 = 仕込む(商品, 日.minusDays(1), 顧客);
-        jdbc.update("UPDATE \"売上データ\" SET \"販路\" = CAST('卸売' AS \"販路\") WHERE \"売上番号\" = ?",
-                "S-" + 卸売.substring(3));
+        販売の仕込み.卸売にする(jdbc, 卸売);
         仕込む(商品, 日, 顧客);
 
         assertThat(初めて購入した人数(日)).isEqualTo(1);

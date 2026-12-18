@@ -13,7 +13,7 @@ import org.jmolecules.ddd.annotation.ValueObject;
 @ValueObject
 public record 売上の集計(集計期間 期間, long 合計, long 前期の合計, 商品別の売上 商品別) {
 
-    /** 画面に出す商品別の件数の上限。越えた分は「その他」にまとめる。 */
+    /** 一覧にする商品別の件数の上限。越えた分は「その他」にまとめる。 */
     public static final int 商品別の上限 = 50;
 
     public 前期比 前期比() {
@@ -24,7 +24,7 @@ public record 売上の集計(集計期間 期間, long 合計, long 前期の�
         return 区分別(商品別);
     }
 
-    /** 画面に出す商品別。金額の大きい順で、上限を越えた分は「その他」。 */
+    /** 一覧にする商品別。金額の大きい順で、上限を越えた分は「その他」。 */
     public 商品別の売上 表示する商品別() {
         return 商品別.金額の大きい順().上位に絞る(商品別の上限);
     }
