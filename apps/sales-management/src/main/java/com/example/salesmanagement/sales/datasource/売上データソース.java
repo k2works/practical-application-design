@@ -91,6 +91,11 @@ public class 売上データソース implements 売上リポジトリ {
     }
 
     @Override
+    public long 直営小売の繰り返し購入の人数(集計期間 期間) {
+        return mapper.直営小売の繰り返し購入の人数(期間.開始(), 期間.終了());
+    }
+
+    @Override
     public long 打ち消す(long 元の販売ID, LocalDate 計上日, String 担当者コード) {
         String 番号 = 発番.発番する("SALES", 計上日);
         String ログインID = 操作者.ログインID();

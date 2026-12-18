@@ -208,6 +208,18 @@ class PostgresSalesSummaryTest {
         assertThat(以下.平均金額()).isEqualTo(864);
     }
     @Test
+    void 繰り返し購入の人数は_上位と11位以下の両方から_購入回数が2回以上の顧客を数える() {
+        LocalDate 販売日 = LocalDate.of(2048, 2, 3);
+        String 商品 = 商品を登録する(商品区分.加工品, 販売単位.個数売り);
+        List<String> 顧客 = IntStream.range(0, 12).mapToObj(番 -> 顧客を登録する()).toList();
+        顧客.forEach(番号 -> 販売の仕込み.顧客つきで仕込む(jdbc, 商品, 販売日.atTime(10, 0), 番号));
+        顧客.subList(0, 5).forEach(番号 -> 販売の仕込み.顧客つきで仕込む(jdbc, 商品, 販売日.atTime(11, 0), 番号));
+        取り消す(販売の仕込み.顧客つきで仕込む(jdbc, 商品, 販売日.atTime(12, 0), 顧客.get(11)), 販売日);
+
+        assertThat(売上.直営小売の繰り返し購入の人数(集計期間.日(販売日))).isEqualTo(5);
+    }
+
+    @Test
     void マイグレーションは_空の顧客コードを元の販売と元の売上から埋め_更新者を残す() {
         LocalDate 販売日 = LocalDate.of(2042, 6, 3);
         String 商品 = 商品を登録する(商品区分.加工品, 販売単位.個数売り);

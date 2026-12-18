@@ -87,6 +87,11 @@
     FROM (<include refid="顧客別の集計"/> OFFSET #{件数} ROWS) t
   </select>
 
+  <!-- 上位・11 位以下と同じ集まり（顧客別の集計）のうち、購入回数が 2 回以上の顧客を数える。回数は赤伝を引いた符号つき。 -->
+  <select id="直営小売の繰り返し購入の人数" resultType="long">
+    SELECT COUNT(*) FROM (<include refid="顧客別の集計"/>) t WHERE t.購入回数 &gt;= 2
+  </select>
+
   <resultMap id="売上の実績の対応" type="com.example.salesmanagement.sales.datasource.売上の実績の行">
     <constructor>
       <arg column="商品コード" javaType="java.lang.String"/>

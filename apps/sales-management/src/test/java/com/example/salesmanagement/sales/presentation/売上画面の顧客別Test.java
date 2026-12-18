@@ -130,6 +130,31 @@ class 売上画面の顧客別Test {
     }
 
     @Test
+    void 顧客が12人で_3人が2回買っていれば_2回以上購入の人数と割合が出て_数え方の注記がある() throws Exception {
+        LocalDate 日 = LocalDate.of(2047, 3, 7);
+        String 商品 = 商品を登録する();
+        List<String> 顧客 = IntStream.range(0, 顧客別の購入実績の一覧.上位の件数 + 2)
+                .mapToObj(番 -> 顧客を登録する("繰り返し " + UUID.randomUUID().toString().substring(0, 8))).toList();
+        顧客.forEach(番号 -> 販売の仕込み.顧客つきで仕込む(jdbc, 商品, 日.atTime(10, 0), 番号));
+        顧客.subList(0, 3).forEach(番号 -> 販売の仕込み.顧客つきで仕込む(jdbc, 商品, 日.atTime(11, 0), 番号));
+
+        mockMvc.perform(get("/sales-dashboard").param("unit", "day").param("date", 日.toString()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("data-row=\"repeat\"")))
+                .andExpect(content().string(Matchers.containsString("2 回以上購入 3 人（紐づけ済みの 25%）")))
+                .andExpect(content().string(Matchers.containsString("案内の来店回数とは数え方が違います")));
+    }
+
+    @Test
+    void 顧客がいなければ_2回以上購入の行は出ない() throws Exception {
+        LocalDate 日 = LocalDate.of(2047, 3, 8);
+
+        mockMvc.perform(get("/sales-dashboard").param("unit", "day").param("date", 日.toString()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.not(Matchers.containsString("data-row=\"repeat\""))));
+    }
+
+    @Test
     void 顧客がちょうど10人なら_11位以下の行は出ない() throws Exception {
         LocalDate 日 = LocalDate.of(2047, 3, 6);
         String 商品 = 商品を登録する();

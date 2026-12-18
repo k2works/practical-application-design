@@ -5,6 +5,7 @@ import com.example.salesmanagement.sales.domain.十一位以下の集計;
 import com.example.salesmanagement.sales.domain.比べた結果;
 import com.example.salesmanagement.sales.domain.比べられない理由;
 import com.example.salesmanagement.sales.domain.紐づけ済みの合計;
+import com.example.salesmanagement.sales.domain.繰り返し購入の集計;
 import com.example.salesmanagement.sales.domain.集計期間;
 import com.example.salesmanagement.sales.domain.顧客の購入状況;
 import com.example.salesmanagement.sales.domain.顧客別の購入実績;
@@ -30,7 +31,8 @@ public record 顧客別の応答(
         List<行> rows,
         Optional<未紐づけの行> unlinked,
         Optional<十一位以下の行> belowTop,
-        Optional<紐づけ済みの計の行> linkedTotal) {
+        Optional<紐づけ済みの計の行> linkedTotal,
+        Optional<繰り返し購入の行> repeat) {
 
     private static final String 氏名なし = "（氏名なし）";
 
@@ -54,6 +56,10 @@ public record 顧客別の応答(
     public record 紐づけ済みの計の行(String label, long amount, long count) {
     }
 
+    /** 期間に 2 回以上購入した顧客の人数と、紐づけ済みの顧客に対する割合（例：2 回以上購入 3 人（紐づけ済みの 25%））。 */
+    public record 繰り返し購入の行(String label) {
+    }
+
     static 顧客別の応答 から(顧客の購入状況 状況, 顧客の氏名の照会 氏名, 集計期間 期間) {
         顧客紐づけの実績 紐づけ = 状況.紐づけ();
         紐づけ率の増減 増減 = 状況.増減();
@@ -70,7 +76,8 @@ public record 顧客別の応答(
                 IntStream.range(0, 上位.size()).mapToObj(添字 -> 行にする(添字 + 1, 上位.get(添字), 氏名)).toList(),
                 未紐づけの行(紐づけ),
                 十一位以下の行(状況.十一位以下()),
-                紐づけ済みの計の行(状況.紐づけ済みの合計()));
+                紐づけ済みの計の行(状況.紐づけ済みの合計()),
+                繰り返し購入の行(状況.繰り返し購入の集計()));
     }
 
     private static Optional<未紐づけの行> 未紐づけの行(顧客紐づけの実績 紐づけ) {
@@ -87,6 +94,13 @@ public record 顧客別の応答(
     private static Optional<紐づけ済みの計の行> 紐づけ済みの計の行(紐づけ済みの合計 合計) {
         return 合計.あるか()
                 ? Optional.of(new 紐づけ済みの計の行("紐づけ済み 計 " + 桁区切り(合計.人数()) + " 人", 合計.金額(), 合計.回数()))
+                : Optional.empty();
+    }
+
+    private static Optional<繰り返し購入の行> 繰り返し購入の行(繰り返し購入の集計 集計) {
+        return 集計.あるか()
+                ? Optional.of(new 繰り返し購入の行("2 回以上購入 " + 桁区切り(集計.人数()) + " 人（紐づけ済みの "
+                        + 集計.割合().map(顧客別の応答::割合).orElse("—") + "%）"))
                 : Optional.empty();
     }
 

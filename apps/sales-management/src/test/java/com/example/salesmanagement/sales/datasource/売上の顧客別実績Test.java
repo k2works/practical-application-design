@@ -265,6 +265,90 @@ class 売上の顧客別実績Test {
         assertThat(十一位以下(日).あるか()).isFalse();
     }
 
+    @Test
+    void 紐づけた顧客がいない期間は_2回以上購入した顧客もいない() {
+        assertThat(繰り返し購入の人数(LocalDate.of(2044, 1, 1))).isZero();
+    }
+
+    @Test
+    void ちょうど2回の顧客は数え_1回の顧客は数えない() {
+        LocalDate 日 = LocalDate.of(2044, 1, 3);
+        String 商品 = 商品を登録する();
+        String 二回 = 顧客を登録する();
+        仕込む(商品, 日, 二回);
+        仕込む(商品, 日, 二回);
+        仕込む(商品, 日, 顧客を登録する());
+
+        assertThat(繰り返し購入の人数(日)).isEqualTo(1);
+    }
+
+    @Test
+    void 違う日の2回も_同じ日の2回も_2回と数える() {
+        String 商品 = 商品を登録する();
+        String 別の日 = 顧客を登録する();
+        String 同じ日 = 顧客を登録する();
+        仕込む(商品, LocalDate.of(2044, 2, 3), 別の日);
+        仕込む(商品, LocalDate.of(2044, 2, 4), 別の日);
+        仕込む(商品, LocalDate.of(2044, 2, 4), 同じ日);
+        仕込む(商品, LocalDate.of(2044, 2, 4), 同じ日);
+
+        assertThat(売上.直営小売の繰り返し購入の人数(集計期間.任意(LocalDate.of(2044, 2, 3), LocalDate.of(2044, 2, 4))))
+                .isEqualTo(2);
+    }
+
+    @Test
+    void 上位10人と11位以下の両方の2回以上を数える() {
+        LocalDate 日 = LocalDate.of(2044, 3, 3);
+        String 商品 = 商品を登録する();
+        IntStream.range(0, 顧客別の購入実績の一覧.上位の件数 + 2).mapToObj(番 -> 顧客を登録する()).forEach(顧客 -> {
+            仕込む(商品, 日, 顧客);
+            仕込む(商品, 日, 顧客);
+        });
+
+        assertThat(繰り返し購入の人数(日)).isEqualTo(顧客別の購入実績の一覧.上位の件数 + 2);
+    }
+
+    @Test
+    void 期間の前の販売を期間の内で取り消して_購入回数が負になった顧客は数えない() {
+        LocalDate 日 = LocalDate.of(2044, 4, 2);
+        String 商品 = 商品を登録する();
+        String 顧客 = 顧客を登録する();
+        金額を変えて仕込む(商品, 日, 顧客, 3000);
+        取り消す(仕込む(商品, 日.minusDays(10), 顧客), 日);
+        取り消す(仕込む(商品, 日.minusDays(10), 顧客), 日);
+
+        // 金額は 1,272（0 より大きい）で表に出るが、回数は 1 - 2 = -1
+        assertThat(上位(日)).containsExactly(new 顧客別の購入実績(new 顧客番号(顧客), 1272, -1));
+        assertThat(繰り返し購入の人数(日)).isZero();
+    }
+
+    @Test
+    void 取り消して0円以下になった顧客は数えない() {
+        LocalDate 日 = LocalDate.of(2044, 5, 3);
+        String 商品 = 商品を登録する();
+        String 顧客 = 顧客を登録する();
+        // 期間の前の 5,000 円の販売を、期間の内で取り消し、期間の内に 100 円を 3 回買う。金額は 300 - 5,000 < 0、回数は 3 - 1 = 2
+        取り消す(金額を変えて仕込む(商品, 日.minusDays(10), 顧客, 5000), 日);
+        IntStream.range(0, 3).forEach(番 -> 金額を変えて仕込む(商品, 日, 顧客, 100));
+
+        assertThat(上位(日).空である()).isTrue();
+        assertThat(繰り返し購入の人数(日)).isZero();
+    }
+
+    @Test
+    void 匿名の販売は数えない() {
+        LocalDate 日 = LocalDate.of(2044, 6, 3);
+        String 商品 = 商品を登録する();
+        販売の仕込み.仕込む(jdbc, 商品, 日.atTime(11, 0));
+        販売の仕込み.仕込む(jdbc, 商品, 日.atTime(12, 0));
+
+        assertThat(繰り返し購入の人数(日)).isZero();
+    }
+
+    private long 繰り返し購入の人数(LocalDate 日) {
+        return 売上.直営小売の繰り返し購入の人数(集計期間.日(日));
+    }
+
     private 十一位以下の集計 十一位以下(LocalDate 日) {
         return 売上.直営小売の顧客別の十一位以下(集計期間.日(日));
     }
@@ -282,9 +366,10 @@ class 売上の顧客別実績Test {
     }
 
     /** 売上の合計を、指定した金額に差し替える（仕込みは、いつも 864 円）。差し替えは、期間と顧客で絞る。 */
-    private void 金額を変えて仕込む(String 商品, LocalDate 日, String 顧客, long 売上合計) {
+    private String 金額を変えて仕込む(String 商品, LocalDate 日, String 顧客, long 売上合計) {
         String 販売 = 仕込む(商品, 日, 顧客);
         jdbc.update("UPDATE \"売上データ\" SET \"売上合計\" = ? WHERE \"売上番号\" = ?", 売上合計, "S-" + 販売.substring(3));
+        return 販売;
     }
 
     private void 取り消す(String 販売番号, LocalDate 取消日) {
