@@ -16,12 +16,12 @@ class 繰り返し購入の集計Test {
 
     @Test
     void 紐づけ済みの人数が0なら_行を出さない() {
-        assertThat(new 繰り返し購入の集計(0, 0).あるか()).isFalse();
+        assertThat(new 繰り返し購入の集計(0, 0).割合()).isEmpty();
     }
 
     @Test
     void 紐づけ済みの顧客がいれば_人数が0でも行を出す() {
-        assertThat(new 繰り返し購入の集計(0, 12).あるか()).isTrue();
+        assertThat(new 繰り返し購入の集計(0, 12).割合()).isPresent();
     }
 
     @ParameterizedTest(name = "2 回以上 {0} 人・紐づけ済み {1} 人の割合は {2}%")

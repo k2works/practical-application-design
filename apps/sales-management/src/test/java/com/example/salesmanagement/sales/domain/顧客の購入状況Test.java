@@ -1,6 +1,7 @@
 package com.example.salesmanagement.sales.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.example.salesmanagement.shared.顧客番号;
 import java.math.BigDecimal;
@@ -51,7 +52,7 @@ class 顧客の購入状況Test {
     void 顧客がいなければ_繰り返し購入の集計は空で_行を出さない() {
         顧客の購入状況 状況 = new 顧客の購入状況(紐づけ, 紐づけ, new 顧客別の購入実績の一覧(List.of()), new 十一位以下の集計(0, 0, 0), new 表の顧客の内訳(0, 0));
 
-        assertThat(状況.繰り返し購入の集計().あるか()).isFalse();
+        assertThat(状況.繰り返し購入の集計().割合()).isEmpty();
     }
 
     @Test
@@ -66,5 +67,16 @@ class 顧客の購入状況Test {
         顧客の購入状況 状況 = new 顧客の購入状況(紐づけ, 紐づけ, new 顧客別の購入実績の一覧(List.of()), new 十一位以下の集計(0, 0, 0), new 表の顧客の内訳(0, 0));
 
         assertThat(状況.紐づけ済みの合計().あるか()).isFalse();
+    }
+
+    @Test
+    void 紐づけ済みの人数を超える内訳では_作れない() {
+        顧客別の購入実績の一覧 上位 = new 顧客別の購入実績の一覧(List.of(new 顧客別の購入実績(new 顧客番号("CST000001"), 864, 1)));
+        十一位以下の集計 以下 = new 十一位以下の集計(0, 0, 0);
+
+        assertThatThrownBy(() -> new 顧客の購入状況(紐づけ, 紐づけ, 上位, 以下, new 表の顧客の内訳(2, 0)))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new 顧客の購入状況(紐づけ, 紐づけ, 上位, 以下, new 表の顧客の内訳(0, 2)))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 }

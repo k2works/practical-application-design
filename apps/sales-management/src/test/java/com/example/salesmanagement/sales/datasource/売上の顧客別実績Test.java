@@ -284,7 +284,7 @@ class 売上の顧客別実績Test {
 
     @Test
     void 紐づけた顧客がいない期間は_2回以上購入した顧客もいない() {
-        assertThat(繰り返し購入の人数(LocalDate.of(2044, 1, 1))).isZero();
+        assertThat(繰り返し購入の人数(重ならない日付.次())).isZero();
     }
 
     @Test
@@ -316,12 +316,14 @@ class 売上の顧客別実績Test {
         String 商品 = 商品を登録する();
         String 別の日 = 顧客を登録する();
         String 同じ日 = 顧客を登録する();
-        仕込む(商品, LocalDate.of(2044, 2, 3), 別の日);
-        仕込む(商品, LocalDate.of(2044, 2, 4), 別の日);
-        仕込む(商品, LocalDate.of(2044, 2, 4), 同じ日);
-        仕込む(商品, LocalDate.of(2044, 2, 4), 同じ日);
+        LocalDate 初日 = 重ならない日付.次();
+        LocalDate 翌日 = 初日.plusDays(1);
+        仕込む(商品, 初日, 別の日);
+        仕込む(商品, 翌日, 別の日);
+        仕込む(商品, 翌日, 同じ日);
+        仕込む(商品, 翌日, 同じ日);
 
-        assertThat(売上.直営小売の表の顧客の内訳(集計期間.任意(LocalDate.of(2044, 2, 3), LocalDate.of(2044, 2, 4))).二回以上())
+        assertThat(売上.直営小売の表の顧客の内訳(集計期間.任意(初日, 翌日)).二回以上())
                 .isEqualTo(2);
     }
 

@@ -86,7 +86,7 @@
           <tr data-row="linked-total" th:if="${customers.linkedTotal().isPresent()}">
             <td colspan="3">
               <span th:text="${customers.linkedTotal().get().label()}"></span>
-              <br><span class="note" data-note="linked-total">表に出る顧客すべての合計です。取り消して購入金額が 0 円以下になった顧客は入れないので、計の金額は、顧客紐づけ率の金額と同じか、それより大きくなります。</span>
+              <br><span class="note" data-note="linked-total">表に出る顧客すべての合計です。取り消して購入金額が 0 円以下になった顧客を除くので、計の金額は、顧客紐づけ率の金額と同じか、それより大きくなります。</span>
             </td>
             <td class="number" th:text="'計 ' + ${#numbers.formatInteger(customers.linkedTotal().get().amount(), 1, 'COMMA')} + ' 円'"></td>
             <td class="number" th:text="'計 ' + ${#numbers.formatInteger(customers.linkedTotal().get().count(), 1, 'COMMA')} + ' 回'"></td>
@@ -98,7 +98,7 @@
       <p data-row="first" th:if="${customers.first().isPresent()}" th:text="${customers.first().get().label()}"></p>
       <p class="note" data-note="first" th:if="${customers.first().isPresent()}">期間より前に購入がない顧客の人数です。会員になった日ではなく、売上の履歴で決めます（匿名で買っていた人が、初めて会員として買ったときも、数えます）。売上の記録は使い始めた日からしかないので、使い始めて数か月は、多くの人が「初めて」と出ます。</p>
       <p th:if="${customers.unlinked().isPresent()}" th:text="${'顧客未紐づけ：' + #numbers.formatInteger(customers.unlinked().get().count(), 1, 'COMMA') + ' 件・' + #numbers.formatInteger(customers.unlinked().get().amount(), 1, 'COMMA') + ' 円（顧客に紐づかない販売です。上位の表には含めません）'}"></p>
-      <p class="note">購入金額の大きい順（同額は回数の多い順、さらに同じなら顧客番号の順）に 10 人までを出します。取り消して購入金額が 0 円以下になった顧客は、表にも計にも入れません。氏名はこの画面だけに出し、CSV には出しません。</p>
+      <p class="note">購入金額の大きい順（同額は回数の多い順、さらに同じなら顧客番号の順）に 10 人までを出します。氏名はこの画面だけに出し、CSV には出しません。</p>
       <h2>商品区分別</h2>
       <table aria-label="商品区分別">
         <thead><tr><th>商品区分</th><th>数量または重量</th><th>単位</th><th>金額（税込）</th></tr></thead>

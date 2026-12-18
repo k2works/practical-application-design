@@ -89,7 +89,7 @@ public record 集計期間(LocalDate 開始, LocalDate 終了) {
 
     /**
      * 期間に 12 月の日が 1 日でもあるか。歳暮の大口の注文で、顧客別の表が偏ることを画面で伝える（US-21）。
-     * 期間は 366 日までなので、開始の年の 12 月 1 日が終了以前なら、12 月の日がある。
+     * 開始の年の 12 月 1 日が終了以前なら、12 月の日がある。
      */
     public boolean 十二月を含む() {
         return !LocalDate.of(開始.getYear(), Month.DECEMBER, 1).isAfter(終了);

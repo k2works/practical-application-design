@@ -68,7 +68,7 @@ class 売上画面の顧客別Test {
 
     @Test
     void 販売がない期間は_率がなく_紐づいた販売がないと伝える() throws Exception {
-        mockMvc.perform(get("/sales-dashboard").param("unit", "day").param("date", "2044-01-05"))
+        mockMvc.perform(get("/sales-dashboard").param("unit", "day").param("date", 重ならない日付.次().toString()))
                 .andExpect(status().isOk())
                 .andExpect(content().string(Matchers.containsString("顧客紐づけ率")))
                 .andExpect(content().string(Matchers.containsString("なし（期間に販売がありません）")))
@@ -77,7 +77,7 @@ class 売上画面の顧客別Test {
 
     @Test
     void 顧客ありと匿名が1件ずつなら_率と上位と未紐づけの行が出る() throws Exception {
-        LocalDate 日 = LocalDate.of(2044, 2, 5);
+        LocalDate 日 = 重ならない日付.次();
         String 氏名 = "画面確認 " + UUID.randomUUID().toString().substring(0, 8);
         String 商品 = 商品を登録する();
         String 顧客 = 顧客を登録する(氏名);
@@ -95,7 +95,7 @@ class 売上画面の顧客別Test {
 
     @Test
     void 匿名だけなら_率は0パーセントで_上位の表は出さず_未紐づけを表の外に書く() throws Exception {
-        LocalDate 日 = LocalDate.of(2044, 3, 5);
+        LocalDate 日 = 重ならない日付.次();
         販売の仕込み.仕込む(jdbc, 商品を登録する(), 日.atTime(10, 0));
 
         mockMvc.perform(get("/sales-dashboard").param("unit", "day").param("date", 日.toString()))
@@ -106,7 +106,7 @@ class 売上画面の顧客別Test {
 
     @Test
     void 顧客が12人なら_表の最後に11位以下の人数と合計金額が出て_氏名は出ない() throws Exception {
-        LocalDate 日 = LocalDate.of(2047, 3, 5);
+        LocalDate 日 = 重ならない日付.次();
         String 商品 = 商品を登録する();
         List<String> 氏名 = IntStream.range(0, 顧客別の購入実績の一覧.上位の件数 + 2)
                 .mapToObj(番 -> "十一位以下 " + UUID.randomUUID().toString().substring(0, 8)).toList();

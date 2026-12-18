@@ -5,12 +5,12 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * 人数を完全一致で確かめるテストの日付（T77）。テストの DB はクラスをまたいで共有されるので、呼ぶたびに別の日を返す。
- * 前の週・前の月の販売を仕込んでも重ならないよう、40 日ずつ空ける。手で書いた日付（2040 年代）とは重ならない。
+ * 前の週・前の月の販売を仕込んでも、月の期間で照会しても重ならないよう、100 日ずつ空ける。手で書いた日付（2040 年代）とは重ならない。
  */
 public final class 重ならない日付 {
 
     private static final LocalDate 起点 = LocalDate.of(2100, 1, 15);
-    private static final int 間隔の日数 = 40;
+    private static final int 間隔の日数 = 100;
     private static final AtomicInteger 回数 = new AtomicInteger();
 
     private 重ならない日付() {
