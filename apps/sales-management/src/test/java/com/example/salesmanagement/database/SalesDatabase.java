@@ -62,7 +62,8 @@ public final class SalesDatabase {
                         "classpath:db/vendor/postgresql",
                         "classpath:db/callback/postgresql")
                 .placeholders(Map.of("appUser", APP_USER))
-                // 履歴から 1 行を消して流し直すテストが、後から版が足されても壊れないようにする（IT14 レビュー）\n                .outOfOrder(true)
+                // 履歴から 1 行を消して流し直すテストが、後から版が足されても壊れないようにする（IT14 レビュー）
+                .outOfOrder(true)
                 .load()
                 .migrate();
     }

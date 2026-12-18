@@ -4,7 +4,7 @@ title: "UI 設計 - B 社 販売管理システム"
 description: "B 社 販売管理システム Phase 1 の画面一覧、画面遷移、画面イメージ、インタラクション設計。店頭販売のタブレット画面を中心に、タスク単位の画面にし、画面項目をドメインモデルの構成と用語に合わせる。"
 tags: [design, ui, object-oriented]
 status: stable
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-18T00:53:27Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-18T01:02:56Z }
 sources:
   - id: requirements
     resource: /requirements/requirements_definition.md
@@ -592,7 +592,7 @@ Menu --> Audit : 監査ログ
   **売上（直営小売）**
   期間　^日^　^2026-12-10^　[ 表示 ]　[ CSV 出力 ]
   --
-  合計　**184,300 円**　　前日比　+8%
+  合計　**184,300 円**　　前週比　+8%
   顧客紐づけ率
   　件数 61.7%（79 / 128 件）　前週との差 +6.7 ポイント（前週 55%、44 / 80 件）
   　金額 58%（106,900 / 184,300 円）　前週との差 +3 ポイント（前週 55%、58,300 / 106,000 円）

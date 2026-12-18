@@ -4,7 +4,7 @@ title: "データモデル設計 - B 社 販売管理システム"
 description: "B 社 販売管理システム Phase 1 のデータモデル。『実践データベース設計』第 2 部（販売管理システム）の設計規約（日本語テーブル名・ヘッダ明細・赤黒処理・採番・監査カラム・変更履歴）に準拠し、計量売り・温度帯・販路別価格・顧客識別・提案と案内・取消といった B 社の要件を取り込む。"
 tags: [design, data-model, database]
 status: stable
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-17T09:00:15Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-18T01:02:56Z }
 sources:
   - id: requirements
     resource: /requirements/requirements_definition.md
@@ -807,6 +807,7 @@ src/main/resources/db/
 | 版番号 | 作成日時の版番号（`VyyyyMMddHHmmss__説明.sql`）にする。**既存の最大の版番号より大きくする**（小さい版を後から足すと、適用済みの DB で順序外になり、検証で落ちる）。版の日付は、作業の日付と一致しなくてよい（IT10 は 20261222、IT11・IT12 は 202707 台）。新しい版は、その時点の最大の版より後の日時にする |
 | 日本語名のコメント | 表と列に `COMMENT ON TABLE`・`COMMENT ON COLUMN` で日本語名を付ける（テーブル名・列名は日本語のため、ER 図の名前と一致させる） |
 | 権限 | 付与と剥奪は `afterMigrate` のコールバックで行い、表の作成と同じ配備で反映する。新しい表を足したら、同じ変更でコールバックを更新する |
+| コールバックは冪等 | `afterMigrate` は、移行のたびに毎回実行される（適用する版がなくても、順序外の版を流し直したときも実行される）。何度流しても同じ結果になるよう書く（権限の付与・剥奪は、すでに付いている・外れていてもエラーにしない。データを足す処理は、すでにあれば足さない）。新しいコールバックを足すときは、続けて 2 回流して権限が変わらないことを、`DatabasePermissionTest`（`移行を繰り返しても権限は変わらない`）と同じ形で確かめる（IT14 レビュー、IT15 Bolt 67-1） |
 | 連番 | `SERIAL` の表を足したら、`USAGE ON ALL SEQUENCES` の付与も足す |
 | スキーマの自動初期化 | 使わない。表は Flyway だけが作る |
 | 後方互換 | 列の削除・名前の変更は「追加 → 移行 → 削除」に分ける |
