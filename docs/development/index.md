@@ -30,6 +30,7 @@
 | IT11 | [Bolt 計画](iteration_plan-11.md)、[Bolt 56-1](bolt_56-1_plan.md)、[Bolt 56-2](bolt_56-2_plan.md)、[Bolt 57-1](bolt_57-1_plan.md)、[Bolt 57-2](bolt_57-2_plan.md)、[Bolt 57-3](bolt_57-3_plan.md) | [ふりかえり](retrospective-11.md) | [完了報告書](iteration_report-11.md) | クローズ（2026-12-17 承認） |
 | IT12 | [Bolt 計画](iteration_plan-12.md)、[Bolt 58-1](bolt_58-1_plan.md)、[Bolt 58-2](bolt_58-2_plan.md)、[Bolt 58-3](bolt_58-3_plan.md)、[Bolt 59-1](bolt_59-1_plan.md)、[Bolt 59-2](bolt_59-2_plan.md) | [ふりかえり](retrospective-12.md) | [完了報告書](iteration_report-12.md) | クローズ（2026-12-17 承認） |
 | IT13 | [Bolt 計画](iteration_plan-13.md)、[Bolt 60-1](bolt_60-1_plan.md)、[Bolt 60-2](bolt_60-2_plan.md)、[Bolt 61-1](bolt_61-1_plan.md)、[Bolt 61-2](bolt_61-2_plan.md)、[Bolt 61-3](bolt_61-3_plan.md)、[Bolt 62-1](bolt_62-1_plan.md) | [ふりかえり](retrospective-13.md) | [完了報告書](iteration_report-13.md) | クローズ（2026-12-17 承認） |
+| IT17 | [Bolt 計画](iteration_plan-17.md) | — | — | 計画済み（承認待ち） |
 | IT16 | [Bolt 計画](iteration_plan-16.md)、[Bolt 69-1](bolt_69-1_plan.md)、[Bolt 69-2](bolt_69-2_plan.md)、[Bolt 70-1](bolt_70-1_plan.md)、[Bolt 71-1](bolt_71-1_plan.md) | [ふりかえり](retrospective-16.md) | [完了報告書](iteration_report-16.md) | クローズ（2026-12-18 承認） |
 | IT15 | [Bolt 計画](iteration_plan-15.md)、[Bolt 66-1](bolt_66-1_plan.md)、[Bolt 66-2](bolt_66-2_plan.md)、[Bolt 67-1](bolt_67-1_plan.md)、[Bolt 68-1](bolt_68-1_plan.md) | [ふりかえり](retrospective-15.md) | [完了報告書](iteration_report-15.md) | クローズ（2026-12-18 承認） |
 | IT14 | [Bolt 計画](iteration_plan-14.md)、[Bolt 63-1](bolt_63-1_plan.md)、[Bolt 63-2](bolt_63-2_plan.md)、[Bolt 64-1](bolt_64-1_plan.md)、[Bolt 65-1](bolt_65-1_plan.md) | [ふりかえり](retrospective-14.md) | [完了報告書](iteration_report-14.md) | クローズ（2026-12-18 承認） |
@@ -123,6 +124,7 @@
 * [Bolt 69-2 ステップ計画 - 「期間に初めて購入した顧客」の人数（Q47）](./bolt_69-2_plan.md) - IT16 の Bolt 69-2。顧客別の表に、期間の中に購入があり、期間より前に購入がない顧客の人数を足す。売上データだけで数える。
 * [Bolt 70-1 ステップ計画 - テストと型の返済（IT15 M8・M11・M12・M14、退行を防ぐテスト）](./bolt_70-1_plan.md) - IT16 の Bolt 70-1。境界値の表 6 の裏づけ、OR のミューテーションを殺す例、テスト共通設定の置き場所、outOfOrder の退行を防ぐテスト、上位と 11 位以下を同じ時点で読むことの確認。画面の振る舞いは変えない。
 * [Bolt 71-1 ステップ計画 - 文書と確認用の一覧（IT15 M9・M10・M13、Q38 の実装合わせ、Q46・Q47）](./bolt_71-1_plan.md) - IT16 の Bolt 71-1。専務の確認用の一覧を実装に合わせて直し、Q46・Q47 を足す。画面の細部を 1 問に束ねる案、季節の注意、開発戦略の一文、用語の揺れを直す。コードは変えない。
+* [IT17 Bolt 計画 - 顧客別の表の返済と画面の整理（US-21）](./iteration_plan-17.md) - IT17（2027-09-23〜10-06）の計画。IT16 のレビューの持ち越しを返し、長くなった画面の注記を整理する。スキーマ・外部連携の変更はない。
 * [IT16 Bolt 計画 - 固定客の指標と持ち越しの返済（US-21 の拡張）](./iteration_plan-16.md) - IT16（2027-09-09〜09-22）の計画。顧客別の表に「2 回以上購入」「期間に初めて購入」の人数を足し、IT15 のレビューの持ち越しを返す。スキーマ・外部連携の変更はない。
 * [IT15 Bolt 計画 - 見え方の仕上げと型の返済（US-21 の仕上げ）](./iteration_plan-15.md) - IT15（2027-08-26〜09-08）の計画。顧客別の表の「11 位以下」の行に回数と平均、紐づけ済み全体の合計の行を足し、紐づけ率の比べ方を型で保証する。IT14 のレビューの持ち越しを返す。表の形・外部連携の変更はない。
 * [IT14 Bolt 計画 - 持ち越しの返済と見え方の整理（US-21 の仕上げ）](./iteration_plan-14.md) - IT14（2027-08-12〜08-25）の計画。顧客別の表に「11 位以下」の行を足し、紐づけ率の増減の言葉と、比べられない理由を整理する。IT12・IT13 の持ち越しを返す。表の形・外部連携の変更はない。
