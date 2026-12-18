@@ -3,8 +3,8 @@ type: Plan
 title: "Bolt 74-1 ステップ計画 - 顧客別の表の注記の整理（IT16 M6・H3）"
 description: "IT17 の Bolt 74-1。1 段落の注記を各行のすぐ下の 1 文に分け、12 月の日を含む期間の歳暮の一言と、使い始めは初めてが多く出る一文を画面に足す。"
 tags: [plan, bolt]
-status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-18T05:50:47Z }
+status: stable
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-18T07:03:57Z }
 sources:
   - id: iteration-plan-17
     resource: /development/iteration_plan-17.md
@@ -12,6 +12,8 @@ sources:
   - id: review-16
     resource: /review/sales-management_it16_review_20261218.md
     title: "IT16 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-18T07:03:59Z }
 ---
 
 # Bolt 74-1 ステップ計画 - 注記の整理
@@ -58,4 +60,5 @@ sources:
 
 - 赤は、`集計期間Test` のコンパイルの失敗で確かめた。
 - 付録 B は、今の 2 行（「来店回数と合わない」「初めてが多い」）のままで足りるので、変えていない。確認用の一覧も変えていない（画面の文言は、開発者が決めた）。
+- クローズの承認時の直し（2026-12-18、人の判断）：歳暮の一言を「12 月は歳暮の大口の注文が上位に並びます。固定客の動きは、12 月以外の月か、前の年の 12 月で見てください。」に差し替えた（D2 の文からの変更）。
 - レビュー後の直し：表の下の段落から「0 円以下の顧客を入れない」の文を外し（「紐づけ済み 計」の下と重なっていた。IT17 計画の D1 の「並びと CSV の扱いの説明だけを残す」に合わせた）、「紐づけ済み 計」の説明に理由（除くので大きくなる）を書いた。

@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 73-1 ステップ計画 - テストの弱さの返済（IT16 M4・M13 と低）"
 description: "IT17 の Bolt 73-1。直営小売でない販路の行が初めての判定を変えない例、重ならない日付を返す補助、0%・100% の表示、行と値を結びつける画面テストなどを足す。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-18T05:33:48Z }
 sources:
   - id: iteration-plan-17
@@ -12,6 +12,8 @@ sources:
   - id: review-16
     resource: /review/sales-management_it16_review_20261218.md
     title: "IT16 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-18T07:03:59Z }
 ---
 
 # Bolt 73-1 ステップ計画 - テストの弱さの返済

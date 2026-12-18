@@ -16,6 +16,7 @@ verified:
   - { by: human:k2works, at: 2026-12-16T10:39:26Z }
   - { by: human:k2works, at: 2026-12-17T03:02:12Z }
   - { by: human:k2works, at: 2026-12-17T06:59:28Z }
+  - { by: human:k2works, at: 2026-12-18T07:03:59Z }
 ---
 
 # 付録 B トラブルシューティング

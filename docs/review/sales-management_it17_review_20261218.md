@@ -3,12 +3,14 @@ type: Report
 title: "IT17 コードレビュー - 顧客別の表の返済と画面の整理"
 description: "IT17（Bolt 72-1〜74-1）の 5 視点（プログラマー・テスター・アーキテクト・テクニカルライター・ユーザー代表）のレビューの統合結果と、対応の方針。"
 tags: [review, it17]
-status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-18T05:56:27Z }
+status: stable
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-18T07:03:57Z }
 sources:
   - id: iteration-plan-17
     resource: /development/iteration_plan-17.md
     title: "IT17 Bolt 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-18T07:03:59Z }
 ---
 
 # IT17 コードレビュー
@@ -52,6 +54,8 @@ sources:
 ## 人の判断
 
 **12 月の画面の文言。** 今の文は「12 月は歳暮の大口の注文が上位に並びます。普段の固定客の動きは、別の月と比べてください。」です。レビューの推奨は、「12 月は歳暮の大口の注文が上位に並びます。固定客の動きは、12 月以外の月か、前の年の 12 月で見てください。」です（使い始めて 1 年目は、前の年の 12 月の記録はありません）。
+
+**決定（2026-12-18、承認時）：推奨の文に差し替える。** 画面・テスト・マニュアルを直した。
 
 ## ゲートの結果
 

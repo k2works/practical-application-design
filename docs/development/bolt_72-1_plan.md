@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 72-1 ステップ計画 - 型の整理（IT16 M2・M3）"
 description: "IT17 の Bolt 72-1。顧客の購入状況の素の long 2 つを値オブジェクトにまとめ、紐づけ済みの人数以下という不変条件と、行を出す判定を揃え、届かない分岐をなくす。画面の振る舞いは変えない。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-18T05:21:10Z }
 sources:
   - id: iteration-plan-17
@@ -12,6 +12,8 @@ sources:
   - id: review-16
     resource: /review/sales-management_it16_review_20261218.md
     title: "IT16 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-18T07:03:59Z }
 ---
 
 # Bolt 72-1 ステップ計画 - 型の整理

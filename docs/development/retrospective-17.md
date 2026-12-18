@@ -3,7 +3,7 @@ type: Report
 title: "IT17 ふりかえり"
 description: "IT17（US-21 の返済：型の整理、集計の統合、テストの弱さ、画面の注記の整理）の Keep・Problem・Try と、IT18 への引き継ぎ。"
 tags: [retrospective, it17]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-18T05:56:27Z }
 sources:
   - id: iteration-plan-17
@@ -12,6 +12,8 @@ sources:
   - id: it17-review
     resource: /review/sales-management_it17_review_20261218.md
     title: "IT17 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-18T07:03:59Z }
 ---
 
 # IT17 ふりかえり

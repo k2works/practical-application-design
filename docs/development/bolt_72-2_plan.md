@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 72-2 ステップ計画 - 集計の統合と実測（IT16 M1）"
 description: "IT17 の Bolt 72-2。2 回以上と初めての人数を 1 本の SQL で数え、数えるだけの問い合わせから ORDER BY を外し、PostgreSQL に件数を入れて実測して索引を足す目安を data-model.md に数値で書く。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-18T05:29:54Z }
 sources:
   - id: iteration-plan-17
@@ -12,6 +12,8 @@ sources:
   - id: review-16
     resource: /review/sales-management_it16_review_20261218.md
     title: "IT16 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-18T07:03:59Z }
 ---
 
 # Bolt 72-2 ステップ計画 - 集計の統合と実測
