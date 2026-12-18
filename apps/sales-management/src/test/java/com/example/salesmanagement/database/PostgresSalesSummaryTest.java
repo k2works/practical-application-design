@@ -43,6 +43,7 @@ import java.util.function.Supplier;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.mockito.stubbing.Answer;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -111,19 +112,13 @@ class PostgresSalesSummaryTest {
             読んだときの取引.add(jdbc.queryForObject("SELECT txid_current()::text", String.class));
             return jdbc.queryForObject("SHOW transaction_isolation", String.class);
         };
-        doAnswer(呼び出し -> {
+        Answer<Object> 記録して読む = 呼び出し -> {
             読んだときの分離レベル.add(分離レベル.get());
             return 呼び出し.callRealMethod();
-        }).when(売上).直営小売の顧客別の上位(any());
-        doAnswer(呼び出し -> {
-            読んだときの分離レベル.add(分離レベル.get());
-            return 呼び出し.callRealMethod();
-        }).when(売上).直営小売の顧客別の十一位以下(any());
-        doAnswer(呼び出し -> {
-            読んだときの分離レベル.add(分離レベル.get());
-            return 呼び出し.callRealMethod();
-        }).when(売上).直営小売の表の顧客の内訳(any());
-
+        };
+        doAnswer(記録して読む).when(売上).直営小売の顧客別の上位(any());
+        doAnswer(記録して読む).when(売上).直営小売の顧客別の十一位以下(any());
+        doAnswer(記録して読む).when(売上).直営小売の表の顧客の内訳(any());
         購入状況照会.照会する(集計期間.任意(LocalDate.of(2040, 7, 1), LocalDate.of(2040, 7, 7)));
 
         assertThat(読んだときの分離レベル).hasSize(3).allMatch("repeatable read"::equals);

@@ -3,6 +3,7 @@ package com.example.salesmanagement.sales.domain;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.example.salesmanagement.shared.顧客番号;
+import java.math.BigDecimal;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -43,7 +44,7 @@ class 顧客の購入状況Test {
         顧客の購入状況 状況 = new 顧客の購入状況(紐づけ, 紐づけ, 上位, new 十一位以下の集計(2, 1728, 3), new 表の顧客の内訳(3, 0));
 
         assertThat(状況.繰り返し購入の集計()).isEqualTo(new 繰り返し購入の集計(3, 4));
-        assertThat(状況.繰り返し購入の集計().割合()).contains(new java.math.BigDecimal("75.0"));
+        assertThat(状況.繰り返し購入の集計().割合()).contains(new BigDecimal("75.0"));
     }
 
     @Test

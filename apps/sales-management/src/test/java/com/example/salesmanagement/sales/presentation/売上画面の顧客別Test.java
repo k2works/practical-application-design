@@ -25,6 +25,7 @@ import com.example.salesmanagement.shared.金額;
 import com.example.salesmanagement.sales.domain.売上リポジトリ;
 import com.example.salesmanagement.sales.domain.顧客別の購入実績の一覧;
 import com.example.salesmanagement.testsupport.販売の仕込み;
+import com.example.salesmanagement.testsupport.重ならない日付;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
@@ -131,7 +132,7 @@ class 売上画面の顧客別Test {
 
     @Test
     void 顧客が12人で_3人が2回買っていれば_2回以上購入の人数と割合が出て_数え方の注記がある() throws Exception {
-        LocalDate 日 = LocalDate.of(2047, 3, 7);
+        LocalDate 日 = 重ならない日付.次();
         String 商品 = 商品を登録する();
         List<String> 顧客 = IntStream.range(0, 顧客別の購入実績の一覧.上位の件数 + 2)
                 .mapToObj(番 -> 顧客を登録する("繰り返し " + UUID.randomUUID().toString().substring(0, 8))).toList();
@@ -140,21 +141,20 @@ class 売上画面の顧客別Test {
 
         mockMvc.perform(get("/sales-dashboard").param("unit", "day").param("date", 日.toString()))
                 .andExpect(status().isOk())
-                .andExpect(content().string(Matchers.containsString("data-row=\"repeat\"")))
-                .andExpect(content().string(Matchers.containsString("2 回以上購入 3 人（紐づけ済みの 25%）")))
+                .andExpect(content().string(Matchers.containsString("data-row=\"repeat\">2 回以上購入 3 人（紐づけ済みの 25%）</p>")))
                 .andExpect(content().string(Matchers.containsString("案内の来店回数とは数え方が違います")))
-                .andExpect(content().string(Matchers.containsString("data-row=\"first\"")))
-                .andExpect(content().string(Matchers.containsString("期間に初めて購入 12 人")))
+                .andExpect(content().string(Matchers.containsString("data-row=\"first\">期間に初めて購入 12 人</p>")))
                 .andExpect(content().string(Matchers.containsString("会員になった日ではなく、売上の履歴で決めます")));
     }
 
     @Test
-    void 顧客がいなければ_2回以上購入の行は出ない() throws Exception {
-        LocalDate 日 = LocalDate.of(2047, 3, 8);
+    void 顧客がいなければ_2回以上と初めての行は出ない() throws Exception {
+        LocalDate 日 = 重ならない日付.次();
 
         mockMvc.perform(get("/sales-dashboard").param("unit", "day").param("date", 日.toString()))
                 .andExpect(status().isOk())
-                .andExpect(content().string(Matchers.not(Matchers.containsString("data-row=\"repeat\""))));
+                .andExpect(content().string(Matchers.not(Matchers.containsString("data-row=\"repeat\""))))
+                .andExpect(content().string(Matchers.not(Matchers.containsString("data-row=\"first\""))));
     }
 
     @Test
@@ -267,6 +267,7 @@ class 売上画面の顧客別Test {
                 .andExpect(content().string(Matchers.containsString("顧客未紐づけ：1 件・864 円")))
                 .andExpect(content().string(Matchers.not(Matchers.containsString("<td colspan=\"2\">顧客未紐づけ"))));
     }
+
     @Test
     void 取消だけの期間は_取消が販売を上回ると伝え_上位の表は出さない() throws Exception {
         LocalDate 販売日 = LocalDate.of(2044, 10, 31);
@@ -297,6 +298,7 @@ class 売上画面の顧客別Test {
                 .andExpect(content().string(Matchers.containsString("864 円")))
                 .andExpect(content().string(Matchers.containsString("1 回")));
     }
+
     private String 顧客を登録する(String 氏名) {
         return 顧客登録.登録する(new 顧客名(氏名),
                 new 顧客識別(null, new 会員番号("M-" + UUID.randomUUID().toString().substring(0, 8)))).顧客番号().値();

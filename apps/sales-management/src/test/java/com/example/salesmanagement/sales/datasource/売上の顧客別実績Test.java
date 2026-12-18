@@ -26,6 +26,7 @@ import com.example.salesmanagement.shared.販売単位;
 import com.example.salesmanagement.shared.金額;
 import com.example.salesmanagement.shared.顧客番号;
 import com.example.salesmanagement.testsupport.販売の仕込み;
+import com.example.salesmanagement.testsupport.重ならない日付;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
@@ -288,7 +289,7 @@ class 売上の顧客別実績Test {
 
     @Test
     void ちょうど2回の顧客は数え_1回の顧客は数えない() {
-        LocalDate 日 = LocalDate.of(2044, 1, 3);
+        LocalDate 日 = 重ならない日付.次();
         String 商品 = 商品を登録する();
         String 二回 = 顧客を登録する();
         仕込む(商品, 日, 二回);
@@ -300,7 +301,7 @@ class 売上の顧客別実績Test {
 
     @Test
     void ちょうど2回でなく_3回の顧客も数える() {
-        LocalDate 日 = LocalDate.of(2045, 1, 3);
+        LocalDate 日 = 重ならない日付.次();
         String 商品 = 商品を登録する();
         String 三回 = 顧客を登録する();
         仕込む(商品, 日, 三回);
@@ -326,7 +327,7 @@ class 売上の顧客別実績Test {
 
     @Test
     void 上位10人と11位以下の両方の2回以上を数える() {
-        LocalDate 日 = LocalDate.of(2044, 3, 3);
+        LocalDate 日 = 重ならない日付.次();
         String 商品 = 商品を登録する();
         IntStream.range(0, 顧客別の購入実績の一覧.上位の件数 + 2).mapToObj(番 -> 顧客を登録する()).forEach(顧客 -> {
             仕込む(商品, 日, 顧客);
@@ -338,7 +339,7 @@ class 売上の顧客別実績Test {
 
     @Test
     void 期間の前の販売を期間の内で取り消して_購入回数が負になった顧客は数えない() {
-        LocalDate 日 = LocalDate.of(2044, 4, 2);
+        LocalDate 日 = 重ならない日付.次();
         String 商品 = 商品を登録する();
         String 顧客 = 顧客を登録する();
         金額を変えて仕込む(商品, 日, 顧客, 3000);
@@ -352,7 +353,7 @@ class 売上の顧客別実績Test {
 
     @Test
     void 取り消して0円以下になった顧客は数えない() {
-        LocalDate 日 = LocalDate.of(2044, 5, 3);
+        LocalDate 日 = 重ならない日付.次();
         String 商品 = 商品を登録する();
         String 顧客 = 顧客を登録する();
         // 期間の前の 5,000 円の販売を、期間の内で取り消し、期間の内に 100 円を 3 回買う。金額は 300 - 5,000 < 0、回数は 3 - 1 = 2
@@ -365,7 +366,7 @@ class 売上の顧客別実績Test {
 
     @Test
     void 匿名の販売は数えない() {
-        LocalDate 日 = LocalDate.of(2044, 6, 3);
+        LocalDate 日 = 重ならない日付.次();
         String 商品 = 商品を登録する();
         販売の仕込み.仕込む(jdbc, 商品, 日.atTime(11, 0));
         販売の仕込み.仕込む(jdbc, 商品, 日.atTime(12, 0));
@@ -375,7 +376,7 @@ class 売上の顧客別実績Test {
 
     @Test
     void 期間の中に初めて購入した顧客だけを数える() {
-        LocalDate 日 = LocalDate.of(2044, 7, 10);
+        LocalDate 日 = 重ならない日付.次();
         String 商品 = 商品を登録する();
         仕込む(商品, 日, 顧客を登録する());
         仕込む(商品, 日, 顧客を登録する());
@@ -388,9 +389,8 @@ class 売上の顧客別実績Test {
 
     @Test
     void 期間の初日に初めて購入した顧客は数え_終了日の翌日の購入は数えない() {
-        // 画面のテストと共有の DB なので、日付を重ねない（画面のテストは 2044 年）
-        LocalDate 開始 = LocalDate.of(2045, 8, 10);
-        LocalDate 終了 = LocalDate.of(2045, 8, 12);
+        LocalDate 開始 = 重ならない日付.次();
+        LocalDate 終了 = 開始.plusDays(2);
         String 商品 = 商品を登録する();
         仕込む(商品, 開始, 顧客を登録する());
         仕込む(商品, 終了.plusDays(1), 顧客を登録する());
@@ -400,7 +400,7 @@ class 売上の顧客別実績Test {
 
     @Test
     void 期間の中に2回購入した初めての顧客は_1人と数える() {
-        LocalDate 日 = LocalDate.of(2044, 9, 10);
+        LocalDate 日 = 重ならない日付.次();
         String 商品 = 商品を登録する();
         String 顧客 = 顧客を登録する();
         仕込む(商品, 日, 顧客);
@@ -411,7 +411,7 @@ class 売上の顧客別実績Test {
 
     @Test
     void 期間の前の販売を期間の内で取り消した顧客は_初めてではない() {
-        LocalDate 日 = LocalDate.of(2044, 10, 10);
+        LocalDate 日 = 重ならない日付.次();
         String 商品 = 商品を登録する();
         String 顧客 = 顧客を登録する();
         金額を変えて仕込む(商品, 日, 顧客, 3000);
@@ -423,7 +423,7 @@ class 売上の顧客別実績Test {
 
     @Test
     void 期間の前の販売がすべて取り消されていても_期間の前に購入があった顧客は初めてではない() {
-        LocalDate 日 = LocalDate.of(2044, 11, 10);
+        LocalDate 日 = 重ならない日付.次();
         String 商品 = 商品を登録する();
         String 顧客 = 顧客を登録する();
         取り消す(仕込む(商品, 日.minusDays(10), 顧客), 日.minusDays(9));
@@ -434,12 +434,25 @@ class 売上の顧客別実績Test {
 
     @Test
     void 取り消して0円以下になった顧客と匿名の販売は_初めてとして数えない() {
-        LocalDate 日 = LocalDate.of(2044, 12, 10);
+        LocalDate 日 = 重ならない日付.次();
         String 商品 = 商品を登録する();
         取り消す(仕込む(商品, 日, 顧客を登録する()), 日);
         販売の仕込み.仕込む(jdbc, 商品, 日.atTime(11, 0));
 
         assertThat(初めて購入した人数(日)).isZero();
+    }
+
+    @Test
+    void 期間の前に卸売の売上だけがある顧客は_直営小売では初めて() {
+        LocalDate 日 = 重ならない日付.次();
+        String 商品 = 商品を登録する();
+        String 顧客 = 顧客を登録する();
+        String 卸売 = 仕込む(商品, 日.minusDays(1), 顧客);
+        jdbc.update("UPDATE \"売上データ\" SET \"販路\" = CAST('卸売' AS \"販路\") WHERE \"売上番号\" = ?",
+                "S-" + 卸売.substring(3));
+        仕込む(商品, 日, 顧客);
+
+        assertThat(初めて購入した人数(日)).isEqualTo(1);
     }
 
     private long 初めて購入した人数(LocalDate 日) {
