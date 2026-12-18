@@ -3,7 +3,7 @@ type: Plan
 title: "IT16 Bolt 計画 - 固定客の指標と持ち越しの返済（US-21 の仕上げ）"
 description: "IT16（2027-09-09〜09-22）で、売上ダッシュボードの顧客別の表に「繰り返し購入した顧客」と「期間に初めて購入した顧客」の人数を足し、IT15 のレビューの持ち越しを返す。スキーマ・外部連携の変更はない。"
 tags: [plan, iteration, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-18T01:34:09Z }
 sources:
   - id: release-plan
@@ -21,6 +21,8 @@ sources:
   - id: confirmation-list
     resource: /development/executive_confirmation_list.md
     title: "専務の確認用の一覧"
+verified:
+  - { by: human:k2works, at: 2026-12-18T01:34:52Z }
 ---
 
 # IT16 Bolt 計画 - 固定客の指標と持ち越しの返済（US-21 の仕上げ）
