@@ -31,6 +31,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 直営小売の、売上の記録の開始日（US-21、Bolt 75-1）。開始日は DB 全体の値なので、仕込みはロールバックして残さない。
+ * 共有の DB の売上を全部消す例があるので、{@code @Transactional} を外さない。
  */
 @SpringBootTest
 @ActiveProfiles("dev")
@@ -59,7 +60,9 @@ class 売上の記録の開始日Test {
 
     @Test
     void 匿名の販売も含めて_最も早い売上日() {
-        仕込む(早い日.plusDays(1));
+        String 顧客の販売 = 仕込む(早い日.plusDays(1));
+        jdbc.update("UPDATE \"売上データ\" SET \"顧客コード\" = (SELECT MIN(\"取引先コード\") FROM \"顧客マスタ\"), \"顧客枝番\" = '00'"
+                + " WHERE \"売上番号\" = ?", "S-" + 顧客の販売.substring(3));
         仕込む(早い日);
 
         assertThat(売上.直営小売の記録の開始日()).contains(new 記録の開始日(早い日));

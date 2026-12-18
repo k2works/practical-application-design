@@ -456,6 +456,20 @@ class 売上の顧客別実績Test {
         assertThat(初めて購入した人数(日)).isEqualTo(1);
     }
 
+    @Test
+    void 期間の前に2回買った顧客が_期間に2回買っても_2回以上の1人と数える() {
+        LocalDate 日 = 重ならない日付.次();
+        String 商品 = 商品を登録する();
+        String 顧客 = 顧客を登録する();
+        仕込む(商品, 日.minusDays(2), 顧客);
+        仕込む(商品, 日.minusDays(1), 顧客);
+        仕込む(商品, 日, 顧客);
+        仕込む(商品, 日, 顧客);
+
+        assertThat(繰り返し購入の人数(日)).isEqualTo(1);
+        assertThat(初めて購入した人数(日)).isZero();
+    }
+
     private long 初めて購入した人数(LocalDate 日) {
         return 売上.直営小売の表の顧客の内訳(集計期間.日(日)).初めて();
     }

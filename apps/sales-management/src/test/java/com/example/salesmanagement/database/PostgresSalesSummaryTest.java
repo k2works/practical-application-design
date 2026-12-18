@@ -20,6 +20,7 @@ import com.example.salesmanagement.sales.application.売上の明細の照会;
 import com.example.salesmanagement.sales.application.売上の集計の照会;
 import com.example.salesmanagement.sales.application.顧客別の購入状況の照会;
 import com.example.salesmanagement.sales.domain.表の顧客の内訳;
+import com.example.salesmanagement.sales.domain.記録の開始日;
 import com.example.salesmanagement.sales.domain.売上リポジトリ;
 import com.example.salesmanagement.sales.domain.売上の集計;
 import com.example.salesmanagement.sales.domain.商品の売上;
@@ -50,6 +51,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.context.DynamicPropertySource;
@@ -266,6 +268,28 @@ class PostgresSalesSummaryTest {
         販売の仕込み.仕込む(jdbc, 商品を登録する(商品区分.加工品, 販売単位.個数売り), 販売日.atTime(10, 0));
 
         assertThat(売上.直営小売の表の顧客の内訳(集計期間.日(販売日))).isEqualTo(new 表の顧客の内訳(0, 0));
+    }
+
+    @Test
+    void 期間の前に2回買った顧客は_PostgreSQLでも1人と数える() {
+        LocalDate 販売日 = LocalDate.of(2048, 5, 3);
+        String 商品 = 商品を登録する(商品区分.加工品, 販売単位.個数売り);
+        String 顧客 = 顧客を登録する();
+        販売の仕込み.顧客つきで仕込む(jdbc, 商品, 販売日.minusDays(2).atTime(10, 0), 顧客);
+        販売の仕込み.顧客つきで仕込む(jdbc, 商品, 販売日.minusDays(1).atTime(10, 0), 顧客);
+        販売の仕込み.顧客つきで仕込む(jdbc, 商品, 販売日.atTime(10, 0), 顧客);
+        販売の仕込み.顧客つきで仕込む(jdbc, 商品, 販売日.atTime(11, 0), 顧客);
+
+        assertThat(売上.直営小売の表の顧客の内訳(集計期間.日(販売日))).isEqualTo(new 表の顧客の内訳(1, 0));
+    }
+
+    @Test
+    @Transactional
+    void 記録の開始日は_PostgreSQLでも最も早い売上日() {
+        LocalDate 早い日 = LocalDate.of(1900, 1, 5);
+        販売の仕込み.仕込む(jdbc, 商品を登録する(商品区分.加工品, 販売単位.個数売り), 早い日.atTime(10, 0));
+
+        assertThat(売上.直営小売の記録の開始日()).contains(new 記録の開始日(早い日));
     }
 
     @Test

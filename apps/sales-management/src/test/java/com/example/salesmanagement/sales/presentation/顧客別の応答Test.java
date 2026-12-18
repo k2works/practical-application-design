@@ -110,7 +110,7 @@ class 顧客別の応答Test {
     @Test
     void 顧客がいなければ_初めて購入の行は出さない() {
         顧客の購入状況 状況 = new 顧客の購入状況(紐づけ, 紐づけ, new 顧客別の購入実績の一覧(List.of()), new 十一位以下の集計(0, 0, 0), new 表の顧客の内訳(0, 0),
-                Optional.empty());
+                Optional.of(開始日));
 
         assertThat(顧客別の応答.から(状況, 番号 -> Optional.empty(), 期間).first()).isEmpty();
     }
@@ -118,7 +118,7 @@ class 顧客別の応答Test {
     @Test
     void 顧客がいなければ_繰り返し購入の行は出さない() {
         顧客の購入状況 状況 = new 顧客の購入状況(紐づけ, 紐づけ, new 顧客別の購入実績の一覧(List.of()), new 十一位以下の集計(0, 0, 0), new 表の顧客の内訳(0, 0),
-                Optional.empty());
+                Optional.of(開始日));
 
         assertThat(顧客別の応答.から(状況, 番号 -> Optional.empty(), 期間).repeat()).isEmpty();
     }
@@ -126,7 +126,7 @@ class 顧客別の応答Test {
     @Test
     void 顧客がいなければ_紐づけ済みの計は出さない() {
         顧客の購入状況 状況 = new 顧客の購入状況(紐づけ, 紐づけ, new 顧客別の購入実績の一覧(List.of()), new 十一位以下の集計(0, 0, 0), new 表の顧客の内訳(0, 0),
-                Optional.empty());
+                Optional.of(開始日));
 
         assertThat(顧客別の応答.から(状況, 番号 -> Optional.empty(), 期間).linkedTotal()).isEmpty();
     }
@@ -136,9 +136,9 @@ class 顧客別の応答Test {
         顧客紐づけの実績 件数だけ = new 顧客紐づけの実績(3, 1, 3000, 3000);
         顧客紐づけの実績 金額だけ = new 顧客紐づけの実績(1, 1, 3000, 2864);
         顧客の購入状況 件数だけの状況 = new 顧客の購入状況(件数だけ, 件数だけ, new 顧客別の購入実績の一覧(List.of()), new 十一位以下の集計(0, 0, 0), new 表の顧客の内訳(0, 0),
-                Optional.empty());
+                Optional.of(開始日));
         顧客の購入状況 金額だけの状況 = new 顧客の購入状況(金額だけ, 金額だけ, new 顧客別の購入実績の一覧(List.of()), new 十一位以下の集計(0, 0, 0), new 表の顧客の内訳(0, 0),
-                Optional.empty());
+                Optional.of(開始日));
 
         assertThat(顧客別の応答.から(件数だけの状況, 番号 -> Optional.empty(), 期間).unlinked())
                 .contains(new 顧客別の応答.未紐づけの行(2, 0));
@@ -150,14 +150,15 @@ class 顧客別の応答Test {
     void 顧客に紐づかない販売があれば_件数と金額を出し_なければ出さない() {
         顧客紐づけの実績 匿名あり = new 顧客紐づけの実績(3, 1, 3000, 864);
         顧客の購入状況 あり = new 顧客の購入状況(匿名あり, 匿名あり, new 顧客別の購入実績の一覧(List.of()), new 十一位以下の集計(0, 0, 0), new 表の顧客の内訳(0, 0),
-                Optional.empty());
+                Optional.of(開始日));
         顧客の購入状況 なし = new 顧客の購入状況(紐づけ, 紐づけ, new 顧客別の購入実績の一覧(List.of()), new 十一位以下の集計(0, 0, 0), new 表の顧客の内訳(0, 0),
-                Optional.empty());
+                Optional.of(開始日));
 
         assertThat(顧客別の応答.から(あり, 番号 -> Optional.empty(), 期間).unlinked())
                 .contains(new 顧客別の応答.未紐づけの行(2, 2136));
         assertThat(顧客別の応答.から(なし, 番号 -> Optional.empty(), 期間).unlinked()).isEmpty();
     }
+
     @Test
     void 歳暮の一言は_12月を含む期間で表に行があるときだけ出す() {
         集計期間 十二月 = 集計期間.日(LocalDate.of(2030, 12, 4));
@@ -169,7 +170,7 @@ class 顧客別の応答Test {
 
     private static 顧客の購入状況 顧客がいない状況() {
         return new 顧客の購入状況(紐づけ, 紐づけ, new 顧客別の購入実績の一覧(List.of()), new 十一位以下の集計(0, 0, 0),
-                new 表の顧客の内訳(0, 0), Optional.empty());
+                new 表の顧客の内訳(0, 0), Optional.of(開始日));
     }
 
     @ParameterizedTest(name = "{0} の件数の比べ方は「{3}」")
@@ -178,7 +179,7 @@ class 顧客別の応答Test {
             集計期間 期間, 顧客紐づけの実績 今期, 顧客紐づけの実績 前期, String 期待) {
         顧客の購入状況 状況 = new 顧客の購入状況(今期, 前期,
                 new 顧客別の購入実績の一覧(List.of(new 顧客別の購入実績(顧客, 864, 1))), new 十一位以下の集計(0, 0, 0), new 表の顧客の内訳(0, 0),
-                        Optional.empty());
+                        Optional.of(開始日));
 
         assertThat(顧客別の応答.から(状況, 番号 -> Optional.empty(), 期間).rate().countChange()).isEqualTo(期待);
     }

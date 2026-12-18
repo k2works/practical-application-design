@@ -185,8 +185,8 @@ class マニュアルのキャプチャ {
                 .forEach(番 -> 売上の見本を仕込む(商品, "見本 売上 " + 番, "M-SALES-" + 番, 3, 1));
         売上の見本を仕込む(商品, "見本 売上 " + (顧客別の購入実績の一覧.上位の件数 + 1), "M-SALES-" + (顧客別の購入実績の一覧.上位の件数 + 1), 1, 1);
         売上の見本を仕込む(商品, "見本 売上 " + (顧客別の購入実績の一覧.上位の件数 + 2), "M-SALES-" + (顧客別の購入実績の一覧.上位の件数 + 2), 1, 2);
-        // 歳暮の一言が出る 12 月の画面。上の日の画面に入らないよう、同じ年の 12 月の日に 1 件仕込む
-        LocalDate 歳暮の日 = LocalDate.now(時計).withMonth(12).withDayOfMonth(5);
+        // 歳暮の一言が出る 12 月の画面。上の日の画面に入らず、記録の開始日も動かさないよう、翌年の 12 月の日に 1 件仕込む
+        LocalDate 歳暮の日 = LocalDate.now(時計).plusYears(1).withMonth(12).withDayOfMonth(5);
         販売の仕込み.顧客つきで仕込む(jdbc, 商品, 歳暮の日.atTime(10, 0), 見本の顧客を登録する("M-SEIBO"));
         撮る("senmu", page -> {
             撮影(page, "/sales-dashboard?unit=day&date=" + 歳暮の日, "08-sales-december.png");
