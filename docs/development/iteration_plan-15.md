@@ -4,7 +4,7 @@ title: "IT15 Bolt 計画 - 見え方の仕上げと型の返済（US-21 の仕�
 description: "IT15（2027-08-26〜09-08）で、顧客別の表の「11 位以下」の行に回数と平均、紐づけ済み全体の合計の行を足し、紐づけ率の比べ方を型で保証し、IT14 のレビューの持ち越しを返す。表の形・外部連携の変更はない。"
 tags: [plan, iteration, bolt]
 status: stable
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-18T00:07:21Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-18T01:23:44Z }
 sources:
   - id: release-plan
     resource: /development/release_plan.md
@@ -175,7 +175,7 @@ S10 --> S10 : 期間を変えて「表示」（GET。顧客別の表の「11 位
 
 - `domain-model.md`：売上の側に、`比べた結果`（`比べられた`・`比べられない`）を足し、`十一位以下の集計` に回数の合計と平均を足す（66-1・66-2。68-1 でまとめて確かめる）。
 - `ui_design.md`：6.10 の画面案と項目表に、「11 位以下」の回数・平均と「紐づけ済み 計」の行を足し、salt 図の「前日比」を直す（66-2・67-1）。
-- `data-model.md`：変更なし（読み取りだけ）。
+- `data-model.md`：スキーマの変更なし（読み取りだけ）。Bolt 67-1 で、7.6 に「コールバックは冪等」の規約を追記した。
 - `user_story.md`：変更なし（US-21 の受入条件は増やさない）。
 
 ## リスク
@@ -192,10 +192,10 @@ S10 --> S10 : 期間を変えて「表示」（GET。顧客別の表の「11 位
 
 ## 完了条件（Definition of Done）
 
-- [ ] 紐づけ率の比べ方が、型で保証され、3×3 のテストで確かめた
-- [ ] 「11 位以下」の回数・平均と、「紐づけ済み 計」の行を、画面のテストで確かめた
-- [ ] 持ち越しを返した（落とした分は、理由と次の IT を記録）
-- [ ] `check`（`ArchitectureTest` を含む）・`e2eTest`・`postgresTest`・`guidedTour` が成功し、SonarQube の Quality Gate が PASS
-- [ ] マニュアル（売上の章・付録 B）とキャプチャが実装と一致した
-- [ ] 設計文書と確認用の一覧に反映した
-- [ ] レビュー・ふりかえり・完了報告書を作り、OKF ERROR 0
+- [x] 紐づけ率の比べ方が、型で保証され、3×3 のテストで確かめた
+- [x] 「11 位以下」の回数・平均と、「紐づけ済み 計」の行を、画面のテストで確かめた
+- [x] 持ち越しを返した（落とした分は、理由と次の IT を記録）
+- [x] `check`（`ArchitectureTest` を含む）・`e2eTest`・`postgresTest`・`guidedTour` が成功し、SonarQube の Quality Gate が PASS
+- [x] マニュアル（売上の章・付録 B）とキャプチャが実装と一致した
+- [x] 設計文書と確認用の一覧に反映した
+- [x] レビュー・ふりかえり・完了報告書を作り、OKF ERROR 0

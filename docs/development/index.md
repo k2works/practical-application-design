@@ -30,7 +30,7 @@
 | IT11 | [Bolt 計画](iteration_plan-11.md)、[Bolt 56-1](bolt_56-1_plan.md)、[Bolt 56-2](bolt_56-2_plan.md)、[Bolt 57-1](bolt_57-1_plan.md)、[Bolt 57-2](bolt_57-2_plan.md)、[Bolt 57-3](bolt_57-3_plan.md) | [ふりかえり](retrospective-11.md) | [完了報告書](iteration_report-11.md) | クローズ（2026-12-17 承認） |
 | IT12 | [Bolt 計画](iteration_plan-12.md)、[Bolt 58-1](bolt_58-1_plan.md)、[Bolt 58-2](bolt_58-2_plan.md)、[Bolt 58-3](bolt_58-3_plan.md)、[Bolt 59-1](bolt_59-1_plan.md)、[Bolt 59-2](bolt_59-2_plan.md) | [ふりかえり](retrospective-12.md) | [完了報告書](iteration_report-12.md) | クローズ（2026-12-17 承認） |
 | IT13 | [Bolt 計画](iteration_plan-13.md)、[Bolt 60-1](bolt_60-1_plan.md)、[Bolt 60-2](bolt_60-2_plan.md)、[Bolt 61-1](bolt_61-1_plan.md)、[Bolt 61-2](bolt_61-2_plan.md)、[Bolt 61-3](bolt_61-3_plan.md)、[Bolt 62-1](bolt_62-1_plan.md) | [ふりかえり](retrospective-13.md) | [完了報告書](iteration_report-13.md) | クローズ（2026-12-17 承認） |
-| IT15 | [Bolt 計画](iteration_plan-15.md)、[Bolt 66-1](bolt_66-1_plan.md)、[Bolt 66-2](bolt_66-2_plan.md)、[Bolt 67-1](bolt_67-1_plan.md)、[Bolt 68-1](bolt_68-1_plan.md) | — | — | 実施中 |
+| IT15 | [Bolt 計画](iteration_plan-15.md)、[Bolt 66-1](bolt_66-1_plan.md)、[Bolt 66-2](bolt_66-2_plan.md)、[Bolt 67-1](bolt_67-1_plan.md)、[Bolt 68-1](bolt_68-1_plan.md) | [ふりかえり](retrospective-15.md) | [完了報告書](iteration_report-15.md) | クローズ待ち（承認待ち） |
 | IT14 | [Bolt 計画](iteration_plan-14.md)、[Bolt 63-1](bolt_63-1_plan.md)、[Bolt 63-2](bolt_63-2_plan.md)、[Bolt 64-1](bolt_64-1_plan.md)、[Bolt 65-1](bolt_65-1_plan.md) | [ふりかえり](retrospective-14.md) | [完了報告書](iteration_report-14.md) | クローズ（2026-12-18 承認） |
 | IT10 | [Bolt 計画](iteration_plan-10.md)、[Bolt 54-1](bolt_54-1_plan.md)、[Bolt 54-2](bolt_54-2_plan.md)、[Bolt 55-1](bolt_55-1_plan.md)、[Bolt 55-2](bolt_55-2_plan.md) | [ふりかえり](retrospective-10.md) | [完了報告書](iteration_report-10.md) | クローズ（2026-12-17 承認） |
 | IT7 | [Bolt 計画](iteration_plan-7.md)、[Bolt 44-1](bolt_44-1_plan.md)、[Bolt 44-2](bolt_44-2_plan.md)、[Bolt 45-1](bolt_45-1_plan.md)、[Bolt 45-2](bolt_45-2_plan.md)、[Bolt 46-1](bolt_46-1_plan.md)、[Bolt 47-1](bolt_47-1_plan.md) | — | — | クローズ（2026-12-17 承認。[ふりかえり](retrospective-7.md)、[完了報告書](iteration_report-7.md)） |
@@ -126,6 +126,7 @@
 * [IT12 ふりかえり](./retrospective-12.md) - IT12 の Keep、Problem、Try と、IT13 への引き継ぎ。
 * [IT13 完了報告書 - 顧客紐づけ率の前の期間との比べ](./iteration_report-13.md) - IT13 の達成状況、品質の指標、レビューの結果、計画との差、残っている課題。
 * [IT14 完了報告書 - 「11 位以下」の行、紐づけ率の言葉の整理、持ち越しの返済](./iteration_report-14.md) - IT14 の達成状況、品質の指標、レビューの結果、計画との差、残っている課題。
+* [IT15 完了報告書 - 紐づけ率の比べ方の型、顧客別の表の仕上げ、持ち越しの返済](./iteration_report-15.md) - IT15 の達成状況、品質の指標、レビューの結果、計画との差、残っている課題。
 * [IT14 ふりかえり](./retrospective-14.md) - IT14 の Keep、Problem、Try と、IT15 への引き継ぎ。
 * [IT13 ふりかえり](./retrospective-13.md) - IT13 の Keep、Problem、Try と、IT14 への引き継ぎ。
 * [Bolt 62-1 ステップ計画 - 専務の確認事項の取り込み](./bolt_62-1_plan.md) - IT13 の Bolt 62-1。専務の回答（Q21〜Q38）の有無を確かめ、届かなければ推奨のまま未確認と記録する。
