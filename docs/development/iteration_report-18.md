@@ -4,7 +4,7 @@ title: "IT18 完了報告書 - 使い始めの日の表示と返済"
 description: "IT18（Bolt 75-1〜78-1）の達成状況、品質の指標、レビューの結果、計画との差、残っている課題。"
 tags: [report, it18]
 status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-18T11:39:26Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-18T11:43:28Z }
 sources:
   - id: iteration-plan-18
     resource: /development/iteration_plan-18.md
@@ -50,6 +50,7 @@ sources:
 | :--- | :--- |
 | ゲート（`check`・`e2eTest`・`postgresTest`・`manualCapture`・`guidedTour`） | 成功 |
 | SonarQube の Quality Gate | PASS（新しいコードのカバレッジ 95.0%、新しい指摘 0） |
+| CI（GitHub Actions） | 最後のコードの push（bbcb0d95）で、Sales Management CI の全ジョブと Deploy MkDocs が success |
 | OKF | ERROR 0 / WARN 16（既存） |
 
 ## レビューの結果
