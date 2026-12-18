@@ -3,12 +3,14 @@ type: Report
 title: "IT15 コードレビュー - 紐づけ率の比べ方の型、顧客別の表の仕上げ、持ち越しの返済"
 description: "IT15（Bolt 66-1〜68-1）の 5 視点（プログラマー・テスター・アーキテクト・テクニカルライター・ユーザー代表）のレビューの統合結果と、対応の方針。"
 tags: [review, it15]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-18T01:22:48Z }
 sources:
   - id: iteration-plan-15
     resource: /development/iteration_plan-15.md
     title: "IT15 Bolt 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-18T01:31:16Z }
 ---
 
 # IT15 コードレビュー

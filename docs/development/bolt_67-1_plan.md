@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 67-1 ステップ計画 - テスト基盤と規約の返済（M8）"
 description: "IT15 の Bolt 67-1。テスト共通の上限設定を、Gradle を通さない実行でも効く形にし（IDE での実行は未確認）、移行のコールバックは冪等に書く規約を書き、画面案の「前日比」を直す。実装の途中で、IT14 の H1 の修正が空振りしていたことが分かり、直した。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-18T01:22:48Z }
 sources:
   - id: iteration-plan-15
@@ -12,6 +12,8 @@ sources:
   - id: review-14
     resource: /review/sales-management_it14_review_20261218.md
     title: "IT14 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-18T01:31:16Z }
 ---
 
 # Bolt 67-1 ステップ計画 - テスト基盤と規約の返済

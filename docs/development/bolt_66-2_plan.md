@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 66-2 ステップ計画 - 顧客別の表の見え方の仕上げ（M4・M5・L6）"
 description: "IT15 の Bolt 66-2。「11 位以下」の行に購入回数の合計と 1 人あたりの平均金額を足し、紐づけ済み全体の合計の行を足し、注記の言い方を直す。読み取りだけで、表の形は変えない。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-18T01:22:48Z }
 sources:
   - id: iteration-plan-15
@@ -12,6 +12,8 @@ sources:
   - id: review-14
     resource: /review/sales-management_it14_review_20261218.md
     title: "IT14 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-18T01:31:16Z }
 ---
 
 # Bolt 66-2 ステップ計画 - 顧客別の表の見え方の仕上げ

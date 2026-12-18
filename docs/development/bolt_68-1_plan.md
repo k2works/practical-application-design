@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 68-1 ステップ計画 - 取り込みと確認用の一覧（M12）"
 description: "IT15 の Bolt 68-1。専務の回答の有無を確かめ、確認用の一覧を、IT15 の実装に合わせて直し、以前から未解決の論点（紙の控えの番号、案内「可」の同意の記録、郵便番号）を足すかを決め、設計文書への反映を確かめる。"
 tags: [plan, bolt, confirmation]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-18T01:22:48Z }
 sources:
   - id: iteration-plan-15
@@ -12,6 +12,8 @@ sources:
   - id: confirmation-list
     resource: /development/executive_confirmation_list.md
     title: "専務の確認用の一覧"
+verified:
+  - { by: human:k2works, at: 2026-12-18T01:31:16Z }
 ---
 
 # Bolt 68-1 ステップ計画 - 取り込みと確認用の一覧

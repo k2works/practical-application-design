@@ -3,7 +3,7 @@ type: Report
 title: "IT15 完了報告書 - 紐づけ率の比べ方の型、顧客別の表の仕上げ、持ち越しの返済"
 description: "IT15（Bolt 66-1〜68-1）の達成状況、品質の指標、レビューの結果、計画との差、残っている課題。"
 tags: [report, it15]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-18T01:26:43Z }
 sources:
   - id: iteration-plan-15
@@ -15,6 +15,8 @@ sources:
   - id: it15-review
     resource: /review/sales-management_it15_review_20261218.md
     title: "IT15 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-18T01:31:16Z }
 ---
 
 # IT15 完了報告書 - 紐づけ率の比べ方の型、顧客別の表の仕上げ、持ち越しの返済

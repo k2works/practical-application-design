@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 66-1 ステップ計画 - 紐づけ率の比べ方を型で保証する（M1・M2・M3・L2・L3）"
 description: "IT15 の Bolt 66-1。紐づけ率の増減と比べられない理由を、1 つの結果の型にまとめ、取り違えを型で防ぐ。画面の振る舞いは変えず、テストで固定する。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-18T00:42:14Z }
 sources:
   - id: iteration-plan-15
@@ -12,6 +12,8 @@ sources:
   - id: review-14
     resource: /review/sales-management_it14_review_20261218.md
     title: "IT14 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-18T01:31:16Z }
 ---
 
 # Bolt 66-1 ステップ計画 - 紐づけ率の比べ方を型で保証する

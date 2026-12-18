@@ -3,7 +3,7 @@ type: Report
 title: "IT15 ふりかえり"
 description: "IT15（US-21 の仕上げ：紐づけ率の比べ方の型、顧客別の表の回数・平均と紐づけ済みの計、持ち越しの返済）の Keep・Problem・Try と、IT16 への引き継ぎ。"
 tags: [retrospective, it15]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-18T01:22:48Z }
 sources:
   - id: iteration-plan-15
@@ -12,6 +12,8 @@ sources:
   - id: it15-review
     resource: /review/sales-management_it15_review_20261218.md
     title: "IT15 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-18T01:31:16Z }
 ---
 
 # IT15 ふりかえり

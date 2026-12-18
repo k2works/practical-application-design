@@ -20,6 +20,7 @@ sources:
     title: "IT14 完了報告書"
 verified:
   - { by: human:k2works, at: 2026-12-18T00:32:55Z }
+  - { by: human:k2works, at: 2026-12-18T01:31:16Z }
 ---
 
 # IT15 Bolt 計画 - 見え方の仕上げと型の返済（US-21 の仕上げ）
