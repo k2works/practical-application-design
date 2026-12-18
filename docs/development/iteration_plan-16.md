@@ -4,7 +4,7 @@ title: "IT16 Bolt 計画 - 固定客の指標と持ち越しの返済（US-21 �
 description: "IT16（2027-09-09〜09-22）で、売上ダッシュボードの顧客別の表に「繰り返し購入した顧客」と「期間に初めて購入した顧客」の人数を足し、IT15 のレビューの持ち越しを返す。スキーマ・外部連携の変更はない。"
 tags: [plan, iteration, bolt]
 status: stable
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-18T02:21:58Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-18T02:25:50Z }
 sources:
   - id: release-plan
     resource: /development/release_plan.md
@@ -200,10 +200,10 @@ S10 --> S10 : 期間を変えて「表示」（GET。顧客別の表の「2 回�
 
 ## 完了条件（Definition of Done）
 
-- [ ] 「2 回以上購入」「期間に初めて購入」の人数が、境界値の表のとおりに、画面のテストで確かめられた。US-21 の受入条件 2 件を `user_story.md` に足した
-- [ ] 持ち越しを返した（落とした分は、理由と次の IT を記録）
-- [ ] `check`（`ArchitectureTest` を含む）・`e2eTest`・`postgresTest`・`guidedTour` が成功し、SonarQube の Quality Gate が PASS
-- [ ] マニュアル（売上の章・付録 B）とキャプチャが実装と一致した
-- [ ] 設計文書と確認用の一覧に反映した
-- [ ] IDE のネイティブ実行の結果を記録した（T75）
-- [ ] レビュー・ふりかえり・完了報告書を作り、OKF ERROR 0
+- [x] 「2 回以上購入」「期間に初めて購入」の人数が、境界値の表のとおりに、画面のテストで確かめられた。US-21 の受入条件 2 件を `user_story.md` に足した（実績：Bolt 69-1・69-2。受入条件は `[x]`）
+- [x] 持ち越しを返した（落とした分は、理由と次の IT を記録）（実績：M8・M9・M10（画面は変えず）・M11・M12・M13・M14 と低の一部を返した。落とした項目なし。レビューの中 M1〜M4・M6・M13 は IT17 へ）
+- [x] `check`（`ArchitectureTest` を含む）・`e2eTest`・`postgresTest`・`guidedTour` が成功し、SonarQube の Quality Gate が PASS（実績：成功。Quality Gate PASS、新しいコードのカバレッジ 95.0%、重複 0.0%）
+- [x] マニュアル（売上の章・付録 B）とキャプチャが実装と一致した（実績：08 章・付録 B・キャプチャ `08-sales.png`）
+- [x] 設計文書と確認用の一覧に反映した（実績：`ui_design.md`・`domain-model.md`・`data-model.md`、一覧は Q47 まで）
+- [ ] IDE のネイティブ実行の結果を記録した（T75）（**未実施。人の作業。IT17 の最初に持ち越し**）
+- [x] レビュー・ふりかえり・完了報告書を作り、OKF ERROR 0（実績：[レビュー](../review/sales-management_it16_review_20261218.md)・[ふりかえり](retrospective-16.md)・[完了報告書](iteration_report-16.md)）
