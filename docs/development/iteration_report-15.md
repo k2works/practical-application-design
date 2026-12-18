@@ -4,7 +4,7 @@ title: "IT15 完了報告書 - 紐づけ率の比べ方の型、顧客別の表�
 description: "IT15（Bolt 66-1〜68-1）の達成状況、品質の指標、レビューの結果、計画との差、残っている課題。"
 tags: [report, it15]
 status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-18T01:23:44Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-18T01:26:43Z }
 sources:
   - id: iteration-plan-15
     resource: /development/iteration_plan-15.md
@@ -56,7 +56,7 @@ IT14 の持ち越しのうち、M1〜M5・M8・M12、L2・L3・L6 は、すべ�
 | :--- | :--- |
 | ゲート（`check`・`e2eTest`・`postgresTest`・`guidedTour`） | BUILD SUCCESSFUL。レビューの修正後も、`check`・`postgresTest`・`e2eTest` を再実行して成功（5m9s）。Checkstyle は、新しいファイルの末尾の改行で、3 回落ちた（直した） |
 | SonarQube の Quality Gate | PASS（新しい指摘 0、新しいコードのカバレッジ 94.9%、重複 0.0%）。最初の実行では、`switch` のパターン変数 2 件で FAIL。レコードパターンに直して PASS |
-| CI（GitHub Actions） | IT15 の Bolt ごとの push（66-2・67-1・68-1）は成功。レビュー対応の push は、下の「確認」を参照 |
+| CI（GitHub Actions） | Sales Management CI は、IT15 の Bolt ごとの push（66-2・67-1・68-1）と、レビュー対応の push（f97a06fa）の後の実行が、すべて success |
 | OKF | ERROR 0 / WARN 16（既存） |
 
 ## レビューの結果

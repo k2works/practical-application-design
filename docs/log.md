@@ -2,6 +2,7 @@
 
 ## 2026-12-18
 * **Update**: [iteration_report-15](/development/iteration_report-15.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [iteration_report-15](/development/iteration_report-15.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [release_plan](/development/release_plan.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [iteration_plan-15](/development/iteration_plan-15.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [sales-management_it15_review_20261218](/review/sales-management_it15_review_20261218.md) を更新（claude-code/claude-sonnet-5-5）
