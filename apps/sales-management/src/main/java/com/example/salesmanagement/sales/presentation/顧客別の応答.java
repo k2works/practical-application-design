@@ -33,7 +33,7 @@ public record 顧客別の応答(
         Optional<紐づけ済みの計の行> linkedTotal,
         Optional<繰り返し購入の行> repeat,
         Optional<初めて購入の行> first,
-        boolean seasonNote) {
+        Optional<String> seasonNote) {
 
     private static final String 氏名なし = "（氏名なし）";
 
@@ -80,7 +80,13 @@ public record 顧客別の応答(
                 紐づけ済みの計の行(状況.紐づけ済みの合計()),
                 繰り返し購入の行(状況.繰り返し購入の集計()),
                 初めて購入の行(状況.初めて購入した顧客の集計(), 状況.開始日()),
-                期間.十二月を含む() && !上位.isEmpty());
+                歳暮の一言(状況.開始日().filter(無視 -> 期間.十二月を含む() && !上位.isEmpty()), 期間));
+    }
+
+    /** 歳暮の月の読み方の一言。前の年の 12 月の記録がそろわなければ、その月は案内しない。 */
+    private static Optional<String> 歳暮の一言(Optional<記録の開始日> 開始日, 集計期間 期間) {
+        return 開始日.map(開始 -> "12 月は歳暮の大口の注文が上位に並びます。固定客の動きは、12 月以外の月"
+                + (開始.前の年の十二月がそろうか(期間) ? "か、前の年の 12 月" : "") + "で見てください。");
     }
 
     private static 紐づけ率の表示 紐づけ率の表示(顧客の購入状況 状況, 集計期間 期間) {

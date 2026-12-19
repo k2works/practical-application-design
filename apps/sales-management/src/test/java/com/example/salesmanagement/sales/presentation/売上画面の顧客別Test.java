@@ -321,7 +321,9 @@ class 売上画面の顧客別Test {
     private static final String 歳暮の一言 = "12 月は歳暮の大口の注文が上位に並びます。固定客の動きは、12 月以外の月か、前の年の 12 月で見てください。";
 
     @Test
+    @Transactional
     void 十二月の期間は_歳暮の一言と_行ごとの注記が出る() throws Exception {
+        販売の仕込み.仕込む(jdbc, 商品を登録する(), LocalDate.of(1900, 1, 5).atTime(10, 0));
         LocalDate 日 = 重ならない日付.次の(Month.DECEMBER);
         販売の仕込み.顧客つきで仕込む(jdbc, 商品を登録する(), 日.atTime(10, 0), 顧客を登録する("歳暮 " + UUID.randomUUID()));
 

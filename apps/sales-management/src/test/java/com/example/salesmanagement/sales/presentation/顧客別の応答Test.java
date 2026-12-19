@@ -163,9 +163,19 @@ class 顧客別の応答Test {
     void 歳暮の一言は_12月を含む期間で表に行があるときだけ出す() {
         集計期間 十二月 = 集計期間.日(LocalDate.of(2030, 12, 4));
 
-        assertThat(顧客別の応答.から(一人だけの状況(new 表の顧客の内訳(0, 0)), 番号 -> Optional.empty(), 十二月).seasonNote()).isTrue();
-        assertThat(顧客別の応答.から(一人だけの状況(new 表の顧客の内訳(0, 0)), 番号 -> Optional.empty(), 期間).seasonNote()).isFalse();
-        assertThat(顧客別の応答.から(顧客がいない状況(), 番号 -> Optional.empty(), 十二月).seasonNote()).isFalse();
+        assertThat(顧客別の応答.から(一人だけの状況(new 表の顧客の内訳(0, 0)), 番号 -> Optional.empty(), 十二月).seasonNote())
+                .contains("12 月は歳暮の大口の注文が上位に並びます。固定客の動きは、12 月以外の月か、前の年の 12 月で見てください。");
+        assertThat(顧客別の応答.から(一人だけの状況(new 表の顧客の内訳(0, 0)), 番号 -> Optional.empty(), 期間).seasonNote()).isEmpty();
+        assertThat(顧客別の応答.から(顧客がいない状況(), 番号 -> Optional.empty(), 十二月).seasonNote()).isEmpty();
+    }
+
+    @Test
+    void 前の年の12月の記録がそろわなければ_歳暮の一言は前の年を案内しない() {
+        // 記録の開始日は 2027-01-05 なので、2026 年の 12 月はない
+        集計期間 最初の十二月 = 集計期間.日(LocalDate.of(2027, 12, 4));
+
+        assertThat(顧客別の応答.から(一人だけの状況(new 表の顧客の内訳(0, 0)), 番号 -> Optional.empty(), 最初の十二月).seasonNote())
+                .contains("12 月は歳暮の大口の注文が上位に並びます。固定客の動きは、12 月以外の月で見てください。");
     }
 
     private static 顧客の購入状況 顧客がいない状況() {
