@@ -4,7 +4,7 @@ title: "IT20 Bolt 計画 - ギフトセット構成の登録（US-05）"
 description: "IT20（2027-11-04〜11-17）で、専務がギフトセットと構成商品を登録でき、温度帯が自動で決まり、販売が当時の構成の版を残すようにする。表を 2 つ足すので、スキーマ変更の承認が要る。"
 tags: [plan, iteration, bolt]
 status: stable
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-19T02:10:38Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-19T09:30:55Z }
 sources:
   - id: release-plan
     resource: /development/release_plan.md
@@ -174,9 +174,9 @@ D --> D : 構成を変える（POST。版が増える）
 
 ## 完了条件（Definition of Done）
 
-- [ ] US-05 の受入条件 6 件を、テストで確かめた
-- [ ] `/gift-sets` が仮の画面でなくなった
-- [ ] 表の追加が `postgresTest` で確かめられた
-- [ ] `check`・`e2eTest`・`postgresTest`・`manualCapture`・`guidedTour` が成功し、SonarQube の Quality Gate が PASS
-- [ ] マニュアルと設計文書が実装と一致した
-- [ ] レビュー・ふりかえり・完了報告書を作り、OKF ERROR 0
+- [x] US-05 の受入条件 6 件を、テストで確かめた
+- [x] `/gift-sets` が仮の画面でなくなった
+- [x] 表の追加が `postgresTest` で確かめられた
+- [x] `check`・`e2eTest`・`postgresTest`・`manualCapture`・`guidedTour` が成功し、SonarQube の Quality Gate が PASS
+- [x] マニュアルと設計文書が実装と一致した
+- [x] レビュー・ふりかえり・完了報告書を作り、OKF ERROR 0
