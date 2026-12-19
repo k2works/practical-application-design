@@ -12,6 +12,7 @@ import com.example.salesmanagement.product.domain.単価;
 import com.example.salesmanagement.product.domain.取扱区分;
 import com.example.salesmanagement.product.domain.商品;
 import com.example.salesmanagement.product.domain.商品の内容;
+import com.example.salesmanagement.product.domain.商品リポジトリ;
 import com.example.salesmanagement.product.domain.商品区分;
 import com.example.salesmanagement.product.domain.商品名;
 import com.example.salesmanagement.product.domain.構成明細;
@@ -24,6 +25,7 @@ import com.example.salesmanagement.shared.税区分;
 import com.example.salesmanagement.shared.税率区分;
 import com.example.salesmanagement.shared.販売単位;
 import com.example.salesmanagement.shared.金額;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Tag;
@@ -56,6 +58,9 @@ class PostgresGiftSetTest {
 
     @Autowired
     private 商品の更新 更新;
+
+    @Autowired
+    private 商品リポジトリ 商品一覧;
 
     @DynamicPropertySource
     static void database(DynamicPropertyRegistry registry) {
@@ -101,6 +106,19 @@ class PostgresGiftSetTest {
             assertThat(詳細.版の一覧()).hasSize(2);
             assertThat(詳細.ギフト().内容().扱い().温度帯()).isEqualTo(温度帯.冷凍);
         });
+    }
+
+    @Test
+    void 販売した日の版を読む() {
+        商品 前 = 中身(温度帯.冷蔵);
+        商品 ギフト = 登録.登録する(new ギフトセットの内容(
+                new 商品名("版の日付-" + UUID.randomUUID(), "せっと"), 税, new 単価(new 金額(3000)), 規格と原価.なし(),
+                new 構成明細の一覧(List.of(new 構成明細(前.商品コード(), 1)))));
+        変更.変更する(ギフト.商品コード(), 1, new 構成明細の一覧(List.of(new 構成明細(前.商品コード(), 2))));
+
+        assertThat(商品一覧.構成の版を探す(ギフト.商品コード(), LocalDate.of(2999, 1, 1))).contains(2);
+        assertThat(商品一覧.構成の版を探す(ギフト.商品コード(), LocalDate.of(2000, 1, 1))).contains(1);
+        assertThat(商品一覧.構成の版を探す(前.商品コード(), LocalDate.of(2999, 1, 1))).isEmpty();
     }
 
     private 商品 中身(温度帯 温度) {
