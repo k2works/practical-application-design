@@ -33,6 +33,7 @@
 | IT17 | [Bolt 計画](iteration_plan-17.md)、[Bolt 72-1](bolt_72-1_plan.md)、[Bolt 72-2](bolt_72-2_plan.md)、[Bolt 73-1](bolt_73-1_plan.md)、[Bolt 74-1](bolt_74-1_plan.md) | [ふりかえり](retrospective-17.md) | [完了報告書](iteration_report-17.md) | クローズ（2026-12-18 承認） |
 | IT18 | [Bolt 計画](iteration_plan-18.md)、[Bolt 75-1](bolt_75-1_plan.md)、[Bolt 76-1](bolt_76-1_plan.md)、[Bolt 77-1](bolt_77-1_plan.md)、[Bolt 78-1](bolt_78-1_plan.md) | [ふりかえり](retrospective-18.md) | [完了報告書](iteration_report-18.md) | クローズ（2026-12-18 承認） |
 | IT19 | [Bolt 計画](iteration_plan-19.md)、[Bolt 79-1](bolt_79-1_plan.md)、[Bolt 80-1](bolt_80-1_plan.md) | [ふりかえり](retrospective-19.md) | [完了報告書](iteration_report-19.md) | クローズ（2026-12-19 承認） |
+| IT20 | [Bolt 計画](iteration_plan-20.md) | — | — | 計画（承認待ち） |
 | IT16 | [Bolt 計画](iteration_plan-16.md)、[Bolt 69-1](bolt_69-1_plan.md)、[Bolt 69-2](bolt_69-2_plan.md)、[Bolt 70-1](bolt_70-1_plan.md)、[Bolt 71-1](bolt_71-1_plan.md) | [ふりかえり](retrospective-16.md) | [完了報告書](iteration_report-16.md) | クローズ（2026-12-18 承認） |
 | IT15 | [Bolt 計画](iteration_plan-15.md)、[Bolt 66-1](bolt_66-1_plan.md)、[Bolt 66-2](bolt_66-2_plan.md)、[Bolt 67-1](bolt_67-1_plan.md)、[Bolt 68-1](bolt_68-1_plan.md) | [ふりかえり](retrospective-15.md) | [完了報告書](iteration_report-15.md) | クローズ（2026-12-18 承認） |
 | IT14 | [Bolt 計画](iteration_plan-14.md)、[Bolt 63-1](bolt_63-1_plan.md)、[Bolt 63-2](bolt_63-2_plan.md)、[Bolt 64-1](bolt_64-1_plan.md)、[Bolt 65-1](bolt_65-1_plan.md) | [ふりかえり](retrospective-14.md) | [完了報告書](iteration_report-14.md) | クローズ（2026-12-18 承認） |
@@ -126,6 +127,7 @@
 * [Bolt 69-2 ステップ計画 - 「期間に初めて購入した顧客」の人数（Q47）](./bolt_69-2_plan.md) - IT16 の Bolt 69-2。顧客別の表に、期間の中に購入があり、期間より前に購入がない顧客の人数を足す。売上データだけで数える。
 * [Bolt 70-1 ステップ計画 - テストと型の返済（IT15 M8・M11・M12・M14、退行を防ぐテスト）](./bolt_70-1_plan.md) - IT16 の Bolt 70-1。境界値の表 6 の裏づけ、OR のミューテーションを殺す例、テスト共通設定の置き場所、outOfOrder の退行を防ぐテスト、上位と 11 位以下を同じ時点で読むことの確認。画面の振る舞いは変えない。
 * [Bolt 71-1 ステップ計画 - 文書と確認用の一覧（IT15 M9・M10・M13、Q38 の実装合わせ、Q46・Q47）](./bolt_71-1_plan.md) - IT16 の Bolt 71-1。専務の確認用の一覧を実装に合わせて直し、Q46・Q47 を足す。画面の細部を 1 問に束ねる案、季節の注意、開発戦略の一文、用語の揺れを直す。コードは変えない。
+* [IT20 Bolt 計画 - ギフトセット構成の登録（US-05）](./iteration_plan-20.md) - IT20（2027-11-04〜11-17）の計画。専務がギフトセットと構成商品を登録できるようにする。表を 2 つ足す。
 * [IT19 Bolt 計画 - 歳暮の一言の直しと表示時間の測定（US-21）](./iteration_plan-19.md) - IT19（2027-10-21〜11-03）の計画。前の年の 12 月の記録がないときは歳暮の一言でそれを案内しないようにし、売上画面の表示時間を測る。スキーマ・外部連携の変更はない。
 * [IT18 Bolt 計画 - 使い始めの日の表示と返済（US-21）](./iteration_plan-18.md) - IT18（2027-10-07〜10-20）の計画。売上の記録が始まった日を画面に出し、IT17 の持ち越しを返す。スキーマ・外部連携の変更はない。
 * [IT17 Bolt 計画 - 顧客別の表の返済と画面の整理（US-21）](./iteration_plan-17.md) - IT17（2027-09-23〜10-06）の計画。IT16 のレビューの持ち越しを返し、長くなった画面の注記を整理する。スキーマ・外部連携の変更はない。
