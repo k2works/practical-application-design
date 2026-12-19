@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>商品を CSV で一括登録する - B 社 販売管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/menu.css}">
+  <style>
+    body { font-family: sans-serif; margin: 0; padding-left: 1rem; padding-right: 1rem; }
+    label { display: block; margin: 0.75rem 0; }
+    input, button { min-height: 3rem; font-size: 1.125rem; }
+    code { overflow-wrap: anywhere; }
+    .error { color: #a40000; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <header th:replace="~{security/menu :: menu}"></header>
+  <main>
+    <h1>商品を CSV で一括登録する</h1>
+    <p role="status" th:if="${registered != null}" th:text="|${registered} 件を登録しました。|"></p>
+    <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
+    <p>1 行目は、次の見出しにします。</p>
+    <p><code th:text="${header}"></code></p>
+    <ul>
+      <li>2 行目から、1 行に 1 商品です。規格と原価は、空欄でもかまいません。</li>
+      <li>価格は直営小売の単価です。数字だけで書きます（例：1200）。今日から適用します。</li>
+      <li>文字コードは UTF-8 か Shift_JIS、1,000 行、1 MB までです。</li>
+      <li>1 行でも誤りがあると、どの商品も登録しません。</li>
+    </ul>
+    <form th:action="@{/products/import}" method="post" enctype="multipart/form-data">
+      <label>CSV ファイル <input type="file" name="file" accept=".csv,text/csv"></label>
+      <button type="submit">読み込んで登録する</button>
+    </form>
+    <p><a th:href="@{/products}">商品の一覧に戻る</a></p>
+  </main>
+</body>
+</html>
