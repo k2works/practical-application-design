@@ -1,6 +1,9 @@
 package com.example.salesmanagement.product.datasource;
 
+import com.example.salesmanagement.product.domain.ギフトセット構成;
 import com.example.salesmanagement.product.domain.単価;
+import com.example.salesmanagement.product.domain.構成明細;
+import com.example.salesmanagement.product.domain.構成明細の一覧;
 import com.example.salesmanagement.product.domain.取扱区分;
 import com.example.salesmanagement.product.domain.商品;
 import com.example.salesmanagement.product.domain.商品の一覧;
@@ -34,6 +37,7 @@ import java.util.Map;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+
 import org.springframework.stereotype.Repository;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -81,6 +85,34 @@ public class 商品データソース implements 商品リポジトリ {
         return mapper.商品コードで探す(商品コード.値()).stream()
                 .findFirst()
                 .map(行 -> 商品にする(行, new 販売条件の履歴(条件)));
+    }
+
+    @Override
+    public void 構成を登録する(商品コード ギフト商品コード, ギフトセット構成 構成) {
+        String 登録者 = 操作者.ログインID();
+        mapper.構成の版を登録する(ギフト商品コード.値(), 構成.版(), 登録者);
+        for (構成明細 明細 : 構成.内訳().明細()) {
+            mapper.構成の明細を登録する(
+                    new 構成の行(ギフト商品コード.値(), 構成.版(), 明細.構成商品コード().値(), 明細.数量()), 登録者);
+        }
+    }
+
+    @Override
+    public 商品の一覧 ギフトセットを探す() {
+        return new 商品の一覧(mapper.ギフトセットを探す().stream().map(商品データソース::検索の商品にする).toList());
+    }
+
+    @Override
+    public Optional<ギフトセット構成> 今の構成を探す(商品コード ギフト商品コード) {
+        List<構成の行> 行 = mapper.今の構成を読む(ギフト商品コード.値());
+        return 行.stream().findFirst().map(先頭 -> new ギフトセット構成(先頭.構成版(), new 構成明細の一覧(行.stream()
+                .map(明細 -> new 構成明細(new 商品コード(明細.構成商品コード()), 明細.数量()))
+                .toList())));
+    }
+
+    @Override
+    public 商品の一覧 構成商品の候補を探す(LocalDate 指定日) {
+        return new 商品の一覧(mapper.構成商品の候補を探す(指定日).stream().map(商品データソース::検索の商品にする).toList());
     }
 
     @Override

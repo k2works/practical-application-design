@@ -33,7 +33,7 @@ public record 商品の入力(
         String specification,
         String standardCost) {
 
-    private static final String 単価の理由 = "単価は 1 円以上の整数で入力してください";
+    static final String 単価の理由 = "単価は 1 円以上の整数で入力してください";
 
     /** 画面を開いたときの値。 */
     public static 商品の入力 初期値() {
@@ -64,14 +64,14 @@ public record 商品の入力(
                 : 整数の金額(standardCost, "原価は整数で入力してください");
     }
 
-    private static <E extends Enum<E>> E 選ぶ(Class<E> 種類, String 値, String 項目) {
+    static <E extends Enum<E>> E 選ぶ(Class<E> 種類, String 値, String 項目) {
         return Arrays.stream(種類.getEnumConstants())
                 .filter(候補 -> 候補.name().equals(値))
                 .findFirst()
                 .orElseThrow(() -> new 業務ルール違反(項目 + "を選んでください"));
     }
 
-    private static 金額 整数の金額(String 値, String 理由) {
+    static 金額 整数の金額(String 値, String 理由) {
         try {
             return new 金額(Long.parseLong(Objects.requireNonNullElse(値, "").strip()));
         } catch (NumberFormatException e) {

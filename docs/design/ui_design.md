@@ -4,7 +4,7 @@ title: "UI 設計 - B 社 販売管理システム"
 description: "B 社 販売管理システム Phase 1 の画面一覧、画面遷移、画面イメージ、インタラクション設計。店頭販売のタブレット画面を中心に、タスク単位の画面にし、画面項目をドメインモデルの構成と用語に合わせる。"
 tags: [design, ui, object-oriented]
 status: stable
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-19T00:36:54Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-19T02:44:38Z }
 sources:
   - id: requirements
     resource: /requirements/requirements_definition.md
@@ -583,6 +583,8 @@ Menu --> Audit : 監査ログ
 | 温度帯・原価 | 構成商品から、温度帯と参考原価をその場で表示する |
 | 版 | 登録すると新しい版を追加する。過去の販売は、当時の版を参照する |
 | 空の構成 | 構成が空のギフトセットは、販売可にできない |
+
+**実装（IT20 Bolt 81-1）**：`/gift-sets` が一覧、`/gift-sets/new` が登録です。商品（名称・価格・税）と構成を、1 回の操作で登録します（空の構成は登録できません）。構成商品は、候補（販売終了していない加工品・半調理品）の表の行に数量を入れて選び、温度帯は登録したときに決まります。版の追加（構成の変更）と参考原価の表示は、Bolt 82-1 で足します。
 
 ### 6.10 S-10 売上ダッシュボード（簡易）
 

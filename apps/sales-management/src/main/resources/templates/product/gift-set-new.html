@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ギフトセットを登録する - B 社 販売管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/menu.css}">
+  <style>
+    body { font-family: sans-serif; margin: 0; padding-left: 1rem; padding-right: 1rem; }
+    label { display: block; margin: 0.75rem 0; }
+    input, select, button { min-height: 3rem; font-size: 1.125rem; }
+    a.button { display: inline-block; min-height: 3rem; line-height: 3rem; padding: 0 1rem; }
+    table { border-collapse: collapse; margin-top: 1rem; }
+    th, td { border: 1px solid #888; padding: 0.5rem 0.75rem; }
+    .error { color: #a40000; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <header th:replace="~{security/menu :: menu}"></header>
+  <main>
+    <h1>ギフトセットを登録する</h1>
+    <p><a th:href="@{/gift-sets}">ギフトセットの一覧へ</a></p>
+    <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
+    <form th:action="@{/gift-sets}" method="post">
+      <label>商品名 <input type="text" name="name" th:value="${input.name()}" maxlength="100"></label>
+      <label>商品名の読み <input type="text" name="kana" th:value="${input.kana()}" maxlength="100"></label>
+      <label>直営小売の単価（円。1 セットあたり。外税は税抜、内税は税込） <input type="text" inputmode="numeric" name="price" th:value="${input.price()}"></label>
+      <label>税区分
+        <select name="taxType">
+          <option th:each="type : ${ {'外税', '内税', '非課税'} }" th:value="${type}" th:text="${type}" th:selected="${type == input.taxType()}"></option>
+        </select>
+      </label>
+      <label>税率区分
+        <select name="taxRateType">
+          <option th:each="rate : ${ {'軽減税率', '標準税率', '非課税'} }" th:value="${rate}" th:text="${rate}" th:selected="${rate == input.taxRateType()}"></option>
+        </select>
+      </label>
+      <label>規格（内容量・入数。任意） <input type="text" name="specification" th:value="${input.specification()}" maxlength="100"></label>
+      <table>
+        <caption>構成商品（詰める商品の行に、数量を入れてください。温度帯は構成商品から決まります）</caption>
+        <thead>
+          <tr><th>商品コード</th><th>商品名</th><th>区分</th><th>温度帯</th><th>数量</th></tr>
+        </thead>
+        <tbody>
+          <tr th:each="商品 : ${candidates}">
+            <td th:text="${商品.商品コード().値()}"></td>
+            <td th:text="${商品.内容().名称().名称()}"></td>
+            <td th:text="${商品.内容().扱い().区分()}"></td>
+            <td th:text="${商品.内容().扱い().温度帯()}"></td>
+            <td><input type="text" inputmode="numeric" size="4"
+                       th:name="'quantity[' + ${商品.商品コード().値()} + ']'"
+                       th:value="${input.quantity().get(商品.商品コード().値())}"
+                       th:attr="aria-label=${商品.内容().名称().名称()} + ' の数量'"></td>
+          </tr>
+        </tbody>
+      </table>
+      <p th:if="${#lists.isEmpty(candidates)}">構成にできる商品（加工品・半調理品）がありません。先に商品を登録してください。</p>
+      <button type="submit">登録する</button>
+    </form>
+  </main>
+</body>
+</html>

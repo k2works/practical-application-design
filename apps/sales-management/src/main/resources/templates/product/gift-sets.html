@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ギフトセットの一覧 - B 社 販売管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/menu.css}">
+  <style>
+    body { font-family: sans-serif; margin: 0; padding-left: 1rem; padding-right: 1rem; }
+    label { display: block; margin: 0.75rem 0; }
+    input, select, button { min-height: 3rem; font-size: 1.125rem; }
+    a.button { display: inline-block; min-height: 3rem; line-height: 3rem; padding: 0 1rem; }
+    table { border-collapse: collapse; margin-top: 1rem; }
+    th, td { border: 1px solid #888; padding: 0.5rem 0.75rem; }
+    .error { color: #a40000; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <header th:replace="~{security/menu :: menu}"></header>
+  <main>
+    <h1>ギフトセットの一覧</h1>
+    <p role="status" th:if="${registered}">登録しました。商品コード：<span th:text="${registered}"></span></p>
+    <p><a class="button" th:href="@{/gift-sets/new}">ギフトセットを登録する</a></p>
+    <table>
+      <caption>ギフトセット（販売終了も含む）</caption>
+      <thead>
+        <tr><th>商品コード</th><th>商品名</th><th>温度帯</th><th>直営小売の単価</th><th>構成商品と数量</th><th>販売終了日</th><th></th></tr>
+      </thead>
+      <tbody>
+        <tr th:each="set : ${giftSets}">
+          <td th:text="${set.商品().商品コード().値()}"></td>
+          <td th:text="${set.商品().内容().名称().名称()}"></td>
+          <td th:text="${set.商品().内容().扱い().温度帯()}"></td>
+          <td th:text="${set.商品().販売条件().条件().get(0).単価().金額().円()} + ' 円/個'"></td>
+          <td><ul><li th:each="line : ${set.内訳()}" th:text="${line}"></li></ul></td>
+          <td th:text="${set.商品().販売終了日() != null ? set.商品().販売終了日() : '-'}"></td>
+          <td><a th:href="@{/products/{code}(code=${set.商品().商品コード().値()})}" th:text="'開く'" th:attr="aria-label='開く ' + ${set.商品().商品コード().値()}"></a></td>
+        </tr>
+      </tbody>
+    </table>
+    <p th:if="${#lists.isEmpty(giftSets)}">ギフトセットはまだありません。</p>
+  </main>
+</body>
+</html>

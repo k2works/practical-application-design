@@ -22,6 +22,7 @@ class 表の持ち主Test {
     private static final Map<String, String> 持ち主 = Map.ofEntries(
             Map.entry("商品", "product"),
             Map.entry("販路別販売", "product"),
+            Map.entry("ギフトセット", "product"),
             Map.entry("店頭販売", "retail"),
             Map.entry("提案", "proposal"),
             Map.entry("案内", "proposal"),

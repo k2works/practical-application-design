@@ -115,7 +115,8 @@ class DatabasePermissionTest {
                 Map.entry("提案反応データ", "[append-only]"),
                 Map.entry("店頭販売明細", "[append-only]"),
                 Map.entry("売上データ", "[append-only]"),
-                Map.entry("売上明細", "[append-only]"));
+                Map.entry("売上明細", "[append-only]"),
+            Map.entry("ギフトセット構成データ", "[append-only]"), Map.entry("ギフトセット構成明細", "[append-only]"));
     }
 
     private Map<String, String> 表ごとの印() throws SQLException {

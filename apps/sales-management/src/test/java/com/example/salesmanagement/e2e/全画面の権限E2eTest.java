@@ -43,6 +43,7 @@ class 全画面の権限E2eTest {
             new 画面("/products", "商品の管理"),
             new 画面("/products/new", "商品の管理"),
             new 画面("/gift-sets", "商品の管理"),
+            new 画面("/gift-sets/new", "商品の管理"),
             new 画面("/sales-dashboard", "売上の参照"),
             new 画面("/users", "利用者の管理"),
             new 画面("/users/new", "利用者の管理"),

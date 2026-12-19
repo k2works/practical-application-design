@@ -54,6 +54,16 @@ public enum 商品区分 {
         return this != ギフトセット;
     }
 
+    /** ギフトセットに詰められるのは、加工品と半調理品だけ（US-05）。 */
+    public boolean 構成商品になれる() {
+        return this == 加工品 || this == 半調理品;
+    }
+
+    /** ギフトセットの温度帯は、手で選ばず、構成商品から決める（US-05）。 */
+    public boolean 温度帯は構成から決まる() {
+        return this == ギフトセット;
+    }
+
     public boolean 扱える(販売単位 単位) {
         return 販売単位の候補.contains(単位);
     }

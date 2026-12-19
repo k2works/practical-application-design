@@ -33,6 +33,16 @@ public interface 商品Mapper {
 
     List<商品の行> 商品コードで探す(@Param("商品コード") String 商品コード);
 
+    void 構成の版を登録する(@Param("商品コード") String 商品コード, @Param("版") int 版, @Param("操作者") String 操作者);
+
+    void 構成の明細を登録する(@Param("行") 構成の行 行, @Param("操作者") String 操作者);
+
+    List<商品の行> ギフトセットを探す();
+
+    List<構成の行> 今の構成を読む(@Param("商品コード") String 商品コード);
+
+    List<商品の行> 構成商品の候補を探す(@Param("指定日") LocalDate 指定日);
+
     List<商品の行> 販売できる商品を探す(
             @Param("一部") String 名称の一部, @Param("分類コード") String 分類コード, @Param("指定日") LocalDate 指定日);
 }

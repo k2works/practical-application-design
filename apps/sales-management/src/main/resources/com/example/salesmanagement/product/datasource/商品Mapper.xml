@@ -125,4 +125,59 @@
     WHERE c."商品分類パス" = #{分類コード} OR c."商品分類パス" LIKE CONCAT(#{分類コード}, '~%')
     ORDER BY p."商品コード"
   </select>
+  <insert id="構成の版を登録する">
+    INSERT INTO "ギフトセット構成データ" ("ギフト商品コード", "構成版", "作成者", "更新者")
+    VALUES (#{商品コード}, #{版}, #{操作者}, #{操作者})
+  </insert>
+
+  <insert id="構成の明細を登録する">
+    INSERT INTO "ギフトセット構成明細" ("構成ID", "構成商品コード", "数量", "作成者", "更新者")
+    SELECT "ID", #{行.構成商品コード}, #{行.数量}, #{操作者}, #{操作者}
+    FROM "ギフトセット構成データ"
+    WHERE "ギフト商品コード" = #{行.ギフト商品コード} AND "構成版" = #{行.構成版}
+  </insert>
+
+  <resultMap id="構成の行の対応" type="com.example.salesmanagement.product.datasource.構成の行">
+    <constructor>
+      <arg column="ギフト商品コード" javaType="java.lang.String"/>
+      <arg column="構成版" javaType="_int"/>
+      <arg column="構成商品コード" javaType="java.lang.String"/>
+      <arg column="数量" javaType="_int"/>
+    </constructor>
+  </resultMap>
+
+  <!-- ギフトセットの、いちばん新しい版の明細。登録した順。 -->
+  <select id="今の構成を読む" resultMap="構成の行の対応">
+    SELECT h."ギフト商品コード" AS ギフト商品コード, h."構成版" AS 構成版,
+           d."構成商品コード" AS 構成商品コード, d."数量" AS 数量
+    FROM "ギフトセット構成データ" h
+    JOIN "ギフトセット構成明細" d ON d."構成ID" = h."ID"
+    WHERE h."ギフト商品コード" = #{商品コード}
+      AND h."構成版" = (
+        SELECT max(v."構成版") FROM "ギフトセット構成データ" v WHERE v."ギフト商品コード" = h."ギフト商品コード")
+    ORDER BY d."ID"
+  </select>
+
+  <select id="ギフトセットを探す" resultMap="商品の行の対応">
+    SELECT <include refid="商品の列"/>
+    FROM "商品マスタ" p
+    JOIN "販路別販売単価" u ON u."商品コード" = p."商品コード" AND u."販路" = CAST('直営小売' AS "販路")
+    WHERE p."商品分類コード" = 'GIFT'
+      AND u."適用開始日" = (
+        SELECT max(v."適用開始日") FROM "販路別販売単価" v
+        WHERE v."商品コード" = p."商品コード" AND v."販路" = u."販路")
+    ORDER BY p."商品コード"
+  </select>
+
+  <select id="構成商品の候補を探す" resultMap="商品の行の対応">
+    SELECT <include refid="商品の列"/>
+    FROM "商品マスタ" p
+    JOIN "販路別販売単価" u ON u."商品コード" = p."商品コード" AND u."販路" = CAST('直営小売' AS "販路")
+    WHERE p."商品分類コード" IN ('PROC', 'PREP')
+      AND (p."販売終了日" IS NULL OR p."販売終了日" >= #{指定日})
+      AND u."適用開始日" = (
+        SELECT max(v."適用開始日") FROM "販路別販売単価" v
+        WHERE v."商品コード" = p."商品コード" AND v."販路" = u."販路")
+    ORDER BY p."商品コード"
+  </select>
 </mapper>
