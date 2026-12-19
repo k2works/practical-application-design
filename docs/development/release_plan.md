@@ -4,7 +4,7 @@ title: "リリース計画 - B 社 販売管理システム Phase 1（MVP）"
 description: "Phase 1（US-01〜26）を 7 つの Unit に分け、ウォーキングスケルトンを先頭にした 5 回のイテレーションとリリース準備で、2027-04-23 の MVP リリースを目指す計画案。Phase 0 は 2026-12〜2027-01。"
 tags: [plan, release, phase1]
 status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-19T00:42:13Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-19T00:56:44Z }
 sources:
   - id: user-story
     resource: /requirements/user_story.md
@@ -213,7 +213,7 @@ gantt
 | IT11 | 3 | — | US-18 の一部（送信を除く） | 実装完了（[Bolt 計画](iteration_plan-11.md)、[完了報告書](iteration_report-11.md)）。クローズ（2026-12-17 承認）。専務の確認 Q21〜Q32、実機の確認と訓練は人の作業として残る |
 | IT12 | 2 | — | US-21 | クローズ（2026-12-17 承認）（[Bolt 計画](iteration_plan-12.md)、[完了報告書](iteration_report-12.md)） |
 | IT13 | 1 | — | US-21 の拡張 | クローズ（2026-12-17 承認）（[Bolt 計画](iteration_plan-13.md)、[完了報告書](iteration_report-13.md)） |
-| IT19 | 0 | — | US-21 の返済 | 計画（[Bolt 計画](iteration_plan-19.md)。承認済み） |
+| IT19 | 0 | — | US-21 の返済 | 計画（[Bolt 計画](iteration_plan-19.md)、[完了報告書](iteration_report-19.md)。クローズの承認待ち） |
 | IT18 | 0 | — | US-21 の返済 | 完了（[Bolt 計画](iteration_plan-18.md)、[完了報告書](iteration_report-18.md)。2026-12-18 承認） |
 | IT17 | 0 | — | US-21 の返済 | 完了（[Bolt 計画](iteration_plan-17.md)、[完了報告書](iteration_report-17.md)。2026-12-18 承認） |
 | IT16 | 1 | — | US-21 の拡張 | 完了（[Bolt 計画](iteration_plan-16.md)、[完了報告書](iteration_report-16.md)。2026-12-18 承認） |
