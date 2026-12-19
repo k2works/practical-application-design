@@ -146,6 +146,13 @@
     </constructor>
   </resultMap>
 
+  <!-- 翌日の 0 時より前に作った、いちばん新しい版。どれも後なら、最初の版。版がなければ null。 -->
+  <select id="構成の版" resultType="java.lang.Integer">
+    SELECT COALESCE(max(CASE WHEN "作成日時" &lt; #{翌日} THEN "構成版" END), min("構成版"))
+    FROM "ギフトセット構成データ"
+    WHERE "ギフト商品コード" = #{商品コード}
+  </select>
+
   <!-- ギフトセットの全部の版の明細。版の中は、登録した順。 -->
   <select id="構成を読む" resultMap="構成の行の対応">
     SELECT h."ギフト商品コード" AS ギフト商品コード, h."構成版" AS 構成版,

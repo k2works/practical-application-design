@@ -27,11 +27,17 @@ import com.example.salesmanagement.sales.domain.顧客別の購入実績の一�
 import com.example.salesmanagement.shared.商品コード;
 import com.example.salesmanagement.shared.顧客番号;
 import java.time.LocalDate;
+import com.example.salesmanagement.product.application.ギフトセットの内容;
+import com.example.salesmanagement.product.application.ギフトセットの構成の変更;
+import com.example.salesmanagement.product.application.ギフトセットの登録;
 import com.example.salesmanagement.product.application.商品の登録;
 import com.example.salesmanagement.product.domain.単価;
 import com.example.salesmanagement.product.domain.取扱区分;
 import com.example.salesmanagement.product.domain.商品の内容;
 import com.example.salesmanagement.product.domain.商品区分;
+import com.example.salesmanagement.product.domain.構成明細;
+import com.example.salesmanagement.product.domain.構成明細の一覧;
+import com.example.salesmanagement.product.domain.規格と原価;
 import com.example.salesmanagement.product.domain.商品名;
 import com.example.salesmanagement.product.domain.温度帯;
 import com.example.salesmanagement.product.domain.税の扱い;
@@ -83,6 +89,12 @@ class マニュアルのキャプチャ {
 
     @Autowired
     private 商品の登録 商品登録;
+
+    @Autowired
+    private ギフトセットの登録 ギフトの登録;
+
+    @Autowired
+    private ギフトセットの構成の変更 構成の変更;
 
     @Autowired
     private 顧客の登録 顧客登録;
@@ -190,14 +202,19 @@ class マニュアルのキャプチャ {
         販売の仕込み.顧客つきで仕込む(jdbc, 商品, 歳暮の日.atTime(10, 0), 見本の顧客を登録する("M-SEIBO-1"), 30);
         販売の仕込み.顧客つきで仕込む(jdbc, 商品, 歳暮の日.atTime(11, 0), 見本の顧客を登録する("M-SEIBO-2"), 20);
         販売の仕込み.顧客つきで仕込む(jdbc, 商品, 歳暮の日.atTime(12, 0), 見本の顧客を登録する("M-SEIBO-3"));
+        String ギフト = ギフトセットを仕込む();
         撮る("senmu", page -> {
+            撮影(page, "/gift-sets", "02-gift-sets.png");
+            撮影(page, "/gift-sets/new", "02-gift-set-new.png");
+            撮影(page, "/gift-sets/" + ギフト, "02-gift-set.png");
             撮影(page, "/sales-dashboard?unit=day&date=" + 歳暮の日, "08-sales-december.png");
             撮影(page, "/products", "02-products.png");
             撮影(page, "/users", "06-users.png");
             撮影(page, "/sales-dashboard?unit=day&date=" + LocalDate.now(時計), "08-sales.png");
             撮影(page, "/audit-logs", "10-audit-logs.png");
         });
-        撮れている("02-products.png", "06-users.png", "08-sales.png", "08-sales-december.png", "10-audit-logs.png");
+        撮れている("02-products.png", "02-gift-sets.png", "02-gift-set-new.png", "02-gift-set.png",
+                "06-users.png", "08-sales.png", "08-sales-december.png", "10-audit-logs.png");
     }
 
     private void 撮れている(String... ファイル名) throws java.io.IOException {
@@ -301,6 +318,36 @@ class マニュアルのキャプチャ {
         } finally {
             SecurityContextHolder.clearContext();
         }
+    }
+
+    /** 版の一覧と参考原価が写るよう、原価のある見本の商品で作り、1 回変える。 */
+    private String ギフトセットを仕込む() {
+        SecurityContextHolder.getContext().setAuthentication(
+                UsernamePasswordAuthenticationToken.authenticated("senmu", "n/a", List.of()));
+        try {
+            商品コード ロース = 原価のある商品を登録する("ロースハム（見本）", 800);
+            商品コード ソーセージ = 原価のある商品を登録する("ソーセージ（見本）", 400);
+            商品コード ギフト = ギフトの登録.登録する(new ギフトセットの内容(
+                    new 商品名("歳暮セット（見本）", "せいぼせっと"),
+                    new 税の扱い(税区分.外税, 税率区分.軽減税率, 円未満の丸め方.切り捨て),
+                    new 単価(new 金額(3000)), 規格と原価.なし(),
+                    new 構成明細の一覧(List.of(new 構成明細(ロース, 1))))).商品コード();
+            構成の変更.変更する(ギフト, 1,
+                    new 構成明細の一覧(List.of(new 構成明細(ロース, 1), new 構成明細(ソーセージ, 2))));
+            return ギフト.値();
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+    }
+
+    private 商品コード 原価のある商品を登録する(String 名前, long 原価) {
+        return 商品登録.登録する(
+                new 商品の内容(
+                        new 商品名(名前, "よみ"),
+                        new 取扱区分(商品区分.加工品, 販売単位.個数売り, 温度帯.冷蔵),
+                        new 税の扱い(税区分.外税, 税率区分.軽減税率, 円未満の丸め方.切り捨て),
+                        new 規格と原価(null, new 金額(原価))),
+                new 単価(new 金額(1000))).商品コード();
     }
 
     private String 商品を登録する(String 名前) {

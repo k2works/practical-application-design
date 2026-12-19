@@ -10,6 +10,7 @@ public record 店頭販売明細の行(
         int 行番号,
         String 商品コード,
         String 商品名,
+        Integer 構成版,
         String 販売単位,
         int 数量,
         String 単位,

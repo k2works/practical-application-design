@@ -122,6 +122,11 @@ public class 商品データソース implements 商品リポジトリ {
     }
 
     @Override
+    public Optional<Integer> 構成の版を探す(商品コード ギフト商品コード, LocalDate 指定日) {
+        return Optional.ofNullable(mapper.構成の版(ギフト商品コード.値(), 指定日.plusDays(1).atStartOfDay()));
+    }
+
+    @Override
     public 商品コードの一覧 この商品を詰めるギフトセットを探す(商品コード 構成商品コード) {
         return new 商品コードの一覧(mapper.この商品を詰めるギフトセット(構成商品コード.値()).stream().map(商品コード::new).toList());
     }

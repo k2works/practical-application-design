@@ -1,6 +1,7 @@
 package com.example.salesmanagement.product.datasource;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -40,6 +41,8 @@ public interface 商品Mapper {
     List<商品の行> ギフトセットを探す();
 
     List<構成の行> 構成を読む(@Param("商品コード") String 商品コード);
+
+    Integer 構成の版(@Param("商品コード") String 商品コード, @Param("翌日") LocalDateTime 翌日);
 
     List<String> この商品を詰めるギフトセット(@Param("商品コード") String 商品コード);
 
