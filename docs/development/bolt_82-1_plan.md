@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 82-1 ステップ計画 - ギフトセットの構成を変える"
 description: "IT20 の Bolt 82-1。構成の変更を新しい版として足し、版の一覧と参考原価を見られるようにする。構成商品の温度帯を変えたら、ギフトセットの温度帯も計算し直す。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-19T06:10:52Z }
 sources:
   - id: iteration-plan-20
@@ -12,6 +12,8 @@ sources:
   - id: bolt-81-1
     resource: /development/bolt_81-1_plan.md
     title: "Bolt 81-1 ステップ計画"
+verified:
+  - { by: human:k2works, at: 2026-12-19T08:35:47Z }
 ---
 
 # Bolt 82-1 ステップ計画 - ギフトセットの構成を変える

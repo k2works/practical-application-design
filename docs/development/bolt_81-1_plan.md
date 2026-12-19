@@ -3,12 +3,14 @@ type: Plan
 title: "Bolt 81-1 ステップ計画 - ギフトセットを構成と一緒に登録する"
 description: "IT20 の Bolt 81-1。専務がギフトセットの名称・価格・構成商品と数量を 1 回の操作で登録し、一覧で確かめる。温度帯は構成商品から決まる。表を 2 つ足す。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-19T02:44:38Z }
 sources:
   - id: iteration-plan-20
     resource: /development/iteration_plan-20.md
     title: "IT20 Bolt 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-19T08:35:47Z }
 ---
 
 # Bolt 81-1 ステップ計画 - ギフトセットを構成と一緒に登録する
