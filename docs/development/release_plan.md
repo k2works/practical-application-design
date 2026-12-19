@@ -4,7 +4,7 @@ title: "リリース計画 - B 社 販売管理システム Phase 1（MVP）"
 description: "Phase 1（US-01〜26）を 7 つの Unit に分け、ウォーキングスケルトンを先頭にした 5 回のイテレーションとリリース準備で、2027-04-23 の MVP リリースを目指す計画案。Phase 0 は 2026-12〜2027-01。"
 tags: [plan, release, phase1]
 status: stable
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-19T10:13:18Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-19T10:30:44Z }
 sources:
   - id: user-story
     resource: /requirements/user_story.md
@@ -200,7 +200,7 @@ gantt
 
 ## 進捗状況
 
-2026-12-14 時点です。IT1 は、計画の期間（2027 年 2 月）より前に実施しました。
+2026-12-19 時点です。IT1〜IT20 は、計画の期間より前に実施しました。表の「状態」は、クローズした時点の記録です。
 
 | イテレーション | 計画 SP | 実績 SP | 完了したストーリー | 状態 |
 | :--- | :--- | :--- | :--- | :--- |
@@ -217,17 +217,18 @@ gantt
 | IT11 | 3 | — | US-18 の一部（送信を除く） | 実装完了（[Bolt 計画](iteration_plan-11.md)、[完了報告書](iteration_report-11.md)）。クローズ（2026-12-17 承認）。専務の確認 Q21〜Q32、実機の確認と訓練は人の作業として残る |
 | IT12 | 2 | — | US-21 | クローズ（2026-12-17 承認）（[Bolt 計画](iteration_plan-12.md)、[完了報告書](iteration_report-12.md)） |
 | IT13 | 1 | — | US-21 の拡張 | クローズ（2026-12-17 承認）（[Bolt 計画](iteration_plan-13.md)、[完了報告書](iteration_report-13.md)） |
+| IT14 | 1 | — | US-21 の仕上げ | クローズ（2026-12-18 承認）（[Bolt 計画](iteration_plan-14.md)、[完了報告書](iteration_report-14.md)） |
+| IT15 | 1 | — | US-21 の仕上げ | クローズ（2026-12-18 承認）（[Bolt 計画](iteration_plan-15.md)、[完了報告書](iteration_report-15.md)） |
+| IT16 | 1 | — | US-21 の拡張 | 完了（[Bolt 計画](iteration_plan-16.md)、[完了報告書](iteration_report-16.md)。2026-12-18 承認） |
+| IT17 | 0 | — | US-21 の返済 | 完了（[Bolt 計画](iteration_plan-17.md)、[完了報告書](iteration_report-17.md)。2026-12-18 承認） |
+| IT18 | 0 | — | US-21 の返済 | 完了（[Bolt 計画](iteration_plan-18.md)、[完了報告書](iteration_report-18.md)。2026-12-18 承認） |
 | IT19 | 0 | — | US-21 の返済 | 完了（[Bolt 計画](iteration_plan-19.md)、[完了報告書](iteration_report-19.md)。2026-12-19 承認） |
 | IT20 | 5 | — | US-05 | 完了（[Bolt 計画](iteration_plan-20.md)、[完了報告書](iteration_report-20.md)。2026-12-19 承認） |
-| IT18 | 0 | — | US-21 の返済 | 完了（[Bolt 計画](iteration_plan-18.md)、[完了報告書](iteration_report-18.md)。2026-12-18 承認） |
-| IT17 | 0 | — | US-21 の返済 | 完了（[Bolt 計画](iteration_plan-17.md)、[完了報告書](iteration_report-17.md)。2026-12-18 承認） |
-| IT16 | 1 | — | US-21 の拡張 | 完了（[Bolt 計画](iteration_plan-16.md)、[完了報告書](iteration_report-16.md)。2026-12-18 承認） |
-| IT15 | 1 | — | US-21 の仕上げ | クローズ（2026-12-18 承認）（[Bolt 計画](iteration_plan-15.md)、[完了報告書](iteration_report-15.md)） |
-| IT14 | 1 | — | US-21 の仕上げ | クローズ（2026-12-18 承認）（[Bolt 計画](iteration_plan-14.md)、[完了報告書](iteration_report-14.md)） |
 
-- Phase 1 の 26 ストーリーのうち、受入条件をすべて満たしたのは US-01 と US-23 です。残りは 104 参考 SP です。
+- ストーリーは、Must の 18 件がすべて完了しました。Should は 6 件のうち 5 件が完了し、US-18（案内の送信と記録）が残っています。Could の US-06・15 は未着手です。後入力の US-47 は、追加して完了しました。件数は、GitHub の Issue の開閉で数えています。
 - IT1 の 8 SP は一部実装の分で、後の IT と重ねて数えています。ベロシティの基準には使いません。
 - 見直し点 1「スケルトンがデモ環境で動く」は満たしました。IT2 の確認の進め方は [IT1 の Bolt 計画](iteration_plan-1.md)のとおりです。
+- 本番利用までには、専務の回答、実機の確認、訓練などの人の作業が残っています。
 
 ## バッファ
 
