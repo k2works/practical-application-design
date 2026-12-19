@@ -74,7 +74,8 @@ class ギフトセット画面Test {
 
         mockMvc.perform(get("/gift-sets"))
                 .andExpect(content().string(Matchers.containsString(名称)))
-                .andExpect(content().string(Matchers.containsString("冷凍")))
+                .andExpect(content().string(Matchers.matchesPattern(
+                        "(?s).*<td>" + 名称 + "</td>\\s*<td>冷凍</td>.*")))
                 .andExpect(content().string(Matchers.containsString(名称の(ハム) + " × 2")))
                 .andExpect(content().string(Matchers.containsString(名称の(漬け) + " × 1")));
     }
@@ -141,12 +142,13 @@ class ギフトセット画面Test {
     @Test
     void 変更が断られたら理由を出して入力を残す() throws Exception {
         String ハム = 単品(商品区分.加工品, 温度帯.冷蔵);
-        String ギフト = 登録した(ハム, "1");
+        String ギフト = 登録した(ハム, "5");
 
-        mockMvc.perform(変更(ギフト, "1").param("quantity[" + ハム + "]", "1"))
+        mockMvc.perform(変更(ギフト, "1").param("quantity[" + ハム + "]", "5"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(Matchers.containsString("構成が変わっていません")))
-                .andExpect(content().string(Matchers.containsString("value=\"1\"")));
+                .andExpect(content().string(Matchers.matchesPattern(
+                        "(?s).*name=\"quantity\\[" + ハム + "\\]\"[^>]*value=\"5\".*")));
     }
 
     @Test

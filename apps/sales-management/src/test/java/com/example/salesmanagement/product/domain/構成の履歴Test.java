@@ -15,7 +15,7 @@ class 構成の履歴Test {
     @Test
     void 今の構成はいちばん大きい版() {
         assertThat(new 構成の履歴(List.of(二版, 初版)).今の構成()).contains(二版);
-        assertThat(new 構成の履歴(List.of(二版, 初版)).版の一覧()).containsExactly(二版, 初版);
+        assertThat(new 構成の履歴(List.of(初版, 二版)).版の一覧()).containsExactly(二版, 初版);
         assertThat(new 構成の履歴(List.of()).今の構成()).isEmpty();
     }
 

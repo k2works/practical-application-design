@@ -100,4 +100,13 @@ class ギフトセット構成Test {
         return new 商品(new 商品コード(コード), 内容,
                 new 販売条件の履歴(new 販路別販売条件(販路.直営小売, new 単価(new 金額(500)), 今日)));
     }
+
+    @Test
+    void 同じ商品を2行に分けては詰められない() {
+        List<構成明細> 二行 = List.of(
+                new 構成明細(new 商品コード("PD000001"), 1), new 構成明細(new 商品コード("PD000001"), 2));
+
+        assertThatThrownBy(() -> new 構成明細の一覧(二行))
+                .isInstanceOf(業務ルール違反.class).hasMessage("同じ商品は 1 行にまとめてください");
+    }
 }

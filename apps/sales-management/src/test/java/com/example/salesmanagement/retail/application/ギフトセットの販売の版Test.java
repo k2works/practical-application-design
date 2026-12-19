@@ -22,6 +22,7 @@ import com.example.salesmanagement.product.domain.税の扱い;
 import com.example.salesmanagement.product.domain.規格と原価;
 import com.example.salesmanagement.retail.domain.下書き;
 import com.example.salesmanagement.retail.domain.下書きの行;
+import com.example.salesmanagement.retail.domain.販売の組み立て;
 import com.example.salesmanagement.shared.円未満の丸め方;
 import com.example.salesmanagement.shared.税区分;
 import com.example.salesmanagement.shared.税率区分;
@@ -72,6 +73,9 @@ class ギフトセットの販売の版Test {
     private Clock 時計;
 
     @Autowired
+    private 販売の組み立て 組み立て;
+
+    @Autowired
     private MockMvc mockMvc;
 
     @Test
@@ -111,6 +115,39 @@ class ギフトセットの販売の版Test {
         assertThat(商品一覧.構成の版を探す(ギフト.商品コード(), 今日.minusDays(3))).contains(2);
         assertThat(商品一覧.構成の版を探す(ギフト.商品コード(), 今日.minusDays(20))).contains(1);
         assertThat(商品一覧.構成の版を探す(ハム.商品コード(), 今日)).isEmpty();
+    }
+
+    @Test
+    void 版の作成日時はアプリの時計で付く() {
+        商品 ギフト = ギフト(単品());
+
+        assertThat(jdbc.queryForObject("SELECT CAST(\"作成日時\" AS DATE) FROM \"ギフトセット構成データ\""
+                + " WHERE \"ギフト商品コード\" = ?", LocalDate.class, ギフト.商品コード().値()))
+                .isEqualTo(LocalDate.now(時計));
+    }
+
+    @Test
+    void 後入力の明細は販売した日の版になる() {
+        商品 ハム = 単品();
+        商品 ギフト = ギフト(ハム);
+        変更.変更する(ギフト.商品コード(), 1, 明細(ハム, 2));
+        LocalDate 今日 = LocalDate.now(時計);
+        作成日を(ギフト, 1, 今日.minusDays(10));
+        作成日を(ギフト, 2, 今日.minusDays(3));
+        下書き 控え = new 下書き(List.of(new 下書きの行(ギフト.商品コード(), 1)));
+
+        assertThat(組み立て.評価する(控え, 今日, 今日.minusDays(4)).明細().明細())
+                .extracting(明細 -> 明細.品().構成版()).containsExactly(1);
+    }
+
+    @Test
+    void 構成商品が販売終了でも今の版のセットは売れる() {
+        商品 ハム = 単品();
+        商品 ギフト = ギフト(ハム);
+        jdbc.update("UPDATE \"商品マスタ\" SET \"販売終了日\" = DATE '2000-01-01' WHERE \"商品コード\" = ?",
+                ハム.商品コード().値());
+
+        assertThat(版(売る(ギフト))).isEqualTo(1);
     }
 
     private void 作成日を(商品 ギフト, int 版, LocalDate 日) {

@@ -34,6 +34,7 @@ import com.example.salesmanagement.shared.業務ルール違反;
 import com.example.salesmanagement.shared.金額;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Arrays;
@@ -95,7 +96,7 @@ public class 商品データソース implements 商品リポジトリ {
     public void 構成を登録する(商品コード ギフト商品コード, ギフトセット構成 構成) {
         String 登録者 = 操作者.ログインID();
         try {
-            mapper.構成の版を登録する(ギフト商品コード.値(), 構成.版(), 登録者);
+            mapper.構成の版を登録する(ギフト商品コード.値(), 構成.版(), LocalDateTime.now(時計), 登録者);
         } catch (DuplicateKeyException 重複) {
             業務ルール違反 違反 = new 業務ルール違反(構成の履歴.競合の理由);
             違反.initCause(重複);
@@ -119,6 +120,11 @@ public class 商品データソース implements 商品リポジトリ {
         return new 構成の履歴(版ごと.entrySet().stream()
                 .map(版 -> 構成にする(版.getKey(), 版.getValue()))
                 .toList());
+    }
+
+    @Override
+    public void 押さえる(商品コード 商品コード) {
+        mapper.商品を押さえる(商品コード.値());
     }
 
     @Override

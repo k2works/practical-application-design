@@ -4,6 +4,7 @@ import com.example.salesmanagement.product.domain.商品;
 import com.example.salesmanagement.product.domain.商品リポジトリ;
 import com.example.salesmanagement.product.domain.構成の候補;
 import com.example.salesmanagement.product.domain.構成明細の一覧;
+import com.example.salesmanagement.shared.商品コード;
 import com.example.salesmanagement.shared.業務ルール違反;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -25,6 +26,9 @@ class 構成の組み立て {
 
     構成の候補 候補(構成明細の一覧 指定) {
         LocalDate 今日 = LocalDate.now(時計);
+        // 読んだ温度帯が変わらないように押さえる。順番をそろえて、押さえ合いを避ける
+        指定.明細().stream().map(明細 -> 明細.構成商品コード().値()).sorted()
+                .forEach(コード -> 商品一覧.押さえる(new 商品コード(コード)));
         return new 構成の候補(指定.明細().stream()
                 .map(明細 -> {
                     商品 構成商品 = 商品一覧.商品コードで探す(明細.構成商品コード())

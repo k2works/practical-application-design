@@ -28,13 +28,22 @@ import com.example.salesmanagement.shared.金額;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.concurrent.DelegatingSecurityContextRunnable;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /** 本番と同じ PostgreSQL で、アプリケーション用の利用者がギフトセットを登録し、一覧で読める。 */
 @Tag("postgres")
@@ -58,6 +67,9 @@ class PostgresGiftSetTest {
 
     @Autowired
     private 商品の更新 更新;
+
+    @Autowired
+    private TransactionTemplate トランザクション;
 
     @Autowired
     private 商品リポジトリ 商品一覧;
@@ -106,6 +118,50 @@ class PostgresGiftSetTest {
             assertThat(詳細.版の一覧()).hasSize(2);
             assertThat(詳細.ギフト().内容().扱い().温度帯()).isEqualTo(温度帯.冷凍);
         });
+    }
+
+    @Test
+    void 構成の変更と構成商品の温度帯の変更が同時でも温度帯がそろう() throws Exception {
+        商品 前 = 中身(温度帯.冷蔵);
+        商品 後 = 中身(温度帯.冷蔵);
+        商品 ギフト = 登録.登録する(new ギフトセットの内容(
+                new 商品名("同時のセット-" + UUID.randomUUID(), "せっと"), 税, new 単価(new 金額(3000)), 規格と原価.なし(),
+                new 構成明細の一覧(List.of(new 構成明細(前.商品コード(), 1)))));
+        CountDownLatch 版を足した = new CountDownLatch(1);
+        CountDownLatch 温度を変えた = new CountDownLatch(1);
+        SecurityContext 専務 = SecurityContextHolder.getContext();
+
+        try (ExecutorService 別の端末 = Executors.newFixedThreadPool(2)) {
+            Future<?> 構成の変更 = 別の端末.submit(new DelegatingSecurityContextRunnable(() ->
+                    トランザクション.executeWithoutResult(状態 -> {
+                        変更.変更する(ギフト.商品コード(), 1,
+                                new 構成明細の一覧(List.of(new 構成明細(後.商品コード(), 1))));
+                        版を足した.countDown();
+                        待つ(温度を変えた);
+                    }), 専務));
+            待つ(版を足した);
+            Future<?> 温度の変更 = 別の端末.submit(new DelegatingSecurityContextRunnable(() -> {
+                更新.更新する(後.商品コード(), 後.内容().名称(), 規格と原価.なし(), 温度帯.冷凍);
+                温度を変えた.countDown();
+            }, 専務));
+            構成の変更.get(30, TimeUnit.SECONDS);
+            温度の変更.get(30, TimeUnit.SECONDS);
+        }
+
+        assertThat(照会.詳細(ギフト.商品コード()))
+                .hasValueSatisfying(詳細 -> assertThat(詳細.ギフト().内容().扱い().温度帯()).isEqualTo(温度帯.冷凍));
+    }
+
+    /** 相手が止められていると時間切れになる。そのときは、こちらが先に確定する。 */
+    private static void 待つ(CountDownLatch 合図) {
+        try {
+            if (!合図.await(3, TimeUnit.SECONDS)) {
+                Thread.onSpinWait();
+            }
+        } catch (InterruptedException 中断) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException(中断);
+        }
     }
 
     @Test
