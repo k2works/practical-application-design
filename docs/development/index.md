@@ -34,7 +34,7 @@
 | IT18 | [Bolt 計画](iteration_plan-18.md)、[Bolt 75-1](bolt_75-1_plan.md)、[Bolt 76-1](bolt_76-1_plan.md)、[Bolt 77-1](bolt_77-1_plan.md)、[Bolt 78-1](bolt_78-1_plan.md) | [ふりかえり](retrospective-18.md) | [完了報告書](iteration_report-18.md) | クローズ（2026-12-18 承認） |
 | IT19 | [Bolt 計画](iteration_plan-19.md)、[Bolt 79-1](bolt_79-1_plan.md)、[Bolt 80-1](bolt_80-1_plan.md) | [ふりかえり](retrospective-19.md) | [完了報告書](iteration_report-19.md) | クローズ（2026-12-19 承認） |
 | IT20 | [Bolt 計画](iteration_plan-20.md)、[Bolt 81-1](bolt_81-1_plan.md)、[Bolt 82-1](bolt_82-1_plan.md)、[Bolt 83-1](bolt_83-1_plan.md) | [ふりかえり](retrospective-20.md) | [完了報告書](iteration_report-20.md) | クローズ（2026-12-19 承認） |
-| IT21 | [Bolt 計画](iteration_plan-21.md)、[Bolt 84-1](bolt_84-1_plan.md)、[Bolt 85-1](bolt_85-1_plan.md) | — | — | 計画（2026-12-19 承認） |
+| IT21 | [Bolt 計画](iteration_plan-21.md)、[Bolt 84-1](bolt_84-1_plan.md)、[Bolt 85-1](bolt_85-1_plan.md)、[Bolt 86-1](bolt_86-1_plan.md) | — | — | 計画（2026-12-19 承認） |
 | IT16 | [Bolt 計画](iteration_plan-16.md)、[Bolt 69-1](bolt_69-1_plan.md)、[Bolt 69-2](bolt_69-2_plan.md)、[Bolt 70-1](bolt_70-1_plan.md)、[Bolt 71-1](bolt_71-1_plan.md) | [ふりかえり](retrospective-16.md) | [完了報告書](iteration_report-16.md) | クローズ（2026-12-18 承認） |
 | IT15 | [Bolt 計画](iteration_plan-15.md)、[Bolt 66-1](bolt_66-1_plan.md)、[Bolt 66-2](bolt_66-2_plan.md)、[Bolt 67-1](bolt_67-1_plan.md)、[Bolt 68-1](bolt_68-1_plan.md) | [ふりかえり](retrospective-15.md) | [完了報告書](iteration_report-15.md) | クローズ（2026-12-18 承認） |
 | IT14 | [Bolt 計画](iteration_plan-14.md)、[Bolt 63-1](bolt_63-1_plan.md)、[Bolt 63-2](bolt_63-2_plan.md)、[Bolt 64-1](bolt_64-1_plan.md)、[Bolt 65-1](bolt_65-1_plan.md) | [ふりかえり](retrospective-14.md) | [完了報告書](iteration_report-14.md) | クローズ（2026-12-18 承認） |

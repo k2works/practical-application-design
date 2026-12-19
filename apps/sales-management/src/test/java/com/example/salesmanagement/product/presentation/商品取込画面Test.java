@@ -6,6 +6,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -169,6 +170,18 @@ class 商品取込画面Test {
                 .andExpect(status().isForbidden());
 
         assertThat(登録した件数()).isZero();
+    }
+
+    @Test
+    void ひな形はBOMと見出しだけでそのまま行を足して読み込める() throws Exception {
+        byte[] ひな形 = mockMvc.perform(get("/products/import/template"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Disposition", Matchers.containsString("attachment")))
+                .andReturn().getResponse().getContentAsByteArray();
+
+        assertThat(new String(ひな形, StandardCharsets.UTF_8)).isEqualTo("\uFEFF" + 見出し);
+        読み込む(new String(ひな形, StandardCharsets.UTF_8) + 行("ハム"), StandardCharsets.UTF_8)
+                .andExpect(redirectedUrl("/products/import?registered=1"));
     }
 
     @Test

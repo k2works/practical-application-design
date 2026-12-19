@@ -4,6 +4,11 @@ import com.example.salesmanagement.product.application.取込の結果;
 import com.example.salesmanagement.product.application.商品の一括登録;
 import com.example.salesmanagement.product.application.登録の仕方;
 import com.example.salesmanagement.shared.業務ルール違反;
+import java.nio.charset.StandardCharsets;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -33,6 +38,16 @@ public class 商品取込画面 {
         model.addAttribute("registered", registered);
         model.addAttribute("header", 商品のCSV.見出し);
         return 画面;
+    }
+
+    /** 見出しだけのひな形。Excel が UTF-8 として開けるように、BOM を付ける。 */
+    @GetMapping("/template")
+    public ResponseEntity<byte[]> ひな形() {
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        ContentDisposition.attachment().filename("products.csv").build().toString())
+                .contentType(new MediaType("text", "csv", StandardCharsets.UTF_8))
+                .body(("\uFEFF" + 商品のCSV.見出し + "\r\n").getBytes(StandardCharsets.UTF_8));
     }
 
     @PostMapping

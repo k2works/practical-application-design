@@ -51,6 +51,8 @@ import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
 import com.microsoft.playwright.options.AriaRole;
+import com.microsoft.playwright.options.FilePayload;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
@@ -209,12 +211,29 @@ class マニュアルのキャプチャ {
             撮影(page, "/gift-sets/" + ギフト, "02-gift-set.png");
             撮影(page, "/sales-dashboard?unit=day&date=" + 歳暮の日, "08-sales-december.png");
             撮影(page, "/products", "02-products.png");
+            一括登録の画面を撮る(page);
             撮影(page, "/users", "06-users.png");
             撮影(page, "/sales-dashboard?unit=day&date=" + LocalDate.now(時計), "08-sales.png");
             撮影(page, "/audit-logs", "10-audit-logs.png");
         });
-        撮れている("02-products.png", "02-gift-sets.png", "02-gift-set-new.png", "02-gift-set.png",
-                "06-users.png", "08-sales.png", "08-sales-december.png", "10-audit-logs.png");
+        撮れている("02-products.png", "02-import.png", "02-import-errors.png", "02-gift-sets.png", "02-gift-set-new.png",
+                "02-gift-set.png", "06-users.png", "08-sales.png", "08-sales-december.png", "10-audit-logs.png");
+    }
+
+    /** 誤りのある行を含むファイルを読み込む。「どの商品も登録しない」のままなので、ほかの画面の見本は変わらない。 */
+    private void 一括登録の画面を撮る(Page page) {
+        撮影(page, "/products/import", "02-import.png");
+        String 中身 = """
+                商品名,読み,商品区分,販売単位,温度帯,価格,税区分,税率区分,円未満の丸め,規格,原価
+                ベーコン（見本）,べーこん,加工品,個数売り,冷蔵,800,外税,軽減税率,切り捨て,200g,
+                ソーセージ（見本）,そーせーじ,加工品,個数売り,冷蔵,"1,200",外税,軽減税率,切り捨て,,
+                コロッケ（見本）,ころっけ,総菜,個数売り,冷蔵,120,外税,軽減税率,切り捨て,,
+                """;
+        page.getByLabel("CSV ファイル").setInputFiles(
+                new FilePayload("products.csv", "text/csv", 中身.getBytes(StandardCharsets.UTF_8)));
+        page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("読み込んで登録する")).click();
+        assertThat(page.locator("tbody tr").count()).isEqualTo(2);
+        撮る(page, "02-import-errors.png");
     }
 
     private void 撮れている(String... ファイル名) throws java.io.IOException {
