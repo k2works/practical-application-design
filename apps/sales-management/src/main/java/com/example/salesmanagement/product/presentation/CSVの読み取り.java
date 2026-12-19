@@ -14,6 +14,9 @@ final class CSVの読み取り {
     /** 前の欄の直後から始まる欄 1 つと、その後ろの区切り（カンマ、改行、終わり）。 */
     private static final Pattern 欄の形 = Pattern.compile("\\G(?:\"((?:[^\"]++|\"\")*+)\"|([^\",\n]*+))(,|\n|\\z)");
 
+    /** 欄の数の上限。行と欄のオブジェクトを、ファイルの大きさに比例して作り続けないために打ち切る。 */
+    private static final int 最大の欄数 = 100_000;
+
     private CSVの読み取り() {
     }
 
@@ -21,7 +24,7 @@ final class CSVの読み取り {
         String 対象 = 文字列.replace("\r\n", "\n").replace('\r', '\n');
         List<CSVの行> 行一覧 = new ArrayList<>();
         List<String> 欄一覧 = new ArrayList<>();
-        List<MatchResult> 欄の結果 = 欄の形.matcher(対象).results().toList();
+        List<MatchResult> 欄の結果 = 欄を取り出す(対象);
         for (MatchResult 欄 : 欄の結果) {
             if (欄.start() == 対象.length() && 欄一覧.isEmpty()) {
                 continue;
@@ -36,10 +39,18 @@ final class CSVの読み取り {
         return List.copyOf(行一覧);
     }
 
+    private static List<MatchResult> 欄を取り出す(String 対象) {
+        List<MatchResult> 欄の結果 = 欄の形.matcher(対象).results().limit(最大の欄数 + 1L).toList();
+        if (欄の結果.size() > 最大の欄数) {
+            throw new 業務ルール違反(商品のCSV.件数の超過);
+        }
+        return 欄の結果;
+    }
+
     private static void 最後まで読めたことを確かめる(List<MatchResult> 欄の結果, int 長さ, int 行番号) {
         int 読めた長さ = 欄の結果.isEmpty() ? 0 : 欄の結果.getLast().end();
         if (読めた長さ < 長さ) {
-            throw new 業務ルール違反(行番号 + " 行目: 引用符が閉じていません。欄の中の \" は \"\" と書きます");
+            throw new 業務ルール違反(行番号 + " 行目: 引用符（\"）の使い方が正しくありません。\" を含む欄は、欄を \" で囲み、中の \" を \"\" と書きます");
         }
     }
 

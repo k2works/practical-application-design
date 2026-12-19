@@ -30,7 +30,7 @@ class CSVの読み取りTest {
     void 閉じていない引用符と欄の途中の引用符は行番号を付けて断る() {
         assertThatThrownBy(() -> CSVの読み取り.読む("a\n\"b\nc"))
                 .isInstanceOf(業務ルール違反.class)
-                .hasMessageStartingWith("2 行目: 引用符が閉じていません");
+                .hasMessageStartingWith("2 行目: 引用符（\"）の使い方が正しくありません");
         assertThatThrownBy(() -> CSVの読み取り.読む("a\"b\"\n"))
                 .isInstanceOf(業務ルール違反.class)
                 .hasMessageStartingWith("1 行目: ");

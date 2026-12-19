@@ -232,7 +232,7 @@ class マニュアルのキャプチャ {
         page.getByLabel("CSV ファイル").setInputFiles(
                 new FilePayload("products.csv", "text/csv", 中身.getBytes(StandardCharsets.UTF_8)));
         page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("読み込んで登録する")).click();
-        assertThat(page.locator("tbody tr").count()).isEqualTo(2);
+        assertThat(page.locator("section tbody tr").count()).isEqualTo(2);
         撮る(page, "02-import-errors.png");
     }
 

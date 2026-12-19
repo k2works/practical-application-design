@@ -12,6 +12,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
+import java.time.Clock;
+import java.time.LocalDate;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.regex.Pattern;
@@ -41,6 +43,9 @@ class 商品取込画面Test {
 
     @Autowired
     private JdbcTemplate jdbc;
+
+    @Autowired
+    private Clock 時計;
 
     private final String 印 = UUID.randomUUID().toString();
 
@@ -130,7 +135,7 @@ class 商品取込画面Test {
     @Test
     void 閉じていない引用符は理由を出す() throws Exception {
         読み込む(見出し + "\"ハム" + 印 + ",はむ\r\n", StandardCharsets.UTF_8)
-                .andExpect(content().string(Matchers.containsString("引用符が閉じていません")));
+                .andExpect(content().string(Matchers.containsString("の使い方が正しくありません")));
     }
 
     @Test
@@ -189,7 +194,7 @@ class 商品取込画面Test {
         String 中身 = 見出し + 行("ハム") + 行("高すぎ").replace(",1200,", ",千円,") + 行("惣菜").replace("加工品", "総菜");
 
         読み込む(中身, StandardCharsets.UTF_8)
-                .andExpect(誤りの行(3, "単価は 1 円以上の整数で入力してください"))
+                .andExpect(誤りの行(3, "価格は数字だけで書いてください（例：1200）"))
                 .andExpect(誤りの行(4, "総菜では冷蔵を選べません"))
                 .andExpect(content().string(Matchers.containsString("登録 0 件、誤り 2 件")));
 
@@ -228,6 +233,58 @@ class 商品取込画面Test {
     }
 
     @Test
+    void 選べる値でない欄は書ける値を示す() throws Exception {
+        String 中身 = 見出し + 行("ハム").replace("加工品", "肉") + 行("ベーコン").replace("外税", "")
+                + 行("コロッケ").replace(",1200,", ",\"1,200\",");
+
+        読み込む(中身, StandardCharsets.UTF_8)
+                .andExpect(誤りの行(2, "商品区分は、食肉・加工品・総菜・半調理品のどれかにしてください"))
+                .andExpect(誤りの行(3, "税区分は、外税・内税・非課税のどれかにしてください"))
+                .andExpect(誤りの行(4, "価格は数字だけで書いてください（例：1200）"));
+    }
+
+    @Test
+    void 誤りの一覧は商品名を示し何も登録していないことを伝える() throws Exception {
+        読み込む(見出し + 行("惣菜").replace("加工品", "総菜"), StandardCharsets.UTF_8)
+                .andExpect(content().string(Matchers.containsString("<td>惣菜" + 印 + "</td>")))
+                .andExpect(content().string(Matchers.containsString("どの商品も登録していません")));
+    }
+
+    @Test
+    void 誤りの行は商品名を押さえず後の正しい行は登録できる() throws Exception {
+        誤りの行以外を読み込む(見出し + 行("ハム").replace("加工品", "ギフトセット") + 行("ハム"))
+                .andExpect(content().string(Matchers.containsString("登録 1 件、誤り 1 件")));
+
+        assertThat(登録した件数()).isEqualTo(1);
+    }
+
+    @Test
+    void 価格は直営小売の単価として今日から適用する() throws Exception {
+        読み込む(見出し + 行("ハム"), StandardCharsets.UTF_8);
+
+        String 条件 = "SELECT CAST(u.\"販路\" AS VARCHAR) || ' ' || CAST(CAST(u.\"販売単価\" AS INTEGER) AS VARCHAR)"
+                + " || ' ' || CAST(u.\"適用開始日\" AS VARCHAR) FROM \"販路別販売単価\" u"
+                + " JOIN \"商品マスタ\" p ON p.\"商品コード\" = u.\"商品コード\" WHERE p.\"商品名\" = ?";
+
+        assertThat(jdbc.queryForObject(条件, String.class, "ハム" + 印)).isEqualTo("直営小売 1200 " + LocalDate.now(時計));
+    }
+
+    @Test
+    void 見出しの前後の空白は読み飛ばす() throws Exception {
+        読み込む(見出し.replace(",原価", " , 原価 ") + 行("ハム"), StandardCharsets.UTF_8)
+                .andExpect(redirectedUrl("/products/import?registered=1"));
+    }
+
+    @Test
+    void 画面は価格の意味と区分ごとの組み合わせを示す() throws Exception {
+        mockMvc.perform(get("/products/import"))
+                .andExpect(content().string(Matchers.containsString("計量売りは 100 g あたり")))
+                .andExpect(content().string(Matchers.containsString("外税は税抜、内税は税込")))
+                .andExpect(content().string(
+                        Matchers.matchesPattern("(?s).*<td>総菜</td>\\s*<td>個数売り</td>\\s*<td>常温</td>.*")));
+    }
+
+    @Test
     void 画面は登録の仕方を選べて既定は全件そろったときだけ() throws Exception {
         mockMvc.perform(get("/products/import"))
                 .andExpect(content().string(Matchers.matchesPattern(
@@ -236,7 +293,7 @@ class 商品取込画面Test {
 
     private static ResultMatcher 誤りの行(int 行番号, String 理由) {
         return content().string(Matchers.matchesPattern(
-                "(?s).*<td>" + 行番号 + "</td>\\s*<td>" + Pattern.quote(理由) + "</td>.*"));
+                "(?s).*<td>" + 行番号 + "</td>\\s*<td>[^<]*</td>\\s*<td>" + Pattern.quote(理由) + "</td>.*"));
     }
 
     private ResultActions 誤りの行以外を読み込む(String 中身) throws Exception {

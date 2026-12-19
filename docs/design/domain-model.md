@@ -4,7 +4,7 @@ title: "ドメインモデル設計 - B 社 販売管理システム"
 description: "B 社 販売管理システムの Phase 1（商品・顧客・店頭販売・提案と案内・売上・利用者と監査）のドメインモデル。ユビキタス言語、コトを軸にした集約、値オブジェクト、区分オブジェクト、Rule と Policy、リポジトリのインターフェースを、オブジェクト指向開発ガイドに沿って定める。"
 tags: [design, domain-model, object-oriented]
 status: stable
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-19T12:07:19Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-19T12:47:14Z }
 sources:
   - id: requirements
     resource: /requirements/requirements_definition.md
@@ -777,7 +777,7 @@ ADR-001 のとおり、商品と売上のモデルは変えず、パッケージ
   US-22〜24 ログイン・利用者・権限   利用者、役割、操作許可ポリシー  
   US-25、26 監査   監査記録  
 
-US-06（商品の CSV 一括登録）と US-15（POS 取込）は、ドメインモデルでなく取込アダプターの責務です（アーキテクチャ 9 章）。ドメインは、`商品登録ポリシー`・`店頭販売`をそのまま使います。
+US-06（商品の CSV 一括登録）と US-15（POS 取込）は、新しいドメインモデルを持ちません（アーキテクチャ 9 章）。US-06 はファイルの読み取りを画面の層、登録の進め方をアプリケーション層に置き（5.4）、US-15 は `店頭販売` をそのまま使います。
 
 ## 16. 未決事項
 

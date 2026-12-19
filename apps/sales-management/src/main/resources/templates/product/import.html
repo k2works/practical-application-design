@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>商品を CSV で一括登録する - B 社 販売管理システム</title>
   <link rel="stylesheet" th:href="@{/css/menu.css}">
+  <script type="module" th:src="@{/js/product/import-size.js}"></script>
   <style>
     body { font-family: sans-serif; margin: 0; padding-left: 1rem; padding-right: 1rem; }
     label { display: block; margin: 0.75rem 0; }
@@ -24,12 +25,14 @@
     <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
     <section th:if="${result != null}">
       <p class="error" role="alert" th:text="|登録 ${result.登録件数()} 件、誤り ${result.誤り().件数()} 件|"></p>
+      <p th:if="${result.登録件数() == 0}">どの商品も登録していません。ファイルを直して、読み込み直してください。</p>
       <table>
         <caption>登録できなかった行（行番号は、見出しを 1 行目と数えます）</caption>
-        <thead><tr><th>行番号</th><th>理由</th></tr></thead>
+        <thead><tr><th>行番号</th><th>商品名</th><th>理由</th></tr></thead>
         <tbody>
           <tr th:each="行 : ${result.誤り()}">
             <td th:text="${行.行番号()}"></td>
+            <td th:text="${行.商品名()}"></td>
             <td th:text="${行.理由()}"></td>
           </tr>
         </tbody>
@@ -40,12 +43,23 @@
     <p><a th:href="@{/products/import/template}">見出しだけのひな形（CSV）を保存する</a></p>
     <ul>
       <li>2 行目から、1 行に 1 商品です。規格と原価は、空欄でもかまいません。</li>
-      <li>商品区分：食肉・加工品・総菜・半調理品。販売単位：個数売り・計量売り。温度帯：常温・冷蔵・冷凍。</li>
       <li>税区分：外税・内税・非課税。税率区分：軽減税率・標準税率・非課税。円未満の丸め：切り捨て・切り上げ・四捨五入。</li>
       <li>価格は直営小売の単価です。数字だけで書きます（例：1200）。今日から適用します。</li>
+      <li>価格は、個数売りは 1 個、計量売りは 100 g あたりの円です。外税は税抜、内税は税込です。</li>
       <li>文字コードは UTF-8 か Shift_JIS、1,000 行、1 MB までです。</li>
       <li>同じ商品名の商品が登録されている行は、誤りになります。登録済みの商品は変わりません。</li>
     </ul>
+    <table>
+      <caption>商品区分ごとに書ける、販売単位と温度帯</caption>
+      <thead><tr><th>商品区分</th><th>販売単位</th><th>温度帯</th></tr></thead>
+      <tbody>
+        <tr><td>食肉</td><td>個数売り・計量売り</td><td>冷蔵・冷凍</td></tr>
+        <tr><td>加工品</td><td>個数売り</td><td>冷蔵・冷凍</td></tr>
+        <tr><td>総菜</td><td>個数売り</td><td>常温</td></tr>
+        <tr><td>半調理品</td><td>個数売り</td><td>冷蔵・冷凍</td></tr>
+      </tbody>
+    </table>
+    <p class="error" role="alert" id="too-large" hidden>ファイルは 1 MB までです</p>
     <form th:action="@{/products/import}" method="post" enctype="multipart/form-data">
       <label>CSV ファイル <input type="file" name="file" accept=".csv,text/csv"></label>
       <fieldset>

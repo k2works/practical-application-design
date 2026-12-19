@@ -65,6 +65,9 @@ class 商品取込E2eTest {
 
             読み込む(page, "a".repeat(1024 * 1024 + 1));
             assertThat(page.getByRole(AriaRole.ALERT)).containsText("ファイルは 1 MB までです");
+
+            読み込む(page, "a".repeat(5 * 1024 * 1024));
+            assertThat(page.getByRole(AriaRole.ALERT)).containsText("ファイルは 1 MB までです");
         }
     }
 
