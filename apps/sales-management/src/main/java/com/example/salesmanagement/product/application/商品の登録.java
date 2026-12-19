@@ -14,6 +14,7 @@ import com.example.salesmanagement.shared.記録の対象;
 import com.example.salesmanagement.shared.販路;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,12 +35,19 @@ public class 商品の登録 {
         this.監査 = 監査;
     }
 
+    /** この画面や一括登録で、単品の商品として登録できないときの理由。登録できるなら空。 */
+    public Optional<String> 登録できない理由(商品の内容 内容) {
+        return Optional.of(内容.扱い().区分())
+                .filter(区分 -> !区分.単品で登録する())
+                .map(区分 -> 区分.name() + "は単品として登録できません");
+    }
+
     /** 店頭の単価は、登録した日から適用する（US-02 の最小限）。 */
     @Transactional
     public 商品 登録する(商品の内容 内容, 単価 店頭の単価) {
-        if (!内容.扱い().区分().単品で登録する()) {
-            throw new 業務ルール違反(内容.扱い().区分().name() + "は単品として登録できません");
-        }
+        登録できない理由(内容).ifPresent(理由 -> {
+            throw new 業務ルール違反(理由);
+        });
         販路別販売条件 条件 = new 販路別販売条件(販路.直営小売, 店頭の単価, LocalDate.now(時計));
         商品 商品 = new 商品(商品一覧.商品コードを採番する(), 内容, new 販売条件の履歴(条件));
         商品一覧.登録する(商品);

@@ -13,6 +13,7 @@ import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.regex.Pattern;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,6 +25,7 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.ResultMatcher;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -98,7 +100,8 @@ class 商品取込画面Test {
     void 誤りのある行があると行番号と理由を出して何も登録しない() throws Exception {
         読み込む(見出し + 行("ハム") + 行("惣菜").replace("加工品", "総菜"), StandardCharsets.UTF_8)
                 .andExpect(status().isOk())
-                .andExpect(content().string(Matchers.containsString("3 行目: 総菜では冷蔵を選べません")));
+                .andExpect(誤りの行(3, "総菜では冷蔵を選べません"))
+                .andExpect(content().string(Matchers.containsString("登録 0 件、誤り 1 件")));
 
         assertThat(登録した件数()).isZero();
     }
@@ -106,7 +109,7 @@ class 商品取込画面Test {
     @Test
     void ギフトセットの行は登録できない() throws Exception {
         読み込む(見出し + 行("ハム") + 行("詰合せ").replace("加工品", "ギフトセット"), StandardCharsets.UTF_8)
-                .andExpect(content().string(Matchers.containsString("3 行目: ギフトセットは単品として登録できません")));
+                .andExpect(誤りの行(3, "ギフトセットは単品として登録できません"));
 
         assertThat(登録した件数()).isZero();
     }
@@ -114,7 +117,7 @@ class 商品取込画面Test {
     @Test
     void 列の数が違う行は理由を出す() throws Exception {
         読み込む(見出し + "ハム,はむ\r\n", StandardCharsets.UTF_8)
-                .andExpect(content().string(Matchers.containsString("2 行目: 列の数が 11 ではありません")));
+                .andExpect(誤りの行(2, "列の数が 11 ではありません"));
     }
 
     @Test
@@ -166,6 +169,68 @@ class 商品取込画面Test {
                 .andExpect(status().isForbidden());
 
         assertThat(登録した件数()).isZero();
+    }
+
+    @Test
+    void 誤りの行はすべて一覧し既定ではどれも登録しない() throws Exception {
+        String 中身 = 見出し + 行("ハム") + 行("高すぎ").replace(",1200,", ",千円,") + 行("惣菜").replace("加工品", "総菜");
+
+        読み込む(中身, StandardCharsets.UTF_8)
+                .andExpect(誤りの行(3, "単価は 1 円以上の整数で入力してください"))
+                .andExpect(誤りの行(4, "総菜では冷蔵を選べません"))
+                .andExpect(content().string(Matchers.containsString("登録 0 件、誤り 2 件")));
+
+        assertThat(登録した件数()).isZero();
+    }
+
+    @Test
+    void 誤りの行以外を登録すると成功と失敗の件数を出す() throws Exception {
+        String 中身 = 見出し + 行("ハム") + 行("惣菜").replace("加工品", "総菜") + 行("ベーコン");
+
+        誤りの行以外を読み込む(中身)
+                .andExpect(status().isOk())
+                .andExpect(誤りの行(3, "総菜では冷蔵を選べません"))
+                .andExpect(content().string(Matchers.containsString("登録 2 件、誤り 1 件")));
+
+        assertThat(登録した件数()).isEqualTo(2);
+    }
+
+    @Test
+    void 登録済みの商品名の行は誤りになり読み直しても二重に登録されない() throws Exception {
+        読み込む(見出し + 行("ハム"), StandardCharsets.UTF_8);
+
+        誤りの行以外を読み込む(見出し + 行("ハム") + 行("ベーコン"))
+                .andExpect(誤りの行(2, "同じ商品名の商品が登録されています"))
+                .andExpect(content().string(Matchers.containsString("登録 1 件、誤り 1 件")));
+
+        assertThat(登録した件数()).isEqualTo(2);
+    }
+
+    @Test
+    void ファイルの中で同じ商品名の2回目の行は誤りになる() throws Exception {
+        誤りの行以外を読み込む(見出し + 行("ハム") + 行("ハム"))
+                .andExpect(誤りの行(3, "2 行目と同じ商品名です"));
+
+        assertThat(登録した件数()).isEqualTo(1);
+    }
+
+    @Test
+    void 画面は登録の仕方を選べて既定は全件そろったときだけ() throws Exception {
+        mockMvc.perform(get("/products/import"))
+                .andExpect(content().string(Matchers.matchesPattern(
+                        "(?s).*value=\"全部の行が正しいときだけ\"[^>]*checked.*value=\"誤りの行以外\".*")));
+    }
+
+    private static ResultMatcher 誤りの行(int 行番号, String 理由) {
+        return content().string(Matchers.matchesPattern(
+                "(?s).*<td>" + 行番号 + "</td>\\s*<td>" + Pattern.quote(理由) + "</td>.*"));
+    }
+
+    private ResultActions 誤りの行以外を読み込む(String 中身) throws Exception {
+        return mockMvc.perform(multipart("/products/import")
+                .file(new MockMultipartFile("file", 中身.getBytes(StandardCharsets.UTF_8)))
+                .param("mode", "誤りの行以外")
+                .with(csrf()));
     }
 
     private String 行(String 名称) {

@@ -30,6 +30,8 @@ public interface 商品Mapper {
 
     List<商品の行> 名称で探す(@Param("一部") String 一部);
 
+    int 同じ名称の商品を数える(@Param("名称") String 名称);
+
     List<String> 分類の商品コード(@Param("分類コード") String 分類コード);
 
     List<商品の行> 商品コードで探す(@Param("商品コード") String 商品コード);

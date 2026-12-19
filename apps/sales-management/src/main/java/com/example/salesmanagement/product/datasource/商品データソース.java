@@ -123,6 +123,11 @@ public class 商品データソース implements 商品リポジトリ {
     }
 
     @Override
+    public boolean 同じ名称の商品がある(String 名称) {
+        return mapper.同じ名称の商品を数える(名称) > 0;
+    }
+
+    @Override
     public void 押さえる(商品コード 商品コード) {
         mapper.商品を押さえる(商品コード.値());
     }

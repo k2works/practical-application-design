@@ -1,7 +1,11 @@
 package com.example.salesmanagement.product.application;
 
-import com.example.salesmanagement.shared.業務ルール違反;
+import com.example.salesmanagement.product.domain.商品リポジトリ;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -12,25 +16,38 @@ import org.springframework.transaction.annotation.Transactional;
 public class 商品の一括登録 {
 
     private final 商品の登録 登録;
+    private final 商品リポジトリ 商品一覧;
 
-    public 商品の一括登録(商品の登録 登録) {
+    public 商品の一括登録(商品の登録 登録, 商品リポジトリ 商品一覧) {
         this.登録 = 登録;
+        this.商品一覧 = 商品一覧;
     }
 
-    /** 全部の行を 1 つの取引で登録し、件数を返す。1 行でも誤りがあれば、何も登録しない。 */
+    /** 誤りのある行は登録しない。ほかの行を登録するかは、登録の仕方が決める。登録は 1 つの取引で行う。 */
     @Transactional
-    public int 登録する(List<取込の商品> 商品一覧) {
-        商品一覧.forEach(this::一件を登録する);
-        return 商品一覧.size();
+    public 取込の結果 登録する(取込のファイル ファイル, 登録の仕方 仕方) {
+        List<取込の商品> 登録できる行 = new ArrayList<>();
+        List<行の誤り> 登録できない行 = new ArrayList<>();
+        Map<String, Integer> 商品名の行 = new HashMap<>();
+        for (取込の商品 商品 : ファイル.商品()) {
+            理由(商品, 商品名の行).ifPresentOrElse(
+                    理由 -> 登録できない行.add(new 行の誤り(商品.行番号(), 理由)),
+                    () -> 登録できる行.add(商品));
+        }
+        行の誤り一覧 誤り = ファイル.読めない行().合わせる(new 行の誤り一覧(登録できない行));
+        if (仕方 == 登録の仕方.全部の行が正しいときだけ && 誤り.ある()) {
+            return new 取込の結果(0, 誤り);
+        }
+        登録できる行.forEach(商品 -> 登録.登録する(商品.内容(), 商品.店頭の単価()));
+        return new 取込の結果(登録できる行.size(), 誤り);
     }
 
-    private void 一件を登録する(取込の商品 商品) {
-        try {
-            登録.登録する(商品.内容(), 商品.店頭の単価());
-        } catch (業務ルール違反 e) {
-            業務ルール違反 違反 = new 業務ルール違反(商品.行番号() + " 行目: " + e.getMessage());
-            違反.initCause(e);
-            throw 違反;
-        }
+    private Optional<String> 理由(取込の商品 商品, Map<String, Integer> 商品名の行) {
+        String 名称 = 商品.内容().名称().名称();
+        Integer 前の行 = 商品名の行.putIfAbsent(名称, 商品.行番号());
+        return 登録.登録できない理由(商品.内容())
+                .or(() -> Optional.ofNullable(前の行).map(行番号 -> 行番号 + " 行目と同じ商品名です"))
+                .or(() -> Optional.of("同じ商品名の商品が登録されています")
+                        .filter(理由 -> 商品一覧.同じ名称の商品がある(名称)));
     }
 }
