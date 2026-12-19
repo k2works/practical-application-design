@@ -1,6 +1,11 @@
 # Docs Update Log
 
 ## 2026-12-19
+* **Verification**: [iteration_plan-21](/development/iteration_plan-21.md) を human:k2works が検証
+* **Update**: [iteration_plan-21](/development/iteration_plan-21.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [release_plan](/development/release_plan.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [iteration_plan-21](/development/iteration_plan-21.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [release_plan](/development/release_plan.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [release_plan](/development/release_plan.md) を更新（claude-code/claude-sonnet-5-5）
 * **Verification**: [release_plan](/development/release_plan.md) を human:k2works が検証
 * **Verification**: [iteration_plan-20](/development/iteration_plan-20.md) を human:k2works が検証
