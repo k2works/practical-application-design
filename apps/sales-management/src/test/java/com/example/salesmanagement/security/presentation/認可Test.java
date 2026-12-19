@@ -66,6 +66,7 @@ class 認可Test {
             new 要求("GET", "/products", "商品の管理"),
             new 要求("GET", "/gift-sets", "商品の管理"),
             new 要求("POST", "/gift-sets", "商品の管理"),
+            new 要求("POST", "/gift-sets/PD000001", "商品の管理"),
             new 要求("GET", "/sales-dashboard", "売上の参照"),
             new 要求("GET", "/api/v1/sales/summary?unit=day&date=2030-04-01", "売上の参照"),
             new 要求("GET", "/api/v1/sales/sale-details.csv?from=2030-04-01&to=2030-04-01", "売上の参照"),

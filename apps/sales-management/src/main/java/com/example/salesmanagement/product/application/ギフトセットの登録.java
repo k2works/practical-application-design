@@ -6,11 +6,8 @@ import com.example.salesmanagement.product.domain.商品の内容;
 import com.example.salesmanagement.product.domain.商品リポジトリ;
 import com.example.salesmanagement.product.domain.商品区分;
 import com.example.salesmanagement.product.domain.構成の候補;
-import com.example.salesmanagement.product.domain.構成の選択;
-import com.example.salesmanagement.product.domain.構成明細;
 import com.example.salesmanagement.product.domain.販売条件の履歴;
 import com.example.salesmanagement.product.domain.販路別販売条件;
-import com.example.salesmanagement.shared.業務ルール違反;
 import com.example.salesmanagement.shared.監査の記録;
 import com.example.salesmanagement.shared.監査操作;
 import com.example.salesmanagement.shared.記録の対象;
@@ -28,10 +25,12 @@ import org.springframework.transaction.annotation.Transactional;
 public class ギフトセットの登録 {
 
     private final 商品リポジトリ 商品一覧;
+    private final 構成の組み立て 組み立て;
     private final Clock 時計;
     private final 監査の記録 監査;
 
-    public ギフトセットの登録(商品リポジトリ 商品一覧, Clock 時計, 監査の記録 監査) {
+    public ギフトセットの登録(商品リポジトリ 商品一覧, 構成の組み立て 組み立て, Clock 時計, 監査の記録 監査) {
+        this.組み立て = 組み立て;
         this.商品一覧 = 商品一覧;
         this.時計 = 時計;
         this.監査 = 監査;
@@ -41,7 +40,7 @@ public class ギフトセットの登録 {
     @Transactional
     public 商品 登録する(ギフトセットの内容 内容) {
         LocalDate 今日 = LocalDate.now(時計);
-        構成の候補 候補 = new 構成の候補(内容.構成().明細().stream().map(指定 -> 選択(指定, 今日)).toList());
+        構成の候補 候補 = 組み立て.候補(内容.構成());
         取扱区分 扱い = new 取扱区分(商品区分.ギフトセット, 販売単位.個数売り, 候補.温度帯を決める());
         商品 ギフト = new 商品(
                 商品一覧.商品コードを採番する(),
@@ -52,11 +51,5 @@ public class ギフトセットの登録 {
         監査.記録する(監査操作.登録, new 記録の対象("ギフトセット構成データ", ギフト.商品コード().値()),
                 "ギフトセット: " + 内容.名称().名称() + "、構成商品 " + 内容.構成().明細().size() + " 件");
         return ギフト;
-    }
-
-    private 構成の選択 選択(構成明細 指定, LocalDate 今日) {
-        商品 構成商品 = 商品一覧.商品コードで探す(指定.構成商品コード())
-                .orElseThrow(() -> new 業務ルール違反("商品が見つかりません: " + 指定.構成商品コード().値()));
-        return 構成商品.構成に入れる(指定.数量(), 今日);
     }
 }

@@ -146,16 +146,25 @@
     </constructor>
   </resultMap>
 
-  <!-- ギフトセットの、いちばん新しい版の明細。登録した順。 -->
-  <select id="今の構成を読む" resultMap="構成の行の対応">
+  <!-- ギフトセットの全部の版の明細。版の中は、登録した順。 -->
+  <select id="構成を読む" resultMap="構成の行の対応">
     SELECT h."ギフト商品コード" AS ギフト商品コード, h."構成版" AS 構成版,
            d."構成商品コード" AS 構成商品コード, d."数量" AS 数量
     FROM "ギフトセット構成データ" h
     JOIN "ギフトセット構成明細" d ON d."構成ID" = h."ID"
     WHERE h."ギフト商品コード" = #{商品コード}
+    ORDER BY h."構成版", d."ID"
+  </select>
+
+  <!-- 今の版に、この商品を詰めているギフトセット。前の版だけのものは含まない。 -->
+  <select id="この商品を詰めるギフトセット" resultType="java.lang.String">
+    SELECT h."ギフト商品コード"
+    FROM "ギフトセット構成データ" h
+    JOIN "ギフトセット構成明細" d ON d."構成ID" = h."ID"
+    WHERE d."構成商品コード" = #{商品コード}
       AND h."構成版" = (
         SELECT max(v."構成版") FROM "ギフトセット構成データ" v WHERE v."ギフト商品コード" = h."ギフト商品コード")
-    ORDER BY d."ID"
+    ORDER BY h."ギフト商品コード"
   </select>
 
   <select id="ギフトセットを探す" resultMap="商品の行の対応">

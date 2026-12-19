@@ -16,6 +16,7 @@ import com.example.salesmanagement.product.domain.商品区分;
 import com.example.salesmanagement.product.domain.商品名;
 import com.example.salesmanagement.product.domain.温度帯;
 import com.example.salesmanagement.product.domain.税の扱い;
+import com.example.salesmanagement.product.domain.規格と原価;
 import com.example.salesmanagement.shared.円未満の丸め方;
 import com.example.salesmanagement.shared.税区分;
 import com.example.salesmanagement.shared.税率区分;
@@ -69,7 +70,7 @@ class ギフトセット画面Test {
         String 名称 = "歳暮セット" + UUID.randomUUID();
 
         mockMvc.perform(登録(名称).param("quantity[" + ハム + "]", "2").param("quantity[" + 漬け + "]", "1"))
-                .andExpect(redirectedUrlPattern("/gift-sets?registered=PD*"));
+                .andExpect(redirectedUrlPattern("/gift-sets/PD*?registered"));
 
         mockMvc.perform(get("/gift-sets"))
                 .andExpect(content().string(Matchers.containsString(名称)))
@@ -108,6 +109,82 @@ class ギフトセット画面Test {
         assertThat(件数(名称)).isZero();
     }
 
+    @Test
+    void 詳細は参考原価と版を出し変更すると版が増える() throws Exception {
+        String ハム = 単品(商品区分.加工品, 温度帯.冷蔵, 800L);
+        String 漬け = 単品(商品区分.半調理品, 温度帯.冷凍, 1500L);
+        String ギフト = 登録した(ハム, "2");
+
+        mockMvc.perform(get("/gift-sets/" + ギフト))
+                .andExpect(content().string(Matchers.containsString("1,600 円")))
+                .andExpect(content().string(Matchers.containsString("name=\"version\" value=\"1\"")));
+
+        mockMvc.perform(変更(ギフト, "1").param("quantity[" + ハム + "]", "2").param("quantity[" + 漬け + "]", "1"))
+                .andExpect(redirectedUrlPattern("/gift-sets/PD*?changed"));
+
+        mockMvc.perform(get("/gift-sets/" + ギフト))
+                .andExpect(content().string(Matchers.containsString("3,100 円")))
+                .andExpect(content().string(Matchers.containsString("版 2")))
+                .andExpect(content().string(Matchers.containsString("版 1")))
+                .andExpect(content().string(Matchers.containsString("name=\"version\" value=\"2\"")));
+    }
+
+    @Test
+    void 原価のない商品があると参考原価を出さずに知らせる() throws Exception {
+        String ギフト = 登録した(単品(商品区分.加工品, 温度帯.冷蔵), "1");
+
+        mockMvc.perform(get("/gift-sets/" + ギフト))
+                .andExpect(content().string(Matchers.containsString("原価が未登録の商品があるため、参考原価は出せません")))
+                .andExpect(content().string(Matchers.not(Matchers.containsString("data-cost"))));
+    }
+
+    @Test
+    void 変更が断られたら理由を出して入力を残す() throws Exception {
+        String ハム = 単品(商品区分.加工品, 温度帯.冷蔵);
+        String ギフト = 登録した(ハム, "1");
+
+        mockMvc.perform(変更(ギフト, "1").param("quantity[" + ハム + "]", "1"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("構成が変わっていません")))
+                .andExpect(content().string(Matchers.containsString("value=\"1\"")));
+    }
+
+    @Test
+    void 販売終了した構成商品は新しい版に入らないことを示す() throws Exception {
+        String ハム = 単品(商品区分.加工品, 温度帯.冷蔵);
+        String ギフト = 登録した(ハム, "1");
+        jdbc.update("UPDATE \"商品マスタ\" SET \"販売終了日\" = DATE '2000-01-01' WHERE \"商品コード\" = ?", ハム);
+
+        mockMvc.perform(get("/gift-sets/" + ギフト))
+                .andExpect(content().string(Matchers.containsString("販売終了の商品は、新しい版に入りません：" + 名称の(ハム))))
+                .andExpect(content().string(Matchers.not(Matchers.containsString("name=\"quantity[" + ハム + "]\""))));
+    }
+
+    @Test
+    void ギフトセットの商品の画面は温度帯を選べず構成への案内を出す() throws Exception {
+        String ギフト = 登録した(単品(商品区分.加工品, 温度帯.冷蔵), "1");
+
+        mockMvc.perform(get("/products/" + ギフト))
+                .andExpect(content().string(Matchers.not(Matchers.containsString("value=\"冷凍\""))))
+                .andExpect(content().string(Matchers.containsString("href=\"/gift-sets/" + ギフト + "\"")));
+    }
+
+    @Test
+    void ギフトセットでない商品の詳細は見つからない() throws Exception {
+        mockMvc.perform(get("/gift-sets/" + 単品(商品区分.加工品, 温度帯.冷蔵)))
+                .andExpect(status().isNotFound());
+    }
+
+    private String 登録した(String 構成商品コード, String 数量) throws Exception {
+        String 名称 = "詳細セット" + UUID.randomUUID();
+        mockMvc.perform(登録(名称).param("quantity[" + 構成商品コード + "]", 数量));
+        return jdbc.queryForObject("SELECT \"商品コード\" FROM \"商品マスタ\" WHERE \"商品名\" = ?", String.class, 名称);
+    }
+
+    private static MockHttpServletRequestBuilder 変更(String ギフト, String 版) {
+        return post("/gift-sets/" + ギフト).with(csrf()).param("version", 版);
+    }
+
     private int 件数(String 名称) {
         return Objects.requireNonNull(
                 jdbc.queryForObject("SELECT count(*) FROM \"商品マスタ\" WHERE \"商品名\" = ?", Integer.class, 名称));
@@ -127,9 +204,14 @@ class ギフトセット画面Test {
     }
 
     private String 単品(商品区分 区分, 温度帯 温度) {
+        return 単品(区分, 温度, null);
+    }
+
+    private String 単品(商品区分 区分, 温度帯 温度, Long 原価) {
+        規格と原価 規格 = new 規格と原価(null, 原価 == null ? null : new 金額(原価));
         取扱区分 扱い = new 取扱区分(区分, 販売単位.個数売り, 温度);
         税の扱い 税 = new 税の扱い(税区分.外税, 税率区分.軽減税率, 円未満の丸め方.切り捨て);
         商品名 名称 = new 商品名("中身" + UUID.randomUUID(), "なかみ");
-        return 単品の登録.登録する(new 商品の内容(名称, 扱い, 税), new 単価(new 金額(500))).商品コード().値();
+        return 単品の登録.登録する(new 商品の内容(名称, 扱い, 税, 規格), new 単価(new 金額(500))).商品コード().値();
     }
 }

@@ -43,6 +43,11 @@ public record ギフトセットの入力(
         return new LinkedHashMap<>(quantity);
     }
 
+    /** 構成の変更は、数量だけを受け取る。 */
+    public 構成明細の一覧 構成() {
+        return new 構成明細の一覧(明細());
+    }
+
     public ギフトセットの内容 内容() {
         return new ギフトセットの内容(名称(), 税(), 単価(), 規格(), new 構成明細の一覧(明細()));
     }

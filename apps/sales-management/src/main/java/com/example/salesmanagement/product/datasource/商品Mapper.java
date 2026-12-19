@@ -39,7 +39,9 @@ public interface 商品Mapper {
 
     List<商品の行> ギフトセットを探す();
 
-    List<構成の行> 今の構成を読む(@Param("商品コード") String 商品コード);
+    List<構成の行> 構成を読む(@Param("商品コード") String 商品コード);
+
+    List<String> この商品を詰めるギフトセット(@Param("商品コード") String 商品コード);
 
     List<商品の行> 構成商品の候補を探す(@Param("指定日") LocalDate 指定日);
 

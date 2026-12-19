@@ -4,6 +4,7 @@ import com.example.salesmanagement.product.domain.ギフトセット構成;
 import com.example.salesmanagement.product.domain.単価;
 import com.example.salesmanagement.product.domain.構成明細;
 import com.example.salesmanagement.product.domain.構成明細の一覧;
+import com.example.salesmanagement.product.domain.構成の履歴;
 import com.example.salesmanagement.product.domain.取扱区分;
 import com.example.salesmanagement.product.domain.商品;
 import com.example.salesmanagement.product.domain.商品の一覧;
@@ -29,6 +30,7 @@ import com.example.salesmanagement.shared.税区分;
 import com.example.salesmanagement.shared.税率区分;
 import com.example.salesmanagement.shared.販売単位;
 import com.example.salesmanagement.shared.販路;
+import com.example.salesmanagement.shared.業務ルール違反;
 import com.example.salesmanagement.shared.金額;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -37,7 +39,9 @@ import java.util.Map;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Repository;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -90,7 +94,13 @@ public class 商品データソース implements 商品リポジトリ {
     @Override
     public void 構成を登録する(商品コード ギフト商品コード, ギフトセット構成 構成) {
         String 登録者 = 操作者.ログインID();
-        mapper.構成の版を登録する(ギフト商品コード.値(), 構成.版(), 登録者);
+        try {
+            mapper.構成の版を登録する(ギフト商品コード.値(), 構成.版(), 登録者);
+        } catch (DuplicateKeyException 重複) {
+            業務ルール違反 違反 = new 業務ルール違反(構成の履歴.競合の理由);
+            違反.initCause(重複);
+            throw 違反;
+        }
         for (構成明細 明細 : 構成.内訳().明細()) {
             mapper.構成の明細を登録する(
                     new 構成の行(ギフト商品コード.値(), 構成.版(), 明細.構成商品コード().値(), 明細.数量()), 登録者);
@@ -103,11 +113,23 @@ public class 商品データソース implements 商品リポジトリ {
     }
 
     @Override
-    public Optional<ギフトセット構成> 今の構成を探す(商品コード ギフト商品コード) {
-        List<構成の行> 行 = mapper.今の構成を読む(ギフト商品コード.値());
-        return 行.stream().findFirst().map(先頭 -> new ギフトセット構成(先頭.構成版(), new 構成明細の一覧(行.stream()
+    public 構成の履歴 構成の履歴を探す(商品コード ギフト商品コード) {
+        Map<Integer, List<構成の行>> 版ごと = mapper.構成を読む(ギフト商品コード.値()).stream()
+                .collect(Collectors.groupingBy(構成の行::構成版));
+        return new 構成の履歴(版ごと.entrySet().stream()
+                .map(版 -> 構成にする(版.getKey(), 版.getValue()))
+                .toList());
+    }
+
+    @Override
+    public 商品コードの一覧 この商品を詰めるギフトセットを探す(商品コード 構成商品コード) {
+        return new 商品コードの一覧(mapper.この商品を詰めるギフトセット(構成商品コード.値()).stream().map(商品コード::new).toList());
+    }
+
+    private static ギフトセット構成 構成にする(int 版, List<構成の行> 行) {
+        return new ギフトセット構成(版, new 構成明細の一覧(行.stream()
                 .map(明細 -> new 構成明細(new 商品コード(明細.構成商品コード()), 明細.数量()))
-                .toList())));
+                .toList()));
     }
 
     @Override

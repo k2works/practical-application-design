@@ -3,8 +3,10 @@ package com.example.salesmanagement.database;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.example.salesmanagement.product.application.ギフトセットの内容;
+import com.example.salesmanagement.product.application.ギフトセットの構成の変更;
 import com.example.salesmanagement.product.application.ギフトセットの照会;
 import com.example.salesmanagement.product.application.ギフトセットの登録;
+import com.example.salesmanagement.product.application.商品の更新;
 import com.example.salesmanagement.product.application.商品の登録;
 import com.example.salesmanagement.product.domain.単価;
 import com.example.salesmanagement.product.domain.取扱区分;
@@ -49,6 +51,12 @@ class PostgresGiftSetTest {
     @Autowired
     private ギフトセットの照会 照会;
 
+    @Autowired
+    private ギフトセットの構成の変更 変更;
+
+    @Autowired
+    private 商品の更新 更新;
+
     @DynamicPropertySource
     static void database(DynamicPropertyRegistry registry) {
         String url = SalesDatabase.専用のDB("giftset");
@@ -76,5 +84,30 @@ class PostgresGiftSetTest {
                     assertThat(表示.商品().内容().扱い().温度帯()).isEqualTo(温度帯.冷凍);
                     assertThat(表示.内訳()).containsExactly(中身.内容().名称().名称() + " × 3");
                 });
+    }
+
+    @Test
+    void 構成を変えて版を足し構成商品の温度帯の変更に追随する() {
+        商品 前 = 中身(温度帯.冷蔵);
+        商品 後 = 中身(温度帯.冷蔵);
+        商品 ギフト = 登録.登録する(new ギフトセットの内容(
+                new 商品名("版のセット-" + UUID.randomUUID(), "せっと"), 税, new 単価(new 金額(3000)), 規格と原価.なし(),
+                new 構成明細の一覧(List.of(new 構成明細(前.商品コード(), 1)))));
+
+        変更.変更する(ギフト.商品コード(), 1, new 構成明細の一覧(List.of(new 構成明細(後.商品コード(), 2))));
+        更新.更新する(後.商品コード(), 後.内容().名称(), 規格と原価.なし(), 温度帯.冷凍);
+
+        assertThat(照会.詳細(ギフト.商品コード())).hasValueSatisfying(詳細 -> {
+            assertThat(詳細.版の一覧()).hasSize(2);
+            assertThat(詳細.ギフト().内容().扱い().温度帯()).isEqualTo(温度帯.冷凍);
+        });
+    }
+
+    private 商品 中身(温度帯 温度) {
+        return 単品の登録.登録する(
+                new 商品の内容(
+                        new 商品名("中身-" + UUID.randomUUID(), "なかみ"),
+                        new 取扱区分(商品区分.加工品, 販売単位.個数売り, 温度), 税),
+                new 単価(new 金額(500)));
     }
 }

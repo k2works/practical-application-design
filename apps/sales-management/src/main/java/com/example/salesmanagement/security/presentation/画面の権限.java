@@ -43,6 +43,7 @@ final class 画面の権限 {
             post("/products/**", 操作.商品の管理),
             get("/gift-sets/**", 操作.商品の管理),
             post("/gift-sets", 操作.商品の管理),
+            post("/gift-sets/*", 操作.商品の管理),
             get("/sales-dashboard", 操作.売上の参照),
             get("/api/v1/sales/**", 操作.売上の参照),
             get("/api/v1/audit-logs/**", 操作.監査ログの参照),

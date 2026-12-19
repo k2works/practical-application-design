@@ -18,6 +18,7 @@ import com.example.salesmanagement.shared.金額;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
@@ -118,7 +119,10 @@ public class 商品画面 {
             model.addAttribute("update", 更新の入力.から(商品));
         }
         商品区分 区分 = 商品.内容().扱い().区分();
-        model.addAttribute("temperatures", Arrays.stream(温度帯.values()).filter(区分::扱える).toList());
+        model.addAttribute("fixedTemperature", 区分.温度帯は構成から決まる());
+        model.addAttribute("temperatures", 区分.温度帯は構成から決まる()
+                ? List.of(商品.内容().扱い().温度帯())
+                : Arrays.stream(温度帯.values()).filter(区分::扱える).toList());
         return 画面;
     }
 

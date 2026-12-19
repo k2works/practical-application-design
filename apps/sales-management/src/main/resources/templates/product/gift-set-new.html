@@ -36,25 +36,7 @@
         </select>
       </label>
       <label>規格（内容量・入数。任意） <input type="text" name="specification" th:value="${input.specification()}" maxlength="100"></label>
-      <table>
-        <caption>構成商品（詰める商品の行に、数量を入れてください。温度帯は構成商品から決まります）</caption>
-        <thead>
-          <tr><th>商品コード</th><th>商品名</th><th>区分</th><th>温度帯</th><th>数量</th></tr>
-        </thead>
-        <tbody>
-          <tr th:each="商品 : ${candidates}">
-            <td th:text="${商品.商品コード().値()}"></td>
-            <td th:text="${商品.内容().名称().名称()}"></td>
-            <td th:text="${商品.内容().扱い().区分()}"></td>
-            <td th:text="${商品.内容().扱い().温度帯()}"></td>
-            <td><input type="text" inputmode="numeric" size="4"
-                       th:name="'quantity[' + ${商品.商品コード().値()} + ']'"
-                       th:value="${input.quantity().get(商品.商品コード().値())}"
-                       th:attr="aria-label=${商品.内容().名称().名称()} + ' の数量'"></td>
-          </tr>
-        </tbody>
-      </table>
-      <p th:if="${#lists.isEmpty(candidates)}">構成にできる商品（加工品・半調理品）がありません。先に商品を登録してください。</p>
+      <th:block th:replace="~{product/gift-set-candidates :: table}"></th:block>
       <button type="submit">登録する</button>
     </form>
   </main>
