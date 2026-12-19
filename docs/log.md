@@ -1,6 +1,11 @@
 # Docs Update Log
 
 ## 2026-12-19
+* **Update**: [sales-management_it21_review_20261219](/review/sales-management_it21_review_20261219.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [retrospective-21](/development/retrospective-21.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [iteration_report-21](/development/iteration_report-21.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [release_plan](/development/release_plan.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [iteration_plan-21](/development/iteration_plan-21.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [付録B-トラブルシューティング](/manual/付録B-トラブルシューティング.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [02-商品の管理](/manual/02-商品の管理.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [domain-model](/design/domain-model.md) を更新（claude-code/claude-sonnet-5-5）

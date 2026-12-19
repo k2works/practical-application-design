@@ -4,7 +4,7 @@ title: "IT21 Bolt 計画 - 商品の CSV 一括登録（US-06）"
 description: "IT21（2027-11-18〜12-01）で、専務が表計算の商品一覧を CSV にして、まとめて登録できるようにする。スキーマと外部ライブラリは変えない。"
 tags: [plan, iteration, it21]
 status: stable
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-19T11:13:36Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-19T12:47:19Z }
 sources:
   - id: user-story
     resource: /requirements/user_story.md
@@ -131,8 +131,8 @@ I --> I : 読み込む（POST。件数と誤りの行を出す）
 
 ## 完了条件（Definition of Done）
 
-- [ ] US-06 の受入条件 3 件を、テストで確かめた
-- [ ] UTF-8 と Shift_JIS のファイルを確かめた
-- [ ] `check`・`e2eTest`・`postgresTest`・`manualCapture`・`guidedTour` が成功し、SonarQube の Quality Gate が PASS
-- [ ] マニュアルと設計文書が実装と一致した
-- [ ] レビュー・ふりかえり・完了報告書を作り、OKF ERROR 0
+- [x] US-06 の受入条件 3 件を、テストで確かめた
+- [x] UTF-8 と Shift_JIS のファイルを確かめた
+- [x] `check`・`e2eTest`・`postgresTest`・`manualCapture`・`guidedTour` が成功し、SonarQube の Quality Gate が PASS
+- [x] マニュアルと設計文書が実装と一致した
+- [x] レビュー・ふりかえり・完了報告書を作り、OKF ERROR 0
