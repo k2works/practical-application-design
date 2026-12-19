@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 83-1 ステップ計画 - 販売に構成の版を残す"
 description: "IT20 の Bolt 83-1。ギフトセットを売ったとき、明細に構成の版を残す。店頭販売の区分のボタンに「ギフトセット」を足し、マニュアルを書く。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-19T08:48:39Z }
 sources:
   - id: iteration-plan-20
@@ -12,6 +12,8 @@ sources:
   - id: bolt-82-1
     resource: /development/bolt_82-1_plan.md
     title: "Bolt 82-1 ステップ計画"
+verified:
+  - { by: human:k2works, at: 2026-12-19T09:06:13Z }
 ---
 
 # Bolt 83-1 ステップ計画 - 販売に構成の版を残す

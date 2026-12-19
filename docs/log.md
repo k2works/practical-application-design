@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-19
+* **Verification**: [bolt_83-1_plan](/development/bolt_83-1_plan.md) を human:k2works が検証
 * **Update**: [bolt_83-1_plan](/development/bolt_83-1_plan.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [付録B-トラブルシューティング](/manual/付録B-トラブルシューティング.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [04-店頭販売](/manual/04-店頭販売.md) を更新（claude-code/claude-sonnet-5-5）
