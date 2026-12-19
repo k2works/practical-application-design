@@ -4,7 +4,7 @@ title: "IT19 完了報告書 - 歳暮の一言の直しと表示時間の測定"
 description: "IT19（Bolt 79-1・80-1）の達成状況、品質の指標、レビューの結果、計画との差、残っている課題。"
 tags: [report, it19]
 status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-19T00:56:44Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-19T01:01:08Z }
 sources:
   - id: iteration-plan-19
     resource: /development/iteration_plan-19.md
@@ -51,6 +51,7 @@ sources:
 | :--- | :--- |
 | ゲート（`check`・`e2eTest`・`postgresTest`・`manualCapture`・`guidedTour`） | 成功 |
 | SonarQube の Quality Gate | PASS（新しいコードのカバレッジ 95.0%、新しい指摘 0） |
+| CI（GitHub Actions） | 最後のコードの push（14f0bf27）で、Sales Management CI の全ジョブと Deploy MkDocs が success |
 | OKF | ERROR 0 / WARN 16（既存） |
 
 ## レビューの結果
