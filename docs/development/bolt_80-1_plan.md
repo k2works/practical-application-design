@@ -4,7 +4,7 @@ title: "Bolt 80-1 ステップ計画 - 売上画面の表示時間の測定"
 description: "IT19 の Bolt 80-1。5 年分の件数を入れた PostgreSQL にアプリをつなぎ、売上画面 1 回分の表示時間を測る。データを作る SQL を残す。"
 tags: [plan, bolt]
 status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-19T00:41:14Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-19T00:56:39Z }
 sources:
   - id: iteration-plan-19
     resource: /development/iteration_plan-19.md
@@ -28,6 +28,28 @@ sources:
   - `/sales-dashboard?unit=month&date=2026-12-15`（1 か月。歳暮の月）
   - `/sales-dashboard?unit=range&from=2026-01-01&to=2026-12-31`（1 年）
 - 件数：販売 37 万件（1 日 200 件で 5 年）と、余裕を見る 100 万件。顧客 5,000 人、商品 200、販売 1 件に明細 1 行、半分が顧客つき、2022〜2026 年。索引は今あるものだけ。
+
+## 作り直す手順
+
+PowerShell 7 で、`apps/sales-management` から実行します。`seed.sql` は、次の節の SQL を保存したものです。`ports.yml` は、手元にポートを公開する上書きで、中身は `services: { postgres: { ports: ["127.0.0.1:55480:5432"] } }` です。3 つの値は、どれも使い捨ての DB 専用です。
+
+```powershell
+$f = '-p','it19-bolt80','-f','docker-compose.schemaspy.yml','-f','ports.yml'
+docker compose @f up -d --wait postgres
+docker compose @f run --rm flyway
+docker cp seed.sql it19-bolt80-postgres-1:/tmp/seed.sql
+docker exec it19-bolt80-postgres-1 psql -U sales_owner -d sales -v ON_ERROR_STOP=1 -v sales=370000 -f /tmp/seed.sql
+.\gradlew.bat bootJar
+$env:SALES_DB_URL = 'jdbc:postgresql://127.0.0.1:55480/sales'
+$env:SALES_DB_PASSWORD = 'sales_app'
+$env:SALES_INITIAL_PASSWORDS_SENMU = '<その場で決めた専務のパスワード>'
+$env:SERVER_SERVLET_SESSION_COOKIE_SECURE = 'false'
+java -jar build/libs/sales-management-0.0.1-SNAPSHOT.jar
+# 別の端末で。ログインの画面の _csrf を取り、POST /login（username=senmu）のあと、同じセッションで測る
+$sw = [Diagnostics.Stopwatch]::StartNew(); Invoke-WebRequest "http://127.0.0.1:8080/sales-dashboard?unit=month&date=2026-12-15" -WebSession $s; $sw.ElapsedMilliseconds
+# 終わったら、このプロジェクトだけを消す
+docker compose @f down -v
+```
 
 ## データを作る SQL（T87）
 
@@ -99,3 +121,9 @@ ID を番号で入れるので、この DB には、あとからアプリで販�
 - NFR-P-06（3 秒以内）と目安（1.5 秒）に収まるので、索引は足さない。
 - 100 万件の 1 か月は、1 回が 1.5 秒を超えた。件数が見込みを大きく超える場合は、手順書の確認で早めに気づく。
 - 使い捨てのコンテナと中身は消した。
+
+## この値で言えること、言えないこと
+
+- 時間は、期間の長さではなく、`売上データ` の総行数でほぼ決まる（索引がないので全部を読む。37 万件から 100 万件で、ほぼ 2 倍）。100 万件では 1 回が 1.5 秒を超えたので、余裕は小さい。実行計画は、今回は取っていない。
+- データは均一で、次の点が実際より軽い：1 販売に明細 1 行、赤伝・後入力がない、全部が直営小売、顧客ごとの件数がほぼ同じ、12 月の件数の山がない。卸売・EC が同じ表に入ると、総行数が増える。
+- 開発機で、DB とアプリが同じ機械、1 人で使い、キャッシュが温まった状態の値。朝一番の表示や、同時に使う場合は測っていない。

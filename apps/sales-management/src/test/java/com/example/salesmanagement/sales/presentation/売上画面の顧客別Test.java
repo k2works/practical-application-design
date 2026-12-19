@@ -341,7 +341,7 @@ class 売上画面の顧客別Test {
 
         mockMvc.perform(get("/sales-dashboard").param("unit", "day").param("date", 日))
                 .andExpect(status().isOk())
-                .andExpect(content().string(Matchers.not(Matchers.containsString(歳暮の一言))))
+                .andExpect(content().string(Matchers.not(Matchers.containsString("data-season="))))
                 .andExpect(content().string(Matchers.not(Matchers.containsString("data-note="))));
     }
 
@@ -352,7 +352,7 @@ class 売上画面の顧客別Test {
 
         mockMvc.perform(get("/sales-dashboard").param("unit", "day").param("date", 日.toString()))
                 .andExpect(content().string(Matchers.containsString("data-note=\"repeat\"")))
-                .andExpect(content().string(Matchers.not(Matchers.containsString(歳暮の一言))));
+                .andExpect(content().string(Matchers.not(Matchers.containsString("data-season="))));
     }
 
     private String 顧客を登録する(String 氏名) {

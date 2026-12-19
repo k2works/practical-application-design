@@ -4,7 +4,7 @@ title: "IT19 Bolt 計画 - 歳暮の一言の直しと表示時間の測定（US
 description: "IT19（2027-10-21〜11-03）で、前の年の 12 月の記録がないときは歳暮の一言でそれを案内しないようにし、売上画面 1 回分の表示時間を 5 年分の件数で測る。スキーマ・外部連携の変更はない。"
 tags: [plan, iteration, bolt]
 status: stable
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-19T00:42:13Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-19T00:56:39Z }
 sources:
   - id: release-plan
     resource: /development/release_plan.md
@@ -94,7 +94,7 @@ class 集計期間 <<既存・IT5>> {
 }
 class 記録の開始日 <<既存・IT18>> {
   日付
-  前の年の12月がそろうか(集計期間) <<新規>>
+  前の年の十二月がそろうか(集計期間) <<新規>>
 }
 記録の開始日 ..> 集計期間
 @enduml
