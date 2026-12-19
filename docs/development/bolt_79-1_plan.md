@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 79-1 ステップ計画 - 歳暮の一言の直し（IT18 P1）"
 description: "IT19 の Bolt 79-1。前の年の 12 月が 1 日から記録されていないときは、歳暮の一言でそれを案内しない。12 月のキャプチャに大口の注文を足す。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-19T00:42:13Z }
 sources:
   - id: iteration-plan-19
@@ -12,6 +12,8 @@ sources:
   - id: review-18
     resource: /review/sales-management_it18_review_20261218.md
     title: "IT18 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-19T01:51:17Z }
 ---
 
 # Bolt 79-1 ステップ計画 - 歳暮の一言の直し

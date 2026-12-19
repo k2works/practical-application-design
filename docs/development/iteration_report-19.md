@@ -3,7 +3,7 @@ type: Report
 title: "IT19 完了報告書 - 歳暮の一言の直しと表示時間の測定"
 description: "IT19（Bolt 79-1・80-1）の達成状況、品質の指標、レビューの結果、計画との差、残っている課題。"
 tags: [report, it19]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-19T01:01:08Z }
 sources:
   - id: iteration-plan-19
@@ -12,6 +12,8 @@ sources:
   - id: it19-review
     resource: /review/sales-management_it19_review_20261219.md
     title: "IT19 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-19T01:51:17Z }
 ---
 
 # IT19 完了報告書 - 歳暮の一言の直しと表示時間の測定

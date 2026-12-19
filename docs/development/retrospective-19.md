@@ -3,7 +3,7 @@ type: Report
 title: "IT19 ふりかえり"
 description: "IT19（歳暮の一言の直しと表示時間の測定）の Keep・Problem・Try と、次への引き継ぎ。"
 tags: [retrospective, it19]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-19T00:56:44Z }
 sources:
   - id: iteration-plan-19
@@ -12,6 +12,8 @@ sources:
   - id: it19-review
     resource: /review/sales-management_it19_review_20261219.md
     title: "IT19 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-19T01:51:17Z }
 ---
 
 # IT19 ふりかえり

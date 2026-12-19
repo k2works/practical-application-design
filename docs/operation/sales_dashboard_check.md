@@ -11,6 +11,7 @@ sources:
     title: "データモデル設計 9 章"
 verified:
   - { by: human:k2works, at: 2026-12-18T11:51:43Z }
+  - { by: human:k2works, at: 2026-12-19T01:51:17Z }
 ---
 
 # 売上ダッシュボードの表示時間の確認手順

@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 80-1 ステップ計画 - 売上画面の表示時間の測定"
 description: "IT19 の Bolt 80-1。5 年分の件数を入れた PostgreSQL にアプリをつなぎ、売上画面 1 回分の表示時間を測る。データを作る SQL を残す。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-19T00:56:39Z }
 sources:
   - id: iteration-plan-19
@@ -12,6 +12,8 @@ sources:
   - id: review-18
     resource: /review/sales-management_it18_review_20261218.md
     title: "IT18 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-19T01:51:17Z }
 ---
 
 # Bolt 80-1 ステップ計画 - 表示時間の測定
