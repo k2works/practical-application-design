@@ -3,8 +3,8 @@ type: Plan
 title: "IT19 Bolt 計画 - 歳暮の一言の直しと表示時間の測定（US-21）"
 description: "IT19（2027-10-21〜11-03）で、前の年の 12 月の記録がないときは歳暮の一言でそれを案内しないようにし、売上画面 1 回分の表示時間を 5 年分の件数で測る。スキーマ・外部連携の変更はない。"
 tags: [plan, iteration, bolt]
-status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-19T00:24:14Z }
+status: stable
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-19T00:42:13Z }
 sources:
   - id: release-plan
     resource: /development/release_plan.md
@@ -18,11 +18,13 @@ sources:
   - id: report-18
     resource: /development/iteration_report-18.md
     title: "IT18 完了報告書"
+verified:
+  - { by: human:k2works, at: 2026-12-19T00:42:13Z }
 ---
 
 # IT19 Bolt 計画 - 歳暮の一言の直しと表示時間の測定
 
-2026-12-19 に、AI が作った案です。範囲（「歳暮の一言と測定」）は、同日、開発者が選びました。計画の承認は、まだです。
+2026-12-19 に、AI が作った案です。範囲（「歳暮の一言と測定」）は、同日、開発者が選びました。同日、開発者がこの計画を承認しました。D1 と D2 は推奨のとおりです。
 
 ## ゴール
 

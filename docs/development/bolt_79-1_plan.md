@@ -4,7 +4,7 @@ title: "Bolt 79-1 ステップ計画 - 歳暮の一言の直し（IT18 P1）"
 description: "IT19 の Bolt 79-1。前の年の 12 月が 1 日から記録されていないときは、歳暮の一言でそれを案内しない。12 月のキャプチャに大口の注文を足す。"
 tags: [plan, bolt]
 status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-19T00:36:54Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-19T00:42:13Z }
 sources:
   - id: iteration-plan-19
     resource: /development/iteration_plan-19.md
@@ -20,7 +20,7 @@ sources:
 
 専務が、記録のない月を見るように案内されない。
 
-## 決め（D1。推奨のまま着手。開発者の承認はまだ）
+## 決め（D1。2026-12-19、開発者が承認）
 
 | 条件（12 月を含み、表に行がある） | 文 |
 | :--- | :--- |
