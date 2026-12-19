@@ -3,7 +3,7 @@ type: Report
 title: "IT20 ふりかえり"
 description: "IT20（ギフトセット構成の登録、US-05）の Keep・Problem・Try と、次への引き継ぎ。"
 tags: [retrospective, it20]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-19T09:30:55Z }
 sources:
   - id: iteration-plan-20
@@ -12,6 +12,8 @@ sources:
   - id: it20-review
     resource: /review/sales-management_it20_review_20261219.md
     title: "IT20 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-19T10:13:19Z }
 ---
 
 # IT20 ふりかえり

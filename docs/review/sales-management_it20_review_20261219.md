@@ -3,12 +3,14 @@ type: Report
 title: "IT20 コードレビュー - ギフトセット構成の登録"
 description: "IT20（Bolt 81-1〜83-1）の 5 視点のレビューの統合結果と、対応の方針。"
 tags: [review, it20]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-19T09:30:55Z }
 sources:
   - id: iteration-plan-20
     resource: /development/iteration_plan-20.md
     title: "IT20 Bolt 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-19T10:13:19Z }
 ---
 
 # IT20 コードレビュー

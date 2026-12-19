@@ -3,7 +3,7 @@ type: Report
 title: "IT20 完了報告書 - ギフトセット構成の登録"
 description: "IT20（Bolt 81-1〜83-1）の達成状況、品質の指標、レビューの結果、計画との差、残っている課題。"
 tags: [report, it20]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-19T09:30:55Z }
 sources:
   - id: iteration-plan-20
@@ -12,6 +12,8 @@ sources:
   - id: it20-review
     resource: /review/sales-management_it20_review_20261219.md
     title: "IT20 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-19T10:13:20Z }
 ---
 
 # IT20 完了報告書 - ギフトセット構成の登録

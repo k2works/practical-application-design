@@ -20,6 +20,7 @@ sources:
     title: "データモデル設計"
 verified:
   - { by: human:k2works, at: 2026-12-19T02:10:38Z }
+  - { by: human:k2works, at: 2026-12-19T10:13:20Z }
 ---
 
 # IT20 Bolt 計画 - ギフトセット構成の登録
