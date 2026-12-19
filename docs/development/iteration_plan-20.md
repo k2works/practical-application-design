@@ -3,8 +3,8 @@ type: Plan
 title: "IT20 Bolt 計画 - ギフトセット構成の登録（US-05）"
 description: "IT20（2027-11-04〜11-17）で、専務がギフトセットと構成商品を登録でき、温度帯が自動で決まり、販売が当時の構成の版を残すようにする。表を 2 つ足すので、スキーマ変更の承認が要る。"
 tags: [plan, iteration, bolt]
-status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-19T02:02:01Z }
+status: stable
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-19T02:10:38Z }
 sources:
   - id: release-plan
     resource: /development/release_plan.md
@@ -18,11 +18,13 @@ sources:
   - id: data-model
     resource: /design/data-model.md
     title: "データモデル設計"
+verified:
+  - { by: human:k2works, at: 2026-12-19T02:10:38Z }
 ---
 
 # IT20 Bolt 計画 - ギフトセット構成の登録
 
-2026-12-19 に、AI が作った案です。範囲（US-05）は、同日、開発者が選びました。計画の承認は、まだです。
+2026-12-19 に、AI が作った案です。範囲（US-05）は、同日、開発者が選びました。同日、開発者が D1〜D5 の推奨どおりで承認しました。
 
 これまでの計画では、US-05 は専務の回答（Q26）と導入後の要望を待つとしていました。今回は、開発者の判断で先に作ります。Q26（「ギフトを送った実績」の数え方）の答えが変わっても、この IT の範囲は変わりません。
 
