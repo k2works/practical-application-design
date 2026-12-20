@@ -3,8 +3,8 @@ type: Report
 title: "IT21 完了報告書 - 商品の CSV 一括登録"
 description: "IT21（Bolt 84-1〜86-1）の達成状況、品質の指標、レビューの結果、計画との差、残っている課題。"
 tags: [report, it21]
-status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-19T12:47:19Z }
+status: stable
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-20T07:16:35Z }
 sources:
   - id: iteration-plan-21
     resource: /development/iteration_plan-21.md
@@ -12,6 +12,8 @@ sources:
   - id: it21-review
     resource: /review/sales-management_it21_review_20261219.md
     title: "IT21 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-20T07:16:35Z }
 ---
 
 # IT21 完了報告書 - 商品の CSV 一括登録
@@ -63,4 +65,4 @@ sources:
 - 専務の判断：Q21〜Q47 と、ギフトセットの扱い、CSV の価格の書き方、同じ名前の規格違い、区分と温度帯の組み合わせ。
 - 開発者の判断：二度押しの防止、監査の備考の区別、画面の提案。
 - 人の作業：確認用の一覧を専務に渡す（T74）、IDE での案内のテスト（T75）、実機の確認・訓練、実際の商品の表での読み込みの確認。
-- GitHub：US-06 の Issue とマイルストーン 21 のクローズは、確認を受けてから行う。
+- GitHub：US-06 の Issue #8 とマイルストーン 21 は、確認を受けて閉じる（2026-12-20）。

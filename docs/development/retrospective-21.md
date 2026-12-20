@@ -3,7 +3,7 @@ type: Report
 title: "IT21 ふりかえり"
 description: "IT21（商品の CSV 一括登録、US-06）の Keep・Problem・Try と、次への引き継ぎ。"
 tags: [retrospective, it21]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-19T12:47:19Z }
 sources:
   - id: iteration-plan-21
@@ -12,6 +12,8 @@ sources:
   - id: it21-review
     resource: /review/sales-management_it21_review_20261219.md
     title: "IT21 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-20T07:16:34Z }
 ---
 
 # IT21 ふりかえり

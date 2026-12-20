@@ -17,6 +17,7 @@ sources:
     title: "IT20 ふりかえり"
 verified:
   - { by: human:k2works, at: 2026-12-19T11:13:36Z }
+  - { by: human:k2works, at: 2026-12-20T07:16:34Z }
 ---
 
 # IT21 Bolt 計画 - 商品の CSV 一括登録（US-06）

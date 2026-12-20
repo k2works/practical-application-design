@@ -3,12 +3,14 @@ type: Plan
 title: "Bolt 85-1 ステップ計画 - 誤りの行の一覧と、登録の仕方の選択"
 description: "IT21 の Bolt 85-1。誤りの行を行番号と理由で一覧し、全件中止と誤りの行以外の登録を選べるようにする。同じ商品名は誤りにする。"
 tags: [plan, bolt, it21]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-19T11:46:29Z }
 sources:
   - id: iteration-plan-21
     resource: /development/iteration_plan-21.md
     title: "IT21 Bolt 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-20T07:16:34Z }
 ---
 
 # Bolt 85-1 ステップ計画

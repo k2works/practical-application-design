@@ -3,12 +3,14 @@ type: Report
 title: "IT21 コードレビュー - 商品の CSV 一括登録"
 description: "IT21（Bolt 84-1〜86-1）の 5 視点のレビューの統合結果と、対応の方針。"
 tags: [review, it21]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-19T12:47:19Z }
 sources:
   - id: iteration-plan-21
     resource: /development/iteration_plan-21.md
     title: "IT21 Bolt 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-20T07:16:34Z }
 ---
 
 # IT21 コードレビュー

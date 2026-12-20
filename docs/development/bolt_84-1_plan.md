@@ -3,12 +3,14 @@ type: Plan
 title: "Bolt 84-1 ステップ計画 - CSV を読み込んで商品を登録する"
 description: "IT21 の Bolt 84-1。画面で CSV を選び、全部の行が正しければ直営小売の商品として登録して件数を出す。文字コードと上限を含む。"
 tags: [plan, bolt, it21]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-19T11:33:12Z }
 sources:
   - id: iteration-plan-21
     resource: /development/iteration_plan-21.md
     title: "IT21 Bolt 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-20T07:16:33Z }
 ---
 
 # Bolt 84-1 ステップ計画

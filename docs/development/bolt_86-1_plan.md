@@ -3,12 +3,14 @@ type: Plan
 title: "Bolt 86-1 ステップ計画 - ひな形の CSV とマニュアル"
 description: "IT21 の Bolt 86-1。見出しだけのひな形の CSV を取り出せるようにし、マニュアルと画面の画像、設計文書を合わせる。"
 tags: [plan, bolt, it21]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-19T12:07:19Z }
 sources:
   - id: iteration-plan-21
     resource: /development/iteration_plan-21.md
     title: "IT21 Bolt 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-20T07:16:34Z }
 ---
 
 # Bolt 86-1 ステップ計画
