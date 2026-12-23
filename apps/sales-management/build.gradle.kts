@@ -40,6 +40,13 @@ dependencies {
     implementation(libs.jmolecules.onion)
     runtimeOnly(libs.postgresql)
 
+    // Spring Boot が選ぶ Tomcat 11.0.27 に、重大な脆弱性（GHSA-hjgg-fgrg-v37h）がある。修正版まで上げる。Spring Boot の更新で追い付いたら外す。
+    constraints {
+        implementation("org.apache.tomcat.embed:tomcat-embed-core:11.0.29")
+        implementation("org.apache.tomcat.embed:tomcat-embed-el:11.0.29")
+        implementation("org.apache.tomcat.embed:tomcat-embed-websocket:11.0.29")
+    }
+
     // 手元の bootRun で、変更を反映して再起動する。bootJar にもイメージにも入らない。
     developmentOnly(platform(SpringBootPlugin.BOM_COORDINATES))
     developmentOnly(libs.spring.boot.devtools)
