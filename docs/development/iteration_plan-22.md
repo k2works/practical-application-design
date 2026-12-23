@@ -4,7 +4,7 @@ title: "IT22 Bolt 計画 - IT21 の持ち越しの返済（一括登録の二度
 description: "IT22（2027-12-02〜12-15）で、IT21 のレビューの持ち越しを返す。新しいストーリーは入れない。スキーマと外部ライブラリは変えない。"
 tags: [plan, iteration, it22]
 status: stable
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-23T00:44:26Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-23T03:42:35Z }
 sources:
   - id: retrospective-21
     resource: /development/retrospective-21.md
@@ -83,7 +83,7 @@ verified:
 title IT22 のドメインモデル（差分）
 class 商品区分 <<既存>> {
   単品で登録する()
-  単品として登録できない理由() <<新規>>
+  単品で登録できない理由() <<新規>>
 }
 class 商品の登録 <<既存・応用層>> {
   登録する(内容, 単価)
@@ -126,8 +126,14 @@ I --> I : 読み込む（POST。送るとボタンが無効になる）
 
 ## 完了条件（Definition of Done）
 
-- [ ] 返した持ち越し 3 件を、それぞれテストで確かめた
-- [ ] 二度押しの動きを、実ブラウザーの E2E で確かめた
-- [ ] `check`・`e2eTest`・`postgresTest`・`manualCapture`・`guidedTour` が成功し、SonarQube の Quality Gate が PASS
-- [ ] マニュアルと設計文書が実装と一致した
-- [ ] レビュー・ふりかえり・完了報告書を作り、OKF ERROR 0
+- [x] 返した持ち越し 3 件を、それぞれテストで確かめた
+- [x] 二度押しの動きを、実ブラウザーの E2E で確かめた
+- [x] `check`・`e2eTest`・`postgresTest`・`manualCapture`・`guidedTour` が成功し、SonarQube の Quality Gate が PASS
+- [x] マニュアルと設計文書が実装と一致した
+- [x] レビュー・ふりかえり・完了報告書を作り、OKF ERROR 0
+
+## 実績
+
+- Bolt 87-1、88-1 を、計画どおりに終えた（0 SP）。レビューの対応で、`pageshow` の復元と、続けて押したときの送信の回数の E2E を足した。
+- 計画にない作業：Tomcat の重大な脆弱性（GHSA-hjgg-fgrg-v37h）に対応して、11.0.29 に上げた。CI の `依存の脆弱性の検査` が赤になったため。
+- 計画の変更：二度押しの E2E は、送信を止める作りが固まったので、画面側の処理のあとで止める作りにした（[Bolt 87-1](bolt_87-1_plan.md)）。

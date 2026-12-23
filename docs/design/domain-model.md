@@ -4,7 +4,7 @@ title: "ドメインモデル設計 - B 社 販売管理システム"
 description: "B 社 販売管理システムの Phase 1（商品・顧客・店頭販売・提案と案内・売上・利用者と監査）のドメインモデル。ユビキタス言語、コトを軸にした集約、値オブジェクト、区分オブジェクト、Rule と Policy、リポジトリのインターフェースを、オブジェクト指向開発ガイドに沿って定める。"
 tags: [design, domain-model, object-oriented]
 status: stable
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-19T12:47:14Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-23T03:42:35Z }
 sources:
   - id: requirements
     resource: /requirements/requirements_definition.md
@@ -311,7 +311,7 @@ package "コト" #lightyellow {
   半調理品   個数売り   冷蔵、冷凍   可  
   ギフトセット   個数売り（セット）   構成商品から決まる   —  
 
-「総菜に計量売りは選べない、総菜は常温のみ」（US-01）の判断は、商品区分が持ちます。商品登録の側に `if` を書きません。
+「総菜に計量売りは選べない、総菜は常温のみ」（US-01）の判断は、商品区分が持ちます。商品登録の側に `if` を書きません。単品として登録できない区分（ギフトセット）の理由も、商品区分が `単品で登録できない理由()` で言います（画面の登録と CSV の一括登録が、同じ理由を返します）。
 
 ### 7.2 販売単位
 
@@ -538,6 +538,7 @@ enum 商品区分 {
   + 選べる販売単位() : 販売単位[]
   + 選べる温度帯() : 温度帯[]
   + 構成商品になれるか() : boolean
+  + 単品で登録できない理由() : Optional<String>
 }
 enum 販売単位 {
   計量売り / 個数売り / 仕様売り

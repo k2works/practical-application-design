@@ -4,7 +4,7 @@ title: "リリース計画 - B 社 販売管理システム Phase 1（MVP）"
 description: "Phase 1（US-01〜26）を 7 つの Unit に分け、ウォーキングスケルトンを先頭にした 5 回のイテレーションとリリース準備で、2027-04-23 の MVP リリースを目指す計画案。Phase 0 は 2026-12〜2027-01。"
 tags: [plan, release, phase1]
 status: stable
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-23T00:44:26Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-23T03:42:35Z }
 sources:
   - id: user-story
     resource: /requirements/user_story.md
@@ -230,7 +230,7 @@ gantt
 | IT19 | 0 | — | US-21 の返済 | 完了（[Bolt 計画](iteration_plan-19.md)、[完了報告書](iteration_report-19.md)。2026-12-19 承認） |
 | IT20 | 5 | — | US-05 | 完了（[Bolt 計画](iteration_plan-20.md)、[完了報告書](iteration_report-20.md)。2026-12-19 承認） |
 | IT21 | 3 | — | US-06 | 完了（[Bolt 計画](iteration_plan-21.md)、[完了報告書](iteration_report-21.md)） |
-| IT22 | 0 | — | （新しいストーリーなし） | 計画（[Bolt 計画](iteration_plan-22.md)） |
+| IT22 | 0 | — | （新しいストーリーなし） | 完了（[Bolt 計画](iteration_plan-22.md)、[完了報告書](iteration_report-22.md)） |
 
 - ストーリーは、Must の 18 件がすべて完了しました。Should は 6 件のうち 5 件が完了し、US-18（案内の送信と記録）が残っています。Could の US-06・15 は未着手です。後入力の US-47 は、追加して完了しました。件数は、GitHub の Issue の開閉で数えています。
 - IT1 の 8 SP は一部実装の分で、後の IT と重ねて数えています。ベロシティの基準には使いません。
