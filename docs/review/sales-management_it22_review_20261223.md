@@ -3,12 +3,14 @@ type: Report
 title: "IT22 コードレビュー - 一括登録の二度押しと監査"
 description: "IT22（Bolt 87-1、88-1）の 5 視点のレビューの統合結果と、対応の方針。"
 tags: [review, it22]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-23T03:42:35Z }
 sources:
   - id: iteration-plan-22
     resource: /development/iteration_plan-22.md
     title: "IT22 Bolt 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-23T03:50:03Z }
 ---
 
 # IT22 コードレビュー

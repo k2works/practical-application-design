@@ -17,6 +17,7 @@ sources:
     title: "UI 設計"
 verified:
   - { by: human:k2works, at: 2026-12-23T00:44:25Z }
+  - { by: human:k2works, at: 2026-12-23T03:50:02Z }
 ---
 
 # IT22 Bolt 計画 - IT21 の持ち越しの返済

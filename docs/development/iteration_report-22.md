@@ -3,7 +3,7 @@ type: Report
 title: "IT22 完了報告書 - IT21 の持ち越しの返済"
 description: "IT22（Bolt 87-1、88-1）の達成状況、品質の指標、レビューの結果、計画との差、残っている課題。"
 tags: [report, it22]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-23T03:42:35Z }
 sources:
   - id: iteration-plan-22
@@ -12,6 +12,8 @@ sources:
   - id: it22-review
     resource: /review/sales-management_it22_review_20261223.md
     title: "IT22 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-23T03:50:03Z }
 ---
 
 # IT22 完了報告書 - IT21 の持ち越しの返済

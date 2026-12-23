@@ -11,6 +11,7 @@ sources:
     title: "IT22 Bolt 計画"
 verified:
   - { by: human:k2works, at: 2026-12-23T00:44:26Z }
+  - { by: human:k2works, at: 2026-12-23T03:50:02Z }
 ---
 
 # Bolt 88-1 ステップ計画
