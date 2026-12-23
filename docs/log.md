@@ -1,5 +1,18 @@
 # Docs Update Log
 
+## 2026-12-23
+* **Update**: [iteration_plan-22](/development/iteration_plan-22.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [bolt_88-1_plan](/development/bolt_88-1_plan.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [bolt_87-1_plan](/development/bolt_87-1_plan.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [release_plan](/development/release_plan.md) を更新（claude-code/claude-sonnet-5-5）
+* **Verification**: [bolt_88-1_plan](/development/bolt_88-1_plan.md) を human:k2works が検証
+* **Verification**: [bolt_87-1_plan](/development/bolt_87-1_plan.md) を human:k2works が検証
+* **Verification**: [iteration_plan-22](/development/iteration_plan-22.md) を human:k2works が検証
+* **Update**: [iteration_plan-22](/development/iteration_plan-22.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [bolt_88-1_plan](/development/bolt_88-1_plan.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [bolt_87-1_plan](/development/bolt_87-1_plan.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [release_plan](/development/release_plan.md) を更新（claude-code/claude-sonnet-5-5）
+
 ## 2026-12-20
 * **Update**: [release_plan](/development/release_plan.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [iteration_report-21](/development/iteration_report-21.md) を更新（claude-code/claude-sonnet-5-5）
