@@ -3,7 +3,7 @@ type: Report
 title: "Phase 1（MVP）実装完了報告書 - B 社 販売管理システム（リリース前）"
 description: "Phase 1 の実装（IT1〜IT22）の達成状況、品質、コミットの内訳、残っている判断と導入の作業。リリースのタグはまだ打っていない。"
 tags: [report, release, phase1]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-23T06:37:44Z }
 sources:
   - id: release-plan
@@ -12,6 +12,8 @@ sources:
   - id: iteration-report-22
     resource: /development/iteration_report-22.md
     title: "IT22 完了報告書"
+verified:
+  - { by: human:k2works, at: 2026-12-23T08:21:34Z }
 ---
 
 # Phase 1（MVP）実装完了報告書 - リリース前
