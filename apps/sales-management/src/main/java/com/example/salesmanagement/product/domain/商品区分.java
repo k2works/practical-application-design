@@ -1,6 +1,7 @@
 package com.example.salesmanagement.product.domain;
 
 import com.example.salesmanagement.shared.販売単位;
+import java.util.Optional;
 import java.util.Set;
 import org.jmolecules.ddd.annotation.ValueObject;
 
@@ -52,6 +53,13 @@ public enum 商品区分 {
     /** 画面の商品登録で選べる区分。ギフトセットは構成の画面で作る。 */
     public boolean 単品で登録する() {
         return this != ギフトセット;
+    }
+
+    /** 単品として登録できないときの理由。登録できるなら空。 */
+    public Optional<String> 単品で登録できない理由() {
+        return Optional.of(this)
+                .filter(区分 -> !区分.単品で登録する())
+                .map(区分 -> 区分.name() + "は単品として登録できません");
     }
 
     /** ギフトセットに詰められるのは、加工品と半調理品だけ（US-05）。 */

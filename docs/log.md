@@ -1,6 +1,9 @@
 # Docs Update Log
 
 ## 2026-12-23
+* **Update**: [付録B-トラブルシューティング](/manual/付録B-トラブルシューティング.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [10-監査ログ](/manual/10-監査ログ.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [bolt_88-1_plan](/development/bolt_88-1_plan.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [02-商品の管理](/manual/02-商品の管理.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [bolt_87-1_plan](/development/bolt_87-1_plan.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [ui_design](/design/ui_design.md) を更新（claude-code/claude-sonnet-5-5）

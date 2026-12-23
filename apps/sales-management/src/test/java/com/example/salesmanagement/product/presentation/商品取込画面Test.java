@@ -74,8 +74,8 @@ class 商品取込画面Test {
         assertThat(jdbc.queryForObject("SELECT \"規格\" || ' ' || CAST(\"標準原価\" AS INTEGER) FROM \"商品マスタ\""
                 + " WHERE \"商品名\" = ?", String.class, "ハム" + 印)).isEqualTo("200g 500");
         assertThat(jdbc.queryForList("SELECT \"備考\" FROM \"監査ログデータ\" WHERE \"備考\" LIKE ?",
-                String.class, "商品名: ハム" + 印 + "%"))
-                .containsExactly("商品名: ハム" + 印 + "、店頭の単価: 1200 円");
+                String.class, "%商品名: ハム" + 印 + "、%"))
+                .containsExactly("CSV 一括登録 2 行目、商品名: ハム" + 印 + "、店頭の単価: 1200 円");
     }
 
     @Test
