@@ -57,9 +57,8 @@ public enum 商品区分 {
 
     /** 単品として登録できないときの理由。登録できるなら空。 */
     public Optional<String> 単品で登録できない理由() {
-        return Optional.of(this)
-                .filter(区分 -> !区分.単品で登録する())
-                .map(区分 -> 区分.name() + "は単品として登録できません");
+        return 単品で登録する() ? Optional.empty() : Optional.of(name() + "は単品として登録できません");
+
     }
 
     /** ギフトセットに詰められるのは、加工品と半調理品だけ（US-05）。 */
