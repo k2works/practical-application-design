@@ -51,6 +51,7 @@ final class 画面の権限 {
             post("/stock/allocations/**", 操作.引当と出庫),
             get("/stock/productions/new", 操作.補充入庫),
             post("/stock/productions", 操作.補充入庫),
+            get("/stock/inventory", 操作.在庫照会),
             get("/stock/stocktakes/**", 操作.棚卸),
             post("/stock/stocktakes", 操作.棚卸),
             post("/stock/stocktakes/**", 操作.棚卸),

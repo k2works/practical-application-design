@@ -77,6 +77,7 @@ class 認可Test {
             new 要求("POST", "/stock/allocations/ALLOC-1/cancel", "引当と出庫"),
             new 要求("GET", "/stock/productions/new", "補充入庫"),
             new 要求("POST", "/stock/productions", "補充入庫"),
+            new 要求("GET", "/stock/inventory", "在庫照会"),
             new 要求("GET", "/stock/stocktakes/new", "棚卸"),
             new 要求("POST", "/stock/stocktakes", "棚卸"),
             new 要求("GET", "/stock/stocktakes/ST-1", "棚卸"),
@@ -100,15 +101,15 @@ class 認可Test {
 
     private static final List<String> すべての操作 = List.of(
             "店頭販売", "後入力", "販売の取消", "顧客", "提案", "案内", "商品の管理", "売上の参照", "利用者の管理", "監査ログの参照", "入荷の記録",
-            "引当と出庫", "補充入庫", "棚卸");
+            "引当と出庫", "補充入庫", "棚卸", "在庫照会");
 
     private static final java.util.Map<String, Set<String>> 初期の対応 = java.util.Map.of(
             "店舗スタッフ", Set.of("店頭販売", "後入力", "販売の取消", "顧客", "提案", "案内"),
             "EC 担当", Set.of(),
             "卸売営業", Set.of(),
-            "工場", Set.of("入荷の記録", "引当と出庫", "補充入庫", "棚卸"),
+            "工場", Set.of("入荷の記録", "引当と出庫", "補充入庫", "棚卸", "在庫照会"),
             "経理", Set.of(),
-            "経営", Set.of("商品の管理", "売上の参照", "入荷の記録", "引当と出庫", "補充入庫", "棚卸"),
+            "経営", Set.of("商品の管理", "売上の参照", "入荷の記録", "引当と出庫", "補充入庫", "棚卸", "在庫照会"),
             "管理者", Set.copyOf(すべての操作));
 
     @Autowired

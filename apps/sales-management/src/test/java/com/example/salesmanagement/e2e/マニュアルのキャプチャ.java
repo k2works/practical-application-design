@@ -317,6 +317,28 @@ class マニュアルのキャプチャ {
                 "14-stocktake-sheet.png", "14-stocktake-done.png");
     }
 
+    @Test
+    void 在庫照会の画面を撮る() throws Exception {
+        String 冷凍 = 商品を登録する("ロース（照会の見本・冷凍）", 温度帯.冷凍);
+        String 冷蔵 = 商品を登録する("ばら（照会の見本・冷蔵）", 温度帯.冷蔵);
+        入荷を足す(冷凍, "LOT-照会-1", 20, 5, "FACTORY-COLD");
+        入荷を足す(冷凍, "LOT-照会-2", 12, 25, "FACTORY-COLD");
+        入荷を足す(冷凍, "LOT-照会-3", 8, 120, "FACTORY-COLD");
+        入荷を足す(冷蔵, "LOT-照会-4", 6, 3, "FACTORY-COLD");
+        jdbc.update("UPDATE \"入出庫履歴データ\" SET \"移動日時\" = ? WHERE \"在庫ロットID\" IN "
+                + "(SELECT \"ID\" FROM \"在庫ロット\" WHERE \"ロット番号\" IN ('LOT-照会-1', 'LOT-照会-4'))",
+                java.time.LocalDateTime.of(2030, 3, 12, 10, 0));
+        jdbc.update("UPDATE \"入出庫履歴データ\" SET \"移動日時\" = ? WHERE \"在庫ロットID\" IN "
+                + "(SELECT \"ID\" FROM \"在庫ロット\" WHERE \"ロット番号\" IN ('LOT-照会-2', 'LOT-照会-3'))",
+                java.time.LocalDateTime.of(2030, 3, 22, 10, 0));
+        撮る("senmu", page -> {
+            撮影(page, "/stock/inventory", "15-inventory.png");
+            撮影(page, "/stock/inventory?temperature=%E5%86%B7%E5%87%8D&days=30", "15-inventory-filtered.png");
+            撮影(page, "/stock/inventory?days=abc", "15-inventory-error.png");
+        });
+        撮れている("15-inventory.png", "15-inventory-filtered.png", "15-inventory-error.png");
+    }
+
     private String 棚卸の見本を仕込む() {
         String 商品 = 商品を登録する("ロース（棚卸の見本）");
         String 場所 = "MAN-STOCKTAKE";
@@ -529,13 +551,17 @@ class マニュアルのキャプチャ {
     }
 
     private String 商品を登録する(String 名前) {
+        return 商品を登録する(名前, 温度帯.冷蔵);
+    }
+
+    private String 商品を登録する(String 名前, 温度帯 温度) {
         SecurityContextHolder.getContext().setAuthentication(
                 UsernamePasswordAuthenticationToken.authenticated("senmu", "n/a", List.of()));
         try {
             return 商品登録.登録する(
                     new 商品の内容(
                             new 商品名(名前, "よみ"),
-                            new 取扱区分(商品区分.加工品, 販売単位.個数売り, 温度帯.冷蔵),
+                            new 取扱区分(商品区分.加工品, 販売単位.個数売り, 温度),
                             new 税の扱い(税区分.外税, 税率区分.軽減税率, 円未満の丸め方.切り捨て)),
                     new 単価(new 金額(800))).商品コード().値();
         } finally {

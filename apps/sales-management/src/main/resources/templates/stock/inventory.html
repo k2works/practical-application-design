@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>在庫照会 - B 社 販売管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/menu.css}">
+  <style>
+    body { font-family: sans-serif; margin: 0; padding-left: 1rem; padding-right: 1rem; }
+    form.filter label { display: inline-block; margin: 0.5rem 1rem 0.5rem 0; font-size: 1.125rem; }
+    input, select, button { min-height: 3rem; font-size: 1.125rem; box-sizing: border-box; max-width: 100%; }
+    input[type="text"] { width: 9rem; }
+    .error { color: #a40000; font-weight: bold; }
+    table { border-collapse: collapse; margin-bottom: 1.5rem; }
+    th, td { border: 1px solid #888; padding: 0.5rem; text-align: left; }
+    td.num { text-align: right; }
+    .expired { color: #a40000; font-weight: bold; }
+    .soon { background: #fff3cd; }
+  </style></head>
+<body>
+  <header th:replace="~{security/menu :: menu}"></header>
+  <main>
+    <h1>在庫照会</h1>
+    <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
+    <form class="filter" id="inventory-filter-form" th:action="@{/stock/inventory}" method="get">
+      <label>温度帯
+        <select name="temperature">
+          <option value="">すべて</option>
+          <option th:each="t : ${temperatures}" th:value="${t.name()}" th:text="${t.name()}" th:selected="${t.name() == filter.temperature}"></option>
+        </select>
+      </label>
+      <label>在庫区分
+        <select name="category">
+          <option value="">すべて</option>
+          <option th:each="c : ${categories}" th:value="${c.name()}" th:text="${c.name()}" th:selected="${c.name() == filter.category}"></option>
+        </select>
+      </label>
+      <label>商品コード
+        <input type="text" name="product" th:value="${filter.product}">
+      </label>
+      <label>保管場所
+        <select name="location">
+          <option value="">すべて</option>
+          <option th:each="l : ${locations.ロケーション()}" th:value="${l.場所().コード()}" th:text="${l.表示名()}" th:selected="${l.場所().コード() == filter.location}"></option>
+        </select>
+      </label>
+      <label>残日数（以内）
+        <input type="text" inputmode="numeric" name="days" th:value="${filter.days}">
+      </label>
+      <button type="submit">絞り込む</button>
+    </form>
+
+    <h2>在庫</h2>
+    <p th:if="${inventory.空() and error == null}">該当する在庫はありません</p>
+    <table th:unless="${inventory.空()}">
+      <thead>
+        <tr><th>商品</th><th>ロット</th><th>保管場所</th><th>温度帯</th><th>区分</th><th>期限</th><th>残日数</th><th>残数</th></tr>
+      </thead>
+      <tbody>
+        <tr th:each="r : ${inventory.行()}" th:classappend="${r.期限切れ(today)} ? 'expired'">
+          <td th:text="${r.ロット().商品().値()}">PD000001</td>
+          <td th:text="${r.ロット().ロット().値()}">LOT-001</td>
+          <td th:text="${r.場所().コード()}">FACTORY-COLD</td>
+          <td th:text="${r.温度帯()}">冷蔵</td>
+          <td th:text="${r.区分()}">原料</td>
+          <td><span th:text="${r.期限().日()}">2030-04-06</span><span th:if="${r.期限切れ(today)}">（期限切れ）</span></td>
+          <td class="num" th:text="${r.残日数(today)}">5</td>
+          <td class="num" th:text="${r.残数()}">10</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>冷凍在庫の週次推移</h2>
+    <p>各週の日曜の 24 時時点の、冷凍在庫の残数の合計です。</p>
+    <table>
+      <thead><tr><th>週末（日曜）</th><th>残数</th></tr></thead>
+      <tbody>
+        <tr th:each="w : ${frozen.推移().週()}">
+          <td th:text="${w.週末()}">2030-03-31</td>
+          <td class="num" th:text="${w.残数()}">0</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>冷凍在庫の期限別内訳</h2>
+    <table>
+      <thead><tr><th>期限の区分</th><th>残数</th></tr></thead>
+      <tbody>
+        <tr th:each="b : ${frozen.内訳().区分別().行()}">
+          <td th:text="${b.区分().表示名()}">7 日以内</td>
+          <td class="num" th:text="${b.残数()}">0</td>
+        </tr>
+        <tr><th>合計</th><td class="num" th:text="${frozen.内訳().合計()}">0</td></tr>
+      </tbody>
+    </table>
+  </main>
+</body>
+</html>

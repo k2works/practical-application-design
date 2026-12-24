@@ -1,6 +1,18 @@
 # Docs Update Log
 
 ## 2026-12-24
+* **Update**: [15-在庫の照会](/manual/15-在庫の照会.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [bolt_97-3_plan](/development/bolt_97-3_plan.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [付録B-トラブルシューティング](/manual/付録B-トラブルシューティング.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [00-はじめに](/manual/00-はじめに.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [iteration_plan-25](/development/iteration_plan-25.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [ui_design](/design/ui_design.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [15-在庫の照会](/manual/15-在庫の照会.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [bolt_97-3_plan](/development/bolt_97-3_plan.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [付録B-トラブルシューティング](/manual/付録B-トラブルシューティング.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [00-はじめに](/manual/00-はじめに.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [iteration_plan-25](/development/iteration_plan-25.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [ui_design](/design/ui_design.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [bolt_97-2_plan](/development/bolt_97-2_plan.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [iteration_plan-25](/development/iteration_plan-25.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [bolt_97-2_plan](/development/bolt_97-2_plan.md) を更新（claude-code/claude-sonnet-5-5）
