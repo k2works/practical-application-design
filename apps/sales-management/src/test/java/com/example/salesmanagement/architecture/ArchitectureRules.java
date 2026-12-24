@@ -37,7 +37,7 @@ import org.jmolecules.ddd.annotation.ValueObject;
 final class ArchitectureRules {
 
     private static final List<String> CONTEXTS =
-            List.of("product", "customer", "retail", "proposal", "sales", "security");
+            List.of("product", "customer", "retail", "proposal", "sales", "security", "stock");
 
     private static final List<String> LAYERS =
             List.of("domain", "application", "presentation", "datasource");
@@ -121,7 +121,8 @@ final class ArchitectureRules {
      */
     private static final Map<String, List<String>> 許す向き = Map.of(
             "retail", List.of("product", "sales"),
-            "proposal", List.of("product"));
+            "proposal", List.of("product"),
+            "stock", List.of("product"));
 
     static ArchRule コンテキストの依存は決めた向きだけ(String base) {
         return classes()
