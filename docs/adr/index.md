@@ -24,5 +24,6 @@
 | [ADR-016](016-sales-channel-and-slip-reference.md) | 販路を固定せず、売上は伝票種別と伝票番号で元の伝票を指す | 提案中（案） |
 | [ADR-017](017-notice-extraction-reads-purchases-and-customers-through-shared.md) | 案内の抽出は、購買・商品・顧客を shared の窓口で読む | 提案中（案） |
 | [ADR-018](018-gift-recipient-aggregate-root-comparison.md) | ギフト送付先を集約ルートにするかの比較（案） | 提案中（案） |
+| [ADR-019](019-concurrent-allocation-uses-lot-sequence-unique-constraint.md) | 同時の引当は、ロット内連番の一意制約で守る（案） | 提案中（案） |
 
 ADR の作成には `creating-adr` スキルを使用してください。
