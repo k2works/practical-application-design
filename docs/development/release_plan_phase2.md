@@ -4,7 +4,7 @@ title: "リリース計画 - B 社 販売管理システム Phase 2（在庫・�
 description: "Phase 2（US-27〜39）を 3 つの Unit に分け、5 回のイテレーションと導入で進める計画案。EC 基盤と期限の閾値が未決のため、仮定を明記する。日付は Phase 1 と同じく目安。"
 tags: [plan, release, phase2]
 status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T01:39:03Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T08:11:38Z }
 sources:
   - id: user-story
     resource: /requirements/user_story.md
@@ -205,7 +205,7 @@ gantt
 
 | イテレーション | 計画 SP | 実績 SP | 状態 |
 | :--- | :--- | :--- | :--- |
-| IT23 | 5 | — | 計画案（[Bolt 計画](iteration_plan-23.md)）。着手は、この計画の承認と Phase 1 の導入のあと |
+| IT23 | 5 | 5 | 完了（[Bolt 計画](iteration_plan-23.md)、[完了報告書](iteration_report-23.md)）。US-30 を実装し、ADR-016（販路の一般化）を先に済ませた。Phase 2 の Issue は #30〜#42 |
 
 ## 次のステップ
 
