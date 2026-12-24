@@ -1,18 +1,23 @@
 package com.example.salesmanagement.stock.datasource;
 
 import com.example.salesmanagement.shared.採番;
+import com.example.salesmanagement.shared.商品コード;
 import com.example.salesmanagement.shared.操作者の提供;
 import com.example.salesmanagement.shared.業務ルール違反;
 import com.example.salesmanagement.stock.domain.ロット番号;
 import com.example.salesmanagement.stock.domain.同時の更新;
+import com.example.salesmanagement.stock.domain.再送防止の識別子;
 import com.example.salesmanagement.stock.domain.在庫ロット;
 import com.example.salesmanagement.stock.domain.完成入庫;
 import com.example.salesmanagement.stock.domain.完成入庫リポジトリ;
+import com.example.salesmanagement.stock.domain.完成入庫の控え;
 import com.example.salesmanagement.stock.domain.完成入庫番号;
 import com.example.salesmanagement.stock.domain.製造使用の明細;
+import com.example.salesmanagement.stock.domain.製造使用の明細の一覧;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Repository;
 
@@ -48,9 +53,10 @@ public class 完成入庫データソース implements 完成入庫リポジト�
     public void 記録する(完成入庫 完成入庫, 在庫ロット 製品ロット, List<製造使用の明細> 使った原料, LocalDateTime 日時) {
         String ログインID = 操作者.ログインID();
         String 番号 = 完成入庫.番号().値();
-        mapper.完成入庫を登録する(new 完成入庫の行(
-                番号, 完成入庫.商品コード().値(), 完成入庫.完成日(), 完成入庫.数量(), 完成入庫.期限().日()), ログインID);
         try {
+            mapper.完成入庫を登録する(new 完成入庫の行(
+                    番号, 完成入庫.商品コード().値(), 完成入庫.完成日(), 完成入庫.数量(), 完成入庫.期限().日(),
+                    完成入庫.識別子().値()), ログインID);
             製品ロットを記録する(製品ロット, 番号, 日時, ログインID);
             for (製造使用の明細 明細 : 使った原料) {
                 製造使用を記録する(明細, 番号, 日時, ログインID);
@@ -58,6 +64,22 @@ public class 完成入庫データソース implements 完成入庫リポジト�
         } catch (DuplicateKeyException e) {
             throw new 同時の更新(e);
         }
+    }
+
+    @Override
+    public Optional<完成入庫の控え> 識別子で探す(再送防止の識別子 識別子) {
+        if (!識別子.ある()) {
+            return Optional.empty();
+        }
+        return mapper.番号を識別子で探す(識別子.値()).stream().findFirst().map(this::控え);
+    }
+
+    private 完成入庫の控え 控え(String 番号) {
+        ロット番号 ロット = new ロット番号(mapper.製品ロット番号を探す(番号).getFirst());
+        List<製造使用の明細> 原料 = mapper.使った原料を探す(番号).stream()
+                .map(行 -> new 製造使用の明細(new 商品コード(行.商品コード()), new ロット番号(行.ロット番号()), 行.数量()))
+                .toList();
+        return new 完成入庫の控え(new 完成入庫番号(番号), ロット, new 製造使用の明細の一覧(原料));
     }
 
     private void 製品ロットを記録する(在庫ロット ロット, String 完成入庫番号, LocalDateTime 日時, String ログインID) {

@@ -26,4 +26,6 @@ public interface 引当Mapper {
     List<引当の行> 引当を探す(@Param("引当番号") String 引当番号);
 
     List<引当明細の行> 明細を探す(@Param("引当番号") String 引当番号);
+
+    List<String> 引当番号を識別子で探す(@Param("識別子") String 識別子, @Param("商品コード") String 商品コード);
 }

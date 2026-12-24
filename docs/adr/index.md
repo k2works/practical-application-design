@@ -25,5 +25,6 @@
 | [ADR-017](017-notice-extraction-reads-purchases-and-customers-through-shared.md) | 案内の抽出は、購買・商品・顧客を shared の窓口で読む | 提案中（案） |
 | [ADR-018](018-gift-recipient-aggregate-root-comparison.md) | ギフト送付先を集約ルートにするかの比較（案） | 提案中（案） |
 | [ADR-019](019-concurrent-allocation-uses-lot-sequence-unique-constraint.md) | 同時の引当は、ロット内連番の一意制約で守る（案） | 提案中（案） |
+| [ADR-020](020-resubmission-guard-uses-request-token.md) | 確定の二重送信は、画面を開くたびに作る識別子の一意制約で防ぐ（案） | 提案中（案） |
 
 ADR の作成には `creating-adr` スキルを使用してください。

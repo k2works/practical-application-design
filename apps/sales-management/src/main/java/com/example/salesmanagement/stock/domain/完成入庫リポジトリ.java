@@ -3,6 +3,7 @@ package com.example.salesmanagement.stock.domain;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import org.jmolecules.ddd.annotation.Repository;
 
 /**
@@ -22,4 +23,7 @@ public interface 完成入庫リポジトリ {
      * @throws 同時の更新 同時に別の操作が同じロットに書いたとき
      */
     void 記録する(完成入庫 完成入庫, 在庫ロット 製品ロット, List<製造使用の明細> 使った原料, LocalDateTime 日時);
+
+    /** 同じ再送防止の識別子で記録した完成入庫の控え（ADR-020）。無ければ空。 */
+    Optional<完成入庫の控え> 識別子で探す(再送防止の識別子 識別子);
 }

@@ -5,6 +5,7 @@ import com.example.salesmanagement.shared.業務ルール違反;
 import com.example.salesmanagement.stock.application.引当の依頼;
 import com.example.salesmanagement.stock.application.引当の準備;
 import com.example.salesmanagement.stock.application.引当の記録;
+import com.example.salesmanagement.stock.domain.再送防止の識別子;
 import com.example.salesmanagement.stock.domain.呼び出し元;
 import com.example.salesmanagement.stock.domain.引当;
 import com.example.salesmanagement.stock.domain.引当番号;
@@ -115,7 +116,8 @@ public class 引当画面 {
     private 引当の依頼 依頼にする(引当のフォーム フォーム) {
         return new 引当の依頼(
                 new 商品コード(空なら無し(フォーム.product())), 数(フォーム.quantity()),
-                new 呼び出し元(空なら無し(フォーム.purposeType()), 空なら無し(フォーム.purposeNumber()).trim()));
+                new 呼び出し元(空なら無し(フォーム.purposeType()), 空なら無し(フォーム.purposeNumber()).trim()),
+                再送防止の識別子.画面の値(フォーム.requestId()));
     }
 
     private static String 空なら無し(String 値) {

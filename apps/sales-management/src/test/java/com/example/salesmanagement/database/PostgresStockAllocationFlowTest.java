@@ -34,6 +34,7 @@ import com.example.salesmanagement.stock.domain.引当;
 import com.example.salesmanagement.stock.domain.引当リポジトリ;
 import com.example.salesmanagement.stock.domain.引当の状態;
 import com.example.salesmanagement.stock.domain.引当番号;
+import com.example.salesmanagement.stock.domain.再送防止の識別子;
 import com.example.salesmanagement.stock.domain.在庫の動き;
 import com.example.salesmanagement.stock.domain.在庫の残数;
 import com.example.salesmanagement.stock.domain.移動区分;
@@ -180,6 +181,41 @@ class PostgresStockAllocationFlowTest {
                 .satisfies(一つ -> assertThat(一つ.商品コード()).isEqualTo(単品));
         assertThat(引当記録.見込みを作る(ギフト, 20).見込み()).singleElement()
                 .satisfies(一つ -> assertThat(一つ.不足数量()).isEqualTo(40 - 14));
+    }
+
+    @Test
+    void 同じ再送防止の識別子の引当は_二重に届いても1件で_先の結果を返す() {
+        商品コード 単品 = 商品を登録する(商品区分.食肉);
+        入荷する(単品, "LOT-RQ3", 20, 5);
+        引当の依頼 依頼 = new 引当の依頼(単品, 4, 元, 再送防止の識別子.新しく作る());
+
+        var 一回目 = 引当記録.引当を求める(依頼);
+        var 二回目 = 引当記録.引当を求める(依頼);
+
+        assertThat(二回目.引当()).extracting(一つ -> 一つ.番号().値())
+                .containsExactlyElementsOf(一回目.引当().stream().map(一つ -> 一つ.番号().値()).toList());
+        assertThat(引当一覧.候補を探す(単品).候補()).singleElement()
+                .satisfies(候補 -> assertThat(候補.残数().値()).isEqualTo(16));
+        assertThat(引当記録.引当を求める(new 引当の依頼(単品, 4, 元, 再送防止の識別子.新しく作る())).引当())
+                .as("別の識別子は、新しい引当").hasSize(1);
+        assertThat(引当一覧.候補を探す(単品).候補()).singleElement()
+                .satisfies(候補 -> assertThat(候補.残数().値()).isEqualTo(12));
+    }
+
+    @Test
+    void 同じ再送防止の識別子のギフトセットの引当は_二重に届いても構成ごとに1件ずつ() {
+        商品コード 中身 = 商品を登録する(商品区分.加工品);
+        入荷する(中身, "LOT-RQ4", 30, 5);
+        商品コード ギフト = ギフトを登録する(new 構成明細(中身, 2));
+        引当の依頼 依頼 = new 引当の依頼(ギフト, 3, 元, 再送防止の識別子.新しく作る());
+
+        var 一回目 = 引当記録.引当を求める(依頼);
+        var 二回目 = 引当記録.引当を求める(依頼);
+
+        assertThat(二回目.引当()).extracting(一つ -> 一つ.番号().値())
+                .containsExactlyElementsOf(一回目.引当().stream().map(一つ -> 一つ.番号().値()).toList());
+        assertThat(引当一覧.候補を探す(中身).候補()).singleElement()
+                .satisfies(候補 -> assertThat(候補.残数().値()).isEqualTo(24));
     }
 
     @Test

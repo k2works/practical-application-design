@@ -5,6 +5,7 @@ import com.example.salesmanagement.shared.操作者の提供;
 import com.example.salesmanagement.shared.業務ルール違反;
 import com.example.salesmanagement.stock.domain.ロット番号;
 import com.example.salesmanagement.stock.domain.同時の更新;
+import com.example.salesmanagement.stock.domain.再送防止の識別子;
 import com.example.salesmanagement.stock.domain.呼び出し元;
 import com.example.salesmanagement.stock.domain.引当;
 import com.example.salesmanagement.stock.domain.引当リポジトリ;
@@ -55,13 +56,13 @@ public class 引当データソース implements 引当リポジトリ {
     }
 
     @Override
-    public void 記録する(引当 引当, LocalDateTime 日時) {
+    public void 記録する(引当 引当, 再送防止の識別子 識別子, LocalDateTime 日時) {
         String ログインID = 操作者.ログインID();
         String 番号 = 引当.番号().値();
         String 商品 = 引当.商品コード().値();
-        mapper.引当を登録する(
-                new 引当の登録行(番号, 商品, 引当.呼び出し元().種別(), 引当.呼び出し元().番号()), ログインID);
         try {
+            mapper.引当を登録する(new 引当の登録行(
+                    番号, 商品, 引当.呼び出し元().種別(), 引当.呼び出し元().番号(), 識別子.値()), ログインID);
             for (引当明細 明細 : 引当.明細().明細()) {
                 String ロット = 明細.ロット().値();
                 引当の追記行 行 = new 引当の追記行(番号, 商品, ロット, 明細.数量(), 日時);
@@ -73,6 +74,15 @@ public class 引当データソース implements 引当リポジトリ {
         } catch (DuplicateKeyException e) {
             throw new 同時の更新(e);
         }
+    }
+
+    @Override
+    public Optional<引当> 識別子で探す(再送防止の識別子 識別子, 商品コード 商品コード) {
+        if (!識別子.ある()) {
+            return Optional.empty();
+        }
+        return mapper.引当番号を識別子で探す(識別子.値(), 商品コード.値()).stream().findFirst()
+                .flatMap(番号 -> 探す(new 引当番号(番号)));
     }
 
     @Override

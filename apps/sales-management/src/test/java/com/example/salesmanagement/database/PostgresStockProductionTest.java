@@ -24,6 +24,7 @@ import com.example.salesmanagement.stock.application.入荷の入力;
 import com.example.salesmanagement.stock.application.入荷の記録;
 import com.example.salesmanagement.stock.domain.原料の使用;
 import com.example.salesmanagement.stock.domain.原料の使用の一覧;
+import com.example.salesmanagement.stock.domain.再送防止の識別子;
 import com.example.salesmanagement.stock.domain.引当リポジトリ;
 import java.time.LocalDate;
 import java.util.List;
@@ -94,11 +95,11 @@ class PostgresStockProductionTest {
         assertThat(履歴(原料, "製造使用")).containsExactly(
                 Map.of("ロット番号", "LOT-RAW-1", "移動数量", 10), Map.of("ロット番号", "LOT-RAW-2", "移動数量", 4));
         assertThat(jdbc.queryForObject("SELECT \"伝票番号\" FROM \"入出庫履歴データ\" WHERE \"移動区分\" = '製造使用' "
-                + "AND \"移動数量\" = 4", String.class)).isEqualTo(結果.完成入庫().番号().値());
+                + "AND \"移動数量\" = 4", String.class)).isEqualTo(結果.番号().値());
         Map<String, Object> ロット = jdbc.queryForMap("SELECT \"在庫区分\", \"由来の伝票種別\", \"由来の伝票番号\" "
                 + "FROM \"在庫ロット\" WHERE \"商品コード\" = ? AND \"ロット番号\" = 'LOT-P1'", 製品.値());
         assertThat(ロット).containsEntry("在庫区分", "製品").containsEntry("由来の伝票種別", "完成入庫")
-                .containsEntry("由来の伝票番号", 結果.完成入庫().番号().値());
+                .containsEntry("由来の伝票番号", 結果.番号().値());
         assertThat(履歴(製品, "製造入庫")).singleElement().satisfies(行 -> assertThat(行).containsEntry("移動数量", 12));
     }
 
@@ -150,14 +151,14 @@ class PostgresStockProductionTest {
         完成入庫の入力 総菜の入力 = 入力(総菜, 1, "LOT-P5");
         assertThatThrownBy(() -> 完成入庫記録.記録する(総菜の入力))
                 .isInstanceOf(業務ルール違反.class).hasMessageContaining("在庫を管理");
-        完成入庫の入力 場所違いの入力 = new 完成入庫の入力(製品, 1, 今日, "", "NO-SUCH", 原料なし());
+        完成入庫の入力 場所違いの入力 = new 完成入庫の入力(製品, 1, 今日, "", "NO-SUCH", 原料なし(), 再送防止の識別子.なし());
         assertThatThrownBy(() -> 完成入庫記録.記録する(場所違いの入力))
                 .isInstanceOf(業務ルール違反.class).hasMessageContaining("保管場所");
-        var 結果 = 完成入庫記録.記録する(new 完成入庫の入力(製品, 1, 今日, "", "FACTORY-COLD", 原料なし()));
+        var 結果 = 完成入庫記録.記録する(new 完成入庫の入力(製品, 1, 今日, "", "FACTORY-COLD", 原料なし(), 再送防止の識別子.なし()));
 
-        assertThat(結果.在庫ロット().ロット番号().値()).startsWith("LOT-");
+        assertThat(結果.ロット().値()).startsWith("LOT-");
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM \"監査ログデータ\" WHERE \"テーブル名\" = '完成入庫データ' "
-                + "AND \"レコードID\" = ?", Integer.class, 結果.完成入庫().番号().値())).isEqualTo(1);
+                + "AND \"レコードID\" = ?", Integer.class, 結果.番号().値())).isEqualTo(1);
     }
 
     @Test
@@ -186,6 +187,28 @@ class PostgresStockProductionTest {
         assertThat(引当一覧.候補を探す(製品).候補()).hasSize(1);
     }
 
+    @Test
+    void 同じ再送防止の識別子の補充入庫は_二重に届いても1回分だけ記録し_先の結果を返す() {
+        商品コード 原料 = 商品を登録する(商品区分.食肉);
+        商品コード 製品 = 商品を登録する(商品区分.加工品);
+        入荷する(原料, "LOT-RAW-D", 20, 3);
+        完成入庫の入力 元の入力 = 入力(製品, 2, "LOT-PD", new 原料の使用(原料, 5));
+        完成入庫の入力 入力 = new 完成入庫の入力(
+                元の入力.商品コード(), 元の入力.数量(), 元の入力.期限(), 元の入力.ロット番号(), 元の入力.保管場所コード(),
+                元の入力.原料(), 再送防止の識別子.新しく作る());
+
+        var 一回目 = 完成入庫記録.記録する(入力);
+        var 二回目 = 完成入庫記録.記録する(入力);
+
+        assertThat(二回目.番号()).isEqualTo(一回目.番号());
+        assertThat(二回目.ロット().値()).isEqualTo("LOT-PD");
+        assertThat(二回目.使った原料()).isEqualTo(一回目.使った原料());
+        assertThat(引当一覧.候補を探す(原料).候補()).singleElement()
+                .satisfies(候補 -> assertThat(候補.残数().値()).isEqualTo(15));
+        assertThat(引当一覧.候補を探す(製品).候補()).singleElement()
+                .satisfies(候補 -> assertThat(候補.残数().値()).isEqualTo(2));
+    }
+
     private boolean 成功したか(SecurityContext 認証, 完成入庫の入力 入力) {
         SecurityContextHolder.setContext(認証);
         try {
@@ -209,7 +232,8 @@ class PostgresStockProductionTest {
     }
 
     private 完成入庫の入力 入力(商品コード 製品, int 数量, String ロット, 原料の使用... 原料) {
-        return new 完成入庫の入力(製品, 数量, 今日.plusDays(30), ロット, "FACTORY-COLD", new 原料の使用の一覧(List.of(原料)));
+        return new 完成入庫の入力(製品, 数量, 今日.plusDays(30), ロット, "FACTORY-COLD", new 原料の使用の一覧(List.of(原料)),
+                再送防止の識別子.なし());
     }
 
     private void 入荷する(商品コード 商品, String ロット, int 数量, int 期限までの日数) {

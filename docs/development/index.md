@@ -39,7 +39,7 @@
 | IT22 | [Bolt 計画](iteration_plan-22.md)、[Bolt 87-1](bolt_87-1_plan.md)、[Bolt 88-1](bolt_88-1_plan.md) | [ふりかえり](retrospective-22.md) | [完了報告書](iteration_report-22.md) | 完了 |
 | IT23 | [Bolt 計画（案）](iteration_plan-23.md)、[Bolt 89-1](bolt_89-1_plan.md)、[Bolt 89-2](bolt_89-2_plan.md)、[Bolt 90-1](bolt_90-1_plan.md)、[Bolt 90-2](bolt_90-2_plan.md)、[Bolt 91-1](bolt_91-1_plan.md)、[Bolt 91-2](bolt_91-2_plan.md) | [ふりかえり](retrospective-23.md) | [完了報告書](iteration_report-23.md) | 実装完了（push・GitHub 同期・人の確認を待つ） |
 | IT24 | [Bolt 計画（案）](iteration_plan-24.md)、[Bolt 92-1](bolt_92-1_plan.md)、[Bolt 93-1](bolt_93-1_plan.md)、[Bolt 93-2](bolt_93-2_plan.md)、[Bolt 93-3](bolt_93-3_plan.md)、[Bolt 93-4](bolt_93-4_plan.md)、[Bolt 93-5](bolt_93-5_plan.md)、[Bolt 94-1](bolt_94-1_plan.md)、[Bolt 94-2](bolt_94-2_plan.md)、[Bolt 94-3](bolt_94-3_plan.md) | [ふりかえり](retrospective-24.md) | [完了報告書](iteration_report-24.md) | クローズ（2026-12-24 承認） |
-| IT25 | [Bolt 計画（案）](iteration_plan-25.md)、[Bolt 95-1](bolt_95-1_plan.md) | | | 計画案（承認待ち） |
+| IT25 | [Bolt 計画（案）](iteration_plan-25.md)、[Bolt 95-1](bolt_95-1_plan.md)、[Bolt 95-2](bolt_95-2_plan.md) | | | 計画案（承認待ち） |
 | IT16 | [Bolt 計画](iteration_plan-16.md)、[Bolt 69-1](bolt_69-1_plan.md)、[Bolt 69-2](bolt_69-2_plan.md)、[Bolt 70-1](bolt_70-1_plan.md)、[Bolt 71-1](bolt_71-1_plan.md) | [ふりかえり](retrospective-16.md) | [完了報告書](iteration_report-16.md) | クローズ（2026-12-18 承認） |
 | IT15 | [Bolt 計画](iteration_plan-15.md)、[Bolt 66-1](bolt_66-1_plan.md)、[Bolt 66-2](bolt_66-2_plan.md)、[Bolt 67-1](bolt_67-1_plan.md)、[Bolt 68-1](bolt_68-1_plan.md) | [ふりかえり](retrospective-15.md) | [完了報告書](iteration_report-15.md) | クローズ（2026-12-18 承認） |
 | IT14 | [Bolt 計画](iteration_plan-14.md)、[Bolt 63-1](bolt_63-1_plan.md)、[Bolt 63-2](bolt_63-2_plan.md)、[Bolt 64-1](bolt_64-1_plan.md)、[Bolt 65-1](bolt_65-1_plan.md) | [ふりかえり](retrospective-14.md) | [完了報告書](iteration_report-14.md) | クローズ（2026-12-18 承認） |
@@ -214,3 +214,4 @@
 * [Bolt 94-1 計画 - 補充入庫のドメイン・表・応用層](./bolt_94-1_plan.md) - 製造指示なしで、完成品のロットを作り、使った原料を先入先出で製造使用として残す。
 * [Bolt 94-2 計画 - S-16 補充入庫の画面と権限](./bolt_94-2_plan.md) - 製造指示なしで完成品を入庫する画面と、操作「補充入庫」の権限を足す。E2E、マニュアル、設計文書に反映する。
 * [Bolt 94-3 計画 - IT24 レビュー指摘の対応（出庫と取消の競合、引当の内容画面、付録 B）](./bolt_94-3_plan.md) - IT24 の 5 視点レビューで高と判断した指摘に対応する。出庫と取消の二重記録の防止、引当の内容画面の改善、番号から引当を開く入口、監査・残数の式のテスト、付録 B の訂正。
+* [Bolt 95-2 計画 - IT24 の返済 2（確定の二重送信の防止、ADR-020）](./bolt_95-2_plan.md) - 引当と補充入庫の確定の POST が、二重に届いても 1 件だけになるようにする。画面を開くたびに作る再送防止の識別子を、引当データ・完成入庫データに一意制約つきで持つ。

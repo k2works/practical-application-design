@@ -5,9 +5,10 @@ import com.example.salesmanagement.shared.業務ルール違反;
 import com.example.salesmanagement.stock.application.完成入庫の入力;
 import com.example.salesmanagement.stock.application.完成入庫の準備;
 import com.example.salesmanagement.stock.application.完成入庫の記録;
-import com.example.salesmanagement.stock.application.完成入庫の結果;
 import com.example.salesmanagement.stock.domain.原料の使用;
 import com.example.salesmanagement.stock.domain.原料の使用の一覧;
+import com.example.salesmanagement.stock.domain.完成入庫の控え;
+import com.example.salesmanagement.stock.domain.再送防止の識別子;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.List;
@@ -43,10 +44,10 @@ public class 補充入庫画面 {
     @PostMapping
     public String 記録する(@ModelAttribute("input") 補充入庫のフォーム 入力, Model model, RedirectAttributes 転送) {
         try {
-            完成入庫の結果 結果 = 記録.記録する(入力にする(入力));
+            完成入庫の控え 結果 = 記録.記録する(入力にする(入力));
             転送.addFlashAttribute("produced", new 記録した補充入庫(
-                    結果.完成入庫().番号().値(), 結果.在庫ロット().ロット番号().値(),
-                    結果.使った原料().stream().map(明細 -> 明細.ロット().値() + " " + 明細.数量()).toList()));
+                    結果.番号().値(), 結果.ロット().値(),
+                    結果.使った原料().明細().stream().map(明細 -> 明細.ロット().値() + " " + 明細.数量()).toList()));
             return "redirect:/stock/productions/new";
         } catch (業務ルール違反 違反) {
             model.addAttribute("error", 違反.getMessage());
@@ -57,7 +58,8 @@ public class 補充入庫画面 {
     private 完成入庫の入力 入力にする(補充入庫のフォーム フォーム) {
         return new 完成入庫の入力(
                 new 商品コード(空なら無し(フォーム.product())), 数(フォーム.quantity()), 日付(フォーム.expiry()),
-                フォーム.lotNumber(), 空なら無し(フォーム.location()), 原料にする(フォーム));
+                フォーム.lotNumber(), 空なら無し(フォーム.location()), 原料にする(フォーム),
+                再送防止の識別子.画面の値(フォーム.requestId()));
     }
 
     private static 原料の使用の一覧 原料にする(補充入庫のフォーム フォーム) {

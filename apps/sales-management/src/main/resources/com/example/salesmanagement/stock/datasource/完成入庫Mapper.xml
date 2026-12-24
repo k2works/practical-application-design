@@ -3,8 +3,8 @@
 <mapper namespace="com.example.salesmanagement.stock.datasource.完成入庫Mapper">
 
   <insert id="完成入庫を登録する">
-    INSERT INTO "完成入庫データ" ("完成入庫番号", "商品コード", "完成日", "数量", "期限", "作成者", "更新者")
-    VALUES (#{行.番号}, #{行.商品コード}, #{行.完成日}, #{行.数量}, #{行.期限}, #{操作者}, #{操作者})
+    INSERT INTO "完成入庫データ" ("完成入庫番号", "商品コード", "完成日", "数量", "期限", "再送防止の識別子", "作成者", "更新者")
+    VALUES (#{行.番号}, #{行.商品コード}, #{行.完成日}, #{行.数量}, #{行.期限}, #{行.再送防止の識別子}, #{操作者}, #{操作者})
   </insert>
 
   <insert id="製品ロットを登録する">
@@ -36,4 +36,18 @@
       AND (SELECT <include refid="com.example.salesmanagement.stock.datasource.引当Mapper.残数の式"/>
            FROM "入出庫履歴データ" h WHERE h."在庫ロットID" = l."ID") >= #{行.数量}
   </insert>
+  <select id="番号を識別子で探す" resultType="string">
+    SELECT "完成入庫番号" FROM "完成入庫データ" WHERE "再送防止の識別子" = #{識別子}
+  </select>
+
+  <select id="製品ロット番号を探す" resultType="string">
+    SELECT "ロット番号" FROM "在庫ロット" WHERE "由来の伝票種別" = '完成入庫' AND "由来の伝票番号" = #{番号}
+  </select>
+
+  <select id="使った原料を探す" resultType="com.example.salesmanagement.stock.datasource.使った原料の行">
+    SELECT l."商品コード" AS "商品コード", l."ロット番号" AS "ロット番号", h."移動数量" AS "数量"
+    FROM "入出庫履歴データ" h JOIN "在庫ロット" l ON l."ID" = h."在庫ロットID"
+    WHERE h."移動区分" = '製造使用' AND h."伝票番号" = #{番号}
+    ORDER BY h."履歴ID"
+  </select>
 </mapper>
