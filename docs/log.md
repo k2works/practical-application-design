@@ -1,6 +1,8 @@
 # Docs Update Log
 
 ## 2026-12-24
+* **Update**: [bolt_93-3_plan](/development/bolt_93-3_plan.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [iteration_plan-24](/development/iteration_plan-24.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [bolt_93-2_plan](/development/bolt_93-2_plan.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [iteration_plan-24](/development/iteration_plan-24.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [019-concurrent-allocation-uses-lot-sequence-unique-constraint](/adr/019-concurrent-allocation-uses-lot-sequence-unique-constraint.md) を更新（claude-code/claude-sonnet-5-5）
