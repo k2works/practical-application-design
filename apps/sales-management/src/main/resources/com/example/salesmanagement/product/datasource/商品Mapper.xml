@@ -93,16 +93,26 @@
     SELECT count(*) FROM "商品マスタ" WHERE "商品名" = #{名称}
   </select>
 
-  <!-- 管理の一覧。販売終了も含め、各商品の直営小売の最新の単価を 1 行ずつ返す。最大 100 件。 -->
-  <select id="在庫を管理する商品を探す" resultMap="商品の行の対応">
-    SELECT <include refid="商品の列"/>
+  <resultMap id="入荷できる商品の行の対応" type="com.example.salesmanagement.product.datasource.入荷できる商品の行">
+    <constructor>
+      <arg column="商品コード" javaType="java.lang.String"/>
+      <arg column="商品名" javaType="java.lang.String"/>
+      <arg column="温度帯" javaType="java.lang.String"/>
+    </constructor>
+  </resultMap>
+
+  <!-- 入荷の選択肢。店頭の販売単価を結合しない（店頭で売らない原料も入荷する）。販売終了も含む。 -->
+  <select id="入荷できる商品を探す" resultMap="入荷できる商品の行の対応">
+    SELECT p."商品コード" AS 商品コード, p."商品名" AS 商品名, CAST(p."温度帯" AS VARCHAR(10)) AS 温度帯
     FROM "商品マスタ" p
-    JOIN "販路別販売単価" u ON u."商品コード" = p."商品コード" AND u."販路" = CAST('直営小売' AS "販路")
-    WHERE u."適用開始日" = (
-        SELECT max(v."適用開始日") FROM "販路別販売単価" v
-        WHERE v."商品コード" = p."商品コード" AND v."販路" = u."販路")
-      AND p."在庫管理対象区分" = TRUE
+    WHERE p."在庫管理対象区分" = TRUE
     ORDER BY p."商品コード"
+  </select>
+
+  <select id="入荷できる商品をコードで探す" resultMap="入荷できる商品の行の対応">
+    SELECT p."商品コード" AS 商品コード, p."商品名" AS 商品名, CAST(p."温度帯" AS VARCHAR(10)) AS 温度帯
+    FROM "商品マスタ" p
+    WHERE p."商品コード" = #{商品コード} AND p."在庫管理対象区分" = TRUE
   </select>
 
   <select id="名称で探す" resultMap="商品の行の対応">

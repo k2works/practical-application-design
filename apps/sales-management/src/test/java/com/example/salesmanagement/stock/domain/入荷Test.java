@@ -105,4 +105,26 @@ class 入荷Test {
         assertThatThrownBy(() -> new ロット番号(" ")).isInstanceOf(業務ルール違反.class);
         assertThatThrownBy(() -> new 保管場所("")).isInstanceOf(業務ルール違反.class);
     }
-}
+
+    @Test
+    void ロット番号は30文字まで() {
+        assertThat(new ロット番号("L".repeat(30)).値()).hasSize(30);
+        assertThatThrownBy(() -> new ロット番号("L".repeat(31)))
+                .isInstanceOf(業務ルール違反.class).hasMessageContaining("30");
+    }
+
+    @Test
+    void 理由は200文字まで() {
+        var 長い理由 = new 入荷の申込み("SUP-1", new 商品コード("P-1"), 今日, 10, 6, 期限内, "あ".repeat(201));
+        var 番号 = new 入荷番号("N-5");
+        assertThatThrownBy(() -> 入荷.受け付ける(番号, 長い理由, 今日))
+                .isInstanceOf(業務ルール違反.class).hasMessageContaining("200");
+    }
+
+    @Test
+    void 不受領の入荷は期限を持たない() {
+        入荷 記録 = 入荷.受け付ける(new 入荷番号("N-6"),
+                new 入荷の申込み("SUP-1", new 商品コード("P-1"), 今日, 10, 0, 期限内, "期限切れ"), 今日);
+
+        assertThat(記録.期限()).isNull();
+    }}

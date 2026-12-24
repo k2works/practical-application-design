@@ -7,6 +7,7 @@ import com.example.salesmanagement.product.domain.構成明細の一覧;
 import com.example.salesmanagement.product.domain.構成の履歴;
 import com.example.salesmanagement.product.domain.取扱区分;
 import com.example.salesmanagement.product.domain.商品;
+import com.example.salesmanagement.product.domain.入荷できる商品;
 import com.example.salesmanagement.product.domain.入荷できる商品の一覧;
 import com.example.salesmanagement.product.domain.商品の一覧;
 import com.example.salesmanagement.product.domain.商品の内容;
@@ -179,10 +180,20 @@ public class 商品データソース implements 商品リポジトリ {
 
     @Override
     public 入荷できる商品の一覧 入荷できる商品の一覧() {
-        return new 入荷できる商品の一覧(mapper.在庫を管理する商品を探す().stream()
-                .map(商品データソース::検索の商品にする)
-                .flatMap(商品 -> 商品.入荷できる商品().stream())
+        return new 入荷できる商品の一覧(mapper.入荷できる商品を探す().stream()
+                .map(商品データソース::入荷できる商品にする)
                 .toList());
+    }
+
+    @Override
+    public Optional<入荷できる商品> 入荷できる商品を探す(商品コード 商品コード) {
+        return mapper.入荷できる商品をコードで探す(商品コード.値()).stream()
+                .map(商品データソース::入荷できる商品にする)
+                .findFirst();
+    }
+
+    private static 入荷できる商品 入荷できる商品にする(入荷できる商品の行 行) {
+        return new 入荷できる商品(new 商品コード(行.商品コード()), 行.商品名(), 温度帯.valueOf(行.温度帯()));
     }
 
     @Override
