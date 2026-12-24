@@ -6,6 +6,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -28,6 +29,7 @@ import com.example.salesmanagement.stock.application.入荷の記録;
 import com.example.salesmanagement.stock.application.引当の依頼;
 import com.example.salesmanagement.stock.application.引当の記録;
 import com.example.salesmanagement.stock.domain.呼び出し元;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.UUID;
 import org.hamcrest.Matchers;
@@ -136,7 +138,7 @@ class 棚卸画面Test {
                 .andExpect(status().isOk())
                 .andExpect(content().string(Matchers.containsString("動き")))
                 .andExpect(content().string(Matchers.containsString("name=\"bookQty\" value=\"7\"")))
-                .andExpect(content().string(Matchers.containsString("name=\"actual\" value=\"\"")));
+                .andExpect(content().string(Matchers.containsString("の実数\" value=\"\"")));
     }
 
     @Test
@@ -152,7 +154,7 @@ class 棚卸画面Test {
                 .andExpect(content().string(Matchers.containsString("実数")));
         mockMvc.perform(確定(表, 商品, "LOT-V5", "10", 数え("9", "", "")))
                 .andExpect(content().string(Matchers.containsString("理由")))
-                .andExpect(content().string(Matchers.containsString("name=\"actual\" value=\"9\"")));
+                .andExpect(content().string(Matchers.containsString("LOT-V5 の実数\" value=\"9\"")));
         mockMvc.perform(確定(表, 商品, "LOT-V5", "10", 数え("9", "その他", "")))
                 .andExpect(content().string(Matchers.containsString("備考")));
     }
@@ -168,6 +170,37 @@ class 棚卸画面Test {
                 .andExpect(content().string(Matchers.containsString("廃棄")));
     }
 
+    @Test
+    void US33_1c_棚卸表は_数える前の表を印刷用に出し_実数と理由の欄は空にする() throws Exception {
+        String 場所 = 場所を作る();
+        String 商品 = 商品();
+        入荷する(商品, "LOT-V7", 10, 5, 場所);
+        String 表 = 開始する(場所);
+
+        mockMvc.perform(get(表 + "/sheet"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("LOT-V7")))
+                .andExpect(content().string(Matchers.containsString("2030-04-06")))
+                .andExpect(content().string(Matchers.containsString(場所)))
+                .andExpect(content().string(Matchers.not(Matchers.containsString("name=\"actual\""))));
+    }
+
+    @Test
+    void US33_1c_棚卸表は_CSVでも出せる() throws Exception {
+        String 場所 = 場所を作る();
+        String 商品 = 商品();
+        入荷する(商品, "=LOT-V8", 10, 5, 場所);
+        String 表 = 開始する(場所);
+
+        String csv = mockMvc.perform(get(表 + "/sheet.csv"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Type", Matchers.startsWith("text/csv")))
+                .andExpect(header().string("Content-Disposition", Matchers.containsString("stocktake_")))
+                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+
+        assertThat(csv).startsWith("\uFEFF棚卸番号,保管場所,ロット番号,商品コード,期限,帳簿数\r\n")
+                .contains("'=LOT-V8").contains(",2030-04-06,10\r\n");
+    }
     @Test
     void 存在しない棚卸は_理由を出して選ぶ画面に戻す() throws Exception {
         mockMvc.perform(get("/stock/stocktakes/ST-NONE"))

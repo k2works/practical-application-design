@@ -8,9 +8,12 @@ import com.example.salesmanagement.stock.domain.帳簿の行;
 import com.example.salesmanagement.stock.domain.差異理由;
 import com.example.salesmanagement.stock.domain.棚卸の確定;
 import com.example.salesmanagement.stock.domain.棚卸明細;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.IntStream;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -70,6 +73,30 @@ public class 棚卸画面 {
         } catch (業務ルール違反 違反) {
             model.addAttribute(エラー, 違反.getMessage());
             return 表を出す(番号, 入力, model);
+        }
+    }
+
+    @GetMapping("/{number}/sheet")
+    public String 棚卸表を出す(@PathVariable("number") String 番号, Model model) {
+        try {
+            model.addAttribute("sheet", 準備.表を開く(番号));
+            return "stock/stocktake-sheet";
+        } catch (業務ルール違反 違反) {
+            model.addAttribute(エラー, 違反.getMessage());
+            return 選ぶ(model);
+        }
+    }
+
+    @GetMapping("/{number}/sheet.csv")
+    public ResponseEntity<byte[]> 棚卸表のCSVを出す(@PathVariable("number") String 番号) {
+        try {
+            String csv = 棚卸表のCSV.作る(準備.表を開く(番号));
+            return ResponseEntity.ok()
+                    .header(HttpHeaders.CONTENT_TYPE, "text/csv;charset=UTF-8")
+                    .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"stocktake_" + 番号 + ".csv\"")
+                    .body(csv.getBytes(StandardCharsets.UTF_8));
+        } catch (業務ルール違反 _) {
+            return ResponseEntity.notFound().build();
         }
     }
 

@@ -4,7 +4,7 @@ title: "UI 設計 - B 社 販売管理システム"
 description: "B 社 販売管理システム Phase 1 の画面一覧、画面遷移、画面イメージ、インタラクション設計。店頭販売のタブレット画面を中心に、タスク単位の画面にし、画面項目をドメインモデルの構成と用語に合わせる。"
 tags: [design, ui, object-oriented]
 status: stable
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T13:39:32Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T14:14:48Z }
 sources:
   - id: requirements
     resource: /requirements/requirements_definition.md
@@ -570,7 +570,7 @@ Menu --> Audit : 監査ログ
 
 ### 6.6e S-17 棚卸
 
-> **IT25 の範囲（実装中）**：ページ遷移の 3 段（保管場所を選ぶ → 数える表 → 確定）。確定は PRG。誤りは理由と入力を残して同じ表に戻す。タブレット幅（768 px）の縦持ちで操作できる大きさの部品にする。印刷用の棚卸表と CSV は Bolt 96-4。
+> **IT25 の範囲（実装済み）**：ページ遷移の 3 段（保管場所を選ぶ → 数える表 → 確定）。確定は PRG。誤りは理由と入力を残して同じ表に戻す。タブレット幅（768 px）の縦持ちで操作できる大きさの部品にする。数える前の棚卸表は、印刷用の画面（`/stock/stocktakes/{番号}/sheet`。メニューは印刷に出ない）と CSV（`.../sheet.csv`。BOM つき UTF-8、ロット番号は式として読まれないよう無害にする）で出せる。入力の欄には、ロットごとの `aria-label` を付ける。
 
 ```plantuml
 @startsalt

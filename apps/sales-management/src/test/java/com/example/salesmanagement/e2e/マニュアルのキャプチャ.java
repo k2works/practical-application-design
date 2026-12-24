@@ -253,6 +253,10 @@ class マニュアルのキャプチャ {
     }
 
     private void 入荷を足す(String 商品, String ロット, int 数量, int 期限までの日数) {
+        入荷を足す(商品, ロット, 数量, 期限までの日数, "FACTORY-COLD");
+    }
+
+    private void 入荷を足す(String 商品, String ロット, int 数量, int 期限までの日数, String 場所) {
         jdbc.update("INSERT INTO \"取引先マスタ\" (\"取引先コード\", \"取引先名\", \"取引先区分\", \"作成者\", \"更新者\") "
                 + "SELECT 'MAN-SUP-2', '見本 仕入先（ダミー）', CAST('仕入先' AS \"取引先区分\"), 'manual', 'manual' "
                 + "WHERE NOT EXISTS (SELECT 1 FROM \"取引先マスタ\" WHERE \"取引先コード\" = 'MAN-SUP-2')");
@@ -261,7 +265,7 @@ class マニュアルのキャプチャ {
         try {
             入荷記録.記録する(new com.example.salesmanagement.stock.application.入荷の入力(
                     "MAN-SUP-2", new 商品コード(商品), LocalDate.now(時計), 数量, 数量,
-                    LocalDate.now(時計).plusDays(期限までの日数), null, ロット, "FACTORY-COLD"));
+                    LocalDate.now(時計).plusDays(期限までの日数), null, ロット, 場所));
         } finally {
             SecurityContextHolder.clearContext();
         }
@@ -299,6 +303,50 @@ class マニュアルのキャプチャ {
         page.getByLabel("原料 1 の数量").fill(原料の数量);
     }
 
+    @Test
+    void 棚卸の画面を撮る() throws Exception {
+        String 場所 = 棚卸の見本を仕込む();
+        撮る("senmu", page -> {
+            撮影(page, "/stock/stocktakes/new", "14-stocktake-new.png");
+            page.getByLabel("保管場所").selectOption(場所);
+            page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("数える表を開く")).click();
+            page.waitForURL("**/stock/stocktakes/ST*");
+            棚卸を数えて撮る(page);
+        });
+        撮れている("14-stocktake-new.png", "14-stocktake-count.png", "14-stocktake-error.png",
+                "14-stocktake-sheet.png", "14-stocktake-done.png");
+    }
+
+    private String 棚卸の見本を仕込む() {
+        String 商品 = 商品を登録する("ロース（棚卸の見本）");
+        String 場所 = "MAN-STOCKTAKE";
+        jdbc.update("INSERT INTO \"ロケーションマスタ\" (\"ロケーションコード\", \"倉庫コード\", \"保管場所区分\", \"作成者\", \"更新者\") "
+                + "SELECT ?, \"倉庫コード\", '冷蔵庫', 'manual', 'manual' FROM \"ロケーションマスタ\" "
+                + "WHERE \"ロケーションコード\" = 'FACTORY-COLD' AND NOT EXISTS "
+                + "(SELECT 1 FROM \"ロケーションマスタ\" WHERE \"ロケーションコード\" = ?)", 場所, 場所);
+        入荷を足す(商品, "LOT-棚卸-1", 10, 3, 場所);
+        入荷を足す(商品, "LOT-棚卸-2", 6, 9, 場所);
+        return 場所;
+    }
+
+    /** 数える表の、空のまま・数え忘れ・棚卸表・確定のあと、を順に撮る。 */
+    private void 棚卸を数えて撮る(Page page) {
+        String 表のURL = page.url();
+        撮る(page, "14-stocktake-count.png");
+        page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("確定する")).click();
+        page.getByRole(AriaRole.ALERT).first().waitFor();
+        撮る(page, "14-stocktake-error.png");
+        page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("印刷用の棚卸表")).click();
+        page.waitForLoadState();
+        撮る(page, "14-stocktake-sheet.png");
+        Objects.requireNonNull(page.navigate(表のURL));
+        page.getByLabel("ロット LOT-棚卸-1 の実数").fill("8");
+        page.getByLabel("ロット LOT-棚卸-1 の差異の理由").selectOption("破損");
+        page.getByLabel("ロット LOT-棚卸-2 の実数").fill("6");
+        page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("確定する")).click();
+        page.getByRole(AriaRole.STATUS).first().waitFor();
+        撮る(page, "14-stocktake-done.png");
+    }
     @Test
     void 専務の画面を撮る() throws Exception {
         String 商品 = 商品を登録する("ハム（見本）");

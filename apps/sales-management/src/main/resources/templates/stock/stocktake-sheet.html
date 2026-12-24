@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>棚卸表 - B 社 販売管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/menu.css}">
+  <style>
+    body { font-family: sans-serif; margin: 0; padding-left: 1rem; padding-right: 1rem; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid #444; padding: 0.5rem; text-align: left; }
+    td.blank { min-width: 6rem; height: 2.5rem; }
+    .expired { font-weight: bold; }
+    @media print {
+      header, .no-print { display: none; }
+      body { padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header th:replace="~{security/menu :: menu}"></header>
+  <main>
+    <h1>棚卸表</h1>
+    <p>棚卸番号 <strong th:text="${sheet.棚卸().番号().値()}">ST-0001</strong>
+      ／ 保管場所 <strong th:text="${sheet.棚卸().場所().コード()}">FACTORY-COLD</strong>
+      ／ 開始日 <span th:text="${sheet.棚卸().開始日()}">2030-04-01</span></p>
+    <table>
+      <thead>
+        <tr><th>ロット</th><th>商品</th><th>期限</th><th>帳簿数</th><th>実数</th><th>差異の理由・備考</th></tr>
+      </thead>
+      <tbody>
+        <tr th:each="行 : ${sheet.帳簿().行()}">
+          <td th:text="${行.ロット().ロット().値()}">LOT-001</td>
+          <td th:text="${行.ロット().商品().値()}">PD000001</td>
+          <td><span th:text="${行.期限().日()}" th:classappend="${行.期限().切れている(sheet.今日())} ? 'expired'">2030-04-06</span><span th:if="${行.期限().切れている(sheet.今日())}">（期限切れ）</span></td>
+          <td th:text="${行.残数()}">10</td>
+          <td class="blank"></td>
+          <td class="blank"></td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="no-print">ブラウザーの印刷の機能で印刷してください。数えた結果は、数える表（<a th:href="@{/stock/stocktakes/{n}(n=${sheet.棚卸().番号().値()})}">棚卸 <span th:text="${sheet.棚卸().番号().値()}">ST-0001</span></a>）に入れます。</p>
+  </main>
+</body>
+</html>

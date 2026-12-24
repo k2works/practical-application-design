@@ -42,20 +42,24 @@
             <td th:text="${r.商品コード()}">PD000001</td>
             <td><span th:text="${r.期限()}" th:classappend="${r.期限切れ()} ? 'expired'">2030-04-06</span><span th:if="${r.期限切れ()}">（期限切れ）</span></td>
             <td><span th:text="${r.帳簿数()}">10</span><span th:if="${r.動いた()}">（動きました。数え直してください）</span></td>
-            <td><input type="text" inputmode="numeric" name="actual" th:value="${r.実数()}"></td>
+            <td><input type="text" inputmode="numeric" name="actual" th:aria-label="${'ロット ' + r.ロット番号() + ' の実数'}" th:value="${r.実数()}"></td>
             <td>
-              <select name="reason">
+              <select name="reason" th:aria-label="${'ロット ' + r.ロット番号() + ' の差異の理由'}">
                 <option value="">差異なし</option>
                 <option th:each="x : ${reasons}" th:value="${x.name()}" th:text="${x.name()}" th:selected="${x.name() == r.理由()}"></option>
               </select>
             </td>
-            <td><input type="text" name="note" maxlength="200" th:value="${r.備考()}"></td>
-            <td><input type="checkbox" name="discard" th:value="${r.番号()}" th:checked="${r.廃棄()}"></td>
+            <td><input type="text" name="note" maxlength="200" th:aria-label="${'ロット ' + r.ロット番号() + ' の備考'}" th:value="${r.備考()}"></td>
+            <td><input type="checkbox" name="discard" th:aria-label="${'ロット ' + r.ロット番号() + ' を廃棄する'}" th:value="${r.番号()}" th:checked="${r.廃棄()}"></td>
           </tr>
         </tbody>
       </table>
       <button type="submit">確定する</button>
     </form>
+    <p>
+      <a th:href="@{/stock/stocktakes/{n}/sheet(n=${sheet.棚卸().番号().値()})}">印刷用の棚卸表</a>
+      ／ <a th:href="@{/stock/stocktakes/{n}/sheet.csv(n=${sheet.棚卸().番号().値()})}">棚卸表を CSV で受け取る</a>
+    </p>
     <p><a th:href="@{/stock/stocktakes/new}">棚卸を始める画面に戻る</a></p>
   </main>
 </body>
