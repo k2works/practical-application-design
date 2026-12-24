@@ -4,7 +4,7 @@ title: "バックエンドアーキテクチャ - B 社 販売管理システム
 description: "B 社 販売管理システムのバックエンドを、三層＋ドメインモデルのモジュラーモノリスとして設計する。コトを軸にしたコンテキスト分割、リポジトリの依存方向、サービスとシナリオの責務、外部連携の境界を、オブジェクト指向開発ガイドに沿って定める。"
 tags: [design, architecture, backend, object-oriented]
 status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-10T00:00:00Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T05:50:12Z }
 sources:
   - id: requirements
     resource: /requirements/requirements_definition.md
@@ -82,6 +82,7 @@ D1〜D4 は変更の影響が大きい判断です。確定時に ADR-005 に記
 
 ### 3.2 検討の前提にした仮定
 
+- 在庫のコンテキスト（`stock`）は IT23 で、入荷と在庫ロットから実装した。商品の情報は `product` の値オブジェクト（入荷できる商品）、仕入先は `shared` の窓口（仕入先の照会）で受け、集約は直接参照しない（ADR-015）。
 - Phase 1 の店頭販売は在庫を引き当てない。在庫ロットは Phase 2 で導入する（ユーザーストーリー US-11・12 に在庫引当の条件がない）。ただし、販売明細が将来「どのロットから出したか」を持てる余地を残す。
 - 端末はブラウザで動く。ネイティブアプリは作らない。
 - 顧客数と販売件数は小規模で、単一の関係データベースに収まる。

@@ -189,6 +189,33 @@ class マニュアルのキャプチャ {
     }
 
     @Test
+    void 入荷登録の画面を撮る() throws Exception {
+        jdbc.update("INSERT INTO \"取引先マスタ\" (\"取引先コード\", \"取引先名\", \"取引先区分\", \"作成者\", \"更新者\") "
+                + "VALUES ('MANUAL-SUP', '見本 仕入先（ダミー）', CAST('仕入先' AS \"取引先区分\"), 'manual', 'manual')");
+        商品を登録する("ロース（入荷の見本）");
+        撮る("senmu", page -> {
+            撮影(page, "/stock/arrivals/new", "12-arrival-new.png");
+            page.getByLabel("仕入先").selectOption("MANUAL-SUP");
+            page.getByLabel("商品").selectOption(new com.microsoft.playwright.options.SelectOption().setIndex(1));
+            page.getByLabel("入荷数量").fill("10");
+            page.getByLabel("受入数量").fill("10");
+            page.getByLabel("期限").fill("2099-12-31");
+            page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("記録する")).click();
+            page.getByRole(AriaRole.STATUS).first().waitFor();
+            撮る(page, "12-arrival-recorded.png");
+            page.getByLabel("仕入先").selectOption("MANUAL-SUP");
+            page.getByLabel("商品").selectOption(new com.microsoft.playwright.options.SelectOption().setIndex(1));
+            page.getByLabel("入荷数量").fill("10");
+            page.getByLabel("受入数量").fill("10");
+            page.getByLabel("期限").fill("2000-01-01");
+            page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("記録する")).click();
+            page.getByRole(AriaRole.ALERT).first().waitFor();
+            撮る(page, "12-arrival-error.png");
+        });
+        撮れている("12-arrival-new.png", "12-arrival-recorded.png", "12-arrival-error.png");
+    }
+
+    @Test
     void 専務の画面を撮る() throws Exception {
         String 商品 = 商品を登録する("ハム（見本）");
         販売の仕込み.仕込む(jdbc, 商品, LocalDateTime.now(時計));

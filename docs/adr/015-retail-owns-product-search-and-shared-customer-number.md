@@ -4,7 +4,7 @@ title: "ADR-015: 店頭の商品検索は retail が持ち、顧客番号の型�
 description: "よく売れる順は retail の販売の記録から求める。product が retail を参照して循環しないよう、検索を retail に移す。"
 tags: [adr, architecture, retail, product, customer]
 status: stable
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T05:03:09Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T05:50:12Z }
 sources:
   - id: iteration-plan-3
     resource: /development/iteration_plan-3.md
@@ -101,3 +101,7 @@ US-04 は、店頭で商品を区分・名称・読み・よく売れる順で�
 ## 追記（2026-12-24、IT23 Bolt 90-1）
 
 在庫のコンテキスト `stock` を足し、直接使ってよい向きに **stock から product（商品コードの型、温度帯）** を加えました。入荷する品の商品と温度帯を、商品の側から受け取るためです。使う側（stock）が下流で、product は stock を知りません。向きは ArchUnit の表（`ArchitectureRules` の `許す向き`）に足しました。stock から sales・retail への向きはありません。承認は、IT23 の決定 D1 としてユーザーから受けました。
+
+## 追記（2026-12-24、IT23 Bolt 91-1）
+
+入荷画面が仕入先を選ばせるため、取引先（customer が持つ）の仕入先を、shared の窓口 `仕入先の照会` で受けます。customer の応用層が実装し、stock は shared の型だけを知ります。stock から customer への向きは足していません。商品の選択肢は、product の値オブジェクト（入荷できる商品の一覧）で受けます。
