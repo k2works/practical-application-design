@@ -4,7 +4,7 @@ title: "IT23 完了報告書"
 description: "IT23（Phase 2 の最初。販路の一般化 ADR-016 と入荷登録 US-30、Bolt 89-1〜91-2）の実績と品質。"
 tags: [report, iteration, it23]
 status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T06:17:11Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T07:14:29Z }
 sources:
   - id: iteration-plan-23
     resource: /development/iteration_plan-23.md
@@ -21,7 +21,7 @@ sources:
 
 ## エグゼクティブサマリー
 
-Phase 2 の最初の IT として、(1) ADR-016 の販路の一般化（売上の発生元を伝票の種別と番号の 2 列に移し、集計から販路の固定を外す）と、(2) 入荷登録（US-30。stock コンテキスト、入荷・在庫ロット・入出庫履歴、S-14 の画面、操作「入荷の記録」、マニュアル第 12 章）を実装した。6 つの Bolt を、ローカルでコミットした。**push・GitHub への同期・人の確認（verify）は、まだ行っていない。**
+Phase 2 の最初の IT として、(1) ADR-016 の販路の一般化（売上の発生元を伝票の種別と番号の 2 列に移し、集計から販路の固定を外す）と、(2) 入荷登録（US-30。stock コンテキスト、入荷・在庫ロット・入出庫履歴、S-14 の画面、操作「入荷の記録」、マニュアル第 12 章）を実装した。6 つの Bolt を、ローカルでコミットした。**push 済み（`ec72ce5e`）。GitHub への同期と人の確認（verify）は、まだ行っていない。**
 
 ## 達成状況
 
@@ -42,7 +42,7 @@ Phase 2 の最初の IT として、(1) ADR-016 の販路の一般化（売上�
 - 全ゲート `clean check postgresTest e2eTest manualCapture guidedTour`：成功（9 分 12 秒、Bolt 91-2 時点）
 - SonarQube Quality Gate：PASS（新規違反 0、新規コードのカバレッジ 94.9%、重複 0%、Bug 0、Vulnerability 0。Security Hotspot 1 件は既存）
 - OKF：ERROR 0 / WARN 16（既存）
-- CI：**未確認**（push していないため）
+- CI：success（`ec72ce5e` を push した Sales Management CI の 5 ジョブすべて：テストと静的解析、PostgreSQL の検証、E2E、設計ドキュメントの生成、依存の脆弱性の検査）
 
 ## レビュー結果
 
@@ -54,7 +54,6 @@ Phase 2 の最初の IT として、(1) ADR-016 の販路の一般化（売上�
 
 ## 課題と残作業
 
-- push と CI の確認（全ジョブ。T97）
 - GitHub の Issue・マイルストーンの同期（US-30）
 - 人の確認：ADR-016、第 12 章、IT23 の文書の `verify`
 - 職人・専務への確認（個体識別番号、数量の単位、訂正、仕入先、倉庫の名前）

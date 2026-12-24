@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-24
+* **Update**: [iteration_report-23](/development/iteration_report-23.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [sales-management_it23_review_20261224](/review/sales-management_it23_review_20261224.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [retrospective-23](/development/retrospective-23.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [iteration_report-23](/development/iteration_report-23.md) を更新（claude-code/claude-sonnet-5-5）
