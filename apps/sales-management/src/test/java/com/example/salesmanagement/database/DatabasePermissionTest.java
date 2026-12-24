@@ -85,6 +85,7 @@ class DatabasePermissionTest {
         Map<String, String> 案内の表 = Map.of("案内下書き", "[no-delete]", "案内下書き除外", "");
         Map<String, String> 期待 = new LinkedHashMap<>(案内の表);
         期待.putAll(その他の表の印());
+        期待.putAll(構成と在庫の表の印());
         assertThat(表ごとの印()).containsExactlyInAnyOrderEntriesOf(期待);
     }
 
@@ -115,8 +116,19 @@ class DatabasePermissionTest {
                 Map.entry("提案反応データ", "[append-only]"),
                 Map.entry("店頭販売明細", "[append-only]"),
                 Map.entry("売上データ", "[append-only]"),
-                Map.entry("売上明細", "[append-only]"),
-            Map.entry("ギフトセット構成データ", "[append-only]"), Map.entry("ギフトセット構成明細", "[append-only]"));
+                Map.entry("売上明細", "[append-only]"));
+    }
+
+    /** ギフトセットの構成と、在庫（IT23）の表の印。 */
+    private static Map<String, String> 構成と在庫の表の印() {
+        return Map.of(
+                "ギフトセット構成データ", "[append-only]",
+                "ギフトセット構成明細", "[append-only]",
+                "倉庫マスタ", "[no-delete]",
+                "ロケーションマスタ", "[no-delete]",
+                "入荷データ", "[append-only]",
+                "在庫ロット", "[append-only]",
+                "入出庫履歴データ", "[append-only]");
     }
 
     private Map<String, String> 表ごとの印() throws SQLException {

@@ -38,7 +38,12 @@ class 表の持ち主Test {
             Map.entry("顧客", "customer"),
             Map.entry("出荷先", "customer"),
             Map.entry("社員", "security"),
-            Map.entry("部門", "security"));
+            Map.entry("部門", "security"),
+            Map.entry("倉庫", "stock"),
+            Map.entry("ロケーション", "stock"),
+            Map.entry("入荷", "stock"),
+            Map.entry("入出庫", "stock"),
+            Map.entry("在庫", "stock"));
 
     private static final Pattern 表 = Pattern.compile("(?:FROM|JOIN|INTO|UPDATE)\\s+\"([^\"]+)\"");
 

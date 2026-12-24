@@ -4,7 +4,7 @@ title: "IT23 Bolt 計画 - 在庫の土台（入荷を記録して在庫ロッ�
 description: "Phase 2 の最初のイテレーション。売上の元の伝票の持ち方を移し（ADR-016）、入荷を記録して在庫ロットを作る入口を、画面からデータベースまで通す。計画案で、Phase 2 の承認と Phase 1 の導入を待つ。"
 tags: [plan, iteration, it23, phase2]
 status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T05:03:09Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T05:17:29Z }
 sources:
   - id: release-plan-phase2
     resource: /development/release_plan_phase2.md
@@ -284,8 +284,8 @@ R --> A : 続けて入荷を記録する
 | 2.1 | 失敗するテスト：受領の判定（全量・一部・不受領・期限切れ）、ロット番号、在庫ロットの作り方 | 1.5h | [x] |
 | 2.2 | ドメイン（`stock.domain`）を実装。役割の注釈とオニオンの輪を付ける | 1.5h | [x] |
 | 2.3 | `ArchitectureRules` に `stock` を足し、`stock → product` を許す向きに入れる。ADR-015 に追記 | 1h | [x] |
-| 2.4 | 在庫の表の移行、保管庫（MyBatis）、採番（`LOT`） | 2h | [ ] |
-| 2.5 | 入荷を記録する応用層（入荷・ロット・履歴・監査を 1 つの取引で）、PostgreSQL のテスト | 2h | [ ] |
+| 2.4 | 在庫の表の移行、保管庫（MyBatis）、採番（`LOT`） | 2h | [x] |
+| 2.5 | 入荷を記録する応用層（入荷・ロット・履歴・監査を 1 つの取引で）、PostgreSQL のテスト | 2h | [x] |
 
 ### 3. 入荷登録の画面（Bolt 91-1、91-2）
 

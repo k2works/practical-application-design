@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.salesmanagement.stock.datasource.入荷Mapper">
+
+  <select id="保管場所を数える" resultType="int">
+    SELECT COUNT(*) FROM "ロケーションマスタ" WHERE "ロケーションコード" = #{ロケーションコード}
+  </select>
+
+  <insert id="入荷を登録する">
+    INSERT INTO "入荷データ" (
+      "入荷番号", "仕入先コード", "商品コード", "入荷日", "入荷数量", "受入数量", "受領区分", "期限", "理由",
+      "作成者", "更新者")
+    VALUES (
+      #{行.入荷番号}, #{行.仕入先コード}, #{行.商品コード}, #{行.入荷日}, #{行.入荷数量}, #{行.受入数量},
+      #{行.受領区分}, #{行.期限}, #{行.理由}, #{操作者}, #{操作者})
+  </insert>
+
+  <insert id="在庫ロットを登録する">
+    INSERT INTO "在庫ロット" (
+      "商品コード", "ロット番号", "入荷ID", "在庫区分", "温度帯", "ロケーションコード", "期限", "作成者", "更新者")
+    VALUES (
+      #{行.商品コード}, #{行.ロット番号},
+      (SELECT "ID" FROM "入荷データ" WHERE "入荷番号" = #{行.入荷番号}),
+      #{行.在庫区分}, CAST(#{行.温度帯} AS "温度帯"), #{行.ロケーションコード}, #{行.期限}, #{操作者}, #{操作者})
+  </insert>
+
+  <insert id="入庫を記録する">
+    INSERT INTO "入出庫履歴データ" (
+      "在庫ロットID", "移動区分", "移動数量", "移動日時", "伝票番号", "作成者", "更新者")
+    VALUES (
+      (SELECT "ID" FROM "在庫ロット" WHERE "商品コード" = #{行.商品コード} AND "ロット番号" = #{行.ロット番号}),
+      '入荷入庫', #{行.数量}, #{行.日時}, #{行.伝票番号}, #{操作者}, #{操作者})
+  </insert>
+</mapper>
