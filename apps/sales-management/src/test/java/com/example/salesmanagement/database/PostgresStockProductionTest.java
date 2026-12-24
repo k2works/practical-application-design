@@ -29,11 +29,15 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -161,6 +165,37 @@ class PostgresStockProductionTest {
         assertThat(jdbc.queryForList("SELECT column_name FROM information_schema.columns "
                 + "WHERE table_name = '在庫ロット'", String.class))
                 .contains("由来の伝票種別", "由来の伝票番号").doesNotContain("入荷ID");
+    }
+
+    @Test
+    void US31_同じ原料を使う補充入庫が同時に2件来ても_原料の残数は0未満にならず_足りない側は断られる() throws Exception {
+        商品コード 原料 = 商品を登録する(商品区分.食肉);
+        商品コード 製品 = 商品を登録する(商品区分.加工品);
+        入荷する(原料, "LOT-RAW-C", 10, 3);
+        完成入庫の入力 一つ目 = 入力(製品, 1, "LOT-PC-1", new 原料の使用(原料, 8));
+        完成入庫の入力 二つ目 = 入力(製品, 1, "LOT-PC-2", new 原料の使用(原料, 8));
+        var 認証 = SecurityContextHolder.getContext();
+
+        CompletableFuture<Boolean> 一 = CompletableFuture.supplyAsync(() -> 成功したか(認証, 一つ目));
+        CompletableFuture<Boolean> 二 = CompletableFuture.supplyAsync(() -> 成功したか(認証, 二つ目));
+
+        assertThat(List.of(一.get(30, TimeUnit.SECONDS), 二.get(30, TimeUnit.SECONDS)))
+                .as("原料は 1 件分しか無いので、成功は 1 件だけ").containsExactlyInAnyOrder(true, false);
+        assertThat(引当一覧.候補を探す(原料).候補()).singleElement()
+                .satisfies(候補 -> assertThat(候補.残数().値()).isEqualTo(2));
+        assertThat(引当一覧.候補を探す(製品).候補()).hasSize(1);
+    }
+
+    private boolean 成功したか(SecurityContext 認証, 完成入庫の入力 入力) {
+        SecurityContextHolder.setContext(認証);
+        try {
+            完成入庫記録.記録する(入力);
+            return true;
+        } catch (業務ルール違反 _) {
+            return false;
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
     }
 
     private static 原料の使用の一覧 原料なし() {

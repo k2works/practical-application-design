@@ -184,6 +184,45 @@ class PostgresStockAllocationTest {
         assertThat(残数(商品, "LOT-X1")).isEqualTo(2);
     }
 
+    @Test
+    void US32_2b_5と5のロットを10で引き当てると_両方が0になり_次の引当は不足になる() {
+        String 商品 = 食肉を登録する();
+        入荷する(商品, "LOT-E1", 5, 2);
+        入荷する(商品, "LOT-E2", 5, 4);
+
+        引当を確定する(商品, 10);
+
+        assertThat(残数(商品, "LOT-E1")).isZero();
+        assertThat(残数(商品, "LOT-E2")).isZero();
+        assertThat(引当一覧.候補を探す(new 商品コード(商品)).候補()).isEmpty();
+        assertThat(引当ポリシー.引き当てる(先入先出の規則.候補を選ぶ(引当一覧.候補を探す(new 商品コード(商品)), 今日), 1)
+                .不足数量()).isEqualTo(1);
+    }
+
+    @Test
+    void US32_3a_5a_出庫と取消の続きは_明細ごとに1行を追記し_取消なら両方のロットの残数が戻る() {
+        String 商品 = 食肉を登録する();
+        入荷する(商品, "LOT-F1", 4, 2);
+        入荷する(商品, "LOT-F2", 6, 4);
+        引当 出す = 引当を確定する(商品, 7);
+        引当 戻す = 引当を確定する(商品, 3);
+
+        取引.executeWithoutResult(s -> 引当一覧.出庫を記録する(出す.出庫する(), 今));
+        取引.executeWithoutResult(s -> 引当一覧.取消を記録する(戻す.取り消す(), 今));
+
+        assertThat(履歴の行数(商品, "出庫")).as("出庫は、引当の明細（2 ロット）ごとに 1 行").isEqualTo(2);
+        assertThat(履歴の行数(商品, "引当取消")).as("取消は、引当の明細（1 ロット）ごとに 1 行").isEqualTo(1);
+        assertThat(残数(商品, "LOT-F1")).isZero();
+        assertThat(残数(商品, "LOT-F2")).isEqualTo(3);
+    }
+
+    private int 履歴の行数(String 商品, String 区分) {
+        Integer 行数 = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM \"入出庫履歴データ\" h JOIN \"在庫ロット\" l ON l.\"ID\" = h.\"在庫ロットID\" "
+                        + "WHERE l.\"商品コード\" = ? AND h.\"移動区分\" = ?", Integer.class, 商品, 区分);
+        return 行数 == null ? 0 : 行数;
+    }
+
     private static <T> T 別のスレッドで(SecurityContext 認証, Supplier<T> 処理) {
         SecurityContextHolder.setContext(認証);
         try {
