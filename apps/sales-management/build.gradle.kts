@@ -147,6 +147,22 @@ tasks.register<Test>("measureSale") {
     description = "遅い回線を模して、販売の確定までの時間を計る"
     testClassesDirs = sourceSets.test.get().output.classesDirs
     classpath = sourceSets.test.get().runtimeClasspath
+    include("**/確定の操作時間の計測.class")
+    useJUnitPlatform {
+        includeTags("measure")
+        excludeEngines("junit-platform-suite")
+    }
+    testLogging.showStandardStreams = true
+    outputs.upToDateWhen { false }
+}
+
+// 同時 30 人が、照会と引当を繰り返したときの応答時間と失敗の数を、PostgreSQL で計る（Docker が必要）。結果は標準出力に出す。
+tasks.register<Test>("measureLoad") {
+    group = "verification"
+    description = "同時 30 人の負荷を、PostgreSQL のコンテナで計る（Docker が必要）"
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    include("**/同時利用の負荷の計測.class")
     useJUnitPlatform {
         includeTags("measure")
         excludeEngines("junit-platform-suite")

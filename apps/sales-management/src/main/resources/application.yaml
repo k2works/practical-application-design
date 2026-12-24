@@ -14,6 +14,10 @@ spring:
     url: ${SALES_DB_URL:jdbc:postgresql://localhost:5432/sales}
     username: ${SALES_DB_USER:sales_app}
     password: ${SALES_DB_PASSWORD:}
+    hikari:
+      # 接続の数。既定は Hikari と同じ 10。引当などは、業務の接続のほかに、監査の記録の接続も要る（コミットの後、別の取引で書く）ので、
+      # 同時に動く要求の 2 倍までが、詰まらない目安になる（負荷の計測。運用手順書 load_test.md）。
+      maximum-pool-size: ${SALES_DB_POOL_SIZE:10}
   flyway:
     # スキーマの変更は移行用の利用者だけが行い、アプリケーションの起動時には行わない。
     enabled: false
