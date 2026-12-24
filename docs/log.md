@@ -1,6 +1,8 @@
 # Docs Update Log
 
 ## 2026-12-24
+* **Update**: [iteration_plan-24](/development/iteration_plan-24.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [release_plan_phase2](/development/release_plan_phase2.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [release_plan_phase2](/development/release_plan_phase2.md) を更新（claude-code/claude-sonnet-5-5）
 * **Verification**: [sales-management_it23_review_20261224](/review/sales-management_it23_review_20261224.md) を human:k2works が検証
 * **Verification**: [iteration_report-23](/development/iteration_report-23.md) を human:k2works が検証
