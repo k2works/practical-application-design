@@ -20,6 +20,11 @@
       <sequence increment="1" name="提案反応データ_ID_seq" startValue="1"/>
       <sequence increment="1" name="提案商品明細_ID_seq" startValue="1"/>
       <sequence increment="1" name="提案履歴データ_ID_seq" startValue="1"/>
+      <sequence increment="1" name="期限通知の既読データ_ID_seq" startValue="1"/>
+      <sequence increment="1" name="期限通知データ_ID_seq" startValue="1"/>
+      <sequence increment="1" name="棚卸データ_ID_seq" startValue="1"/>
+      <sequence increment="1" name="棚卸明細データ_ID_seq" startValue="1"/>
+      <sequence increment="1" name="棚卸確定データ_ID_seq" startValue="1"/>
       <sequence increment="1" name="監査ログデータ_ID_seq" startValue="1"/>
    </sequences>
    <tables>
@@ -90,6 +95,7 @@
       <table name="ロケーションマスタ" remarks="倉庫の中の保管場所 [no-delete]" schema="public" type="TABLE">
          <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="ロケーションコード" nullable="false" remarks="ロケーションコード" size="20" type="varchar" typeCode="12">
             <child column="ロケーションコード" foreignKey="在庫ロット_ロケーションコード_fkey" implied="false" onDeleteCascade="false" schema="public" table="在庫ロット"/>
+            <child column="ロケーションコード" foreignKey="棚卸データ_ロケーションコード_fkey" implied="false" onDeleteCascade="false" schema="public" table="棚卸データ"/>
          </column>
          <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="倉庫コード" nullable="false" remarks="置かれている倉庫" size="10" type="varchar" typeCode="12">
             <parent column="倉庫コード" foreignKey="ロケーションマスタ_倉庫コード_fkey" implied="false" onDeleteCascade="false" schema="public" table="倉庫マスタ"/>
@@ -124,7 +130,7 @@
          <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="在庫ロットID" nullable="false" remarks="動いたロット" size="10" type="int4" typeCode="4">
             <parent column="ID" foreignKey="入出庫履歴データ_在庫ロットID_fkey" implied="false" onDeleteCascade="false" schema="public" table="在庫ロット"/>
          </column>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="移動区分" nullable="false" remarks="入荷入庫、引当、引当取消、出庫、製造使用、製造入庫" size="10" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="移動区分" nullable="false" remarks="入荷入庫、引当、引当取消、出庫、製造使用、製造入庫、棚卸増、棚卸減、廃棄" size="10" type="varchar" typeCode="12"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="移動数量" nullable="false" remarks="動いた数量" size="10" type="int4" typeCode="4"/>
          <column autoUpdated="false" defaultValue="null" digits="6" id="4" name="移動日時" nullable="false" remarks="動いた日時" size="29" type="timestamp" typeCode="93"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="伝票番号" nullable="false" remarks="動きの元の伝票（入荷番号）" size="20" type="varchar" typeCode="12"/>
@@ -136,6 +142,9 @@
          <column autoUpdated="false" defaultValue="null" digits="0" id="11" name="引当ID" nullable="true" remarks="引当・出庫・引当取消の元の引当。入荷入庫は空" size="10" type="int4" typeCode="4">
             <parent column="ID" foreignKey="入出庫履歴データ_引当ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="引当データ"/>
          </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="12" name="棚卸ID" nullable="true" remarks="棚卸増・棚卸減・廃棄の元の棚卸。それ以外は空" size="10" type="int4" typeCode="4">
+            <parent column="ID" foreignKey="入出庫履歴データ_棚卸ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="棚卸データ"/>
+         </column>
          <primaryKey column="履歴ID" sequenceNumberInPK="1"/>
          <index name="入出庫履歴データ_pkey" unique="true">
             <column ascending="true" name="履歴ID"/>
@@ -144,7 +153,7 @@
             <column ascending="true" name="在庫ロットID"/>
             <column ascending="true" name="ロット内連番"/>
          </index>
-         <checkConstraint constraint="((&quot;移動区分&quot;)::text = ANY ((ARRAY['入荷入庫'::character varying, '引当'::character varying, '引当取消'::character varying, '出庫'::character varying, '製造使用'::character varying, '製造入庫'::character varying])::text[]))" name="入出庫履歴データ_移動区分の値"/>
+         <checkConstraint constraint="((&quot;移動区分&quot;)::text = ANY ((ARRAY['入荷入庫'::character varying, '引当'::character varying, '引当取消'::character varying, '出庫'::character varying, '製造使用'::character varying, '製造入庫'::character varying, '棚卸増'::character varying, '棚卸減'::character varying, '廃棄'::character varying])::text[]))" name="入出庫履歴データ_移動区分の値"/>
          <checkConstraint constraint="(&quot;移動数量&quot; &gt;= 1)" name="入出庫履歴データ_移動数量_check"/>
       </table>
       <table name="入荷データ" remarks="仕入先からの入荷の記録 [append-only]" schema="public" type="TABLE">
@@ -305,7 +314,9 @@
          <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="商品名カナ" nullable="false" remarks="商品名の読み" size="100" type="varchar" typeCode="12"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="会計区分" nullable="false" remarks="会計上の区分" size="2147483647" type="会計区分" typeCode="12"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="販売単位" nullable="false" remarks="販売単位" size="2147483647" type="販売単位" typeCode="12"/>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="温度帯" nullable="false" remarks="温度帯" size="2147483647" type="温度帯" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="温度帯" nullable="false" remarks="温度帯" size="2147483647" type="温度帯" typeCode="12">
+            <parent column="温度帯" foreignKey="Implied Constraint" implied="true" onDeleteCascade="false" schema="public" table="期限閾値マスタ"/>
+         </column>
          <column autoUpdated="false" defaultValue="'切り捨て'::&quot;円未満丸め&quot;" digits="0" id="7" name="円未満丸め" nullable="false" remarks="円未満の丸め方" size="2147483647" type="円未満丸め" typeCode="12"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="8" name="規格" nullable="true" remarks="内容量と入数" size="100" type="varchar" typeCode="12"/>
          <column autoUpdated="false" defaultValue="null" digits="2" id="9" name="標準原価" nullable="true" remarks="標準原価" size="15" type="numeric" typeCode="2"/>
@@ -351,13 +362,17 @@
          <column autoUpdated="true" defaultValue="nextval('&quot;在庫ロット_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4">
             <child column="在庫ロットID" foreignKey="入出庫履歴データ_在庫ロットID_fkey" implied="false" onDeleteCascade="false" schema="public" table="入出庫履歴データ"/>
             <child column="在庫ロットID" foreignKey="引当明細データ_在庫ロットID_fkey" implied="false" onDeleteCascade="false" schema="public" table="引当明細データ"/>
+            <child column="在庫ロットID" foreignKey="期限通知データ_在庫ロットID_fkey" implied="false" onDeleteCascade="false" schema="public" table="期限通知データ"/>
+            <child column="在庫ロットID" foreignKey="棚卸明細データ_在庫ロットID_fkey" implied="false" onDeleteCascade="false" schema="public" table="棚卸明細データ"/>
          </column>
          <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="商品コード" nullable="false" remarks="ロットの商品" size="20" type="varchar" typeCode="12">
             <parent column="商品コード" foreignKey="在庫ロット_商品コード_fkey" implied="false" onDeleteCascade="false" schema="public" table="商品マスタ"/>
          </column>
          <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="ロット番号" nullable="false" remarks="ロット番号。商品ごとに一意" size="30" type="varchar" typeCode="12"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="在庫区分" nullable="false" remarks="原料（入荷）、製品（完成入庫）。仕掛品は Phase 3 で足す" size="10" type="varchar" typeCode="12"/>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="温度帯" nullable="false" remarks="商品から引き継いだ温度帯" size="2147483647" type="温度帯" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="温度帯" nullable="false" remarks="商品から引き継いだ温度帯" size="2147483647" type="温度帯" typeCode="12">
+            <parent column="温度帯" foreignKey="Implied Constraint" implied="true" onDeleteCascade="false" schema="public" table="期限閾値マスタ"/>
+         </column>
          <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="ロケーションコード" nullable="false" remarks="保管場所" size="20" type="varchar" typeCode="12">
             <parent column="ロケーションコード" foreignKey="在庫ロット_ロケーションコード_fkey" implied="false" onDeleteCascade="false" schema="public" table="ロケーションマスタ"/>
          </column>
@@ -510,9 +525,13 @@
          <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
          <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="8" name="更新日時" nullable="false" remarks="最終更新日時" size="29" type="timestamp" typeCode="93"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="9" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="10" name="再送防止の識別子" nullable="true" remarks="画面を開くたびに作る識別子。同じ識別子の完成入庫は二重に作らない。NULL 可" size="36" type="varchar" typeCode="12"/>
          <primaryKey column="ID" sequenceNumberInPK="1"/>
          <index name="完成入庫データ_pkey" unique="true">
             <column ascending="true" name="ID"/>
+         </index>
+         <index name="UK_完成入庫データ_再送防止の識別子" unique="true">
+            <column ascending="true" name="再送防止の識別子"/>
          </index>
          <index name="完成入庫データ_完成入庫番号_key" unique="true">
             <column ascending="true" name="完成入庫番号"/>
@@ -650,9 +669,14 @@
          <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
          <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="7" name="更新日時" nullable="false" remarks="最終更新日時" size="29" type="timestamp" typeCode="93"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="8" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="9" name="再送防止の識別子" nullable="true" remarks="画面を開くたびに作る識別子。同じ識別子と商品の引当は二重に作らない（ギフトセットは構成商品ごと）。NULL 可" size="36" type="varchar" typeCode="12"/>
          <primaryKey column="ID" sequenceNumberInPK="1"/>
          <index name="引当データ_pkey" unique="true">
             <column ascending="true" name="ID"/>
+         </index>
+         <index name="UK_引当データ_再送防止の識別子" unique="true">
+            <column ascending="true" name="再送防止の識別子"/>
+            <column ascending="true" name="商品コード"/>
          </index>
          <index name="引当データ_引当番号_key" unique="true">
             <column ascending="true" name="引当番号"/>
@@ -822,6 +846,64 @@
             <column ascending="true" name="記録要求ID"/>
          </index>
       </table>
+      <table name="期限通知の既読データ" remarks="期限の通知を、利用者が読んだ事実。通知と利用者の組で 1 回だけ [append-only]" schema="public" type="TABLE">
+         <column autoUpdated="true" defaultValue="nextval('&quot;期限通知の既読データ_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="期限通知ID" nullable="false" remarks="読んだ通知" size="10" type="int4" typeCode="4">
+            <parent column="ID" foreignKey="期限通知の既読データ_期限通知ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="期限通知データ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="ログインID" nullable="false" remarks="読んだ利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="3" name="作成日時" nullable="false" remarks="作成日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="5" name="更新日時" nullable="false" remarks="最終更新日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <primaryKey column="ID" sequenceNumberInPK="1"/>
+         <index name="期限通知の既読データ_pkey" unique="true">
+            <column ascending="true" name="ID"/>
+         </index>
+         <index name="期限通知の既読データ_通知と利用者の一意" unique="true">
+            <column ascending="true" name="期限通知ID"/>
+            <column ascending="true" name="ログインID"/>
+         </index>
+      </table>
+      <table name="期限通知データ" remarks="期限の通知の履歴。同じロットで同じ状態の通知は 1 回だけ（二重の通知を一意制約で止める） [append-only]" schema="public" type="TABLE">
+         <column autoUpdated="true" defaultValue="nextval('&quot;期限通知データ_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4">
+            <child column="期限通知ID" foreignKey="期限通知の既読データ_期限通知ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="期限通知の既読データ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="在庫ロットID" nullable="false" remarks="通知したロット" size="10" type="int4" typeCode="4">
+            <parent column="ID" foreignKey="期限通知データ_在庫ロットID_fkey" implied="false" onDeleteCascade="false" schema="public" table="在庫ロット"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="状態" nullable="false" remarks="通知した状態（期限間近、期限切れ）" size="10" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="通知日" nullable="false" remarks="通知した日（ジョブが状態の変化を見つけた日）" size="13" type="date" typeCode="91"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="4" name="作成日時" nullable="false" remarks="作成日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="6" name="更新日時" nullable="false" remarks="最終更新日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <primaryKey column="ID" sequenceNumberInPK="1"/>
+         <index name="期限通知データ_pkey" unique="true">
+            <column ascending="true" name="ID"/>
+         </index>
+         <index name="期限通知データ_ロットと状態の一意" unique="true">
+            <column ascending="true" name="在庫ロットID"/>
+            <column ascending="true" name="状態"/>
+         </index>
+         <checkConstraint constraint="((&quot;状態&quot;)::text = ANY ((ARRAY['期限間近'::character varying, '期限切れ'::character varying])::text[]))" name="期限通知データ_状態_check"/>
+      </table>
+      <table name="期限閾値マスタ" remarks="期限間近とする残日数の閾値（温度帯別）。残日数がこの日数以下なら期限間近" schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="温度帯" nullable="false" remarks="温度帯" size="2147483647" type="温度帯" typeCode="12">
+            <child column="温度帯" foreignKey="Implied Constraint" implied="true" onDeleteCascade="false" schema="public" table="商品マスタ"/>
+            <child column="温度帯" foreignKey="Implied Constraint" implied="true" onDeleteCascade="false" schema="public" table="在庫ロット"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="閾値日数" nullable="false" remarks="残日数がこの日数以下で期限間近（0 以上）" size="10" type="int4" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="2" name="作成日時" nullable="false" remarks="作成日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="4" name="更新日時" nullable="false" remarks="最終更新日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <primaryKey column="温度帯" sequenceNumberInPK="1"/>
+         <index name="期限閾値マスタ_pkey" unique="true">
+            <column ascending="true" name="温度帯"/>
+         </index>
+         <checkConstraint constraint="(&quot;閾値日数&quot; &gt;= 0)" name="期限閾値マスタ_閾値日数_check"/>
+      </table>
       <table name="案内下書き" remarks="案内の下書き。破棄は破棄日時を入れるだけで、消さない [no-delete]" schema="public" type="TABLE">
          <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="案内下書きID" nullable="false" remarks="下書きの番号（UUID）" size="36" type="varchar" typeCode="12">
             <child column="案内下書きID" foreignKey="案内下書き除外_案内下書きID_fkey" implied="false" onDeleteCascade="false" schema="public" table="案内下書き除外"/>
@@ -864,6 +946,78 @@
             <column ascending="true" name="案内下書きID"/>
             <column ascending="true" name="顧客コード"/>
             <column ascending="true" name="顧客枝番"/>
+         </index>
+      </table>
+      <table name="棚卸データ" remarks="保管場所ごとの棚卸の開始。状態（実施中・確定）は、棚卸確定データの有無から導く [append-only]" schema="public" type="TABLE">
+         <column autoUpdated="true" defaultValue="nextval('&quot;棚卸データ_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4">
+            <child column="棚卸ID" foreignKey="入出庫履歴データ_棚卸ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="入出庫履歴データ"/>
+            <child column="棚卸ID" foreignKey="棚卸明細データ_棚卸ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="棚卸明細データ"/>
+            <child column="棚卸ID" foreignKey="棚卸確定データ_棚卸ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="棚卸確定データ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="棚卸番号" nullable="false" remarks="棚卸番号" size="30" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="ロケーションコード" nullable="false" remarks="棚卸する保管場所" size="20" type="varchar" typeCode="12">
+            <parent column="ロケーションコード" foreignKey="棚卸データ_ロケーションコード_fkey" implied="false" onDeleteCascade="false" schema="public" table="ロケーションマスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="開始日" nullable="false" remarks="棚卸を始めた日" size="13" type="date" typeCode="91"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="4" name="作成日時" nullable="false" remarks="作成日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="6" name="更新日時" nullable="false" remarks="最終更新日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <primaryKey column="ID" sequenceNumberInPK="1"/>
+         <index name="棚卸データ_pkey" unique="true">
+            <column ascending="true" name="ID"/>
+         </index>
+         <index name="棚卸データ_棚卸番号_key" unique="true">
+            <column ascending="true" name="棚卸番号"/>
+         </index>
+      </table>
+      <table name="棚卸明細データ" remarks="棚卸で確定したロットごとの帳簿数と実数、差異の理由 [append-only]" schema="public" type="TABLE">
+         <column autoUpdated="true" defaultValue="nextval('&quot;棚卸明細データ_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="棚卸ID" nullable="false" remarks="棚卸" size="10" type="int4" typeCode="4">
+            <parent column="ID" foreignKey="棚卸明細データ_棚卸ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="棚卸データ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="在庫ロットID" nullable="false" remarks="数えたロット" size="10" type="int4" typeCode="4">
+            <parent column="ID" foreignKey="棚卸明細データ_在庫ロットID_fkey" implied="false" onDeleteCascade="false" schema="public" table="在庫ロット"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="帳簿数" nullable="false" remarks="確定の時点の帳簿の残数" size="10" type="int4" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="実数" nullable="false" remarks="数えた数。廃棄は 0" size="10" type="int4" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="差異理由" nullable="true" remarks="数え違い、破損、紛失、その他。差異 0 と廃棄は空" size="10" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="備考" nullable="true" remarks="理由が「その他」のときの説明（個人情報を入れない）" size="200" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="廃棄" nullable="false" remarks="期限切れのロットを廃棄したか" size="1" type="bool" typeCode="-7"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="8" name="作成日時" nullable="false" remarks="作成日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="9" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="10" name="更新日時" nullable="false" remarks="最終更新日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="11" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <primaryKey column="ID" sequenceNumberInPK="1"/>
+         <index name="棚卸明細データ_pkey" unique="true">
+            <column ascending="true" name="ID"/>
+         </index>
+         <index name="棚卸明細データ_棚卸ID_在庫ロットID_key" unique="true">
+            <column ascending="true" name="棚卸ID"/>
+            <column ascending="true" name="在庫ロットID"/>
+         </index>
+         <checkConstraint constraint="(&quot;実数&quot; &gt;= 0)" name="棚卸明細データ_実数_check"/>
+         <checkConstraint constraint="(&quot;廃棄&quot; OR (&quot;実数&quot; = &quot;帳簿数&quot;) OR (&quot;差異理由&quot; IS NOT NULL))" name="棚卸明細データ_差異には理由"/>
+         <checkConstraint constraint="((&quot;差異理由&quot;)::text = ANY ((ARRAY['数え違い'::character varying, '破損'::character varying, '紛失'::character varying, 'その他'::character varying])::text[]))" name="棚卸明細データ_差異理由_check"/>
+         <checkConstraint constraint="(&quot;帳簿数&quot; &gt;= 1)" name="棚卸明細データ_帳簿数_check"/>
+         <checkConstraint constraint="((NOT &quot;廃棄&quot;) OR (&quot;実数&quot; = 0))" name="棚卸明細データ_廃棄は実数0"/>
+      </table>
+      <table name="棚卸確定データ" remarks="棚卸の確定。棚卸ごとに 1 件だけ（二重の確定を一意制約で止める） [append-only]" schema="public" type="TABLE">
+         <column autoUpdated="true" defaultValue="nextval('&quot;棚卸確定データ_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="棚卸ID" nullable="false" remarks="確定した棚卸" size="10" type="int4" typeCode="4">
+            <parent column="ID" foreignKey="棚卸確定データ_棚卸ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="棚卸データ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="確定日" nullable="false" remarks="確定した日" size="13" type="date" typeCode="91"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="3" name="作成日時" nullable="false" remarks="作成日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="5" name="更新日時" nullable="false" remarks="最終更新日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <primaryKey column="ID" sequenceNumberInPK="1"/>
+         <index name="棚卸確定データ_pkey" unique="true">
+            <column ascending="true" name="ID"/>
+         </index>
+         <index name="棚卸確定データ_棚卸ID_key" unique="true">
+            <column ascending="true" name="棚卸ID"/>
          </index>
       </table>
       <table name="消費税率マスタ" remarks="消費税率" schema="public" type="TABLE">
