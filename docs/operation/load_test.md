@@ -4,7 +4,7 @@ title: "負荷試験の手順（同時 30 人）"
 description: "同時 30 人が、ログイン・照会・引当を繰り返したときの応答時間と失敗の数を、PostgreSQL のコンテナで計る手順と、結果の読み方、DB の複数 AZ・タスク 2 つの判断の材料。"
 tags: [operation, load-test]
 status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T16:41:31Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T17:03:26Z }
 sources:
   - id: non-functional
     resource: /design/non_functional.md
@@ -47,7 +47,7 @@ sources:
 
 ## 結果（2026-12-25、手元の PostgreSQL 18 のコンテナ、1 タスク相当）
 
-| 接続の数 | 失敗 | 在庫の照会（95%） | 期限の通知（95%） | 引当の画面（95%） | 引当の確定（中央値 / 95% / 最大） |
+| 接続の数（アプリの `SALES_DB_POOL_SIZE`。既定は 10。計測のテストは `SALES_MEASURE_POOL` で 60 にしている） | 失敗 | 在庫の照会（95%） | 期限の通知（95%） | 引当の画面（95%） | 引当の確定（中央値 / 95% / 最大） |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | 10（既定） | あり（30 秒待って、接続を取れずに失敗） | — | — | — | — |
 | 60（2 回の実行の範囲） | 0 件 | 97〜274 ms | 43〜75 ms | 48〜61 ms | 中央値 220〜264 ms / 95% 936〜942 ms / 最大 1604〜1666 ms |

@@ -151,12 +151,12 @@ class 棚卸画面Test {
         mockMvc.perform(確定(表, 商品, "LOT-V5", "10", 数え("abc", "", "")))
                 .andExpect(content().string(Matchers.containsString("実数は数字で入力してください")));
         mockMvc.perform(確定(表, 商品, "LOT-V5", "10", 数え("", "", "")))
-                .andExpect(content().string(Matchers.containsString("実数")));
+                .andExpect(content().string(Matchers.containsString("の実数を入力してください")));
         mockMvc.perform(確定(表, 商品, "LOT-V5", "10", 数え("9", "", "")))
-                .andExpect(content().string(Matchers.containsString("理由")))
+                .andExpect(content().string(Matchers.containsString("は数が合いません。差異の理由を選んでください")))
                 .andExpect(content().string(Matchers.containsString("LOT-V5 の実数\" value=\"9\"")));
         mockMvc.perform(確定(表, 商品, "LOT-V5", "10", 数え("9", "その他", "")))
-                .andExpect(content().string(Matchers.containsString("備考")));
+                .andExpect(content().string(Matchers.containsString("の理由が「その他」です。備考を入力してください")));
     }
 
     @Test
@@ -167,7 +167,7 @@ class 棚卸画面Test {
         String 表 = 開始する(場所);
 
         mockMvc.perform(確定(表, 商品, "LOT-V6", "10", 数え("", "", "")).param("discard", "0"))
-                .andExpect(content().string(Matchers.containsString("廃棄")));
+                .andExpect(content().string(Matchers.containsString("は期限が切れていないので、廃棄にできません")));
     }
 
     @Test

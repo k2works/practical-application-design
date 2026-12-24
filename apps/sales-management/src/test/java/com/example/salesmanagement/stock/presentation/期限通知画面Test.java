@@ -82,11 +82,21 @@ class 期限通知画面Test {
         String ロット = 期限間近のロットを通知する();
         long 通知ID = 通知ID(ロット);
 
+        long 前 = 未読の件数();
+
         mockMvc.perform(post(通知画面 + "/" + 通知ID + "/read").with(csrf())).andExpect(redirectedUrl(通知画面));
         mockMvc.perform(post(通知画面 + "/" + 通知ID + "/read").with(csrf())).andExpect(redirectedUrl(通知画面));
 
+        assertThat(未読の件数()).as("未読の件数（メニューの数）").isEqualTo(前 - 1);
+
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM \"期限通知の既読データ\" WHERE \"期限通知ID\" = ?",
                 Integer.class, 通知ID)).isEqualTo(1);
+    }
+
+    private long 未読の件数() {
+        return Objects.requireNonNull(jdbc.queryForObject("SELECT COUNT(*) FROM \"期限通知データ\" n WHERE NOT EXISTS ("
+                + "SELECT 1 FROM \"期限通知の既読データ\" r WHERE r.\"期限通知ID\" = n.\"ID\" AND r.\"ログインID\" = ?)",
+                Long.class, "senmu"));
     }
 
     @Test

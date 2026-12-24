@@ -1,6 +1,15 @@
 # Docs Update Log
 
 ## 2026-12-24
+* **Update**: [sales-management_it25_review_20261225](/review/sales-management_it25_review_20261225.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [retrospective-25](/development/retrospective-25.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [iteration_report-25](/development/iteration_report-25.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [bolt_99-2_plan](/development/bolt_99-2_plan.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [load_test](/operation/load_test.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [付録B-トラブルシューティング](/manual/付録B-トラブルシューティング.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [14-棚卸](/manual/14-棚卸.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [release_plan_phase2](/development/release_plan_phase2.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [data-model](/design/data-model.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [load_test](/operation/load_test.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [bolt_99-1_plan](/development/bolt_99-1_plan.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [iteration_plan-25](/development/iteration_plan-25.md) を更新（claude-code/claude-sonnet-5-5）

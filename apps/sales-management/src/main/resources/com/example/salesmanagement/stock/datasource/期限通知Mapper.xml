@@ -33,8 +33,10 @@
         SELECT 1 FROM "期限通知の既読データ" r WHERE r."期限通知ID" = n."ID" AND r."ログインID" = #{ログインID})
   </insert>
 
+  <!-- 一覧（通知を探す）と同じ「新しい順の 200 件」だけを数える。一覧に出ない通知は、既読にできないので、数えない。 -->
   <select id="未読の件数" resultType="java.lang.Long">
-    SELECT COUNT(*) FROM "期限通知データ" n
+    SELECT COUNT(*) FROM (
+      SELECT n."ID" FROM "期限通知データ" n ORDER BY n."通知日" DESC, n."ID" DESC LIMIT 200) n
     WHERE NOT EXISTS (
       SELECT 1 FROM "期限通知の既読データ" r WHERE r."期限通知ID" = n."ID" AND r."ログインID" = #{ログインID})
   </select>

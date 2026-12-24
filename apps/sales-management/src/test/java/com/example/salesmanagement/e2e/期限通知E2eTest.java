@@ -100,7 +100,9 @@ class 期限通知E2eTest {
             Locator 行 = page.locator("tr", new Page.LocatorOptions().setHasText(ロット));
             assertThat(行).containsText("期限間近");
             行.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("既読にする")).click();
-            assertThat(page.locator("tr", new Page.LocatorOptions().setHasText(ロット))).containsText("既読");
+            // 「既読にする」の文字にも「既読」が含まれるので、押したあとは、ボタンが無くなったことで確かめる。
+        Locator 既読後の行 = page.locator("tr", new Page.LocatorOptions().setHasText(ロット));
+        assertThat(既読後の行.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("既読にする"))).hasCount(0);
 
             page.getByRole(AriaRole.NAVIGATION).getByRole(AriaRole.LINK,
                     new Locator.GetByRoleOptions().setName("期限の閾値").setExact(true)).click();
