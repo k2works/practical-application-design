@@ -3,6 +3,7 @@ package com.example.salesmanagement.retail.application;
 import com.example.salesmanagement.retail.domain.取消の記録;
 import com.example.salesmanagement.retail.domain.店頭販売リポジトリ;
 import com.example.salesmanagement.sales.domain.売上リポジトリ;
+import com.example.salesmanagement.sales.domain.発生元の伝票;
 import com.example.salesmanagement.shared.監査の記録;
 import com.example.salesmanagement.shared.監査操作;
 import com.example.salesmanagement.shared.業務ルール違反;
@@ -29,7 +30,7 @@ public class 取消の記録先 {
     /** 備考の自由記述は、個人情報が混ざり得るので監査ログに書かない。書くのは理由の区分まで。 */
     public void 記録する(取消の記録 記録, String 販売番号) {
         try {
-            long 赤伝 = 売上一覧.打ち消す(記録.販売ID(), 記録.取消日時().toLocalDate(), 記録.取消者コード());
+            long 赤伝 = 売上一覧.打ち消す(発生元の伝票.店頭販売(販売番号), 記録.取消日時().toLocalDate(), 記録.取消者コード());
             販売一覧.取り消す(記録, 赤伝);
             監査.記録する(監査操作.取消, new 記録の対象("店頭販売データ", 販売番号), "理由：" + 記録.内容().理由().name());
         } catch (DuplicateKeyException 同時の取消) {

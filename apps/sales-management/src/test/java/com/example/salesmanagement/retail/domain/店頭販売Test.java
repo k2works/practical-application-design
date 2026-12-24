@@ -7,6 +7,7 @@ import static org.assertj.core.api.Assertions.tuple;
 import com.example.salesmanagement.product.domain.単価;
 import com.example.salesmanagement.sales.domain.売上;
 import com.example.salesmanagement.sales.domain.売上明細;
+import com.example.salesmanagement.sales.domain.発生元の伝票;
 import com.example.salesmanagement.shared.円未満の丸め方;
 import com.example.salesmanagement.shared.商品コード;
 import com.example.salesmanagement.shared.業務ルール違反;
@@ -140,7 +141,7 @@ class 店頭販売Test {
 
         assertThat(売上.伝票().販路()).isEqualTo(販路.直営小売);
         assertThat(売上.伝票().計上日()).isEqualTo(販売日時.toLocalDate());
-        assertThat(売上.伝票().元の販売ID()).isEqualTo(10L);
+        assertThat(売上.伝票().発生元()).isEqualTo(発生元の伝票.店頭販売(販売.番号().値()));
         assertThat(売上.明細().税込の合計()).isEqualTo(new 金額(2592));
     }
 

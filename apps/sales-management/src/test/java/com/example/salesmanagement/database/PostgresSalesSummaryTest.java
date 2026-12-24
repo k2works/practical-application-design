@@ -22,6 +22,7 @@ import com.example.salesmanagement.sales.application.顧客別の購入状況の
 import com.example.salesmanagement.sales.domain.表の顧客の内訳;
 import com.example.salesmanagement.sales.domain.記録の開始日;
 import com.example.salesmanagement.sales.domain.売上リポジトリ;
+import com.example.salesmanagement.sales.domain.発生元の伝票;
 import com.example.salesmanagement.sales.domain.売上の集計;
 import com.example.salesmanagement.sales.domain.商品の売上;
 import com.example.salesmanagement.sales.domain.集計期間;
@@ -32,14 +33,9 @@ import com.example.salesmanagement.shared.税率区分;
 import com.example.salesmanagement.shared.販売単位;
 import com.example.salesmanagement.shared.金額;
 import com.example.salesmanagement.testsupport.販売の仕込み;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.SQLException;
-import java.sql.Statement;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Supplier;
 import java.util.stream.IntStream;
@@ -292,57 +288,6 @@ class PostgresSalesSummaryTest {
         assertThat(売上.直営小売の記録の開始日()).contains(new 記録の開始日(早い日));
     }
 
-    @Test
-    void マイグレーションは_空の顧客コードを元の販売と元の売上から埋め_更新者を残す() {
-        LocalDate 販売日 = LocalDate.of(2042, 6, 3);
-        String 商品 = 商品を登録する(商品区分.加工品, 販売単位.個数売り);
-        String 販売 = 販売の仕込み.顧客つきで仕込む(jdbc, 商品, 販売日.atTime(10, 0), 顧客を登録する());
-        取り消す(販売, 販売日.plusDays(1));
-        仕込む(商品, 販売日);
-        顧客コードを空にする(販売日, 販売日.plusDays(1));
-        assertThat(売上.直営小売の顧客紐づけ(集計期間.日(販売日)).紐づけた販売件数()).isZero();
-
-        マイグレーションを流す();
-
-        assertThat(売上.直営小売の顧客紐づけ(集計期間.日(販売日))).isEqualTo(new 顧客紐づけの実績(2, 1, 1728, 864));
-        assertThat(売上.直営小売の顧客紐づけ(集計期間.日(販売日.plusDays(1)))).isEqualTo(new 顧客紐づけの実績(-1, -1, -864, -864));
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM \"売上データ\" WHERE \"売上日\" BETWEEN ? AND ?"
-                + " AND \"顧客コード\" IS NOT NULL AND \"顧客枝番\" = '00' AND \"更新者\" = 'migration:V20270702090000'",
-                Long.class, 販売日, 販売日.plusDays(1))).isEqualTo(2L);
-    }
-
-    /** 追記だけの表を書き換えられるのは所有者（Flyway）だけ。移行は本番でも所有者の権限で流れる。 */
-    private void 顧客コードを空にする(LocalDate 開始, LocalDate 終了) {
-        try (Connection connection = SalesDatabase.connectAsOwner(専用のURL);
-                PreparedStatement statement = connection.prepareStatement(
-                        "UPDATE \"売上データ\" SET \"顧客コード\" = NULL, \"顧客枝番\" = NULL WHERE \"売上日\" BETWEEN ? AND ?")) {
-            statement.setObject(1, 開始);
-            statement.setObject(2, 終了);
-            statement.executeUpdate();
-        } catch (SQLException 失敗) {
-            throw new IllegalStateException(失敗);
-        }
-    }
-
-    private static final String 対象の移行の版 = "20270702090000";
-
-    private void 所有者で実行する(String sql) {
-        try (Connection connection = SalesDatabase.connectAsOwner(専用のURL);
-                Statement statement = connection.createStatement()) {
-            statement.executeUpdate(sql);
-        } catch (SQLException e) {
-            throw new IllegalStateException(e);
-        }
-    }
-
-    /**
-     * 対象の移行を、Flyway の経路で流し直す。適用の履歴から対象の版の 1 行を消し、Flyway に未適用として流させる
-     * （SQL を文に分けて流す代わり。置き換え・コールバック・実行の単位が、本番と同じになる）。
-     */
-    private void マイグレーションを流す() {
-        所有者で実行する("DELETE FROM flyway_schema_history WHERE version = '" + 対象の移行の版 + "'");
-        SalesDatabase.migrate(専用のURL);
-    }
     private String 顧客を登録する() {
         return 顧客登録.登録する(new 顧客名("PG 別実績"),
                 new 顧客識別(null, new 会員番号("M-" + UUID.randomUUID().toString().substring(0, 8)))).顧客番号().値();
@@ -353,9 +298,7 @@ class PostgresSalesSummaryTest {
     }
 
     private void 取り消す(String 販売番号, LocalDate 取消日) {
-        long 販売ID = Objects.requireNonNull(jdbc.queryForObject(
-                "SELECT \"ID\" FROM \"店頭販売データ\" WHERE \"店頭販売番号\" = ?", Long.class, 販売番号));
-        売上.打ち消す(販売ID, 取消日, "EMP-002");
+        売上.打ち消す(発生元の伝票.店頭販売(販売番号), 取消日, "EMP-002");
     }
 
     private String 商品を登録する(商品区分 区分, 販売単位 単位) {

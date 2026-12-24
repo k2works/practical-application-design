@@ -105,13 +105,13 @@ class PostgresRetailCancelTest {
         assertThat(数える("店頭販売データ", "店頭販売番号", 販売.番号().値())).isEqualTo(1);
         List<Long> 売上の合計 = jdbc.queryForList(
                 "SELECT CAST(u.\"売上合計\" AS BIGINT) FROM \"売上データ\" u"
-                        + " JOIN \"店頭販売データ\" s ON s.\"ID\" = u.\"店頭販売ID\""
+                        + " JOIN \"店頭販売データ\" s ON s.\"店頭販売番号\" = u.\"発生元の伝票番号\""
                         + " WHERE s.\"店頭販売番号\" = ?", Long.class, 販売.番号().値());
         assertThat(売上の合計).containsExactly(2455L);
         assertThat(jdbc.queryForObject(
                 "SELECT CAST(SUM(r.\"売上合計\") AS BIGINT) FROM \"売上データ\" r"
                         + " WHERE r.\"元伝票番号\" = (SELECT u.\"売上番号\" FROM \"売上データ\" u"
-                        + " JOIN \"店頭販売データ\" s ON s.\"ID\" = u.\"店頭販売ID\" WHERE s.\"店頭販売番号\" = ?)"
+                        + " JOIN \"店頭販売データ\" s ON s.\"店頭販売番号\" = u.\"発生元の伝票番号\" WHERE s.\"店頭販売番号\" = ?)"
                         + " AND r.\"伝票区分\" = CAST('赤伝' AS \"伝票区分\")", Long.class, 販売.番号().値()))
                 .isEqualTo(-2455L);
         assertThat(jdbc.queryForObject(
@@ -123,7 +123,7 @@ class PostgresRetailCancelTest {
                         + " || ':' || CAST(m.\"消費税額\" AS BIGINT)"
                         + " FROM \"売上明細\" m JOIN \"売上データ\" r ON r.\"ID\" = m.\"売上ID\""
                         + " JOIN \"売上明細\" o ON o.\"ID\" = m.\"元売上明細ID\" JOIN \"売上データ\" ou ON ou.\"ID\" = o.\"売上ID\""
-                        + " JOIN \"店頭販売データ\" s ON s.\"ID\" = ou.\"店頭販売ID\" WHERE s.\"店頭販売番号\" = ?",
+                        + " JOIN \"店頭販売データ\" s ON s.\"店頭販売番号\" = ou.\"発生元の伝票番号\" WHERE s.\"店頭販売番号\" = ?",
                 String.class, 販売.番号().値())).containsExactly("-253:-2274:-181");
     }
 
@@ -138,7 +138,7 @@ class PostgresRetailCancelTest {
         assertThatThrownBy(() -> 取消.取り消す(番号, 内容))
                 .isInstanceOf(業務ルール違反.class).hasMessage("この販売はすでに取り消されています");
         assertThat(jdbc.queryForObject("SELECT count(*) FROM \"売上データ\" r JOIN \"売上データ\" u"
-                + " ON u.\"売上番号\" = r.\"元伝票番号\" JOIN \"店頭販売データ\" s ON s.\"ID\" = u.\"店頭販売ID\""
+                + " ON u.\"売上番号\" = r.\"元伝票番号\" JOIN \"店頭販売データ\" s ON s.\"店頭販売番号\" = u.\"発生元の伝票番号\""
                 + " WHERE s.\"店頭販売番号\" = ?", Integer.class, 販売.番号().値())).isEqualTo(1);
     }
 
@@ -155,7 +155,7 @@ class PostgresRetailCancelTest {
                 + " JOIN \"店頭販売データ\" s ON s.\"ID\" = c.\"店頭販売ID\" WHERE s.\"店頭販売番号\" = ?",
                 Integer.class, 番号)).isEqualTo(1);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM \"売上データ\" r JOIN \"売上データ\" u"
-                + " ON u.\"売上番号\" = r.\"元伝票番号\" JOIN \"店頭販売データ\" s ON s.\"ID\" = u.\"店頭販売ID\""
+                + " ON u.\"売上番号\" = r.\"元伝票番号\" JOIN \"店頭販売データ\" s ON s.\"店頭販売番号\" = u.\"発生元の伝票番号\""
                 + " WHERE s.\"店頭販売番号\" = ?", Integer.class, 番号)).isEqualTo(1);
     }
 
@@ -172,16 +172,16 @@ class PostgresRetailCancelTest {
         assertThat(jdbc.queryForList(
                 "SELECT CAST(m.\"売上数量\" AS BIGINT) FROM \"売上明細\" m JOIN \"売上データ\" r ON r.\"ID\" = m.\"売上ID\""
                         + " JOIN \"売上データ\" u ON u.\"売上番号\" = r.\"元伝票番号\""
-                        + " JOIN \"店頭販売データ\" s ON s.\"ID\" = u.\"店頭販売ID\" WHERE s.\"店頭販売番号\" = ?"
+                        + " JOIN \"店頭販売データ\" s ON s.\"店頭販売番号\" = u.\"発生元の伝票番号\" WHERE s.\"店頭販売番号\" = ?"
                         + " ORDER BY m.\"行番号\"", Long.class, 販売.番号().値()))
                 .containsExactly(-253L, -147L);
         assertThat(jdbc.queryForObject(
                 "SELECT CAST(SUM(u.\"売上合計\") AS BIGINT) FROM \"売上データ\" u"
-                        + " JOIN \"店頭販売データ\" s ON s.\"ID\" = u.\"店頭販売ID\" WHERE s.\"店頭販売番号\" = ?",
+                        + " JOIN \"店頭販売データ\" s ON s.\"店頭販売番号\" = u.\"発生元の伝票番号\" WHERE s.\"店頭販売番号\" = ?",
                 Long.class, 販売.番号().値()))
                 .isEqualTo(jdbc.queryForObject("SELECT CAST(-SUM(r.\"売上合計\") AS BIGINT) FROM \"売上データ\" r"
                         + " JOIN \"売上データ\" u ON u.\"売上番号\" = r.\"元伝票番号\""
-                        + " JOIN \"店頭販売データ\" s ON s.\"ID\" = u.\"店頭販売ID\" WHERE s.\"店頭販売番号\" = ?",
+                        + " JOIN \"店頭販売データ\" s ON s.\"店頭販売番号\" = u.\"発生元の伝票番号\" WHERE s.\"店頭販売番号\" = ?",
                         Long.class, 販売.番号().値()));
     }
 

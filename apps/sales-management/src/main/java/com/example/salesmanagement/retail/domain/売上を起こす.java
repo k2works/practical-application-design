@@ -5,6 +5,7 @@ import com.example.salesmanagement.sales.domain.売上の伝票;
 import com.example.salesmanagement.sales.domain.売上の品;
 import com.example.salesmanagement.sales.domain.売上明細;
 import com.example.salesmanagement.sales.domain.売上明細の集まり;
+import com.example.salesmanagement.sales.domain.発生元の伝票;
 import com.example.salesmanagement.shared.annotation.livingdocument.GuidedTour;
 import com.example.salesmanagement.shared.販路;
 import java.util.ArrayList;
@@ -23,7 +24,7 @@ public class 売上を起こす {
         売上の伝票 伝票 = new 売上の伝票(
                 販路.直営小売,
                 販売.記録().販売日時().toLocalDate(),
-                記録先.販売ID(),
+                発生元の伝票.店頭販売(販売.番号().値()),
                 販売.記録().担当者コード(),
                 販売.付帯().顧客().orElse(null));
         List<売上明細> 明細 = new ArrayList<>();

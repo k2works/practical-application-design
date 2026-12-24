@@ -63,7 +63,7 @@ public class 後入力Steps {
     public void 売上が計上される(int 金額) {
         assertThat(jdbc.queryForObject(
                 "SELECT CAST(u.\"売上合計\" AS BIGINT) || '@' || CAST(u.\"売上日\" AS VARCHAR)"
-                        + " FROM \"売上データ\" u JOIN \"店頭販売データ\" s ON s.\"ID\" = u.\"店頭販売ID\""
+                        + " FROM \"売上データ\" u JOIN \"店頭販売データ\" s ON s.\"店頭販売番号\" = u.\"発生元の伝票番号\""
                         + " WHERE s.\"外部伝票番号\" = ?", String.class, 控え番号))
                 .isEqualTo(金額 + "@" + 販売日時.toLocalDate());
     }

@@ -13,6 +13,7 @@ import com.example.salesmanagement.product.domain.商品名;
 import com.example.salesmanagement.product.domain.温度帯;
 import com.example.salesmanagement.product.domain.税の扱い;
 import com.example.salesmanagement.sales.domain.売上リポジトリ;
+import com.example.salesmanagement.sales.domain.発生元の伝票;
 import com.example.salesmanagement.shared.円未満の丸め方;
 import com.example.salesmanagement.shared.税区分;
 import com.example.salesmanagement.shared.税率区分;
@@ -20,7 +21,6 @@ import com.example.salesmanagement.shared.販売単位;
 import com.example.salesmanagement.shared.金額;
 import com.example.salesmanagement.testsupport.販売の仕込み;
 import java.time.LocalDate;
-import java.util.Objects;
 import java.util.UUID;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
@@ -155,9 +155,7 @@ class 売上画面Test {
     }
 
     private void 取り消す(String 販売番号, LocalDate 取消日) {
-        long 販売ID = Objects.requireNonNull(jdbc.queryForObject(
-                "SELECT \"ID\" FROM \"店頭販売データ\" WHERE \"店頭販売番号\" = ?", Long.class, 販売番号));
-        売上.打ち消す(販売ID, 取消日, "EMP-002");
+        売上.打ち消す(発生元の伝票.店頭販売(販売番号), 取消日, "EMP-002");
     }
 
     private String 商品を登録する(商品区分 区分, 販売単位 単位) {

@@ -1,6 +1,14 @@
 # Docs Update Log
 
 ## 2026-12-24
+* **Update**: [bolt_89-1_plan](/development/bolt_89-1_plan.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [iteration_plan-23](/development/iteration_plan-23.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [data-model](/design/data-model.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [016-sales-channel-and-slip-reference](/adr/016-sales-channel-and-slip-reference.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [bolt_89-1_plan](/development/bolt_89-1_plan.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [iteration_plan-23](/development/iteration_plan-23.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [bolt_89-1_plan](/development/bolt_89-1_plan.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [iteration_plan-23](/development/iteration_plan-23.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [iteration_plan-23](/development/iteration_plan-23.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [iteration_plan-23](/development/iteration_plan-23.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [release_plan_phase2](/development/release_plan_phase2.md) を更新（claude-code/claude-sonnet-5-5）

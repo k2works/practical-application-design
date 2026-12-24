@@ -75,7 +75,7 @@ class PostgresBackfillTest {
         assertThat(jdbc.queryForObject("SELECT \"後入力\" FROM \"店頭販売データ\" WHERE \"店頭販売番号\" = ?",
                 Boolean.class, 販売.番号().値())).isTrue();
         assertThat(jdbc.queryForObject("SELECT CAST(u.\"売上合計\" AS BIGINT) || '@' || CAST(u.\"売上日\" AS VARCHAR)"
-                + " FROM \"売上データ\" u JOIN \"店頭販売データ\" s ON s.\"ID\" = u.\"店頭販売ID\""
+                + " FROM \"売上データ\" u JOIN \"店頭販売データ\" s ON s.\"店頭販売番号\" = u.\"発生元の伝票番号\""
                 + " WHERE s.\"店頭販売番号\" = ?", String.class, 販売.番号().値()))
                 .isEqualTo("2455@" + 日時.toLocalDate());
     }

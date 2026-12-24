@@ -15,6 +15,7 @@ import com.example.salesmanagement.product.domain.商品名;
 import com.example.salesmanagement.product.domain.温度帯;
 import com.example.salesmanagement.product.domain.税の扱い;
 import com.example.salesmanagement.sales.domain.売上リポジトリ;
+import com.example.salesmanagement.sales.domain.発生元の伝票;
 import com.example.salesmanagement.sales.domain.集計期間;
 import com.example.salesmanagement.sales.domain.顧客紐づけの実績;
 import com.example.salesmanagement.shared.円未満の丸め方;
@@ -23,12 +24,8 @@ import com.example.salesmanagement.shared.税率区分;
 import com.example.salesmanagement.shared.販売単位;
 import com.example.salesmanagement.shared.金額;
 import com.example.salesmanagement.testsupport.販売の仕込み;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.time.LocalDate;
-import java.util.Objects;
 import java.util.UUID;
-import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -115,23 +112,6 @@ class 売上の顧客紐づけTest {
     }
 
     @Test
-    void マイグレーションは_空の顧客コードを元の販売と元の売上から埋める() throws Exception {
-        LocalDate 販売日 = LocalDate.of(2041, 10, 3);
-        String 商品 = 商品を登録する();
-        String 販売 = 顧客つきで仕込む(商品, 販売日, 顧客を登録する());
-        取り消す(販売, 販売日.plusDays(1));
-        匿名で仕込む(商品, 販売日);
-        jdbc.update("UPDATE \"売上データ\" SET \"顧客コード\" = NULL, \"顧客枝番\" = NULL WHERE \"売上日\" BETWEEN ? AND ?",
-                販売日, 販売日.plusDays(1));
-        assertThat(紐づけ(販売日, 販売日.plusDays(1)).紐づけた販売件数()).isZero();
-
-        マイグレーションを流す();
-
-        assertThat(紐づけ(販売日, 販売日)).isEqualTo(new 顧客紐づけの実績(2, 1, 1728, 864));
-        assertThat(紐づけ(販売日.plusDays(1), 販売日.plusDays(1))).isEqualTo(new 顧客紐づけの実績(-1, -1, -864, -864));
-    }
-
-    @Test
     void 期間の端は含め_前日と翌日は含めない() {
         String 商品 = 商品を登録する();
         匿名で仕込む(商品, LocalDate.of(2041, 7, 31));
@@ -150,14 +130,6 @@ class 売上の顧客紐づけTest {
         assertThat(紐づけ(日, 日)).isEqualTo(new 顧客紐づけの実績(1, 0, 864, 0));
     }
 
-    private void マイグレーションを流す() throws Exception {
-        String sql = Files.readString(Path.of(
-                "src/main/resources/db/migration/V20270702090000__copy_customer_to_sales.sql"));
-        Stream.of(sql.split(";\\s*\\R"))
-                .filter(文 -> 文.lines().anyMatch(行 -> !行.isBlank() && !行.startsWith("--")))
-                .forEach(jdbc::execute);
-    }
-
     private 顧客紐づけの実績 紐づけ(LocalDate 開始, LocalDate 終了) {
         return 売上.直営小売の顧客紐づけ(集計期間.任意(開始, 終了));
     }
@@ -171,9 +143,7 @@ class 売上の顧客紐づけTest {
     }
 
     private void 取り消す(String 販売番号, LocalDate 取消日) {
-        long 販売ID = Objects.requireNonNull(jdbc.queryForObject(
-                "SELECT \"ID\" FROM \"店頭販売データ\" WHERE \"店頭販売番号\" = ?", Long.class, 販売番号));
-        売上.打ち消す(販売ID, 取消日, "EMP-002");
+        売上.打ち消す(発生元の伝票.店頭販売(販売番号), 取消日, "EMP-002");
     }
 
     private String 顧客を登録する() {

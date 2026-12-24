@@ -9,6 +9,7 @@ import com.example.salesmanagement.sales.domain.売上リポジトリ;
 import com.example.salesmanagement.sales.domain.売上の実績;
 import com.example.salesmanagement.sales.domain.日別の実績;
 import com.example.salesmanagement.sales.domain.日別の実績の一覧;
+import com.example.salesmanagement.sales.domain.発生元の伝票;
 import com.example.salesmanagement.sales.domain.売上の実績の一覧;
 import com.example.salesmanagement.sales.domain.集計期間;
 import com.example.salesmanagement.sales.domain.売上明細;
@@ -105,10 +106,10 @@ public class 売上データソース implements 売上リポジトリ {
     }
 
     @Override
-    public long 打ち消す(long 元の販売ID, LocalDate 計上日, String 担当者コード) {
+    public long 打ち消す(発生元の伝票 元, LocalDate 計上日, String 担当者コード) {
         String 番号 = 発番.発番する("SALES", 計上日);
         String ログインID = 操作者.ログインID();
-        赤伝の指定 指定 = new 赤伝の指定(番号, 元の販売ID, 計上日, 担当者コード);
+        赤伝の指定 指定 = new 赤伝の指定(番号, 元.種別().name(), 元.番号(), 計上日, 担当者コード);
         if (mapper.赤伝を登録する(指定, ログインID) == 0) {
             throw new 業務ルール違反("打ち消す売上がありません");
         }
@@ -122,7 +123,8 @@ public class 売上データソース implements 売上リポジトリ {
                 番号,
                 伝票.計上日(),
                 伝票.販路().name(),
-                伝票.元の販売ID(),
+                伝票.発生元().種別().name(),
+                伝票.発生元().番号(),
                 伝票.担当者コード(),
                 伝票.顧客().map(顧客番号::値).orElse(null),
                 伝票.顧客().map(顧客番号::枝番).orElse(null),

@@ -129,7 +129,7 @@ class 店頭販売APITest {
                         "SELECT s.\"売上番号\" AS no, CAST(s.\"販路\" AS VARCHAR) AS route, s.\"売上合計\" AS total,"
                                 + " s.\"担当者コード\" AS staff, d.\"商品コード\" AS product, d.\"金額\" AS amount"
                                 + " FROM \"店頭販売データ\" r"
-                                + " JOIN \"売上データ\" s ON s.\"店頭販売ID\" = r.\"ID\""
+                                + " JOIN \"売上データ\" s ON s.\"発生元の伝票番号\" = r.\"店頭販売番号\""
                                 + " JOIN \"売上明細\" d ON d.\"売上ID\" = s.\"ID\""
                                 + " WHERE r.\"確定要求ID\" = CAST(? AS UUID)",
                         確定要求ID))
@@ -222,7 +222,7 @@ class 店頭販売APITest {
         assertThat(jdbcTemplate.queryForList(
                         "SELECT CAST(d.\"税区分\" AS VARCHAR) || ':' || CAST(d.\"消費税額\" AS INTEGER)"
                                 + " FROM \"店頭販売データ\" r"
-                                + " JOIN \"売上データ\" s ON s.\"店頭販売ID\" = r.\"ID\""
+                                + " JOIN \"売上データ\" s ON s.\"発生元の伝票番号\" = r.\"店頭販売番号\""
                                 + " JOIN \"売上明細\" d ON d.\"売上ID\" = s.\"ID\""
                                 + " WHERE r.\"確定要求ID\" = CAST(? AS UUID) ORDER BY d.\"行番号\"",
                         String.class,

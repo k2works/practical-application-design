@@ -15,6 +15,7 @@ import com.example.salesmanagement.product.domain.商品名;
 import com.example.salesmanagement.product.domain.温度帯;
 import com.example.salesmanagement.product.domain.税の扱い;
 import com.example.salesmanagement.sales.domain.売上リポジトリ;
+import com.example.salesmanagement.sales.domain.発生元の伝票;
 import com.example.salesmanagement.shared.円未満の丸め方;
 import com.example.salesmanagement.shared.税区分;
 import com.example.salesmanagement.shared.税率区分;
@@ -178,7 +179,7 @@ class 販売ごとの明細CSVAPITest {
     private void 取り消す(String 販売番号, LocalDateTime 取消日時) {
         long 販売ID = Objects.requireNonNull(jdbc.queryForObject(
                 "SELECT \"ID\" FROM \"店頭販売データ\" WHERE \"店頭販売番号\" = ?", Long.class, 販売番号));
-        long 赤伝 = 売上.打ち消す(販売ID, 取消日時.toLocalDate(), "EMP-002");
+        long 赤伝 = 売上.打ち消す(発生元の伝票.店頭販売(販売番号), 取消日時.toLocalDate(), "EMP-002");
         jdbc.update("INSERT INTO \"店頭販売取消データ\" (\"店頭販売ID\", \"取消理由\", \"取消日時\","
                 + " \"取消者コード\", \"赤伝売上ID\", \"作成者\", \"更新者\")"
                 + " VALUES (?, '入力の誤り', ?, 'EMP-002', ?, 't', 't')", 販売ID, 取消日時, 赤伝);

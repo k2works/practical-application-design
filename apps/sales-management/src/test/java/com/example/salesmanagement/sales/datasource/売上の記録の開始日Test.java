@@ -11,6 +11,7 @@ import com.example.salesmanagement.product.domain.商品名;
 import com.example.salesmanagement.product.domain.温度帯;
 import com.example.salesmanagement.product.domain.税の扱い;
 import com.example.salesmanagement.sales.domain.売上リポジトリ;
+import com.example.salesmanagement.sales.domain.発生元の伝票;
 import com.example.salesmanagement.sales.domain.記録の開始日;
 import com.example.salesmanagement.shared.円未満の丸め方;
 import com.example.salesmanagement.shared.税区分;
@@ -19,7 +20,6 @@ import com.example.salesmanagement.shared.販売単位;
 import com.example.salesmanagement.shared.金額;
 import com.example.salesmanagement.testsupport.販売の仕込み;
 import java.time.LocalDate;
-import java.util.Objects;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -80,9 +80,7 @@ class 売上の記録の開始日Test {
     @Test
     void 最も早い販売を取り消しても_開始日はその日のまま() {
         String 販売 = 仕込む(早い日);
-        long 販売ID = Objects.requireNonNull(jdbc.queryForObject(
-                "SELECT \"ID\" FROM \"店頭販売データ\" WHERE \"店頭販売番号\" = ?", Long.class, 販売));
-        売上.打ち消す(販売ID, 早い日.plusDays(1), "EMP-002");
+        売上.打ち消す(発生元の伝票.店頭販売(販売), 早い日.plusDays(1), "EMP-002");
 
         assertThat(売上.直営小売の記録の開始日()).contains(new 記録の開始日(早い日));
     }

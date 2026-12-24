@@ -150,7 +150,7 @@ class PostgresRetailSaleTest {
                         + " WHERE r.\"確定要求ID\" = CAST(? AS UUID)",
                 String.class, 確定要求ID.toString())).containsExactly("253g");
         assertThat(jdbc.queryForObject(
-                "SELECT s.\"売上金額\" FROM \"売上データ\" s JOIN \"店頭販売データ\" r ON s.\"店頭販売ID\" = r.\"ID\""
+                "SELECT s.\"売上金額\" FROM \"売上データ\" s JOIN \"店頭販売データ\" r ON s.\"発生元の伝票番号\" = r.\"店頭販売番号\""
                         + " WHERE r.\"確定要求ID\" = CAST(? AS UUID)",
                 Long.class, 確定要求ID.toString())).isEqualTo(2274L);
     }

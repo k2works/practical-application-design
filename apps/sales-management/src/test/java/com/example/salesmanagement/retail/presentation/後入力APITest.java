@@ -71,10 +71,10 @@ class 後入力APITest {
         assertThat(jdbc.queryForObject("SELECT CAST(\"販売日\" AS VARCHAR) FROM \"店頭販売データ\" WHERE \"店頭販売番号\" = ?",
                 String.class, 番号)).isEqualTo(日時.toLocalDate().toString());
         assertThat(jdbc.queryForObject("SELECT CAST(u.\"売上合計\" AS BIGINT) FROM \"売上データ\" u"
-                + " JOIN \"店頭販売データ\" s ON s.\"ID\" = u.\"店頭販売ID\" WHERE s.\"店頭販売番号\" = ?",
+                + " JOIN \"店頭販売データ\" s ON s.\"店頭販売番号\" = u.\"発生元の伝票番号\" WHERE s.\"店頭販売番号\" = ?",
                 Long.class, 番号)).isEqualTo(2000L);
         assertThat(jdbc.queryForObject("SELECT CAST(u.\"売上日\" AS VARCHAR) FROM \"売上データ\" u"
-                + " JOIN \"店頭販売データ\" s ON s.\"ID\" = u.\"店頭販売ID\" WHERE s.\"店頭販売番号\" = ?",
+                + " JOIN \"店頭販売データ\" s ON s.\"店頭販売番号\" = u.\"発生元の伝票番号\" WHERE s.\"店頭販売番号\" = ?",
                 String.class, 番号)).isEqualTo(日時.toLocalDate().toString());
         assertThat(jdbc.queryForObject("SELECT count(*) FROM \"監査ログデータ\" WHERE \"レコードID\" = ?",
                 Integer.class, 番号)).isPositive();

@@ -93,7 +93,7 @@ public class 店頭販売Steps {
     @かつ("「{word}」の売上が 1 件計上される")
     public void 売上が計上される(String 販路) {
         assertThat(jdbcTemplate.queryForObject(
-                        "SELECT count(*) FROM \"売上データ\" s JOIN \"店頭販売データ\" r ON s.\"店頭販売ID\" = r.\"ID\""
+                        "SELECT count(*) FROM \"売上データ\" s JOIN \"店頭販売データ\" r ON s.\"発生元の伝票番号\" = r.\"店頭販売番号\""
                                 + " WHERE r.\"確定要求ID\" = ? AND CAST(s.\"販路\" AS VARCHAR) = ?",
                         Integer.class,
                         確定要求ID,
@@ -167,11 +167,11 @@ public class 店頭販売Steps {
     @かつ("売上に打ち消し（マイナス）の伝票が 1 件でき、元の売上も残る")
     public void 売上が打ち消される() {
         assertThat(jdbcTemplate.queryForObject(
-                "SELECT count(*) FROM \"売上データ\" u JOIN \"店頭販売データ\" s ON s.\"ID\" = u.\"店頭販売ID\""
+                "SELECT count(*) FROM \"売上データ\" u JOIN \"店頭販売データ\" s ON s.\"店頭販売番号\" = u.\"発生元の伝票番号\""
                         + " WHERE s.\"店頭販売番号\" = ? AND u.\"売上合計\" > 0", Integer.class, 販売番号)).isEqualTo(1);
         assertThat(jdbcTemplate.queryForObject(
                 "SELECT count(*) FROM \"売上データ\" r JOIN \"売上データ\" u ON u.\"売上番号\" = r.\"元伝票番号\""
-                        + " JOIN \"店頭販売データ\" s ON s.\"ID\" = u.\"店頭販売ID\""
+                        + " JOIN \"店頭販売データ\" s ON s.\"店頭販売番号\" = u.\"発生元の伝票番号\""
                         + " WHERE s.\"店頭販売番号\" = ? AND r.\"売上合計\" < 0", Integer.class, 販売番号)).isEqualTo(1);
     }
 

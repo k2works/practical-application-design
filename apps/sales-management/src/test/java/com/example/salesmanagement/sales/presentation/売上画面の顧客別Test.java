@@ -23,13 +23,13 @@ import com.example.salesmanagement.shared.税率区分;
 import com.example.salesmanagement.shared.販売単位;
 import com.example.salesmanagement.shared.金額;
 import com.example.salesmanagement.sales.domain.売上リポジトリ;
+import com.example.salesmanagement.sales.domain.発生元の伝票;
 import com.example.salesmanagement.sales.domain.顧客別の購入実績の一覧;
 import com.example.salesmanagement.testsupport.販売の仕込み;
 import com.example.salesmanagement.testsupport.重ならない日付;
 import java.time.LocalDate;
 import java.time.Month;
 import java.util.List;
-import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.IntStream;
 import org.hamcrest.Matchers;
@@ -279,9 +279,7 @@ class 売上画面の顧客別Test {
         LocalDate 販売日 = LocalDate.of(2044, 10, 31);
         LocalDate 取消日 = LocalDate.of(2044, 11, 1);
         String 販売 = 販売の仕込み.顧客つきで仕込む(jdbc, 商品を登録する(), 販売日.atTime(10, 0), 顧客を登録する("取消 " + UUID.randomUUID()));
-        long 販売ID = Objects.requireNonNull(jdbc.queryForObject(
-                "SELECT \"ID\" FROM \"店頭販売データ\" WHERE \"店頭販売番号\" = ?", Long.class, 販売));
-        売上.打ち消す(販売ID, 取消日, "EMP-002");
+        売上.打ち消す(発生元の伝票.店頭販売(販売), 取消日, "EMP-002");
 
         mockMvc.perform(get("/sales-dashboard").param("unit", "day").param("date", 取消日.toString()))
                 .andExpect(content().string(Matchers.containsString("なし（取消が販売を上回っています）")))
