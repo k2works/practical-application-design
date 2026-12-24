@@ -3,7 +3,7 @@ type: Report
 title: "IT23 ふりかえり"
 description: "IT23（Phase 2 の最初。販路の一般化と入荷登録、Bolt 89-1〜91-2）の Keep・Problem・Try と、次への引き継ぎ。"
 tags: [retrospective, it23]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T06:17:11Z }
 sources:
   - id: iteration-plan-23
@@ -12,6 +12,8 @@ sources:
   - id: it23-review
     resource: /review/sales-management_it23_review_20261224.md
     title: "IT23 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-24T07:58:18Z }
 ---
 
 # IT23 ふりかえり

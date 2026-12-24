@@ -3,7 +3,7 @@ type: Plan
 title: "IT23 Bolt 計画 - 在庫の土台（入荷を記録して在庫ロットを作る。US-30）"
 description: "Phase 2 の最初のイテレーション。売上の元の伝票の持ち方を移し（ADR-016）、入荷を記録して在庫ロットを作る入口を、画面からデータベースまで通す。計画案で、Phase 2 の承認と Phase 1 の導入を待つ。"
 tags: [plan, iteration, it23, phase2]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T05:50:12Z }
 sources:
   - id: release-plan-phase2
@@ -18,6 +18,8 @@ sources:
   - id: adr-016
     resource: /adr/016-sales-channel-and-slip-reference.md
     title: "ADR-016 売上の元の伝票"
+verified:
+  - { by: human:k2works, at: 2026-12-24T07:58:18Z }
 ---
 
 # IT23 Bolt 計画 - 在庫の土台（入荷を記録して在庫ロットを作る）

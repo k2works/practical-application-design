@@ -3,7 +3,7 @@ type: ADR
 title: "ADR-016: 販路を固定せず、売上は伝票種別と伝票番号で元の伝票を指す"
 description: "直営小売に固定されている販路と、売上が店頭販売の ID を持つ作りを、Phase 2 の前にどうするかの案。決めるのは開発者。"
 tags: [adr, architecture, sales, channel]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T03:31:04Z }
 sources:
   - id: it5-review
@@ -12,6 +12,8 @@ sources:
   - id: iteration-plan-6
     resource: /development/iteration_plan-6.md
     title: "IT6 計画 Q15"
+verified:
+  - { by: human:k2works, at: 2026-12-24T07:58:18Z }
 ---
 
 # ADR-016: 販路を固定せず、売上は伝票種別と伝票番号で元の伝票を指す

@@ -1,6 +1,12 @@
 # Docs Update Log
 
 ## 2026-12-24
+* **Verification**: [sales-management_it23_review_20261224](/review/sales-management_it23_review_20261224.md) を human:k2works が検証
+* **Verification**: [iteration_report-23](/development/iteration_report-23.md) を human:k2works が検証
+* **Verification**: [retrospective-23](/development/retrospective-23.md) を human:k2works が検証
+* **Verification**: [iteration_plan-23](/development/iteration_plan-23.md) を human:k2works が検証
+* **Verification**: [12-入荷と在庫](/manual/12-入荷と在庫.md) を human:k2works が検証
+* **Verification**: [016-sales-channel-and-slip-reference](/adr/016-sales-channel-and-slip-reference.md) を human:k2works が検証
 * **Update**: [iteration_report-23](/development/iteration_report-23.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [sales-management_it23_review_20261224](/review/sales-management_it23_review_20261224.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [retrospective-23](/development/retrospective-23.md) を更新（claude-code/claude-sonnet-5-5）

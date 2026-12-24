@@ -3,12 +3,14 @@ type: Report
 title: "IT23 コードレビュー - 販路の一般化と入荷登録"
 description: "IT23（Bolt 89-1〜91-2）の 5 視点のレビューの統合結果と、対応の方針。"
 tags: [review, it23]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T06:17:11Z }
 sources:
   - id: iteration-plan-23
     resource: /development/iteration_plan-23.md
     title: "IT23 Bolt 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-24T07:58:18Z }
 ---
 
 # IT23 コードレビュー

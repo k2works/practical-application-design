@@ -3,7 +3,7 @@ type: Report
 title: "IT23 完了報告書"
 description: "IT23（Phase 2 の最初。販路の一般化 ADR-016 と入荷登録 US-30、Bolt 89-1〜91-2）の実績と品質。"
 tags: [report, iteration, it23]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T07:14:29Z }
 sources:
   - id: iteration-plan-23
@@ -15,6 +15,8 @@ sources:
   - id: it23-review
     resource: /review/sales-management_it23_review_20261224.md
     title: "IT23 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-24T07:58:18Z }
 ---
 
 # IT23 完了報告書
