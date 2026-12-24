@@ -4,7 +4,7 @@ title: "IT25 Bolt 計画 - 棚卸、期限・冷凍在庫の照会、期限の�
 description: "Phase 2 の 3 つ目のイテレーション。棚卸で帳簿と実在庫を合わせ、期限・冷凍在庫を照会でき、期限が近いロットが日次で通知される。IT24 の持ち越し（確定の二重送信の防止ほか）を返す。計画案で、承認を待つ。"
 tags: [plan, iteration, it25, phase2]
 status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T12:36:08Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T12:44:02Z }
 sources:
   - id: release-plan-phase2
     resource: /development/release_plan_phase2.md
@@ -405,7 +405,7 @@ N --> N : 既読にする・閾値を直す（専務、PRG）
 | 1.2 | 完成入庫の検査の整理（候補を 2 回呼ばない。種別を文字列にしない） | 1.5h | [x] |
 | 1.3 | 失敗するテスト：同じ識別子の確定が 2 回届いても 1 件。ADR-020 を書く（人の確認を受ける） | 1.5h | [x] |
 | 1.4 | 移行（引当データ・完成入庫データに識別子）、保管庫、画面の隠し項目。引当と補充入庫の両方 | 2.5h | [x] |
-| 1.5 | 失敗するテスト：1,000 ロットでの候補の検索の性能。期限の絞り込みを SQL に入れる。設計書の整合 | 3h | [ ] |
+| 1.5 | 失敗するテスト：1,000 ロットでの候補の検索の性能。期限の絞り込みを SQL に入れる。設計書の整合 | 3h | [x] |
 | 1.6 | `checkstyleTest pmdTest` と `sonar-local:scan` を、Bolt の終わりに流す（T96、T104） | 0.5h | [x] |
 
 ### 2. 棚卸（Bolt 96-1〜96-4）

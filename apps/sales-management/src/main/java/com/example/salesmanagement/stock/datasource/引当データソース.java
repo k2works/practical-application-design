@@ -50,7 +50,16 @@ public class 引当データソース implements 引当リポジトリ {
 
     @Override
     public 引当候補の一覧 候補を探す(商品コード 商品コード) {
-        return new 引当候補の一覧(mapper.候補を探す(商品コード.値()).stream()
+        return 候補にする(mapper.候補を探す(商品コード.値(), null));
+    }
+
+    @Override
+    public 引当候補の一覧 期限内の候補を探す(商品コード 商品コード, LocalDate 今日) {
+        return 候補にする(mapper.候補を探す(商品コード.値(), 今日));
+    }
+
+    private static 引当候補の一覧 候補にする(List<引当候補の行> 行一覧) {
+        return new 引当候補の一覧(行一覧.stream()
                 .map(行 -> new 引当候補(new ロット番号(行.ロット番号()), new 期限(行.期限()), new 残数(行.残数())))
                 .toList());
     }

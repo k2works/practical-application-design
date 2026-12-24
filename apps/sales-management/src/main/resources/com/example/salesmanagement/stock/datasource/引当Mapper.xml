@@ -12,6 +12,7 @@
     FROM "在庫ロット" l
     LEFT JOIN "入出庫履歴データ" h ON h."在庫ロットID" = l."ID"
     WHERE l."商品コード" = #{商品コード}
+    <if test="今日 != null">AND l."期限" &gt;= #{今日}</if>
     GROUP BY l."ID", l."ロット番号", l."期限"
     HAVING <include refid="残数の式"/> > 0
     ORDER BY l."期限", l."ロット番号"
