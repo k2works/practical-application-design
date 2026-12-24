@@ -3,12 +3,14 @@ type: Plan
 title: "Bolt 94-2 計画 - S-16 補充入庫の画面と権限"
 description: "製造指示なしで完成品を入庫する画面と、操作「補充入庫」の権限を足す。E2E、マニュアル、設計文書に反映する。"
 tags: [plan, bolt, it24]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T10:42:37Z }
 sources:
   - id: iteration-plan-24
     resource: /development/iteration_plan-24.md
     title: "IT24 Bolt 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-24T11:31:26Z }
 ---
 
 # Bolt 94-2 計画 - S-16 補充入庫の画面と権限

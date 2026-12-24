@@ -3,12 +3,14 @@ type: Plan
 title: "Bolt 93-5 計画 - 引当・出庫の E2E、マニュアル、設計文書"
 description: "S-15 を実ブラウザーで確かめ、マニュアル第 13 章と設計文書に反映する。"
 tags: [plan, bolt, it24]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T10:12:26Z }
 sources:
   - id: iteration-plan-24
     resource: /development/iteration_plan-24.md
     title: "IT24 Bolt 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-24T11:31:26Z }
 ---
 
 # Bolt 93-5 計画 - 引当・出庫の E2E、マニュアル、設計文書

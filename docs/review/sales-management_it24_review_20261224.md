@@ -3,12 +3,14 @@ type: Report
 title: "IT24 コードレビュー - 引当・出庫と補充入庫"
 description: "IT24（Bolt 92-1〜94-3）の 5 視点のレビューの統合結果と、対応の方針。"
 tags: [review, it24]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T11:09:51Z }
 sources:
   - id: iteration-plan-24
     resource: /development/iteration_plan-24.md
     title: "IT24 Bolt 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-24T11:31:26Z }
 ---
 
 # IT24 コードレビュー

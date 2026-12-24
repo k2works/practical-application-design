@@ -1,6 +1,29 @@
 # Docs Update Log
 
 ## 2026-12-24
+* **Update**: [release_plan_phase2](/development/release_plan_phase2.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [iteration_report-24](/development/iteration_report-24.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [019-concurrent-allocation-uses-lot-sequence-unique-constraint](/adr/019-concurrent-allocation-uses-lot-sequence-unique-constraint.md) を更新（claude-code/claude-sonnet-5-5）
+* **Verification**: [sales-management_it24_review_20261224](/review/sales-management_it24_review_20261224.md) を human:k2works が検証
+* **Verification**: [13-引当と出庫](/manual/13-引当と出庫.md) を human:k2works が検証
+* **Verification**: [00-はじめに](/manual/00-はじめに.md) を human:k2works が検証
+* **Verification**: [retrospective-24](/development/retrospective-24.md) を human:k2works が検証
+* **Verification**: [release_plan_phase2](/development/release_plan_phase2.md) を human:k2works が検証
+* **Verification**: [iteration_report-24](/development/iteration_report-24.md) を human:k2works が検証
+* **Verification**: [iteration_plan-24](/development/iteration_plan-24.md) を human:k2works が検証
+* **Verification**: [development_strategy](/development/development_strategy.md) を human:k2works が検証
+* **Verification**: [bolt_94-3_plan](/development/bolt_94-3_plan.md) を human:k2works が検証
+* **Verification**: [bolt_94-2_plan](/development/bolt_94-2_plan.md) を human:k2works が検証
+* **Verification**: [bolt_94-1_plan](/development/bolt_94-1_plan.md) を human:k2works が検証
+* **Verification**: [bolt_93-5_plan](/development/bolt_93-5_plan.md) を human:k2works が検証
+* **Verification**: [bolt_93-4_plan](/development/bolt_93-4_plan.md) を human:k2works が検証
+* **Verification**: [bolt_93-3_plan](/development/bolt_93-3_plan.md) を human:k2works が検証
+* **Verification**: [bolt_93-2_plan](/development/bolt_93-2_plan.md) を human:k2works が検証
+* **Verification**: [bolt_93-1_plan](/development/bolt_93-1_plan.md) を human:k2works が検証
+* **Verification**: [bolt_92-1_plan](/development/bolt_92-1_plan.md) を human:k2works が検証
+* **Verification**: [architecture_backend](/design/architecture_backend.md) を human:k2works が検証
+* **Verification**: [019-concurrent-allocation-uses-lot-sequence-unique-constraint](/adr/019-concurrent-allocation-uses-lot-sequence-unique-constraint.md) を human:k2works が検証
+* **Update**: [019-concurrent-allocation-uses-lot-sequence-unique-constraint](/adr/019-concurrent-allocation-uses-lot-sequence-unique-constraint.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [retrospective-24](/development/retrospective-24.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [iteration_report-24](/development/iteration_report-24.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [release_plan_phase2](/development/release_plan_phase2.md) を更新（claude-code/claude-sonnet-5-5）

@@ -3,12 +3,14 @@ type: Plan
 title: "Bolt 94-3 計画 - IT24 レビュー指摘の対応（出庫と取消の競合、引当の内容画面、付録 B）"
 description: "IT24 の 5 視点レビューで高と判断した指摘に対応する。出庫と取消の二重記録の防止、引当の内容画面の改善、番号から引当を開く入口、監査・残数の式のテスト、付録 B の訂正。"
 tags: [plan, bolt, it24]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T11:09:51Z }
 sources:
   - id: iteration-plan-24
     resource: /development/iteration_plan-24.md
     title: "IT24 Bolt 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-24T11:31:26Z }
 ---
 
 # Bolt 94-3 計画 - IT24 レビュー指摘の対応

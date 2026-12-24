@@ -3,8 +3,8 @@ type: Plan
 title: "リリース計画 - B 社 販売管理システム Phase 2（在庫・商品開発支援・EC 注文取込）"
 description: "Phase 2（US-27〜39）を 3 つの Unit に分け、5 回のイテレーションと導入で進める計画案。EC 基盤と期限の閾値が未決のため、仮定を明記する。日付は Phase 1 と同じく目安。"
 tags: [plan, release, phase2]
-status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T11:27:30Z }
+status: stable
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T11:31:40Z }
 sources:
   - id: user-story
     resource: /requirements/user_story.md
@@ -15,6 +15,8 @@ sources:
   - id: release-plan-phase1
     resource: /development/release_plan.md
     title: "リリース計画（Phase 1）"
+verified:
+  - { by: human:k2works, at: 2026-12-24T11:31:26Z }
 ---
 
 # リリース計画 - B 社 販売管理システム Phase 2
@@ -206,7 +208,7 @@ gantt
 | イテレーション | 計画 SP | 実績 SP | 状態 |
 | :--- | :--- | :--- | :--- |
 | IT23 | 5 | 5 | 完了（[Bolt 計画](iteration_plan-23.md)、[完了報告書](iteration_report-23.md)）。US-30 を実装し、ADR-016（販路の一般化）を先に済ませた。Phase 2 の Issue は #30〜#42 |
-| IT24 | 11 | 11 | 実装完了（[Bolt 計画](iteration_plan-24.md)、[完了報告書](iteration_report-24.md)）。US-32 と US-31（補充入庫まで）を実装した。push・GitHub 同期・人の確認を待つ。Issue は #34（US-31）、#35（US-32） |
+| IT24 | 11 | 11 | 完了（[Bolt 計画](iteration_plan-24.md)、[完了報告書](iteration_report-24.md)）。US-32 と US-31（補充入庫まで）を実装した。Issue #34・#35 をクローズ、マイルストーン IT24 をクローズ |
 
 ## 次のステップ
 

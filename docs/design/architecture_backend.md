@@ -3,7 +3,7 @@ type: Design
 title: "バックエンドアーキテクチャ - B 社 販売管理システム"
 description: "B 社 販売管理システムのバックエンドを、三層＋ドメインモデルのモジュラーモノリスとして設計する。コトを軸にしたコンテキスト分割、リポジトリの依存方向、サービスとシナリオの責務、外部連携の境界を、オブジェクト指向開発ガイドに沿って定める。"
 tags: [design, architecture, backend, object-oriented]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T11:09:51Z }
 sources:
   - id: requirements
@@ -27,6 +27,8 @@ sources:
   - id: oo-guide
     resource: /reference/オブジェクト指向開発ガイド.md
     title: "オブジェクト指向開発ガイド"
+verified:
+  - { by: human:k2works, at: 2026-12-24T11:31:26Z }
 ---
 
 # バックエンドアーキテクチャ - B 社 販売管理システム

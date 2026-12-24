@@ -3,7 +3,7 @@ type: Plan
 title: "開発戦略 - B 社 販売管理システム Phase 1"
 description: "Phase 1 の IT1〜IT5 を序盤・中盤・終盤の局面に分け、TDD のアプローチ、デモ項目による受け入れ、承認ゲート、ドキュメントの同期の方針を定める。"
 tags: [plan, development, tdd]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T09:01:54Z }
 sources:
   - id: release-plan
@@ -15,6 +15,8 @@ sources:
   - id: coding-guide
     resource: /reference/コーディングとテストガイド_AI-DLC版.md
     title: "コーディングとテストガイド（AI-DLC 版）"
+verified:
+  - { by: human:k2works, at: 2026-12-24T11:31:26Z }
 ---
 
 # 開発戦略 - B 社 販売管理システム Phase 1

@@ -3,12 +3,14 @@ type: Plan
 title: "Bolt 93-3 計画 - 引当・出庫・取消の応用層"
 description: "引当・出庫・取消を 1 つの取引で行い、ギフトセットは構成ごとに引き当て、監査に残し、存在を確かめる。"
 tags: [plan, bolt, it24]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T09:33:04Z }
 sources:
   - id: iteration-plan-24
     resource: /development/iteration_plan-24.md
     title: "IT24 Bolt 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-24T11:31:26Z }
 ---
 
 # Bolt 93-3 計画 - 引当・出庫・取消の応用層

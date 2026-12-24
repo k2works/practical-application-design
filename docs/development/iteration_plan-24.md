@@ -3,7 +3,7 @@ type: Plan
 title: "IT24 Bolt 計画 - 引当と出庫、補充入庫（US-32、31）"
 description: "Phase 2 の 2 つ目のイテレーション。期限の近いロットから引き当てて出庫でき、製造指示なしで補充入庫ができる。IT23 の持ち越し（入荷用の商品検索の分離など）を返す。計画案で、承認を待つ。"
 tags: [plan, iteration, it24, phase2]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T10:42:37Z }
 sources:
   - id: release-plan-phase2
@@ -18,6 +18,8 @@ sources:
   - id: user-story
     resource: /requirements/user_story.md
     title: "ユーザーストーリー（US-31、32）"
+verified:
+  - { by: human:k2works, at: 2026-12-24T11:31:26Z }
 ---
 
 # IT24 Bolt 計画 - 引当と出庫、補充入庫

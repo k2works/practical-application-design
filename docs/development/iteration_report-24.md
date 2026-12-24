@@ -3,8 +3,8 @@ type: Report
 title: "IT24 完了報告書"
 description: "IT24（引当・出庫 US-32 と補充入庫 US-31、Bolt 92-1〜94-3）の実績と品質。"
 tags: [report, iteration, it24]
-status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T11:27:30Z }
+status: stable
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T11:31:40Z }
 sources:
   - id: iteration-plan-24
     resource: /development/iteration_plan-24.md
@@ -15,13 +15,15 @@ sources:
   - id: it24-review
     resource: /review/sales-management_it24_review_20261224.md
     title: "IT24 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-24T11:31:26Z }
 ---
 
 # IT24 完了報告書
 
 ## エグゼクティブサマリー
 
-Phase 2 の 2 つ目の IT として、(1) 先入先出の引当・出庫・取消（US-32。stock コンテキスト、S-15、操作「引当と出庫」、ADR-019 の排他制御、マニュアル第 13 章）と、(2) 製造指示なしの補充入庫（US-31 の補充入庫まで。S-16、操作「補充入庫」）を実装した。IT23 の返済（入荷用の商品検索の分離ほか）も済ませた。10 の Bolt を、ローカルでコミットした。**push・GitHub 同期・人の確認（verify）は、まだ行っていない。承認は、IT24 の終わりにまとめて依頼する。**
+Phase 2 の 2 つ目の IT として、(1) 先入先出の引当・出庫・取消（US-32。stock コンテキスト、S-15、操作「引当と出庫」、ADR-019 の排他制御、マニュアル第 13 章）と、(2) 製造指示なしの補充入庫（US-31 の補充入庫まで。S-16、操作「補充入庫」）を実装した。IT23 の返済（入荷用の商品検索の分離ほか）も済ませた。10 の Bolt を、ローカルでコミットした。**2026-12-24 に一括で承認を受け、push（`c3c1928b`）、GitHub 同期（Issue #34・#35 とマイルストーン IT24 をクローズ、Project の Status を Done）、文書の `verify` を行った。**
 
 ## 達成状況
 
@@ -45,7 +47,7 @@ SP は、計画 11、実績 11（US-32 の 8 と US-31 の 3。US-31 は補充�
 - 全ゲート `clean check postgresTest e2eTest manualCapture guidedTour`：成功（7 分 57 秒、Bolt 94-2 時点）。Bolt 94-3 と Sonar の修正のあとは、`check postgresTest` と、引当・補充入庫・メニューの E2E を成功させた。
 - SonarQube Quality Gate：PASS（新規違反 0、新規コードのカバレッジ 94.3%、重複 0.09%）。32 件の新規指摘を、3 回のスキャンで解消した。
 - OKF：ERROR 0 / WARN 16（既存）
-- CI：**未確認**（IT24 のコミットを push していないため）。
+- CI：`c3c1928b` の push 後の実行を確認中（結果は、確認後に追記する）。
 
 ## レビュー結果
 

@@ -3,12 +3,14 @@ type: Plan
 title: "Bolt 93-4 計画 - S-15 引当・出庫の画面と権限"
 description: "商品と数量から候補を見て確定し、出庫・取消できる画面と、操作「引当と出庫」の権限を足す。"
 tags: [plan, bolt, it24]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T09:53:53Z }
 sources:
   - id: iteration-plan-24
     resource: /development/iteration_plan-24.md
     title: "IT24 Bolt 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-24T11:31:26Z }
 ---
 
 # Bolt 93-4 計画 - S-15 引当・出庫の画面と権限

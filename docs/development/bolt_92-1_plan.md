@@ -3,12 +3,14 @@ type: Plan
 title: "Bolt 92-1 計画 - IT23 の返済（入荷用の商品検索の分離ほか）"
 description: "入荷用の商品検索を店頭の販売単価から分け、入力の長さの検査、不受領の期限、新しいコンテキストの package-info の検査、開発戦略への Phase 2 の局面を足す。"
 tags: [plan, bolt, it24]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T09:01:54Z }
 sources:
   - id: iteration-plan-24
     resource: /development/iteration_plan-24.md
     title: "IT24 Bolt 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-24T11:31:26Z }
 ---
 
 # Bolt 92-1 計画 - IT23 の返済

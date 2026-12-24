@@ -1,10 +1,10 @@
 ---
 type: ADR
-title: "ADR-019: 同時の引当は、ロット内連番の一意制約で守る（案）"
-description: "追記のみの入出庫履歴に UPDATE を許さないまま、同じロットへの同時の引当で残数を超えないようにする方式の案。行ロックを採らない理由と、見直す条件を書く。"
+title: "ADR-019: 同時の引当は、ロット内連番の一意制約で守る"
+description: "追記のみの入出庫履歴に UPDATE を許さないまま、同じロットへの同時の引当で残数を超えないようにする方式。行ロックを採らない理由と、見直す条件を書く。"
 tags: [adr, architecture, stock, concurrency]
-status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T11:09:51Z }
+status: stable
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T11:31:40Z }
 sources:
   - id: iteration-plan-24
     resource: /development/iteration_plan-24.md
@@ -12,15 +12,17 @@ sources:
   - id: bolt-93-1-plan
     resource: /development/bolt_93-1_plan.md
     title: "Bolt 93-1 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-24T11:31:26Z }
 ---
 
-# ADR-019: 同時の引当は、ロット内連番の一意制約で守る（案）
+# ADR-019: 同時の引当は、ロット内連番の一意制約で守る
 
 日付: 2026-12-24
 
 ## ステータス
 
-提案中（案）。IT24 の承認として、まとめて受ける（`/goal` の「承認は最後にまとめて実施する」による）。承認までは、この案で実装を進める。
+承認済み（2026-12-24、IT24 の一括承認）。IT24 で実装した。
 
 ## コンテキスト
 
@@ -38,7 +40,7 @@ sources:
 | 履歴の性質 | 保つ（残数は履歴から導くまま） | 保つ | 壊れる（残数が列と履歴の 2 か所になる） |
 | 衝突が多いとき | 再試行が増える | 待ちが増える | 待ちが増える |
 
-## 決定（案）
+## 決定
 
 **案 A（ロット内連番の一意制約）を採る。**
 

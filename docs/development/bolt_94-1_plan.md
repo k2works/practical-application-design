@@ -3,12 +3,14 @@ type: Plan
 title: "Bolt 94-1 計画 - 補充入庫のドメイン・表・応用層"
 description: "製造指示なしで、完成品のロットを作り、使った原料を先入先出で製造使用として残す。"
 tags: [plan, bolt, it24]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T10:28:18Z }
 sources:
   - id: iteration-plan-24
     resource: /development/iteration_plan-24.md
     title: "IT24 Bolt 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-24T11:31:26Z }
 ---
 
 # Bolt 94-1 計画 - 補充入庫のドメイン・表・応用層

@@ -3,12 +3,14 @@ type: Plan
 title: "Bolt 93-1 計画 - ADR-019 と引当のドメイン"
 description: "同時の引当の排他制御の ADR を書き、引当・先入先出・残数・不足数量のドメインを、単体テストで作る。"
 tags: [plan, bolt, it24]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T09:07:37Z }
 sources:
   - id: iteration-plan-24
     resource: /development/iteration_plan-24.md
     title: "IT24 Bolt 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-24T11:31:26Z }
 ---
 
 # Bolt 93-1 計画 - ADR-019 と引当のドメイン

@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 93-2 計画 - 引当の表と保管庫、同時の引当"
 description: "入出庫履歴にロット内連番と引当の区分を足し、引当・引当明細の表と保管庫を作る。同時の引当で残数を超えないことを PostgreSQL で確かめる。"
 tags: [plan, bolt, it24]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T09:30:19Z }
 sources:
   - id: iteration-plan-24
@@ -12,6 +12,8 @@ sources:
   - id: adr-019
     resource: /adr/019-concurrent-allocation-uses-lot-sequence-unique-constraint.md
     title: "ADR-019 同時の引当の排他制御（案）"
+verified:
+  - { by: human:k2works, at: 2026-12-24T11:31:26Z }
 ---
 
 # Bolt 93-2 計画 - 引当の表と保管庫

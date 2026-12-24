@@ -3,7 +3,7 @@ type: Report
 title: "IT24 ふりかえり"
 description: "IT24（引当・出庫と補充入庫、Bolt 92-1〜94-3）の Keep・Problem・Try と、次への引き継ぎ。"
 tags: [retrospective, it24]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T11:27:30Z }
 sources:
   - id: iteration-plan-24
@@ -12,6 +12,8 @@ sources:
   - id: it24-review
     resource: /review/sales-management_it24_review_20261224.md
     title: "IT24 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-24T11:31:26Z }
 ---
 
 # IT24 ふりかえり
