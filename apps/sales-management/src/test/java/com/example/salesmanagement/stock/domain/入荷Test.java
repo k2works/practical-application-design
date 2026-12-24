@@ -71,8 +71,9 @@ class 入荷Test {
 
     @Test
     void 一部受領は_受け入れた数量だけの在庫ロットを作り_理由が要る() {
-        assertThatThrownBy(() -> 入荷.受け付ける(new 入荷番号("N-2"),
-                new 入荷の申込み("SUP-1", new 商品コード("P-1"), 今日, 10, 6, 期限内, " "), 今日))
+        var 理由なし = new 入荷の申込み("SUP-1", new 商品コード("P-1"), 今日, 10, 6, 期限内, " ");
+        var 番号 = new 入荷番号("N-2");
+        assertThatThrownBy(() -> 入荷.受け付ける(番号, 理由なし, 今日))
                 .isInstanceOf(業務ルール違反.class).hasMessageContaining("理由");
 
         入荷 記録 = 入荷.受け付ける(new 入荷番号("N-2"),

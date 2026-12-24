@@ -109,7 +109,8 @@ class PostgresStockArrivalTest {
         String 商品 = 食肉を登録する();
         入荷記録.記録する(ロットを指定する(入力(商品, 10, 10, 今日.plusDays(7), null), "LOT-DUP"));
 
-        assertThatThrownBy(() -> 入荷記録.記録する(ロットを指定する(入力(商品, 10, 10, 今日.plusDays(7), null), "LOT-DUP")))
+        var 二度目 = ロットを指定する(入力(商品, 10, 10, 今日.plusDays(7), null), "LOT-DUP");
+        assertThatThrownBy(() -> 入荷記録.記録する(二度目))
                 .isInstanceOf(業務ルール違反.class).hasMessageContaining("ロット番号");
 
         assertThat(jdbc.queryForObject(
@@ -121,7 +122,8 @@ class PostgresStockArrivalTest {
         String 総菜 = 商品登録.登録する(
                 内容(商品区分.総菜, 温度帯.常温), new 単価(new 金額(300))).商品コード().値();
 
-        assertThatThrownBy(() -> 入荷記録.記録する(ロットを指定する(入力(総菜, 10, 10, 今日.plusDays(1), null), "LOT-D1")))
+        var 総菜の入荷 = ロットを指定する(入力(総菜, 10, 10, 今日.plusDays(1), null), "LOT-D1");
+        assertThatThrownBy(() -> 入荷記録.記録する(総菜の入荷))
                 .isInstanceOf(業務ルール違反.class).hasMessageContaining("在庫を管理");
     }
 
