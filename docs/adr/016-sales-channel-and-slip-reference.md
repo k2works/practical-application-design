@@ -4,7 +4,7 @@ title: "ADR-016: 販路を固定せず、売上は伝票種別と伝票番号で
 description: "直営小売に固定されている販路と、売上が店頭販売の ID を持つ作りを、Phase 2 の前にどうするかの案。決めるのは開発者。"
 tags: [adr, architecture, sales, channel]
 status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-16T10:38:20Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T01:06:22Z }
 sources:
   - id: it5-review
     resource: /review/sales-management_it5_review_20261216.md
@@ -20,7 +20,7 @@ sources:
 
 ## ステータス
 
-**提案中（案）**。IT6 の Q15 のとおり、IT6 では決めず、案だけを書きます。決めるのは開発者で、Phase 2（卸売・EC の売上）に着手する前です。
+**決定（案 A）**。2026-12-24 に、案 A を選びました。IT6 の Q15 のとおり、IT6 では決めず、Phase 2 の前に決める約束でした。スキーマの変更とマイグレーションは、Phase 2 の IT23 の最初の Bolt で、人が確認してから適用します。
 
 ## コンテキスト
 
@@ -58,8 +58,8 @@ Phase 2 で卸売と EC の売上を足すと、売上の集計は、販路を�
 
 ## 決める時期と人
 
-- Phase 2 の最初の Bolt の前。開発者が、案 A・B・C・D から選ぶ。
-- この ADR は、決まるまで `draft` のままにする。
+- 2026-12-24 に、開発者が案 A・B・C・D から案 A を選んだ。
+- 実装は IT23 の最初の Bolt。この文書は、人が確認するまで `draft` のままにする。
 
 ## コンプライアンス
 
