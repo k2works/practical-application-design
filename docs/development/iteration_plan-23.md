@@ -4,7 +4,7 @@ title: "IT23 Bolt 計画 - 在庫の土台（入荷を記録して在庫ロッ�
 description: "Phase 2 の最初のイテレーション。売上の元の伝票の持ち方を移し（ADR-016）、入荷を記録して在庫ロットを作る入口を、画面からデータベースまで通す。計画案で、Phase 2 の承認と Phase 1 の導入を待つ。"
 tags: [plan, iteration, it23, phase2]
 status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T01:39:03Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T01:45:06Z }
 sources:
   - id: release-plan-phase2
     resource: /development/release_plan_phase2.md
@@ -177,15 +177,68 @@ title IT23 の在庫ロットの状態（入口だけ）
 
 ```plantuml
 @startuml
+' hide the spot
 hide circle
+' avoid problems with angled crows feet
 skinparam linetype ortho
 title IT23 の ER 図（追加・変更する表）
-entity "倉庫マスタ" as wh { *倉庫コード : text }
-entity "ロケーションマスタ" as loc { *ロケーションコード : text\n倉庫コード <<FK>>\n保管場所区分 }
-entity "入荷データ" as arr { *ID\n入荷番号 <<UK>>\n仕入先コード <<FK>>\n商品コード <<FK>>\n入荷日\n入荷数量\n受入数量\n受領区分\n理由 }
-entity "在庫ロット" as lot { *ID\n商品コード <<FK>>\nロット番号\n(商品コード, ロット番号) <<UK>>\n入荷ID <<FK>>\n在庫区分\n温度帯\nロケーションコード <<FK>>\n期限 }
-entity "入出庫履歴データ" as mv { *履歴ID\n在庫ロットID <<FK>>\n移動区分\n移動数量\n移動日時\n伝票番号 }
-entity "売上データ" as sl { ... 元伝票の種別 <<新規>>\n元伝票の番号 <<新規>> }
+
+entity "倉庫マスタ" as wh {
+  *倉庫コード : text <<PK>>
+  --
+  倉庫名 : text
+}
+
+entity "ロケーションマスタ" as loc {
+  *ロケーションコード : text <<PK>>
+  --
+  倉庫コード : text <<FK>>
+  保管場所区分 : text
+}
+
+entity "入荷データ" as arr {
+  *ID : serial <<PK>>
+  --
+  入荷番号 : text <<UK>>
+  仕入先コード : text <<FK>>
+  商品コード : text <<FK>>
+  入荷日 : date
+  入荷数量 : numeric
+  受入数量 : numeric
+  受領区分 : text
+  理由 : text
+}
+
+entity "在庫ロット" as lot {
+  *ID : serial <<PK>>
+  --
+  商品コード : text <<FK>>
+  ロット番号 : text
+  入荷ID : integer <<FK>>
+  在庫区分 : text
+  温度帯 : text
+  ロケーションコード : text <<FK>>
+  期限 : date
+  {UK} 商品コード + ロット番号
+}
+
+entity "入出庫履歴データ" as mv {
+  *履歴ID : serial <<PK>>
+  --
+  在庫ロットID : integer <<FK>>
+  移動区分 : text
+  移動数量 : numeric
+  移動日時 : timestamp
+  伝票番号 : text
+}
+
+entity "売上データ（既存。列を足す）" as sl {
+  *ID : serial <<PK>>
+  --
+  元伝票の種別 : text <<新規>>
+  元伝票の番号 : text <<新規>>
+}
+
 wh ||--o{ loc
 loc ||--o{ lot
 arr ||--o| lot
