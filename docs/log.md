@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-24
+* **Update**: [iteration_report-25](/development/iteration_report-25.md) を更新（claude-code/claude-sonnet-5-5）
 * **Verification**: [sales-management_it25_review_20261225](/review/sales-management_it25_review_20261225.md) を human:k2works が検証
 * **Verification**: [load_test](/operation/load_test.md) を human:k2works が検証
 * **Verification**: [付録B-トラブルシューティング](/manual/付録B-トラブルシューティング.md) を human:k2works が検証

@@ -4,7 +4,7 @@ title: "IT25 完了報告書"
 description: "IT25（棚卸 US-33、在庫照会 US-34、期限の通知 US-35、負荷の計測、Bolt 95-1〜99-2）の実績と品質。"
 tags: [report, iteration, it25]
 status: stable
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T23:22:18Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T23:37:40Z }
 sources:
   - id: iteration-plan-25
     resource: /development/iteration_plan-25.md
@@ -54,7 +54,8 @@ SP は、計画 13、実績 13（US-33 の 5、US-34 の 3、US-35 の 5）。
 - 全ゲート `clean check postgresTest e2eTest manualCapture guidedTour --continue`：成功（9 分 35 秒）。単体・統合 1717 件、PostgreSQL 182 件、E2E 88 件、失敗 0。
 - SonarQube Quality Gate：PASS（新規コードのカバレッジ 93.7%、重複 0.08%）。
 - OKF：ERROR 0 / WARN 16（既存）
-- CI：push のあとに確認する（結果は下に追記する）。
+- CI：success。`388b691b` を push した Sales Management CI は、1 回目に依存の取得（Maven のミラー）で失敗したが、コードの原因ではなく、再実行で success。文書サイトの Deploy MkDocs は、`388b691b` で mkdocs.yml の字下げ（Bolt 95-2 以降が 4 桁）のために失敗し、`d8619779` で直して success（ローカルの `mkdocs:build` でも確認）。
+- 承認（2026-12-25）のあと、push、Issue #36・#37・#38 のクローズ、マイルストーン IT25 のクローズ、Project の Status を Done にする、Heroku のデモ環境の再配備（`388b691b`、稼働の確認は 200・UP）を行った。
 
 ## 負荷の計測の結果（判断 8）
 
