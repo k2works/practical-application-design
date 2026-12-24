@@ -22,6 +22,7 @@ import com.example.salesmanagement.shared.採番;
 import com.example.salesmanagement.shared.操作者の提供;
 import com.example.salesmanagement.shared.業務ルール違反;
 import com.example.salesmanagement.shared.顧客番号;
+import com.example.salesmanagement.shared.販路;
 import java.time.LocalDate;
 import java.util.Optional;
 import org.springframework.stereotype.Repository;
@@ -55,54 +56,54 @@ public class 売上データソース implements 売上リポジトリ {
     }
 
     @Override
-    public long 直営小売の合計(集計期間 期間) {
-        return mapper.直営小売の合計(期間.開始(), 期間.終了());
+    public long 合計(販路 販路, 集計期間 期間) {
+        return mapper.合計(販路.name(), 期間.開始(), 期間.終了());
     }
 
     @Override
-    public 売上の実績の一覧 直営小売の実績(集計期間 期間) {
-        return new 売上の実績の一覧(mapper.直営小売の実績(期間.開始(), 期間.終了()).stream()
+    public 売上の実績の一覧 実績(販路 販路, 集計期間 期間) {
+        return new 売上の実績の一覧(mapper.実績(販路.name(), 期間.開始(), 期間.終了()).stream()
                 .map(行 -> new 売上の実績(new 商品コード(行.商品コード()), 行.商品名(), 行.単位(), 行.数量(), 行.金額()))
                 .toList());
     }
 
     @Override
-    public 日別の実績の一覧 直営小売の日別の実績(集計期間 期間) {
-        return new 日別の実績の一覧(mapper.直営小売の日別の実績(期間.開始(), 期間.終了()).stream()
+    public 日別の実績の一覧 日別の実績(販路 販路, 集計期間 期間) {
+        return new 日別の実績の一覧(mapper.日別の実績(販路.name(), 期間.開始(), 期間.終了()).stream()
                 .map(行 -> new 日別の実績(行.売上日(),
                         new 売上の実績(new 商品コード(行.商品コード()), 行.商品名(), 行.単位(), 行.数量(), 行.金額())))
                 .toList());
     }
 
     @Override
-    public 顧客紐づけの実績 直営小売の顧客紐づけ(集計期間 期間) {
-        顧客紐づけの行 行 = mapper.直営小売の顧客紐づけ(期間.開始(), 期間.終了());
+    public 顧客紐づけの実績 顧客紐づけ(販路 販路, 集計期間 期間) {
+        顧客紐づけの行 行 = mapper.顧客紐づけ(販路.name(), 期間.開始(), 期間.終了());
         return new 顧客紐づけの実績(行.販売件数(), 行.紐づけた販売件数(), 行.金額(), 行.紐づけた金額());
     }
 
     @Override
-    public 顧客別の購入実績の一覧 直営小売の顧客別の上位(集計期間 期間) {
+    public 顧客別の購入実績の一覧 顧客別の上位(販路 販路, 集計期間 期間) {
         return new 顧客別の購入実績の一覧(
-                mapper.直営小売の顧客別の上位(期間.開始(), 期間.終了(), 顧客別の購入実績の一覧.上位の件数).stream()
+                mapper.顧客別の上位(販路.name(), 期間.開始(), 期間.終了(), 顧客別の購入実績の一覧.上位の件数).stream()
                         .map(行 -> new 顧客別の購入実績(new 顧客番号(行.顧客コード()), 行.購入金額(), 行.購入回数()))
                         .toList());
     }
 
     @Override
-    public 十一位以下の集計 直営小売の顧客別の十一位以下(集計期間 期間) {
-        十一位以下の行 行 = mapper.直営小売の顧客別の十一位以下(期間.開始(), 期間.終了(), 顧客別の購入実績の一覧.上位の件数);
+    public 十一位以下の集計 顧客別の十一位以下(販路 販路, 集計期間 期間) {
+        十一位以下の行 行 = mapper.顧客別の十一位以下(販路.name(), 期間.開始(), 期間.終了(), 顧客別の購入実績の一覧.上位の件数);
         return new 十一位以下の集計(行.人数(), 行.合計金額(), 行.購入回数());
     }
 
     @Override
-    public 表の顧客の内訳 直営小売の表の顧客の内訳(集計期間 期間) {
-        表の顧客の内訳の行 行 = mapper.直営小売の表の顧客の内訳(期間.開始(), 期間.終了());
+    public 表の顧客の内訳 表の顧客の内訳(販路 販路, 集計期間 期間) {
+        表の顧客の内訳の行 行 = mapper.表の顧客の内訳(販路.name(), 期間.開始(), 期間.終了());
         return new 表の顧客の内訳(行.二回以上(), 行.初めて());
     }
 
     @Override
-    public Optional<記録の開始日> 直営小売の記録の開始日() {
-        return Optional.ofNullable(mapper.直営小売の記録の開始日()).map(記録の開始日::new);
+    public Optional<記録の開始日> 記録の開始日(販路 販路) {
+        return Optional.ofNullable(mapper.記録の開始日(販路.name())).map(記録の開始日::new);
     }
 
     @Override

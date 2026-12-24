@@ -11,23 +11,24 @@ import org.apache.ibatis.annotations.Param;
 @Mapper
 public interface 売上Mapper {
 
-    long 直営小売の合計(@Param("開始") LocalDate 開始, @Param("終了") LocalDate 終了);
+    long 合計(@Param("販路") String 販路, @Param("開始") LocalDate 開始, @Param("終了") LocalDate 終了);
 
-    List<売上の実績の行> 直営小売の実績(@Param("開始") LocalDate 開始, @Param("終了") LocalDate 終了);
+    List<売上の実績の行> 実績(@Param("販路") String 販路, @Param("開始") LocalDate 開始, @Param("終了") LocalDate 終了);
 
-    List<日別の実績の行> 直営小売の日別の実績(@Param("開始") LocalDate 開始, @Param("終了") LocalDate 終了);
+    List<日別の実績の行> 日別の実績(@Param("販路") String 販路, @Param("開始") LocalDate 開始, @Param("終了") LocalDate 終了);
 
-    顧客紐づけの行 直営小売の顧客紐づけ(@Param("開始") LocalDate 開始, @Param("終了") LocalDate 終了);
+    顧客紐づけの行 顧客紐づけ(@Param("販路") String 販路, @Param("開始") LocalDate 開始, @Param("終了") LocalDate 終了);
 
-    List<顧客別の購入の行> 直営小売の顧客別の上位(
-            @Param("開始") LocalDate 開始, @Param("終了") LocalDate 終了, @Param("件数") int 件数);
+    List<顧客別の購入の行> 顧客別の上位(
+            @Param("販路") String 販路, @Param("開始") LocalDate 開始, @Param("終了") LocalDate 終了, @Param("件数") int 件数);
 
-    十一位以下の行 直営小売の顧客別の十一位以下(
-            @Param("開始") LocalDate 開始, @Param("終了") LocalDate 終了, @Param("件数") int 件数);
+    十一位以下の行 顧客別の十一位以下(
+            @Param("販路") String 販路, @Param("開始") LocalDate 開始, @Param("終了") LocalDate 終了, @Param("件数") int 件数);
 
-    表の顧客の内訳の行 直営小売の表の顧客の内訳(@Param("開始") LocalDate 開始, @Param("終了") LocalDate 終了);
+    表の顧客の内訳の行 表の顧客の内訳(
+            @Param("販路") String 販路, @Param("開始") LocalDate 開始, @Param("終了") LocalDate 終了);
 
-    LocalDate 直営小売の記録の開始日();
+    LocalDate 記録の開始日(@Param("販路") String 販路);
 
     void 売上を登録する(@Param("行") 売上の行 行, @Param("操作者") String 操作者);
 

@@ -2,6 +2,7 @@ package com.example.salesmanagement.database;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
 
 import com.example.salesmanagement.customer.application.顧客の登録;
@@ -31,6 +32,7 @@ import com.example.salesmanagement.shared.円未満の丸め方;
 import com.example.salesmanagement.shared.税区分;
 import com.example.salesmanagement.shared.税率区分;
 import com.example.salesmanagement.shared.販売単位;
+import com.example.salesmanagement.shared.販路;
 import com.example.salesmanagement.shared.金額;
 import com.example.salesmanagement.testsupport.販売の仕込み;
 import java.time.LocalDate;
@@ -96,7 +98,7 @@ class PostgresSalesSummaryTest {
         doAnswer(呼び出し -> {
             読んだときの分離レベル.add(jdbc.queryForObject("SHOW transaction_isolation", String.class));
             return 呼び出し.callRealMethod();
-        }).when(売上).直営小売の合計(any());
+        }).when(売上).合計(eq(販路.直営小売), any());
 
         照会.照会する(集計期間.任意(LocalDate.of(2040, 6, 1), LocalDate.of(2040, 6, 7)));
 
@@ -115,9 +117,9 @@ class PostgresSalesSummaryTest {
             読んだときの分離レベル.add(分離レベル.get());
             return 呼び出し.callRealMethod();
         };
-        doAnswer(記録して読む).when(売上).直営小売の顧客別の上位(any());
-        doAnswer(記録して読む).when(売上).直営小売の顧客別の十一位以下(any());
-        doAnswer(記録して読む).when(売上).直営小売の表の顧客の内訳(any());
+        doAnswer(記録して読む).when(売上).顧客別の上位(eq(販路.直営小売), any());
+        doAnswer(記録して読む).when(売上).顧客別の十一位以下(eq(販路.直営小売), any());
+        doAnswer(記録して読む).when(売上).表の顧客の内訳(eq(販路.直営小売), any());
         購入状況照会.照会する(集計期間.任意(LocalDate.of(2040, 7, 1), LocalDate.of(2040, 7, 7)));
 
         assertThat(読んだときの分離レベル).hasSize(3).allMatch("repeatable read"::equals);
@@ -183,8 +185,8 @@ class PostgresSalesSummaryTest {
         仕込む(商品, 販売日);
         取り消す(取り消す, 販売日.plusDays(1));
 
-        assertThat(売上.直営小売の顧客紐づけ(集計期間.日(販売日))).isEqualTo(new 顧客紐づけの実績(3, 2, 2592, 1728));
-        assertThat(売上.直営小売の顧客紐づけ(集計期間.日(販売日.plusDays(1)))).isEqualTo(new 顧客紐づけの実績(-1, -1, -864, -864));
+        assertThat(売上.顧客紐づけ(販路.直営小売, 集計期間.日(販売日))).isEqualTo(new 顧客紐づけの実績(3, 2, 2592, 1728));
+        assertThat(売上.顧客紐づけ(販路.直営小売, 集計期間.日(販売日.plusDays(1)))).isEqualTo(new 顧客紐づけの実績(-1, -1, -864, -864));
     }
 
     @Test
@@ -197,7 +199,7 @@ class PostgresSalesSummaryTest {
         取り消す(販売の仕込み.顧客つきで仕込む(jdbc, 商品, 販売日.atTime(12, 0), 顧客.get(0)), 販売日);
         取り消す(販売の仕込み.顧客つきで仕込む(jdbc, 商品, 販売日.atTime(13, 0), 顧客.get(1)), 販売日);
 
-        var 上位 = 売上.直営小売の顧客別の上位(集計期間.日(販売日));
+        var 上位 = 売上.顧客別の上位(販路.直営小売, 集計期間.日(販売日));
 
         assertThat(上位.stream().count()).isEqualTo(10);
         assertThat(上位.stream().findFirst().orElseThrow().顧客().値()).isEqualTo(顧客.get(5));
@@ -213,7 +215,7 @@ class PostgresSalesSummaryTest {
         IntStream.range(0, 10).mapToObj(番 -> 顧客を登録する())
                 .forEach(番号 -> 販売の仕込み.顧客つきで仕込む(jdbc, 商品, 販売日.atTime(10, 0), 番号));
 
-        assertThat(売上.直営小売の顧客別の上位(集計期間.日(販売日)).人数()).isEqualTo(10);
+        assertThat(売上.顧客別の上位(販路.直営小売, 集計期間.日(販売日)).人数()).isEqualTo(10);
     }
 
     @Test
@@ -226,8 +228,8 @@ class PostgresSalesSummaryTest {
         IntStream.range(0, 12).mapToObj(番 -> 顧客を登録する())
                 .forEach(番号 -> 販売の仕込み.顧客つきで仕込む(jdbc, 商品, 十二人の日.atTime(10, 0), 番号));
 
-        assertThat(売上.直営小売の顧客別の十一位以下(集計期間.日(十人の日)).あるか()).isFalse();
-        var 以下 = 売上.直営小売の顧客別の十一位以下(集計期間.日(十二人の日));
+        assertThat(売上.顧客別の十一位以下(販路.直営小売, 集計期間.日(十人の日)).あるか()).isFalse();
+        var 以下 = 売上.顧客別の十一位以下(販路.直営小売, 集計期間.日(十二人の日));
         assertThat(以下.人数()).isEqualTo(2);
         assertThat(以下.合計金額()).isEqualTo(864L * 2);
         assertThat(以下.購入回数()).isEqualTo(2);
@@ -242,7 +244,7 @@ class PostgresSalesSummaryTest {
         顧客.subList(0, 5).forEach(番号 -> 販売の仕込み.顧客つきで仕込む(jdbc, 商品, 販売日.atTime(11, 0), 番号));
         取り消す(販売の仕込み.顧客つきで仕込む(jdbc, 商品, 販売日.atTime(12, 0), 顧客.get(11)), 販売日);
 
-        assertThat(売上.直営小売の表の顧客の内訳(集計期間.日(販売日)).二回以上()).isEqualTo(5);
+        assertThat(売上.表の顧客の内訳(販路.直営小売, 集計期間.日(販売日)).二回以上()).isEqualTo(5);
     }
 
     @Test
@@ -255,7 +257,7 @@ class PostgresSalesSummaryTest {
         IntStream.range(0, 3).mapToObj(番 -> 顧客を登録する())
                 .forEach(番号 -> 販売の仕込み.顧客つきで仕込む(jdbc, 商品, 販売日.atTime(10, 0), 番号));
 
-        assertThat(売上.直営小売の表の顧客の内訳(集計期間.日(販売日)).初めて()).isEqualTo(3);
+        assertThat(売上.表の顧客の内訳(販路.直営小売, 集計期間.日(販売日)).初めて()).isEqualTo(3);
     }
 
     @Test
@@ -263,7 +265,7 @@ class PostgresSalesSummaryTest {
         LocalDate 販売日 = LocalDate.of(2048, 4, 3);
         販売の仕込み.仕込む(jdbc, 商品を登録する(商品区分.加工品, 販売単位.個数売り), 販売日.atTime(10, 0));
 
-        assertThat(売上.直営小売の表の顧客の内訳(集計期間.日(販売日))).isEqualTo(new 表の顧客の内訳(0, 0));
+        assertThat(売上.表の顧客の内訳(販路.直営小売, 集計期間.日(販売日))).isEqualTo(new 表の顧客の内訳(0, 0));
     }
 
     @Test
@@ -276,7 +278,7 @@ class PostgresSalesSummaryTest {
         販売の仕込み.顧客つきで仕込む(jdbc, 商品, 販売日.atTime(10, 0), 顧客);
         販売の仕込み.顧客つきで仕込む(jdbc, 商品, 販売日.atTime(11, 0), 顧客);
 
-        assertThat(売上.直営小売の表の顧客の内訳(集計期間.日(販売日))).isEqualTo(new 表の顧客の内訳(1, 0));
+        assertThat(売上.表の顧客の内訳(販路.直営小売, 集計期間.日(販売日))).isEqualTo(new 表の顧客の内訳(1, 0));
     }
 
     @Test
@@ -285,7 +287,26 @@ class PostgresSalesSummaryTest {
         LocalDate 早い日 = LocalDate.of(1900, 1, 5);
         販売の仕込み.仕込む(jdbc, 商品を登録する(商品区分.加工品, 販売単位.個数売り), 早い日.atTime(10, 0));
 
-        assertThat(売上.直営小売の記録の開始日()).contains(new 記録の開始日(早い日));
+        assertThat(売上.記録の開始日(販路.直営小売)).contains(new 記録の開始日(早い日));
+    }
+
+    @Test
+    void 合計と実績は_販路を引数に取り_同じ日の直営小売と卸売を別々に数える() {
+        LocalDate 日 = LocalDate.of(2043, 2, 3);
+        String 商品 = 商品を登録する(商品区分.加工品, 販売単位.個数売り);
+        仕込む(商品, 日);
+        卸売にする(仕込む(商品, 日));
+
+        assertThat(売上.合計(販路.直営小売, 集計期間.日(日))).isEqualTo(864L);
+        assertThat(売上.合計(販路.卸売, 集計期間.日(日))).isEqualTo(864L);
+        assertThat(売上.合計(販路.EC, 集計期間.日(日))).isZero();
+        assertThat(売上.記録の開始日(販路.EC)).isEmpty();
+    }
+    /** 追記だけの表を書き換えられるのは所有者だけ。アプリケーションの接続（jdbc）ではなく、所有者の接続で販路を替える。 */
+    private void 卸売にする(String 販売番号) {
+        SalesDatabase.所有者のJdbc(専用のURL).update(
+                "UPDATE \"売上データ\" SET \"販路\" = CAST('卸売' AS \"販路\") WHERE \"売上番号\" = ?",
+                "S-" + 販売番号.substring(3));
     }
 
     private String 顧客を登録する() {

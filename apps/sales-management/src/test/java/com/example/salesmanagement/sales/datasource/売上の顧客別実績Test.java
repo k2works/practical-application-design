@@ -28,6 +28,7 @@ import com.example.salesmanagement.shared.金額;
 import com.example.salesmanagement.shared.顧客番号;
 import com.example.salesmanagement.testsupport.販売の仕込み;
 import com.example.salesmanagement.testsupport.重ならない日付;
+import com.example.salesmanagement.shared.販路;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -152,7 +153,7 @@ class 売上の顧客別実績Test {
         仕込む(商品, LocalDate.of(2043, 10, 7), 顧客);
         仕込む(商品, LocalDate.of(2043, 10, 8), 顧客);
 
-        顧客別の購入実績の一覧 一覧 = 売上.直営小売の顧客別の上位(集計期間.任意(LocalDate.of(2043, 10, 1), LocalDate.of(2043, 10, 7)));
+        顧客別の購入実績の一覧 一覧 = 売上.顧客別の上位(販路.直営小売, 集計期間.任意(LocalDate.of(2043, 10, 1), LocalDate.of(2043, 10, 7)));
 
         assertThat(一覧).containsExactly(new 顧客別の購入実績(new 顧客番号(顧客), 1728, 2));
     }
@@ -268,8 +269,8 @@ class 売上の顧客別実績Test {
 
         // 表に出るのは、普通の顧客の 864 円。取消だけの顧客は金額が 0 以下なので出ない。紐づけ率の分子は、取消の -864 円も足すので 0 円
         assertThat(表の計).isEqualTo(864);
-        assertThat(売上.直営小売の顧客紐づけ(集計期間.日(日)).紐づけた金額()).isZero();
-        assertThat(表の計).isGreaterThan(売上.直営小売の顧客紐づけ(集計期間.日(日)).紐づけた金額());
+        assertThat(売上.顧客紐づけ(販路.直営小売, 集計期間.日(日)).紐づけた金額()).isZero();
+        assertThat(表の計).isGreaterThan(売上.顧客紐づけ(販路.直営小売, 集計期間.日(日)).紐づけた金額());
     }
 
     @Test
@@ -323,7 +324,7 @@ class 売上の顧客別実績Test {
         仕込む(商品, 翌日, 同じ日);
         仕込む(商品, 翌日, 同じ日);
 
-        assertThat(売上.直営小売の表の顧客の内訳(集計期間.任意(初日, 翌日)).二回以上())
+        assertThat(売上.表の顧客の内訳(販路.直営小売, 集計期間.任意(初日, 翌日)).二回以上())
                 .isEqualTo(2);
     }
 
@@ -397,7 +398,7 @@ class 売上の顧客別実績Test {
         仕込む(商品, 開始, 顧客を登録する());
         仕込む(商品, 終了.plusDays(1), 顧客を登録する());
 
-        assertThat(売上.直営小売の表の顧客の内訳(集計期間.任意(開始, 終了)).初めて()).isEqualTo(1);
+        assertThat(売上.表の顧客の内訳(販路.直営小売, 集計期間.任意(開始, 終了)).初めて()).isEqualTo(1);
     }
 
     @Test
@@ -471,15 +472,15 @@ class 売上の顧客別実績Test {
     }
 
     private long 初めて購入した人数(LocalDate 日) {
-        return 売上.直営小売の表の顧客の内訳(集計期間.日(日)).初めて();
+        return 売上.表の顧客の内訳(販路.直営小売, 集計期間.日(日)).初めて();
     }
 
     private long 繰り返し購入の人数(LocalDate 日) {
-        return 売上.直営小売の表の顧客の内訳(集計期間.日(日)).二回以上();
+        return 売上.表の顧客の内訳(販路.直営小売, 集計期間.日(日)).二回以上();
     }
 
     private 十一位以下の集計 十一位以下(LocalDate 日) {
-        return 売上.直営小売の顧客別の十一位以下(集計期間.日(日));
+        return 売上.顧客別の十一位以下(販路.直営小売, 集計期間.日(日));
     }
 
     private void 顧客を登録して仕込む(String 商品, LocalDate 日, int 人数) {
@@ -487,7 +488,7 @@ class 売上の顧客別実績Test {
     }
 
     private 顧客別の購入実績の一覧 上位(LocalDate 日) {
-        return 売上.直営小売の顧客別の上位(集計期間.日(日));
+        return 売上.顧客別の上位(販路.直営小売, 集計期間.日(日));
     }
 
     private String 仕込む(String 商品, LocalDate 日, String 顧客) {

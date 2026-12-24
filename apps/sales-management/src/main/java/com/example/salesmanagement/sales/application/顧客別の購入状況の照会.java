@@ -6,6 +6,7 @@ import com.example.salesmanagement.sales.domain.顧客の購入状況;
 import com.example.salesmanagement.shared.監査の記録;
 import com.example.salesmanagement.shared.監査操作;
 import com.example.salesmanagement.shared.記録の対象;
+import com.example.salesmanagement.shared.販路;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,10 +28,10 @@ public class 顧客別の購入状況の照会 {
 
     @Transactional(isolation = Isolation.REPEATABLE_READ)
     public 顧客の購入状況 照会する(集計期間 期間) {
-        顧客の購入状況 状況 = new 顧客の購入状況(売上一覧.直営小売の顧客紐づけ(期間),
-                売上一覧.直営小売の顧客紐づけ(期間.前の期間()), 売上一覧.直営小売の顧客別の上位(期間),
-                売上一覧.直営小売の顧客別の十一位以下(期間),
-                売上一覧.直営小売の表の顧客の内訳(期間), 売上一覧.直営小売の記録の開始日());
+        顧客の購入状況 状況 = new 顧客の購入状況(売上一覧.顧客紐づけ(販路.直営小売, 期間),
+                売上一覧.顧客紐づけ(販路.直営小売, 期間.前の期間()), 売上一覧.顧客別の上位(販路.直営小売, 期間),
+                売上一覧.顧客別の十一位以下(販路.直営小売, 期間),
+                売上一覧.表の顧客の内訳(販路.直営小売, 期間), 売上一覧.記録の開始日(販路.直営小売));
 
         監査.記録する(監査操作.閲覧, new 記録の対象("売上データ", 期間.開始() + "〜" + 期間.終了()),
                 "顧客別の購入実績を表示（" + 状況.上位().人数() + " 人）");

@@ -19,6 +19,7 @@ import com.example.salesmanagement.shared.税率区分;
 import com.example.salesmanagement.shared.販売単位;
 import com.example.salesmanagement.shared.金額;
 import com.example.salesmanagement.testsupport.販売の仕込み;
+import com.example.salesmanagement.shared.販路;
 import java.time.LocalDate;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -55,7 +56,7 @@ class 売上の記録の開始日Test {
         jdbc.update("DELETE FROM \"売上明細\"");
         jdbc.update("DELETE FROM \"売上データ\"");
 
-        assertThat(売上.直営小売の記録の開始日()).isEmpty();
+        assertThat(売上.記録の開始日(販路.直営小売)).isEmpty();
     }
 
     @Test
@@ -65,7 +66,7 @@ class 売上の記録の開始日Test {
                 + " WHERE \"売上番号\" = ?", "S-" + 顧客の販売.substring(3));
         仕込む(早い日);
 
-        assertThat(売上.直営小売の記録の開始日()).contains(new 記録の開始日(早い日));
+        assertThat(売上.記録の開始日(販路.直営小売)).contains(new 記録の開始日(早い日));
     }
 
     @Test
@@ -74,7 +75,7 @@ class 売上の記録の開始日Test {
         販売の仕込み.卸売にする(jdbc, 卸売);
         仕込む(早い日);
 
-        assertThat(売上.直営小売の記録の開始日()).contains(new 記録の開始日(早い日));
+        assertThat(売上.記録の開始日(販路.直営小売)).contains(new 記録の開始日(早い日));
     }
 
     @Test
@@ -82,7 +83,7 @@ class 売上の記録の開始日Test {
         String 販売 = 仕込む(早い日);
         売上.打ち消す(発生元の伝票.店頭販売(販売), 早い日.plusDays(1), "EMP-002");
 
-        assertThat(売上.直営小売の記録の開始日()).contains(new 記録の開始日(早い日));
+        assertThat(売上.記録の開始日(販路.直営小売)).contains(new 記録の開始日(早い日));
     }
 
     private String 仕込む(LocalDate 日) {

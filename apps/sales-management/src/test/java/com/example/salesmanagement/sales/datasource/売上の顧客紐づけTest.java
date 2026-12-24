@@ -24,6 +24,7 @@ import com.example.salesmanagement.shared.税率区分;
 import com.example.salesmanagement.shared.販売単位;
 import com.example.salesmanagement.shared.金額;
 import com.example.salesmanagement.testsupport.販売の仕込み;
+import com.example.salesmanagement.shared.販路;
 import java.time.LocalDate;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -131,7 +132,7 @@ class 売上の顧客紐づけTest {
     }
 
     private 顧客紐づけの実績 紐づけ(LocalDate 開始, LocalDate 終了) {
-        return 売上.直営小売の顧客紐づけ(集計期間.任意(開始, 終了));
+        return 売上.顧客紐づけ(販路.直営小売, 集計期間.任意(開始, 終了));
     }
 
     private String 匿名で仕込む(String 商品, LocalDate 日) {
