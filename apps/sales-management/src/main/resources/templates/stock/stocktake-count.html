@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>棚卸の数える表 - B 社 販売管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/menu.css}">
+  <style>
+    body { font-family: sans-serif; margin: 0; padding-left: 1rem; padding-right: 1rem; }
+    label { display: block; margin: 0.75rem 0; font-size: 1.125rem; }
+    input, select, button { min-height: 3.5rem; font-size: 1.25rem; box-sizing: border-box; max-width: 100%; }
+    select { width: 100%; max-width: 32rem; display: block; }
+    button { min-width: 12rem; }
+    .error { color: #a40000; font-weight: bold; }
+    .recorded { border: 2px solid #1a6b2a; padding: 0.75rem 1rem; max-width: 32rem; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid #888; padding: 0.5rem; text-align: left; }
+    td input[type="text"] { width: 6rem; }
+    td select { width: 9rem; }
+    .moved { background: #fff3cd; }
+    .expired { color: #a40000; font-weight: bold; }
+  </style></head>
+<body>
+  <header th:replace="~{security/menu :: menu}"></header>
+  <main>
+    <h1>棚卸 <span th:text="${sheet.棚卸().番号().値()}">ST-0001</span>（<span th:text="${sheet.棚卸().場所().コード()}">FACTORY-COLD</span>）</h1>
+    <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
+    <p role="status" th:if="${sheet.確定済み()}">この棚卸は確定済みです。</p>
+    <form id="stocktake-count-form" th:unless="${sheet.確定済み()}" th:action="@{/stock/stocktakes/{n}/confirm(n=${sheet.棚卸().番号().値()})}" method="post">
+      <p>ロットごとに、数えた実数を入れてください。帳簿と違うときは、理由を選びます。期限が切れたロットは、廃棄にできます。</p>
+      <table>
+        <thead>
+          <tr><th>ロット</th><th>商品</th><th>期限</th><th>帳簿数</th><th>実数</th><th>差異の理由</th><th>備考</th><th>廃棄</th></tr>
+        </thead>
+        <tbody>
+          <tr th:each="r : ${rows}" th:classappend="${r.動いた()} ? 'moved'">
+            <td><span th:text="${r.ロット番号()}">LOT-001</span>
+              <input type="hidden" name="lotProduct" th:value="${r.商品コード()}">
+              <input type="hidden" name="lotNumber" th:value="${r.ロット番号()}">
+              <input type="hidden" name="bookQty" th:value="${r.帳簿数()}">
+            </td>
+            <td th:text="${r.商品コード()}">PD000001</td>
+            <td><span th:text="${r.期限()}" th:classappend="${r.期限切れ()} ? 'expired'">2030-04-06</span><span th:if="${r.期限切れ()}">（期限切れ）</span></td>
+            <td><span th:text="${r.帳簿数()}">10</span><span th:if="${r.動いた()}">（動きました。数え直してください）</span></td>
+            <td><input type="text" inputmode="numeric" name="actual" th:value="${r.実数()}"></td>
+            <td>
+              <select name="reason">
+                <option value="">差異なし</option>
+                <option th:each="x : ${reasons}" th:value="${x.name()}" th:text="${x.name()}" th:selected="${x.name() == r.理由()}"></option>
+              </select>
+            </td>
+            <td><input type="text" name="note" maxlength="200" th:value="${r.備考()}"></td>
+            <td><input type="checkbox" name="discard" th:value="${r.番号()}" th:checked="${r.廃棄()}"></td>
+          </tr>
+        </tbody>
+      </table>
+      <button type="submit">確定する</button>
+    </form>
+    <p><a th:href="@{/stock/stocktakes/new}">棚卸を始める画面に戻る</a></p>
+  </main>
+</body>
+</html>
