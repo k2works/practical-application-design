@@ -4,7 +4,7 @@ title: "リリース計画 - B 社 販売管理システム Phase 2（在庫・�
 description: "Phase 2（US-27〜39）を 3 つの Unit に分け、5 回のイテレーションと導入で進める計画案。EC 基盤と期限の閾値が未決のため、仮定を明記する。日付は Phase 1 と同じく目安。"
 tags: [plan, release, phase2]
 status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T01:17:40Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T01:39:03Z }
 sources:
   - id: user-story
     resource: /requirements/user_story.md
@@ -203,6 +203,10 @@ gantt
 
 未着手です。Phase 1 の導入が済んでから、準備の期間に入ります。
 
+| イテレーション | 計画 SP | 実績 SP | 状態 |
+| :--- | :--- | :--- | :--- |
+| IT23 | 5 | — | 計画案（[Bolt 計画](iteration_plan-23.md)）。着手は、この計画の承認と Phase 1 の導入のあと |
+
 ## 次のステップ
 
 1. 専務と開発者が、この計画案を確認する。判断 3・4 は 2026-12-24 に決めた（専務と職人への確認は準備の期間）。
@@ -216,6 +220,7 @@ gantt
 | 2026-12-24 | 初版（案） | claude-code/claude-sonnet-5-5 |
 | 2026-12-24 | 判断 3（案 A）と判断 4（棚卸で合わせる）を決定として記録 | claude-code/claude-sonnet-5-5 |
 | 2026-12-24 | 判断 1、2、5〜9 を決定として記録。US-31 から製造指示の一覧を外す | claude-code/claude-sonnet-5-5 |
+| 2026-12-24 | IT23 の計画案を作成 | claude-code/claude-sonnet-5-5 |
 
 ## 関連文書
 
