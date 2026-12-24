@@ -14,7 +14,7 @@ public record 数えた結果の一覧(List<数えた結果> 結果) {
         結果 = List.copyOf(結果);
     }
 
-    public Optional<数えた結果> ロットで探す(ロット番号 ロット) {
+    public Optional<数えた結果> ロットで探す(ロットの鍵 ロット) {
         return 結果.stream().filter(一つ -> 一つ.ロット().equals(ロット)).findFirst();
     }
 }

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.salesmanagement.stock.datasource.棚卸Mapper">
+
+  <insert id="棚卸を登録する">
+    INSERT INTO "棚卸データ" ("棚卸番号", "ロケーションコード", "開始日", "作成者", "更新者")
+    VALUES (#{行.棚卸番号}, #{行.ロケーションコード}, #{行.開始日}, #{操作者}, #{操作者})
+  </insert>
+
+  <select id="棚卸を探す" resultType="com.example.salesmanagement.stock.datasource.棚卸の行">
+    SELECT "棚卸番号" AS "棚卸番号", "ロケーションコード" AS "ロケーションコード", "開始日" AS "開始日"
+    FROM "棚卸データ" WHERE "棚卸番号" = #{棚卸番号}
+  </select>
+
+  <!-- 残数は、引当の候補と同じ式（残数の式）で、履歴から導く。 -->
+  <select id="帳簿を探す" resultType="com.example.salesmanagement.stock.datasource.帳簿の取得行">
+    SELECT l."商品コード" AS "商品コード", l."ロット番号" AS "ロット番号", l."期限" AS "期限",
+      <include refid="com.example.salesmanagement.stock.datasource.引当Mapper.残数の式"/> AS "残数"
+    FROM "在庫ロット" l
+    LEFT JOIN "入出庫履歴データ" h ON h."在庫ロットID" = l."ID"
+    WHERE l."ロケーションコード" = #{ロケーションコード}
+    GROUP BY l."ID", l."商品コード", l."ロット番号", l."期限"
+    HAVING <include refid="com.example.salesmanagement.stock.datasource.引当Mapper.残数の式"/> > 0
+    ORDER BY l."期限", l."商品コード", l."ロット番号"
+  </select>
+
+  <insert id="確定を登録する">
+    INSERT INTO "棚卸確定データ" ("棚卸ID", "確定日", "作成者", "更新者")
+    SELECT s."ID", #{確定日}, #{操作者}, #{操作者} FROM "棚卸データ" s WHERE s."棚卸番号" = #{棚卸番号}
+  </insert>
+
+  <select id="確定日を探す" resultType="java.time.LocalDate">
+    SELECT f."確定日" FROM "棚卸確定データ" f JOIN "棚卸データ" s ON s."ID" = f."棚卸ID" WHERE s."棚卸番号" = #{棚卸番号}
+  </select>
+
+  <insert id="明細を登録する">
+    INSERT INTO "棚卸明細データ" ("棚卸ID", "在庫ロットID", "帳簿数", "実数", "差異理由", "備考", "廃棄", "作成者", "更新者")
+    SELECT s."ID", l."ID", #{行.帳簿数}, #{行.実数}, #{行.差異理由}, #{行.備考}, #{行.廃棄}, #{操作者}, #{操作者}
+    FROM "棚卸データ" s, "在庫ロット" l
+    WHERE s."棚卸番号" = #{行.棚卸番号} AND l."商品コード" = #{行.商品コード} AND l."ロット番号" = #{行.ロット番号}
+  </insert>
+
+  <select id="明細を探す" resultType="com.example.salesmanagement.stock.datasource.棚卸明細の行">
+    SELECT s."棚卸番号" AS "棚卸番号", l."商品コード" AS "商品コード", l."ロット番号" AS "ロット番号",
+      d."帳簿数" AS "帳簿数", d."実数" AS "実数", d."差異理由" AS "差異理由", d."備考" AS "備考", d."廃棄" AS "廃棄"
+    FROM "棚卸明細データ" d
+    JOIN "棚卸データ" s ON s."ID" = d."棚卸ID"
+    JOIN "在庫ロット" l ON l."ID" = d."在庫ロットID"
+    WHERE s."棚卸番号" = #{棚卸番号}
+    ORDER BY d."ID"
+  </select>
+
+  <!-- 残数が、見た帳簿数に等しいときだけ、連番（最大 + 1）つきで追記する。動いていれば 0 行（ADR-019 と同じ形）。 -->
+  <insert id="調整を履歴に追記する">
+    INSERT INTO "入出庫履歴データ" (
+      "在庫ロットID", "移動区分", "移動数量", "移動日時", "伝票番号", "ロット内連番", "棚卸ID", "作成者", "更新者")
+    SELECT l."ID", #{行.区分}, #{行.数量}, #{行.日時}, #{行.棚卸番号},
+      (SELECT COALESCE(MAX(x."ロット内連番"), 0) + 1 FROM "入出庫履歴データ" x WHERE x."在庫ロットID" = l."ID"),
+      s."ID", #{操作者}, #{操作者}
+    FROM "在庫ロット" l, "棚卸データ" s
+    WHERE l."商品コード" = #{行.商品コード} AND l."ロット番号" = #{行.ロット番号} AND s."棚卸番号" = #{行.棚卸番号}
+      AND (SELECT <include refid="com.example.salesmanagement.stock.datasource.引当Mapper.残数の式"/>
+           FROM "入出庫履歴データ" h WHERE h."在庫ロットID" = l."ID") = #{行.帳簿数}
+  </insert>
+</mapper>

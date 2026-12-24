@@ -7,7 +7,7 @@ import org.jmolecules.ddd.annotation.ValueObject;
  * 差異 0 のロットは、理由と備考を持たない。
  */
 @ValueObject
-public record 棚卸明細(ロット番号 ロット, int 帳簿数, int 実数, 差異理由 差異理由, String 備考, boolean 廃棄) {
+public record 棚卸明細(ロットの鍵 ロット, int 帳簿数, int 実数, 差異理由 差異理由, String 備考, boolean 廃棄) {
 
     /** この明細が履歴に追記する調整。差異 0 なら無い。 */
     public java.util.Optional<調整> 調整() {

@@ -6,14 +6,15 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.example.salesmanagement.shared.業務ルール違反;
 import java.time.LocalDate;
 import java.util.List;
+import org.assertj.core.api.AbstractThrowableAssert;
 import org.junit.jupiter.api.Test;
 
 class 棚卸Test {
 
     private static final LocalDate 今日 = LocalDate.of(2030, 4, 1);
-    private static final ロット番号 ロットA = new ロット番号("LOT-A");
-    private static final ロット番号 ロットB = new ロット番号("LOT-B");
-    private static final ロット番号 期限切れのロット = new ロット番号("LOT-OLD");
+    private static final ロットの鍵 ロットA = 鍵("LOT-A");
+    private static final ロットの鍵 ロットB = 鍵("LOT-B");
+    private static final ロットの鍵 期限切れのロット = 鍵("LOT-OLD");
 
     private final 棚卸 棚卸 = com.example.salesmanagement.stock.domain.棚卸.開始する(
             new 棚卸番号("STOCKTAKE-0001"), new 保管場所("FACTORY-COLD"), 今日);
@@ -34,7 +35,7 @@ class 棚卸Test {
             assertThat(調整.区分()).isEqualTo(移動区分.棚卸減);
             assertThat(調整.数量()).isEqualTo(3);
         });
-        assertThat(確定.明細().明細()).extracting(明細 -> 明細.ロット().値() + ":" + 明細.帳簿数() + "→" + 明細.実数())
+        assertThat(確定.明細().明細()).extracting(明細 -> 明細.ロット().ロット().値() + ":" + 明細.帳簿数() + "→" + 明細.実数())
                 .containsExactly("LOT-A:10→7", "LOT-B:8→8");
         assertThat(確定.明細().明細().get(1).差異理由()).as("差異 0 は、理由を持たない").isNull();
     }
@@ -51,26 +52,20 @@ class 棚卸Test {
 
     @Test
     void 実数が空や負なら断る() {
-        assertThatThrownBy(() -> 棚卸.確定する(帳簿(10), 結果(数える(ロットA, 10, null, null)), 今日))
-                .isInstanceOf(業務ルール違反.class).hasMessageContaining("実数");
-        assertThatThrownBy(() -> 棚卸.確定する(帳簿(10), 結果(数える(ロットA, 10, -1, 差異理由.数え違い)), 今日))
-                .isInstanceOf(業務ルール違反.class).hasMessageContaining("0 以上");
+        確定を断る(帳簿(10), 数える(ロットA, 10, null, null)).hasMessageContaining("実数");
+        確定を断る(帳簿(10), 数える(ロットA, 10, -1, 差異理由.数え違い)).hasMessageContaining("0 以上");
     }
 
     @Test
     void 数え忘れのロットや_帳簿にないロットは断る() {
-        assertThatThrownBy(() -> 棚卸.確定する(帳簿(10, 8), 結果(数える(ロットA, 10, 10, null)), 今日))
-                .isInstanceOf(業務ルール違反.class).hasMessageContaining("LOT-B");
-        assertThatThrownBy(() -> 棚卸.確定する(帳簿(10), 結果(数える(new ロット番号("LOT-X"), 10, 10, null)), 今日))
-                .isInstanceOf(業務ルール違反.class).hasMessageContaining("LOT-X");
+        確定を断る(帳簿(10, 8), 数える(ロットA, 10, 10, null)).hasMessageContaining("LOT-B");
+        確定を断る(帳簿(10), 数える(鍵("LOT-X"), 10, 10, null)).hasMessageContaining("LOT-X");
     }
 
     @Test
     void 差異があるのに理由がなければ断り_その他は備考を求める() {
-        assertThatThrownBy(() -> 棚卸.確定する(帳簿(10), 結果(数える(ロットA, 10, 9, null)), 今日))
-                .isInstanceOf(業務ルール違反.class).hasMessageContaining("理由");
-        assertThatThrownBy(() -> 棚卸.確定する(帳簿(10), 結果(数える(ロットA, 10, 9, 差異理由.その他)), 今日))
-                .isInstanceOf(業務ルール違反.class).hasMessageContaining("備考");
+        確定を断る(帳簿(10), 数える(ロットA, 10, 9, null)).hasMessageContaining("理由");
+        確定を断る(帳簿(10), 数える(ロットA, 10, 9, 差異理由.その他)).hasMessageContaining("備考");
         棚卸の確定 確定 = 棚卸.確定する(
                 帳簿(10), 結果(new 数えた結果(ロットA, 10, 9, 差異理由.その他, "出荷前の抜き取り", false)), 今日);
         assertThat(確定.明細().明細().get(0).備考()).isEqualTo("出荷前の抜き取り");
@@ -79,15 +74,12 @@ class 棚卸Test {
     @Test
     void 備考は200字まで() {
         String 長い備考 = "あ".repeat(201);
-        assertThatThrownBy(() -> 棚卸.確定する(
-                帳簿(10), 結果(new 数えた結果(ロットA, 10, 9, 差異理由.その他, 長い備考, false)), 今日))
-                .isInstanceOf(業務ルール違反.class).hasMessageContaining("200");
+        確定を断る(帳簿(10), new 数えた結果(ロットA, 10, 9, 差異理由.その他, 長い備考, false)).hasMessageContaining("200");
     }
 
     @Test
     void 開始後に帳簿が動いたロットは_現在の残数を示して断る() {
-        assertThatThrownBy(() -> 棚卸.確定する(帳簿(8), 結果(数える(ロットA, 10, 10, null)), 今日))
-                .isInstanceOf(業務ルール違反.class)
+        確定を断る(帳簿(8), 数える(ロットA, 10, 10, null))
                 .hasMessageContaining("LOT-A").hasMessageContaining("8");
     }
 
@@ -101,25 +93,32 @@ class 棚卸Test {
             assertThat(調整.区分()).isEqualTo(移動区分.廃棄);
             assertThat(調整.数量()).isEqualTo(6);
         });
-        assertThat(確定.明細().明細().get(0).実数()).as("廃棄したあとの実数は 0").isEqualTo(0);
+        assertThat(確定.明細().明細().get(0).実数()).as("廃棄したあとの実数は 0").isZero();
         assertThat(確定.明細().明細().get(0).廃棄()).isTrue();
     }
 
     @Test
     void 期限が切れていないロットは廃棄にできない() {
-        assertThatThrownBy(() -> 棚卸.確定する(帳簿(10), 結果(new 数えた結果(ロットA, 10, null, null, null, true)), 今日))
-                .isInstanceOf(業務ルール違反.class).hasMessageContaining("廃棄");
+        確定を断る(帳簿(10), new 数えた結果(ロットA, 10, null, null, null, true)).hasMessageContaining("廃棄");
     }
 
     @Test
     void 期限が今日のロットは_まだ廃棄にできない() {
         帳簿の一覧 帳簿 = new 帳簿の一覧(List.of(new 帳簿の行(ロットA, new 期限(今日), 3)));
-        assertThatThrownBy(() -> 棚卸.確定する(帳簿, 結果(new 数えた結果(ロットA, 3, null, null, null, true)), 今日))
-                .isInstanceOf(業務ルール違反.class).hasMessageContaining("廃棄");
+        確定を断る(帳簿, new 数えた結果(ロットA, 3, null, null, null, true)).hasMessageContaining("廃棄");
+    }
+
+    private AbstractThrowableAssert<?, ? extends Throwable> 確定を断る(帳簿の一覧 帳簿, 数えた結果 結果) {
+        数えた結果の一覧 一覧 = new 数えた結果の一覧(List.of(結果));
+        return assertThatThrownBy(() -> 棚卸.確定する(帳簿, 一覧, 今日)).isInstanceOf(業務ルール違反.class);
+    }
+
+    private static ロットの鍵 鍵(String ロット) {
+        return new ロットの鍵(new com.example.salesmanagement.shared.商品コード("P0000001"), new ロット番号(ロット));
     }
 
     private static 帳簿の一覧 帳簿(int... 残数) {
-        ロット番号[] ロット = {ロットA, ロットB};
+        ロットの鍵[] ロット = {ロットA, ロットB};
         return new 帳簿の一覧(java.util.stream.IntStream.range(0, 残数.length)
                 .mapToObj(i -> new 帳簿の行(ロット[i], new 期限(今日.plusDays(10 + i)), 残数[i])).toList());
     }
@@ -128,7 +127,7 @@ class 棚卸Test {
         return new 数えた結果の一覧(List.of(結果));
     }
 
-    private static 数えた結果 数える(ロット番号 ロット, int 見た帳簿数, Integer 実数, 差異理由 理由) {
+    private static 数えた結果 数える(ロットの鍵 ロット, int 見た帳簿数, Integer 実数, 差異理由 理由) {
         return new 数えた結果(ロット, 見た帳簿数, 実数, 理由, null, false);
     }
 }

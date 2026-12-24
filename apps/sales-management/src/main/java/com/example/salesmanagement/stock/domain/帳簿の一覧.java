@@ -14,7 +14,7 @@ public record 帳簿の一覧(List<帳簿の行> 行) {
         行 = List.copyOf(行);
     }
 
-    public Optional<帳簿の行> ロットで探す(ロット番号 ロット) {
+    public Optional<帳簿の行> ロットで探す(ロットの鍵 ロット) {
         return 行.stream().filter(一つ -> 一つ.ロット().equals(ロット)).findFirst();
     }
 }

@@ -2,9 +2,9 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.example.salesmanagement.stock.datasource.引当Mapper">
 
-  <!-- 残数 = 入庫 − 引当 + 引当取消（出庫は、引当で減っているので数えない）。ロットの履歴から導く。 -->
+  <!-- 残数 = 入庫 − 引当 + 引当取消 + 製造入庫 − 製造使用 + 棚卸増 − 棚卸減 − 廃棄（出庫は、引当で減っているので数えない）。ロットの履歴から導く。残数の式は、ここ 1 か所に置く。 -->
   <sql id="残数の式">
-    COALESCE(SUM(CASE h."移動区分" WHEN '入荷入庫' THEN h."移動数量" WHEN '製造入庫' THEN h."移動数量" WHEN '引当取消' THEN h."移動数量" WHEN '引当' THEN -h."移動数量" WHEN '製造使用' THEN -h."移動数量" ELSE 0 END), 0)
+    COALESCE(SUM(CASE h."移動区分" WHEN '入荷入庫' THEN h."移動数量" WHEN '製造入庫' THEN h."移動数量" WHEN '引当取消' THEN h."移動数量" WHEN '引当' THEN -h."移動数量" WHEN '製造使用' THEN -h."移動数量" WHEN '棚卸増' THEN h."移動数量" WHEN '棚卸減' THEN -h."移動数量" WHEN '廃棄' THEN -h."移動数量" ELSE 0 END), 0)
   </sql>
 
   <select id="候補を探す" resultType="com.example.salesmanagement.stock.datasource.引当候補の行">

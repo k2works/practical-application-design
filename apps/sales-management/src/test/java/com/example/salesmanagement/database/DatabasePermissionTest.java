@@ -121,17 +121,20 @@ class DatabasePermissionTest {
 
     /** ギフトセットの構成と、在庫（IT23）の表の印。 */
     private static Map<String, String> 構成と在庫の表の印() {
-        return Map.of(
-                "ギフトセット構成データ", "[append-only]",
-                "ギフトセット構成明細", "[append-only]",
-                "倉庫マスタ", "[no-delete]",
-                "ロケーションマスタ", "[no-delete]",
-                "入荷データ", "[append-only]",
-                "在庫ロット", "[append-only]",
-                "入出庫履歴データ", "[append-only]",
-                "引当データ", "[append-only]",
-                "引当明細データ", "[append-only]",
-                "完成入庫データ", "[append-only]");
+        return Map.ofEntries(
+                Map.entry("ギフトセット構成データ", "[append-only]"),
+                Map.entry("ギフトセット構成明細", "[append-only]"),
+                Map.entry("倉庫マスタ", "[no-delete]"),
+                Map.entry("ロケーションマスタ", "[no-delete]"),
+                Map.entry("入荷データ", "[append-only]"),
+                Map.entry("在庫ロット", "[append-only]"),
+                Map.entry("入出庫履歴データ", "[append-only]"),
+                Map.entry("引当データ", "[append-only]"),
+                Map.entry("引当明細データ", "[append-only]"),
+                Map.entry("完成入庫データ", "[append-only]"),
+                Map.entry("棚卸データ", "[append-only]"),
+                Map.entry("棚卸明細データ", "[append-only]"),
+                Map.entry("棚卸確定データ", "[append-only]"));
     }
 
     private Map<String, String> 表ごとの印() throws SQLException {

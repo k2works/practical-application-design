@@ -7,5 +7,5 @@ import org.jmolecules.ddd.annotation.ValueObject;
  * 実数が空（null）のまま確定はできない。廃棄にするときは、実数を使わない。
  */
 @ValueObject
-public record 数えた結果(ロット番号 ロット, int 見た帳簿数, Integer 実数, 差異理由 理由, String 備考, boolean 廃棄) {
+public record 数えた結果(ロットの鍵 ロット, int 見た帳簿数, Integer 実数, 差異理由 理由, String 備考, boolean 廃棄) {
 }
