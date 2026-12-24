@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 96-2 計画 - 棚卸の表・保管庫・PostgreSQL テスト（US-33）"
 description: "棚卸の表（棚卸・明細・確定）と履歴の移動区分の移行、保管庫、採番を作り、確定の二重・開始後に動いたロット・残数が実数に等しいことを PostgreSQL で確かめる。"
 tags: [plan, bolt, it25, stocktake]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T13:04:06Z }
 sources:
   - id: iteration-plan-25
@@ -12,6 +12,8 @@ sources:
   - id: bolt-96-1-plan
     resource: /development/bolt_96-1_plan.md
     title: "Bolt 96-1 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-24T23:22:34Z }
 ---
 
 # Bolt 96-2 計画 - 棚卸の表・保管庫・PostgreSQL テスト

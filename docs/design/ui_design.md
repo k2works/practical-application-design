@@ -30,6 +30,7 @@ sources:
 verified:
   - { by: human:k2works, at: 2026-12-17T00:45:18Z }
   - { by: human:k2works, at: 2026-12-17T06:59:28Z }
+  - { by: human:k2works, at: 2026-12-24T23:22:34Z }
 ---
 
 # UI 設計 - B 社 販売管理システム

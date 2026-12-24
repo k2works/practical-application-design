@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 98-1 計画 - 期限の状態、閾値、通知の履歴、日次のジョブ（US-35）"
 description: "期限の状態を導出し、温度帯別の閾値の設定表と、追記のみの通知の履歴を持ち、日次のジョブが状態の変わったロットだけを一度だけ通知する。"
 tags: [plan, bolt, it25, expiry]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T15:42:46Z }
 sources:
   - id: iteration-plan-25
@@ -12,6 +12,8 @@ sources:
   - id: bolt-97-1-plan
     resource: /development/bolt_97-1_plan.md
     title: "Bolt 97-1 計画（在庫照会の読み取りモデル。ジョブはこれを使う）"
+verified:
+  - { by: human:k2works, at: 2026-12-24T23:22:34Z }
 ---
 
 # Bolt 98-1 計画 - 期限の状態、閾値、通知の履歴、日次のジョブ

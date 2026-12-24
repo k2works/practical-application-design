@@ -1,6 +1,41 @@
 # Docs Update Log
 
 ## 2026-12-24
+* **Verification**: [sales-management_it25_review_20261225](/review/sales-management_it25_review_20261225.md) を human:k2works が検証
+* **Verification**: [load_test](/operation/load_test.md) を human:k2works が検証
+* **Verification**: [付録B-トラブルシューティング](/manual/付録B-トラブルシューティング.md) を human:k2works が検証
+* **Verification**: [16-期限の通知](/manual/16-期限の通知.md) を human:k2works が検証
+* **Verification**: [15-在庫の照会](/manual/15-在庫の照会.md) を human:k2works が検証
+* **Verification**: [14-棚卸](/manual/14-棚卸.md) を human:k2works が検証
+* **Verification**: [00-はじめに](/manual/00-はじめに.md) を human:k2works が検証
+* **Verification**: [retrospective-25](/development/retrospective-25.md) を human:k2works が検証
+* **Verification**: [release_plan_phase2](/development/release_plan_phase2.md) を human:k2works が検証
+* **Verification**: [iteration_report-25](/development/iteration_report-25.md) を human:k2works が検証
+* **Verification**: [iteration_plan-25](/development/iteration_plan-25.md) を human:k2works が検証
+* **Verification**: [bolt_99-2_plan](/development/bolt_99-2_plan.md) を human:k2works が検証
+* **Verification**: [bolt_99-1_plan](/development/bolt_99-1_plan.md) を human:k2works が検証
+* **Verification**: [bolt_98-2_plan](/development/bolt_98-2_plan.md) を human:k2works が検証
+* **Verification**: [bolt_98-1_plan](/development/bolt_98-1_plan.md) を human:k2works が検証
+* **Verification**: [bolt_97-3_plan](/development/bolt_97-3_plan.md) を human:k2works が検証
+* **Verification**: [bolt_97-2_plan](/development/bolt_97-2_plan.md) を human:k2works が検証
+* **Verification**: [bolt_97-1_plan](/development/bolt_97-1_plan.md) を human:k2works が検証
+* **Verification**: [bolt_96-4_plan](/development/bolt_96-4_plan.md) を human:k2works が検証
+* **Verification**: [bolt_96-3_plan](/development/bolt_96-3_plan.md) を human:k2works が検証
+* **Verification**: [bolt_96-2_plan](/development/bolt_96-2_plan.md) を human:k2works が検証
+* **Verification**: [bolt_96-1_plan](/development/bolt_96-1_plan.md) を human:k2works が検証
+* **Verification**: [bolt_95-3_plan](/development/bolt_95-3_plan.md) を human:k2works が検証
+* **Verification**: [bolt_95-2_plan](/development/bolt_95-2_plan.md) を human:k2works が検証
+* **Verification**: [bolt_95-1_plan](/development/bolt_95-1_plan.md) を human:k2works が検証
+* **Verification**: [ui_design](/design/ui_design.md) を human:k2works が検証
+* **Verification**: [test_strategy](/design/test_strategy.md) を human:k2works が検証
+* **Verification**: [domain-model](/design/domain-model.md) を human:k2works が検証
+* **Verification**: [data-model](/design/data-model.md) を human:k2works が検証
+* **Verification**: [architecture_backend](/design/architecture_backend.md) を human:k2works が検証
+* **Verification**: [020-resubmission-guard-uses-request-token](/adr/020-resubmission-guard-uses-request-token.md) を human:k2works が検証
+* **Update**: [release_plan_phase2](/development/release_plan_phase2.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [iteration_report-25](/development/iteration_report-25.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [iteration_plan-25](/development/iteration_plan-25.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [020-resubmission-guard-uses-request-token](/adr/020-resubmission-guard-uses-request-token.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [sales-management_it25_review_20261225](/review/sales-management_it25_review_20261225.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [retrospective-25](/development/retrospective-25.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [iteration_report-25](/development/iteration_report-25.md) を更新（claude-code/claude-sonnet-5-5）

@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 95-2 計画 - IT24 の返済 2（確定の二重送信の防止、ADR-020）"
 description: "引当と補充入庫の確定の POST が、二重に届いても 1 件だけになるようにする。画面を開くたびに作る再送防止の識別子を、引当データ・完成入庫データに一意制約つきで持つ。"
 tags: [plan, bolt, it25]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T12:36:08Z }
 sources:
   - id: iteration-plan-25
@@ -12,6 +12,8 @@ sources:
   - id: it24-review
     resource: /review/sales-management_it24_review_20261224.md
     title: "IT24 コードレビュー（6）"
+verified:
+  - { by: human:k2works, at: 2026-12-24T23:22:34Z }
 ---
 
 # Bolt 95-2 計画 - 確定の二重送信の防止

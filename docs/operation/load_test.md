@@ -3,7 +3,7 @@ type: Runbook
 title: "負荷試験の手順（同時 30 人）"
 description: "同時 30 人が、ログイン・照会・引当を繰り返したときの応答時間と失敗の数を、PostgreSQL のコンテナで計る手順と、結果の読み方、DB の複数 AZ・タスク 2 つの判断の材料。"
 tags: [operation, load-test]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T17:03:26Z }
 sources:
   - id: non-functional
@@ -12,6 +12,8 @@ sources:
   - id: bolt-99-1-plan
     resource: /development/bolt_99-1_plan.md
     title: "Bolt 99-1 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-24T23:22:34Z }
 ---
 
 # 負荷試験の手順（同時 30 人）

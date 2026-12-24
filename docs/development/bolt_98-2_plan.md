@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 98-2 計画 - 期限の通知の画面、既読、閾値の設定、認可（US-35）"
 description: "通知の画面（S-19）と既読、閾値の設定（S-19b）、メニューの未読の数、操作「期限の通知」「期限閾値の設定」を足す。"
 tags: [plan, bolt, it25, expiry]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T16:28:00Z }
 sources:
   - id: iteration-plan-25
@@ -12,6 +12,8 @@ sources:
   - id: bolt-98-1-plan
     resource: /development/bolt_98-1_plan.md
     title: "Bolt 98-1 計画（状態・閾値・通知の履歴・日次のジョブ）"
+verified:
+  - { by: human:k2works, at: 2026-12-24T23:22:34Z }
 ---
 
 # Bolt 98-2 計画 - 期限の通知の画面、既読、閾値の設定、認可

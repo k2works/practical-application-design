@@ -1,10 +1,10 @@
 ---
 type: Plan
 title: "IT25 Bolt 計画 - 棚卸、期限・冷凍在庫の照会、期限の通知（US-33、34、35）"
-description: "Phase 2 の 3 つ目のイテレーション。棚卸で帳簿と実在庫を合わせ、期限・冷凍在庫を照会でき、期限が近いロットが日次で通知される。IT24 の持ち越し（確定の二重送信の防止ほか）を返す。計画案で、承認を待つ。"
+description: "Phase 2 の 3 つ目のイテレーション。棚卸で帳簿と実在庫を合わせ、期限・冷凍在庫を照会でき、期限が近いロットが日次で通知される。IT24 の持ち越し（確定の二重送信の防止ほか）を返す。承認済み（2026-12-25）。"
 tags: [plan, iteration, it25, phase2]
-status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T16:41:31Z }
+status: stable
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T23:22:18Z }
 sources:
   - id: release-plan-phase2
     resource: /development/release_plan_phase2.md
@@ -18,11 +18,13 @@ sources:
   - id: user-story
     resource: /requirements/user_story.md
     title: "ユーザーストーリー（US-33、34、35）"
+verified:
+  - { by: human:k2works, at: 2026-12-24T23:22:34Z }
 ---
 
 # IT25 Bolt 計画 - 棚卸、期限・冷凍在庫の照会、期限の通知
 
-> **この計画は案です。** 承認の前に、「決定が必要な項目」の推奨を確認してください。現場に確かめる項目は、人の作業です。確認が済むまでは、推奨で進めます。
+> **この計画は、2026-12-25 に一括で承認を受けた。** 現場に確かめる項目は、人の作業である。
 
 ## ゴール
 

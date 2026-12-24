@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 96-3 計画 - 棚卸のアプリケーション層と画面 S-17（US-33）"
 description: "棚卸の開始・確定を 1 つの取引で行うアプリケーション層と、数えた結果を入れる画面 S-17、操作「棚卸」の認可を作る。"
 tags: [plan, bolt, it25, stocktake, screen]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T13:39:32Z }
 sources:
   - id: iteration-plan-25
@@ -12,6 +12,8 @@ sources:
   - id: bolt-96-2-plan
     resource: /development/bolt_96-2_plan.md
     title: "Bolt 96-2 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-24T23:22:34Z }
 ---
 
 # Bolt 96-3 計画 - 棚卸のアプリケーション層と画面 S-17

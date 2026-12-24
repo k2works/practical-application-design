@@ -3,12 +3,14 @@ type: Report
 title: "IT25 コードレビュー - 棚卸・在庫照会・期限の通知"
 description: "IT25（Bolt 95-1〜99-1）の 5 視点のレビューの統合結果と、対応の方針。"
 tags: [review, it25]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T17:03:26Z }
 sources:
   - id: iteration-plan-25
     resource: /development/iteration_plan-25.md
     title: "IT25 Bolt 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-24T23:22:34Z }
 ---
 
 # IT25 コードレビュー

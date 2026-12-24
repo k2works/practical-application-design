@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 97-3 計画 - 在庫照会の画面 S-18、権限、E2E、マニュアル（US-34）"
 description: "在庫照会の画面（絞り込み、一覧、冷凍在庫の週次推移、期限別内訳）と、操作「在庫照会」、E2E、マニュアル第 15 章、設計書への反映。"
 tags: [plan, bolt, it25, inventory, ui]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T15:20:12Z }
 sources:
   - id: iteration-plan-25
@@ -12,6 +12,8 @@ sources:
   - id: bolt-97-2-plan
     resource: /development/bolt_97-2_plan.md
     title: "Bolt 97-2 計画（週次推移と期限別内訳）"
+verified:
+  - { by: human:k2works, at: 2026-12-24T23:22:34Z }
 ---
 
 # Bolt 97-3 計画 - 在庫照会の画面 S-18

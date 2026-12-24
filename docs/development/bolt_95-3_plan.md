@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 95-3 計画 - IT24 の返済 3（候補の検索に期限の絞り込みを入れる）"
 description: "引当の候補の検索を、期限が切れたロットを SQL の段階で外す形にし、1,000 ロットでも速いことをテストで確かめる。"
 tags: [plan, bolt, it25]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T12:44:02Z }
 sources:
   - id: iteration-plan-25
@@ -12,6 +12,8 @@ sources:
   - id: it24-review
     resource: /review/sales-management_it24_review_20261224.md
     title: "IT24 コードレビュー（7: 候補の検索が履歴を SUM する）"
+verified:
+  - { by: human:k2works, at: 2026-12-24T23:22:34Z }
 ---
 
 # Bolt 95-3 計画 - 候補の検索に期限の絞り込みを入れる

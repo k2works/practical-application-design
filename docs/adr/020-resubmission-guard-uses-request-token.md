@@ -3,8 +3,8 @@ type: ADR
 title: "ADR-020: 確定の二重送信は、画面を開くたびに作る識別子の一意制約で防ぐ"
 description: "引当と補充入庫の確定の POST が、二重クリックや再送で 2 回届いても 1 件だけにする方式。識別子を持たせる経路の表と、持たせない経路の理由を書く。"
 tags: [adr, architecture, stock, idempotency]
-status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T12:36:08Z }
+status: stable
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T23:22:18Z }
 sources:
   - id: iteration-plan-25
     resource: /development/iteration_plan-25.md
@@ -15,6 +15,8 @@ sources:
   - id: adr-019
     resource: /adr/019-concurrent-allocation-uses-lot-sequence-unique-constraint.md
     title: "ADR-019 同時の引当"
+verified:
+  - { by: human:k2works, at: 2026-12-24T23:22:34Z }
 ---
 
 # ADR-020: 確定の二重送信は、画面を開くたびに作る識別子の一意制約で防ぐ
@@ -23,7 +25,7 @@ sources:
 
 ## ステータス
 
-案（IT25 の一括承認を待つ）。IT25 の Bolt 95-2 で実装した。
+承認済み（2026-12-25、IT25 の一括承認）。IT25 の Bolt 95-2 で実装した。
 
 ## コンテキスト
 

@@ -3,7 +3,7 @@ type: Design
 title: "テスト戦略 - B 社 販売管理システム"
 description: "B 社 販売管理システム Phase 1 のテスト戦略。ドメインモデルを厚くする設計に合わせたピラミッド型を選び、テストレベルの責務、受入条件からのトレーサビリティ、DB の追記のみ制約やアーキテクチャの依存の検査、カバレッジ目標、CI での実行を定める。"
 tags: [design, test-strategy, tdd]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T16:41:31Z }
 sources:
   - id: user-story
@@ -24,6 +24,8 @@ sources:
   - id: test-guide
     resource: /reference/テスト戦略ガイド.md
     title: "テスト戦略ガイド"
+verified:
+  - { by: human:k2works, at: 2026-12-24T23:22:34Z }
 ---
 
 # テスト戦略 - B 社 販売管理システム

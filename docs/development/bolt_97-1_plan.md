@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 97-1 計画 - 在庫照会の読み取りモデル（US-34）"
 description: "温度帯・在庫区分・商品・保管場所・残日数で在庫を絞り込む読み取りモデルを、残数の式を 1 か所のまま、PostgreSQL で確かめて作る。"
 tags: [plan, bolt, it25, inventory]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T14:25:03Z }
 sources:
   - id: iteration-plan-25
@@ -12,6 +12,8 @@ sources:
   - id: bolt-96-2-plan
     resource: /development/bolt_96-2_plan.md
     title: "Bolt 96-2 計画（残数の式の拡張）"
+verified:
+  - { by: human:k2works, at: 2026-12-24T23:22:34Z }
 ---
 
 # Bolt 97-1 計画 - 在庫照会の読み取りモデル

@@ -3,12 +3,14 @@ type: Plan
 title: "Bolt 99-2 計画 - IT25 のレビュー指摘の対応"
 description: "5 視点のレビューのうち、IT25 の中で閉じられる指摘（未読の件数の範囲、弱いアサーション、文書のずれ）を直す。"
 tags: [plan, bolt, it25, review]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T17:03:26Z }
 sources:
   - id: it25-review
     resource: /review/sales-management_it25_review_20261225.md
     title: "IT25 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-24T23:22:34Z }
 ---
 
 # Bolt 99-2 計画 - レビュー指摘の対応

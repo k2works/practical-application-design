@@ -3,7 +3,7 @@ type: Report
 title: "IT25 ふりかえり"
 description: "IT25（棚卸・在庫照会・期限の通知と負荷の計測、Bolt 95-1〜99-2）の Keep・Problem・Try と、次への引き継ぎ。"
 tags: [retrospective, it25]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T17:03:26Z }
 sources:
   - id: iteration-plan-25
@@ -12,6 +12,8 @@ sources:
   - id: it25-review
     resource: /review/sales-management_it25_review_20261225.md
     title: "IT25 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-24T23:22:34Z }
 ---
 
 # IT25 ふりかえり

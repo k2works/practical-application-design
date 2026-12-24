@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 97-2 計画 - 冷凍在庫の週次推移と期限別内訳（US-34）"
 description: "冷凍在庫の直近 8 週の推移と、期限の区分ごとの残数の合計を、入出庫履歴から導く（表は足さない）。"
 tags: [plan, bolt, it25, inventory]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T14:56:11Z }
 sources:
   - id: iteration-plan-25
@@ -12,6 +12,8 @@ sources:
   - id: bolt-97-1-plan
     resource: /development/bolt_97-1_plan.md
     title: "Bolt 97-1 計画（在庫照会の読み取りモデル）"
+verified:
+  - { by: human:k2works, at: 2026-12-24T23:22:34Z }
 ---
 
 # Bolt 97-2 計画 - 冷凍在庫の週次推移と期限別内訳

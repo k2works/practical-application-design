@@ -3,12 +3,14 @@ type: Plan
 title: "Bolt 96-1 計画 - 棚卸のドメイン（US-33）"
 description: "棚卸の開始・確定・差異の調整・廃棄の規則を、ドメインの型と単体テストで固める。履歴の移動区分に棚卸増・棚卸減・廃棄を足す。"
 tags: [plan, bolt, it25, stocktake]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T12:46:49Z }
 sources:
   - id: iteration-plan-25
     resource: /development/iteration_plan-25.md
     title: "IT25 Bolt 計画（US-33、決定 E1〜E5）"
+verified:
+  - { by: human:k2works, at: 2026-12-24T23:22:34Z }
 ---
 
 # Bolt 96-1 計画 - 棚卸のドメイン

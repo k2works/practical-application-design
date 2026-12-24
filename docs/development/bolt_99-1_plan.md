@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 99-1 計画 - 同時 30 人の負荷試験（判断 8）"
 description: "JDK の HTTP クライアントだけで、同時 30 人が照会と引当を繰り返す負荷の計測を足し、手順を運用手順書に書き、結果を DB の複数 AZ・タスク 2 つの判断の材料にする。"
 tags: [plan, bolt, it25, load-test]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T16:41:31Z }
 sources:
   - id: iteration-plan-25
@@ -12,6 +12,8 @@ sources:
   - id: load-test
     resource: /operation/load_test.md
     title: "負荷試験の手順（同時 30 人）"
+verified:
+  - { by: human:k2works, at: 2026-12-24T23:22:34Z }
 ---
 
 # Bolt 99-1 計画 - 同時 30 人の負荷試験

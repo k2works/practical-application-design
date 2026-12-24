@@ -29,6 +29,7 @@ sources:
     title: "オブジェクト指向開発ガイド"
 verified:
   - { by: human:k2works, at: 2026-12-24T11:31:26Z }
+  - { by: human:k2works, at: 2026-12-24T23:22:34Z }
 ---
 
 # バックエンドアーキテクチャ - B 社 販売管理システム

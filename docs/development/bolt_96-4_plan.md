@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 96-4 計画 - 棚卸表（印刷用・CSV）、E2E、マニュアル（US-33）"
 description: "数える前の棚卸表（印刷用の画面と CSV）、Chromium と WebKit の E2E、マニュアルの新しい章を足して、US-33 を閉じる。"
 tags: [plan, bolt, it25, stocktake, manual]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T14:14:48Z }
 sources:
   - id: iteration-plan-25
@@ -12,6 +12,8 @@ sources:
   - id: bolt-96-3-plan
     resource: /development/bolt_96-3_plan.md
     title: "Bolt 96-3 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-24T23:22:34Z }
 ---
 
 # Bolt 96-4 計画 - 棚卸表（印刷用・CSV）、E2E、マニュアル

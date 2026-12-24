@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 95-1 計画 - IT24 の返済 1（テストの補強、移行の確認テスト、完成入庫の検査の整理）"
 description: "IT24 のレビューの 8・9・12 を返す。引当の続きの追記行数、同じ原料の同時の補充入庫、5+5 の境界、移動区分の CHECK の確認テストを足し、完成入庫の検査が別の応用サービスに寄りかかる形を整える。"
 tags: [plan, bolt, it25]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T12:13:14Z }
 sources:
   - id: iteration-plan-25
@@ -12,6 +12,8 @@ sources:
   - id: it24-review
     resource: /review/sales-management_it24_review_20261224.md
     title: "IT24 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-24T23:22:34Z }
 ---
 
 # Bolt 95-1 計画 - IT24 の返済 1
