@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>引当の内容 - B 社 販売管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/menu.css}">
+  <script type="module" th:src="@{/js/stock/allocation-submit.js}"></script>
+  <style>
+    body { font-family: sans-serif; margin: 0; padding-left: 1rem; padding-right: 1rem; }
+    label { display: block; margin: 0.75rem 0; font-size: 1.125rem; }
+    input, select, button { min-height: 3.5rem; font-size: 1.25rem; box-sizing: border-box; max-width: 100%; }
+    input[type="text"], select { width: 100%; max-width: 32rem; display: block; }
+    button { min-width: 12rem; margin-right: 0.5rem; }
+    table { border-collapse: collapse; margin: 0.5rem 0 1rem; }
+    th, td { border: 1px solid #888; padding: 0.5rem 0.75rem; font-size: 1.125rem; }
+    .error { color: #a40000; font-weight: bold; }
+    .recorded { border: 2px solid #1a6b2a; padding: 0.75rem 1rem; max-width: 32rem; }
+  </style>
+</head>
+<body>
+  <header th:replace="~{security/menu :: menu}"></header>
+  <main>
+    <h1>引当の内容</h1>
+    <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
+    <p>引当番号 <strong th:text="${allocation.番号().値()}">ALLOC-0001</strong>、状態 <strong th:text="${allocation.状態()}">引当済み</strong></p>
+    <p>商品 <span th:text="${allocation.商品コード().値()}">PD000001</span>、用途 <span th:text="${allocation.呼び出し元().種別() + ' ' + allocation.呼び出し元().番号()}">出庫指示 SHIP-1</span></p>
+    <table>
+      <tr><th>ロット番号</th><th>数量</th></tr>
+      <tr th:each="m : ${allocation.明細().明細()}"><td th:text="${m.ロット().値()}">LOT-1</td><td th:text="${m.数量()}">1</td></tr>
+    </table>
+    <div th:if="${allocation.状態().name() == '引当済み'}">
+      <form class="once" th:action="@{/stock/allocations/{n}/ship(n=${allocation.番号().値()})}" method="post" style="display:inline">
+        <button type="submit">出庫する</button>
+      </form>
+      <form class="once" th:action="@{/stock/allocations/{n}/cancel(n=${allocation.番号().値()})}" method="post" style="display:inline">
+        <button type="submit">引当を取り消す</button>
+      </form>
+    </div>
+    <p id="busy" hidden role="status">処理しています。しばらくお待ちください。</p>
+    <p><a th:href="@{/stock/allocations/new}">引当の画面に戻る</a></p>
+  </main>
+</body>
+</html>

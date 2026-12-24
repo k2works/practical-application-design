@@ -1,0 +1,24 @@
+package com.example.salesmanagement.stock.application;
+
+import com.example.salesmanagement.product.domain.入荷できる商品の一覧;
+import com.example.salesmanagement.product.domain.商品リポジトリ;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * 引当画面の選択肢（在庫を管理する商品）を用意する。
+ */
+@Service
+public class 引当の準備 {
+
+    private final 商品リポジトリ 商品一覧;
+
+    public 引当の準備(商品リポジトリ 商品一覧) {
+        this.商品一覧 = 商品一覧;
+    }
+
+    @Transactional(readOnly = true)
+    public 入荷できる商品の一覧 選べる商品() {
+        return 商品一覧.入荷できる商品の一覧();
+    }
+}

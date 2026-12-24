@@ -157,6 +157,22 @@ class PostgresStockAllocationFlowTest {
     }
 
     @Test
+    void US32_6a_引当を求めると_ギフトセットは構成ごと_単品は1つの引当になる() {
+        商品コード 中身 = 商品を登録する(商品区分.加工品);
+        商品コード 単品 = 商品を登録する(商品区分.食肉);
+        入荷する(中身, "LOT-RQ1", 20, 5);
+        入荷する(単品, "LOT-RQ2", 20, 5);
+        商品コード ギフト = ギフトを登録する(new 構成明細(中身, 2));
+
+        assertThat(引当記録.引当を求める(new 引当の依頼(ギフト, 3, 元)).引当()).singleElement()
+                .satisfies(一つ -> assertThat(一つ.明細().合計()).isEqualTo(6));
+        assertThat(引当記録.引当を求める(new 引当の依頼(単品, 4, 元)).引当()).singleElement()
+                .satisfies(一つ -> assertThat(一つ.商品コード()).isEqualTo(単品));
+        assertThat(引当記録.見込みを作る(ギフト, 20).見込み()).singleElement()
+                .satisfies(一つ -> assertThat(一つ.不足数量()).isEqualTo(40 - 14));
+    }
+
+    @Test
     void US32_数量が0や負なら断る() {
         商品コード 商品 = 商品を登録する(商品区分.食肉);
         入荷する(商品, "LOT-F4", 5, 3);

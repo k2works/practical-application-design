@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>在庫を引き当てる - B 社 販売管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/menu.css}">
+  <script type="module" th:src="@{/js/stock/allocation-submit.js}"></script>
+  <style>
+    body { font-family: sans-serif; margin: 0; padding-left: 1rem; padding-right: 1rem; }
+    label { display: block; margin: 0.75rem 0; font-size: 1.125rem; }
+    input, select, button { min-height: 3.5rem; font-size: 1.25rem; box-sizing: border-box; max-width: 100%; }
+    input[type="text"], select { width: 100%; max-width: 32rem; display: block; }
+    button { min-width: 12rem; margin-right: 0.5rem; }
+    table { border-collapse: collapse; margin: 0.5rem 0 1rem; }
+    th, td { border: 1px solid #888; padding: 0.5rem 0.75rem; font-size: 1.125rem; }
+    .error { color: #a40000; font-weight: bold; }
+    .recorded { border: 2px solid #1a6b2a; padding: 0.75rem 1rem; max-width: 32rem; }
+  </style>
+</head>
+<body>
+  <header th:replace="~{security/menu :: menu}"></header>
+  <main>
+    <h1>在庫を引き当てる</h1>
+    <div class="recorded" role="status" th:if="${allocated}">
+      引当を確定しました。
+      <ul>
+        <li th:each="n : ${allocated}"><a th:href="@{/stock/allocations/{n}(n=${n})}" th:text="${n}">ALLOC-0001</a></li>
+      </ul>
+    </div>
+    <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
+    <form class="once" th:action="@{/stock/allocations/preview}" method="post">
+      <label>商品（ギフトセットは、構成商品ごとに引き当てます）
+        <select name="product" required>
+          <option value="">選んでください</option>
+          <option th:each="p : ${products.商品()}" th:value="${p.商品コード().値()}" th:text="${p.名称() + '（' + p.温度帯() + '）'}" th:selected="${p.商品コード().値() == input.product()}"></option>
+        </select>
+      </label>
+      <label>数量（個数売りは個、計量売りは g。ギフトセットはセット数） <input type="text" inputmode="numeric" name="quantity" th:value="${input.quantity()}" required></label>
+      <label>用途
+        <select name="purposeType" required>
+          <option th:each="t : ${purposes}" th:value="${t}" th:text="${t}" th:selected="${t == input.purposeType()}"></option>
+        </select>
+      </label>
+      <label>用途の伝票番号 <input type="text" name="purposeNumber" th:value="${input.purposeNumber()}" maxlength="30" required></label>
+      <button type="submit">候補を見る</button>
+    </form>
+    <section th:if="${preview}">
+      <h2>引当の見込み</h2>
+      <div th:each="v : ${preview.見込み()}">
+        <h3 th:text="${v.商品名()}">商品</h3>
+        <p class="error" role="alert" th:if="${!v.確定できる()}" th:text="${'在庫が足りません。不足は ' + v.不足数量() + ' です'}"></p>
+        <table>
+          <caption>割り当て（期限の早いロットから）</caption>
+          <tr><th>ロット番号</th><th>数量</th></tr>
+          <tr th:each="m : ${v.計画().明細().明細()}"><td th:text="${m.ロット().値()}">LOT-1</td><td th:text="${m.数量()}">1</td></tr>
+        </table>
+        <table>
+          <caption>引き当てられるロット（先入先出）</caption>
+          <tr><th>ロット番号</th><th>期限</th><th>残数</th></tr>
+          <tr th:each="c : ${v.候補().候補()}"><td th:text="${c.ロット().値()}">LOT-1</td><td th:text="${c.期限().日()}">2030-04-10</td><td th:text="${c.残数().値()}">1</td></tr>
+        </table>
+      </div>
+      <form class="once" th:if="${preview.確定できる()}" th:action="@{/stock/allocations}" method="post">
+        <input type="hidden" name="product" th:value="${input.product()}">
+        <input type="hidden" name="quantity" th:value="${input.quantity()}">
+        <input type="hidden" name="purposeType" th:value="${input.purposeType()}">
+        <input type="hidden" name="purposeNumber" th:value="${input.purposeNumber()}">
+        <button type="submit">確定する</button>
+      </form>
+    </section>
+    <p id="busy" hidden role="status">処理しています。しばらくお待ちください。</p>
+  </main>
+</body>
+</html>
