@@ -130,7 +130,8 @@ class DatabasePermissionTest {
                 "在庫ロット", "[append-only]",
                 "入出庫履歴データ", "[append-only]",
                 "引当データ", "[append-only]",
-                "引当明細データ", "[append-only]");
+                "引当明細データ", "[append-only]",
+                "完成入庫データ", "[append-only]");
     }
 
     private Map<String, String> 表ごとの印() throws SQLException {

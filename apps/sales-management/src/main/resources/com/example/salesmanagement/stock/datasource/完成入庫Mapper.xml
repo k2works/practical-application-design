@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.salesmanagement.stock.datasource.完成入庫Mapper">
+
+  <insert id="完成入庫を登録する">
+    INSERT INTO "完成入庫データ" ("完成入庫番号", "商品コード", "完成日", "数量", "期限", "作成者", "更新者")
+    VALUES (#{行.番号}, #{行.商品コード}, #{行.完成日}, #{行.数量}, #{行.期限}, #{操作者}, #{操作者})
+  </insert>
+
+  <insert id="製品ロットを登録する">
+    INSERT INTO "在庫ロット" (
+      "商品コード", "ロット番号", "由来の伝票種別", "由来の伝票番号", "在庫区分", "温度帯", "ロケーションコード", "期限",
+      "作成者", "更新者")
+    VALUES (
+      #{行.商品コード}, #{行.ロット番号}, #{行.由来の種別}, #{行.由来の番号},
+      #{行.在庫区分}, CAST(#{行.温度帯} AS "温度帯"), #{行.ロケーションコード}, #{行.期限}, #{操作者}, #{操作者})
+  </insert>
+
+  <insert id="製造入庫を記録する">
+    INSERT INTO "入出庫履歴データ" (
+      "在庫ロットID", "移動区分", "移動数量", "移動日時", "伝票番号", "ロット内連番", "作成者", "更新者")
+    VALUES (
+      (SELECT "ID" FROM "在庫ロット" WHERE "商品コード" = #{行.商品コード} AND "ロット番号" = #{行.ロット番号}),
+      '製造入庫', #{行.数量}, #{行.日時}, #{行.伝票番号}, 1, #{操作者}, #{操作者})
+  </insert>
+
+  <!-- 残数の確認と、連番の採り（最大 + 1）を、同じ文で行う。同時に同じ連番を書いた側は、一意制約で止まる（ADR-019）。 -->
+  <insert id="製造使用を記録する">
+    INSERT INTO "入出庫履歴データ" (
+      "在庫ロットID", "移動区分", "移動数量", "移動日時", "伝票番号", "ロット内連番", "作成者", "更新者")
+    SELECT l."ID", '製造使用', #{行.数量}, #{行.日時}, #{行.伝票番号},
+      (SELECT COALESCE(MAX(x."ロット内連番"), 0) + 1 FROM "入出庫履歴データ" x WHERE x."在庫ロットID" = l."ID"),
+      #{操作者}, #{操作者}
+    FROM "在庫ロット" l
+    WHERE l."商品コード" = #{行.商品コード} AND l."ロット番号" = #{行.ロット番号}
+      AND (SELECT <include refid="com.example.salesmanagement.stock.datasource.引当Mapper.残数の式"/>
+           FROM "入出庫履歴データ" h WHERE h."在庫ロットID" = l."ID") >= #{行.数量}
+  </insert>
+</mapper>
