@@ -1,6 +1,10 @@
 # Docs Update Log
 
 ## 2026-12-24
+* **Update**: [bolt_97-2_plan](/development/bolt_97-2_plan.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [iteration_plan-25](/development/iteration_plan-25.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [bolt_97-2_plan](/development/bolt_97-2_plan.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [iteration_plan-25](/development/iteration_plan-25.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [bolt_97-1_plan](/development/bolt_97-1_plan.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [iteration_plan-25](/development/iteration_plan-25.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [14-棚卸](/manual/14-棚卸.md) を更新（claude-code/claude-sonnet-5-5）

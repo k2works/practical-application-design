@@ -4,7 +4,7 @@ title: "IT25 Bolt 計画 - 棚卸、期限・冷凍在庫の照会、期限の�
 description: "Phase 2 の 3 つ目のイテレーション。棚卸で帳簿と実在庫を合わせ、期限・冷凍在庫を照会でき、期限が近いロットが日次で通知される。IT24 の持ち越し（確定の二重送信の防止ほか）を返す。計画案で、承認を待つ。"
 tags: [plan, iteration, it25, phase2]
 status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T14:25:03Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T14:56:11Z }
 sources:
   - id: release-plan-phase2
     resource: /development/release_plan_phase2.md
@@ -429,7 +429,7 @@ N --> N : 既読にする・閾値を直す（専務、PRG）
 | :--- | :--- | :--- | :--- |
 | 3.1 | 失敗するテスト：絞り込みの組み合わせ、残日数、並び、残数 0 の除外、残数の式の一致（棚卸の増減・廃棄を含む） | 1.5h | [x] |
 | 3.2 | 在庫の残数の式を 1 か所に集め、照会の読み取りモデルを実装（PostgreSQL） | 2.5h | [x] |
-| 3.3 | 週次推移・期限別内訳の導出と PostgreSQL テスト | 3h | [ ] |
+| 3.3 | 週次推移・期限別内訳の導出と PostgreSQL テスト | 3h | [x] |
 | 3.4 | 失敗する画面のテスト：役割、0 件、期限切れの表示 | 1h | [ ] |
 | 3.5 | S-18 の画面、権限の操作表に「在庫照会」を足す | 2h | [ ] |
 | 3.6 | 実ブラウザーの E2E（Chromium、WebKit） | 0.5h | [ ] |

@@ -30,6 +30,10 @@ import com.example.salesmanagement.stock.domain.在庫の絞り込み;
 import com.example.salesmanagement.stock.domain.在庫の行;
 import com.example.salesmanagement.stock.domain.在庫区分;
 import com.example.salesmanagement.stock.domain.在庫照会リポジトリ;
+import com.example.salesmanagement.stock.domain.冷凍在庫の推移;
+import com.example.salesmanagement.stock.domain.週末の残数;
+import com.example.salesmanagement.stock.domain.期限の区分;
+import com.example.salesmanagement.stock.domain.期限別の内訳;
 import com.example.salesmanagement.stock.domain.差異理由;
 import com.example.salesmanagement.stock.domain.帳簿の一覧;
 import com.example.salesmanagement.stock.domain.数えた結果;
@@ -89,9 +93,12 @@ class PostgresStockInventoryTest {
     @Autowired
     private JdbcTemplate jdbc;
 
+    private static JdbcTemplate owner;
+
     @DynamicPropertySource
     static void database(DynamicPropertyRegistry registry) {
         String url = SalesDatabase.専用のDB("stockinventory");
+        owner = SalesDatabase.所有者のJdbc(url);
         registry.add("spring.datasource.url", () -> url);
         registry.add("spring.datasource.username", () -> SalesDatabase.APP_USER);
         registry.add("spring.datasource.password", () -> SalesDatabase.APP_PASSWORD);
@@ -167,6 +174,56 @@ class PostgresStockInventoryTest {
 
         assertThat(一覧.行()).hasSize(ロット数);
         assertThat(所要).as("1,000 ロットの照会の所要時間").isLessThan(Duration.ofSeconds(1));
+    }
+
+    @Test
+    void US34_7a_週次推移は_週末の24時までの履歴で残数を足す() {
+        String 場所 = 場所を作る();
+        商品コード 冷凍 = 商品(温度帯.冷凍);
+        冷凍在庫の推移 前 = 照会.冷凍在庫の推移を求める(今日);
+        入荷する(冷凍, "LOT-W1", 10, 60, 場所);
+        入荷する(冷凍, "LOT-W2", 4, 60, 場所);
+        履歴の日時を変える(冷凍, "LOT-W1", "入荷入庫", LocalDateTime.of(2030, 3, 20, 10, 0));
+        履歴の日時を変える(冷凍, "LOT-W2", "入荷入庫", LocalDateTime.of(2030, 3, 3, 23, 59));
+        引当記録.引当を求める(new 引当の依頼(冷凍, 3, new 呼び出し元("出庫指示", "SHIP-W1")));
+        履歴の日時を変える(冷凍, "LOT-W1", "引当", LocalDateTime.of(2030, 3, 31, 12, 0));
+
+        冷凍在庫の推移 後 = 照会.冷凍在庫の推移を求める(今日);
+
+        assertThat(後.週()).extracting(週末の残数::週末).isEqualTo(前.週().stream().map(週末の残数::週末).toList());
+        assertThat(増えた分(前, 後)).as("2/10〜3/31 の 8 週。3/3 の 24 時までに入った 4、3/20 に入った 10、3/31 の昼に引き当てた 3")
+                .containsExactly(0, 0, 0, 4, 4, 4, 14, 11);
+    }
+
+    @Test
+    void US34_7b_内訳は_引当で減った残数を数え_区分は境界で切り替わる() {
+        String 場所 = 場所を作る();
+        商品コード 冷凍 = 商品(温度帯.冷凍);
+        入荷する(冷凍, "LOT-B1", 5, 1, 場所);
+        入荷する(冷凍, "LOT-B2", 8, 7, 場所);
+        入荷する(冷凍, "LOT-B3", 6, 8, 場所);
+        入荷する(冷凍, "LOT-B4", 2, 91, 場所);
+        引当記録.引当を求める(new 引当の依頼(冷凍, 3, new 呼び出し元("出庫指示", "SHIP-B1")));
+
+        期限別の内訳 内訳 = 期限別の内訳.集計する(
+                照会.探す(new 在庫の絞り込み(温度帯.冷凍, null, null, new 保管場所(場所), null), 今日), 今日);
+
+        assertThat(内訳.残数(期限の区分.七日以内)).as("LOT-B1（5）と LOT-B2（8）から、先に切れる B1 の 3 を引いた 2 と 8").isEqualTo(10);
+        assertThat(内訳.残数(期限の区分.三十日以内)).isEqualTo(6);
+        assertThat(内訳.残数(期限の区分.それ以降)).isEqualTo(2);
+        assertThat(内訳.合計()).isEqualTo(18);
+    }
+
+    private static List<Integer> 増えた分(冷凍在庫の推移 前, 冷凍在庫の推移 後) {
+        return java.util.stream.IntStream.range(0, 前.週().size())
+                .mapToObj(番 -> 後.週().get(番).残数() - 前.週().get(番).残数()).toList();
+    }
+
+    /** 履歴の時刻を、確かめたい日にする（追記のみの表なので、所有者の接続で、テストの準備としてだけ書き換える）。 */
+    private void 履歴の日時を変える(商品コード 商品, String ロット, String 区分, LocalDateTime 日時) {
+        owner.update("UPDATE \"入出庫履歴データ\" SET \"移動日時\" = ? WHERE \"移動区分\" = ? AND \"在庫ロットID\" = "
+                + "(SELECT \"ID\" FROM \"在庫ロット\" WHERE \"商品コード\" = ? AND \"ロット番号\" = ?)",
+                日時, 区分, 商品.値(), ロット);
     }
 
     private void 棚卸で実数にする(String 場所, int 実数) {
