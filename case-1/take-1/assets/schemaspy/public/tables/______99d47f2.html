@@ -244,62 +244,6 @@
                                     <td><p>打ち消す元の売上</p></td>
                                 </tr>
                                 <tr>
-                                    <td class='foreignKey' title='Foreign Key'><i class='icon ion-key iconkey' style='padding-left: 5px;'></i><span id="店頭販売ID">店頭販売ID</span></td>
-                                    <td>int4</td>
-                                    <td>10</td>
-                                    <td title='nullable'>√</td>
-                                    <td title=''></td>
-                                    <td>null</td>
-                                    <td>
-                                        <table border='0' cellspacing='0' cellpadding='0'>
-                                        </table>
-                                    </td>
-                                    <td>
-                                        <table border='0' cellspacing='0' cellpadding='0'>
-                                            <tr>
-                                                <td title="売上データ.店頭販売ID references 店頭販売データ.ID via 売上データ_店頭販売ID_fkey"><a href='________524b418b.html'>店頭販売データ</a><span class='relatedKey'>.ID</span></td>
-                                                <td class="constraint detail">売上データ_店頭販売ID_fkey</td>
-                                                <td class="constraint detail"><span title='Restrict delete:&#10;Parent cannot be deleted if children exist'>R</span></td>
-                                            </tr>
-                                        </table>
-                                    </td>
-                                    <td><p>元の店頭販売</p></td>
-                                </tr>
-                                <tr>
-                                    <td><span id="受注ID">受注ID</span></td>
-                                    <td>int4</td>
-                                    <td>10</td>
-                                    <td title='nullable'>√</td>
-                                    <td title=''></td>
-                                    <td>null</td>
-                                    <td>
-                                        <table border='0' cellspacing='0' cellpadding='0'>
-                                        </table>
-                                    </td>
-                                    <td>
-                                        <table border='0' cellspacing='0' cellpadding='0'>
-                                        </table>
-                                    </td>
-                                    <td><p>Phase 2 以降の受注</p></td>
-                                </tr>
-                                <tr>
-                                    <td><span id="出荷ID">出荷ID</span></td>
-                                    <td>int4</td>
-                                    <td>10</td>
-                                    <td title='nullable'>√</td>
-                                    <td title=''></td>
-                                    <td>null</td>
-                                    <td>
-                                        <table border='0' cellspacing='0' cellpadding='0'>
-                                        </table>
-                                    </td>
-                                    <td>
-                                        <table border='0' cellspacing='0' cellpadding='0'>
-                                        </table>
-                                    </td>
-                                    <td><p>Phase 2 以降の出荷</p></td>
-                                </tr>
-                                <tr>
                                     <td class='foreignKey' title='Foreign Key'><i class='icon ion-key iconkey' style='padding-left: 5px;'></i><span id="顧客コード">顧客コード</span></td>
                                     <td>varchar</td>
                                     <td>10</td>
@@ -518,6 +462,40 @@
                                     </td>
                                     <td><p>最終更新した利用者のログイン ID</p></td>
                                 </tr>
+                                <tr>
+                                    <td class='indexedColumn' title='Indexed'><i class='fa fa-sitemap fa-rotate-120' style='padding-right: 5px;'></i><span id="発生元の伝票種別">発生元の伝票種別</span></td>
+                                    <td>発生元の伝票種別</td>
+                                    <td>2147483647</td>
+                                    <td title='nullable'>√</td>
+                                    <td title=''></td>
+                                    <td>null</td>
+                                    <td>
+                                        <table border='0' cellspacing='0' cellpadding='0'>
+                                        </table>
+                                    </td>
+                                    <td>
+                                        <table border='0' cellspacing='0' cellpadding='0'>
+                                        </table>
+                                    </td>
+                                    <td><p>売上の発生元の伝票の種別（店頭販売、受注、出荷）。赤伝は空</p></td>
+                                </tr>
+                                <tr>
+                                    <td class='indexedColumn' title='Indexed'><i class='fa fa-sitemap fa-rotate-120' style='padding-right: 5px;'></i><span id="発生元の伝票番号">発生元の伝票番号</span></td>
+                                    <td>varchar</td>
+                                    <td>20</td>
+                                    <td title='nullable'>√</td>
+                                    <td title=''></td>
+                                    <td>null</td>
+                                    <td>
+                                        <table border='0' cellspacing='0' cellpadding='0'>
+                                        </table>
+                                    </td>
+                                    <td>
+                                        <table border='0' cellspacing='0' cellpadding='0'>
+                                        </table>
+                                    </td>
+                                    <td><p>発生元の伝票の業務の番号（店頭販売番号など）。赤伝は空</p></td>
+                                </tr>
                                 </tbody>
                             </table>
                         </div>
@@ -561,10 +539,10 @@
                                     <td>売上番号</td>
                                 </tr>
                                 <tr>
-                                    <td class='uniqueKey' title='Unique Key'><i class='icon ion-key iconkey'></i> 売上データ_店頭販売ID_key</td>
+                                    <td class='uniqueKey' title='Unique Key'><i class='icon ion-key iconkey'></i> 売上データ_発生元の一意</td>
                                     <td>Must be unique</td>
-                                    <td><span title='Ascending'>Asc</span></td>
-                                    <td>店頭販売ID</td>
+                                    <td><span title='Ascending'>Asc</span>/<span title='Ascending'>Asc</span></td>
+                                    <td>発生元の伝票種別 + 発生元の伝票番号</td>
                                 </tr>
                                 </tbody>
                             </table>
@@ -595,12 +573,12 @@
                                 </thead>
                                 <tbody>
                                 <tr>
-                                    <td>売上データ_check1</td>
-                                    <td>((&quot;店頭販売ID&quot; IS NULL) OR ((&quot;受注ID&quot; IS NULL) AND (&quot;出荷ID&quot; IS NULL)))</td>
-                                </tr>
-                                <tr>
                                     <td>売上の赤伝は打ち消し</td>
                                     <td>((&quot;伝票区分&quot; &lt;&gt; &#39;赤伝&#39;::&quot;伝票区分&quot;) OR (&quot;売上合計&quot; &lt;&#61; (0)::numeric))</td>
+                                </tr>
+                                <tr>
+                                    <td>売上データ_発生元の組</td>
+                                    <td>((&quot;発生元の伝票種別&quot; IS NULL) &#61; (&quot;発生元の伝票番号&quot; IS NULL))</td>
                                 </tr>
                                 <tr>
                                     <td>売上データ_check</td>
