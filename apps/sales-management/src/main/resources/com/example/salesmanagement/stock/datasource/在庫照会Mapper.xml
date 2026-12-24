@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.salesmanagement.stock.datasource.在庫照会Mapper">
+
+  <!-- 条件は AND。空（null）の条件は絞らない。温度帯は列挙型なので、文字列にして比べる。 -->
+  <select id="探す" resultType="com.example.salesmanagement.stock.datasource.在庫の取得行">
+    SELECT l."商品コード" AS "商品コード", l."ロット番号" AS "ロット番号", l."ロケーションコード" AS "ロケーションコード",
+      CAST(l."温度帯" AS VARCHAR(10)) AS "温度帯", l."在庫区分" AS "在庫区分", l."期限" AS "期限",
+      <include refid="com.example.salesmanagement.stock.datasource.引当Mapper.残数の式"/> AS "残数"
+    FROM "在庫ロット" l
+    LEFT JOIN "入出庫履歴データ" h ON h."在庫ロットID" = l."ID"
+    <where>
+      <if test="条件.温度帯 != null">AND CAST(l."温度帯" AS VARCHAR(10)) = #{条件.温度帯}</if>
+      <if test="条件.在庫区分 != null">AND l."在庫区分" = #{条件.在庫区分}</if>
+      <if test="条件.商品コード != null">AND l."商品コード" = #{条件.商品コード}</if>
+      <if test="条件.ロケーションコード != null">AND l."ロケーションコード" = #{条件.ロケーションコード}</if>
+      <if test="条件.期限の上限 != null">AND l."期限" &lt;= #{条件.期限の上限}</if>
+    </where>
+    GROUP BY l."ID", l."商品コード", l."ロット番号", l."ロケーションコード", l."温度帯", l."在庫区分", l."期限"
+    HAVING <include refid="com.example.salesmanagement.stock.datasource.引当Mapper.残数の式"/> > 0
+    ORDER BY l."期限", l."商品コード", l."ロット番号"
+  </select>
+</mapper>
