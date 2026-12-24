@@ -114,6 +114,9 @@ class マニュアルのキャプチャ {
     private 案内可否の変更 案内可否変更;
 
     @Autowired
+    private com.example.salesmanagement.stock.application.入荷の記録 入荷記録;
+
+    @Autowired
     private Clock 時計;
 
     @Autowired
@@ -213,6 +216,54 @@ class マニュアルのキャプチャ {
             撮る(page, "12-arrival-error.png");
         });
         撮れている("12-arrival-new.png", "12-arrival-recorded.png", "12-arrival-error.png");
+    }
+
+    @Test
+    void 引当と出庫の画面を撮る() throws Exception {
+        String 商品名 = "ロース（引当の見本）";
+        String 商品 = 商品を登録する(商品名);
+        jdbc.update("INSERT INTO \"取引先マスタ\" (\"取引先コード\", \"取引先名\", \"取引先区分\", \"作成者\", \"更新者\") "
+                + "VALUES ('MAN-SUP-2', '見本 仕入先（ダミー）', CAST('仕入先' AS \"取引先区分\"), 'manual', 'manual')");
+        入荷を足す(商品, "LOT-見本-1", 6, 5);
+        入荷を足す(商品, "LOT-見本-2", 10, 12);
+        撮る("senmu", page -> {
+            撮影(page, "/stock/allocations/new", "13-allocation-new.png");
+            page.getByLabel("商品").selectOption(
+                    new com.microsoft.playwright.options.SelectOption().setLabel(商品名 + "（冷蔵）"));
+            page.getByLabel("数量").fill("9");
+            page.getByLabel("用途の伝票番号").fill("SHIP-0001");
+            page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("候補を見る")).click();
+            page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("確定する")).waitFor();
+            撮る(page, "13-allocation-preview.png");
+            候補を見る(page, "99");
+            page.getByRole(AriaRole.ALERT).first().waitFor();
+            撮る(page, "13-allocation-short.png");
+            候補を見る(page, "9");
+            page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("確定する")).click();
+            page.getByRole(AriaRole.STATUS).first().waitFor();
+            page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("ALLOC")).first().click();
+            page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("出庫する")).waitFor();
+            撮る(page, "13-allocation-detail.png");
+        });
+        撮れている("13-allocation-new.png", "13-allocation-preview.png", "13-allocation-short.png",
+                "13-allocation-detail.png");
+    }
+
+    private void 候補を見る(Page page, String 数量) {
+        page.getByLabel("数量").fill(数量);
+        page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("候補を見る")).click();
+    }
+
+    private void 入荷を足す(String 商品, String ロット, int 数量, int 期限までの日数) {
+        SecurityContextHolder.getContext().setAuthentication(
+                UsernamePasswordAuthenticationToken.authenticated("senmu", "n/a", List.of()));
+        try {
+            入荷記録.記録する(new com.example.salesmanagement.stock.application.入荷の入力(
+                    "MAN-SUP-2", new 商品コード(商品), LocalDate.now(時計), 数量, 数量,
+                    LocalDate.now(時計).plusDays(期限までの日数), null, ロット, "FACTORY-COLD"));
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
     }
 
     @Test

@@ -1,6 +1,24 @@
 # Docs Update Log
 
 ## 2026-12-24
+* **Update**: [13-引当と出庫](/manual/13-引当と出庫.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [bolt_93-5_plan](/development/bolt_93-5_plan.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [付録B-トラブルシューティング](/manual/付録B-トラブルシューティング.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [00-はじめに](/manual/00-はじめに.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [iteration_plan-24](/development/iteration_plan-24.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [ui_design](/design/ui_design.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [domain-model](/design/domain-model.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [data-model](/design/data-model.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [architecture_backend](/design/architecture_backend.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [13-引当と出庫](/manual/13-引当と出庫.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [bolt_93-5_plan](/development/bolt_93-5_plan.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [付録B-トラブルシューティング](/manual/付録B-トラブルシューティング.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [00-はじめに](/manual/00-はじめに.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [iteration_plan-24](/development/iteration_plan-24.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [ui_design](/design/ui_design.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [domain-model](/design/domain-model.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [data-model](/design/data-model.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [architecture_backend](/design/architecture_backend.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [bolt_93-4_plan](/development/bolt_93-4_plan.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [iteration_plan-24](/development/iteration_plan-24.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [bolt_93-3_plan](/development/bolt_93-3_plan.md) を更新（claude-code/claude-sonnet-5-5）
