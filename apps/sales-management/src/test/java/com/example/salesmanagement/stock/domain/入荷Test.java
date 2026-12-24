@@ -109,7 +109,8 @@ class 入荷Test {
     @Test
     void ロット番号は30文字まで() {
         assertThat(new ロット番号("L".repeat(30)).値()).hasSize(30);
-        assertThatThrownBy(() -> new ロット番号("L".repeat(31)))
+        String 長すぎる = "L".repeat(31);
+        assertThatThrownBy(() -> new ロット番号(長すぎる))
                 .isInstanceOf(業務ルール違反.class).hasMessageContaining("30");
     }
 

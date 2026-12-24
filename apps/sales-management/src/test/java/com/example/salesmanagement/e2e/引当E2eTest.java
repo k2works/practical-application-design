@@ -19,6 +19,7 @@ import com.example.salesmanagement.shared.金額;
 import com.example.salesmanagement.stock.application.入荷の入力;
 import com.example.salesmanagement.stock.application.入荷の記録;
 import com.microsoft.playwright.Browser;
+import com.microsoft.playwright.Dialog;
 import com.microsoft.playwright.BrowserType;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
@@ -102,7 +103,7 @@ class 引当E2eTest {
             page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("ALLOC")).first().click();
             assertThat(page.getByText("引当済み").first()).isVisible();
             // 出庫の確認ダイアログを承諾する（ハンドラの中では、ページを操作しない）
-            page.onDialog(確認 -> 確認.accept());
+            page.onDialog(Dialog::accept);
             page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("出庫する")).click();
             assertThat(page.getByText("出庫済").first()).isVisible();
             assertThat(page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("出庫する"))).hasCount(0);

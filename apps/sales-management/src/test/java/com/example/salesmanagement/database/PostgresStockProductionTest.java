@@ -114,7 +114,8 @@ class PostgresStockProductionTest {
         商品コード 製品 = 商品を登録する(商品区分.加工品);
         入荷する(原料, "LOT-RAW-3", 5, 3);
 
-        assertThatThrownBy(() -> 完成入庫記録.記録する(入力(製品, 2, "LOT-P3", new 原料の使用(原料, 9))))
+        完成入庫の入力 足りない入力 = 入力(製品, 2, "LOT-P3", new 原料の使用(原料, 9));
+        assertThatThrownBy(() -> 完成入庫記録.記録する(足りない入力))
                 .isInstanceOf(業務ルール違反.class).hasMessageContaining("不足は 4");
 
         assertThat(引当一覧.候補を探す(製品).候補()).isEmpty();
@@ -129,7 +130,8 @@ class PostgresStockProductionTest {
         入荷する(原料, "LOT-RAW-4", 20, 3);
         完成入庫記録.記録する(入力(製品, 1, "LOT-P4", new 原料の使用(原料, 3)));
 
-        assertThatThrownBy(() -> 完成入庫記録.記録する(入力(製品, 1, "LOT-P4", new 原料の使用(原料, 3))))
+        完成入庫の入力 重複の入力 = 入力(製品, 1, "LOT-P4", new 原料の使用(原料, 3));
+        assertThatThrownBy(() -> 完成入庫記録.記録する(重複の入力))
                 .isInstanceOf(業務ルール違反.class).hasMessageContaining("同じロット番号");
 
         assertThat(引当一覧.候補を探す(原料).候補()).singleElement()
@@ -141,9 +143,11 @@ class PostgresStockProductionTest {
         商品コード 総菜 = 商品を登録する(商品区分.総菜);
         商品コード 製品 = 商品を登録する(商品区分.加工品);
 
-        assertThatThrownBy(() -> 完成入庫記録.記録する(入力(総菜, 1, "LOT-P5")))
+        完成入庫の入力 総菜の入力 = 入力(総菜, 1, "LOT-P5");
+        assertThatThrownBy(() -> 完成入庫記録.記録する(総菜の入力))
                 .isInstanceOf(業務ルール違反.class).hasMessageContaining("在庫を管理");
-        assertThatThrownBy(() -> 完成入庫記録.記録する(new 完成入庫の入力(製品, 1, 今日, "", "NO-SUCH", 原料なし())))
+        完成入庫の入力 場所違いの入力 = new 完成入庫の入力(製品, 1, 今日, "", "NO-SUCH", 原料なし());
+        assertThatThrownBy(() -> 完成入庫記録.記録する(場所違いの入力))
                 .isInstanceOf(業務ルール違反.class).hasMessageContaining("保管場所");
         var 結果 = 完成入庫記録.記録する(new 完成入庫の入力(製品, 1, 今日, "", "FACTORY-COLD", 原料なし()));
 

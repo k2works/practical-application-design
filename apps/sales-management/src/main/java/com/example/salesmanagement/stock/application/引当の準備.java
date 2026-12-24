@@ -1,5 +1,6 @@
 package com.example.salesmanagement.stock.application;
 
+import com.example.salesmanagement.product.domain.入荷できる商品;
 import com.example.salesmanagement.product.domain.入荷できる商品の一覧;
 import com.example.salesmanagement.product.domain.商品リポジトリ;
 import com.example.salesmanagement.shared.商品コード;
@@ -26,6 +27,6 @@ public class 引当の準備 {
     /** 引当の内容の画面に出す商品名。見つからなければ、商品コードをそのまま返す。 */
     @Transactional(readOnly = true)
     public String 商品名(商品コード 商品コード) {
-        return 商品一覧.入荷できる商品を探す(商品コード).map(商品 -> 商品.名称()).orElse(商品コード.値());
+        return 商品一覧.入荷できる商品を探す(商品コード).map(入荷できる商品::名称).orElse(商品コード.値());
     }
 }

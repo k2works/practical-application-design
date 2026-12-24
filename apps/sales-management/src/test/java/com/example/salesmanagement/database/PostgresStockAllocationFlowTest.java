@@ -109,7 +109,8 @@ class PostgresStockAllocationFlowTest {
 
         assertThat(見込み.確定できる()).isFalse();
         assertThat(見込み.不足数量()).isEqualTo(5);
-        assertThatThrownBy(() -> 引当記録.引き当てる(new 引当の依頼(商品, 8, 元)))
+        引当の依頼 大きすぎる依頼 = new 引当の依頼(商品, 8, 元);
+        assertThatThrownBy(() -> 引当記録.引き当てる(大きすぎる依頼))
                 .isInstanceOf(業務ルール違反.class).hasMessageContaining("不足は 5");
         assertThat(引当一覧.候補を探す(商品).候補()).singleElement().satisfies(c -> assertThat(c.残数().値()).isEqualTo(3));
     }
@@ -142,7 +143,8 @@ class PostgresStockAllocationFlowTest {
         assertThat(引当記録.出庫する(出す.番号()).状態()).isEqualTo(引当の状態.出庫済);
         assertThat(引当記録.取り消す(戻す.番号()).状態()).isEqualTo(引当の状態.取消);
 
-        assertThatThrownBy(() -> 引当記録.取り消す(出す.番号()))
+        引当番号 出した番号 = 出す.番号();
+        assertThatThrownBy(() -> 引当記録.取り消す(出した番号))
                 .isInstanceOf(業務ルール違反.class).hasMessageContaining("出庫済");
         assertThat(引当一覧.候補を探す(商品).候補().get(0).残数().値()).isEqualTo(6);
     }
@@ -151,13 +153,16 @@ class PostgresStockAllocationFlowTest {
     void US32_8c_存在しない商品_引当番号_在庫を管理しない商品は断る() {
         商品コード 総菜 = 商品を登録する(商品区分.総菜);
 
-        assertThatThrownBy(() -> 引当記録.引き当てる(new 引当の依頼(new 商品コード("NO-SUCH"), 1, 元)))
+        引当の依頼 無い商品 = new 引当の依頼(new 商品コード("NO-SUCH"), 1, 元);
+        引当の依頼 総菜の依頼 = new 引当の依頼(総菜, 1, 元);
+        引当番号 無い番号 = new 引当番号("ALLOC-NONE");
+        assertThatThrownBy(() -> 引当記録.引き当てる(無い商品))
                 .isInstanceOf(業務ルール違反.class).hasMessageContaining("商品");
-        assertThatThrownBy(() -> 引当記録.引き当てる(new 引当の依頼(総菜, 1, 元)))
+        assertThatThrownBy(() -> 引当記録.引き当てる(総菜の依頼))
                 .isInstanceOf(業務ルール違反.class).hasMessageContaining("在庫を管理");
-        assertThatThrownBy(() -> 引当記録.出庫する(new 引当番号("ALLOC-NONE")))
+        assertThatThrownBy(() -> 引当記録.出庫する(無い番号))
                 .isInstanceOf(業務ルール違反.class).hasMessageContaining("引当");
-        assertThatThrownBy(() -> 引当記録.取り消す(new 引当番号("ALLOC-NONE")))
+        assertThatThrownBy(() -> 引当記録.取り消す(無い番号))
                 .isInstanceOf(業務ルール違反.class).hasMessageContaining("引当");
     }
 
@@ -182,7 +187,8 @@ class PostgresStockAllocationFlowTest {
         商品コード 商品 = 商品を登録する(商品区分.食肉);
         入荷する(商品, "LOT-F4", 5, 3);
 
-        assertThatThrownBy(() -> 引当記録.引き当てる(new 引当の依頼(商品, 0, 元))).isInstanceOf(業務ルール違反.class);
+        引当の依頼 数量0の依頼 = new 引当の依頼(商品, 0, 元);
+        assertThatThrownBy(() -> 引当記録.引き当てる(数量0の依頼)).isInstanceOf(業務ルール違反.class);
         assertThatThrownBy(() -> 引当記録.見込む(商品, -1)).isInstanceOf(業務ルール違反.class);
     }
 
@@ -195,7 +201,8 @@ class PostgresStockAllocationFlowTest {
 
         引当記録.出庫する(確定.番号());
 
-        assertThatThrownBy(() -> 引当一覧.取消を記録する(古い, LocalDateTime.now()))
+        LocalDateTime 日時 = LocalDateTime.now();
+        assertThatThrownBy(() -> 引当一覧.取消を記録する(古い, 日時))
                 .isInstanceOf(同時の更新.class);
         assertThat(引当一覧.探す(確定.番号()).orElseThrow().状態()).isEqualTo(引当の状態.出庫済);
         assertThat(引当一覧.候補を探す(商品).候補().get(0).残数().値()).isEqualTo(6);

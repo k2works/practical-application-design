@@ -30,6 +30,7 @@ import org.springframework.web.util.UriUtils;
 @RequestMapping("/stock/allocations")
 public class 引当画面 {
 
+    private static final String 誤り = "error";
     private static final List<String> 用途の種別 = List.of("出庫指示", "製造", "EC 注文", "店頭補充");
 
     private final 引当の準備 準備;
@@ -50,7 +51,7 @@ public class 引当画面 {
         try {
             model.addAttribute("preview", 記録.見込みを作る(new 商品コード(空なら無し(入力.product())), 数(入力.quantity())));
         } catch (業務ルール違反 違反) {
-            model.addAttribute("error", 違反.getMessage());
+            model.addAttribute(誤り, 違反.getMessage());
         }
         return 入力の画面(入力, model);
     }
@@ -62,7 +63,7 @@ public class 引当画面 {
             転送.addFlashAttribute("allocated", 結果.引当().stream().map(一つ -> 一つ.番号().値()).toList());
             return "redirect:/stock/allocations/new";
         } catch (業務ルール違反 違反) {
-            model.addAttribute("error", 違反.getMessage());
+            model.addAttribute(誤り, 違反.getMessage());
             return 入力の画面(入力, model);
         }
     }
@@ -70,7 +71,7 @@ public class 引当画面 {
     @GetMapping("/open")
     public String 番号で開く(@RequestParam(name = "number", defaultValue = "") String 番号, Model model) {
         if (番号.isBlank()) {
-            model.addAttribute("error", "引当番号を入力してください");
+            model.addAttribute(誤り, "引当番号を入力してください");
             return 入力の画面(引当のフォーム.空(), model);
         }
         return "redirect:/stock/allocations/" + UriUtils.encodePathSegment(番号.trim(), StandardCharsets.UTF_8);
@@ -81,7 +82,7 @@ public class 引当画面 {
         try {
             return 詳細の画面(記録.引当を探す(new 引当番号(番号)), model);
         } catch (業務ルール違反 違反) {
-            model.addAttribute("error", 違反.getMessage());
+            model.addAttribute(誤り, 違反.getMessage());
             return 入力の画面(引当のフォーム.空(), model);
         }
     }
@@ -102,10 +103,10 @@ public class 引当画面 {
             操作.apply(対象);
             return "redirect:/stock/allocations/" + 番号;
         } catch (業務ルール違反 違反) {
-            model.addAttribute("error", 違反.getMessage());
+            model.addAttribute(誤り, 違反.getMessage());
             try {
                 return 詳細の画面(記録.引当を探す(対象), model);
-            } catch (業務ルール違反 見つからない) {
+            } catch (業務ルール違反 _) {
                 return 入力の画面(引当のフォーム.空(), model);
             }
         }

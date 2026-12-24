@@ -36,6 +36,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.LockSupport;
 import java.util.function.Supplier;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -192,7 +193,7 @@ class PostgresStockAllocationTest {
         }
     }
 
-    private boolean ロック待ちになる() throws InterruptedException {
+    private boolean ロック待ちになる() {
         for (int i = 0; i < 150; i++) {
             Integer 待ち = jdbc.queryForObject(
                     "SELECT COUNT(*) FROM pg_stat_activity "
@@ -201,7 +202,7 @@ class PostgresStockAllocationTest {
             if (待ち != null && 待ち > 0) {
                 return true;
             }
-            Thread.sleep(100);
+            LockSupport.parkNanos(TimeUnit.MILLISECONDS.toNanos(100));
         }
         return false;
     }
@@ -209,7 +210,7 @@ class PostgresStockAllocationTest {
     private void 待つ(CountDownLatch 合図) {
         try {
             合図.await(20, TimeUnit.SECONDS);
-        } catch (InterruptedException e) {
+        } catch (InterruptedException _) {
             Thread.currentThread().interrupt();
         }
     }

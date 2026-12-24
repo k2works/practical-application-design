@@ -63,9 +63,10 @@ class 引当ポリシーTest {
 
     @Test
     void US32_数量は1以上_0と負の数は断る() {
-        assertThatThrownBy(() -> 引当ポリシー.引き当てる(候補(5), 0))
+        引当候補の一覧 候補5 = 候補(5);
+        assertThatThrownBy(() -> 引当ポリシー.引き当てる(候補5, 0))
                 .isInstanceOf(業務ルール違反.class).hasMessageContaining("1 以上");
-        assertThatThrownBy(() -> 引当ポリシー.引き当てる(候補(5), -1))
+        assertThatThrownBy(() -> 引当ポリシー.引き当てる(候補5, -1))
                 .isInstanceOf(業務ルール違反.class).hasMessageContaining("1 以上");
     }
 }

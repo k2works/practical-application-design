@@ -40,12 +40,14 @@ class 完成入庫Test {
 
     @Test
     void US31_数量は1以上_期限は必須で今日以降() {
-        assertThatThrownBy(() -> 完成入庫.受け付ける(番号, 申込み(0, 今日, 原料なし()), 今日))
+        完成入庫の申込み 数量0 = 申込み(0, 今日, 原料なし());
+        assertThatThrownBy(() -> 完成入庫.受け付ける(番号, 数量0, 今日))
                 .isInstanceOf(業務ルール違反.class).hasMessageContaining("数量は 1 以上");
-        assertThatThrownBy(() -> 完成入庫.受け付ける(番号, 申込み(1, 今日.minusDays(1), 原料なし()), 今日))
+        完成入庫の申込み 期限切れ = 申込み(1, 今日.minusDays(1), 原料なし());
+        assertThatThrownBy(() -> 完成入庫.受け付ける(番号, 期限切れ, 今日))
                 .isInstanceOf(業務ルール違反.class).hasMessageContaining("期限が切れています");
-        assertThatThrownBy(() -> 完成入庫.受け付ける(
-                番号, new 完成入庫の申込み(製品, 1, null, 原料なし()), 今日))
+        完成入庫の申込み 期限なし = new 完成入庫の申込み(製品, 1, null, 原料なし());
+        assertThatThrownBy(() -> 完成入庫.受け付ける(番号, 期限なし, 今日))
                 .isInstanceOf(業務ルール違反.class).hasMessageContaining("期限を入力");
     }
 
@@ -53,13 +55,15 @@ class 完成入庫Test {
     void US31_原料は数量が1以上で_同じ原料を2回書けない() {
         assertThatThrownBy(() -> new 原料の使用(原料A, 0))
                 .isInstanceOf(業務ルール違反.class).hasMessageContaining("原料の数量は 1 以上");
-        assertThatThrownBy(() -> new 原料の使用の一覧(List.of(new 原料の使用(原料A, 1), new 原料の使用(原料A, 2))))
+        List<原料の使用> 同じ原料 = List.of(new 原料の使用(原料A, 1), new 原料の使用(原料A, 2));
+        assertThatThrownBy(() -> new 原料の使用の一覧(同じ原料))
                 .isInstanceOf(業務ルール違反.class).hasMessageContaining("同じ原料");
     }
 
     @Test
     void US31_製造使用の明細は_ロット番号と数量が空でない() {
-        assertThatThrownBy(() -> new 製造使用の明細(原料A, new ロット番号("LOT-A"), 0))
+        ロット番号 ロット = new ロット番号("LOT-A");
+        assertThatThrownBy(() -> new 製造使用の明細(原料A, ロット, 0))
                 .isInstanceOf(業務ルール違反.class);
         assertThat(new 製造使用の明細(原料A, new ロット番号("LOT-A"), 4).数量()).isEqualTo(4);
     }

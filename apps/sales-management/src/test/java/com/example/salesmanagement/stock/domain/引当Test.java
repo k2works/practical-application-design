@@ -31,7 +31,8 @@ class 引当Test {
     void US32_4a_不足があるとき_確定しない() {
         引当の計画 不足 = new 引当の計画(new 引当明細の一覧(List.of(new 引当明細(new ロット番号("L-1"), 3))), 2);
 
-        assertThatThrownBy(() -> 引当.確定する(new 引当番号("ALLOC-2"), 商品, 元, 不足))
+        引当番号 番号 = new 引当番号("ALLOC-2");
+        assertThatThrownBy(() -> 引当.確定する(番号, 商品, 元, 不足))
                 .isInstanceOf(業務ルール違反.class).hasMessageContaining("不足").hasMessageContaining("2");
     }
 
