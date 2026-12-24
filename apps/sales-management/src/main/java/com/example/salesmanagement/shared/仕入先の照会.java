@@ -11,4 +11,9 @@ public interface 仕入先の照会 {
 
     /** 取引禁止でない仕入先。コードの順。 */
     仕入先の一覧 一覧();
+
+    /** 取引禁止でない仕入先として登録されているコードか。 */
+    default boolean 登録されている(String コード) {
+        return 一覧().仕入先().stream().anyMatch(仕入先 -> 仕入先.コード().equals(コード));
+    }
 }

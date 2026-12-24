@@ -1,8 +1,6 @@
 package com.example.salesmanagement.stock.application;
 
 import com.example.salesmanagement.product.domain.入荷できる商品;
-import com.example.salesmanagement.product.domain.商品リポジトリ;
-import com.example.salesmanagement.shared.業務ルール違反;
 import com.example.salesmanagement.shared.監査の記録;
 import com.example.salesmanagement.shared.監査操作;
 import com.example.salesmanagement.shared.記録の対象;
@@ -26,13 +24,13 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class 入荷の記録 {
 
-    private final 商品リポジトリ 商品一覧;
+    private final 入荷の検査 検査;
     private final 入荷リポジトリ 入荷一覧;
     private final Clock 時計;
     private final 監査の記録 監査;
 
-    public 入荷の記録(商品リポジトリ 商品一覧, 入荷リポジトリ 入荷一覧, Clock 時計, 監査の記録 監査) {
-        this.商品一覧 = 商品一覧;
+    public 入荷の記録(入荷の検査 検査, 入荷リポジトリ 入荷一覧, Clock 時計, 監査の記録 監査) {
+        this.検査 = 検査;
         this.入荷一覧 = 入荷一覧;
         this.時計 = 時計;
         this.監査 = 監査;
@@ -41,12 +39,8 @@ public class 入荷の記録 {
     @Transactional
     public 入荷の結果 記録する(入荷の入力 入力) {
         LocalDate 今日 = LocalDate.now(時計);
-        入荷できる商品 商品 = 商品一覧.入荷できる商品を探す(入力.商品コード())
-                .orElseThrow(() -> new 業務ルール違反("商品が無いか、在庫を管理しない商品は入荷できません"));
+        入荷できる商品 商品 = 検査.確かめる(入力);
         保管場所 場所 = new 保管場所(入力.保管場所コード());
-        if (!入荷一覧.保管場所がある(場所)) {
-            throw new 業務ルール違反("保管場所を選んでください");
-        }
         入荷 記録 = 入荷.受け付ける(入荷一覧.入荷番号を採番する(今日), 申込み(入力), 今日);
         Optional<在庫ロット> ロット = 記録.受入数量() == 0
                 ? Optional.empty()

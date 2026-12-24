@@ -42,6 +42,7 @@ class メニューTest {
         利用者の準備.用意する(jdbc, "menu-management", "有効", "経営");
         利用者の準備.用意する(jdbc, "menu-admin", "有効", "管理者");
         利用者の準備.用意する(jdbc, "menu-none", "有効", "経理");
+        利用者の準備.用意する(jdbc, "menu-factory", "有効", "工場");
     }
 
     static Stream<Arguments> 役割ごとのメニュー() {
@@ -51,6 +52,7 @@ class メニューTest {
         List<String> 管理者 = Stream.of(店舗, 経営, List.of("/users", "/audit-logs")).flatMap(List::stream).toList();
         return Stream.of(
                 Arguments.of("menu-staff", 店舗),
+                Arguments.of("menu-factory", List.of("/stock/arrivals/new")),
                 Arguments.of("menu-management", 経営),
                 Arguments.of("menu-admin", 管理者));
     }

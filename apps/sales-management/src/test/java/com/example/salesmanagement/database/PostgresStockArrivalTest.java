@@ -118,6 +118,29 @@ class PostgresStockArrivalTest {
     }
 
     @Test
+    void 入荷は監査ログに残り_備考に個人情報は入らない() {
+        String 商品 = 食肉を登録する();
+
+        var 結果 = 入荷記録.記録する(ロットを指定する(入力(商品, 10, 6, 今日.plusDays(7), "箱の破損"), "LOT-AUD"));
+
+        String 備考 = jdbc.queryForObject(
+                "SELECT \"備考\" FROM \"監査ログデータ\" WHERE \"テーブル名\" = '入荷データ' AND \"レコードID\" = ?",
+                String.class, 結果.入荷().番号().値());
+        assertThat(備考).contains("受入 6 / 入荷 10").contains("一部受領");
+    }
+
+    @Test
+    void 登録のない仕入先は断る() {
+        String 商品 = 食肉を登録する();
+        var 入力 = 入力(商品, 10, 10, 今日.plusDays(7), null);
+        var 不明 = new 入荷の入力(
+                "NO-SUCH", 入力.商品コード(), 入力.入荷日(), 入力.入荷数量(), 入力.受入数量(), 入力.期限(), 入力.理由(),
+                null, 入力.保管場所コード());
+        assertThatThrownBy(() -> 入荷記録.記録する(不明))
+                .isInstanceOf(業務ルール違反.class).hasMessageContaining("仕入先");
+    }
+
+    @Test
     void 在庫を管理しない商品は入荷できない() {
         String 総菜 = 商品登録.登録する(
                 内容(商品区分.総菜, 温度帯.常温), new 単価(new 金額(300))).商品コード().値();

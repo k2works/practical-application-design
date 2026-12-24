@@ -85,6 +85,14 @@ class 入荷Test {
     }
 
     @Test
+    void 不受領も理由が要る() {
+        var 理由なし = new 入荷の申込み("SUP-1", new 商品コード("P-1"), 今日, 10, 0, null, null);
+        var 番号 = new 入荷番号("N-4");
+        assertThatThrownBy(() -> 入荷.受け付ける(番号, 理由なし, 今日))
+                .isInstanceOf(業務ルール違反.class).hasMessageContaining("理由");
+    }
+
+    @Test
     void 不受領はロットを作らない() {
         入荷 記録 = 入荷.受け付ける(new 入荷番号("N-3"),
                 new 入荷の申込み("SUP-1", new 商品コード("P-1"), 今日, 10, 0, null, "期限切れ"), 今日);
