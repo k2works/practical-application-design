@@ -7,7 +7,7 @@ import org.jmolecules.ddd.annotation.ValueObject;
  */
 @ValueObject
 public enum 移動区分 {
-    入荷入庫(1), 引当(-1), 引当取消(1), 出庫(0), 製造使用(-1), 製造入庫(1);
+    入荷入庫(1), 引当(-1), 引当取消(1), 出庫(0), 製造使用(-1), 製造入庫(1), 棚卸増(1), 棚卸減(-1), 廃棄(-1);
 
     private final int 影響の向き;
 
