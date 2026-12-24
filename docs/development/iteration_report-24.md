@@ -4,7 +4,7 @@ title: "IT24 完了報告書"
 description: "IT24（引当・出庫 US-32 と補充入庫 US-31、Bolt 92-1〜94-3）の実績と品質。"
 tags: [report, iteration, it24]
 status: stable
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T11:31:40Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T11:42:14Z }
 sources:
   - id: iteration-plan-24
     resource: /development/iteration_plan-24.md
@@ -47,7 +47,7 @@ SP は、計画 11、実績 11（US-32 の 8 と US-31 の 3。US-31 は補充�
 - 全ゲート `clean check postgresTest e2eTest manualCapture guidedTour`：成功（7 分 57 秒、Bolt 94-2 時点）。Bolt 94-3 と Sonar の修正のあとは、`check postgresTest` と、引当・補充入庫・メニューの E2E を成功させた。
 - SonarQube Quality Gate：PASS（新規違反 0、新規コードのカバレッジ 94.3%、重複 0.09%）。32 件の新規指摘を、3 回のスキャンで解消した。
 - OKF：ERROR 0 / WARN 16（既存）
-- CI：`c3c1928b` の push 後の実行を確認中（結果は、確認後に追記する）。
+- CI：success（`c3c1928b` を push した Sales Management CI。文書サイト Deploy MkDocs は、`c3c1928b` と `0b937670` の両方が success。`0b937670` は文書だけの変更で、Sales Management CI の対象外）
 
 ## レビュー結果
 

@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-24
+* **Update**: [iteration_report-24](/development/iteration_report-24.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [release_plan_phase2](/development/release_plan_phase2.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [iteration_report-24](/development/iteration_report-24.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [019-concurrent-allocation-uses-lot-sequence-unique-constraint](/adr/019-concurrent-allocation-uses-lot-sequence-unique-constraint.md) を更新（claude-code/claude-sonnet-5-5）
