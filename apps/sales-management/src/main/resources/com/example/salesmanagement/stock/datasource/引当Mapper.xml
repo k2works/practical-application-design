@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.salesmanagement.stock.datasource.引当Mapper">
+
+  <!-- 残数 = 入庫 − 引当 + 引当取消（出庫は、引当で減っているので数えない）。ロットの履歴から導く。 -->
+  <sql id="残数の式">
+    COALESCE(SUM(CASE h."移動区分" WHEN '入荷入庫' THEN h."移動数量" WHEN '製造入庫' THEN h."移動数量" WHEN '引当取消' THEN h."移動数量" WHEN '引当' THEN -h."移動数量" WHEN '製造使用' THEN -h."移動数量" ELSE 0 END), 0)
+  </sql>
+
+  <select id="候補を探す" resultType="com.example.salesmanagement.stock.datasource.引当候補の行">
+    SELECT l."ロット番号" AS "ロット番号", l."期限" AS "期限", <include refid="残数の式"/> AS "残数"
+    FROM "在庫ロット" l
+    LEFT JOIN "入出庫履歴データ" h ON h."在庫ロットID" = l."ID"
+    WHERE l."商品コード" = #{商品コード}
+    GROUP BY l."ID", l."ロット番号", l."期限"
+    HAVING <include refid="残数の式"/> > 0
+    ORDER BY l."期限", l."ロット番号"
+  </select>
+
+  <insert id="引当を登録する">
+    INSERT INTO "引当データ" ("引当番号", "商品コード", "呼び出し元の種別", "呼び出し元の番号", "作成者", "更新者")
+    VALUES (#{行.引当番号}, #{行.商品コード}, #{行.呼び出し元の種別}, #{行.呼び出し元の番号}, #{操作者}, #{操作者})
+  </insert>
+
+  <insert id="明細を登録する">
+    INSERT INTO "引当明細データ" ("引当ID", "在庫ロットID", "数量", "作成者", "更新者")
+    SELECT a."ID", l."ID", #{行.数量}, #{操作者}, #{操作者}
+    FROM "引当データ" a, "在庫ロット" l
+    WHERE a."引当番号" = #{行.引当番号} AND l."商品コード" = #{行.商品コード} AND l."ロット番号" = #{行.ロット番号}
+  </insert>
+
+  <!-- 残数の確認と、連番の採り（最大 + 1）を、同じ文で行う。同時に同じ連番を書いた側は、一意制約で止まる（ADR-019）。 -->
+  <insert id="引当を履歴に追記する">
+    INSERT INTO "入出庫履歴データ" (
+      "在庫ロットID", "移動区分", "移動数量", "移動日時", "伝票番号", "ロット内連番", "引当ID", "作成者", "更新者")
+    SELECT l."ID", '引当', #{行.数量}, #{行.日時}, #{行.引当番号},
+      (SELECT COALESCE(MAX(x."ロット内連番"), 0) + 1 FROM "入出庫履歴データ" x WHERE x."在庫ロットID" = l."ID"),
+      a."ID", #{操作者}, #{操作者}
+    FROM "在庫ロット" l, "引当データ" a
+    WHERE l."商品コード" = #{行.商品コード} AND l."ロット番号" = #{行.ロット番号} AND a."引当番号" = #{行.引当番号}
+      AND (SELECT <include refid="残数の式"/> FROM "入出庫履歴データ" h WHERE h."在庫ロットID" = l."ID") >= #{行.数量}
+  </insert>
+
+  <!-- 引当で記録したロットごとに、同じ数量の履歴（出庫、または引当取消）を追記する。連番は、ロットごとに最大 + 1。 -->
+  <insert id="引当の続きを追記する">
+    INSERT INTO "入出庫履歴データ" (
+      "在庫ロットID", "移動区分", "移動数量", "移動日時", "伝票番号", "ロット内連番", "引当ID", "作成者", "更新者")
+    SELECT m."在庫ロットID", #{移動区分}, m."移動数量", #{日時}, #{引当番号},
+      (SELECT COALESCE(MAX(x."ロット内連番"), 0) + 1 FROM "入出庫履歴データ" x WHERE x."在庫ロットID" = m."在庫ロットID"),
+      m."引当ID", #{操作者}, #{操作者}
+    FROM "入出庫履歴データ" m
+    WHERE m."引当ID" = (SELECT "ID" FROM "引当データ" WHERE "引当番号" = #{引当番号}) AND m."移動区分" = '引当'
+  </insert>
+
+  <select id="引当を探す" resultType="com.example.salesmanagement.stock.datasource.引当の行">
+    SELECT a."引当番号" AS "引当番号", a."商品コード" AS "商品コード",
+      a."呼び出し元の種別" AS "呼び出し元の種別", a."呼び出し元の番号" AS "呼び出し元の番号",
+      CASE
+        WHEN EXISTS (SELECT 1 FROM "入出庫履歴データ" h WHERE h."引当ID" = a."ID" AND h."移動区分" = '出庫') THEN '出庫済'
+        WHEN EXISTS (SELECT 1 FROM "入出庫履歴データ" h WHERE h."引当ID" = a."ID" AND h."移動区分" = '引当取消') THEN '取消'
+        ELSE '引当済み'
+      END AS "状態"
+    FROM "引当データ" a
+    WHERE a."引当番号" = #{引当番号}
+  </select>
+
+  <select id="明細を探す" resultType="com.example.salesmanagement.stock.datasource.引当明細の行">
+    SELECT l."ロット番号" AS "ロット番号", d."数量" AS "数量"
+    FROM "引当明細データ" d
+    JOIN "引当データ" a ON a."ID" = d."引当ID"
+    JOIN "在庫ロット" l ON l."ID" = d."在庫ロットID"
+    WHERE a."引当番号" = #{引当番号}
+    ORDER BY d."ID"
+  </select>
+</mapper>

@@ -128,7 +128,9 @@ class DatabasePermissionTest {
                 "ロケーションマスタ", "[no-delete]",
                 "入荷データ", "[append-only]",
                 "在庫ロット", "[append-only]",
-                "入出庫履歴データ", "[append-only]");
+                "入出庫履歴データ", "[append-only]",
+                "引当データ", "[append-only]",
+                "引当明細データ", "[append-only]");
     }
 
     private Map<String, String> 表ごとの印() throws SQLException {
