@@ -47,7 +47,7 @@ class メニューTest {
     static Stream<Arguments> 役割ごとのメニュー() {
         List<String> 店舗 = List.of(
                 "/retail-sales", "/customers", "/proposals", "/retail-sales/backfill", "/retail-sales/cancel");
-        List<String> 経営 = List.of("/products", "/gift-sets", "/sales-dashboard");
+        List<String> 経営 = List.of("/products", "/gift-sets", "/stock/arrivals/new", "/sales-dashboard");
         List<String> 管理者 = Stream.of(店舗, 経営, List.of("/users", "/audit-logs")).flatMap(List::stream).toList();
         return Stream.of(
                 Arguments.of("menu-staff", 店舗),

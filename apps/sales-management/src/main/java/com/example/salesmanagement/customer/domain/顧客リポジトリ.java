@@ -1,5 +1,6 @@
 package com.example.salesmanagement.customer.domain;
 
+import com.example.salesmanagement.shared.仕入先の一覧;
 import com.example.salesmanagement.shared.顧客番号;
 import java.util.Optional;
 import org.jmolecules.ddd.annotation.Repository;
@@ -7,6 +8,9 @@ import org.jmolecules.ddd.annotation.Repository;
 /** 顧客の保管庫。保存の口は、ドメインが業務の言葉で宣言する。 */
 @Repository
 public interface 顧客リポジトリ {
+
+    /** 取引禁止でない仕入先。コードの順。 */
+    仕入先の一覧 仕入先の一覧();
 
     顧客番号 顧客番号を採番する();
 

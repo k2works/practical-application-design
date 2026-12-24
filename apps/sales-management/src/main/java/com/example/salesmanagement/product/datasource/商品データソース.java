@@ -7,6 +7,7 @@ import com.example.salesmanagement.product.domain.構成明細の一覧;
 import com.example.salesmanagement.product.domain.構成の履歴;
 import com.example.salesmanagement.product.domain.取扱区分;
 import com.example.salesmanagement.product.domain.商品;
+import com.example.salesmanagement.product.domain.入荷できる商品の一覧;
 import com.example.salesmanagement.product.domain.商品の一覧;
 import com.example.salesmanagement.product.domain.商品の内容;
 import com.example.salesmanagement.product.domain.商品リポジトリ;
@@ -174,6 +175,14 @@ public class 商品データソース implements 商品リポジトリ {
                 .map(商品データソース::検索の商品にする)
                 .toList();
         return new 商品の一覧(商品);
+    }
+
+    @Override
+    public 入荷できる商品の一覧 入荷できる商品の一覧() {
+        return new 入荷できる商品の一覧(mapper.在庫を管理する商品を探す().stream()
+                .map(商品データソース::検索の商品にする)
+                .flatMap(商品 -> 商品.入荷できる商品().stream())
+                .toList());
     }
 
     @Override

@@ -6,6 +6,12 @@
     SELECT COUNT(*) FROM "ロケーションマスタ" WHERE "ロケーションコード" = #{ロケーションコード}
   </select>
 
+  <select id="保管場所を探す" resultType="com.example.salesmanagement.stock.datasource.ロケーションの行">
+    SELECT l."ロケーションコード" AS "コード", w."倉庫名" || ' ' || l."保管場所区分" AS "表示名"
+    FROM "ロケーションマスタ" l JOIN "倉庫マスタ" w ON w."倉庫コード" = l."倉庫コード"
+    ORDER BY l."ロケーションコード"
+  </select>
+
   <insert id="入荷を登録する">
     INSERT INTO "入荷データ" (
       "入荷番号", "仕入先コード", "商品コード", "入荷日", "入荷数量", "受入数量", "受領区分", "期限", "理由",

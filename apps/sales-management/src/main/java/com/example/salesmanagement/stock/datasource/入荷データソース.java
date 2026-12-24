@@ -7,6 +7,8 @@ import com.example.salesmanagement.stock.domain.ロット番号;
 import com.example.salesmanagement.stock.domain.入荷;
 import com.example.salesmanagement.stock.domain.入荷番号;
 import com.example.salesmanagement.stock.domain.入荷リポジトリ;
+import com.example.salesmanagement.stock.domain.ロケーション;
+import com.example.salesmanagement.stock.domain.ロケーションの一覧;
 import com.example.salesmanagement.stock.domain.保管場所;
 import com.example.salesmanagement.stock.domain.在庫ロット;
 import java.time.LocalDate;
@@ -44,6 +46,12 @@ public class 入荷データソース implements 入荷リポジトリ {
     @Override
     public boolean 保管場所がある(保管場所 場所) {
         return mapper.保管場所を数える(場所.コード()) > 0;
+    }
+
+    @Override
+    public ロケーションの一覧 保管場所の一覧() {
+        return new ロケーションの一覧(mapper.保管場所を探す().stream()
+                .map(行 -> new ロケーション(new 保管場所(行.コード()), 行.表示名())).toList());
     }
 
     @Override

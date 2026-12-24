@@ -9,6 +9,8 @@ import com.example.salesmanagement.customer.domain.顧客の一覧;
 import com.example.salesmanagement.customer.domain.顧客の検索語;
 import com.example.salesmanagement.customer.domain.顧客名;
 import com.example.salesmanagement.customer.domain.顧客識別;
+import com.example.salesmanagement.shared.仕入先;
+import com.example.salesmanagement.shared.仕入先の一覧;
 import com.example.salesmanagement.shared.採番;
 import com.example.salesmanagement.shared.操作者の提供;
 import com.example.salesmanagement.shared.顧客番号;
@@ -55,6 +57,11 @@ public class 顧客データソース implements 顧客リポジトリ {
     @Override
     public void 案内可否を変える(顧客番号 顧客番号, 案内可否 値) {
         mapper.案内可否を変える(顧客番号.値(), 値 == 案内可否.可, 操作者.ログインID());
+    }
+
+    @Override
+    public 仕入先の一覧 仕入先の一覧() {
+        return new 仕入先の一覧(mapper.仕入先を探す().stream().map(行 -> new 仕入先(行.コード(), 行.名称())).toList());
     }
 
     @Override

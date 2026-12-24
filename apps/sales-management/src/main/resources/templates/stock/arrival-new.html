@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>入荷を記録する - B 社 販売管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/menu.css}">
+  <script type="module" th:src="@{/js/stock/arrival-submit.js}"></script>
+  <style>
+    body { font-family: sans-serif; margin: 0; padding-left: 1rem; padding-right: 1rem; }
+    label { display: block; margin: 0.75rem 0; font-size: 1.125rem; }
+    input, select, button { min-height: 3.5rem; font-size: 1.25rem; box-sizing: border-box; max-width: 100%; }
+    input[type="text"], input[type="date"], select { width: 100%; max-width: 32rem; display: block; }
+    button { min-width: 12rem; }
+    .error { color: #a40000; font-weight: bold; }
+    .recorded { border: 2px solid #1a6b2a; padding: 0.75rem 1rem; max-width: 32rem; }
+  </style>
+</head>
+<body>
+  <header th:replace="~{security/menu :: menu}"></header>
+  <main>
+    <h1>入荷を記録する</h1>
+    <p class="recorded" role="status" th:if="${recorded}">
+      <span th:text="${recorded.受領区分()}">受領</span>として記録しました。入荷番号 <strong th:text="${recorded.入荷番号()}">AR-0001</strong><span th:if="${!recorded.ロット番号().isEmpty()}">、ロット番号 <strong th:text="${recorded.ロット番号()}">LOT-001</strong></span>
+    </p>
+    <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
+    <form id="arrival-form" th:action="@{/stock/arrivals}" method="post">
+      <label>仕入先
+        <select name="supplier" required>
+          <option value="">選んでください</option>
+          <option th:each="s : ${options.仕入先().仕入先()}" th:value="${s.コード()}" th:text="${s.名称()}" th:selected="${s.コード() == input.supplier()}"></option>
+        </select>
+      </label>
+      <label>商品
+        <select name="product" required>
+          <option value="">選んでください</option>
+          <option th:each="p : ${options.商品().商品()}" th:value="${p.商品コード().値()}" th:text="${p.名称() + '（' + p.温度帯() + '）'}" th:selected="${p.商品コード().値() == input.product()}"></option>
+        </select>
+      </label>
+      <label>入荷数量（届いた数。個数売りは個、計量売りは g） <input type="text" inputmode="numeric" name="quantity" th:value="${input.quantity()}" required></label>
+      <label>受入数量（受け入れた数。受け入れないときは 0） <input type="text" inputmode="numeric" name="accepted" th:value="${input.accepted()}" required></label>
+      <label>期限（受け入れるときは必須） <input type="date" name="expiry" th:value="${input.expiry()}"></label>
+      <label>保管場所
+        <select name="location" required>
+          <option th:each="l : ${options.保管場所().ロケーション()}" th:value="${l.場所().コード()}" th:text="${l.表示名()}" th:selected="${l.場所().コード() == input.location()}"></option>
+        </select>
+      </label>
+      <label>ロット番号（空なら自動で付けます） <input type="text" name="lotNumber" th:value="${input.lotNumber()}" maxlength="30"></label>
+      <label>理由（一部受領・不受領のときは必須） <input type="text" name="reason" th:value="${input.reason()}" maxlength="200"></label>
+      <p id="busy" hidden role="status">記録しています。しばらくお待ちください。</p>
+      <button type="submit">記録する</button>
+    </form>
+  </main>
+</body>
+</html>

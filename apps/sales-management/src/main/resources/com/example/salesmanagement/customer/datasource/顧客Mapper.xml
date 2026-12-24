@@ -36,6 +36,13 @@
         "更新日時" = CURRENT_TIMESTAMP, "更新者" = #{操作者}
     WHERE "取引先コード" = #{顧客番号} AND "顧客枝番" = '00'
   </update>
+  <select id="仕入先を探す" resultType="com.example.salesmanagement.customer.datasource.仕入先の行">
+    SELECT "取引先コード" AS "コード", "取引先名" AS "名称"
+    FROM "取引先マスタ"
+    WHERE "取引先区分" = CAST('仕入先' AS "取引先区分") AND "取引禁止フラグ" = FALSE
+    ORDER BY "取引先コード"
+  </select>
+
   <select id="顧客番号で探す" resultMap="顧客の行の対応">
     SELECT <include refid="顧客の列"/>
     FROM "顧客マスタ" c

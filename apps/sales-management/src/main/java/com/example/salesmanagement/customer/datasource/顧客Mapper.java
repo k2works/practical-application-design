@@ -8,6 +8,8 @@ import org.apache.ibatis.annotations.Param;
 @Mapper
 public interface 顧客Mapper {
 
+    List<仕入先の行> 仕入先を探す();
+
     void 取引先を登録する(@Param("行") 顧客の行 行, @Param("操作者") String 操作者);
 
     void 案内可否を変える(@Param("顧客番号") String 顧客番号, @Param("案内可否") boolean 可, @Param("操作者") String 操作者);

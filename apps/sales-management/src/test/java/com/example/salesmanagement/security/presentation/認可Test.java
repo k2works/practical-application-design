@@ -67,6 +67,8 @@ class 認可Test {
             new 要求("GET", "/gift-sets", "商品の管理"),
             new 要求("POST", "/gift-sets", "商品の管理"),
             new 要求("POST", "/gift-sets/PD000001", "商品の管理"),
+            new 要求("GET", "/stock/arrivals/new", "入荷の記録"),
+            new 要求("POST", "/stock/arrivals", "入荷の記録"),
             new 要求("GET", "/sales-dashboard", "売上の参照"),
             new 要求("GET", "/api/v1/sales/summary?unit=day&date=2030-04-01", "売上の参照"),
             new 要求("GET", "/api/v1/sales/sale-details.csv?from=2030-04-01&to=2030-04-01", "売上の参照"),
@@ -85,15 +87,15 @@ class 認可Test {
             new 要求("GET", "/api/v1/audit-logs/export.csv?from=2030-04-01&to=2030-04-01", "監査ログの参照"));
 
     private static final List<String> すべての操作 = List.of(
-            "店頭販売", "後入力", "販売の取消", "顧客", "提案", "案内", "商品の管理", "売上の参照", "利用者の管理", "監査ログの参照");
+            "店頭販売", "後入力", "販売の取消", "顧客", "提案", "案内", "商品の管理", "売上の参照", "利用者の管理", "監査ログの参照", "入荷の記録");
 
     private static final java.util.Map<String, Set<String>> 初期の対応 = java.util.Map.of(
             "店舗スタッフ", Set.of("店頭販売", "後入力", "販売の取消", "顧客", "提案", "案内"),
             "EC 担当", Set.of(),
             "卸売営業", Set.of(),
-            "工場", Set.of(),
+            "工場", Set.of("入荷の記録"),
             "経理", Set.of(),
-            "経営", Set.of("商品の管理", "売上の参照"),
+            "経営", Set.of("商品の管理", "売上の参照", "入荷の記録"),
             "管理者", Set.copyOf(すべての操作));
 
     @Autowired
