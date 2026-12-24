@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.salesmanagement.stock.datasource.期限通知Mapper">
+
+  <select id="閾値を読む" resultType="com.example.salesmanagement.stock.datasource.閾値の行">
+    SELECT CAST("温度帯" AS VARCHAR(10)) AS "温度帯", "閾値日数" AS "閾値日数"
+    FROM "期限閾値マスタ"
+  </select>
+
+  <!-- 「同じ組が無いとき」の確認と追記を、同じ文で行う。同時に同じ組を書いた側は、一意制約で止まる（呼び出し側で false にする）。 -->
+  <insert id="通知を追記する">
+    INSERT INTO "期限通知データ" ("在庫ロットID", "状態", "通知日", "作成者", "更新者")
+    SELECT l."ID", #{行.状態}, #{行.通知日}, #{操作者}, #{操作者}
+    FROM "在庫ロット" l
+    WHERE l."商品コード" = #{行.商品コード} AND l."ロット番号" = #{行.ロット番号}
+      AND NOT EXISTS (
+        SELECT 1 FROM "期限通知データ" n WHERE n."在庫ロットID" = l."ID" AND n."状態" = #{行.状態})
+  </insert>
+</mapper>
