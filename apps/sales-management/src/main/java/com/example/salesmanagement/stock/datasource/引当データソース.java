@@ -94,7 +94,9 @@ public class 引当データソース implements 引当リポジトリ {
 
     private void 続きを追記する(引当 引当, String 移動区分, LocalDateTime 日時) {
         try {
-            mapper.引当の続きを追記する(引当.番号().値(), 移動区分, 日時, 操作者.ログインID());
+            if (mapper.引当の続きを追記する(引当.番号().値(), 移動区分, 日時, 操作者.ログインID()) == 0) {
+                throw new 同時の更新(new IllegalStateException("すでに出庫か取消が記録されています: " + 引当.番号().値()));
+            }
         } catch (DuplicateKeyException e) {
             throw new 同時の更新(e);
         }

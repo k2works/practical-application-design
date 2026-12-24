@@ -4,7 +4,7 @@ title: "ドメインモデル設計 - B 社 販売管理システム"
 description: "B 社 販売管理システムの Phase 1（商品・顧客・店頭販売・提案と案内・売上・利用者と監査）のドメインモデル。ユビキタス言語、コトを軸にした集約、値オブジェクト、区分オブジェクト、Rule と Policy、リポジトリのインターフェースを、オブジェクト指向開発ガイドに沿って定める。"
 tags: [design, domain-model, object-oriented]
 status: stable
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T10:42:37Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T11:09:51Z }
 sources:
   - id: requirements
     resource: /requirements/requirements_definition.md
@@ -755,7 +755,7 @@ ADR-001 のとおり、商品と売上のモデルは変えず、パッケージ
 
 ### 13.2 引当と出庫（IT24 で実装）
 
-在庫ロットの引当を `stock` のコンテキストに置きました（ADR-019）。売上・商品の集約は参照せず、商品はこれまでと同じ値オブジェクトで受けます。
+在庫ロットの引当を `stock` のコンテキストに置きました（ADR-019）。売上の集約は参照しません。商品は、これまでと同じ値オブジェクトで受けます。ギフトセットの構成を引き当てるときだけ、応用層が商品のリポジトリ（今の構成の検索）を使います（stock から product へ。ドメインは参照しません）。
 
 | 要素 | 種類 | 内容 |
 | :--- | :--- | :--- |

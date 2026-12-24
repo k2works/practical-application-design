@@ -2,7 +2,12 @@
 const busyMessage = document.getElementById('busy');
 const forms = document.querySelectorAll('form.once');
 forms.forEach((form) => {
-  form.addEventListener('submit', () => {
+  form.addEventListener('submit', (event) => {
+    // 取り消しにくい操作は、確かめてから送る。やめたら、何も送らない。
+    if (form.dataset.confirm && !window.confirm(form.dataset.confirm)) {
+      event.preventDefault();
+      return;
+    }
     busyMessage.hidden = false;
     document.querySelectorAll('form.once button[type="submit"]').forEach((button) => {
       button.disabled = true;

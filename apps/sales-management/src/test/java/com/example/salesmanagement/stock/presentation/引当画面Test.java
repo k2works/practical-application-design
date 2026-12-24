@@ -132,6 +132,35 @@ class 引当画面Test {
                 .andExpect(content().string(Matchers.containsString("引当が見つかりません")));
     }
 
+    @Test
+    void US32_内容の画面は_商品名を出し_出庫と取消に確認を付ける() throws Exception {
+        String 肉 = 商品(商品区分.食肉);
+        入荷する(肉, "LOT-V5", 10, 3);
+        String 番号 = 確定する(肉, "4");
+
+        mockMvc.perform(get("/stock/allocations/" + 番号))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("引当画面-")))
+                .andExpect(content().string(Matchers.containsString("data-confirm=\"出庫します。よろしいですか\"")))
+                .andExpect(content().string(Matchers.containsString("data-confirm=\"引当を取り消します。よろしいですか\"")));
+    }
+
+    @Test
+    void US32_引当番号を入れて内容を開く_空や存在しない番号は理由を出す() throws Exception {
+        String 肉 = 商品(商品区分.食肉);
+        入荷する(肉, "LOT-V6", 10, 3);
+        String 番号 = 確定する(肉, "1");
+
+        mockMvc.perform(get("/stock/allocations/open").param("number", " " + 番号 + " "))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/stock/allocations/" + 番号));
+        mockMvc.perform(get("/stock/allocations/open").param("number", " "))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("引当番号を入力してください")));
+        mockMvc.perform(get("/stock/allocations/new"))
+                .andExpect(content().string(Matchers.containsString("name=\"number\"")));
+    }
+
     private String 確定する(String 商品, String 数量) throws Exception {
         var 結果 = mockMvc.perform(確定(商品, 数量))
                 .andExpect(status().is3xxRedirection())

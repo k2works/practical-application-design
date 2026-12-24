@@ -24,16 +24,16 @@
     <h1>引当の内容</h1>
     <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
     <p>引当番号 <strong th:text="${allocation.番号().値()}">ALLOC-0001</strong>、状態 <strong th:text="${allocation.状態()}">引当済み</strong></p>
-    <p>商品 <span th:text="${allocation.商品コード().値()}">PD000001</span>、用途 <span th:text="${allocation.呼び出し元().種別() + ' ' + allocation.呼び出し元().番号()}">出庫指示 SHIP-1</span></p>
+    <p>商品 <span th:text="${productName}">ロース</span>（<span th:text="${allocation.商品コード().値()}">PD000001</span>）、用途 <span th:text="${allocation.呼び出し元().種別() + ' ' + allocation.呼び出し元().番号()}">出庫指示 SHIP-1</span></p>
     <table>
       <tr><th>ロット番号</th><th>数量</th></tr>
       <tr th:each="m : ${allocation.明細().明細()}"><td th:text="${m.ロット().値()}">LOT-1</td><td th:text="${m.数量()}">1</td></tr>
     </table>
     <div th:if="${allocation.状態().name() == '引当済み'}">
-      <form class="once" th:action="@{/stock/allocations/{n}/ship(n=${allocation.番号().値()})}" method="post" style="display:inline">
+      <form class="once" data-confirm="出庫します。よろしいですか" th:action="@{/stock/allocations/{n}/ship(n=${allocation.番号().値()})}" method="post" style="display:inline">
         <button type="submit">出庫する</button>
       </form>
-      <form class="once" th:action="@{/stock/allocations/{n}/cancel(n=${allocation.番号().値()})}" method="post" style="display:inline">
+      <form class="once" data-confirm="引当を取り消します。よろしいですか" th:action="@{/stock/allocations/{n}/cancel(n=${allocation.番号().値()})}" method="post" style="display:inline">
         <button type="submit">引当を取り消す</button>
       </form>
     </div>

@@ -8,6 +8,7 @@ import com.example.salesmanagement.stock.application.引当の記録;
 import com.example.salesmanagement.stock.domain.呼び出し元;
 import com.example.salesmanagement.stock.domain.引当;
 import com.example.salesmanagement.stock.domain.引当番号;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.function.Function;
 import org.springframework.stereotype.Controller;
@@ -17,7 +18,9 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.util.UriUtils;
 
 /**
  * S-15 引当・出庫（US-32）。商品と数量から候補を見て、確定する。確定・出庫・取消は PRG。
@@ -62,6 +65,15 @@ public class 引当画面 {
             model.addAttribute("error", 違反.getMessage());
             return 入力の画面(入力, model);
         }
+    }
+
+    @GetMapping("/open")
+    public String 番号で開く(@RequestParam(name = "number", defaultValue = "") String 番号, Model model) {
+        if (番号.isBlank()) {
+            model.addAttribute("error", "引当番号を入力してください");
+            return 入力の画面(引当のフォーム.空(), model);
+        }
+        return "redirect:/stock/allocations/" + UriUtils.encodePathSegment(番号.trim(), StandardCharsets.UTF_8);
     }
 
     @GetMapping("/{number}")
@@ -126,6 +138,7 @@ public class 引当画面 {
 
     private String 詳細の画面(引当 引当, Model model) {
         model.addAttribute("allocation", 引当);
+        model.addAttribute("productName", 準備.商品名(引当.商品コード()));
         return "stock/allocation-detail";
     }
 }

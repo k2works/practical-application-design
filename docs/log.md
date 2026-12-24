@@ -1,6 +1,13 @@
 # Docs Update Log
 
 ## 2026-12-24
+* **Update**: [sales-management_it24_review_20261224](/review/sales-management_it24_review_20261224.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [bolt_94-3_plan](/development/bolt_94-3_plan.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [付録B-トラブルシューティング](/manual/付録B-トラブルシューティング.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [13-引当と出庫](/manual/13-引当と出庫.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [domain-model](/design/domain-model.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [architecture_backend](/design/architecture_backend.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [019-concurrent-allocation-uses-lot-sequence-unique-constraint](/adr/019-concurrent-allocation-uses-lot-sequence-unique-constraint.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [bolt_94-2_plan](/development/bolt_94-2_plan.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [付録B-トラブルシューティング](/manual/付録B-トラブルシューティング.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [13-引当と出庫](/manual/13-引当と出庫.md) を更新（claude-code/claude-sonnet-5-5）
