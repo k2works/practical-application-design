@@ -49,6 +49,8 @@ final class 画面の権限 {
             get("/stock/allocations/**", 操作.引当と出庫),
             post("/stock/allocations", 操作.引当と出庫),
             post("/stock/allocations/**", 操作.引当と出庫),
+            get("/stock/productions/new", 操作.補充入庫),
+            post("/stock/productions", 操作.補充入庫),
             get("/sales-dashboard", 操作.売上の参照),
             get("/api/v1/sales/**", 操作.売上の参照),
             get("/api/v1/audit-logs/**", 操作.監査ログの参照),

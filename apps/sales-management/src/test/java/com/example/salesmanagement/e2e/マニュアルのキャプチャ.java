@@ -222,8 +222,6 @@ class マニュアルのキャプチャ {
     void 引当と出庫の画面を撮る() throws Exception {
         String 商品名 = "ロース（引当の見本）";
         String 商品 = 商品を登録する(商品名);
-        jdbc.update("INSERT INTO \"取引先マスタ\" (\"取引先コード\", \"取引先名\", \"取引先区分\", \"作成者\", \"更新者\") "
-                + "VALUES ('MAN-SUP-2', '見本 仕入先（ダミー）', CAST('仕入先' AS \"取引先区分\"), 'manual', 'manual')");
         入荷を足す(商品, "LOT-見本-1", 6, 5);
         入荷を足す(商品, "LOT-見本-2", 10, 12);
         撮る("senmu", page -> {
@@ -255,6 +253,9 @@ class マニュアルのキャプチャ {
     }
 
     private void 入荷を足す(String 商品, String ロット, int 数量, int 期限までの日数) {
+        jdbc.update("INSERT INTO \"取引先マスタ\" (\"取引先コード\", \"取引先名\", \"取引先区分\", \"作成者\", \"更新者\") "
+                + "SELECT 'MAN-SUP-2', '見本 仕入先（ダミー）', CAST('仕入先' AS \"取引先区分\"), 'manual', 'manual' "
+                + "WHERE NOT EXISTS (SELECT 1 FROM \"取引先マスタ\" WHERE \"取引先コード\" = 'MAN-SUP-2')");
         SecurityContextHolder.getContext().setAuthentication(
                 UsernamePasswordAuthenticationToken.authenticated("senmu", "n/a", List.of()));
         try {
@@ -264,6 +265,38 @@ class マニュアルのキャプチャ {
         } finally {
             SecurityContextHolder.clearContext();
         }
+    }
+
+    @Test
+    void 補充入庫の画面を撮る() throws Exception {
+        String 原料名 = "ロース（補充入庫の原料）";
+        String 原料 = 商品を登録する(原料名);
+        String 製品名 = "ハンバーグ（補充入庫の見本）";
+        商品を登録する(製品名);
+        入荷を足す(原料, "LOT-原料-1", 6, 5);
+        入荷を足す(原料, "LOT-原料-2", 10, 12);
+        撮る("senmu", page -> {
+            撮影(page, "/stock/productions/new", "13-production-new.png");
+            補充入庫を入れる(page, 製品名, 原料名, "99");
+            page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("記録する")).click();
+            page.getByRole(AriaRole.ALERT).first().waitFor();
+            撮る(page, "13-production-short.png");
+            page.getByLabel("原料 1 の数量").fill("9");
+            page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("記録する")).click();
+            page.getByRole(AriaRole.STATUS).first().waitFor();
+            撮る(page, "13-production-recorded.png");
+        });
+        撮れている("13-production-new.png", "13-production-short.png", "13-production-recorded.png");
+    }
+
+    private void 補充入庫を入れる(Page page, String 製品名, String 原料名, String 原料の数量) {
+        page.getByLabel("商品（作った完成品）").selectOption(
+                new com.microsoft.playwright.options.SelectOption().setLabel(製品名 + "（冷蔵）"));
+        page.getByLabel("数量（個数売りは個").fill("12");
+        page.getByLabel("期限").fill("2099-12-31");
+        page.locator("select[name=materialProduct]").first().selectOption(
+                new com.microsoft.playwright.options.SelectOption().setLabel(原料名 + "（冷蔵）"));
+        page.getByLabel("原料 1 の数量").fill(原料の数量);
     }
 
     @Test

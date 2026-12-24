@@ -31,6 +31,7 @@ public class メニュー {
             new 画面("ギフトセット", "/gift-sets", 操作.商品の管理),
             new 画面("入荷", "/stock/arrivals/new", 操作.入荷の記録),
             new 画面("引当・出庫", "/stock/allocations/new", 操作.引当と出庫),
+            new 画面("補充入庫", "/stock/productions/new", 操作.補充入庫),
             new 画面("売上", "/sales-dashboard", 操作.売上の参照),
             new 画面("利用者・権限", "/users", 操作.利用者の管理),
             new 画面("監査ログ", "/audit-logs", 操作.監査ログの参照));

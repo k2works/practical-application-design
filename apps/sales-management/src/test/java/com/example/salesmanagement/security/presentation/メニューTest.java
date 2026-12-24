@@ -49,11 +49,13 @@ class メニューTest {
         List<String> 店舗 = List.of(
                 "/retail-sales", "/customers", "/proposals", "/retail-sales/backfill", "/retail-sales/cancel");
         List<String> 経営 = List.of(
-                "/products", "/gift-sets", "/stock/arrivals/new", "/stock/allocations/new", "/sales-dashboard");
+                "/products", "/gift-sets", "/stock/arrivals/new", "/stock/allocations/new", "/stock/productions/new",
+                "/sales-dashboard");
         List<String> 管理者 = Stream.of(店舗, 経営, List.of("/users", "/audit-logs")).flatMap(List::stream).toList();
         return Stream.of(
                 Arguments.of("menu-staff", 店舗),
-                Arguments.of("menu-factory", List.of("/stock/arrivals/new", "/stock/allocations/new")),
+                Arguments.of("menu-factory",
+                        List.of("/stock/arrivals/new", "/stock/allocations/new", "/stock/productions/new")),
                 Arguments.of("menu-management", 経営),
                 Arguments.of("menu-admin", 管理者));
     }

@@ -66,7 +66,7 @@ class メニューE2eTest {
     @MethodSource("browsers")
     void 専務はすべての画面へ行ける(Function<Playwright, BrowserType> browserType) {
         操作する(browserType, "senmu", page -> 行き来する(page,
-                List.of("商品", "ギフトセット", "入荷", "引当・出庫", "売上", "利用者・権限", "監査ログ", "顧客", "販売")));
+                List.of("商品", "ギフトセット", "入荷", "引当・出庫", "補充入庫", "売上", "利用者・権限", "監査ログ", "顧客", "販売")));
     }
 
     private void 行き来する(Page page, List<String> 名前一覧) {
