@@ -64,6 +64,25 @@ class 期限の状態Test {
     }
 
     @Test
+    void 閾値を変えても_元の設定は変わらず_ほかの温度帯もそのまま() {
+        期限の閾値の設定 元 = 期限の閾値の設定.初期値();
+
+        期限の閾値の設定 変更後 = 元.変更する(温度帯.冷蔵, 5);
+
+        assertThat(変更後.日数(温度帯.冷蔵)).isEqualTo(5);
+        assertThat(変更後.日数(温度帯.冷凍)).isEqualTo(30);
+        assertThat(元.日数(温度帯.冷蔵)).isEqualTo(2);
+    }
+
+    @Test
+    void 閾値を負にはできない() {
+        期限の閾値の設定 元 = 期限の閾値の設定.初期値();
+
+        assertThatThrownBy(() -> 変更を試す(元, -1))
+                .isInstanceOf(業務ルール違反.class).hasMessageContaining("0 以上");
+    }
+
+    @Test
     void 設定は_温度帯がそろっていなければならない() {
         Map<温度帯, Integer> 足りない設定 = Map.of(温度帯.冷蔵, 2);
 
@@ -86,6 +105,10 @@ class 期限の状態Test {
         assertThatThrownBy(() -> new 期限の通知(ロット, 期限の状態.期限内, 今日))
                 .isInstanceOf(業務ルール違反.class).hasMessageContaining("期限内");
         assertThat(new 期限の通知(ロット, 期限の状態.期限間近, 今日).状態()).isEqualTo(期限の状態.期限間近);
+    }
+
+    private static void 変更を試す(期限の閾値の設定 設定, int 日数) {
+        assertThat(設定.変更する(温度帯.冷蔵, 日数)).isNotNull();
     }
 
     private static 在庫の行 行(温度帯 温度, int 残日数) {

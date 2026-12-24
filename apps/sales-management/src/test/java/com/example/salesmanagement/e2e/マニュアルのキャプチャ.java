@@ -117,6 +117,9 @@ class マニュアルのキャプチャ {
     private com.example.salesmanagement.stock.application.入荷の記録 入荷記録;
 
     @Autowired
+    private com.example.salesmanagement.stock.application.期限の確認 期限確認;
+
+    @Autowired
     private Clock 時計;
 
     @Autowired
@@ -337,6 +340,30 @@ class マニュアルのキャプチャ {
             撮影(page, "/stock/inventory?days=abc", "15-inventory-error.png");
         });
         撮れている("15-inventory.png", "15-inventory-filtered.png", "15-inventory-error.png");
+    }
+
+    @Test
+    void 期限の通知の画面を撮る() throws Exception {
+        String 冷蔵 = 商品を登録する("ばら（通知の見本・冷蔵）", 温度帯.冷蔵);
+        String 冷凍 = 商品を登録する("ロース（通知の見本・冷凍）", 温度帯.冷凍);
+        入荷を足す(冷蔵, "LOT-通知-1", 6, 1, "FACTORY-COLD");
+        入荷を足す(冷凍, "LOT-通知-2", 12, 20, "FACTORY-COLD");
+        期限の確認を流す();
+        撮る("senmu", page -> {
+            撮影(page, "/stock/expiry-alerts", "16-expiry-alerts.png");
+            撮影(page, "/stock/expiry-thresholds", "16-expiry-thresholds.png");
+        });
+        撮れている("16-expiry-alerts.png", "16-expiry-thresholds.png");
+    }
+
+    private void 期限の確認を流す() {
+        SecurityContextHolder.getContext().setAuthentication(
+                UsernamePasswordAuthenticationToken.authenticated("senmu", "n/a", List.of()));
+        try {
+            期限確認.今日の状態を調べて通知する();
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
     }
 
     private String 棚卸の見本を仕込む() {

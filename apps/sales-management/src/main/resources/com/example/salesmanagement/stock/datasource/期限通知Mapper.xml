@@ -7,6 +7,38 @@
     FROM "期限閾値マスタ"
   </select>
 
+  <update id="閾値を更新する">
+    UPDATE "期限閾値マスタ"
+    SET "閾値日数" = #{日数}, "更新日時" = CURRENT_TIMESTAMP, "更新者" = #{操作者}
+    WHERE CAST("温度帯" AS VARCHAR(10)) = #{温度帯}
+  </update>
+
+  <select id="通知を探す" resultType="com.example.salesmanagement.stock.datasource.通知の取得行">
+    SELECT n."ID" AS "通知ID", l."商品コード" AS "商品コード", l."ロット番号" AS "ロット番号",
+      l."ロケーションコード" AS "ロケーションコード", n."状態" AS "状態", n."通知日" AS "通知日", l."期限" AS "期限",
+      CASE WHEN r."ID" IS NULL THEN FALSE ELSE TRUE END AS "既読"
+    FROM "期限通知データ" n
+    JOIN "在庫ロット" l ON l."ID" = n."在庫ロットID"
+    LEFT JOIN "期限通知の既読データ" r ON r."期限通知ID" = n."ID" AND r."ログインID" = #{ログインID}
+    ORDER BY n."通知日" DESC, n."ID" DESC
+    LIMIT 200
+  </select>
+
+  <insert id="既読を追記する">
+    INSERT INTO "期限通知の既読データ" ("期限通知ID", "ログインID", "作成者", "更新者")
+    SELECT n."ID", #{ログインID}, #{操作者}, #{操作者}
+    FROM "期限通知データ" n
+    WHERE n."ID" = #{通知ID}
+      AND NOT EXISTS (
+        SELECT 1 FROM "期限通知の既読データ" r WHERE r."期限通知ID" = n."ID" AND r."ログインID" = #{ログインID})
+  </insert>
+
+  <select id="未読の件数" resultType="java.lang.Long">
+    SELECT COUNT(*) FROM "期限通知データ" n
+    WHERE NOT EXISTS (
+      SELECT 1 FROM "期限通知の既読データ" r WHERE r."期限通知ID" = n."ID" AND r."ログインID" = #{ログインID})
+  </select>
+
   <!-- 「同じ組が無いとき」の確認と追記を、同じ文で行う。同時に同じ組を書いた側は、一意制約で止まる（呼び出し側で false にする）。 -->
   <insert id="通知を追記する">
     INSERT INTO "期限通知データ" ("在庫ロットID", "状態", "通知日", "作成者", "更新者")

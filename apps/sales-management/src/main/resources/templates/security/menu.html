@@ -3,8 +3,12 @@
 <body>
   <header class="topbar" th:fragment="menu">
     <nav class="menu" aria-label="画面">
-      <a th:each="item : ${@menu.項目()}" th:href="@{${item.パス()}}" th:text="${item.名前()}"
-         th:attr="aria-current=${item.現在()} ? 'page'"></a>
+      <th:block th:each="item : ${@menu.項目()}">
+        <a th:href="@{${item.パス()}}" th:text="${item.名前()}"
+           th:attr="aria-current=${item.現在()} ? 'page'"></a>
+        <span class="menu-badge" th:if="${item.件数() > 0}" th:text="${item.件数()}"
+              th:attr="aria-label='未読 ' + ${item.件数()} + ' 件'"></span>
+      </th:block>
     </nav>
     <div class="account">
       <span th:text="${@menu.ログインID()}"></span>

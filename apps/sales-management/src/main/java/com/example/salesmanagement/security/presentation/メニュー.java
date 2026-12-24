@@ -3,6 +3,7 @@ package com.example.salesmanagement.security.presentation;
 import com.example.salesmanagement.security.application.認可の照会;
 import com.example.salesmanagement.security.domain.ログインID;
 import com.example.salesmanagement.security.domain.操作;
+import com.example.salesmanagement.shared.画面の件数;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.Comparator;
 import java.util.List;
@@ -34,14 +35,18 @@ public class メニュー {
             new 画面("補充入庫", "/stock/productions/new", 操作.補充入庫),
             new 画面("棚卸", "/stock/stocktakes/new", 操作.棚卸),
             new 画面("在庫照会", "/stock/inventory", 操作.在庫照会),
+            new 画面("期限の通知", "/stock/expiry-alerts", 操作.期限の通知),
+            new 画面("期限の閾値", "/stock/expiry-thresholds", 操作.期限閾値の設定),
             new 画面("売上", "/sales-dashboard", 操作.売上の参照),
             new 画面("利用者・権限", "/users", 操作.利用者の管理),
             new 画面("監査ログ", "/audit-logs", 操作.監査ログの参照));
 
     private final 認可の照会 認可;
+    private final List<画面の件数> 件数の口;
 
-    public メニュー(認可の照会 認可) {
+    public メニュー(認可の照会 認可, List<画面の件数> 件数) {
         this.認可 = 認可;
+        this.件数の口 = List.copyOf(件数);
     }
 
     public String ログインID() {
@@ -53,7 +58,7 @@ public class メニュー {
         List<画面> 使える画面 = 使える画面();
         Optional<画面> 現在の画面 = 現在の画面(使える画面);
         return 使える画面.stream()
-                .map(画面 -> new 項目(画面.名前(), 画面.パス(), 現在の画面.filter(画面::equals).isPresent()))
+                .map(画面 -> new 項目(画面.名前(), 画面.パス(), 現在の画面.filter(画面::equals).isPresent(), 件数(画面.パス())))
                 .toList();
     }
 
@@ -77,7 +82,13 @@ public class メニュー {
                 .max(Comparator.comparingInt(画面 -> 画面.パス().length()));
     }
 
-    public record 項目(String 名前, String パス, boolean 現在) {
+    /** 件数を添える画面の件数。添えない画面は 0。 */
+    private int 件数(String パス) {
+        String ログイン = ログインID();
+        return 件数の口.stream().filter(口 -> 口.パス().equals(パス)).mapToInt(口 -> 口.件数(ログイン)).sum();
+    }
+
+    public record 項目(String 名前, String パス, boolean 現在, int 件数) {
     }
 
     private record 画面(String 名前, String パス, 操作 操作) {

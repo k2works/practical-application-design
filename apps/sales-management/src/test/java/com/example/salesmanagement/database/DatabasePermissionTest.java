@@ -136,7 +136,8 @@ class DatabasePermissionTest {
                 Map.entry("棚卸明細データ", "[append-only]"),
                 Map.entry("棚卸確定データ", "[append-only]"),
                 Map.entry("期限閾値マスタ", ""),
-                Map.entry("期限通知データ", "[append-only]"));
+                Map.entry("期限通知データ", "[append-only]"),
+                Map.entry("期限通知の既読データ", "[append-only]"));
     }
 
     private Map<String, String> 表ごとの印() throws SQLException {

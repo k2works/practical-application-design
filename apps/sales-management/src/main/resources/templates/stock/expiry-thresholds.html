@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>期限の閾値 - B 社 販売管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/menu.css}">
+  <style>
+    body { font-family: sans-serif; margin: 0; padding-left: 1rem; padding-right: 1rem; }
+    input, select, button { min-height: 3rem; font-size: 1.125rem; box-sizing: border-box; max-width: 100%; }
+    .error { color: #a40000; font-weight: bold; }
+    .message { color: #14532d; font-weight: bold; }
+    table { border-collapse: collapse; margin-bottom: 1.5rem; }
+    th, td { border: 1px solid #888; padding: 0.5rem; text-align: left; }
+    td.num { text-align: right; }
+  </style></head>
+<body>
+  <header th:replace="~{security/menu :: menu}"></header>
+  <main>
+    <h1>期限の閾値</h1>
+    <p>残日数がこの日数以下のロットを「期限間近」として通知します。期限が切れたロットは「期限切れ」です。</p>
+    <p class="message" role="status" th:if="${message}" th:text="${message}"></p>
+    <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
+    <table id="thresholds">
+      <thead><tr><th>温度帯</th><th>閾値（日）</th></tr></thead>
+      <tbody>
+        <tr th:each="t : ${temperatures}">
+          <td th:text="${t.name()}"></td>
+          <td class="num" th:text="${thresholds.日数(t)}"></td>
+        </tr>
+      </tbody>
+    </table>
+    <form th:action="@{/stock/expiry-thresholds}" method="post">
+      <label>温度帯
+        <select name="temperature">
+          <option th:each="t : ${temperatures}" th:value="${t.name()}" th:text="${t.name()}"></option>
+        </select>
+      </label>
+      <label>閾値（日）
+        <input type="text" inputmode="numeric" name="days" required>
+      </label>
+      <button type="submit">変更</button>
+    </form>
+  </main>
+</body>
+</html>

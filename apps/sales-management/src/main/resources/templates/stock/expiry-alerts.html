@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>期限の通知 - B 社 販売管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/menu.css}">
+  <style>
+    body { font-family: sans-serif; margin: 0; padding-left: 1rem; padding-right: 1rem; }
+    input, select, button { min-height: 3rem; font-size: 1.125rem; box-sizing: border-box; max-width: 100%; }
+    .error { color: #a40000; font-weight: bold; }
+    .message { color: #14532d; font-weight: bold; }
+    table { border-collapse: collapse; margin-bottom: 1.5rem; }
+    th, td { border: 1px solid #888; padding: 0.5rem; text-align: left; }
+    td.num { text-align: right; }
+    .expired { color: #a40000; font-weight: bold; }
+    .soon { background: #fff3cd; }
+    .unread { font-weight: bold; }
+  </style></head>
+<body>
+  <header th:replace="~{security/menu :: menu}"></header>
+  <main>
+    <h1>期限の通知</h1>
+    <p>毎朝 6 時に、期限が近いロットと、期限が切れたロットを知らせます。通知はこの画面だけに出ます（メールは送りません）。</p>
+    <p id="unread-count">未読 <span th:text="${alerts.未読の件数()}">0</span> 件</p>
+    <p th:if="${alerts.行().isEmpty()}">通知はありません</p>
+    <table th:unless="${alerts.行().isEmpty()}">
+      <thead>
+        <tr><th>状態</th><th>商品コード</th><th>ロット</th><th>保管場所</th><th>期限</th><th>通知日</th><th>既読</th></tr>
+      </thead>
+      <tbody>
+        <tr th:each="a : ${alerts.行()}" th:classappend="${a.既読()} ? '' : 'unread'">
+          <td th:classappend="${a.状態().name() == '期限切れ'} ? 'expired' : 'soon'" th:text="${a.状態().name()}"></td>
+          <td th:text="${a.ロット().商品().値()}"></td>
+          <td th:text="${a.ロット().ロット().値()}"></td>
+          <td th:text="${a.場所().コード()}"></td>
+          <td th:text="${a.期限().日()}"></td>
+          <td th:text="${a.通知日()}"></td>
+          <td>
+            <span th:if="${a.既読()}">既読</span>
+            <form th:unless="${a.既読()}" th:action="@{/stock/expiry-alerts/{id}/read(id=${a.通知ID()})}" method="post">
+              <button type="submit">既読にする</button>
+            </form>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </main>
+</body>
+</html>
