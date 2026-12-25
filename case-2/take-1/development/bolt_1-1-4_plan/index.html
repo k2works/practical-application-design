@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="部門・担当者・利用者・監査ログの表と、ID とパスワードによるログインを作る手順。承認の対象となる SQL の案と、認証の方式の案を含む。">
+        <meta name="description" content="部門・担当者・利用者・監査ログの表と、ID とパスワードによるログインを作る手順。認証の方式と、実施の結果を含む。">
       
       
         <meta name="author" content="k2works">
@@ -1435,34 +1435,6 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="スキーマ（承認の対象）">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#sql" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        表の SQL の案
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#sql_1" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        初期データの SQL の案
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
 </li>
       
         <li class="md-nav__item">
@@ -1520,6 +1492,17 @@
     <span class="md-ellipsis">
       
         完了の判定
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2026-12-25" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        結果（2026-12-25 実施）
       
     </span>
   </a>
@@ -4729,7 +4712,6 @@
 
 
 <h1 id="bolt-1-1-4-">Bolt 1-1-4 ステップ計画 - 利用者の表とログイン<a class="headerlink" href="#bolt-1-1-4-" title="Permanent link">&para;</a></h1>
-<p><strong>承認待ちです。</strong> 承認をいただくまで、実装しません。</p>
 <h2 id="_1">ゴール<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
 <p>ログインしないと、稼働の確認とログインの画面のほかは使えない。最初の管理者がログインでき、成功と失敗が監査ログに残る。</p>
 <table>
@@ -4753,7 +4735,7 @@
 </tr>
 </tbody>
 </table>
-<p>元は 1 枠でしたが、半日に収まらないので 2 つに分けました。事例 1 も、表とログインを別の Bolt にしています。IT1 の枠は 1 つ増えますが、どちらも年内に入るので、年明けの日程は変わりません。</p>
+<p>どちらも、2026-12-25 に続けて実施しました。元は 1 枠でしたが、半日に収まらないので 2 つに分けました。事例 1 も、表とログインを別の Bolt にしています。IT1 の枠は 1 つ増えますが、どちらも年内に入るので、年明けの日程は変わりません。</p>
 <table>
 <thead>
 <tr>
@@ -4831,189 +4813,10 @@
 </tr>
 </tbody>
 </table>
-<h3 id="sql">表の SQL の案<a class="headerlink" href="#sql" title="Permanent link">&para;</a></h3>
-<p>ファイル名は <code>V&lt;作成日時&gt;__create_user.sql</code> です。実装したらファイルを正とし、この節はリンクに置き換えます。</p>
-<div class="highlight"><pre><span></span><code><span class="c1">-- 部門、担当者、利用者、監査ログ。</span>
-
-<span class="k">CREATE</span><span class="w"> </span><span class="k">TYPE</span><span class="w"> </span><span class="ss">"役割"</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">ENUM</span><span class="w"> </span><span class="p">(</span><span class="s1">'営業'</span><span class="p">,</span><span class="w"> </span><span class="s1">'生産管理課'</span><span class="p">,</span><span class="w"> </span><span class="s1">'製造課'</span><span class="p">,</span><span class="w"> </span><span class="s1">'品質管理課'</span><span class="p">,</span><span class="w"> </span><span class="s1">'社長'</span><span class="p">,</span><span class="w"> </span><span class="s1">'管理者'</span><span class="p">);</span>
-<span class="k">CREATE</span><span class="w"> </span><span class="k">TYPE</span><span class="w"> </span><span class="ss">"利用者状態"</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">ENUM</span><span class="w"> </span><span class="p">(</span><span class="s1">'有効'</span><span class="p">,</span><span class="w"> </span><span class="s1">'停止'</span><span class="p">);</span>
-<span class="k">CREATE</span><span class="w"> </span><span class="k">TYPE</span><span class="w"> </span><span class="ss">"監査操作"</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">ENUM</span>
-<span class="w">    </span><span class="p">(</span><span class="s1">'ログイン成功'</span><span class="p">,</span><span class="w"> </span><span class="s1">'ログイン失敗'</span><span class="p">,</span><span class="w"> </span><span class="s1">'拒否'</span><span class="p">,</span><span class="w"> </span><span class="s1">'登録'</span><span class="p">,</span><span class="w"> </span><span class="s1">'更新'</span><span class="p">,</span><span class="w"> </span><span class="s1">'確定'</span><span class="p">,</span><span class="w"> </span><span class="s1">'訂正'</span><span class="p">,</span><span class="w"> </span><span class="s1">'取消'</span><span class="p">,</span><span class="w"> </span><span class="s1">'権限変更'</span><span class="p">);</span>
-
-<span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="ss">"部門マスタ"</span><span class="w"> </span><span class="p">(</span>
-<span class="w">    </span><span class="ss">"部門コード"</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">20</span><span class="p">)</span><span class="w"> </span><span class="k">PRIMARY</span><span class="w"> </span><span class="k">KEY</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"部門名"</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"部門パス"</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">500</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"最下層区分"</span><span class="w"> </span><span class="nb">BOOLEAN</span><span class="w"> </span><span class="k">DEFAULT</span><span class="w"> </span><span class="k">TRUE</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"有効開始日"</span><span class="w"> </span><span class="nb">DATE</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"有効終了日"</span><span class="w"> </span><span class="nb">DATE</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"作成日時"</span><span class="w"> </span><span class="k">TIMESTAMP</span><span class="w"> </span><span class="k">DEFAULT</span><span class="w"> </span><span class="p">(</span><span class="k">CURRENT_TIMESTAMP</span><span class="w"> </span><span class="k">AT</span><span class="w"> </span><span class="k">TIME</span><span class="w"> </span><span class="k">ZONE</span><span class="w"> </span><span class="s1">'Asia/Tokyo'</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"作成者"</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">50</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"更新日時"</span><span class="w"> </span><span class="k">TIMESTAMP</span><span class="w"> </span><span class="k">DEFAULT</span><span class="w"> </span><span class="p">(</span><span class="k">CURRENT_TIMESTAMP</span><span class="w"> </span><span class="k">AT</span><span class="w"> </span><span class="k">TIME</span><span class="w"> </span><span class="k">ZONE</span><span class="w"> </span><span class="s1">'Asia/Tokyo'</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"更新者"</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">50</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="k">CONSTRAINT</span><span class="w"> </span><span class="ss">"CK_部門_有効期間"</span><span class="w"> </span><span class="k">CHECK</span><span class="w"> </span><span class="p">(</span><span class="ss">"有効終了日"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="k">NULL</span><span class="w"> </span><span class="k">OR</span><span class="w"> </span><span class="ss">"有効終了日"</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="ss">"有効開始日"</span><span class="p">)</span>
-<span class="p">);</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="ss">"部門マスタ"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'部門'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"部門マスタ"</span><span class="p">.</span><span class="ss">"部門コード"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'3 桁の数字'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"部門マスタ"</span><span class="p">.</span><span class="ss">"部門名"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'部門名'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"部門マスタ"</span><span class="p">.</span><span class="ss">"部門パス"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'上位からの部門コード。階層がない部門は、部門コードだけ'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"部門マスタ"</span><span class="p">.</span><span class="ss">"最下層区分"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'下位の部門がないか'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"部門マスタ"</span><span class="p">.</span><span class="ss">"有効開始日"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'有効になる日'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"部門マスタ"</span><span class="p">.</span><span class="ss">"有効終了日"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'無効になる日。期限がなければ NULL'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"部門マスタ"</span><span class="p">.</span><span class="ss">"作成日時"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'作成日時（日本時間）'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"部門マスタ"</span><span class="p">.</span><span class="ss">"作成者"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'作成した利用者のログイン ID'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"部門マスタ"</span><span class="p">.</span><span class="ss">"更新日時"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'最終更新日時（日本時間）'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"部門マスタ"</span><span class="p">.</span><span class="ss">"更新者"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'最終更新した利用者のログイン ID'</span><span class="p">;</span>
-
-<span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="ss">"担当者マスタ"</span><span class="w"> </span><span class="p">(</span>
-<span class="w">    </span><span class="ss">"担当者コード"</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">20</span><span class="p">)</span><span class="w"> </span><span class="k">PRIMARY</span><span class="w"> </span><span class="k">KEY</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"担当者名"</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"部門コード"</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">20</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"メールアドレス"</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">200</span><span class="p">),</span>
-<span class="w">    </span><span class="ss">"電話番号"</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">20</span><span class="p">),</span>
-<span class="w">    </span><span class="ss">"適用停止日"</span><span class="w"> </span><span class="nb">DATE</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"バージョン"</span><span class="w"> </span><span class="nb">INTEGER</span><span class="w"> </span><span class="k">DEFAULT</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"作成日時"</span><span class="w"> </span><span class="k">TIMESTAMP</span><span class="w"> </span><span class="k">DEFAULT</span><span class="w"> </span><span class="p">(</span><span class="k">CURRENT_TIMESTAMP</span><span class="w"> </span><span class="k">AT</span><span class="w"> </span><span class="k">TIME</span><span class="w"> </span><span class="k">ZONE</span><span class="w"> </span><span class="s1">'Asia/Tokyo'</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"作成者"</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">50</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"更新日時"</span><span class="w"> </span><span class="k">TIMESTAMP</span><span class="w"> </span><span class="k">DEFAULT</span><span class="w"> </span><span class="p">(</span><span class="k">CURRENT_TIMESTAMP</span><span class="w"> </span><span class="k">AT</span><span class="w"> </span><span class="k">TIME</span><span class="w"> </span><span class="k">ZONE</span><span class="w"> </span><span class="s1">'Asia/Tokyo'</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"更新者"</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">50</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="k">CONSTRAINT</span><span class="w"> </span><span class="ss">"FK_担当者_部門"</span><span class="w"> </span><span class="k">FOREIGN</span><span class="w"> </span><span class="k">KEY</span><span class="w"> </span><span class="p">(</span><span class="ss">"部門コード"</span><span class="p">)</span><span class="w"> </span><span class="k">REFERENCES</span><span class="w"> </span><span class="ss">"部門マスタ"</span><span class="w"> </span><span class="p">(</span><span class="ss">"部門コード"</span><span class="p">)</span>
-<span class="p">);</span>
-<span class="k">CREATE</span><span class="w"> </span><span class="k">INDEX</span><span class="w"> </span><span class="ss">"IDX_担当者_部門コード"</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="ss">"担当者マスタ"</span><span class="w"> </span><span class="p">(</span><span class="ss">"部門コード"</span><span class="p">);</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="ss">"担当者マスタ"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'実績の担当者 [no-delete]'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"担当者マスタ"</span><span class="p">.</span><span class="ss">"担当者コード"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'WK- と 3 桁の連番'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"担当者マスタ"</span><span class="p">.</span><span class="ss">"担当者名"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'氏名'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"担当者マスタ"</span><span class="p">.</span><span class="ss">"部門コード"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'所属の部門'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"担当者マスタ"</span><span class="p">.</span><span class="ss">"メールアドレス"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'連絡先'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"担当者マスタ"</span><span class="p">.</span><span class="ss">"電話番号"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'連絡先'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"担当者マスタ"</span><span class="p">.</span><span class="ss">"適用停止日"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'退職や異動で選べなくなる日'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"担当者マスタ"</span><span class="p">.</span><span class="ss">"バージョン"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'楽観ロック'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"担当者マスタ"</span><span class="p">.</span><span class="ss">"作成日時"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'作成日時（日本時間）'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"担当者マスタ"</span><span class="p">.</span><span class="ss">"作成者"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'作成した利用者のログイン ID'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"担当者マスタ"</span><span class="p">.</span><span class="ss">"更新日時"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'最終更新日時（日本時間）'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"担当者マスタ"</span><span class="p">.</span><span class="ss">"更新者"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'最終更新した利用者のログイン ID'</span><span class="p">;</span>
-
-<span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="ss">"利用者マスタ"</span><span class="w"> </span><span class="p">(</span>
-<span class="w">    </span><span class="ss">"利用者ID"</span><span class="w"> </span><span class="nb">SERIAL</span><span class="w"> </span><span class="k">PRIMARY</span><span class="w"> </span><span class="k">KEY</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"ログインID"</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">50</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"利用者名"</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"部門コード"</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">20</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"担当者コード"</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">20</span><span class="p">),</span>
-<span class="w">    </span><span class="ss">"パスワードハッシュ"</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">200</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"共用端末"</span><span class="w"> </span><span class="nb">BOOLEAN</span><span class="w"> </span><span class="k">DEFAULT</span><span class="w"> </span><span class="k">FALSE</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"利用者状態"</span><span class="w"> </span><span class="ss">"利用者状態"</span><span class="w"> </span><span class="k">DEFAULT</span><span class="w"> </span><span class="s1">'有効'</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"停止日時"</span><span class="w"> </span><span class="k">TIMESTAMP</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"連続失敗回数"</span><span class="w"> </span><span class="nb">INTEGER</span><span class="w"> </span><span class="k">DEFAULT</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"ロック日時"</span><span class="w"> </span><span class="k">TIMESTAMP</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"バージョン"</span><span class="w"> </span><span class="nb">INTEGER</span><span class="w"> </span><span class="k">DEFAULT</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"作成日時"</span><span class="w"> </span><span class="k">TIMESTAMP</span><span class="w"> </span><span class="k">DEFAULT</span><span class="w"> </span><span class="p">(</span><span class="k">CURRENT_TIMESTAMP</span><span class="w"> </span><span class="k">AT</span><span class="w"> </span><span class="k">TIME</span><span class="w"> </span><span class="k">ZONE</span><span class="w"> </span><span class="s1">'Asia/Tokyo'</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"作成者"</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">50</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"更新日時"</span><span class="w"> </span><span class="k">TIMESTAMP</span><span class="w"> </span><span class="k">DEFAULT</span><span class="w"> </span><span class="p">(</span><span class="k">CURRENT_TIMESTAMP</span><span class="w"> </span><span class="k">AT</span><span class="w"> </span><span class="k">TIME</span><span class="w"> </span><span class="k">ZONE</span><span class="w"> </span><span class="s1">'Asia/Tokyo'</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"更新者"</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">50</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="k">CONSTRAINT</span><span class="w"> </span><span class="ss">"FK_利用者_部門"</span><span class="w"> </span><span class="k">FOREIGN</span><span class="w"> </span><span class="k">KEY</span><span class="w"> </span><span class="p">(</span><span class="ss">"部門コード"</span><span class="p">)</span><span class="w"> </span><span class="k">REFERENCES</span><span class="w"> </span><span class="ss">"部門マスタ"</span><span class="w"> </span><span class="p">(</span><span class="ss">"部門コード"</span><span class="p">),</span>
-<span class="w">    </span><span class="k">CONSTRAINT</span><span class="w"> </span><span class="ss">"FK_利用者_担当者"</span><span class="w"> </span><span class="k">FOREIGN</span><span class="w"> </span><span class="k">KEY</span><span class="w"> </span><span class="p">(</span><span class="ss">"担当者コード"</span><span class="p">)</span><span class="w"> </span><span class="k">REFERENCES</span><span class="w"> </span><span class="ss">"担当者マスタ"</span><span class="w"> </span><span class="p">(</span><span class="ss">"担当者コード"</span><span class="p">),</span>
-<span class="w">    </span><span class="k">CONSTRAINT</span><span class="w"> </span><span class="ss">"UK_利用者_ログインID"</span><span class="w"> </span><span class="k">UNIQUE</span><span class="w"> </span><span class="p">(</span><span class="ss">"ログインID"</span><span class="p">),</span>
-<span class="w">    </span><span class="k">CONSTRAINT</span><span class="w"> </span><span class="ss">"CK_利用者_ログインID"</span><span class="w"> </span><span class="k">CHECK</span><span class="w"> </span><span class="p">(</span><span class="ss">"ログインID"</span><span class="w"> </span><span class="o">~</span><span class="w"> </span><span class="s1">'^[a-z0-9._-]+$'</span><span class="p">),</span>
-<span class="w">    </span><span class="k">CONSTRAINT</span><span class="w"> </span><span class="ss">"CK_利用者_停止日時"</span><span class="w"> </span><span class="k">CHECK</span><span class="w"> </span><span class="p">((</span><span class="ss">"利用者状態"</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'停止'</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="ss">"停止日時"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">)),</span>
-<span class="w">    </span><span class="k">CONSTRAINT</span><span class="w"> </span><span class="ss">"CK_利用者_連続失敗回数"</span><span class="w"> </span><span class="k">CHECK</span><span class="w"> </span><span class="p">(</span><span class="ss">"連続失敗回数"</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span>
-<span class="p">);</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="ss">"利用者マスタ"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'ログインする利用者 [no-delete]'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"利用者マスタ"</span><span class="p">.</span><span class="ss">"利用者ID"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'連番'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"利用者マスタ"</span><span class="p">.</span><span class="ss">"ログインID"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'ログインに使う ID。英小文字、数字、記号（. _ -）'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"利用者マスタ"</span><span class="p">.</span><span class="ss">"利用者名"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'氏名。共用利用者は「製造課共用」など'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"利用者マスタ"</span><span class="p">.</span><span class="ss">"部門コード"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'所属の部門'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"利用者マスタ"</span><span class="p">.</span><span class="ss">"担当者コード"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'担当者。結ばない利用者は NULL'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"利用者マスタ"</span><span class="p">.</span><span class="ss">"パスワードハッシュ"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'パスワードのハッシュ。! は未設定で、ログインできない'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"利用者マスタ"</span><span class="p">.</span><span class="ss">"共用端末"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'現場の共用端末で使う利用者か'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"利用者マスタ"</span><span class="p">.</span><span class="ss">"利用者状態"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'有効か停止か'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"利用者マスタ"</span><span class="p">.</span><span class="ss">"停止日時"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'停止した日時'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"利用者マスタ"</span><span class="p">.</span><span class="ss">"連続失敗回数"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'ログインに続けて失敗した回数'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"利用者マスタ"</span><span class="p">.</span><span class="ss">"ロック日時"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'ロックした日時'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"利用者マスタ"</span><span class="p">.</span><span class="ss">"バージョン"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'楽観ロック'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"利用者マスタ"</span><span class="p">.</span><span class="ss">"作成日時"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'作成日時（日本時間）'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"利用者マスタ"</span><span class="p">.</span><span class="ss">"作成者"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'作成した利用者のログイン ID'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"利用者マスタ"</span><span class="p">.</span><span class="ss">"更新日時"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'最終更新日時（日本時間）'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"利用者マスタ"</span><span class="p">.</span><span class="ss">"更新者"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'最終更新した利用者のログイン ID'</span><span class="p">;</span>
-
-<span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="ss">"利用者役割"</span><span class="w"> </span><span class="p">(</span>
-<span class="w">    </span><span class="ss">"利用者ID"</span><span class="w"> </span><span class="nb">INTEGER</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"役割"</span><span class="w"> </span><span class="ss">"役割"</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"作成日時"</span><span class="w"> </span><span class="k">TIMESTAMP</span><span class="w"> </span><span class="k">DEFAULT</span><span class="w"> </span><span class="p">(</span><span class="k">CURRENT_TIMESTAMP</span><span class="w"> </span><span class="k">AT</span><span class="w"> </span><span class="k">TIME</span><span class="w"> </span><span class="k">ZONE</span><span class="w"> </span><span class="s1">'Asia/Tokyo'</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"作成者"</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">50</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"更新日時"</span><span class="w"> </span><span class="k">TIMESTAMP</span><span class="w"> </span><span class="k">DEFAULT</span><span class="w"> </span><span class="p">(</span><span class="k">CURRENT_TIMESTAMP</span><span class="w"> </span><span class="k">AT</span><span class="w"> </span><span class="k">TIME</span><span class="w"> </span><span class="k">ZONE</span><span class="w"> </span><span class="s1">'Asia/Tokyo'</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"更新者"</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">50</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="k">CONSTRAINT</span><span class="w"> </span><span class="ss">"PK_利用者役割"</span><span class="w"> </span><span class="k">PRIMARY</span><span class="w"> </span><span class="k">KEY</span><span class="w"> </span><span class="p">(</span><span class="ss">"利用者ID"</span><span class="p">,</span><span class="w"> </span><span class="ss">"役割"</span><span class="p">),</span>
-<span class="w">    </span><span class="k">CONSTRAINT</span><span class="w"> </span><span class="ss">"FK_利用者役割_利用者"</span><span class="w"> </span><span class="k">FOREIGN</span><span class="w"> </span><span class="k">KEY</span><span class="w"> </span><span class="p">(</span><span class="ss">"利用者ID"</span><span class="p">)</span><span class="w"> </span><span class="k">REFERENCES</span><span class="w"> </span><span class="ss">"利用者マスタ"</span><span class="w"> </span><span class="p">(</span><span class="ss">"利用者ID"</span><span class="p">)</span>
-<span class="p">);</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="ss">"利用者役割"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'利用者に割り当てた役割'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"利用者役割"</span><span class="p">.</span><span class="ss">"利用者ID"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'利用者'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"利用者役割"</span><span class="p">.</span><span class="ss">"役割"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'役割'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"利用者役割"</span><span class="p">.</span><span class="ss">"作成日時"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'作成日時（日本時間）'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"利用者役割"</span><span class="p">.</span><span class="ss">"作成者"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'作成した利用者のログイン ID'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"利用者役割"</span><span class="p">.</span><span class="ss">"更新日時"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'最終更新日時（日本時間）'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"利用者役割"</span><span class="p">.</span><span class="ss">"更新者"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'最終更新した利用者のログイン ID'</span><span class="p">;</span>
-
-<span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="ss">"監査ログデータ"</span><span class="w"> </span><span class="p">(</span>
-<span class="w">    </span><span class="ss">"ID"</span><span class="w"> </span><span class="nb">SERIAL</span><span class="w"> </span><span class="k">PRIMARY</span><span class="w"> </span><span class="k">KEY</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"利用者ID"</span><span class="w"> </span><span class="nb">INTEGER</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"ログインID"</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">50</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"操作"</span><span class="w"> </span><span class="ss">"監査操作"</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"結果"</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"テーブル名"</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"レコードID"</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"操作日時"</span><span class="w"> </span><span class="k">TIMESTAMP</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"備考"</span><span class="w"> </span><span class="nb">TEXT</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"作成日時"</span><span class="w"> </span><span class="k">TIMESTAMP</span><span class="w"> </span><span class="k">DEFAULT</span><span class="w"> </span><span class="p">(</span><span class="k">CURRENT_TIMESTAMP</span><span class="w"> </span><span class="k">AT</span><span class="w"> </span><span class="k">TIME</span><span class="w"> </span><span class="k">ZONE</span><span class="w"> </span><span class="s1">'Asia/Tokyo'</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"作成者"</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">50</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"更新日時"</span><span class="w"> </span><span class="k">TIMESTAMP</span><span class="w"> </span><span class="k">DEFAULT</span><span class="w"> </span><span class="p">(</span><span class="k">CURRENT_TIMESTAMP</span><span class="w"> </span><span class="k">AT</span><span class="w"> </span><span class="k">TIME</span><span class="w"> </span><span class="k">ZONE</span><span class="w"> </span><span class="s1">'Asia/Tokyo'</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"更新者"</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">50</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="k">CONSTRAINT</span><span class="w"> </span><span class="ss">"FK_監査ログ_利用者"</span><span class="w"> </span><span class="k">FOREIGN</span><span class="w"> </span><span class="k">KEY</span><span class="w"> </span><span class="p">(</span><span class="ss">"利用者ID"</span><span class="p">)</span><span class="w"> </span><span class="k">REFERENCES</span><span class="w"> </span><span class="ss">"利用者マスタ"</span><span class="w"> </span><span class="p">(</span><span class="ss">"利用者ID"</span><span class="p">),</span>
-<span class="w">    </span><span class="k">CONSTRAINT</span><span class="w"> </span><span class="ss">"CK_監査ログ_結果"</span><span class="w"> </span><span class="k">CHECK</span><span class="w"> </span><span class="p">(</span><span class="ss">"結果"</span><span class="w"> </span><span class="k">IN</span><span class="w"> </span><span class="p">(</span><span class="s1">'成功'</span><span class="p">,</span><span class="w"> </span><span class="s1">'失敗'</span><span class="p">))</span>
-<span class="p">);</span>
-<span class="k">CREATE</span><span class="w"> </span><span class="k">INDEX</span><span class="w"> </span><span class="ss">"IDX_監査ログ_操作日時"</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="ss">"監査ログデータ"</span><span class="w"> </span><span class="p">(</span><span class="ss">"操作日時"</span><span class="w"> </span><span class="k">DESC</span><span class="p">);</span>
-<span class="k">CREATE</span><span class="w"> </span><span class="k">INDEX</span><span class="w"> </span><span class="ss">"IDX_監査ログ_対象"</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="ss">"監査ログデータ"</span><span class="w"> </span><span class="p">(</span><span class="ss">"テーブル名"</span><span class="p">,</span><span class="w"> </span><span class="ss">"レコードID"</span><span class="p">);</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="ss">"監査ログデータ"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'認証と、記録すべき操作の記録 [append-only]'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"監査ログデータ"</span><span class="p">.</span><span class="ss">"ID"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'連番'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"監査ログデータ"</span><span class="p">.</span><span class="ss">"利用者ID"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'利用者。存在しないログイン ID での失敗は NULL'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"監査ログデータ"</span><span class="p">.</span><span class="ss">"ログインID"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'操作した、しようとしたログイン ID'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"監査ログデータ"</span><span class="p">.</span><span class="ss">"操作"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'操作の種類'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"監査ログデータ"</span><span class="p">.</span><span class="ss">"結果"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'成功か失敗か'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"監査ログデータ"</span><span class="p">.</span><span class="ss">"テーブル名"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'対象の表'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"監査ログデータ"</span><span class="p">.</span><span class="ss">"レコードID"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'対象の行'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"監査ログデータ"</span><span class="p">.</span><span class="ss">"操作日時"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'操作した日時（日本時間）'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"監査ログデータ"</span><span class="p">.</span><span class="ss">"備考"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'失敗の理由、件数など'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"監査ログデータ"</span><span class="p">.</span><span class="ss">"作成日時"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'作成日時（日本時間）'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"監査ログデータ"</span><span class="p">.</span><span class="ss">"作成者"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'作成した利用者のログイン ID'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"監査ログデータ"</span><span class="p">.</span><span class="ss">"更新日時"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'最終更新日時（日本時間）'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"監査ログデータ"</span><span class="p">.</span><span class="ss">"更新者"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'最終更新した利用者のログイン ID'</span><span class="p">;</span>
-</code></pre></div>
-<h3 id="sql_1">初期データの SQL の案<a class="headerlink" href="#sql_1" title="Permanent link">&para;</a></h3>
-<p>ファイル名は <code>V&lt;作成日時&gt;__insert_user.sql</code> です。</p>
-<div class="highlight"><pre><span></span><code><span class="c1">-- 部門と、最初の管理者。パスワードは入れない（! は未設定で、ログインできない）。</span>
-
-<span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="ss">"部門マスタ"</span><span class="w"> </span><span class="p">(</span><span class="ss">"部門コード"</span><span class="p">,</span><span class="w"> </span><span class="ss">"部門名"</span><span class="p">,</span><span class="w"> </span><span class="ss">"部門パス"</span><span class="p">,</span><span class="w"> </span><span class="ss">"有効開始日"</span><span class="p">,</span><span class="w"> </span><span class="ss">"作成者"</span><span class="p">,</span><span class="w"> </span><span class="ss">"更新者"</span><span class="p">)</span><span class="w"> </span><span class="k">VALUES</span>
-<span class="w">    </span><span class="p">(</span><span class="s1">'100'</span><span class="p">,</span><span class="w"> </span><span class="s1">'生産管理課'</span><span class="p">,</span><span class="w"> </span><span class="s1">'100'</span><span class="p">,</span><span class="w"> </span><span class="nb">DATE</span><span class="w"> </span><span class="s1">'2027-01-01'</span><span class="p">,</span><span class="w"> </span><span class="s1">'system'</span><span class="p">,</span><span class="w"> </span><span class="s1">'system'</span><span class="p">),</span>
-<span class="w">    </span><span class="p">(</span><span class="s1">'110'</span><span class="p">,</span><span class="w"> </span><span class="s1">'資材課'</span><span class="p">,</span><span class="w"> </span><span class="s1">'110'</span><span class="p">,</span><span class="w"> </span><span class="nb">DATE</span><span class="w"> </span><span class="s1">'2027-01-01'</span><span class="p">,</span><span class="w"> </span><span class="s1">'system'</span><span class="p">,</span><span class="w"> </span><span class="s1">'system'</span><span class="p">),</span>
-<span class="w">    </span><span class="p">(</span><span class="s1">'200'</span><span class="p">,</span><span class="w"> </span><span class="s1">'プレス加工課'</span><span class="p">,</span><span class="w"> </span><span class="s1">'200'</span><span class="p">,</span><span class="w"> </span><span class="nb">DATE</span><span class="w"> </span><span class="s1">'2027-01-01'</span><span class="p">,</span><span class="w"> </span><span class="s1">'system'</span><span class="p">,</span><span class="w"> </span><span class="s1">'system'</span><span class="p">),</span>
-<span class="w">    </span><span class="p">(</span><span class="s1">'210'</span><span class="p">,</span><span class="w"> </span><span class="s1">'製品仕上課'</span><span class="p">,</span><span class="w"> </span><span class="s1">'210'</span><span class="p">,</span><span class="w"> </span><span class="nb">DATE</span><span class="w"> </span><span class="s1">'2027-01-01'</span><span class="p">,</span><span class="w"> </span><span class="s1">'system'</span><span class="p">,</span><span class="w"> </span><span class="s1">'system'</span><span class="p">),</span>
-<span class="w">    </span><span class="p">(</span><span class="s1">'220'</span><span class="p">,</span><span class="w"> </span><span class="s1">'板金加工課'</span><span class="p">,</span><span class="w"> </span><span class="s1">'220'</span><span class="p">,</span><span class="w"> </span><span class="nb">DATE</span><span class="w"> </span><span class="s1">'2027-01-01'</span><span class="p">,</span><span class="w"> </span><span class="s1">'system'</span><span class="p">,</span><span class="w"> </span><span class="s1">'system'</span><span class="p">),</span>
-<span class="w">    </span><span class="p">(</span><span class="s1">'300'</span><span class="p">,</span><span class="w"> </span><span class="s1">'設計課'</span><span class="p">,</span><span class="w"> </span><span class="s1">'300'</span><span class="p">,</span><span class="w"> </span><span class="nb">DATE</span><span class="w"> </span><span class="s1">'2027-01-01'</span><span class="p">,</span><span class="w"> </span><span class="s1">'system'</span><span class="p">,</span><span class="w"> </span><span class="s1">'system'</span><span class="p">),</span>
-<span class="w">    </span><span class="p">(</span><span class="s1">'310'</span><span class="p">,</span><span class="w"> </span><span class="s1">'金型製作課'</span><span class="p">,</span><span class="w"> </span><span class="s1">'310'</span><span class="p">,</span><span class="w"> </span><span class="nb">DATE</span><span class="w"> </span><span class="s1">'2027-01-01'</span><span class="p">,</span><span class="w"> </span><span class="s1">'system'</span><span class="p">,</span><span class="w"> </span><span class="s1">'system'</span><span class="p">),</span>
-<span class="w">    </span><span class="p">(</span><span class="s1">'400'</span><span class="p">,</span><span class="w"> </span><span class="s1">'品質管理課'</span><span class="p">,</span><span class="w"> </span><span class="s1">'400'</span><span class="p">,</span><span class="w"> </span><span class="nb">DATE</span><span class="w"> </span><span class="s1">'2027-01-01'</span><span class="p">,</span><span class="w"> </span><span class="s1">'system'</span><span class="p">,</span><span class="w"> </span><span class="s1">'system'</span><span class="p">),</span>
-<span class="w">    </span><span class="p">(</span><span class="s1">'500'</span><span class="p">,</span><span class="w"> </span><span class="s1">'営業'</span><span class="p">,</span><span class="w"> </span><span class="s1">'500'</span><span class="p">,</span><span class="w"> </span><span class="nb">DATE</span><span class="w"> </span><span class="s1">'2027-01-01'</span><span class="p">,</span><span class="w"> </span><span class="s1">'system'</span><span class="p">,</span><span class="w"> </span><span class="s1">'system'</span><span class="p">),</span>
-<span class="w">    </span><span class="p">(</span><span class="s1">'900'</span><span class="p">,</span><span class="w"> </span><span class="s1">'社長'</span><span class="p">,</span><span class="w"> </span><span class="s1">'900'</span><span class="p">,</span><span class="w"> </span><span class="nb">DATE</span><span class="w"> </span><span class="s1">'2027-01-01'</span><span class="p">,</span><span class="w"> </span><span class="s1">'system'</span><span class="p">,</span><span class="w"> </span><span class="s1">'system'</span><span class="p">);</span>
-
-<span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="ss">"利用者マスタ"</span><span class="w"> </span><span class="p">(</span><span class="ss">"ログインID"</span><span class="p">,</span><span class="w"> </span><span class="ss">"利用者名"</span><span class="p">,</span><span class="w"> </span><span class="ss">"部門コード"</span><span class="p">,</span><span class="w"> </span><span class="ss">"パスワードハッシュ"</span><span class="p">,</span><span class="w"> </span><span class="ss">"作成者"</span><span class="p">,</span><span class="w"> </span><span class="ss">"更新者"</span><span class="p">)</span><span class="w"> </span><span class="k">VALUES</span>
-<span class="w">    </span><span class="p">(</span><span class="s1">'admin'</span><span class="p">,</span><span class="w"> </span><span class="s1">'管理者'</span><span class="p">,</span><span class="w"> </span><span class="s1">'100'</span><span class="p">,</span><span class="w"> </span><span class="s1">'!'</span><span class="p">,</span><span class="w"> </span><span class="s1">'system'</span><span class="p">,</span><span class="w"> </span><span class="s1">'system'</span><span class="p">);</span>
-
-<span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="ss">"利用者役割"</span><span class="w"> </span><span class="p">(</span><span class="ss">"利用者ID"</span><span class="p">,</span><span class="w"> </span><span class="ss">"役割"</span><span class="p">,</span><span class="w"> </span><span class="ss">"作成者"</span><span class="p">,</span><span class="w"> </span><span class="ss">"更新者"</span><span class="p">)</span>
-<span class="w">    </span><span class="k">SELECT</span><span class="w"> </span><span class="ss">"利用者ID"</span><span class="p">,</span><span class="w"> </span><span class="s1">'管理者'</span><span class="p">,</span><span class="w"> </span><span class="s1">'system'</span><span class="p">,</span><span class="w"> </span><span class="s1">'system'</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="ss">"利用者マスタ"</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="ss">"ログインID"</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'admin'</span><span class="p">;</span>
-</code></pre></div>
-<p>使い捨ての PostgreSQL 18 で、次のことを確かめました。</p>
+<p>SQL は、次のファイルを正とします。</p>
 <ul>
-<li>表の作成、初期データ、権限の付与が成功する。</li>
-<li>大文字を含むログイン ID、同じログイン ID、停止日時のない停止は、登録できない。</li>
-<li>アプリケーション用の利用者で、利用者と担当者の DELETE、監査ログの UPDATE と DELETE が拒否される。</li>
+<li><a href="../../apps/production-management/src/main/resources/db/migration/V20261225170000__create_user.sql">表</a></li>
+<li><a href="../../apps/production-management/src/main/resources/db/migration/V20261225170100__insert_user.sql">部門と最初の管理者</a></li>
 </ul>
 <h2 id="_4">認証の方式（承認の対象）<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
 <table>
@@ -5084,37 +4887,87 @@
 <p>記号は <code>[ ]</code> 未着手、<code>[-]</code> 進行中、<code>[?]</code> 承認待ち、<code>[x]</code> 完了、<code>[S]</code> スキップです。</p>
 <h3 id="1-1-4-1">1-1-4-1 表と初期パスワード<a class="headerlink" href="#1-1-4-1" title="Permanent link">&para;</a></h3>
 <ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 1. 表</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 1.1 印の一覧と、制約の違反のテストを足し、失敗を確かめる（Red）</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 1.2 マイグレーションを置き、成功させる（Green）</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 2. 利用者と初期パスワード</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 2.1 ドメイン（ログイン ID、パスワード、利用者、役割）をテストから作る</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 2.2 利用者のリポジトリを、PostgreSQL の結合テストから作る</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 2.3 未設定のときだけ設定する、8 文字未満は拒否する、値がログに出ない、のテストから、起動時の設定を作る</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 3. 検査、SchemaSpy、結果の記録</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 1. 表</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 1.1 印の一覧と、制約の違反のテストを足し、失敗を確かめる（Red）</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 1.2 マイグレーションを置き、成功させる（Green）</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 2. 利用者と初期パスワード</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 2.1 ドメイン（ログイン ID、パスワード、利用者、役割）をテストから作る</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 2.2 利用者のリポジトリを、PostgreSQL の結合テストから作る</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 2.3 未設定のときだけ設定する、8 文字未満は拒否する、値がログに出ない、のテストから、起動時の設定を作る</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 3. 検査、SchemaSpy、結果の記録</li>
 </ul>
 <h3 id="1-1-4-2">1-1-4-2 ログイン<a class="headerlink" href="#1-1-4-2" title="Permanent link">&para;</a></h3>
 <ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 4. 認証と遮断</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 4.1 正しいパスワードで入れる、違うパスワード・停止した利用者・未設定の利用者は入れない、のテストから作る</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 4.2 未ログインは画面が <code>/login</code> へ移り、API は 401、トークンのない更新と一覧にない URL は 403、のテストから作る</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 5. 監査ログ</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 5.1 成功、失敗、存在しない ID の記録を、テストから作る</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 5.2 監査ログに書けなくてもログインできることを、テストで確かめる</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 6. 画面</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 6.1 ログインの画面と、利用者名とログアウトだけのホームを作る</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 6.2 「ログインしないと使えない」のシナリオから <code>@wip</code> を外す</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 6.3 ログインとログアウトの E2E を 1 本足す。<code>bootTestRun</code> を用意する</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 7. 検査、CI、結果の記録</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 4. 認証と遮断</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 4.1 正しいパスワードで入れる、違うパスワード・停止した利用者・未設定の利用者は入れない、のテストから作る</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 4.2 未ログインは画面が <code>/login</code> へ移り、API は 401、トークンのない更新と一覧にない URL は 403、のテストから作る</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 5. 監査ログ</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 5.1 成功、失敗、存在しない ID の記録を、テストから作る</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 5.2 監査ログに書けなくてもログインできることを、テストで確かめる</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 6. 画面</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 6.1 ログインの画面と、利用者名とログアウトだけのホームを作る</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 6.2 「ログインしないと使えない」のシナリオから <code>@wip</code> を外す</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 6.3 ログインとログアウトの E2E を 1 本足す。<code>bootTestRun</code> を用意する</li>
+<li>[?] 7. 検査、CI、結果の記録（人の承認待ち）</li>
 </ul>
 <h2 id="_6">完了の判定<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>
 <ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> デモ項目の「ログインしないと使えない」が通る</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 管理者がログインとログアウトをでき、停止した利用者は入れない</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> ログインの成功と失敗が、監査ログに残る</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> トークンのない更新と、一覧にない URL が拒否される</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> パスワードが、ログにも監査ログにも出ない</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>check</code>、<code>e2eTest</code>、CI が成功する</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> デモ項目の「ログインしないと使えない」が通る</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 管理者がログインとログアウトをでき、停止した利用者は入れない</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> ログインの成功と失敗が、監査ログに残る</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> トークンのない更新と、一覧にない URL が拒否される</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> パスワードが、ログにも監査ログにも出ない</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> <code>check</code>、<code>e2eTest</code>、CI が成功する</li>
+</ul>
+<h2 id="2026-12-25">結果（2026-12-25 実施）<a class="headerlink" href="#2026-12-25" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">確認</th>
+<th style="text-align: left;">結果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>./gradlew check</code></td>
+<td style="text-align: left;">成功（119 件。うち 2 件は未完成のシナリオで、除いている）</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>./gradlew e2eTest</code></td>
+<td style="text-align: left;">成功（2 件）。ブラウザの警告（CSP の違反など）はない</td>
+</tr>
+<tr>
+<td style="text-align: left;">表のテスト</td>
+<td style="text-align: left;">表を作る前は 13 件が失敗し、作ると成功した</td>
+</tr>
+<tr>
+<td style="text-align: left;">ログインと遮断のテスト</td>
+<td style="text-align: left;">認証の設定の前は 22 件が失敗し、足すと成功した</td>
+</tr>
+<tr>
+<td style="text-align: left;">手元の起動（<code>bootTestRun</code>）</td>
+<td style="text-align: left;">ログインとログインの失敗、一覧にない URL の拒否を確かめた。ログにパスワードは出ない</td>
+</tr>
+<tr>
+<td style="text-align: left;">SonarQube</td>
+<td style="text-align: left;">Quality Gate は合格。Bug、Vulnerability、Code Smell は 0 件、カバレッジは 99.0%。Security Hotspot は、前からの 1 件（依存の検証ファイル。19-4 で決める）</td>
+</tr>
+<tr>
+<td style="text-align: left;">SchemaSpy、JIG</td>
+<td style="text-align: left;">生成できた。表は 8 つ</td>
+</tr>
+<tr>
+<td style="text-align: left;">CI</td>
+<td style="text-align: left;">4 つのジョブがすべて成功（push のあと。依存の脆弱性の指摘もない）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>計画との違い</strong></p>
+<ul>
+<li>パスワードが未設定の利用者でログインすると、照合の途中で例外になりました。テストで見つけ、ログインできない利用者は「いない利用者」と同じ経路で扱うように直しました。</li>
+<li>ログインの画面を長く開いたままにすると、トークンの期限が切れて 403 になります。画面を開き直す案内（403 の画面）を足しました。</li>
+<li>監査ログには、入力された ID を 50 文字で切り、制御文字を <code>?</code> に置き換えて残します。どんな入力でも記録が失敗しないようにするためです。</li>
+<li>監査操作の列挙型は、ログインの成功と失敗だけを作りました。業務の操作は、記録を始める 1-3-2 で足します。</li>
 </ul>
 <h2 id="_7">判断してほしい点<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h2>
 <table>
