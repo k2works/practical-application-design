@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-25
+* **Creation**: [Bolt 6-2](/development/bolt_6-2_plan.md) の結果を記録し、[Bolt 6-3](/development/bolt_6-3_plan.md)・[Bolt 7](/development/bolt_7_plan.md) のステップ計画を作成（claude-code/claude-opus-5-6）
 * **Update**: [Bolt 6-1](/development/bolt_6-1_plan.md) の結果を記録（claude-code/claude-opus-5-6）
 * **Creation**: [Bolt 5-3](/development/bolt_5-3_plan.md) の結果を記録し、[Bolt 6-1](/development/bolt_6-1_plan.md)・[Bolt 6-2](/development/bolt_6-2_plan.md) のステップ計画を作成（claude-code/claude-opus-5-6）
 * **Update**: [Bolt 5-2](/development/bolt_5-2_plan.md) の結果を記録（claude-code/claude-opus-5-6）
