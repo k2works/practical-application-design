@@ -13,7 +13,7 @@ import org.springframework.test.context.ActiveProfiles;
 /** 開発環境は、Docker を使わず、H2 に移行を適用して起動する（ADR-009）。 */
 @SpringBootTest
 @ActiveProfiles("dev")
-class H2MigrationTest implements 変更ログの表の契約 {
+class H2MigrationTest implements 変更ログの表の契約, 初期データと制約の契約 {
 
     @Autowired
     private DataSource dataSource;

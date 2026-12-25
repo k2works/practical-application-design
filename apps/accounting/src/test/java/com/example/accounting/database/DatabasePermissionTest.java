@@ -9,7 +9,6 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -20,11 +19,8 @@ import org.junit.jupiter.params.provider.ValueSource;
 class DatabasePermissionTest {
 
     private static final String INSUFFICIENT_PRIVILEGE = "42501";
-
-    @AfterEach
-    void 見本の表を消す() throws SQLException {
-        所有者で実行する("DROP TABLE IF EXISTS \"見本_印なし\", \"見本_削除なし\"");
-    }
+    private static final String APPEND_ONLY = "[append-only]";
+    private static final String NO_DELETE = "[no-delete]";
 
     @ParameterizedTest
     @ValueSource(strings = {
@@ -54,25 +50,34 @@ class DatabasePermissionTest {
         権限がない("DELETE FROM \"変更ログ\"");
     }
 
-    /** 印のない表と [no-delete] の表は、本物の表ができるまで見本で確かめる。 */
     @Test
     void 印に応じて更新と削除の権限が分かれる() throws SQLException {
-        所有者で実行する("""
-                CREATE TABLE "見本_印なし" ("ID" integer);
-                CREATE TABLE "見本_削除なし" ("ID" integer);
-                COMMENT ON TABLE "見本_削除なし" IS '見本 [no-delete]'""");
-        AccountingDatabase.migrate();
-
-        アプリで実行する("UPDATE \"見本_印なし\" SET \"ID\" = 1");
-        アプリで実行する("DELETE FROM \"見本_印なし\"");
-        アプリで実行する("UPDATE \"見本_削除なし\" SET \"ID\" = 1");
-        権限がない("DELETE FROM \"見本_削除なし\"");
+        アプリで実行する("UPDATE \"利用者マスタ\" SET \"連続失敗回数\" = 0");
+        アプリで実行する("UPDATE \"仕訳\" SET \"摘要\" = '見本'");
+        アプリで実行する("DELETE FROM \"仕訳\"");
+        権限がない("DELETE FROM \"利用者マスタ\"");
     }
 
     /** 表を足したら、設計の一覧（データモデル 7.5）に合わせてここに足す。 */
     @Test
     void 表の権限の印が設計の一覧と一致する() throws SQLException {
-        assertThat(表ごとの印()).containsExactlyInAnyOrderEntriesOf(Map.of("変更ログ", "[append-only]"));
+        assertThat(表ごとの印()).containsExactlyInAnyOrderEntriesOf(Map.ofEntries(
+                Map.entry("変更ログ", APPEND_ONLY),
+                Map.entry("利用者マスタ", NO_DELETE),
+                Map.entry("課税取引マスタ", NO_DELETE),
+                Map.entry("勘定科目マスタ", NO_DELETE),
+                Map.entry("勘定科目構成マスタ", NO_DELETE),
+                Map.entry("会計年度マスタ", NO_DELETE),
+                Map.entry("会計期間マスタ", NO_DELETE),
+                Map.entry("製品系列マスタ", NO_DELETE),
+                Map.entry("製品マスタ", NO_DELETE),
+                Map.entry("取引先マスタ", NO_DELETE),
+                Map.entry("月次勘定科目残高", NO_DELETE),
+                Map.entry("採番マスタ", NO_DELETE),
+                Map.entry("採番履歴データ", NO_DELETE),
+                Map.entry("仕訳", ""),
+                Map.entry("仕訳明細", ""),
+                Map.entry("仕訳貸借明細", "")));
     }
 
     private Map<String, String> 表ごとの印() throws SQLException {
@@ -98,19 +103,8 @@ class DatabasePermissionTest {
     }
 
     private void アプリで実行する(String sql) throws SQLException {
-        try (Connection connection = AccountingDatabase.connectAsApp()) {
-            実行する(connection, sql);
-        }
-    }
-
-    private void 所有者で実行する(String sql) throws SQLException {
-        try (Connection connection = AccountingDatabase.connectAsOwner()) {
-            実行する(connection, sql);
-        }
-    }
-
-    private void 実行する(Connection connection, String sql) throws SQLException {
-        try (Statement statement = connection.createStatement()) {
+        try (Connection connection = AccountingDatabase.connectAsApp();
+                Statement statement = connection.createStatement()) {
             statement.executeUpdate(sql);
         }
     }
