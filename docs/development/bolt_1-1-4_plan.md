@@ -1,7 +1,7 @@
 ---
 type: Plan
 title: "Bolt 1-1-4 ステップ計画 - 利用者の表とログイン"
-description: "部門・担当者・利用者・監査ログの表と、ID とパスワードによるログインを作る手順。承認の対象となる SQL の案と、認証の方式の案を含む。"
+description: "部門・担当者・利用者・監査ログの表と、ID とパスワードによるログインを作る手順。認証の方式と、実施の結果を含む。"
 tags: [development, bolt, ai-dlc, database, security]
 status: draft
 sources:
@@ -17,12 +17,10 @@ sources:
   - id: architecture-frontend
     resource: /design/architecture_frontend.md
     title: "フロントエンドアーキテクチャ"
-generated: { by: claude-code/2.1.352, at: 2026-12-25T07:54:49Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-25T08:13:14Z }
 ---
 
 # Bolt 1-1-4 ステップ計画 - 利用者の表とログイン
-
-**承認待ちです。** 承認をいただくまで、実装しません。
 
 ## ゴール
 
@@ -33,7 +31,7 @@ generated: { by: claude-code/2.1.352, at: 2026-12-25T07:54:49Z }
 | 1-1-4-1 | 表、初期データ、初期パスワードの設定 | 1 枠（半日） |
 | 1-1-4-2 | ログイン、遮断、画面、監査ログ | 1 枠（半日） |
 
-元は 1 枠でしたが、半日に収まらないので 2 つに分けました。事例 1 も、表とログインを別の Bolt にしています。IT1 の枠は 1 つ増えますが、どちらも年内に入るので、年明けの日程は変わりません。
+どちらも、2026-12-25 に続けて実施しました。元は 1 枠でしたが、半日に収まらないので 2 つに分けました。事例 1 も、表とログインを別の Bolt にしています。IT1 の枠は 1 つ増えますが、どちらも年内に入るので、年明けの日程は変わりません。
 
 | 項目 | 内容 |
 | :--- | :--- |
@@ -60,197 +58,10 @@ generated: { by: claude-code/2.1.352, at: 2026-12-25T07:54:49Z }
 | 担当者マスタ、利用者マスタ | `[no-delete]` | DELETE を外す |
 | 監査ログデータ | `[append-only]` | SELECT、INSERT だけ |
 
-### 表の SQL の案
+SQL は、次のファイルを正とします。
 
-ファイル名は `V<作成日時>__create_user.sql` です。実装したらファイルを正とし、この節はリンクに置き換えます。
-
-```sql
--- 部門、担当者、利用者、監査ログ。
-
-CREATE TYPE "役割" AS ENUM ('営業', '生産管理課', '製造課', '品質管理課', '社長', '管理者');
-CREATE TYPE "利用者状態" AS ENUM ('有効', '停止');
-CREATE TYPE "監査操作" AS ENUM
-    ('ログイン成功', 'ログイン失敗', '拒否', '登録', '更新', '確定', '訂正', '取消', '権限変更');
-
-CREATE TABLE "部門マスタ" (
-    "部門コード" VARCHAR(20) PRIMARY KEY,
-    "部門名" VARCHAR(100) NOT NULL,
-    "部門パス" VARCHAR(500) NOT NULL,
-    "最下層区分" BOOLEAN DEFAULT TRUE NOT NULL,
-    "有効開始日" DATE NOT NULL,
-    "有効終了日" DATE,
-    "作成日時" TIMESTAMP DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo') NOT NULL,
-    "作成者" VARCHAR(50) NOT NULL,
-    "更新日時" TIMESTAMP DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo') NOT NULL,
-    "更新者" VARCHAR(50) NOT NULL,
-    CONSTRAINT "CK_部門_有効期間" CHECK ("有効終了日" IS NULL OR "有効終了日" >= "有効開始日")
-);
-COMMENT ON TABLE "部門マスタ" IS '部門';
-COMMENT ON COLUMN "部門マスタ"."部門コード" IS '3 桁の数字';
-COMMENT ON COLUMN "部門マスタ"."部門名" IS '部門名';
-COMMENT ON COLUMN "部門マスタ"."部門パス" IS '上位からの部門コード。階層がない部門は、部門コードだけ';
-COMMENT ON COLUMN "部門マスタ"."最下層区分" IS '下位の部門がないか';
-COMMENT ON COLUMN "部門マスタ"."有効開始日" IS '有効になる日';
-COMMENT ON COLUMN "部門マスタ"."有効終了日" IS '無効になる日。期限がなければ NULL';
-COMMENT ON COLUMN "部門マスタ"."作成日時" IS '作成日時（日本時間）';
-COMMENT ON COLUMN "部門マスタ"."作成者" IS '作成した利用者のログイン ID';
-COMMENT ON COLUMN "部門マスタ"."更新日時" IS '最終更新日時（日本時間）';
-COMMENT ON COLUMN "部門マスタ"."更新者" IS '最終更新した利用者のログイン ID';
-
-CREATE TABLE "担当者マスタ" (
-    "担当者コード" VARCHAR(20) PRIMARY KEY,
-    "担当者名" VARCHAR(100) NOT NULL,
-    "部門コード" VARCHAR(20) NOT NULL,
-    "メールアドレス" VARCHAR(200),
-    "電話番号" VARCHAR(20),
-    "適用停止日" DATE,
-    "バージョン" INTEGER DEFAULT 1 NOT NULL,
-    "作成日時" TIMESTAMP DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo') NOT NULL,
-    "作成者" VARCHAR(50) NOT NULL,
-    "更新日時" TIMESTAMP DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo') NOT NULL,
-    "更新者" VARCHAR(50) NOT NULL,
-    CONSTRAINT "FK_担当者_部門" FOREIGN KEY ("部門コード") REFERENCES "部門マスタ" ("部門コード")
-);
-CREATE INDEX "IDX_担当者_部門コード" ON "担当者マスタ" ("部門コード");
-COMMENT ON TABLE "担当者マスタ" IS '実績の担当者 [no-delete]';
-COMMENT ON COLUMN "担当者マスタ"."担当者コード" IS 'WK- と 3 桁の連番';
-COMMENT ON COLUMN "担当者マスタ"."担当者名" IS '氏名';
-COMMENT ON COLUMN "担当者マスタ"."部門コード" IS '所属の部門';
-COMMENT ON COLUMN "担当者マスタ"."メールアドレス" IS '連絡先';
-COMMENT ON COLUMN "担当者マスタ"."電話番号" IS '連絡先';
-COMMENT ON COLUMN "担当者マスタ"."適用停止日" IS '退職や異動で選べなくなる日';
-COMMENT ON COLUMN "担当者マスタ"."バージョン" IS '楽観ロック';
-COMMENT ON COLUMN "担当者マスタ"."作成日時" IS '作成日時（日本時間）';
-COMMENT ON COLUMN "担当者マスタ"."作成者" IS '作成した利用者のログイン ID';
-COMMENT ON COLUMN "担当者マスタ"."更新日時" IS '最終更新日時（日本時間）';
-COMMENT ON COLUMN "担当者マスタ"."更新者" IS '最終更新した利用者のログイン ID';
-
-CREATE TABLE "利用者マスタ" (
-    "利用者ID" SERIAL PRIMARY KEY,
-    "ログインID" VARCHAR(50) NOT NULL,
-    "利用者名" VARCHAR(100) NOT NULL,
-    "部門コード" VARCHAR(20) NOT NULL,
-    "担当者コード" VARCHAR(20),
-    "パスワードハッシュ" VARCHAR(200) NOT NULL,
-    "共用端末" BOOLEAN DEFAULT FALSE NOT NULL,
-    "利用者状態" "利用者状態" DEFAULT '有効' NOT NULL,
-    "停止日時" TIMESTAMP,
-    "連続失敗回数" INTEGER DEFAULT 0 NOT NULL,
-    "ロック日時" TIMESTAMP,
-    "バージョン" INTEGER DEFAULT 1 NOT NULL,
-    "作成日時" TIMESTAMP DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo') NOT NULL,
-    "作成者" VARCHAR(50) NOT NULL,
-    "更新日時" TIMESTAMP DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo') NOT NULL,
-    "更新者" VARCHAR(50) NOT NULL,
-    CONSTRAINT "FK_利用者_部門" FOREIGN KEY ("部門コード") REFERENCES "部門マスタ" ("部門コード"),
-    CONSTRAINT "FK_利用者_担当者" FOREIGN KEY ("担当者コード") REFERENCES "担当者マスタ" ("担当者コード"),
-    CONSTRAINT "UK_利用者_ログインID" UNIQUE ("ログインID"),
-    CONSTRAINT "CK_利用者_ログインID" CHECK ("ログインID" ~ '^[a-z0-9._-]+$'),
-    CONSTRAINT "CK_利用者_停止日時" CHECK (("利用者状態" = '停止') = ("停止日時" IS NOT NULL)),
-    CONSTRAINT "CK_利用者_連続失敗回数" CHECK ("連続失敗回数" >= 0)
-);
-COMMENT ON TABLE "利用者マスタ" IS 'ログインする利用者 [no-delete]';
-COMMENT ON COLUMN "利用者マスタ"."利用者ID" IS '連番';
-COMMENT ON COLUMN "利用者マスタ"."ログインID" IS 'ログインに使う ID。英小文字、数字、記号（. _ -）';
-COMMENT ON COLUMN "利用者マスタ"."利用者名" IS '氏名。共用利用者は「製造課共用」など';
-COMMENT ON COLUMN "利用者マスタ"."部門コード" IS '所属の部門';
-COMMENT ON COLUMN "利用者マスタ"."担当者コード" IS '担当者。結ばない利用者は NULL';
-COMMENT ON COLUMN "利用者マスタ"."パスワードハッシュ" IS 'パスワードのハッシュ。! は未設定で、ログインできない';
-COMMENT ON COLUMN "利用者マスタ"."共用端末" IS '現場の共用端末で使う利用者か';
-COMMENT ON COLUMN "利用者マスタ"."利用者状態" IS '有効か停止か';
-COMMENT ON COLUMN "利用者マスタ"."停止日時" IS '停止した日時';
-COMMENT ON COLUMN "利用者マスタ"."連続失敗回数" IS 'ログインに続けて失敗した回数';
-COMMENT ON COLUMN "利用者マスタ"."ロック日時" IS 'ロックした日時';
-COMMENT ON COLUMN "利用者マスタ"."バージョン" IS '楽観ロック';
-COMMENT ON COLUMN "利用者マスタ"."作成日時" IS '作成日時（日本時間）';
-COMMENT ON COLUMN "利用者マスタ"."作成者" IS '作成した利用者のログイン ID';
-COMMENT ON COLUMN "利用者マスタ"."更新日時" IS '最終更新日時（日本時間）';
-COMMENT ON COLUMN "利用者マスタ"."更新者" IS '最終更新した利用者のログイン ID';
-
-CREATE TABLE "利用者役割" (
-    "利用者ID" INTEGER NOT NULL,
-    "役割" "役割" NOT NULL,
-    "作成日時" TIMESTAMP DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo') NOT NULL,
-    "作成者" VARCHAR(50) NOT NULL,
-    "更新日時" TIMESTAMP DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo') NOT NULL,
-    "更新者" VARCHAR(50) NOT NULL,
-    CONSTRAINT "PK_利用者役割" PRIMARY KEY ("利用者ID", "役割"),
-    CONSTRAINT "FK_利用者役割_利用者" FOREIGN KEY ("利用者ID") REFERENCES "利用者マスタ" ("利用者ID")
-);
-COMMENT ON TABLE "利用者役割" IS '利用者に割り当てた役割';
-COMMENT ON COLUMN "利用者役割"."利用者ID" IS '利用者';
-COMMENT ON COLUMN "利用者役割"."役割" IS '役割';
-COMMENT ON COLUMN "利用者役割"."作成日時" IS '作成日時（日本時間）';
-COMMENT ON COLUMN "利用者役割"."作成者" IS '作成した利用者のログイン ID';
-COMMENT ON COLUMN "利用者役割"."更新日時" IS '最終更新日時（日本時間）';
-COMMENT ON COLUMN "利用者役割"."更新者" IS '最終更新した利用者のログイン ID';
-
-CREATE TABLE "監査ログデータ" (
-    "ID" SERIAL PRIMARY KEY,
-    "利用者ID" INTEGER,
-    "ログインID" VARCHAR(50) NOT NULL,
-    "操作" "監査操作" NOT NULL,
-    "結果" VARCHAR(10) NOT NULL,
-    "テーブル名" VARCHAR(100) NOT NULL,
-    "レコードID" VARCHAR(100) NOT NULL,
-    "操作日時" TIMESTAMP NOT NULL,
-    "備考" TEXT,
-    "作成日時" TIMESTAMP DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo') NOT NULL,
-    "作成者" VARCHAR(50) NOT NULL,
-    "更新日時" TIMESTAMP DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo') NOT NULL,
-    "更新者" VARCHAR(50) NOT NULL,
-    CONSTRAINT "FK_監査ログ_利用者" FOREIGN KEY ("利用者ID") REFERENCES "利用者マスタ" ("利用者ID"),
-    CONSTRAINT "CK_監査ログ_結果" CHECK ("結果" IN ('成功', '失敗'))
-);
-CREATE INDEX "IDX_監査ログ_操作日時" ON "監査ログデータ" ("操作日時" DESC);
-CREATE INDEX "IDX_監査ログ_対象" ON "監査ログデータ" ("テーブル名", "レコードID");
-COMMENT ON TABLE "監査ログデータ" IS '認証と、記録すべき操作の記録 [append-only]';
-COMMENT ON COLUMN "監査ログデータ"."ID" IS '連番';
-COMMENT ON COLUMN "監査ログデータ"."利用者ID" IS '利用者。存在しないログイン ID での失敗は NULL';
-COMMENT ON COLUMN "監査ログデータ"."ログインID" IS '操作した、しようとしたログイン ID';
-COMMENT ON COLUMN "監査ログデータ"."操作" IS '操作の種類';
-COMMENT ON COLUMN "監査ログデータ"."結果" IS '成功か失敗か';
-COMMENT ON COLUMN "監査ログデータ"."テーブル名" IS '対象の表';
-COMMENT ON COLUMN "監査ログデータ"."レコードID" IS '対象の行';
-COMMENT ON COLUMN "監査ログデータ"."操作日時" IS '操作した日時（日本時間）';
-COMMENT ON COLUMN "監査ログデータ"."備考" IS '失敗の理由、件数など';
-COMMENT ON COLUMN "監査ログデータ"."作成日時" IS '作成日時（日本時間）';
-COMMENT ON COLUMN "監査ログデータ"."作成者" IS '作成した利用者のログイン ID';
-COMMENT ON COLUMN "監査ログデータ"."更新日時" IS '最終更新日時（日本時間）';
-COMMENT ON COLUMN "監査ログデータ"."更新者" IS '最終更新した利用者のログイン ID';
-```
-
-### 初期データの SQL の案
-
-ファイル名は `V<作成日時>__insert_user.sql` です。
-
-```sql
--- 部門と、最初の管理者。パスワードは入れない（! は未設定で、ログインできない）。
-
-INSERT INTO "部門マスタ" ("部門コード", "部門名", "部門パス", "有効開始日", "作成者", "更新者") VALUES
-    ('100', '生産管理課', '100', DATE '2027-01-01', 'system', 'system'),
-    ('110', '資材課', '110', DATE '2027-01-01', 'system', 'system'),
-    ('200', 'プレス加工課', '200', DATE '2027-01-01', 'system', 'system'),
-    ('210', '製品仕上課', '210', DATE '2027-01-01', 'system', 'system'),
-    ('220', '板金加工課', '220', DATE '2027-01-01', 'system', 'system'),
-    ('300', '設計課', '300', DATE '2027-01-01', 'system', 'system'),
-    ('310', '金型製作課', '310', DATE '2027-01-01', 'system', 'system'),
-    ('400', '品質管理課', '400', DATE '2027-01-01', 'system', 'system'),
-    ('500', '営業', '500', DATE '2027-01-01', 'system', 'system'),
-    ('900', '社長', '900', DATE '2027-01-01', 'system', 'system');
-
-INSERT INTO "利用者マスタ" ("ログインID", "利用者名", "部門コード", "パスワードハッシュ", "作成者", "更新者") VALUES
-    ('admin', '管理者', '100', '!', 'system', 'system');
-
-INSERT INTO "利用者役割" ("利用者ID", "役割", "作成者", "更新者")
-    SELECT "利用者ID", '管理者', 'system', 'system' FROM "利用者マスタ" WHERE "ログインID" = 'admin';
-```
-
-使い捨ての PostgreSQL 18 で、次のことを確かめました。
-
-- 表の作成、初期データ、権限の付与が成功する。
-- 大文字を含むログイン ID、同じログイン ID、停止日時のない停止は、登録できない。
-- アプリケーション用の利用者で、利用者と担当者の DELETE、監査ログの UPDATE と DELETE が拒否される。
+- [表](../../apps/production-management/src/main/resources/db/migration/V20261225170000__create_user.sql)
+- [部門と最初の管理者](../../apps/production-management/src/main/resources/db/migration/V20261225170100__insert_user.sql)
 
 ## 認証の方式（承認の対象）
 
@@ -280,37 +91,57 @@ INSERT INTO "利用者役割" ("利用者ID", "役割", "作成者", "更新者"
 
 ### 1-1-4-1 表と初期パスワード
 
-- [ ] 1. 表
-  - [ ] 1.1 印の一覧と、制約の違反のテストを足し、失敗を確かめる（Red）
-  - [ ] 1.2 マイグレーションを置き、成功させる（Green）
-- [ ] 2. 利用者と初期パスワード
-  - [ ] 2.1 ドメイン（ログイン ID、パスワード、利用者、役割）をテストから作る
-  - [ ] 2.2 利用者のリポジトリを、PostgreSQL の結合テストから作る
-  - [ ] 2.3 未設定のときだけ設定する、8 文字未満は拒否する、値がログに出ない、のテストから、起動時の設定を作る
-- [ ] 3. 検査、SchemaSpy、結果の記録
+- [x] 1. 表
+  - [x] 1.1 印の一覧と、制約の違反のテストを足し、失敗を確かめる（Red）
+  - [x] 1.2 マイグレーションを置き、成功させる（Green）
+- [x] 2. 利用者と初期パスワード
+  - [x] 2.1 ドメイン（ログイン ID、パスワード、利用者、役割）をテストから作る
+  - [x] 2.2 利用者のリポジトリを、PostgreSQL の結合テストから作る
+  - [x] 2.3 未設定のときだけ設定する、8 文字未満は拒否する、値がログに出ない、のテストから、起動時の設定を作る
+- [x] 3. 検査、SchemaSpy、結果の記録
 
 ### 1-1-4-2 ログイン
 
-- [ ] 4. 認証と遮断
-  - [ ] 4.1 正しいパスワードで入れる、違うパスワード・停止した利用者・未設定の利用者は入れない、のテストから作る
-  - [ ] 4.2 未ログインは画面が `/login` へ移り、API は 401、トークンのない更新と一覧にない URL は 403、のテストから作る
-- [ ] 5. 監査ログ
-  - [ ] 5.1 成功、失敗、存在しない ID の記録を、テストから作る
-  - [ ] 5.2 監査ログに書けなくてもログインできることを、テストで確かめる
-- [ ] 6. 画面
-  - [ ] 6.1 ログインの画面と、利用者名とログアウトだけのホームを作る
-  - [ ] 6.2 「ログインしないと使えない」のシナリオから `@wip` を外す
-  - [ ] 6.3 ログインとログアウトの E2E を 1 本足す。`bootTestRun` を用意する
-- [ ] 7. 検査、CI、結果の記録
+- [x] 4. 認証と遮断
+  - [x] 4.1 正しいパスワードで入れる、違うパスワード・停止した利用者・未設定の利用者は入れない、のテストから作る
+  - [x] 4.2 未ログインは画面が `/login` へ移り、API は 401、トークンのない更新と一覧にない URL は 403、のテストから作る
+- [x] 5. 監査ログ
+  - [x] 5.1 成功、失敗、存在しない ID の記録を、テストから作る
+  - [x] 5.2 監査ログに書けなくてもログインできることを、テストで確かめる
+- [x] 6. 画面
+  - [x] 6.1 ログインの画面と、利用者名とログアウトだけのホームを作る
+  - [x] 6.2 「ログインしないと使えない」のシナリオから `@wip` を外す
+  - [x] 6.3 ログインとログアウトの E2E を 1 本足す。`bootTestRun` を用意する
+- [?] 7. 検査、CI、結果の記録（人の承認待ち）
 
 ## 完了の判定
 
-- [ ] デモ項目の「ログインしないと使えない」が通る
-- [ ] 管理者がログインとログアウトをでき、停止した利用者は入れない
-- [ ] ログインの成功と失敗が、監査ログに残る
-- [ ] トークンのない更新と、一覧にない URL が拒否される
-- [ ] パスワードが、ログにも監査ログにも出ない
-- [ ] `check`、`e2eTest`、CI が成功する
+- [x] デモ項目の「ログインしないと使えない」が通る
+- [x] 管理者がログインとログアウトをでき、停止した利用者は入れない
+- [x] ログインの成功と失敗が、監査ログに残る
+- [x] トークンのない更新と、一覧にない URL が拒否される
+- [x] パスワードが、ログにも監査ログにも出ない
+- [x] `check`、`e2eTest`、CI が成功する
+
+## 結果（2026-12-25 実施）
+
+| 確認 | 結果 |
+| :--- | :--- |
+| `./gradlew check` | 成功（119 件。うち 2 件は未完成のシナリオで、除いている） |
+| `./gradlew e2eTest` | 成功（2 件）。ブラウザの警告（CSP の違反など）はない |
+| 表のテスト | 表を作る前は 13 件が失敗し、作ると成功した |
+| ログインと遮断のテスト | 認証の設定の前は 22 件が失敗し、足すと成功した |
+| 手元の起動（`bootTestRun`） | ログインとログインの失敗、一覧にない URL の拒否を確かめた。ログにパスワードは出ない |
+| SonarQube | Quality Gate は合格。Bug、Vulnerability、Code Smell は 0 件、カバレッジは 99.0%。Security Hotspot は、前からの 1 件（依存の検証ファイル。19-4 で決める） |
+| SchemaSpy、JIG | 生成できた。表は 8 つ |
+| CI | 4 つのジョブがすべて成功（push のあと。依存の脆弱性の指摘もない） |
+
+**計画との違い**
+
+- パスワードが未設定の利用者でログインすると、照合の途中で例外になりました。テストで見つけ、ログインできない利用者は「いない利用者」と同じ経路で扱うように直しました。
+- ログインの画面を長く開いたままにすると、トークンの期限が切れて 403 になります。画面を開き直す案内（403 の画面）を足しました。
+- 監査ログには、入力された ID を 50 文字で切り、制御文字を `?` に置き換えて残します。どんな入力でも記録が失敗しないようにするためです。
+- 監査操作の列挙型は、ログインの成功と失敗だけを作りました。業務の操作は、記録を始める 1-3-2 で足します。
 
 ## 判断してほしい点
 

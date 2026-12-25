@@ -14,7 +14,7 @@ sources:
   - id: development-strategy
     resource: /development/development_strategy.md
     title: "開発戦略"
-generated: { by: claude-code/2.1.352, at: 2026-12-25T07:51:12Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-25T08:13:14Z }
 ---
 
 # Bolt 1-1-3 ステップ計画 - 受け入れテスト・E2E の雛形と CI
@@ -83,7 +83,7 @@ IT1 の計画のデモ項目から、次の 3 点を直しました。業務の�
   - [x] 3.1 共用タブレットの寸法で稼働の確認を開くテストを書き、失敗を確かめる
   - [x] 3.2 `e2eTest` と `installBrowsers` のタスクを作り、成功させる
 - [x] 4. CI のワークフローを作る
-- [?] 5. CI の確認と記録（人の承認待ち）
+- [x] 5. CI の確認と記録（2026-12-25 に承認）
   - [x] 5.1 確認用のブランチ `ci/bolt-1-1-3` を push し、全ジョブが成功することを確かめる
   - [x] 5.2 失敗するシナリオを足して push し、CI が失敗することを確かめる
   - [x] 5.3 確認用のブランチを削除し、開発戦略にコマンドを足して、結果をこの文書に書く
