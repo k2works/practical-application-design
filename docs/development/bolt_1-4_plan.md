@@ -121,5 +121,6 @@ sources:
 | 環境変数 `ACCOUNTING_INITIAL_PASSWORDS_KEIRI` を渡した起動 | `keiri` には渡した値が使われ、ログに出ない。渡さない `sekinin` には、`dev` なのでランダムな値が作られた |
 | 8 文字未満の値を渡した起動 | 起動が失敗する |
 | ER 図 | 17 の表（移行の履歴を含む）の図が出る |
+| [CI](https://github.com/k2works/practical-application-design/actions/runs/51747782551) | 5 ジョブとも成功。「PostgreSQL の検証」は、1 回目はライブラリの取得先の回数制限（429）で失敗し、再実行で成功した |
 
 パスワードが違うとログインできないことの確認は、ログインを作る 2-2 で行います。
