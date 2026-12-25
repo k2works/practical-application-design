@@ -1,6 +1,8 @@
 # Docs Update Log
 
 ## 2026-12-25
+* **Update**: [IT1 の計画](/development/iteration_plan-1.md)に、日程、対象範囲の設計、設計との整合性の確認を追加（claude-code/claude-opus-5-6）
+* **Creation**: [Bolt 1-3 のステップ計画](/development/bolt_1-3_plan.md)と結果、[Bolt 1-4 のステップ計画](/development/bolt_1-4_plan.md)を作成（claude-code/claude-opus-5-6）
 * **Creation**: [Bolt 1-2 のステップ計画](/development/bolt_1-2_plan.md)と結果を作成。[データモデル設計](/design/data-model.md) 7.6 のマイグレーションの版番号の重複を修正（claude-code/claude-opus-5-6）
 * **Creation**: Phase 1 の[リリース計画](/development/release_plan.md)と [IT1 の Bolt 計画](/development/iteration_plan-1.md)を作成（2026-12-25 に開発者が承認）（claude-code/claude-opus-5-6）
 * **Creation**: [開発戦略](/development/development_strategy.md)（案）と [Bolt 1-1 のステップ計画](/development/bolt_1-1_plan.md)を、`case-1/take-1` と同じ構成で作成（claude-code/claude-opus-5-6）
