@@ -4,6 +4,7 @@ import com.example.salesmanagement.product.domain.温度帯;
 import com.example.salesmanagement.shared.商品コード;
 import com.example.salesmanagement.stock.domain.ロットの鍵;
 import com.example.salesmanagement.stock.domain.ロット番号;
+import com.example.salesmanagement.stock.domain.ロットの現況;
 import com.example.salesmanagement.stock.domain.保管場所;
 import com.example.salesmanagement.stock.domain.在庫の一覧;
 import com.example.salesmanagement.stock.domain.在庫の絞り込み;
@@ -13,6 +14,7 @@ import com.example.salesmanagement.stock.domain.在庫照会リポジトリ;
 import com.example.salesmanagement.stock.domain.冷凍在庫の推移;
 import com.example.salesmanagement.stock.domain.期限;
 import java.time.LocalDate;
+import java.util.Optional;
 import org.springframework.stereotype.Repository;
 
 /**
@@ -34,6 +36,12 @@ public class 在庫照会データソース implements 在庫照会リポジト�
                 条件.商品().map(商品コード::値).orElse(null), 条件.場所().map(保管場所::コード).orElse(null),
                 条件.期限の上限(今日).orElse(null));
         return new 在庫の一覧(mapper.探す(検索).stream().map(在庫照会データソース::行).toList());
+    }
+
+    @Override
+    public Optional<ロットの現況> ロットの現況(ロットの鍵 ロット) {
+        return mapper.ロットを探す(ロット.商品().値(), ロット.ロット().値()).stream().findFirst()
+                .map(行 -> new ロットの現況(行.期限(), 行.残数()));
     }
 
     @Override

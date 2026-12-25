@@ -68,6 +68,14 @@ public class 商品企画画面 {
         return 結果(番号, 失敗, model);
     }
 
+    @PostMapping("/{number}/store-evaluation")
+    public String 店舗の評価を残す(@PathVariable("number") String 番号, @RequestParam("memo") String メモ,
+            Model model, RedirectAttributes 次の画面) {
+        Optional<String> 失敗 = 試す(() -> 記録.店舗評価を記録する(番号, メモ));
+        次の画面.addFlashAttribute("message", "店舗の評価を記録しました");
+        return 結果(番号, 失敗, model);
+    }
+
     @PostMapping("/{number}/reject")
     public String 見送る(@PathVariable("number") String 番号, @RequestParam("reason") String 理由,
             Model model, RedirectAttributes 次の画面) {
@@ -95,8 +103,9 @@ public class 商品企画画面 {
         return 詳細へ + 番号;
     }
 
-    private static String 載せる(Model model, 商品企画 企画) {
+    private String 載せる(Model model, 商品企画 企画) {
         model.addAttribute("plan", 企画);
+        model.addAttribute("lots", 照会.ロット(企画.番号().値()));
         return 詳細の画面;
     }
 

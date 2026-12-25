@@ -27,7 +27,7 @@
   </select>
 
   <select id="試作を探す" resultType="com.example.salesmanagement.productplan.datasource.企画試作の行">
-    SELECT p."企画番号" AS "企画番号", t."メモ" AS "メモ", t."原価見込み" AS "原価見込み"
+    SELECT p."企画番号" AS "企画番号", t."種別" AS "種別", t."メモ" AS "メモ", t."原価見込み" AS "原価見込み"
     FROM "企画試作データ" t JOIN "商品企画データ" p ON p."ID" = t."企画ID"
     <if test="企画番号 != null">WHERE p."企画番号" = #{企画番号}</if>
     ORDER BY t."ID"
@@ -41,8 +41,8 @@
   </select>
 
   <insert id="試作を登録する">
-    INSERT INTO "企画試作データ" ("企画ID", "メモ", "原価見込み", "作成者", "更新者")
-    SELECT p."ID", #{行.メモ}, #{行.原価見込み}, #{操作者}, #{操作者}
+    INSERT INTO "企画試作データ" ("企画ID", "種別", "メモ", "原価見込み", "作成者", "更新者")
+    SELECT p."ID", #{行.種別}, #{行.メモ}, #{行.原価見込み}, #{操作者}, #{操作者}
     FROM "商品企画データ" p WHERE p."企画番号" = #{行.企画番号}
   </insert>
 

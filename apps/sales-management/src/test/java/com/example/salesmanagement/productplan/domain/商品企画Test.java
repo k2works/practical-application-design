@@ -70,6 +70,15 @@ class 商品企画Test {
     }
 
     @Test
+    void 店舗の評価は_種別が店舗評価で_原価を持たず_試作評価へ進める() {
+        試作の記録 評価 = 試作の記録.店舗評価("店頭で評判がよい");
+
+        assertThat(評価.種別()).isEqualTo(評価の種別.店舗評価);
+        assertThat(評価.原価見込み().円()).isZero();
+        assertThat(企画().試作を記録する(評価).状態()).isEqualTo(企画の状態.試作評価);
+    }
+
+    @Test
     void 原価の見込みが負なら_記録できない() {
         金額 負 = new 金額(-1);
         assertThatThrownBy(() -> new 試作の記録("メモ", 負))

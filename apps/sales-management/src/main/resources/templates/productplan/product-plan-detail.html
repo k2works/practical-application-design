@@ -30,17 +30,41 @@
       <tr><th>状態</th><td th:text="${plan.状態()}"></td></tr>
       <tr th:if="${!plan.理由().isEmpty()}"><th>理由</th><td th:text="${plan.理由()}"></td></tr>
     </table>
+    <h2>紐づいたロット</h2>
+    <p th:if="${lots.件数() == 0}">ロットはまだ紐づいていません。<a th:href="@{/stock/inventory}">在庫照会</a>の行から紐づけられます</p>
+    <table th:if="${lots.件数() > 0}" id="lots">
+      <thead><tr><th>商品コード</th><th>ロット</th><th>期限</th><th>残数</th></tr></thead>
+      <tbody>
+        <tr th:each="l : ${lots.ロット()}">
+          <td th:text="${l.ロット().商品().値()}"></td>
+          <td th:text="${l.ロット().ロット().値()}"></td>
+          <td th:text="${l.期限()}"></td>
+          <td class="num" th:text="${l.残数()}"></td>
+        </tr>
+      </tbody>
+    </table>
     <h2>試作の記録</h2>
     <p th:if="${plan.試作().件数() == 0}">試作はまだありません。<a th:href="@{/prototypes}">試作の記録</a>から残せます</p>
     <table th:if="${plan.試作().件数() > 0}">
-      <thead><tr><th>メモ</th><th>原価の見込み（円）</th></tr></thead>
+      <thead><tr><th>種別</th><th>メモ</th><th>原価の見込み（円）</th></tr></thead>
       <tbody>
         <tr th:each="t : ${plan.試作().記録()}">
+          <td th:text="${t.種別()}"></td>
           <td th:text="${t.メモ()}"></td>
           <td class="num" th:text="${t.原価見込み().円()}"></td>
         </tr>
       </tbody>
     </table>
+    <form th:if="${plan.状態().進められる(T(com.example.salesmanagement.productplan.domain.企画の状態).試作評価)}"
+          th:action="@{/product-plans/{n}/store-evaluation(n=${plan.番号().値()})}" method="post">
+      <fieldset>
+        <legend>店舗の評価を残す</legend>
+        <label>評価のメモ（店舗の様子を聞いて）
+          <textarea name="memo" rows="2" maxlength="500" required></textarea>
+        </label>
+        <button type="submit">評価を残す</button>
+      </fieldset>
+    </form>
     <form th:if="${plan.状態().進められる(T(com.example.salesmanagement.productplan.domain.企画の状態).採用)}"
           th:action="@{/product-plans/{n}/adopt(n=${plan.番号().値()})}" method="post">
       <fieldset>

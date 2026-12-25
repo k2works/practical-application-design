@@ -83,6 +83,18 @@ class 在庫照会画面Test {
     }
 
     @Test
+    void 商品企画を使える利用者には_行ごとに企画へ紐づける入口を出す() throws Exception {
+        String 場所 = 場所を作る();
+        String 商品 = 商品(温度帯.冷凍);
+        入荷する(商品, "LOT-P1", 4, 9, 場所);
+
+        String 本文 = mockMvc.perform(get(画面).param("location", 場所))
+                .andReturn().getResponse().getContentAsString();
+
+        assertThat(本文).contains("/product-plans/lot-link?product=" + 商品 + "&amp;lot=LOT-P1");
+    }
+
+    @Test
     void US34_6a_温度帯で絞り込める() throws Exception {
         String 場所 = 場所を作る();
         入荷する(商品(温度帯.冷凍), "LOT-F9", 5, 5, 場所);

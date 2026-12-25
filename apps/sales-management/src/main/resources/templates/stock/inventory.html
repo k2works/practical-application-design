@@ -55,9 +55,10 @@
 
     <h2>在庫</h2>
     <p th:if="${inventory.空() and error == null}">該当する在庫はありません</p>
-    <table th:unless="${inventory.空()}">
+    <table th:unless="${inventory.空()}"
+           th:with="canPlan=${!@menu.項目().?[#this.パス() == '/product-plans'].isEmpty()}">
       <thead>
-        <tr><th>商品名</th><th>商品コード</th><th>ロット</th><th>保管場所</th><th>温度帯</th><th>区分</th><th>期限</th><th>残日数</th><th>残数</th></tr>
+        <tr><th>商品名</th><th>商品コード</th><th>ロット</th><th>保管場所</th><th>温度帯</th><th>区分</th><th>期限</th><th>残日数</th><th>残数</th><th th:if="${canPlan}">企画</th></tr>
       </thead>
       <tbody>
         <tr th:each="r : ${inventory.行()}" th:classappend="${r.期限切れ(today)} ? 'expired'">
@@ -70,6 +71,7 @@
           <td><span th:text="${r.期限().日()}">2030-04-06</span><span th:if="${r.期限切れ(today)}">（期限切れ）</span></td>
           <td class="num" th:text="${r.残日数(today)}">5</td>
           <td class="num" th:text="${r.残数()}">10</td>
+          <td th:if="${canPlan}"><a th:href="@{/product-plans/lot-link(product=${r.ロット().商品().値()},lot=${r.ロット().ロット().値()})}">企画へ</a></td>
         </tr>
       </tbody>
     </table>

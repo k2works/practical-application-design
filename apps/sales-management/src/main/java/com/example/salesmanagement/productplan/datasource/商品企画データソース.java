@@ -6,6 +6,7 @@ import com.example.salesmanagement.productplan.domain.商品企画;
 import com.example.salesmanagement.productplan.domain.商品企画の一覧;
 import com.example.salesmanagement.productplan.domain.商品企画リポジトリ;
 import com.example.salesmanagement.productplan.domain.試作の記録;
+import com.example.salesmanagement.productplan.domain.評価の種別;
 import com.example.salesmanagement.productplan.domain.試作の記録の一覧;
 import com.example.salesmanagement.shared.採番;
 import com.example.salesmanagement.shared.操作者の提供;
@@ -69,7 +70,7 @@ public class 商品企画データソース implements 商品企画リポジト�
 
     @Override
     public void 試作を記録する(企画番号 番号, 試作の記録 記録) {
-        mapper.試作を登録する(new 企画試作の行(番号.値(), 記録.メモ(), 記録.原価見込み().円()), 操作者.ログインID());
+        mapper.試作を登録する(new 企画試作の行(番号.値(), 記録.種別().name(), 記録.メモ(), 記録.原価見込み().円()), 操作者.ログインID());
     }
 
     @Override
@@ -83,7 +84,7 @@ public class 商品企画データソース implements 商品企画リポジト�
 
     private static 商品企画 組み立てる(企画の行 行, 履歴 履歴) {
         試作の記録の一覧 試作 = new 試作の記録の一覧(履歴.試作().stream()
-                .map(試作の行 -> new 試作の記録(試作の行.メモ(), new 金額(試作の行.原価見込み()))).toList());
+                .map(試作の行 -> new 試作の記録(評価の種別.valueOf(試作の行.種別()), 試作の行.メモ(), new 金額(試作の行.原価見込み()))).toList());
         企画の状態 状態 = 状態を導く(履歴, 試作);
         String 理由 = 履歴.判断().stream().map(企画判断の行::理由).filter(文 -> 文 != null && !文.isBlank())
                 .reduce((前, 後) -> 後).orElse("");

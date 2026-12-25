@@ -138,6 +138,7 @@ class DatabasePermissionTest {
                 Map.entry("商品企画データ", "[append-only]"),
                 Map.entry("企画試作データ", "[append-only]"),
                 Map.entry("企画判断データ", "[append-only]"),
+                Map.entry("企画ロット紐づけデータ", "[append-only]"),
                 Map.entry("期限閾値マスタ", ""),
                 Map.entry("期限通知データ", "[append-only]"),
                 Map.entry("期限通知の既読データ", "[append-only]"));

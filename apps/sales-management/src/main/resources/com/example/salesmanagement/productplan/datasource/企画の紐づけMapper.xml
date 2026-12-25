@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.salesmanagement.productplan.datasource.企画の紐づけMapper">
+
+  <select id="紐づけの件数" resultType="int">
+    SELECT COUNT(*)
+    FROM "企画ロット紐づけデータ" k
+    JOIN "商品企画データ" p ON p."ID" = k."企画ID"
+    WHERE p."企画番号" = #{企画番号} AND k."商品コード" = #{商品コード} AND k."ロット番号" = #{ロット番号}
+  </select>
+
+  <insert id="ロットを紐づける">
+    INSERT INTO "企画ロット紐づけデータ" ("企画ID", "商品コード", "ロット番号", "作成者", "更新者")
+    SELECT p."ID", #{商品コード}, #{ロット番号}, #{操作者}, #{操作者}
+    FROM "商品企画データ" p WHERE p."企画番号" = #{企画番号}
+  </insert>
+
+  <select id="紐づいたロットを探す" resultType="com.example.salesmanagement.productplan.datasource.紐づいたロットの行">
+    SELECT k."商品コード" AS "商品コード", k."ロット番号" AS "ロット番号"
+    FROM "企画ロット紐づけデータ" k
+    JOIN "商品企画データ" p ON p."ID" = k."企画ID"
+    WHERE p."企画番号" = #{企画番号}
+    ORDER BY k."ID"
+  </select>
+</mapper>

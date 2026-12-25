@@ -102,6 +102,28 @@ class 商品企画画面Test {
     }
 
     @Test
+    void 店舗の評価を残すと_種別つきで詳細に出る_試作評価になる() throws Exception {
+        String 詳細 = 起こす("評価の企画-" + UUID.randomUUID());
+
+        mockMvc.perform(post(詳細 + "/store-evaluation").with(csrf()).param("memo", "常連に評判がよい"))
+                .andExpect(status().is3xxRedirection());
+
+        mockMvc.perform(get(詳細))
+                .andExpect(content().string(Matchers.containsString("店舗評価")))
+                .andExpect(content().string(Matchers.containsString("常連に評判がよい")))
+                .andExpect(content().string(Matchers.containsString("試作評価")));
+    }
+
+    @Test
+    void 店舗の評価のメモが空なら_メッセージで断る() throws Exception {
+        String 詳細 = 起こす("評価の誤り-" + UUID.randomUUID());
+
+        mockMvc.perform(post(詳細 + "/store-evaluation").with(csrf()).param("memo", " "))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("メモがありません")));
+    }
+
+    @Test
     void 見送ると_理由が出る() throws Exception {
         String 詳細 = 起こす("見送りの企画-" + UUID.randomUUID());
 

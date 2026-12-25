@@ -61,6 +61,8 @@ final class 画面の権限 {
             post("/product-plans", 操作.商品企画),
             post("/product-plans/*/adopt", 操作.商品企画),
             post("/product-plans/*/reject", 操作.商品企画),
+            post("/product-plans/*/store-evaluation", 操作.商品企画),
+            post("/product-plans/*/lots", 操作.商品企画),
             get("/prototypes", 操作.試作の記録),
             post("/prototypes/*", 操作.試作の記録),
             get("/stock/stocktakes/**", 操作.棚卸),

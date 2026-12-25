@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ロットを企画へ紐づける - B 社 販売管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/menu.css}">
+  <style>
+    body { font-family: sans-serif; margin: 0; padding-left: 1rem; padding-right: 1rem; }
+    input, select, textarea, button { min-height: 3rem; font-size: 1.125rem; box-sizing: border-box; max-width: 100%; }
+    textarea { width: 100%; }
+    label { display: block; margin-bottom: 0.75rem; }
+    .error { color: #a40000; font-weight: bold; }
+    .message { color: #14532d; font-weight: bold; }
+    table { border-collapse: collapse; margin-bottom: 1.5rem; }
+    th, td { border: 1px solid #888; padding: 0.5rem; text-align: left; }
+    td.num { text-align: right; }
+    fieldset { margin-bottom: 1.5rem; }
+  </style></head>
+<body>
+  <header th:replace="~{security/menu :: menu}"></header>
+  <main>
+    <h1>ロットを企画へ紐づける</h1>
+    <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
+    <p>ロット <strong th:text="${input.lot()}"></strong>（商品コード <span th:text="${input.product()}"></span>）を、使う企画に紐づけます。同じロットを複数の企画に紐づけられます。</p>
+    <p th:if="${#lists.isEmpty(plans)}">紐づけられる企画がありません。先に<a th:href="@{/product-plans}">企画を起こして</a>ください</p>
+    <form th:each="p : ${plans}" th:action="@{/product-plans/{n}/lots(n=${p.番号().値()})}" method="post">
+      <input type="hidden" name="product" th:value="${input.product()}">
+      <input type="hidden" name="lot" th:value="${input.lot()}">
+      <p><span th:text="${p.名称()}"></span>（<span th:text="${p.番号().値()}"></span>・<span th:text="${p.状態()}"></span>）
+        <button type="submit">この企画に紐づける</button></p>
+    </form>
+    <p><a th:href="@{/stock/inventory}">在庫照会へ戻る</a></p>
+  </main>
+</body>
+</html>

@@ -20,6 +20,16 @@
     HAVING <include refid="com.example.salesmanagement.stock.datasource.引当Mapper.残数の式"/> > 0
     ORDER BY l."期限", l."商品コード", l."ロット番号"
   </select>
+  <!-- 1 つのロット。残数が 0 でも返す（企画に紐づけたロットの、いまの様子を見るため）。 -->
+  <select id="ロットを探す" resultType="com.example.salesmanagement.stock.datasource.在庫の取得行">
+    SELECT l."商品コード" AS "商品コード", l."ロット番号" AS "ロット番号", l."ロケーションコード" AS "ロケーションコード",
+      CAST(l."温度帯" AS VARCHAR(10)) AS "温度帯", l."在庫区分" AS "在庫区分", l."期限" AS "期限",
+      <include refid="com.example.salesmanagement.stock.datasource.引当Mapper.残数の式"/> AS "残数"
+    FROM "在庫ロット" l
+    LEFT JOIN "入出庫履歴データ" h ON h."在庫ロットID" = l."ID"
+    WHERE l."商品コード" = #{商品コード} AND l."ロット番号" = #{ロット番号}
+    GROUP BY l."ID", l."商品コード", l."ロット番号", l."ロケーションコード", l."温度帯", l."在庫区分", l."期限"
+  </select>
   <!-- 冷凍のロットの、指定の時刻より前の履歴だけで、残数の式を足す。式は引当 Mapper の 1 か所のもの。 -->
   <select id="冷凍の残数の合計" resultType="java.lang.Integer">
     SELECT <include refid="com.example.salesmanagement.stock.datasource.引当Mapper.残数の式"/>
