@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.unauthenticated;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 
 import com.example.productionmanagement.database.ProductionDatabase;
@@ -52,6 +53,13 @@ class ログインTest {
         登録する("login-active", "有効", encoder.encode(PASSWORD));
         登録する("login-stopped", "停止", encoder.encode(PASSWORD));
         登録する("login-unset", "有効", "!");
+    }
+
+    @Test
+    void 許していない環境では画面に何も入力しておかない() throws Exception {
+        String 画面 = mvc.perform(get("/login")).andReturn().getResponse().getContentAsString();
+
+        assertThat(画面).contains("id=\"password\"").doesNotContain("value=\"admin\"", ProductionDatabase.ADMIN_PASSWORD);
     }
 
     @Test

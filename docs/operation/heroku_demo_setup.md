@@ -4,7 +4,7 @@ title: "Heroku デモ環境セットアップ手順書"
 description: "C 社 生産管理システムのデモ環境を Heroku に作り、配備し、確かめ、止める手順。"
 tags: [operation, heroku, demo]
 status: draft
-generated: { by: claude-code/2.1.352, at: 2026-12-25T11:10:15Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-25T11:22:50Z }
 ---
 
 # Heroku デモ環境セットアップ手順書
@@ -25,7 +25,7 @@ generated: { by: claude-code/2.1.352, at: 2026-12-25T11:10:15Z }
 | Config Vars | `SPRING_PROFILES_ACTIVE`、`PRODMGMT_INITIAL_PASSWORD_ADMIN`、`JAVA_TOOL_OPTIONS`、`DEMO_REVISION` |
 | 費用 | Eco の定額（アカウントの全 Eco dyno に共通）。時間の枠も共通 |
 
-> **注意**：URL は誰でも開けます。本物の取引先、従業員、取引のデータを入れないでください。連続の失敗でロックする機能は 2-1 で作ります。それまでは、初期パスワードを短い値に変えないでください。
+> **注意**：URL は誰でも開けて、入力済みの値のまま**誰でも管理者としてログインできます**。本物の取引先、従業員、取引のデータを入れないでください。
 
 ## 1. 前提条件
 
@@ -51,7 +51,7 @@ heroku container:login
 npx gulp deploy:demo:setup
 ```
 
-初期パスワードは画面に出ません。必要なときに、権限のある人が読みます。ログイン ID は `admin` です。
+ログインの画面には、ログイン ID（`admin`）と初期パスワードを入力してあります。値だけが必要なときは、権限のある人が次で読みます。
 
 ```powershell
 heroku config:get PRODMGMT_INITIAL_PASSWORD_ADMIN -a c-production-management-demo
@@ -74,7 +74,7 @@ npx gulp deploy:demo:status
 | 確かめること | 期待する結果 |
 | :--- | :--- |
 | 稼働の確認 | `200` と `"status":"UP"` |
-| ログイン | `/masters/products` を開くと `/login` に移り、`admin` でログインできる |
+| ログイン | `/masters/products` を開くと `/login` に移り、入力済みの値のまま `admin` でログインできる |
 | 製品の登録 | 登録すると、製品コードが付いて一覧に出る |
 | ログ（`deploy:demo:logs`） | R14、R15（メモリ不足）が出ていない |
 
