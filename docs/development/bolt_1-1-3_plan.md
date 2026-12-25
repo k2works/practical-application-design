@@ -14,12 +14,12 @@ sources:
   - id: development-strategy
     resource: /development/development_strategy.md
     title: "開発戦略"
-generated: { by: claude-code/2.1.352, at: 2026-12-25T07:29:28Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-25T07:51:12Z }
 ---
 
 # Bolt 1-1-3 ステップ計画 - 受け入れテスト・E2E の雛形と CI
 
-**承認待ちです。** 承認をいただくまで、実装しません。
+2026-12-25 に、シナリオの文、CI の案、「判断してほしい点」の提案を含めて、人が承認しました。
 
 ## ゴール
 
@@ -42,51 +42,10 @@ generated: { by: claude-code/2.1.352, at: 2026-12-25T07:29:28Z }
 
 ## シナリオの文（合意の対象）
 
-置き場所は `src/test/resources/features/` です。実装したら、ファイルを正とします。
+次のファイルを正とします。
 
-### 受注から納品までの一周
-
-```gherkin
-# language: ja
-@demo-IT1 @wip
-機能: 月次依頼の製品を、受注から納品まで一周する
-
-  背景:
-    前提 生産管理課の利用者がログインしている
-    かつ プレス加工製品「ブラケット A」を登録している
-    かつ 「ブラケット A」100 個の月次依頼を受注として登録している
-
-  @US-36 @US-01 @US-06 @US-13 @US-14 @US-15 @US-17 @US-22 @US-23 @US-26 @US-29 @US-31
-  シナリオ: 不足分を生産して納品する
-    もし 不足数 100 個のロットを作り、対象週の計画を確定する
-    かつ プレス加工、組付、仕上の実績を順に 100 個で登録する
-    かつ 検査で 100 個を合格にする
-    ならば 製品在庫は 100 個である
-    かつ 受注明細は「引当済」である
-    もし 出荷を指示し、納品実績を登録する
-    ならば 製品在庫は 0 個である
-    かつ 受注明細は「納品済」である
-
-  @US-22
-  シナリオ: 実績の応答が届かなくても二重に記録しない
-    前提 不足数 100 個のロットを作り、対象週の計画を確定している
-    かつ プレス加工の実績を 100 個で登録したが、応答が端末に届かなかった
-    もし 同じ内容をもう一度送る
-    ならば プレス加工の実績は 1 件だけ記録されている
-```
-
-### ログイン
-
-```gherkin
-# language: ja
-@demo-IT1 @wip
-機能: ログインした人だけが使える
-
-  @US-36
-  シナリオ: ログインしないと使えない
-    もし ログインせずに受注の画面を開く
-    ならば ログインの画面が表示される
-```
+- [受注から納品までの一周](../../apps/production-management/src/test/resources/features/受注から納品までの一周.feature)
+- [ログイン](../../apps/production-management/src/test/resources/features/ログイン.feature)
 
 IT1 の計画のデモ項目から、次の 3 点を直しました。業務の内容は同じです。
 
@@ -94,9 +53,9 @@ IT1 の計画のデモ項目から、次の 3 点を直しました。業務の�
 - 「在庫が 100 個になり、明細が引当済になる」のような 2 つの確認を、1 行ずつに分けた。
 - 計画の確定に要る US-14・15 のタグを足した。
 
-## CI の案（承認の対象）
+## CI の構成
 
-ファイルは `.github/workflows/production-management-ci.yml` です。
+[production-management-ci.yml](../../.github/workflows/production-management-ci.yml) を正とします。
 
 | ジョブ | 内容 |
 | :--- | :--- |
@@ -109,138 +68,53 @@ IT1 の計画のデモ項目から、次の 3 点を直しました。業務の�
 - 権限は読み取りだけで、秘密情報は使いません。外部の Action は、コミットの SHA で固定します。
 - テスト戦略 第 12 章は段階の順に実行する図ですが、4 つのジョブを並行に動かします。待ち時間が短く、どれが失敗してもマージしない点は同じです。
 
-```yaml
-name: Production Management CI
-
-on:
-  push:
-    paths:
-      - 'apps/production-management/**'
-      - '.github/workflows/production-management-ci.yml'
-  pull_request:
-    paths:
-      - 'apps/production-management/**'
-      - '.github/workflows/production-management-ci.yml'
-
-permissions:
-  contents: read
-
-concurrency:
-  group: production-management-ci-${{ github.ref }}
-  cancel-in-progress: true
-
-env:
-  # 日本語のクラス名とフィーチャーファイル名を扱う。
-  LANG: C.UTF-8
-  LC_ALL: C.UTF-8
-
-defaults:
-  run:
-    working-directory: apps/production-management
-
-jobs:
-  check:
-    name: テストと静的解析
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: temurin
-          java-version: '25'
-          cache: gradle
-      - run: ./gradlew check --no-daemon
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
-        with:
-          name: test-reports
-          path: |
-            apps/production-management/build/reports/
-            apps/production-management/build/test-results/
-
-  e2e:
-    name: E2E
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: temurin
-          java-version: '25'
-          cache: gradle
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('apps/production-management/gradle/libs.versions.toml') }}
-      - run: ./gradlew installBrowsers -PwithDeps --no-daemon
-      - run: ./gradlew e2eTest --no-daemon
-
-  docs:
-    name: 設計ドキュメントの生成
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: temurin
-          java-version: '25'
-          cache: gradle
-      - run: ./gradlew jigReports schemaSpy --no-daemon
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: design-documents
-          path: |
-            apps/production-management/build/jig/
-            apps/production-management/build/schemaspy/
-          if-no-files-found: error
-
-  vulnerabilities:
-    name: 依存の脆弱性の検査
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: temurin
-          java-version: '25'
-          cache: gradle
-      - run: ./gradlew dependencies --configuration runtimeClasspath --write-locks --no-daemon
-      - uses: google/osv-scanner-action/osv-scanner-action@b063649de1d90608953d3544d68935524358a428 # v2.8.1
-        with:
-          scan-args: |-
-            --lockfile=apps/production-management/gradle.lockfile
-```
-
 ## ステップ
 
 記号は `[ ]` 未着手、`[-]` 進行中、`[?]` 承認待ち、`[x]` 完了、`[S]` スキップです。
 
-- [ ] 1. 依存の追加
-  - [ ] 1.1 Web と Actuator の starter、Cucumber 8.1.0、JUnit Platform Suite、Playwright for Java 1.66.1 を足す
-  - [ ] 1.2 Java 25 と JUnit 6 で動くことを確かめる
-- [ ] 2. 受け入れテスト
-  - [ ] 2.1 稼働の確認のシナリオを書き、ステップ定義がなくて失敗することを確かめる（Red）
-  - [ ] 2.2 ステップ定義を作り、アプリケーション用の DB 利用者で動かして成功させる（Green）
-  - [ ] 2.3 デモ項目のシナリオを `@wip` で置く。`acceptanceWip` では失敗し、`check` では除かれることを確かめる
-- [ ] 3. E2E
-  - [ ] 3.1 共用タブレットの寸法で稼働の確認を開くテストを書き、失敗を確かめる
-  - [ ] 3.2 `e2eTest` と `installBrowsers` のタスクを作り、成功させる
-- [ ] 4. CI のワークフローを作る
-- [ ] 5. CI の確認と記録
-  - [ ] 5.1 確認用のブランチ `ci/bolt-1-1-3` を push し、全ジョブが成功することを確かめる
-  - [ ] 5.2 失敗するシナリオを足して push し、CI が失敗することを確かめる
-  - [ ] 5.3 確認用のブランチを削除し、開発戦略にコマンドを足して、結果をこの文書に書く
+- [x] 1. 依存の追加
+  - [x] 1.1 Web と Actuator の starter、Cucumber 8.1.0、JUnit Platform Suite、Playwright for Java 1.66.1 を足す
+  - [x] 1.2 Java 25 と JUnit 6 で動くことを確かめる
+- [x] 2. 受け入れテスト
+  - [x] 2.1 稼働の確認のシナリオを書き、ステップ定義がなくて失敗することを確かめる（Red）
+  - [x] 2.2 ステップ定義を作り、アプリケーション用の DB 利用者で動かして成功させる（Green）
+  - [x] 2.3 デモ項目のシナリオを `@wip` で置く。`acceptanceWip` では失敗し、`check` では除かれることを確かめる
+- [x] 3. E2E
+  - [x] 3.1 共用タブレットの寸法で稼働の確認を開くテストを書き、失敗を確かめる
+  - [x] 3.2 `e2eTest` と `installBrowsers` のタスクを作り、成功させる
+- [x] 4. CI のワークフローを作る
+- [?] 5. CI の確認と記録（人の承認待ち）
+  - [x] 5.1 確認用のブランチ `ci/bolt-1-1-3` を push し、全ジョブが成功することを確かめる
+  - [x] 5.2 失敗するシナリオを足して push し、CI が失敗することを確かめる
+  - [x] 5.3 確認用のブランチを削除し、開発戦略にコマンドを足して、結果をこの文書に書く
 
 ## 完了の判定
 
-- [ ] `./gradlew check` と `./gradlew e2eTest` が成功する（Docker が必要）
-- [ ] CI の全ジョブが成功する
-- [ ] 失敗するシナリオを push すると、CI が失敗する
-- [ ] JIG と SchemaSpy の成果物を、CI から取り出せる
+- [x] `./gradlew check` と `./gradlew e2eTest` が成功する（Docker が必要）
+- [x] CI の全ジョブが成功する
+- [x] 失敗するシナリオを push すると、CI が失敗する
+- [x] JIG と SchemaSpy の成果物を、CI から取り出せる
+
+## 結果（2026-12-25 実施）
+
+| 確認 | 結果 |
+| :--- | :--- |
+| Cucumber 8.1.0、Playwright 1.66.1 | Java 25 と JUnit 6 で動く（Windows と Linux） |
+| 受け入れテスト | ステップ定義がないと失敗し、足すと成功した |
+| `acceptanceWip` | デモ項目の 3 本が、ステップ定義がなくて失敗する。`check` では除かれる |
+| ブラウザの E2E | 成功。稼働の確認を閉じると失敗する |
+| CI の全ジョブ | 成功（確認用ブランチ、約 2 分） |
+| 失敗するシナリオの push | 「テストと静的解析」が失敗した |
+| CI の成果物 | JIG の HTML と、SchemaSpy の図を取り出せた |
+| 脆弱性の検査 | 指摘なし。Tomcat は 11.0.30 で、先に分かっていた脆弱性の修正を含む |
+| SonarQube | Quality Gate は合格。Bug、Vulnerability、Code Smell は 0 件。Security Hotspot が 1 件残る（「判断してほしい点」の 2） |
+
+確認用ブランチは削除しました。
+
+**計画との違い**
+
+- ブラウザの E2E は、最初から成功しました。外に出す範囲を先に決めていたためです。代わりに、稼働の確認を閉じると失敗することを確かめました。
+- Playwright は、既定では使わないブラウザまで自動で取得します。`e2eTest` では止め、取得を `installBrowsers`（Chromium だけ）に限りました。
 
 ## 判断してほしい点
 

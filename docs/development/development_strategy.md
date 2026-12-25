@@ -14,7 +14,7 @@ sources:
   - id: coding-guide
     resource: /reference/コーディングとテストガイド_AI-DLC版.md
     title: "コーディングとテストガイド（AI-DLC 版）"
-generated: { by: claude-code/2.1.352, at: 2026-12-25T07:21:46Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-25T07:51:12Z }
 ---
 
 # 開発戦略 - C 社 生産管理システム Phase 1（MVP）
@@ -54,12 +54,15 @@ Bolt はイテレーション（2 週間）で束ねます。デモ項目は `it
 
 ## コマンド
 
-`apps/production-management/` で実行します。使えるようになった Bolt で追記します。`test`・`check`・`schemaSpy` は、Docker が動いている必要があります。
+`apps/production-management/` で実行します。使えるようになった Bolt で追記します。`installBrowsers` と `jigReports` のほかは、Docker が動いている必要があります。
 
 | コマンド | 内容 |
 | :--- | :--- |
 | `./gradlew test` | テストとカバレッジのレポート |
 | `./gradlew check` | テストと静的解析（Checkstyle、PMD、SpotBugs）。コミットの前に成功させる |
+| `./gradlew acceptanceWip` | 未完成（`@wip`）の受け入れシナリオだけを実行する。失敗する間は、次に作るものを示す |
+| `./gradlew installBrowsers` | E2E 用のブラウザ（Chromium）を取得する（最初の 1 回と、Playwright の版を上げたとき） |
+| `./gradlew e2eTest` | ブラウザの E2E |
 | `./gradlew schemaSpy` | ER 図と表の説明の生成（`build/schemaspy/`）。使い捨ての DB を作り、終わると片付ける |
 | `./gradlew jigReports` | 用語集とドメインモデルの生成（`build/jig/`） |
 

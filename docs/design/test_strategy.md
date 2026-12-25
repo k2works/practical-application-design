@@ -4,7 +4,7 @@ title: "テスト戦略 - C 社 生産管理システム"
 description: "C 社 生産管理システム Phase 1 のテスト戦略。ドメインモデルを厚くする設計に合わせたピラミッド型を選び、テストレベルの責務、受入条件からのトレーサビリティ、DB の追記のみ制約と同時実行、アーキテクチャの依存の検査、E2E、カバレッジ目標、CI での実行を定める。"
 tags: [design, test-strategy, tdd]
 status: draft
-generated: { by: claude-code/2.1.352, at: 2026-12-25T06:38:13Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-25T07:51:12Z }
 sources:
   - id: user-story
     resource: /requirements/user_story.md
@@ -390,7 +390,7 @@ endif
 | 失敗したとき | 先に進めない。不安定なテスト（実行のたびに結果が変わる）は、見つけたらすぐ原因を直すか、隔離して期限付きで直す |
 | 実行時間 | 第 2 章の目標を超えたら、速度の改善をバックログに積む |
 
-具体の CI の構成は `operating-cicd` で作成します。
+上の図は、失敗を見る順の考え方です。実際の CI は、テストと静的解析、E2E、設計ドキュメントの生成、脆弱性の検査の 4 つのジョブを並行に動かし、どれが失敗してもマージしません。構成は [production-management-ci.yml](../../.github/workflows/production-management-ci.yml) を正とします。
 
 ## 13. ツール
 

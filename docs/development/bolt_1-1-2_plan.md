@@ -17,7 +17,7 @@ sources:
   - id: test-strategy
     resource: /design/test_strategy.md
     title: "テスト戦略"
-generated: { by: claude-code/2.1.352, at: 2026-12-25T07:25:12Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-25T07:51:12Z }
 ---
 
 # Bolt 1-1-2 ステップ計画 - DB の利用者の分離と追記のみの保護
@@ -92,7 +92,7 @@ generated: { by: claude-code/2.1.352, at: 2026-12-25T07:25:12Z }
   - [x] 3.2 空の DB に移行が通り、2 回目も成功して権限が変わらない
   - [x] 3.3 作成日時の既定値が、日本時間で入る
 - [x] 4. SchemaSpy で、3 つの表の図と説明を生成する（`./gradlew schemaSpy`。事例 1 と同じ構成）
-- [?] 5. 完了の確認と記録（人の承認待ち）
+- [x] 5. 完了の確認と記録
   - [x] 5.1 印を 1 つ外すと、テストが失敗することを確かめて戻す
   - [x] 5.2 データモデル設計（9.1、9.2、9.6）と開発戦略を直し、結果をこの文書に書く
 
