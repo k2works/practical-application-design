@@ -1,6 +1,8 @@
 # Docs Update Log
 
 ## 2026-12-25
+* **Update**: [IT1 Bolt 計画](/development/iteration_plan-1.md) に日程、設計の図、着手前の確認を足し、設計文書との整合を検証して食い違いを直した（承認待ち、claude-code/2.1.352）
+* **Creation**: [Bolt 1-1-2 ステップ計画](/development/bolt_1-1-2_plan.md) を作成（承認待ち、claude-code/2.1.352）
 * **Creation**: [開発戦略](/development/development_strategy.md) 、[IT1 Bolt 計画](/development/iteration_plan-1.md)、[Bolt 1-1-1 ステップ計画](/development/bolt_1-1-1_plan.md) を作成し、開発文書の構成を事例 1 に合わせた（2026-12-25 に計画を承認、claude-code/2.1.352）
 * **Creation**: [リリース計画](/development/release_plan.md) を作成。Phase 1 の 39 ストーリーを 8 Unit・30 Bolt に分け、日程・削る順・リスク・着手前に決めることを定めた（2026-12-25 に計画を承認、claude-code/2.1.352）
 * **Update**: [ユーザーストーリー](/requirements/user_story.md) の US-11・26・32・39 の受入条件を、承認を得て設計の決定に合わせて追補（claude-code/2.1.352）
