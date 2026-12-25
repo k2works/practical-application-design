@@ -39,6 +39,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.LockSupport;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -224,7 +225,7 @@ class PostgresExpiryNotificationTest {
                 SecurityContextHolder.setContext(認証);
                 取引.executeWithoutResult(状態 -> 通知履歴.閾値を押さえて読む());
             });
-            TimeUnit.MILLISECONDS.sleep(500);
+            ロック待ちが始まるまで待つ();
             assertThat(後.isDone()).as("先がコミットするまで、後は待つ").isFalse();
             手放す.countDown();
             先.get(30, TimeUnit.SECONDS);
@@ -281,17 +282,32 @@ class PostgresExpiryNotificationTest {
                 SecurityContextHolder.setContext(認証);
                 return 取引.execute(状態 -> 後の書き込み.get());
             });
-            TimeUnit.MILLISECONDS.sleep(500);
+            ロック待ちが始まるまで待つ();
             先がコミットする.countDown();
             assertThat(先.get(30, TimeUnit.SECONDS)).isTrue();
             return 後.get(30, TimeUnit.SECONDS);
         }
     }
 
+    /** 後の取引が、先の取引のロックを待ち始めたことを、DB の待ち状況で確かめる（固定の時間は待たない）。 */
+    private void ロック待ちが始まるまで待つ() {
+        long 期限 = System.nanoTime() + TimeUnit.SECONDS.toNanos(30);
+        boolean 待っている = false;
+        while (!待っている && System.nanoTime() < 期限) {
+            Integer 件数 = jdbc.queryForObject(
+                    "SELECT COUNT(*) FROM pg_stat_activity "
+                            + "WHERE wait_event_type = 'Lock' AND datname = current_database()",
+                    Integer.class);
+            待っている = 件数 != null && 件数 > 0;
+            LockSupport.parkNanos(TimeUnit.MILLISECONDS.toNanos(20));
+        }
+        assertThat(待っている).as("後の取引が、ロックを待ち始めた").isTrue();
+    }
+
     private static void 待つ(CountDownLatch 合図) {
         try {
             合図.await(30, TimeUnit.SECONDS);
-        } catch (InterruptedException 割り込み) {
+        } catch (InterruptedException _) {
             Thread.currentThread().interrupt();
         }
     }
