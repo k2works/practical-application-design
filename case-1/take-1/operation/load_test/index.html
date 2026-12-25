@@ -6683,6 +6683,41 @@
   
   
     <li class="md-nav__item">
+      <a href="../../development/bolt_100-1_plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bolt 100-1 計画
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../development/bolt_87-1_plan/" class="md-nav__link">
         
   
@@ -10702,6 +10737,41 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/021-audit-write-uses-dedicated-connection-pool/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR-021 監査の書き込みは専用の接続プールで行う
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -13617,7 +13687,7 @@
 <li>1 人が、ログインのあと、「在庫の照会」「期限の通知」「引当の画面」「引当の確定（1 個）」を 10 回ずつ繰り返します。30 人が同時に始めます（要求は、全体で 1200 件）。</li>
 <li>結果は、標準出力に出ます。要求の種類ごとに、件数・中央値・95 パーセンタイル・最大・失敗の数です。</li>
 <li>失敗した要求が 1 件でもあれば、テストは失敗します。</li>
-<li>接続の数を変えて比べるときは、環境変数 <code>SALES_MEASURE_POOL</code>（既定は 60）を変えます。</li>
+<li>接続の数を変えて比べるときは、環境変数 <code>SALES_MEASURE_POOL</code>（既定は 10。本番の既定と同じ）を変えます。</li>
 </ul>
 <h2 id="_3">結果の読み方<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
 <table>
@@ -13646,7 +13716,7 @@
 <table>
 <thead>
 <tr>
-<th style="text-align: left;">接続の数（アプリの <code>SALES_DB_POOL_SIZE</code>。既定は 10。計測のテストは <code>SALES_MEASURE_POOL</code> で 60 にしている）</th>
+<th style="text-align: left;">接続の数（アプリの <code>SALES_DB_POOL_SIZE</code>。既定は 10。計測のテストは <code>SALES_MEASURE_POOL</code>、既定は 10）</th>
 <th style="text-align: left;">失敗</th>
 <th style="text-align: left;">在庫の照会（95%）</th>
 <th style="text-align: left;">期限の通知（95%）</th>
@@ -13656,12 +13726,20 @@
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;">10（既定）</td>
+<td style="text-align: left;">10（既定。ADR-021 の前）</td>
 <td style="text-align: left;">あり（30 秒待って、接続を取れずに失敗）</td>
 <td style="text-align: left;">—</td>
 <td style="text-align: left;">—</td>
 <td style="text-align: left;">—</td>
 <td style="text-align: left;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;">10（既定。ADR-021 の後。2026-12-25）</td>
+<td style="text-align: left;">0 件</td>
+<td style="text-align: left;">500 ms</td>
+<td style="text-align: left;">252 ms</td>
+<td style="text-align: left;">393 ms</td>
+<td style="text-align: left;">中央値 389 ms / 95% 827 ms / 最大 1370 ms</td>
 </tr>
 <tr>
 <td style="text-align: left;">60（2 回の実行の範囲）</td>
@@ -13678,8 +13756,9 @@
 </ul>
 <h2 id="_4">判断の材料<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
 <ul>
+<li><strong>（ADR-021 で直しました）</strong> 以前は、接続の数が足りないと詰まりました。監査の書き込みは、いまは専用の小さなプール（<code>sales.audit.pool-size</code>、既定 3）で行うので、業務の接続の数を「同時の書き込みの 2 倍」にしなくても、行き詰まりません。以下は、直す前の知見です。</li>
 <li><strong>接続の数が足りないと、詰まります。</strong> 引当などの書き込みは、業務の接続を持ったまま、コミットの後に、監査の記録のための別の接続を取ります（監査は、別の取引で書く設計。NFR-A-21）。同時に動く書き込みの 2 倍の接続がないと、全員が 1 本目を持ったまま、2 本目を待って、行き詰まります。接続の数 10（既定）では、同時 10 件の書き込みで起きうる状態です（非機能要件のピーク 15 人でも、起きうる）。</li>
-<li>目安は、<strong>同時に動く要求の数 × 2</strong>。環境変数 <code>SALES_DB_POOL_SIZE</code> で変えられます（既定は 10 のまま）。1 タスクあたり 30〜60 が目安です。タスクを 2 つにするときは、DB（RDS）の最大接続数が、合計の接続数（タスク数 × 接続の数）より大きいことを確かめます。</li>
+<li>直す前の目安は、<strong>同時に動く要求の数 × 2</strong>。直した後は、業務の接続の数は、同時に動く要求の数で足りる。DB の最大接続数には、タスクごとに監査の 3 本を足す。環境変数 <code>SALES_DB_POOL_SIZE</code> で変えられます（既定は 10 のまま）。1 タスクあたり 30〜60 が目安です。タスクを 2 つにするときは、DB（RDS）の最大接続数が、合計の接続数（タスク数 × 接続の数）より大きいことを確かめます。</li>
 <li>照会は、同時 30 人でも、95 パーセンタイルが 300 ms 以内で、DB の複数 AZ・タスク 2 つに<strong>しなくても、処理の量は足ります</strong>。複数 AZ は、処理の量ではなく、障害時の可用性（NFR-A）で決める判断です。</li>
 <li>引当の確定は、同じロットに集まるため、95 パーセンタイルが約 0.9 秒でした。実際の運用では、同時に同じロットを引き当てることは少ないので、許容できるかを、専務と決めます。</li>
 </ul>
