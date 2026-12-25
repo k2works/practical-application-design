@@ -28,11 +28,19 @@ repositories {
 dependencies {
     implementation(platform(SpringBootPlugin.BOM_COORDINATES))
     implementation(libs.spring.boot.starter)
+    implementation(libs.spring.boot.starter.webmvc)
+    implementation(libs.spring.boot.starter.actuator)
     implementation(libs.mybatis.spring.boot.starter)
     runtimeOnly(libs.postgresql)
 
     testImplementation(libs.spring.boot.starter.test)
     testImplementation(libs.archunit.junit5)
+    testImplementation(platform(libs.cucumber.bom))
+    testImplementation(libs.cucumber.java)
+    testImplementation(libs.cucumber.spring)
+    testImplementation(libs.cucumber.junit.platform.engine)
+    testImplementation(libs.junit.platform.suite)
+    testImplementation(libs.playwright)
     testImplementation(libs.flyway.core)
     testImplementation(libs.spring.boot.testcontainers)
     testImplementation(libs.testcontainers.postgresql)
@@ -54,9 +62,20 @@ tasks.withType<Test>().configureEach {
     useJUnitPlatform()
 }
 
-// test は Java だけで動く。PostgreSQL に固有の検証（権限、制約）は、Docker を使う postgresTest で行う。
+// test は Java だけで動く。PostgreSQL に固有の検証（権限、制約）は Docker を使う postgresTest、
+// ブラウザを使う検証は e2eTest で行う。
+// 未完成の受け入れシナリオには @wip を付け、junit-platform.properties で check と CI から除く。
 tasks.test {
-    useJUnitPlatform { excludeTags("postgres") }
+    useJUnitPlatform { excludeTags("postgres", "e2e") }
+}
+
+tasks.register<Test>("acceptanceWip") {
+    group = "verification"
+    description = "未完成（@wip）の受け入れシナリオだけを実行する。失敗する間は、次に作るものを示す"
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    include("**/AcceptanceTest.class")
+    systemProperty("cucumber.filter.tags", "@wip")
 }
 
 val postgresTest = tasks.register<Test>("postgresTest") {
@@ -64,8 +83,33 @@ val postgresTest = tasks.register<Test>("postgresTest") {
     description = "PostgreSQL のコンテナで、DB に固有の振る舞いを検証する（Docker が必要）"
     testClassesDirs = sourceSets.test.get().output.classesDirs
     classpath = sourceSets.test.get().runtimeClasspath
-    useJUnitPlatform { includeTags("postgres") }
+    useJUnitPlatform {
+        includeTags("postgres")
+        // 受け入れテストのスイートは test で実行する。空のスイートは失敗になるため除く。
+        excludeEngines("junit-platform-suite")
+    }
     shouldRunAfter(tasks.test)
+}
+
+val e2eTest = tasks.register<Test>("e2eTest") {
+    group = "verification"
+    description = "ブラウザで画面を操作して検証する（H2 を使う。Docker は不要）"
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    useJUnitPlatform {
+        includeTags("e2e")
+        excludeEngines("junit-platform-suite")
+    }
+    shouldRunAfter(tasks.test)
+}
+
+// ブラウザの取得。Linux の CI では -PwithDeps を付けて、OS のライブラリも入れる。
+tasks.register<JavaExec>("installBrowsers") {
+    group = "verification"
+    description = "Playwright のブラウザ（Chromium、WebKit）を取得する"
+    classpath = sourceSets.test.get().runtimeClasspath
+    mainClass = "com.microsoft.playwright.CLI"
+    args = listOfNotNull("install", "--with-deps".takeIf { project.hasProperty("withDeps") }, "chromium", "webkit")
 }
 
 tasks.bootRun {
@@ -100,6 +144,11 @@ tasks.withType<Pmd>().configureEach {
     classpath = files(classpath, jrtFs)
 }
 
+// CI の脆弱性の検査は、実行時の依存の一覧（--write-locks で出力する）を使う。
+configurations.runtimeClasspath {
+    resolutionStrategy.activateDependencyLocking()
+}
+
 tasks.named<Pmd>("pmdTest") {
     ruleSetFiles = files("config/pmd/ruleset-test.xml")
 }
@@ -130,7 +179,7 @@ pitest {
     targetClasses = listOf("com.example.accounting.*.domain.*", "com.example.accounting.shared.*")
     targetTests = listOf("com.example.accounting.*")
     failWhenNoMutations = false
-    excludedGroups = listOf("postgres")
+    excludedGroups = listOf("postgres", "e2e")
     timestampedReports = false
 }
 
