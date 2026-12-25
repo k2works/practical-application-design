@@ -4,6 +4,7 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.Map;
+import java.util.stream.Stream;
 import org.flywaydb.core.Flyway;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.testcontainers.postgresql.PostgreSQLContainer;
@@ -30,10 +31,13 @@ public final class ProductionDatabase {
     private ProductionDatabase() {
     }
 
-    public static void migrate() {
+    /** 手元の起動のように、テスト以外で使うデータも入れるときは、その場所を足す。 */
+    public static void migrate(String... 足す場所) {
+        String[] 場所 = Stream.concat(Stream.of("classpath:db/migration", "classpath:db/callback"), Stream.of(足す場所))
+                .toArray(String[]::new);
         Flyway.configure()
                 .dataSource(CONTAINER.getJdbcUrl(), CONTAINER.getUsername(), CONTAINER.getPassword())
-                .locations("classpath:db/migration", "classpath:db/callback")
+                .locations(場所)
                 .placeholders(Map.of("appUser", APP_USER))
                 .load()
                 .migrate();
@@ -49,6 +53,10 @@ public final class ProductionDatabase {
                 "spring.datasource.url", CONTAINER.getJdbcUrl(),
                 "spring.datasource.username", APP_USER,
                 "spring.datasource.password", APP_PASSWORD,
+                // テストクラスごとの接続プールが残るので、小さくして、DB の接続数の上限に収める。
+                "spring.datasource.hikari.maximum-pool-size", "4",
+                "spring.datasource.hikari.minimum-idle", "0",
+                "spring.datasource.hikari.idle-timeout", "10000",
                 "prodmgmt.initial-password.admin", ADMIN_PASSWORD);
     }
 

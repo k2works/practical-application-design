@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.example.productionmanagement.database.ProductionDatabase;
 import com.example.productionmanagement.shared.採番;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -13,6 +14,8 @@ import java.util.concurrent.Executors;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -28,7 +31,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 class 採番Test {
 
     /** DB は共有なので、テストごとに別の採番を使う。 */
-    private final String コード = UUID.randomUUID().toString().substring(0, 20);
+    private final String コード = 別のコード();
 
     @Autowired
     private 採番 発番;
@@ -46,15 +49,39 @@ class 採番Test {
 
     @BeforeEach
     void 採番を定義する() {
+        採番を定義する(コード, "SEQUENTIAL");
+    }
+
+    private void 採番を定義する(String 採番コード, String 形式) {
         jdbcTemplate.update("""
                 INSERT INTO "採番マスタ" ("採番コード", "採番名", "プレフィックス", "採番形式", "桁数", "作成者", "更新者")
-                VALUES (?, 'テスト', 'TS', 'SEQUENTIAL', 2, 'test', 'test')""", コード);
+                VALUES (?, 'テスト', 'TS', ?, 2, 'test', 'test')""", 採番コード, 形式);
     }
 
     @Test
     void 接頭辞と桁をそろえた連番になる() {
         assertThat(発番.発番する(コード)).isEqualTo("TS-01");
         assertThat(発番.発番する(コード)).isEqualTo("TS-02");
+    }
+
+    @Test
+    void 月ごとの番号は年月が付き_月が変わると一に戻る() {
+        String 月ごと = 別のコード();
+        採番を定義する(月ごと, "MONTHLY");
+
+        assertThat(発番.発番する(月ごと, LocalDate.of(2027, 1, 4))).isEqualTo("TS-202701-01");
+        assertThat(発番.発番する(月ごと, LocalDate.of(2027, 1, 31))).isEqualTo("TS-202701-02");
+        assertThat(発番.発番する(月ごと, LocalDate.of(2027, 2, 1))).isEqualTo("TS-202702-01");
+        assertThat(発番.発番する(月ごと, LocalDate.of(2027, 1, 5))).isEqualTo("TS-202701-03");
+    }
+
+    @Test
+    void 日ごとの番号は年月日が付く() {
+        String 日ごと = 別のコード();
+        採番を定義する(日ごと, "DAILY");
+
+        assertThat(発番.発番する(日ごと, LocalDate.of(2027, 1, 4))).isEqualTo("TS-20270104-01");
+        assertThat(発番.発番する(日ごと, LocalDate.of(2027, 1, 5))).isEqualTo("TS-20270105-01");
     }
 
     @Test
@@ -82,15 +109,23 @@ class 採番Test {
         assertThat(発番.発番する(コード)).isEqualTo("TS-01");
     }
 
-    @Test
-    void 同時に発番しても重複しない() {
+    @ParameterizedTest
+    @ValueSource(strings = {"SEQUENTIAL", "MONTHLY"})
+    void 同時に発番しても重複しない(String 形式) {
+        String 同時に使う = 別のコード();
+        採番を定義する(同時に使う, 形式);
+        LocalDate 基準日 = LocalDate.of(2027, 1, 4);
         try (ExecutorService 四本 = Executors.newFixedThreadPool(4)) {
             Executor 操作者を引き継ぐ = new DelegatingSecurityContextExecutor(四本);
             List<CompletableFuture<String>> 依頼 = IntStream.range(0, 20)
-                    .mapToObj(番目 -> CompletableFuture.supplyAsync(() -> 発番.発番する(コード), 操作者を引き継ぐ))
+                    .mapToObj(番目 -> CompletableFuture.supplyAsync(() -> 発番.発番する(同時に使う, 基準日), 操作者を引き継ぐ))
                     .toList();
 
             assertThat(依頼.stream().map(CompletableFuture::join)).hasSize(20).doesNotHaveDuplicates();
         }
+    }
+
+    private static String 別のコード() {
+        return UUID.randomUUID().toString().substring(0, 20);
     }
 }

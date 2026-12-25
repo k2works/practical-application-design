@@ -61,7 +61,7 @@ class 遮断Test {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"/orders", "/api/v1/orders", "/actuator/env"})
+    @ValueSource(strings = {"/orders/unknown", "/api/v1/orders", "/actuator/env"})
     void 一覧にないURLはログインしていても拒否する(String パス) throws Exception {
         mvc.perform(get(パス).with(user("admin"))).andExpect(status().isForbidden());
         mvc.perform(post(パス).with(user("admin")).with(csrf())).andExpect(status().isForbidden());

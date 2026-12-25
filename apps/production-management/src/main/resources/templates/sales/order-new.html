@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>受注登録 - C 社 生産管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <header>
+    <a th:href="@{/}">ホーム</a>
+    <form th:action="@{/logout}" method="post">
+      <button type="submit">ログアウト</button>
+    </form>
+  </header>
+  <main class="narrow">
+    <h1>受注登録</h1>
+    <dl>
+      <dt>顧客</dt><dd th:text="|${customer.code} ${customer.name}|"></dd>
+      <dt>発注方式</dt><dd th:text="${customer.orderMethod}"></dd>
+      <dt>納期の決め方</dt><dd th:text="${customer.deliveryTerm}"></dd>
+      <dt>納品先</dt><dd th:text="${customer.destination}"></dd>
+    </dl>
+    <p><a th:href="@{/orders/new}">顧客を選び直す</a></p>
+    <p th:if="${error}" role="alert" th:text="${error}"></p>
+    <form th:action="@{/orders}" method="post">
+      <input type="hidden" name="customer" th:value="${customer.code}">
+      <label for="product">製品</label>
+      <select id="product" name="product" required autofocus>
+        <option value="">選んでください</option>
+        <option th:each="product : ${products}" th:value="${product.code}"
+            th:selected="${product.code == input.product}" th:text="|${product.code} ${product.name}|"></option>
+      </select>
+      <label for="quantity">数量（個）</label>
+      <input id="quantity" name="quantity" inputmode="numeric" th:value="${input.quantity}" required>
+      <label for="deliveryDate">納品指定日</label>
+      <input id="deliveryDate" name="deliveryDate" type="date" th:value="${input.deliveryDate}" required>
+      <button type="submit">登録</button>
+    </form>
+  </main>
+</body>
+</html>

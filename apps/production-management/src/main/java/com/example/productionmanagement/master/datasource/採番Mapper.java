@@ -1,5 +1,6 @@
 package com.example.productionmanagement.master.datasource;
 
+import java.time.LocalDate;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -8,5 +9,6 @@ import org.apache.ibatis.annotations.Param;
 @Mapper
 public interface 採番Mapper {
 
-    採番の行 番号を取る(@Param("コード") String 採番コード, @Param("操作者") String 操作者);
+    採番の行 番号を取る(@Param("コード") String 採番コード, @Param("基準日") LocalDate 基準日,
+            @Param("操作者") String 操作者);
 }

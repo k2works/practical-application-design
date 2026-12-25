@@ -13,6 +13,7 @@ public final class LocalApplication {
         // 手元は HTTPS ではないので、Cookie を平文でも送る。
         System.setProperty("server.servlet.session.cookie.secure", "false");
         System.setProperty("prodmgmt.login.prefill", "true");
+        ProductionDatabase.migrate("classpath:db/seed/demo");
         ProductionDatabase.properties().forEach(System::setProperty);
         new SpringApplicationBuilder(ProductionManagementApplication.class).run(args);
     }

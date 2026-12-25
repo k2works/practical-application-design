@@ -62,6 +62,9 @@ class DatabasePermissionTest {
         "DELETE FROM \"利用者マスタ\"",
         "DELETE FROM \"単位マスタ\"",
         "DELETE FROM \"品目マスタ\"",
+        "DELETE FROM \"取引先マスタ\"",
+        "DELETE FROM \"受注データ\"",
+        "DELETE FROM \"受注明細データ\"",
         "CREATE TABLE \"勝手な表\" (\"ID\" integer)",
         "ALTER TABLE \"採番マスタ\" ADD COLUMN \"勝手な列\" integer",
         "DELETE FROM flyway_schema_history"
@@ -99,17 +102,22 @@ class DatabasePermissionTest {
     /** 表を足したら、設計の一覧（データモデル 9.5）に合わせてここに足す。 */
     @Test
     void 表の権限の印が設計の一覧と一致する() throws SQLException {
-        assertThat(表ごとの印()).containsExactlyInAnyOrderEntriesOf(Map.of(
-                "単位マスタ", "[no-delete]",
-                "品目マスタ", "[no-delete]",
-                "変更履歴データ", "[append-only]",
-                "採番マスタ", "[no-delete]",
-                "採番履歴データ", "[no-delete]",
-                "部門マスタ", "",
-                "担当者マスタ", "[no-delete]",
-                "利用者マスタ", "[no-delete]",
-                "利用者役割", "",
-                "監査ログデータ", "[append-only]"));
+        assertThat(表ごとの印()).containsExactlyInAnyOrderEntriesOf(Map.ofEntries(
+                Map.entry("単位マスタ", "[no-delete]"),
+                Map.entry("品目マスタ", "[no-delete]"),
+                Map.entry("変更履歴データ", "[append-only]"),
+                Map.entry("採番マスタ", "[no-delete]"),
+                Map.entry("採番履歴データ", "[no-delete]"),
+                Map.entry("部門マスタ", ""),
+                Map.entry("担当者マスタ", "[no-delete]"),
+                Map.entry("利用者マスタ", "[no-delete]"),
+                Map.entry("利用者役割", ""),
+                Map.entry("監査ログデータ", "[append-only]"),
+                Map.entry("取引先マスタ", "[no-delete]"),
+                Map.entry("納品先マスタ", ""),
+                Map.entry("顧客マスタ", ""),
+                Map.entry("受注データ", "[no-delete]"),
+                Map.entry("受注明細データ", "[no-delete]")));
     }
 
     private Map<String, String> 表ごとの印() throws SQLException {

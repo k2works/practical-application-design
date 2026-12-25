@@ -8,16 +8,26 @@
   -->
   <select id="番号を取る" resultType="com.example.productionmanagement.master.datasource.採番の行"
       flushCache="true" useCache="false" affectData="true">
-    WITH "発番" AS (
+    WITH "定義" AS (
+      SELECT "採番コード", "プレフィックス", "桁数",
+             CASE "採番形式"
+               WHEN 'MONTHLY' THEN to_char(CAST(#{基準日,jdbcType=DATE} AS DATE), 'YYYYMM')
+               WHEN 'DAILY' THEN to_char(CAST(#{基準日,jdbcType=DATE} AS DATE), 'YYYYMMDD')
+               ELSE '-'
+             END AS "採番年月"
+      FROM "採番マスタ"
+      WHERE "採番コード" = #{コード}
+    ), "発番" AS (
       INSERT INTO "採番履歴データ" ("採番コード", "採番年月", "最終番号", "作成者", "更新者")
-      VALUES (#{コード}, '-', 1, #{操作者}, #{操作者})
+      SELECT "採番コード", "採番年月", 1, #{操作者}, #{操作者} FROM "定義"
       ON CONFLICT ("採番コード", "採番年月") DO UPDATE
         SET "最終番号" = "採番履歴データ"."最終番号" + 1,
             "更新者" = EXCLUDED."更新者",
             "更新日時" = CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo'
-      RETURNING "採番コード", "最終番号"
+      RETURNING "最終番号"
     )
-    SELECT m."プレフィックス", m."桁数", h."最終番号" AS "番号"
-    FROM "発番" h JOIN "採番マスタ" m ON m."採番コード" = h."採番コード"
+    SELECT m."プレフィックス", CASE m."採番年月" WHEN '-' THEN '' ELSE m."採番年月" END AS "区切り",
+           m."桁数", h."最終番号" AS "番号"
+    FROM "定義" m CROSS JOIN "発番" h
   </select>
 </mapper>

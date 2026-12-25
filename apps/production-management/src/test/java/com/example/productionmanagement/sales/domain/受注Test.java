@@ -1,0 +1,86 @@
+package com.example.productionmanagement.sales.domain;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import com.example.productionmanagement.master.domain.発注方式;
+import com.example.productionmanagement.master.domain.納品先;
+import com.example.productionmanagement.master.domain.納期条件区分;
+import com.example.productionmanagement.master.domain.製品コード;
+import com.example.productionmanagement.master.domain.顧客;
+import com.example.productionmanagement.master.domain.顧客コード;
+import com.example.productionmanagement.shared.業務ルール違反;
+import java.time.LocalDate;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
+
+/** 受注を登録できる条件（US-06）。 */
+class 受注Test {
+
+    private static final LocalDate 今日 = LocalDate.of(2027, 1, 4);
+    private static final 受注番号 番号 = new 受注番号("SO-202701-0001");
+
+    @Test
+    void 既定の納品先に届ける_受注済の明細が一行できる() {
+        受注 受注 = 登録する(顧客(new 納品先(2, "倉庫")), "2027-02-26");
+
+        assertThat(受注.番号()).isEqualTo(番号);
+        assertThat(受注.顧客コード()).isEqualTo(new 顧客コード("CUS-001"));
+        assertThat(受注.受注日()).isEqualTo(今日);
+        assertThat(受注.発注方式()).isEqualTo(発注方式.月次依頼);
+        assertThat(受注.明細().値()).containsExactly(new 受注明細(new 受注明細番号(番号, 1), new 製品コード("PROD-0001"),
+                new 受注数量(100), LocalDate.of(2027, 2, 26), 2, 受注明細状態.受注済));
+    }
+
+    @Test
+    void 納品指定日は今日から受け付ける() {
+        assertThat(登録する(顧客(new 納品先(1, "倉庫")), "2027-01-04").明細().値()).hasSize(1);
+    }
+
+    @Test
+    void 過去の納品指定日では登録できない() {
+        顧客 顧客 = 顧客(new 納品先(1, "倉庫"));
+
+        assertThatThrownBy(() -> 登録する(顧客, "2027-01-03"))
+                .isInstanceOf(業務ルール違反.class).hasMessage("納品指定日には、今日以降の日付を入力してください");
+    }
+
+    @Test
+    void 既定の納品先が決まっていない顧客では登録できない() {
+        顧客 顧客 = 顧客(納品先.未定);
+
+        assertThatThrownBy(() -> 登録する(顧客, "2027-02-26"))
+                .isInstanceOf(業務ルール違反.class).hasMessage("この顧客には、既定の納品先が登録されていません");
+    }
+
+    @ParameterizedTest
+    @CsvSource({"1, 1", "999999, 999999", "' 100 ', 100", "１００, 100"})
+    void 数量は一から九十九万九千九百九十九までの整数で入力する(String 入力, int 数) {
+        assertThat(受注数量.読む(入力)).isEqualTo(new 受注数量(数));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "0", "-1", "1.5", "1000000", "99999999999", "百"})
+    void 範囲外や整数でない数量は受け付けない(String 入力) {
+        assertThatThrownBy(() -> 受注数量.読む(入力))
+                .isInstanceOf(業務ルール違反.class).hasMessage("数量は、1〜999,999 の整数で入力してください");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "2027-02-30", "2027/02/26", "+12027-02-26"})
+    void 日付として読めない納品指定日は受け付けない(String 入力) {
+        assertThatThrownBy(() -> 納品指定日.読む(入力))
+                .isInstanceOf(業務ルール違反.class).hasMessage("納品指定日を入力してください");
+    }
+
+    private static 顧客 顧客(納品先 既定の納品先) {
+        return new 顧客(new 顧客コード("CUS-001"), "卸売 A 社", 発注方式.月次依頼, 納期条件区分.納品指定日, 既定の納品先);
+    }
+
+    private static 受注 登録する(顧客 顧客, String 希望の日) {
+        return 受注.登録する(番号, 顧客, 今日,
+                new 受注の内容(new 製品コード("PROD-0001"), new 受注数量(100), 納品指定日.読む(希望の日)));
+    }
+}

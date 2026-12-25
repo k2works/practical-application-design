@@ -2,10 +2,11 @@ package com.example.productionmanagement.master.datasource;
 
 import com.example.productionmanagement.shared.採番;
 import com.example.productionmanagement.shared.操作者の提供;
+import java.time.LocalDate;
 import java.util.Locale;
 import org.springframework.stereotype.Repository;
 
-/** 採番のデータソース。いまは、区切らない連番（SEQUENTIAL）だけを扱う。月ごと、日ごとの番号は、使う Bolt で足す。 */
+/** 採番のデータソース。 */
 @Repository
 public class 採番データソース implements 採番 {
 
@@ -19,8 +20,17 @@ public class 採番データソース implements 採番 {
 
     @Override
     public String 発番する(String 採番コード) {
-        採番の行 行 = mapper.番号を取る(採番コード, 操作者.ログインID());
-        String 桁をそろえる書式 = "%s-%0" + 行.桁数() + "d";
-        return String.format(Locale.ROOT, 桁をそろえる書式, 行.プレフィックス(), 行.番号());
+        return 番号の形にする(mapper.番号を取る(採番コード, null, 操作者.ログインID()));
+    }
+
+    @Override
+    public String 発番する(String 採番コード, LocalDate 基準日) {
+        return 番号の形にする(mapper.番号を取る(採番コード, 基準日, 操作者.ログインID()));
+    }
+
+    private static String 番号の形にする(採番の行 行) {
+        String 区切り = 行.区切り().isEmpty() ? "" : "-" + 行.区切り();
+        String 桁をそろえる書式 = "%s%s-%0" + 行.桁数() + "d";
+        return String.format(Locale.ROOT, 桁をそろえる書式, 行.プレフィックス(), 区切り, 行.番号());
     }
 }

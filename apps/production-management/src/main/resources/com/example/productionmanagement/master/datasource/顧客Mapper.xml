@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.productionmanagement.master.datasource.顧客Mapper">
+
+  <select id="顧客の一覧" resultType="com.example.productionmanagement.master.datasource.顧客の行">
+    SELECT t."取引先コード", t."取引先名", CAST(k."発注方式" AS VARCHAR) AS "発注方式",
+           CAST(k."納期条件区分" AS VARCHAR) AS "納期条件区分", n."納品先番号", n."納品先名"
+    FROM "顧客マスタ" k
+    JOIN "取引先マスタ" t ON t."取引先コード" = k."取引先コード"
+    LEFT JOIN "納品先マスタ" n ON n."取引先コード" = k."取引先コード" AND n."納品先番号" = k."既定納品先番号"
+    WHERE k."発注方式" = CAST(#{方式} AS "発注方式")
+    ORDER BY t."取引先コード"
+  </select>
+</mapper>
