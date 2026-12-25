@@ -1,9 +1,12 @@
 # 開発環境。Docker を使わず、メモリ上の H2 で起動する（ADR-009）。
 spring:
   datasource:
-    url: jdbc:h2:mem:accounting;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1
+    url: jdbc:h2:mem:accounting-${random.uuid};MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1
     username: sa
     password: ""
   flyway:
     enabled: true
     locations: classpath:db/migration,classpath:db/vendor/h2
+accounting:
+  # 開発環境では、初期パスワードが渡されなければ、起動のたびに作ってログに出す。
+  initial-passwords-random: true

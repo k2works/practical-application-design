@@ -31,6 +31,7 @@ dependencies {
     implementation(libs.spring.boot.starter.webmvc)
     implementation(libs.spring.boot.starter.actuator)
     implementation(libs.mybatis.spring.boot.starter)
+    implementation(libs.spring.security.crypto)
     runtimeOnly(libs.postgresql)
 
     // Spring Boot が選ぶ Tomcat 11.0.27 に、重大な脆弱性（GHSA-hjgg-fgrg-v37h）がある。修正版まで上げる。Spring Boot の更新で追い付いたら外す。
