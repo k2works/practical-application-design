@@ -203,7 +203,9 @@ pitest {
     pitestVersion = libs.versions.pitest.asProvider().get()
     junit5PluginVersion = libs.versions.pitest.junit5.get()
     targetClasses = listOf("com.example.accounting.*.domain.*", "com.example.accounting.shared.*")
-    targetTests = listOf("com.example.accounting.*")
+    // ドメインのテストだけで検査する。画面や Spring を起動するテストを含めると、終わるまでに時間がかかりすぎる。
+    targetTests = listOf("com.example.accounting.*.domain.*", "com.example.accounting.shared.*")
+    threads = 4
     failWhenNoMutations = false
     excludedGroups = listOf("postgres", "e2e")
     timestampedReports = false
