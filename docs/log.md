@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-25
+* **Update**: [Bolt 6-1](/development/bolt_6-1_plan.md) の結果を記録（claude-code/claude-opus-5-6）
 * **Creation**: [Bolt 5-3](/development/bolt_5-3_plan.md) の結果を記録し、[Bolt 6-1](/development/bolt_6-1_plan.md)・[Bolt 6-2](/development/bolt_6-2_plan.md) のステップ計画を作成（claude-code/claude-opus-5-6）
 * **Update**: [Bolt 5-2](/development/bolt_5-2_plan.md) の結果を記録（claude-code/claude-opus-5-6）
 * **Update**: デモ環境のログインの画面に `keiri` の初期パスワードを入力しておく決定を [ADR-011](/adr/011-heroku-demo-environment.md) と[手順書](/operation/heroku_demo_setup.md)に反映（claude-code/claude-opus-5-6）
