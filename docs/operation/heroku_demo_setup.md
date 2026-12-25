@@ -4,14 +4,14 @@ title: "Heroku デモ環境セットアップ手順書"
 description: "C 社 生産管理システムのデモ環境を Heroku に作り、配備し、確かめ、止める手順。"
 tags: [operation, heroku, demo]
 status: draft
-generated: { by: claude-code/2.1.352, at: 2026-12-25T10:42:08Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-25T11:10:15Z }
 ---
 
 # Heroku デモ環境セットアップ手順書
 
 決定と理由は [ADR-009](../adr/009-heroku-demo-environment.md) にあります。
 
-> **状態**：手順とタスクは用意済みです。**アプリはまだ作っていません。**
+> **状態**：2026-12-25 に作成し、配備しました。アプリの URL は、リポジトリの `README.md` の Demo バッジと `deploy:demo:status` で確かめます。
 
 ## 概要
 
@@ -77,6 +77,8 @@ npx gulp deploy:demo:status
 | ログイン | `/masters/products` を開くと `/login` に移り、`admin` でログインできる |
 | 製品の登録 | 登録すると、製品コードが付いて一覧に出る |
 | ログ（`deploy:demo:logs`） | R14、R15（メモリ不足）が出ていない |
+
+最初の配備（2026-12-25）では、稼働の確認、未ログインの遮断、誤ったパスワードの拒否、移行の成功を確かめました。メモリは起動の後で約 360 MB でした。`admin` でのログインと製品の登録は、手元の同じイメージでだけ確かめています。
 
 ## 5. 操作
 

@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-25
+* **Update**: デモ環境を配備し、[ADR-009](/adr/009-heroku-demo-environment.md) と [Bolt 1-2-1 ステップ計画](/development/bolt_1-2-1_plan.md) を承認済みに、[手順書](/operation/heroku_demo_setup.md) を実施済みにした（claude-code/2.1.352）
 * **Creation**: [ADR-009](/adr/009-heroku-demo-environment.md) と [Heroku デモ環境セットアップ手順書](/operation/heroku_demo_setup.md) を作成し、デモ環境の扱いを関連する設計に反映（アプリの作成は承認待ち、claude-code/2.1.352）
 * **Update**: [Bolt 1-2-1 ステップ計画](/development/bolt_1-2-1_plan.md) に実施の結果を記録し、[Bolt 1-1-4 ステップ計画](/development/bolt_1-1-4_plan.md) を承認済みにした（claude-code/2.1.352）
 * **Update**: [ドキュメントの入口](/index.md) に、公開時に生成する JIG と SchemaSpy へのリンクを足した（claude-code/2.1.352）

@@ -17,7 +17,7 @@ sources:
   - id: ui-design
     resource: /design/ui_design.md
     title: "UI 設計"
-generated: { by: claude-code/2.1.352, at: 2026-12-25T10:42:08Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-25T11:10:15Z }
 ---
 
 # Bolt 1-2-1 ステップ計画 - 製品の登録
@@ -98,7 +98,7 @@ SQL は [採番Mapper.xml](../../apps/production-management/src/main/resources/c
   - [x] 4.1 画面のテスト（表示、登録、誤りの理由、入力が残ること、未ログインの遮断）を書き、失敗を確認する
   - [x] 4.2 登録と一覧の画面を作る
   - [x] 4.3 デモ項目の「登録している」のステップ定義を足す。`@wip` は、一周が通る 1-6-2 まで外さない
-- [?] 5. 検査、CI、結果の記録（人の承認待ち）
+- [x] 5. 検査、CI、結果の記録（2026-12-25 に承認）
 
 ## 完了の判定
 

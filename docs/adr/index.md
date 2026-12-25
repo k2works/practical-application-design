@@ -14,6 +14,6 @@
 | [ADR-006](006-java-spring-boot-mybatis-postgresql.md) | Java 25・Spring Boot 4.x・MyBatis・PostgreSQL で構成し、Lombok と JPA は採らない | 提案中 |
 | [ADR-007](007-server-rendered-ui-with-island-components.md) | 画面はサーバー側描画の複数ページ構成とし、現場入力と計画編集だけ小さな「島」を持つ | 提案中 |
 | [ADR-008](008-aws-single-configuration-with-terraform.md) | インフラは AWS 東京の単一構成とし、Terraform で管理する | 提案中 |
-| [ADR-009](009-heroku-demo-environment.md) | 関係者が触るデモ環境は Heroku に作り、使い捨ての PostgreSQL を同じコンテナで動かす | 提案中 |
+| [ADR-009](009-heroku-demo-environment.md) | 関係者が触るデモ環境は Heroku に作り、使い捨ての PostgreSQL を同じコンテナで動かす | 承認済み |
 
 ADR の作成には `creating-adr` スキルを使用してください。

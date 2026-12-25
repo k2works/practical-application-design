@@ -17,7 +17,7 @@ sources:
   - id: architecture-frontend
     resource: /design/architecture_frontend.md
     title: "フロントエンドアーキテクチャ"
-generated: { by: claude-code/2.1.352, at: 2026-12-25T10:32:00Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-25T11:10:15Z }
 ---
 
 # Bolt 1-1-4 ステップ計画 - 利用者の表とログイン
@@ -48,7 +48,7 @@ generated: { by: claude-code/2.1.352, at: 2026-12-25T10:32:00Z }
 | ログインの画面と、空のホーム | 利用者の登録（2-2）、Bootstrap での作り込み |
 | 部門・担当者・利用者・利用者役割・監査ログの表 | 役割操作権限の表（2-3）、担当者の初期データ（1-4-1） |
 
-ロックがない間、総当たりを防げません。**2-1 が終わるまで、どの環境にも配備しません。**
+ロックがない間、総当たりを防げません。**2-1 が終わるまで、どの環境にも配備しません。** ただし Heroku のデモ環境は、開発者の承認により例外とします（2026-12-25、[ADR-009](../adr/009-heroku-demo-environment.md)）。
 
 ## スキーマ（承認の対象）
 

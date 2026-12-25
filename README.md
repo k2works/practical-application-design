@@ -5,6 +5,7 @@
 [![GitHub Pages (case-1/take-1)](https://img.shields.io/badge/GitHub%20Pages-case--1%2Ftake--1-lightgrey?logo=github)](https://k2works.github.io/practical-application-design/case-1/take-1/)
 [![GitHub Pages (case-2/take-1)](https://img.shields.io/badge/GitHub%20Pages-case--2%2Ftake--1-blue?logo=github)](https://k2works.github.io/practical-application-design/case-2/take-1/)
 [![GitHub Pages (case-3/take-1)](https://img.shields.io/badge/GitHub%20Pages-case--3%2Ftake--1-lightgrey?logo=github)](https://k2works.github.io/practical-application-design/case-3/take-1/)
+[![Demo (case-2/take-1)](https://img.shields.io/badge/Demo-case--2%2Ftake--1-430098?logo=heroku)](https://c-production-management-demo-5395fba0ae0c.herokuapp.com/)
 
 ## 概要
 
