@@ -1,9 +1,11 @@
 package com.example.salesmanagement.productplan.application;
 
+import com.example.salesmanagement.productplan.domain.企画の写真リポジトリ;
 import com.example.salesmanagement.productplan.domain.企画番号;
 import com.example.salesmanagement.productplan.domain.商品企画;
 import com.example.salesmanagement.productplan.domain.商品企画リポジトリ;
 import com.example.salesmanagement.productplan.domain.試作の記録;
+import com.example.salesmanagement.productplan.domain.試作の写真;
 import com.example.salesmanagement.shared.監査の記録;
 import com.example.salesmanagement.shared.監査操作;
 import com.example.salesmanagement.shared.記録の対象;
@@ -27,11 +29,13 @@ public class 商品企画の記録 {
     private final 商品企画リポジトリ 企画一覧;
     private final Clock 時計;
     private final 監査の記録 監査;
+    private final 企画の写真リポジトリ 写真一覧;
 
-    public 商品企画の記録(商品企画リポジトリ 企画一覧, Clock 時計, 監査の記録 監査) {
+    public 商品企画の記録(商品企画リポジトリ 企画一覧, Clock 時計, 監査の記録 監査, 企画の写真リポジトリ 写真一覧) {
         this.企画一覧 = 企画一覧;
         this.時計 = 時計;
         this.監査 = 監査;
+        this.写真一覧 = 写真一覧;
     }
 
     @Transactional
@@ -49,6 +53,17 @@ public class 商品企画の記録 {
         商品企画 進んだ = 進める(番号, 企画 -> 企画.試作を記録する(記録));
         企画一覧.試作を記録する(進んだ.番号(), 記録);
         監査.記録する(監査操作.登録, new 記録の対象(対象表, 番号), "試作を記録した（原価の見込み " + 原価見込み + " 円）");
+        return 進んだ;
+    }
+
+    /** 試作を、写真つきで記録する（同じ取引の中で）。写真は、直前の試作に添える。 */
+    @Transactional
+    public 商品企画 写真つきで試作を記録する(String 番号, 試作の記録 記録, 試作の写真 写真) {
+        商品企画 進んだ = 進める(番号, 企画 -> 企画.試作を記録する(記録));
+        企画一覧.試作を記録する(進んだ.番号(), 記録);
+        写真一覧.写真を残す(進んだ.番号(), 写真);
+        監査.記録する(監査操作.登録, new 記録の対象(対象表, 番号),
+                "試作を記録した（原価の見込み " + 記録.原価見込み().円() + " 円、写真 " + 写真.大きさ() + " バイト）");
         return 進んだ;
     }
 

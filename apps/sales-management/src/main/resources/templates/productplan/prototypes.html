@@ -24,7 +24,7 @@
     <p class="message" role="status" th:if="${message}" th:text="${message}"></p>
     <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
     <p th:if="${#lists.isEmpty(plans)}">試作できる企画はありません</p>
-    <form th:each="p : ${plans}" th:action="@{/prototypes/{n}(n=${p.番号().値()})}" method="post">
+    <form th:each="p : ${plans}" th:action="@{/prototypes/{n}(n=${p.番号().値()})}" method="post" enctype="multipart/form-data">
       <fieldset>
         <legend><span th:text="${p.名称()}"></span>（<span th:text="${p.番号().値()}"></span>・<span th:text="${p.状態()}"></span>）</legend>
         <label>試作のメモ
@@ -32,6 +32,9 @@
         </label>
         <label>原価の見込み（円）
           <input type="text" inputmode="numeric" name="cost" required>
+        </label>
+        <label>写真（JPEG か PNG、1 MB まで。なくてもよい）
+          <input type="file" name="photo" accept="image/jpeg,image/png">
         </label>
         <button type="submit">記録する</button>
       </fieldset>

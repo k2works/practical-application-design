@@ -2,9 +2,12 @@ package com.example.salesmanagement.productplan.presentation;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -14,6 +17,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
@@ -121,6 +125,47 @@ class 商品企画画面Test {
         mockMvc.perform(post(詳細 + "/store-evaluation").with(csrf()).param("memo", " "))
                 .andExpect(status().isOk())
                 .andExpect(content().string(Matchers.containsString("メモがありません")));
+    }
+
+    @Test
+    void 試作に写真を添えると_詳細に出て_画像として返る() throws Exception {
+        String 詳細 = 起こす("写真の企画-" + UUID.randomUUID());
+        String 番号 = 番号(詳細);
+        byte[] 写真 = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xE0, 9, 8, 7};
+
+        mockMvc.perform(multipart(試作 + "/" + 番号).file(new MockMultipartFile("photo", "a.jpg", "image/jpeg", 写真))
+                        .with(csrf()).param("memo", "写真つき").param("cost", "310"))
+                .andExpect(status().is3xxRedirection());
+
+        mockMvc.perform(get(詳細))
+                .andExpect(content().string(Matchers.containsString(詳細 + "/photos/1")));
+        byte[] 返り = mockMvc.perform(get(詳細 + "/photos/1"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Type", "image/jpeg"))
+                .andReturn().getResponse().getContentAsByteArray();
+        assertThat(返り).containsExactly(写真);
+    }
+
+    @Test
+    void 画像でない写真は_メッセージで断り_試作も記録しない() throws Exception {
+        String 詳細 = 起こす("写真の誤り-" + UUID.randomUUID());
+        String 番号 = 番号(詳細);
+
+        mockMvc.perform(multipart(試作 + "/" + 番号)
+                        .file(new MockMultipartFile("photo", "a.jpg", "image/jpeg", "文字".getBytes(UTF_8)))
+                        .with(csrf()).param("memo", "誤り").param("cost", "310"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("JPEG か PNG")));
+
+        mockMvc.perform(get(詳細)).andExpect(content().string(Matchers.containsString("試作はまだありません")));
+    }
+
+    @Test
+    void 写真の無い試作は_写真を返さない() throws Exception {
+        String 詳細 = 起こす("写真なし-" + UUID.randomUUID());
+        mockMvc.perform(post(試作 + "/" + 番号(詳細)).with(csrf()).param("memo", "メモ").param("cost", "1"));
+
+        mockMvc.perform(get(詳細 + "/photos/1")).andExpect(status().isNotFound());
     }
 
     @Test

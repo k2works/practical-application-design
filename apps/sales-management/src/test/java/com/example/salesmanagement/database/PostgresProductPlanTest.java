@@ -5,6 +5,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.example.salesmanagement.productplan.application.商品企画の記録;
 import com.example.salesmanagement.productplan.application.商品企画の照会;
 import com.example.salesmanagement.productplan.domain.企画の状態;
+import com.example.salesmanagement.productplan.domain.写真の種類;
+import com.example.salesmanagement.productplan.domain.試作の記録;
+import com.example.salesmanagement.productplan.domain.試作の写真;
+import com.example.salesmanagement.shared.金額;
 import com.example.salesmanagement.productplan.domain.商品企画;
 import com.example.salesmanagement.testsupport.同時に実行する;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -47,6 +51,20 @@ class PostgresProductPlanTest {
         記録.採用する(番号, "原価が収まる");
 
         assertThat(照会.探す(番号)).hasValueSatisfying(企画 -> assertThat(企画.状態()).isEqualTo(企画の状態.採用));
+    }
+
+    @Test
+    void 試作の写真を_bytea_に残して_そのまま読み出せる() {
+        String 番号 = 記録.起こす("写真の企画", "狙い", "店頭").番号().値();
+        byte[] 中身 = {(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A, 0, 1, 2, (byte) 255};
+
+        記録.写真つきで試作を記録する(番号, new 試作の記録("焼き色", new 金額(300)), 試作の写真.作る(中身));
+
+        assertThat(照会.写真(番号, 1)).hasValueSatisfying(写真 -> {
+            assertThat(写真.種類()).isEqualTo(写真の種類.PNG);
+            assertThat(写真.内容()).containsExactly(中身);
+        });
+        assertThat(照会.写真のある試作(番号).ある(1)).isTrue();
     }
 
     @Test

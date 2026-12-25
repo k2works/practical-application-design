@@ -45,6 +45,8 @@ import com.example.salesmanagement.shared.円未満の丸め方;
 import com.example.salesmanagement.shared.税区分;
 import com.example.salesmanagement.shared.税率区分;
 import com.example.salesmanagement.shared.販売単位;
+import com.example.salesmanagement.productplan.domain.試作の記録;
+import com.example.salesmanagement.productplan.domain.試作の写真;
 import com.example.salesmanagement.shared.金額;
 import com.example.salesmanagement.testsupport.販売の仕込み;
 import com.microsoft.playwright.Browser;
@@ -118,6 +120,12 @@ class マニュアルのキャプチャ {
 
     @Autowired
     private com.example.salesmanagement.stock.application.期限の確認 期限確認;
+
+    @Autowired
+    private com.example.salesmanagement.productplan.application.商品企画の記録 企画記録;
+
+    @Autowired
+    private com.example.salesmanagement.productplan.application.企画のロットの紐づけ 企画ロット;
 
     @Autowired
     private Clock 時計;
@@ -354,6 +362,45 @@ class マニュアルのキャプチャ {
             撮影(page, "/stock/expiry-thresholds", "16-expiry-thresholds.png");
         });
         撮れている("16-expiry-alerts.png", "16-expiry-thresholds.png");
+    }
+
+    @Test
+    void 商品企画の画面を撮る() throws Exception {
+        String 商品 = 商品を登録する("ロース（企画の見本・冷凍）", 温度帯.冷凍);
+        入荷を足す(商品, "LOT-企画-1", 8, 20, "FACTORY-COLD");
+        String 番号 = 企画を仕込む(商品);
+        撮る("senmu", page -> {
+            撮影(page, "/product-plans", "17-product-plans.png");
+            撮影(page, "/product-plans/" + 番号, "17-product-plan-detail.png");
+            撮影(page, "/prototypes", "17-prototypes.png");
+            撮影(page, "/product-plans/lot-link?product=" + 商品 + "&lot=LOT-企画-1", "17-lot-link.png");
+        });
+        撮れている("17-product-plans.png", "17-product-plan-detail.png", "17-prototypes.png", "17-lot-link.png");
+    }
+
+    /** 見本の企画。名称・狙いはダミーで、実在の商品や人の情報は使わない。 */
+    private String 企画を仕込む(String 商品) {
+        SecurityContextHolder.getContext().setAuthentication(
+                UsernamePasswordAuthenticationToken.authenticated("senmu", "n/a", List.of()));
+        try {
+            String 番号 = 企画記録.起こす("冷凍ハンバーグ（見本）", "在庫の冷凍肉を使い切る", "店頭・ギフト").番号().値();
+            企画記録.写真つきで試作を記録する(番号, new 試作の記録("焼き色はよい", new 金額(320)), 試作の写真.作る(見本の写真()));
+            企画記録.店舗評価を記録する(番号, "常連に評判がよい");
+            企画ロット.紐づける(番号, 商品, "LOT-企画-1");
+            企画記録.起こす("季節の惣菜セット（見本）", "夕方の売れ残りを減らす", "店頭");
+            String 見送り = 企画記録.起こす("大判のギフト箱（見本）", "ギフトの単価を上げる", "ギフト").番号().値();
+            企画記録.試作を記録する(見送り, "箱の強度が足りない", 900);
+            企画記録.見送る(見送り, "原価が合わない");
+            return 番号;
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+    }
+
+    /** 1 画素の PNG（見本）。 */
+    private static byte[] 見本の写真() {
+        return java.util.Base64.getDecoder().decode(
+                "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==");
     }
 
     private void 期限の確認を流す() {

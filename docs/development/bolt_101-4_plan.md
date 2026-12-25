@@ -4,7 +4,7 @@ title: "Bolt 101-4 計画 - 店舗の評価、ロットの紐づけ、試作の�
 description: "試作に種別（試作・店舗評価）を足し、S-18 からロットを企画へ紐づけ、試作に写真（JPEG・PNG、1 MB まで）を添える。表の追加と変更は承認ゲートの対象で、IT26 の終わりにまとめて承認を求める。"
 tags: [plan, bolt, it26, productplan, schema]
 status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-25T18:00:00Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-25T09:34:29Z }
 sources:
   - id: iteration-plan-26
     resource: /development/iteration_plan-26.md
@@ -36,7 +36,7 @@ sources:
 - [x] 2. 試作の種別（移行、ドメイン、データソース、画面）
 - [x] 3. 失敗するテスト：ロットの紐づけ（応用層、画面、認可）
 - [x] 4. ロットの紐づけ（移行、リポジトリ、応用層、画面、S-18 の入口）
-- [ ] 5. 失敗するテスト：写真（ドメインの検査、画面）
-- [ ] 6. 写真（移行、ドメイン、データソース、画面）
-- [ ] 7. E2E、マニュアル 17 章、設計書（domain-model、data-model、ui_design）
-- [ ] 8. `check postgresTest e2eTest` と Sonar
+- [x] 5. 失敗するテスト：写真（ドメインの検査、画面）
+- [x] 6. 写真（移行、ドメイン、データソース、画面）
+- [x] 7. E2E、マニュアル 17 章、設計書（domain-model、data-model、ui_design）
+- [x] 8. `check postgresTest e2eTest` と Sonar

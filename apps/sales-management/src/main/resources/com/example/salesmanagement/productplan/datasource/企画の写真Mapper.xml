@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.salesmanagement.productplan.datasource.企画の写真Mapper">
+
+  <insert id="写真を残す">
+    INSERT INTO "企画写真データ" ("企画ID", "試作の連番", "種類", "内容", "大きさ", "作成者", "更新者")
+    SELECT p."ID", (SELECT COUNT(*) FROM "企画試作データ" t WHERE t."企画ID" = p."ID"), #{種類}, #{内容},
+           OCTET_LENGTH(#{内容}), #{操作者}, #{操作者}
+    FROM "商品企画データ" p WHERE p."企画番号" = #{企画番号}
+  </insert>
+
+  <select id="種類を探す" resultType="string">
+    SELECT w."種類" FROM "企画写真データ" w JOIN "商品企画データ" p ON p."ID" = w."企画ID"
+    WHERE p."企画番号" = #{企画番号} AND w."試作の連番" = #{連番}
+  </select>
+
+  <select id="内容を探す" resultType="_byte[]">
+    SELECT w."内容" FROM "企画写真データ" w JOIN "商品企画データ" p ON p."ID" = w."企画ID"
+    WHERE p."企画番号" = #{企画番号} AND w."試作の連番" = #{連番}
+  </select>
+
+  <select id="連番を探す" resultType="int">
+    SELECT w."試作の連番" FROM "企画写真データ" w JOIN "商品企画データ" p ON p."ID" = w."企画ID"
+    WHERE p."企画番号" = #{企画番号} ORDER BY w."試作の連番"
+  </select>
+</mapper>

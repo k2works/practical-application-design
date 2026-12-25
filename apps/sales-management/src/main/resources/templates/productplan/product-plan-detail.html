@@ -46,12 +46,14 @@
     <h2>試作の記録</h2>
     <p th:if="${plan.試作().件数() == 0}">試作はまだありません。<a th:href="@{/prototypes}">試作の記録</a>から残せます</p>
     <table th:if="${plan.試作().件数() > 0}">
-      <thead><tr><th>種別</th><th>メモ</th><th>原価の見込み（円）</th></tr></thead>
+      <thead><tr><th>種別</th><th>メモ</th><th>原価の見込み（円）</th><th>写真</th></tr></thead>
       <tbody>
-        <tr th:each="t : ${plan.試作().記録()}">
+        <tr th:each="t, row : ${plan.試作().記録()}">
           <td th:text="${t.種別()}"></td>
           <td th:text="${t.メモ()}"></td>
           <td class="num" th:text="${t.原価見込み().円()}"></td>
+          <td><img th:if="${photos.ある(row.count)}" alt="試作の写真" width="160"
+                   th:src="@{/product-plans/{n}/photos/{i}(n=${plan.番号().値()},i=${row.count})}"></td>
         </tr>
       </tbody>
     </table>
