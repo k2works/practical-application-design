@@ -32,6 +32,6 @@ okf_version: "0.2"
 
 ## 補足
 
-- `strategy/` と `requirements/` は C 社 生産管理システム（令和 4 年度 事例 III）の分析成果物を配置済みです。`design/` は Phase 1 を中心に 10 件の設計ドキュメントを配置済みです（status: draft）。`development/` はリリース計画（status: draft）を配置済みです。`operation/` は現時点ではカテゴリ索引が中心です。
+- `strategy/` と `requirements/` は C 社 生産管理システム（令和 4 年度 事例 III）の分析成果物を配置済みです。`design/` は Phase 1 を中心に 10 件の設計ドキュメントを配置済みです（status: draft）。`development/` はリリース計画・開発戦略・IT1 の Bolt 計画（status: draft）を配置済みです。`operation/` は現時点ではカテゴリ索引が中心です。
 - `journal/` は作業ログ用の予約ディレクトリです。
 - `assets/` は MkDocs 用のスタイル・スクリプトを格納しています。

@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-25
+* **Creation**: [開発戦略](/development/development_strategy.md) 、[IT1 Bolt 計画](/development/iteration_plan-1.md)、[Bolt 1-1-1 ステップ計画](/development/bolt_1-1-1_plan.md) を作成し、開発文書の構成を事例 1 に合わせた（2026-12-25 に計画を承認、claude-code/2.1.352）
 * **Creation**: [リリース計画](/development/release_plan.md) を作成。Phase 1 の 39 ストーリーを 8 Unit・30 Bolt に分け、日程・削る順・リスク・着手前に決めることを定めた（2026-12-25 に計画を承認、claude-code/2.1.352）
 * **Update**: [ユーザーストーリー](/requirements/user_story.md) の US-11・26・32・39 の受入条件を、承認を得て設計の決定に合わせて追補（claude-code/2.1.352）
 * **Update**: [設計](/design/index.md) の 10 ドキュメントと [ADR](/adr/index.md) 005〜008 に、[設計レビュー](/review/design_review_20261225.md) の指摘（重要度「高」）と、人の決定 4 点（テストの DB を PostgreSQL に一本化、MVP に載せる部品の範囲、廃棄ロットの扱い、在庫を減らす時点）を反映（claude-code/2.1.352）
