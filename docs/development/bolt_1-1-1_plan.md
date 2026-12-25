@@ -14,7 +14,7 @@ sources:
   - id: tech-stack
     resource: /design/tech_stack.md
     title: "技術スタック選定"
-generated: { by: claude-code/2.1.352, at: 2026-12-25T06:53:24Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-25T06:57:28Z }
 ---
 
 # Bolt 1-1-1 ステップ計画 - ビルドとアーキテクチャテストの骨組み
@@ -32,10 +32,10 @@ generated: { by: claude-code/2.1.352, at: 2026-12-25T06:53:24Z }
 
 記号は `[ ]` 未着手、`[-]` 進行中、`[?]` 承認待ち、`[x]` 完了、`[S]` スキップです。
 
-- [-] 1. ビルドの骨組み
-  - [ ] 1.1 `apps/production-management/` に Gradle（Kotlin DSL）と Wrapper を作る。版は `gradle/libs.versions.toml` にまとめる
-  - [ ] 1.2 起動のテストを書いて失敗を確認し、起動クラスを作って成功させる
-  - [ ] 1.3 Checkstyle、PMD、SpotBugs、JaCoCo を組み込み、違反を検出することを確かめる
+- [?] 1. ビルドの骨組み
+  - [x] 1.1 `apps/production-management/` に Gradle（Kotlin DSL）と Wrapper を作る。版は `gradle/libs.versions.toml` にまとめる
+  - [x] 1.2 起動のテストを書いて失敗を確認し、起動クラスを作って成功させる
+  - [x] 1.3 Checkstyle、PMD、SpotBugs、JaCoCo を組み込み、違反を検出することを確かめる
 - [ ] 2. アーキテクチャテスト（Red → Green）
   - [ ] 2.1 違反する見本を作り、ドメインが他の層とフレームワークを参照しないことを検出する
   - [ ] 2.2 層の依存の向き、パッケージ間の依存（[バックエンド](../design/architecture_backend.md)の 6.3）、循環
@@ -51,7 +51,7 @@ generated: { by: claude-code/2.1.352, at: 2026-12-25T06:53:24Z }
 | :--- | :--- |
 | Java | 25（手元は 25.0.1） |
 | Gradle（Wrapper） | 9.9.4 |
-| Spring Boot | 4.2.0（4.2.1 が公開済み。ステップ 1 で決める） |
+| Spring Boot | 4.2.1（修正版。事例 1 は 4.2.0） |
 | ArchUnit | 1.5.1 |
 | Checkstyle、PMD、SpotBugs（プラグイン） | 14.5.0、7.30.0、4.10.5（6.5.15） |
 | JaCoCo | 0.8.16 |
@@ -76,4 +76,14 @@ apps/production-management/
 
 ## 結果
 
-各ステップの後に記録します。
+### ステップ 1（2026-12-25）
+
+| 確認 | 結果 |
+| :--- | :--- |
+| 起動クラスがない状態の `./gradlew test` | 失敗（Red） |
+| 起動クラスを作った後の `./gradlew check` と `bootJar` | 成功（Java 25.0.1） |
+| 違反を含む一時的なクラス（日本語の名前） | Checkstyle 3 件、PMD 2 件、SpotBugs 3 件を検出。名前は誤検知しない。確認の後に消した |
+| Gradle Wrapper と配布物 | 公式のチェックサムと一致 |
+
+- 事例 1 から、Wrapper、Checkstyle、PMD（オブジェクト指向開発ガイドのルールを含む）、SpotBugs の設定を引き継ぎました。変異テストは、MVP の後に足すため入れていません。
+- Claude のデスクトップアプリから実行すると、Gradle が「Could not connect to the Gradle daemon」で失敗します。Java が一時フォルダに作る通信用のソケットに接続できないためです。環境変数 `JAVA_TOOL_OPTIONS=-Djdk.net.unixdomain.tmpdir=<ユーザーのフォルダ>` を付けると動きます。ふだんのターミナルで起きるかは確かめていません。
