@@ -1,3 +1,4 @@
+import java.io.ByteArrayOutputStream
 import org.springframework.boot.gradle.plugin.SpringBootPlugin
 
 plugins {
@@ -141,4 +142,56 @@ tasks.named("sonar") {
 // このプロジェクトのドメインは <コンテキスト>.domain と共有カーネルなので、JIG の既定から変える。
 jig {
     modelPattern = ".+\\.(domain|shared)\\..+"
+}
+
+// ER 図と表定義を、使い捨ての DB から生成する（docs/reference/SchemaSpy導入ガイド.md）。
+val schemaSpyOutput = layout.buildDirectory.dir("schemaspy")
+
+fun schemaSpyCompose(vararg args: String) =
+    listOf("docker", "compose", "-f", "docker-compose.schemaspy.yml") + args
+
+val schemaSpyDown = tasks.register<Exec>("schemaSpyDown") {
+    group = "documentation"
+    description = "SchemaSpy の使い捨ての DB を片付ける"
+    commandLine(schemaSpyCompose("down", "--volumes", "--remove-orphans"))
+}
+
+val schemaSpyMigrate = tasks.register<Exec>("schemaSpyMigrate") {
+    group = "documentation"
+    description = "使い捨ての DB にマイグレーションを当てる"
+    val output = schemaSpyOutput
+    doFirst {
+        delete(output)
+        output.get().asFile.mkdirs()
+    }
+    commandLine(schemaSpyCompose("run", "--rm", "flyway"))
+    finalizedBy(schemaSpyDown)
+}
+
+// 表が 1 つもないと、エラーにならずに空の図ができる。
+val schemaSpyCheck = tasks.register<Exec>("schemaSpyCheck") {
+    group = "documentation"
+    description = "表が作られたことを確かめる"
+    dependsOn(schemaSpyMigrate)
+    val result = ByteArrayOutputStream()
+    standardOutput = result
+    commandLine(
+        schemaSpyCompose(
+            "exec", "-T", "postgres", "psql", "-U", "prodmgmt_owner", "-d", "prodmgmt", "-tAc",
+            "SELECT count(*) FROM information_schema.tables " +
+                "WHERE table_schema = 'public' AND table_name <> 'flyway_schema_history'",
+        ),
+    )
+    doLast {
+        check(result.toString().trim().toInt() > 0) { "表がありません。マイグレーションの置き場所を確認してください。" }
+    }
+    finalizedBy(schemaSpyDown)
+}
+
+tasks.register<Exec>("schemaSpy") {
+    group = "documentation"
+    description = "使い捨ての DB にマイグレーションを当てて ER 図を生成する"
+    dependsOn(schemaSpyCheck)
+    commandLine(schemaSpyCompose("run", "--rm", "schemaspy"))
+    finalizedBy(schemaSpyDown)
 }
