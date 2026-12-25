@@ -67,13 +67,29 @@ class 表の持ち主Test {
         assertThat(他の表("sales", sql)).containsExactly("sales が 店頭販売データ を使っています");
     }
 
+    @Test
+    void 前半が重なる表は_いちばん長い前半の持ち主で決める() {
+        assertThat(他の表("product", "SELECT 1 FROM \"商品企画データ\""))
+                .containsExactly("product が 商品企画データ を使っています");
+        assertThat(他の表("productplan", "SELECT 1 FROM \"商品企画データ\"")).isEmpty();
+        assertThat(他の表("product", "SELECT 1 FROM \"商品データ\"")).isEmpty();
+    }
+
     private static Stream<String> 他の表(String コンテキスト, String sql) {
         return 表.matcher(sql).results()
                 .map(match -> match.group(1))
-                .filter(名前 -> 持ち主.entrySet().stream()
-                        .noneMatch(entry -> 名前.startsWith(entry.getKey()) && entry.getValue().equals(コンテキスト)))
+                .filter(名前 -> !コンテキスト.equals(持ち主の名前(名前)))
                 .map(名前 -> コンテキスト + " が " + 名前 + " を使っています")
                 .distinct();
+    }
+
+    /** いちばん長く一致した前半の持ち主。「商品」と「商品企画」のように、前半が重なる表を取り違えない。 */
+    private static String 持ち主の名前(String 表名) {
+        return 持ち主.entrySet().stream()
+                .filter(entry -> 表名.startsWith(entry.getKey()))
+                .max(java.util.Comparator.comparingInt(entry -> entry.getKey().length()))
+                .map(Map.Entry::getValue)
+                .orElse("");
     }
 
     private static String 読む(Path file) {

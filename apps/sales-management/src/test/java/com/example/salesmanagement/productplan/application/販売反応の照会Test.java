@@ -17,6 +17,8 @@ import com.example.salesmanagement.proposal.domain.反応の記録;
 import com.example.salesmanagement.proposal.domain.提案の内容;
 import com.example.salesmanagement.proposal.domain.提案商品の一覧;
 import com.example.salesmanagement.proposal.domain.提案番号;
+import com.example.salesmanagement.sales.domain.売上リポジトリ;
+import com.example.salesmanagement.sales.domain.発生元の伝票;
 import com.example.salesmanagement.shared.円未満の丸め方;
 import com.example.salesmanagement.shared.取扱の指定;
 import com.example.salesmanagement.shared.商品コード;
@@ -70,6 +72,9 @@ class 販売反応の照会Test {
     private JdbcTemplate jdbc;
 
     @Autowired
+    private 売上リポジトリ 売上;
+
+    @Autowired
     private 商品企画の照会 商品の照会;
 
     @Test
@@ -116,6 +121,27 @@ class 販売反応の照会Test {
         long 週の合計 = 結果.週次().合計金額();
         assertThat(販路の合計).isPositive().isEqualTo(週の合計).isEqualTo(結果.合計金額());
         assertThat(結果.合計数量()).isEqualByComparingTo("3");
+    }
+
+    @Test
+    void 赤伝は引かれ_別の週の赤伝は_その週を負にし_同じ日の全額の取消は_行が消える() {
+        String 番号 = 商品にした企画();
+        商品コード 商品 = 照会に使う商品(番号);
+        販売の仕込み.仕込む(jdbc, 商品.値(), 最初の週);
+        String 取り消す販売 = 販売の仕込み.仕込む(jdbc, 商品.値(), 最初の週.plusDays(1));
+        String 翌週に取り消す販売 = 販売の仕込み.仕込む(jdbc, 商品.値(), 最初の週.plusDays(2));
+        売上.打ち消す(発生元の伝票.店頭販売(取り消す販売), 最初の週.toLocalDate().plusDays(1), "EMP-002");
+        売上.打ち消す(発生元の伝票.店頭販売(翌週に取り消す販売), 最初の週.toLocalDate().plusDays(8), "EMP-002");
+
+        販売反応 結果 = 照会.照会(番号).orElseThrow();
+
+        assertThat(結果.週次()).extracting(週ごとの販売::週の月曜)
+                .containsExactly(LocalDate.of(2030, 3, 18), LocalDate.of(2030, 3, 25), LocalDate.of(2030, 4, 1));
+        assertThat(結果.週次()).extracting(週ごとの販売::数量)
+                .usingComparatorForType(BigDecimal::compareTo, BigDecimal.class)
+                .containsExactly(new BigDecimal("2"), new BigDecimal("-1"), BigDecimal.ZERO);
+        assertThat(結果.合計数量()).isEqualByComparingTo("1");
+        assertThat(結果.販路別().合計金額()).isEqualTo(結果.週次().合計金額()).isEqualTo(結果.合計金額());
     }
 
     @Test

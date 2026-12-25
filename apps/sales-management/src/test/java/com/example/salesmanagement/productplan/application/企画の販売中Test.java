@@ -3,6 +3,8 @@ package com.example.salesmanagement.productplan.application;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.example.salesmanagement.productplan.domain.企画の状態;
+import com.example.salesmanagement.sales.domain.売上リポジトリ;
+import com.example.salesmanagement.sales.domain.発生元の伝票;
 import com.example.salesmanagement.shared.円未満の丸め方;
 import com.example.salesmanagement.shared.取扱の指定;
 import com.example.salesmanagement.shared.商品コード;
@@ -42,6 +44,9 @@ class 企画の販売中Test {
     @Autowired
     private JdbcTemplate jdbc;
 
+    @Autowired
+    private 売上リポジトリ 売上;
+
     @Test
     void 売上が無ければ_商品登録済のまま_販売開始日もない() {
         String 番号 = 商品にした企画();
@@ -66,6 +71,17 @@ class 企画の販売中Test {
     }
 
     @Test
+    void 売った後に赤伝で取り消しても_販売中のまま_販売開始日も変わらない() {
+        String 番号 = 商品にした企画();
+        String 商品 = 照会.商品(番号).orElseThrow().値();
+        String 販売 = 販売の仕込み.仕込む(jdbc, 商品, 朝);
+        売上.打ち消す(発生元の伝票.店頭販売(販売), 朝.toLocalDate().plusDays(1), "EMP-002");
+
+        assertThat(照会.探す(番号).orElseThrow().状態()).isEqualTo(企画の状態.販売中);
+        assertThat(照会.販売開始日(番号)).contains(LocalDate.of(2030, 4, 1));
+    }
+
+    @Test
     void 他の商品の売上は_数えない() {
         String 番号 = 商品にした企画();
         商品コード 別の商品 = 別の商品();
@@ -75,7 +91,7 @@ class 企画の販売中Test {
     }
 
     @Test
-    void 採用までの企画は_売上があっても状態を変えない() {
+    void 採用までの企画は_商品が無いので_販売開始日もない() {
         String 番号 = 記録.起こす("採用の企画-" + UUID.randomUUID(), "狙い", "店頭").番号().値();
         記録.試作を記録する(番号, "試作", 300);
         記録.採用する(番号, "原価が収まる");

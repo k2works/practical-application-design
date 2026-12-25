@@ -11,7 +11,7 @@ import org.jmolecules.ddd.annotation.ValueObject;
 public record 試作の記録(評価の種別 種別, String メモ, 金額 原価見込み) {
 
     private static final int メモの上限 = 500;
-    private static final long 原価の上限 = 100_000_000L;
+    private static final long 原価の上限 = 1_000_000L;
 
     public 試作の記録 {
         if (種別 == null) {
