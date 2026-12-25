@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -40,6 +41,15 @@ class 認証Test {
     @AfterEach
     void 利用者を有効に戻す() {
         jdbcTemplate.update("UPDATE \"利用者マスタ\" SET \"利用者状態\" = '有効'");
+        jdbcTemplate.update("UPDATE \"利用者マスタ\" SET \"パスワードハッシュ\" = ? WHERE \"ログインID\" = 'staff'", 元のハッシュ);
+    }
+
+    private String 元のハッシュ;
+
+    @BeforeEach
+    void 元のハッシュを覚える() {
+        元のハッシュ = jdbcTemplate.queryForObject(
+                "SELECT \"パスワードハッシュ\" FROM \"利用者マスタ\" WHERE \"ログインID\" = 'staff'", String.class);
     }
 
     @Test
@@ -64,6 +74,13 @@ class 認証Test {
     @Test
     void 停止された利用者は拒否する() throws Exception {
         jdbcTemplate.update("UPDATE \"利用者マスタ\" SET \"利用者状態\" = '停止' WHERE \"ログインID\" = 'staff'");
+
+        拒否される("staff", PASSWORD);
+    }
+
+    @Test
+    void パスワードが未設定の利用者は_例外にならず拒否される() throws Exception {
+        jdbcTemplate.update("UPDATE \"利用者マスタ\" SET \"パスワードハッシュ\" = '!' WHERE \"ログインID\" = 'staff'");
 
         拒否される("staff", PASSWORD);
     }

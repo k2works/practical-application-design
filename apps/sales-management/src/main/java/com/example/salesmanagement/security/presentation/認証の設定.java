@@ -112,7 +112,10 @@ public class 認証の設定 {
 
     @Bean
     UserDetailsService userDetailsService(利用者の照会 照会, ロックの規則 規則, Clock 時計) {
+        // 停止と未設定は、存在しない利用者と同じに扱う。無効な利用者でも Spring Security はパスワードを照合し、
+        // 接頭辞の無い未設定のハッシュ（!）で DelegatingPasswordEncoder が例外を投げるため。
         return loginId -> 照会.利用者を探す(new ログインID(loginId))
+                .filter(利用者::ログインできる)
                 .map(利用者 -> 認証の情報(利用者, 利用者.ロックされている(LocalDateTime.now(時計), 規則)))
                 .orElseThrow(() -> new UsernameNotFoundException("利用者がいません"));
     }
@@ -125,7 +128,6 @@ public class 認証の設定 {
     private static UserDetails 認証の情報(利用者 利用者, boolean ロック中) {
         return User.withUsername(利用者.ログインID().値())
                 .password(利用者.ハッシュ().値())
-                .disabled(!利用者.ログインできる())
                 .accountLocked(ロック中)
                 .build();
     }
