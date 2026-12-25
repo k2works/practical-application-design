@@ -17,7 +17,7 @@ sources:
   - id: architecture-frontend
     resource: /design/architecture_frontend.md
     title: "フロントエンドアーキテクチャ"
-generated: { by: claude-code/2.1.352, at: 2026-12-25T08:13:14Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-25T10:32:00Z }
 ---
 
 # Bolt 1-1-4 ステップ計画 - 利用者の表とログイン
@@ -112,7 +112,7 @@ SQL は、次のファイルを正とします。
   - [x] 6.1 ログインの画面と、利用者名とログアウトだけのホームを作る
   - [x] 6.2 「ログインしないと使えない」のシナリオから `@wip` を外す
   - [x] 6.3 ログインとログアウトの E2E を 1 本足す。`bootTestRun` を用意する
-- [?] 7. 検査、CI、結果の記録（人の承認待ち）
+- [x] 7. 検査、CI、結果の記録（2026-12-25 に承認）
 
 ## 完了の判定
 
