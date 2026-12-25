@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="確定した仕訳の変更と削除を、DB のトリガーで拒否する計画。スキーマの変更を含む。">
+        <meta name="description" content="確定した仕訳の変更と削除を、DB のトリガーで拒否する計画。スキーマの変更を含む計画と結果。">
       
       
         <meta name="author" content="k2works">
@@ -16,7 +16,7 @@
         <link rel="prev" href="../bolt_6-1_plan/">
       
       
-        <link rel="next" href="../../operation/">
+        <link rel="next" href="../bolt_6-3_plan/">
       
       
         
@@ -1798,10 +1798,91 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#2026-12-25" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        結果（2026-12-25 実施）
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bolt_6-3_plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bolt 6-3 ステップ計画
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bolt_7_plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bolt 7 ステップ計画
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
     </li>
   
 
@@ -5003,7 +5084,6 @@
 
 
 <h1 id="bolt-6-2-">Bolt 6-2 ステップ計画 - 確定した仕訳の不変<a class="headerlink" href="#bolt-6-2-" title="Permanent link">&para;</a></h1>
-<p><strong>この計画は承認待ちです。実装はまだ始めていません。</strong></p>
 <h2 id="_1">ゴール<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
 <p>確定した仕訳は、アプリケーションの誤りや直接の SQL でも、変更と削除ができない。</p>
 <table>
@@ -5021,6 +5101,10 @@
 <tr>
 <td style="text-align: left;">ゲート</td>
 <td style="text-align: left;">密</td>
+</tr>
+<tr>
+<td style="text-align: left;">承認</td>
+<td style="text-align: left;">2026-12-25 に開発者が承認（スキーマの変更を含む）</td>
 </tr>
 <tr>
 <td style="text-align: left;">前提</td>
@@ -5058,15 +5142,55 @@
 <p>トリガーは PostgreSQL だけに入れます。H2 は開発と受け入れテストだけに使い、拒否の確認は <code>postgresTest</code> で行います（ADR-009）。</p>
 <h2 id="_3">ステップ<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
 <ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 1. 更新、削除、直接の登録が拒否されるテストを PostgreSQL で書き、失敗を確かめる</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 2. トリガーのマイグレーションを作る ※承認（この計画の承認で兼ねる）</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 3. 6-1 の確定が、トリガーの下でも動くことを確かめる</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 4. 完了の確認と記録 ※承認</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 1. 更新、削除、直接の登録が拒否されるテストを PostgreSQL で書き、失敗を確かめる</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 2. トリガーのマイグレーションを作る ※承認（この計画の承認で兼ねる）</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 3. 6-1 の確定が、トリガーの下でも動くことを確かめる</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 4. 完了の確認と記録 ※承認</li>
 </ul>
 <h2 id="_4">完了の判定<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
 <ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 確定した仕訳と明細の更新・削除・追加が、所有者の利用者でも拒否される</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 下書きの確定と、下書きの削除は、これまでどおりできる</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 確定した仕訳と明細の更新・削除・追加が、所有者の利用者でも拒否される</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 下書きの確定と、下書きの削除は、これまでどおりできる</li>
+</ul>
+<h2 id="2026-12-25">結果（2026-12-25 実施）<a class="headerlink" href="#2026-12-25" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">確認</th>
+<th style="text-align: left;">結果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">実装前のテスト</td>
+<td style="text-align: left;">17 件のうち 16 件が失敗した。成功した 1 件は、下書きの変更と削除ができることの確認</td>
+</tr>
+<tr>
+<td style="text-align: left;">確定した仕訳</td>
+<td style="text-align: left;">変更、下書きへの戻し、削除、明細の追加・変更・削除・付け替えが、DB の所有者でも拒否される</td>
+</tr>
+<tr>
+<td style="text-align: left;">登録と確定の条件</td>
+<td style="text-align: left;">確定の状態での直接の登録と、貸借が一致しない下書きの確定が拒否される</td>
+</tr>
+<tr>
+<td style="text-align: left;">同時の操作</td>
+<td style="text-align: left;">確定の途中に始まった明細の追加は、確定を待ってから拒否される</td>
+</tr>
+<tr>
+<td style="text-align: left;">Bolt 6-1 の確定</td>
+<td style="text-align: left;">トリガーの下でも、H2 と同じテストがすべて成功する</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>check</code>、<code>postgresTest</code>、<code>e2eTest</code></td>
+<td style="text-align: left;">成功。<code>test</code> 280 件（ほかに <code>@wip</code> の 3 件を除外）、<code>postgresTest</code> 87 件、<code>e2eTest</code> 15 件</td>
+</tr>
+</tbody>
+</table>
+<p><strong>残る範囲</strong></p>
+<ul>
+<li>DB の所有者は、表を空にする操作（TRUNCATE）と、トリガーを外す操作ができます。アプリケーション用の利用者には、どちらの権限もありません。テストの後片付けは、所有者の TRUNCATE で行います。</li>
+<li>デモ環境は H2 なので、このトリガーは動きません。アプリケーションの条件付きの更新だけで守ります。</li>
 </ul>
 
 
