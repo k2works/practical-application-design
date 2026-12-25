@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-25
+* **Creation**: [設計ドキュメントのレビュー](/review/design_review_20261225.md) を作成。5 視点（プロダクトマネージャー・アーキテクト・インタラクションデザイナー・テスター・ユーザー代表）のレビューを統合（status: draft、claude-code/claude-sonnet-5-5）
 * **Creation**: [設計](/design/index.md) の 10 ドキュメント（バックエンド・フロントエンド・インフラの各アーキテクチャ、データモデル、ドメインモデル、UI 設計、テスト戦略、非機能要件、運用要件、技術スタック）を case-1/take-1 と同じ構成で C 社 生産管理システム向けに作成（status: draft、claude-code/claude-sonnet-5-5）
 * **Creation**: [ADR](/adr/index.md) ADR-001〜008 を提案中として作成
 
