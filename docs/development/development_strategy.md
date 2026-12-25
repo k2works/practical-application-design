@@ -14,7 +14,7 @@ sources:
   - id: coding-guide
     resource: /reference/コーディングとテストガイド_AI-DLC版.md
     title: "コーディングとテストガイド（AI-DLC 版）"
-generated: { by: claude-code/2.1.352, at: 2026-12-25T06:53:24Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-25T07:05:34Z }
 ---
 
 # 開発戦略 - C 社 生産管理システム Phase 1（MVP）
@@ -60,10 +60,13 @@ Bolt はイテレーション（2 週間）で束ねます。デモ項目は `it
 | :--- | :--- |
 | `./gradlew test` | テストとカバレッジのレポート |
 | `./gradlew check` | テストと静的解析（Checkstyle、PMD、SpotBugs）。コミットの前に成功させる |
+| `./gradlew jigReports` | 用語集とドメインモデルの生成（`build/jig/`） |
 
 ### Bolt ごとの品質チェック（SonarQube）
 
 Bolt の完了の承認を求める前に、手元の SonarQube（`sonar-local` のタスク）で解析します。Quality Gate の結果と、直さない指摘の理由を、Bolt のステップ計画の「結果」に残します。実行できないときは「未実施」と理由を書きます。
+
+最初に 1 回、人がトークンを用意します。`http://localhost:9000` で発行し、リポジトリのルートの `.env` に `SONAR_TOKEN=...` と書きます（`.env` はコミットしません）。
 
 ## 承認ゲートの密度
 
