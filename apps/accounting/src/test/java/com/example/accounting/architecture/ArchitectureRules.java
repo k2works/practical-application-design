@@ -6,12 +6,27 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.library.Architectures.layeredArchitecture;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
 
+import com.tngtech.archunit.core.domain.JavaClass;
+import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ArchRule;
 import com.tngtech.archunit.lang.CompositeArchRule;
+import com.tngtech.archunit.lang.ConditionEvents;
+import com.tngtech.archunit.lang.SimpleConditionEvent;
+import java.lang.annotation.Annotation;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
+import org.jmolecules.archunit.JMoleculesArchitectureRules;
+import org.jmolecules.archunit.JMoleculesDddRules;
+import org.jmolecules.architecture.onion.simplified.ApplicationRing;
+import org.jmolecules.architecture.onion.simplified.DomainRing;
+import org.jmolecules.architecture.onion.simplified.InfrastructureRing;
+import org.jmolecules.ddd.annotation.AggregateRoot;
+import org.jmolecules.ddd.annotation.Entity;
+import org.jmolecules.ddd.annotation.Repository;
+import org.jmolecules.ddd.annotation.Service;
+import org.jmolecules.ddd.annotation.ValueObject;
 
 /** 設計書が決めた依存の向きと禁止事項（テスト戦略 9、バックエンドアーキテクチャ 5.2・6）。 */
 final class ArchitectureRules {
@@ -32,6 +47,13 @@ final class ArchitectureRules {
     private static final List<String> LAYERS =
             List.of("domain", "application", "presentation", "datasource");
 
+    private static final Map<String, Class<? extends Annotation>> RINGS = Map.of(
+            "domain", DomainRing.class,
+            "shared", DomainRing.class,
+            "application", ApplicationRing.class,
+            "presentation", InfrastructureRing.class,
+            "datasource", InfrastructureRing.class);
+
     private ArchitectureRules() {
     }
 
@@ -44,14 +66,20 @@ final class ArchitectureRules {
                 Utilという名前のクラスを作らない(base),
                 リポジトリは業務の言葉で宣言する(base),
                 ドメインにセッターを作らない(base),
-                クラスは決めたコンテキストと層に置く(base));
+                クラスは決めたコンテキストと層に置く(base),
+                ドメインの型は役割を注釈で表す(base),
+                層のパッケージは輪を宣言する(base),
+                輪の依存は内側へ向く(),
+                集約は識別子で参照する());
     }
 
     static ArchRule ドメインは他の層とフレームワークを参照しない(String base) {
         return classes()
                 .that().resideInAnyPackage(base + ".*.domain..", base + ".shared..")
                 .should().onlyDependOnClassesThat()
-                .resideInAnyPackage("java..", base + ".*.domain..", base + ".shared..")
+                .resideInAnyPackage(
+                        "java..", "org.jmolecules.ddd.annotation..", "org.jmolecules.architecture.onion..",
+                        base + ".*.domain..", base + ".shared..")
                 .allowEmptyShould(true);
     }
 
@@ -127,7 +155,50 @@ final class ArchitectureRules {
 
         return classes()
                 .that().resideInAPackage(base + "..")
+                .and().doNotHaveSimpleName("package-info")
                 .should().resideInAnyPackage(allowed);
+    }
+
+    /** 例外は、当たる役割がないため対象から外す（ADR-010）。 */
+    static ArchRule ドメインの型は役割を注釈で表す(String base) {
+        return classes()
+                .that().resideInAnyPackage(base + ".*.domain..", base + ".shared..")
+                .and().areTopLevelClasses()
+                .and().areNotAssignableTo(Throwable.class)
+                .and().doNotHaveSimpleName("package-info")
+                .should().beAnnotatedWith(AggregateRoot.class)
+                .orShould().beAnnotatedWith(Entity.class)
+                .orShould().beAnnotatedWith(ValueObject.class)
+                .orShould().beAnnotatedWith(Repository.class)
+                .orShould().beAnnotatedWith(Service.class)
+                .allowEmptyShould(true);
+    }
+
+    /** 層のパッケージは、層に対応するオニオンの輪を宣言する。共有カーネルはドメインの輪に置く。 */
+    static ArchRule 層のパッケージは輪を宣言する(String base) {
+        return classes()
+                .that().resideInAnyPackage(base + ".*.domain..", base + ".*.application..",
+                        base + ".*.presentation..", base + ".*.datasource..", base + ".shared..")
+                .should(new ArchCondition<JavaClass>("層に対応するオニオンの輪を宣言したパッケージにある") {
+                    @Override
+                    public void check(JavaClass type, ConditionEvents events) {
+                        String name = type.getPackageName();
+                        Class<? extends Annotation> ring = RINGS.get(name.substring(name.lastIndexOf('.') + 1));
+                        if (ring == null || !type.getPackage().isAnnotatedWith(ring)) {
+                            events.add(SimpleConditionEvent.violated(type, type.getName() + " の輪の宣言がありません"));
+                        }
+                    }
+                })
+                .allowEmptyShould(true);
+    }
+
+    static ArchRule 輪の依存は内側へ向く() {
+        return JMoleculesArchitectureRules.ensureOnionSimple();
+    }
+
+    /** 集約は識別子を持ち、別の集約を直接持たない（ドメインモデル設計 5）。 */
+    static ArchRule 集約は識別子で参照する() {
+        return JMoleculesDddRules.all();
     }
 
     /** 月次決算は独自の永続データを持たないため、データソース層を認めない（バックエンドアーキテクチャ 6.2）。 */

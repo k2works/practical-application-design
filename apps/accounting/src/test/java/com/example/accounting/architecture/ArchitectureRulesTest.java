@@ -59,6 +59,31 @@ class ArchitectureRulesTest {
     }
 
     @Test
+    void 役割の注釈がないドメインの型は違反になる() {
+        違反を検出する("unannotated", ArchitectureRules::ドメインの型は役割を注釈で表す);
+    }
+
+    @Test
+    void 層のパッケージに輪の宣言がないと違反になる() {
+        違反を検出する("unannotated", ArchitectureRules::層のパッケージは輪を宣言する);
+    }
+
+    @Test
+    void ドメインの輪が外側の輪に依存すると違反になる() {
+        違反を検出する("onion", base -> ArchitectureRules.輪の依存は内側へ向く());
+    }
+
+    @Test
+    void 集約が別の集約を直接持つと違反になる() {
+        違反を検出する("aggregate", base -> ArchitectureRules.集約は識別子で参照する());
+    }
+
+    @Test
+    void 識別子のない集約ルートは違反になる() {
+        違反を検出する("noidentity", base -> ArchitectureRules.集約は識別子で参照する());
+    }
+
+    @Test
     void 設計どおりの依存は違反にならない() {
         String base = SAMPLE + "valid";
         JavaClasses classes = new ClassFileImporter().importPackages(base);
