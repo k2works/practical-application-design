@@ -33,6 +33,14 @@ dependencies {
     implementation(libs.mybatis.spring.boot.starter)
     runtimeOnly(libs.postgresql)
 
+    // Spring Boot が選ぶ Tomcat 11.0.27 に、重大な脆弱性（GHSA-hjgg-fgrg-v37h）がある。修正版まで上げる。Spring Boot の更新で追い付いたら外す。
+    val tomcatFixed = "11.0.29"
+    constraints {
+        implementation("org.apache.tomcat.embed:tomcat-embed-core:$tomcatFixed") { because("GHSA-hjgg-fgrg-v37h") }
+        implementation("org.apache.tomcat.embed:tomcat-embed-el:$tomcatFixed")
+        implementation("org.apache.tomcat.embed:tomcat-embed-websocket:$tomcatFixed")
+    }
+
     testImplementation(libs.spring.boot.starter.test)
     testImplementation(libs.archunit.junit5)
     testImplementation(platform(libs.cucumber.bom))
