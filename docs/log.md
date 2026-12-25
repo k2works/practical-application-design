@@ -1,5 +1,9 @@
 # Docs Update Log
 
+## 2026-12-25
+* **Creation**: D 社 会計システムの設計ドキュメント 10 件（[バックエンド](/design/architecture_backend.md)・[フロントエンド](/design/architecture_frontend.md)・[インフラ](/design/architecture_infrastructure.md)・[データモデル](/design/data-model.md)・[ドメインモデル](/design/domain-model.md)・[UI](/design/ui_design.md)・[テスト戦略](/design/test_strategy.md)・[非機能要件](/design/non_functional.md)・[運用要件](/design/operation.md)・[技術スタック](/design/tech_stack.md)）を case-1/take-1 と同じ構成で作成。データモデルは参照資料 第 3 部（財務会計編）に準拠。いずれも `status: draft`（claude-code/claude-sonnet-5-5）
+* **Creation**: [ADR](/adr/index.md) 001〜009 を `proposed` で起票（claude-code/claude-sonnet-5-5）
+
 ## 2026-12-14
 * **Creation**: [JIG 導入ガイド](/reference/JIG導入ガイド.md) と [SchemaSpy 導入ガイド](/reference/SchemaSpy導入ガイド.md) を作成し、[オブジェクト指向開発ガイド](/reference/オブジェクト指向開発ガイド.md)、リファレンス索引、MkDocs のナビゲーションに反映（claude-code/claude-sonnet-5-5）
 

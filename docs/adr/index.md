@@ -6,5 +6,14 @@
 
 | ADR | 決定内容 | ステータス |
 | :--- | :--- | :--- |
+| [ADR-001](001-journal-as-single-source-of-truth.md) | 仕訳を唯一の事実にし、残高・試算表・財務諸表は仕訳から導く | 提案中 |
+| [ADR-002](002-correct-confirmed-journals-by-reversal.md) | 確定した仕訳は変更せず、訂正の仕訳（赤伝・黒伝）で直す | 提案中 |
+| [ADR-003](003-cost-classification-on-account.md) | 費用の区分（固定費・変動費）は勘定科目に持たせ、仕訳では入力しない | 提案中 |
+| [ADR-004](004-domain-model-modular-monolith.md) | バックエンドはドメインモデルパターンのモジュラーモノリスとし、軽い CQS で構成する | 提案中 |
+| [ADR-005](005-database-design-follows-practical-database-design-part3.md) | データベース設計は『実践データベース設計』第 3 部（財務会計編）に従う | 提案中 |
+| [ADR-006](006-java-spring-boot-mybatis-postgresql.md) | Java・Spring Boot・MyBatis・PostgreSQL で構成し、Lombok と JPA は採らない | 提案中 |
+| [ADR-007](007-server-rendered-ui-with-journal-entry-island.md) | 画面はサーバー側描画の複数ページ構成とし、仕訳入力の画面だけ小さな「島」を持つ | 提案中 |
+| [ADR-008](008-aws-single-configuration-with-terraform.md) | インフラは AWS 東京の単一構成（Fargate・RDS 単一 AZ・時点復旧）とし、Terraform で管理する | 提案中 |
+| [ADR-009](009-h2-for-development-and-acceptance-tests.md) | 開発環境と受け入れ・E2E テストは H2 で動かし、DB に固有の検証は PostgreSQL で行う | 提案中 |
 
 ADR の作成には `creating-adr` スキルを使用してください。
