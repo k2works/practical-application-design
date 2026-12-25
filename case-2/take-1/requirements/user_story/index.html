@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -55,7 +55,7 @@
     
       <link rel="stylesheet" href="../../assets/css/extra.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -2053,6 +2053,41 @@
     
   </span>
   
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/release_plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    リリース計画
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
   
 
       </a>
@@ -6139,7 +6174,7 @@
 </table>
 <p><strong>受入条件</strong>:</p>
 <ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 製品ごとに受注残数、未引当在庫数、不足数（受注残 − 未引当在庫、0 未満は 0）と最早納期が表示される</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 製品ごとに受注残数、未引当在庫数、不足数（受注残 − 未引当在庫 − 未完成ロットの対応数量、0 未満は 0）と最早納期が表示される</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 製品を選ぶと納期順の受注明細と引当状況が表示される</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 不足がある製品だけに絞り込める</li>
 </ul>
@@ -6644,9 +6679,10 @@
 <p><strong>受入条件</strong>:</p>
 <ul class="task-list">
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 検査待ち（仕上完了）ロットが一覧され、合格数・不合格数を登録できる</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 合格数が製品在庫（未引当）に計上され、ロットが「検査済」になる</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 合格数が製品在庫（未引当）に計上され、不合格数がなければロットが「検査済」になる</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 対応する受注明細（計画済）があれば自動で引き当てられ「引当済」になる。見込ロットは未引当在庫になる</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 不合格数がある場合、ロットは「不良」となり、生産管理課が手直し（仕掛に戻す）か廃棄かを選べる</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 不合格数がある場合、ロットは「処置待ち」となり、生産管理課が手直し（仕掛に戻す）か廃棄かを選べる。合格数は処置を待たずに計上・引当される</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 廃棄すると、ロットは「検査済」で閉じて廃棄数が記録され、足りない数が対応する受注の不足に戻る</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 検査前のロットは在庫に計上されない</li>
 </ul>
 <h4 id="us-27">US-27 製品在庫を照会する<a class="headerlink" href="#us-27" title="Permanent link">&para;</a></h4>
@@ -6850,7 +6886,7 @@
 <p><strong>受入条件</strong>:</p>
 <ul class="task-list">
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 対象週・設備・製品で絞り込むと、ロット × 工程の予定日と実績（完了 / 仕掛 / 一部完了 / 未着手）が一覧される</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 予定日を過ぎて未完了、または一部完了のロット工程が遅れとして強調される</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 予定日を過ぎて未完了、または一部完了のロット工程が遅れとして強調される。一部完了の遅れは、残数を分割または取消すると解消する</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 遅れがない場合は「遅れなし」と表示される</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 工程実績日報（日別・設備別の加工数・段取時間）を出力できる</li>
 </ul>
@@ -7080,9 +7116,10 @@
 </table>
 <p><strong>受入条件</strong>:</p>
 <ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 管理者が共用利用者（役割「製造」）を登録できる</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 管理者が共用利用者（役割「製造」、検査場の役割「品質管理」）を登録できる</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 共用利用者でログインした端末では、実績入力時に担当者（技能者マスタ）を選ぶことが必須になる</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 共用利用者は生産指示の参照と実績入力以外の操作ができない</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 検査場の共用利用者でログインした端末では、検査登録時に検査者を選ぶことが必須になる</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 共用利用者は、製造は生産指示の参照と実績入力、品質管理は生産指示の参照と検査登録以外の操作ができない</li>
 </ul>
 <h2 id="phase-2">Phase 2 のストーリー<a class="headerlink" href="#phase-2" title="Permanent link">&para;</a></h2>
 <p>Phase 2 はユースケース単位の粗いストーリーです。Phase 1 完了後に受入条件を詳細化します。</p>
