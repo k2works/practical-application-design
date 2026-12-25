@@ -1,0 +1,18 @@
+package com.example.accounting.journal.datasource;
+
+import com.example.accounting.journal.domain.新しい下書き;
+import com.example.accounting.shared.操作者;
+import java.time.LocalDate;
+
+/**
+ * 仕訳に足す行。
+ */
+public record 新しい仕訳の行(
+        String requestId, LocalDate entryDate, LocalDate inputDate, int year, int month,
+        String description, String operator) {
+
+    static 新しい仕訳の行 下書きから作る(新しい下書き 下書き, 操作者 操作者) {
+        return new 新しい仕訳の行(下書き.要求().値(), 下書き.内容().日付().値(), 下書き.入力日(),
+                下書き.期間().決算期().値(), 下書き.期間().月度().値(), 下書き.内容().摘要().値(), 操作者.ログインID());
+    }
+}

@@ -9,6 +9,8 @@ import com.example.accounting.shared.会計期間ID;
 import com.example.accounting.shared.操作者;
 import com.example.accounting.shared.月度;
 import com.example.accounting.shared.決算期;
+import java.time.LocalDate;
+import java.util.Optional;
 import org.springframework.stereotype.Repository;
 
 /**
@@ -26,6 +28,11 @@ public class 会計期間データソース implements 会計期間リポジト�
     @Override
     public 会計期間の一覧 すべての期間() {
         return new 会計期間の一覧(mapper.すべての期間().stream().map(会計期間データソース::期間にする).toList());
+    }
+
+    @Override
+    public Optional<会計期間> 日付を含む期間(LocalDate 日付) {
+        return mapper.日付を含む期間(日付).map(会計期間データソース::期間にする);
     }
 
     @Override

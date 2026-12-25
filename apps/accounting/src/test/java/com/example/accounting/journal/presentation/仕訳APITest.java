@@ -1,0 +1,175 @@
+package com.example.accounting.journal.presentation;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.example.accounting.testsupport.仕訳の準備;
+import com.example.accounting.testsupport.画面の呼び出し;
+import com.example.accounting.testsupport.記録の初期化;
+import java.util.UUID;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.web.context.WebApplicationContext;
+
+/** 仕訳の下書きを保存する API の形と、誤りの示し方（US-08）。 */
+@SpringBootTest
+@ActiveProfiles("dev")
+@Import(仕訳の準備.class)
+class 仕訳APITest {
+
+    private static final String 借方の行 = 行("借方", "11410", "110000", "99");
+    private static final String 貸方の行 = 行("貸方", "41110", "100000", "10");
+    private static final String 消費税の行 = 行("貸方", "21510", "10000", "99");
+
+    @Autowired
+    private WebApplicationContext context;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
+    @Autowired
+    private 仕訳の準備 準備;
+
+    @BeforeEach
+    void 用意する() {
+        準備.用意する();
+    }
+
+    @AfterEach
+    void 記録を戻す() {
+        記録の初期化.戻す(jdbcTemplate);
+    }
+
+    @Test
+    void 保存すると_合計と差額と確定できない理由を返す() throws Exception {
+        送る(仕訳(新しい要求(), "2027-04-10", 借方の行, 貸方の行))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").isNumber())
+                .andExpect(jsonPath("$.status").value("下書き"))
+                .andExpect(jsonPath("$.debitTotal").value(110_000))
+                .andExpect(jsonPath("$.creditTotal").value(100_000))
+                .andExpect(jsonPath("$.difference").value(10_000))
+                .andExpect(jsonPath("$.confirmable").value(false))
+                .andExpect(jsonPath("$.reasons[0]").value("貸借が一致していません。借方が 10,000 円多くなっています。"));
+    }
+
+    @Test
+    void 貸借が一致すれば_確定できると返す() throws Exception {
+        送る(仕訳(新しい要求(), "2027-04-10", 借方の行, 貸方の行, 消費税の行))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.difference").value(0))
+                .andExpect(jsonPath("$.confirmable").value(true))
+                .andExpect(jsonPath("$.reasons").isEmpty());
+    }
+
+    @Test
+    void 同じ要求の再送は200で同じ下書きを返し_内容が違えば409にする() throws Exception {
+        String 要求 = 新しい要求();
+        String 最初 = 送る(仕訳(要求, "2027-04-10", 借方の行)).andReturn().getResponse().getContentAsString();
+
+        送る(仕訳(要求, "2027-04-10", 借方の行)).andExpect(status().isOk()).andExpect(content().json(最初));
+        送る(仕訳(要求, "2027-04-11", 借方の行)).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("REQUEST_ID_CONFLICT"));
+        assertThat(仕訳の件数()).isEqualTo(1);
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', textBlock = """
+            借方 | 11410 | 0      | 99 | 1 行目：明細の金額は、1 円以上 99,999,999,999,999 円以下で入力してください。
+            借方 | 11410 | -1     | 99 | 1 行目：明細の金額は、1 円以上 99,999,999,999,999 円以下で入力してください。
+            借方 | 11410 | 1.5    | 99 | 1 行目：金額は円単位の整数で入力してください。
+            借方 | 11410 | 1e-999999999 | 99 | 1 行目：金額は円単位の整数で入力してください。
+            借方 | 11410 | 1e999999999  | 99 | 1 行目：金額は円単位の整数で入力してください。
+            借方 | 11410 | null   | 99 | 1 行目：金額を入力してください。
+            左   | 11410 | 1      | 99 | 1 行目：貸借を選んでください。
+            借方 | ''    | 1      | 99 | 1 行目：勘定科目を選んでください。
+            借方 | 11410 | 1      | '' | 1 行目：税区分を選んでください。
+            借方 | 99999 | 1      | 99 | 1 行目：科目 99999 は登録されていません。
+            """)
+    void 明細の誤りは422で_行と理由を返す(String 側, String 科目, String 金額, String 税区分, String 理由) throws Exception {
+        送る(仕訳(新しい要求(), "2027-04-10", 行(側, 科目, 金額, 税区分)))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.code").value("LINE"))
+                .andExpect(jsonPath("$.line").value(1))
+                .andExpect(jsonPath("$.detail").value(理由));
+        assertThat(仕訳の件数()).isZero();
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', textBlock = """
+            2027-03-31   | 2027-03-31 の会計期間がありません。起票日を直すか、会計期間を作ってください。
+            ''           | 起票日を入力してください。
+            2027-02-30   | 起票日を入力してください。
+            +12027-04-10 | 起票日を入力してください。
+            """)
+    void 起票日の誤りは422で_日付の誤りだと分かる(String 日付, String 理由) throws Exception {
+        送る(仕訳(新しい要求(), 日付, 借方の行))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.code").value("ENTRY_DATE"))
+                .andExpect(jsonPath("$.detail").value(理由));
+    }
+
+    @Test
+    void 摘要と明細と区分の誤りは422にする() throws Exception {
+        String 正しい = 仕訳(新しい要求(), "2027-04-10", 借方の行);
+
+        誤りになる(正しい.replace("見本の売上", " "), "摘要を入力してください。");
+        誤りになる(仕訳(新しい要求(), "2027-04-10"), "明細を 1 行以上入力してください。");
+        誤りになる(正しい.replace("通常", "年次"), "仕訳の区分は「通常」だけを選べます。");
+        誤りになる("{}", "保存要求 ID は、半角の英数字とハイフンの 36 文字以内にしてください。");
+    }
+
+    @Test
+    void 読めない形は400にする() throws Exception {
+        送る("{\"lines\": ").andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
+        送る(仕訳(新しい要求(), "2027-04-10", "null")).andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.detail").value("1 行目：貸借を選んでください。"));
+    }
+
+    private void 誤りになる(String 内容, String 理由) throws Exception {
+        送る(内容).andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.code").value("BUSINESS_RULE"))
+                .andExpect(jsonPath("$.detail").value(理由));
+    }
+
+    private ResultActions 送る(String 内容) throws Exception {
+        return 画面の呼び出し.用意する(context).perform(post("/api/v1/journals").with(user("keiri")).with(csrf())
+                .contentType(MediaType.APPLICATION_JSON).content(内容));
+    }
+
+    private Integer 仕訳の件数() {
+        return jdbcTemplate.queryForObject("SELECT COUNT(*) FROM \"仕訳\"", Integer.class);
+    }
+
+    private static String 新しい要求() {
+        return UUID.randomUUID().toString();
+    }
+
+    private static String 仕訳(String 要求, String 日付, String... 行) {
+        return """
+                {"requestId": "%s", "entryDate": "%s", "type": "通常", "description": "見本の売上", "lines": [%s]}"""
+                .formatted(要求, 日付, String.join(",", 行));
+    }
+
+    private static String 行(String 側, String 科目, String 金額, String 税区分) {
+        return """
+                {"side": "%s", "accountCode": "%s", "amount": %s, "taxCode": "%s"}""".formatted(側, 科目, 金額, 税区分);
+    }
+}

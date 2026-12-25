@@ -17,6 +17,10 @@ public record 期間(LocalDate 開始日, LocalDate 終了日) {
         }
     }
 
+    boolean 重なる(期間 相手) {
+        return !終了日.isBefore(相手.開始日) && !相手.終了日.isBefore(開始日);
+    }
+
     /** 開始日から、指定した月数の期間を作る。 */
     static 期間 月数で作る(LocalDate 開始日, int 月数) {
         return new 期間(開始日, 開始日.plusMonths(月数).minusDays(1));

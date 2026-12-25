@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.example.accounting.period.domain.会計年度;
 import com.example.accounting.period.domain.会計年度の重複;
 import com.example.accounting.shared.操作者;
+import com.example.accounting.shared.業務ルール違反;
 import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -56,5 +57,20 @@ interface 会計年度の作成の契約 {
                 .hasMessage("2027 年に始まる会計年度は、すでに作られています。");
         assertThat(作成().年度の一覧を見る().値()).containsExactly(会計年度.始める(期首));
         assertThat(作成().期間の一覧を見る().値()).hasSize(12);
+    }
+
+    @Test
+    default void 期間が重なる年度は作れず_続きの年度は作れる() {
+        作成().作る(期首, 経理);
+
+        assertThatThrownBy(() -> 作成().作る(LocalDate.of(2028, 3, 1), 経理))
+                .isInstanceOf(業務ルール違反.class)
+                .hasMessage("2028 年 3 月期と期間が重なります。開始日を直してください。");
+        assertThatThrownBy(() -> 作成().作る(LocalDate.of(2026, 5, 1), 経理)).isInstanceOf(業務ルール違反.class);
+        assertThat(作成().期間の一覧を見る().値()).hasSize(12);
+
+        作成().作る(LocalDate.of(2028, 4, 1), 経理);
+        作成().作る(LocalDate.of(2026, 4, 1), 経理);
+        assertThat(作成().期間の一覧を見る().値()).hasSize(36);
     }
 }

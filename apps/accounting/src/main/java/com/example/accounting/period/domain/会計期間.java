@@ -10,4 +10,8 @@ import org.jmolecules.ddd.annotation.Identity;
  */
 @AggregateRoot
 public record 会計期間(@Identity 会計期間ID 番号, 期間 範囲, 会計期間状態 状態) {
+
+    public boolean 記帳できる() {
+        return 状態 == 会計期間状態.記帳可;
+    }
 }

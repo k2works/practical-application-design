@@ -34,7 +34,7 @@ public record 仕訳明細(行番号 番号, Optional<仕訳貸借明細> 借方
         return 金額.合計(貸借明細().filter(明細 -> 明細.側() == 側).map(明細 -> 明細.金額().値()));
     }
 
-    Stream<仕訳貸借明細> 貸借明細() {
+    public Stream<仕訳貸借明細> 貸借明細() {
         return Stream.concat(借方.stream(), 貸方.stream());
     }
 

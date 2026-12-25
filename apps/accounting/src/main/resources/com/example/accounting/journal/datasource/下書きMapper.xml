@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.accounting.journal.datasource.下書きMapper">
+
+  <select id="要求で探す" resultType="com.example.accounting.journal.datasource.仕訳の行">
+    SELECT j."ID" AS "id", j."起票日" AS "entryDate", j."決算期" AS "year", j."月度" AS "month",
+           j."摘要" AS "description", u."ログインID" AS "inputBy"
+    FROM "仕訳" j
+    JOIN "利用者マスタ" u ON u."利用者ID" = j."入力者ID"
+    WHERE j."保存要求ID" = #{requestId}
+  </select>
+
+  <select id="貸借明細" resultType="com.example.accounting.journal.datasource.貸借明細の行">
+    SELECT "仕訳行番号" AS "line", CAST("仕訳行貸借区分" AS VARCHAR) AS "side",
+           "勘定科目コード" AS "accountCode", "仕訳金額" AS "amount", "課税取引コード" AS "taxCode"
+    FROM "仕訳貸借明細"
+    WHERE "仕訳ID" = #{id}
+    ORDER BY "仕訳行番号", "仕訳行貸借区分"
+  </select>
+
+  <insert id="仕訳を足す">
+    INSERT INTO "仕訳" (
+      "起票日", "入力日", "決算期", "月度", "仕訳区分", "仕訳状態", "摘要", "決算仕訳フラグ",
+      "保存要求ID", "入力者ID", "作成者", "更新者")
+    SELECT #{entryDate}, #{inputDate}, #{year}, #{month}, CAST('通常' AS "仕訳区分"), CAST('下書き' AS "仕訳状態"),
+           #{description}, 0, #{requestId}, u."利用者ID", #{operator}, #{operator}
+    FROM "利用者マスタ" u
+    WHERE u."ログインID" = #{operator}
+  </insert>
+
+  <insert id="明細を足す">
+    INSERT INTO "仕訳明細" ("仕訳ID", "仕訳行番号", "作成者", "更新者")
+    VALUES
+    <foreach collection="lines" item="line" separator=",">
+      (#{id}, #{line}, #{operator}, #{operator})
+    </foreach>
+  </insert>
+
+  <!-- 税率と控除割合は、後からマスタを変えても動かないように、この時点の値を写す。 -->
+  <insert id="貸借明細を足す">
+    INSERT INTO "仕訳貸借明細" (
+      "仕訳ID", "仕訳行番号", "仕訳行貸借区分", "勘定科目コード", "仕訳金額",
+      "課税取引コード", "消費税率", "控除割合", "作成者", "更新者")
+    SELECT #{id}, #{row.line}, CAST(#{row.side} AS "仕訳行貸借区分"), #{row.accountCode}, #{row.amount},
+           t."課税取引コード", t."税率", t."控除割合", #{operator}, #{operator}
+    FROM "課税取引マスタ" t
+    WHERE t."課税取引コード" = #{row.taxCode}
+  </insert>
+</mapper>

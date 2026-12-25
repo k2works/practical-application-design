@@ -14,6 +14,12 @@
     ORDER BY "決算期", "月度"
   </select>
 
+  <select id="日付を含む期間" resultType="com.example.accounting.period.datasource.会計期間の行">
+    SELECT "決算期", "月度", "開始日", "終了日", CAST("会計期間状態" AS VARCHAR) AS "会計期間状態"
+    FROM "会計期間マスタ"
+    WHERE #{date} BETWEEN "開始日" AND "終了日"
+  </select>
+
   <insert id="年度を足す">
     INSERT INTO "会計年度マスタ" ("決算期", "開始日", "終了日", "会計年度状態", "作成者", "更新者")
     VALUES (
