@@ -14,7 +14,7 @@ sources:
   - id: user-story
     resource: /requirements/user_story.md
     title: "ユーザーストーリー - C 社 生産管理システム"
-generated: { by: claude-code/2.1.352, at: 2026-12-25T08:18:34Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-25T10:42:08Z }
 ---
 
 # IT1 Bolt 計画 - ウォーキングスケルトン
@@ -300,7 +300,7 @@ S12 --> S13 : 出荷指示を確定
 | :--- | :--- | :--- | :--- |
 | 手元・受け入れ・E2E の DB | H2 | PostgreSQL（コンテナ） | 2026-12-25 の決定 |
 | 変異テスト（PIT）、WebKit での E2E | 入れる | MVP の後 | 同上 |
-| デモ環境（Heroku） | あり | なし。Bolt 19 で AWS のステージングを作る | ADR-008 |
+| デモ環境（Heroku） | あり | あり。H2 の代わりに、使い捨ての PostgreSQL を同じコンテナで動かす | ADR-009 |
 
 ## リスク
 

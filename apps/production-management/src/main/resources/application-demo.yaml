@@ -1,0 +1,21 @@
+# 公開するデモ環境（ADR-009）。安全な設定を、環境変数の打ち忘れに頼らず、ここに持つ。
+# 最初の管理者のパスワードは、環境変数で渡したものだけを使う。
+spring:
+  datasource:
+    # 同じコンテナの中の、使い捨ての DB。外からは接続できない。
+    url: jdbc:postgresql://127.0.0.1:5432/prodmgmt
+    username: prodmgmt_app
+    password: prodmgmt_app
+    hikari:
+      maximum-pool-size: 5
+  flyway:
+    url: ${spring.datasource.url}
+    user: prodmgmt_owner
+    password: prodmgmt_owner
+    locations: classpath:db/migration,classpath:db/callback
+    placeholders:
+      appUser: prodmgmt_app
+
+server:
+  # Heroku の前段が HTTPS を受けるので、そのヘッダーを使う。
+  forward-headers-strategy: native

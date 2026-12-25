@@ -25,6 +25,9 @@ repositories {
     mavenCentral()
 }
 
+// デモ環境のイメージだけに足す依存。本番の jar には入れない（ADR-009）。
+val demoOnly: Configuration by configurations.creating
+
 dependencies {
     implementation(platform(SpringBootPlugin.BOM_COORDINATES))
     implementation(libs.spring.boot.starter.webmvc)
@@ -52,12 +55,26 @@ dependencies {
     testImplementation(libs.archunit.junit5)
     testImplementation(libs.jmolecules.archunit)
     testRuntimeOnly(libs.flyway.postgresql)
+
+    demoOnly(platform(SpringBootPlugin.BOM_COORDINATES))
+    demoOnly(libs.spring.boot.starter.flyway)
+    demoOnly(libs.flyway.postgresql)
     testRuntimeOnly(libs.junit.platform.launcher)
 }
 
 // CI の脆弱性の検査が、実行時の依存の一覧（gradle.lockfile）を出力する。リポジトリには置かない。
 configurations.runtimeClasspath {
     resolutionStrategy.activateDependencyLocking()
+}
+
+// デモ環境では、起動のときに移行も行う。その分の依存を写す。
+tasks.register<Sync>("copyDemoLibs") {
+    group = "build"
+    description = "デモ環境のイメージに足す依存を写す"
+    val production = configurations.named("productionRuntimeClasspath")
+    from(demoOnly)
+    exclude { element -> production.get().files.any { it.name == element.name } }
+    into(layout.buildDirectory.dir("demo-lib"))
 }
 
 tasks.withType<JavaCompile>().configureEach {

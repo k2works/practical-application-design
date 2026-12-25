@@ -1,0 +1,103 @@
+---
+type: Guide
+title: "Heroku デモ環境セットアップ手順書"
+description: "C 社 生産管理システムのデモ環境を Heroku に作り、配備し、確かめ、止める手順。"
+tags: [operation, heroku, demo]
+status: draft
+generated: { by: claude-code/2.1.352, at: 2026-12-25T10:42:08Z }
+---
+
+# Heroku デモ環境セットアップ手順書
+
+決定と理由は [ADR-009](../adr/009-heroku-demo-environment.md) にあります。
+
+> **状態**：手順とタスクは用意済みです。**アプリはまだ作っていません。**
+
+## 概要
+
+| 項目 | 内容 |
+| :--- | :--- |
+| アプリ名 | `c-production-management-demo` |
+| プロファイル | `demo` |
+| DB | 同じコンテナの PostgreSQL 18。再起動で初期状態に戻る |
+| dyno | Eco（512 MB）、web 1 つ、region `us`、stack `container` |
+| 配備 | 手元の Gulp タスク `deploy:demo` |
+| Config Vars | `SPRING_PROFILES_ACTIVE`、`PRODMGMT_INITIAL_PASSWORD_ADMIN`、`JAVA_TOOL_OPTIONS`、`DEMO_REVISION` |
+| 費用 | Eco の定額（アカウントの全 Eco dyno に共通）。時間の枠も共通 |
+
+> **注意**：URL は誰でも開けます。本物の取引先、従業員、取引のデータを入れないでください。連続の失敗でロックする機能は 2-1 で作ります。それまでは、初期パスワードを短い値に変えないでください。
+
+## 1. 前提条件
+
+| もの | 確かめ方 |
+| :--- | :--- |
+| Heroku のアカウントと Eco の契約 | Heroku の Billing で Eco dynos plan が有効 |
+| Heroku CLI | `heroku --version` |
+| Docker（buildx を含む） | `docker buildx version` |
+| Node.js と依存 | リポジトリのルートで `npm install` 済み |
+
+ログインは対話のため、人が PowerShell で行います。以降のコマンドも PowerShell で実行します。Git Bash では、ログイン済みでも「ログインしていません」で止まることがあります。
+
+```powershell
+heroku login
+heroku container:login
+```
+
+## 2. 初回のセットアップ
+
+リポジトリのルートで実行します。アプリの作成、Config Vars の設定、初期パスワードの作成を行います。2 回目以降は作成を飛ばし、設定済みのパスワードは変えません。
+
+```powershell
+npx gulp deploy:demo:setup
+```
+
+初期パスワードは画面に出ません。必要なときに、権限のある人が読みます。ログイン ID は `admin` です。
+
+```powershell
+heroku config:get PRODMGMT_INITIAL_PASSWORD_ADMIN -a c-production-management-demo
+```
+
+## 3. 配備
+
+変更をコミットし、`apps/production-management` で `./gradlew check` が成功することを確かめてから配備します。作業ツリーに変更があると止まります。
+
+```powershell
+npx gulp deploy:demo
+```
+
+## 4. 確認
+
+```powershell
+npx gulp deploy:demo:status
+```
+
+| 確かめること | 期待する結果 |
+| :--- | :--- |
+| 稼働の確認 | `200` と `"status":"UP"` |
+| ログイン | `/masters/products` を開くと `/login` に移り、`admin` でログインできる |
+| 製品の登録 | 登録すると、製品コードが付いて一覧に出る |
+| ログ（`deploy:demo:logs`） | R14、R15（メモリ不足）が出ていない |
+
+## 5. 操作
+
+| コマンド | 内容 |
+| :--- | :--- |
+| `npx gulp deploy:demo:restart` | 再起動して、データを初期状態に戻す |
+| `npx gulp deploy:demo:stop` | dyno を 0 にする（公開と時間の消費を止める） |
+| `npx gulp deploy:demo:start` | dyno を 1 に戻す |
+| `npx gulp deploy:demo:open` | ブラウザで稼働の確認を開く |
+
+## 6. ロールバック
+
+```powershell
+heroku releases -a c-production-management-demo
+heroku rollback v<番号> -a c-production-management-demo
+```
+
+## 7. 削除
+
+取り消せないため、タスクにしていません。人が確かめてから実行します。
+
+```powershell
+heroku apps:destroy -a c-production-management-demo --confirm c-production-management-demo
+```

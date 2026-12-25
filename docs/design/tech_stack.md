@@ -4,7 +4,7 @@ title: "技術スタック選定 - C 社 生産管理システム"
 description: "C 社 生産管理システム Phase 1 の技術スタック。Java・Spring Boot・PostgreSQL・MyBatis・Flyway を第一候補とし、選定理由、バージョンとサポート期限、不採用の選択肢、未決事項を示す。画面はサーバー側描画（Thymeleaf）と小さな島、インフラは AWS 東京の単一構成。"
 tags: [design, tech-stack, java, spring-boot, postgresql]
 status: draft
-generated: { by: claude-code/2.1.352, at: 2026-12-25T06:53:24Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-25T10:42:08Z }
 sources:
   - id: architecture-backend
     resource: /design/architecture_backend.md
@@ -234,7 +234,7 @@ sources:
 | 監視 | CloudWatch ＋ Spring Boot Actuator・Micrometer | メトリクス・ヘルスチェック・ログ | 通知先は未決 |
 | ログ | JSON 形式の構造化ログ（Logback）＋ CloudWatch Logs | 調査・監査 | 保存期間は非機能要件に従う |
 
-デモ環境の扱いは、C 社では未決とします（第 14 章）。
+デモ環境は Heroku に作ります（[ADR-009](../adr/009-heroku-demo-environment.md)）。
 
 運用の操作（バックアップ・復元・デプロイ・プロビジョニング）は、運用手順書（`docs/operation/`）に定義したタスクで行います。独自の一時スクリプトは作りません。
 
@@ -310,7 +310,7 @@ sources:
 | 7 | 監視・通知の製品と通知先（運用要件の未決） | AWS 標準機能（ADR-008）。通知先は未決 | インフラ設計 |
 | 8 | 管理者の多要素認証（非機能要件の未決） | Phase 1 は必須にしない。Spring Security で後から足せる | 社長 |
 | 9 | 各ツール（JaCoCo、PMD、SpotBugs、PIT、ArchUnit、jMolecules）の Java 25・Spring Boot 4 対応版 | 導入時に確認 | 開発者。ウォーキングスケルトン |
-| 10 | デモ環境の扱い（顧客・現場へ見せる環境を作るか。費用との兼ね合い） | C 社では作らず、未決とする | 社長、開発者 |
+| 10 | デモ環境の扱い（顧客・現場へ見せる環境を作るか。費用との兼ね合い） | Heroku に作る（ADR-009。2026-12-25） | 社長、開発者 |
 | 11 | 運用の持ち回り：版の更新・障害対応を誰が担うか（運用専任者がいない） | 開発者の持ち回りと、営業・管理部門の情報基盤運用の役割を想定（仮） | 社長。運用要件 |
 
 ## 15. 後続工程への引継ぎ

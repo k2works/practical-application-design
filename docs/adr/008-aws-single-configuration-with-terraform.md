@@ -4,7 +4,7 @@ title: "ADR-008: インフラは AWS 東京の単一構成（Fargate・RDS 単�
 description: "ECS Fargate の単一タスク、RDS 単一 AZ と時点復旧、S3、移行用タスクによるスキーマ変更、OIDC の CI/CD、月曜のデプロイ禁止を採る決定。WAF と大阪へのバックアップ複製は MVP の後に足す。複数 AZ とリージョン全体の障害対応は採らない。費用は概算で未確定。"
 tags: [adr, infrastructure, operation]
 status: draft
-generated: { by: claude-code/2.1.352, at: 2026-12-25T06:38:13Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-25T10:42:08Z }
 sources:
   - id: infrastructure
     resource: /design/architecture_infrastructure.md
@@ -46,7 +46,7 @@ ADR-004 で、工程実績・製品在庫の受払履歴・計画の差分・監
 - DB への接続は私設の DNS 名で行い、復元した DB への切り替えは名前の付け替えにする
 - 本番のスモークテストは記録を残さない操作に限り、実績の確定はステージングで確かめる
 - NAT は置かず、タスクは公開サブネットで ALB からの入口だけを許す。保守は常設の踏み台でなく SSM で行う
-- デモ環境は作らない（扱いは未決）
+- デモ環境は、この構成に含めない（[ADR-009](009-heroku-demo-environment.md) で Heroku に作る）
 
 ### 代替案
 
