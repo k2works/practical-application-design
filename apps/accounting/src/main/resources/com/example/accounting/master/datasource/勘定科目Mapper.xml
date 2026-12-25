@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.accounting.master.datasource.勘定科目Mapper">
+
+  <select id="すべての科目" resultType="com.example.accounting.master.datasource.勘定科目の行">
+    SELECT "勘定科目コード",
+           "勘定科目名",
+           CAST("取引要素区分" AS VARCHAR) AS "取引要素区分",
+           CAST("集計区分" AS VARCHAR) AS "集計区分",
+           CAST("費用区分" AS VARCHAR) AS "費用区分",
+           "表示順"
+    FROM "勘定科目マスタ"
+    ORDER BY "表示順", "勘定科目コード"
+  </select>
+
+  <insert id="科目を足す">
+    INSERT INTO "勘定科目マスタ" (
+      "勘定科目コード", "勘定科目名", "勘定科目略名", "BSPL区分", "貸借区分",
+      "取引要素区分", "集計区分", "費用区分", "表示順", "作成者", "更新者")
+    VALUES (
+      #{code}, #{name}, #{shortName}, CAST(#{bspl} AS "BSPL区分"), CAST(#{side} AS "貸借区分"),
+      CAST(#{element} AS "取引要素区分"), CAST(#{level} AS "集計区分"),
+      CAST(#{costCategory,jdbcType=VARCHAR} AS "費用区分"), #{displayOrder}, #{operator}, #{operator})
+  </insert>
+
+  <insert id="階層を足す">
+    INSERT INTO "勘定科目構成マスタ" ("勘定科目コード", "勘定科目パス", "作成者", "更新者")
+    VALUES (#{code}, #{path}, #{operator}, #{operator})
+  </insert>
+</mapper>

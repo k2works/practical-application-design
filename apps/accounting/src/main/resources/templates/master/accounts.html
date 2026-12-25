@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{fragments/layout :: head}"></th:block>
+  <title>勘定科目 - D 社 会計システム</title>
+  <script th:src="@{/master/accounts.js}" defer></script>
+</head>
+<body>
+  <header th:replace="~{fragments/layout :: header(${loginId})}"></header>
+  <main>
+    <h1>勘定科目</h1>
+    <p th:if="${message}" role="status" th:text="${message}"></p>
+
+    <h2>新しい科目</h2>
+    <p th:unless="${errors.isEmpty()}" class="error" role="alert">登録できませんでした。入力を確かめてください。</p>
+    <form th:action="@{/accounts}" method="post" novalidate>
+      <div class="field">
+        <label for="code">コード</label>
+        <input id="code" name="code" inputmode="numeric" maxlength="5" autocomplete="off" required
+               th:value="${form.code()}" th:attr="aria-invalid=${errors.containsKey('code')}"
+               aria-describedby="code-error">
+        <p id="code-error" class="error" th:text="${errors['code']}"></p>
+      </div>
+      <div class="field">
+        <label for="name">名称</label>
+        <input id="name" name="name" maxlength="100" autocomplete="off" required
+               th:value="${form.name()}" th:attr="aria-invalid=${errors.containsKey('name')}"
+               aria-describedby="name-error">
+        <p id="name-error" class="error" th:text="${errors['name']}"></p>
+      </div>
+      <div class="field">
+        <label for="element">区分</label>
+        <select id="element" name="element" required
+                th:attr="aria-invalid=${errors.containsKey('element')}" aria-describedby="element-error">
+          <option value="">選んでください</option>
+          <option th:each="value : ${elements}" th:value="${value.name()}" th:text="${value.name()}"
+                  th:selected="${value.name() == form.element()}"></option>
+        </select>
+        <p id="element-error" class="error" th:text="${errors['element']}"></p>
+      </div>
+      <div class="field">
+        <label for="costCategory">費用の区分</label>
+        <select id="costCategory" name="costCategory"
+                th:attr="aria-invalid=${errors.containsKey('costCategory')}"
+                aria-describedby="costCategory-note costCategory-error">
+          <option value="">選んでください</option>
+          <option th:each="value : ${costCategories}" th:value="${value.name()}" th:text="${value.name()}"
+                  th:selected="${value.name() == form.costCategory()}"></option>
+        </select>
+        <p id="costCategory-note">費用の科目だけで選びます。</p>
+        <p id="costCategory-error" class="error" th:text="${errors['costCategory']}"></p>
+      </div>
+      <div class="field">
+        <label for="displayOrder">表示順</label>
+        <input id="displayOrder" name="displayOrder" inputmode="numeric" autocomplete="off"
+               th:value="${form.displayOrder()}" th:attr="aria-invalid=${errors.containsKey('displayOrder')}"
+               aria-describedby="displayOrder-note displayOrder-error">
+        <p id="displayOrder-note">空のときは、コードと同じにします。</p>
+        <p id="displayOrder-error" class="error" th:text="${errors['displayOrder']}"></p>
+      </div>
+      <button type="submit">登録</button>
+    </form>
+
+    <h2>登録済みの科目</h2>
+    <table>
+      <thead>
+        <tr><th>コード</th><th>名称</th><th>区分</th><th>費用の区分</th><th>種類</th><th class="number">表示順</th></tr>
+      </thead>
+      <tbody>
+        <tr th:each="account : ${accounts}">
+          <td th:text="${account.code()}"></td>
+          <td th:text="${account.name()}"></td>
+          <td th:text="${account.element()}"></td>
+          <td th:text="${account.costCategory()}"></td>
+          <td th:text="${account.level()}"></td>
+          <td class="number" th:text="${account.displayOrder()}"></td>
+        </tr>
+      </tbody>
+    </table>
+  </main>
+</body>
+</html>
