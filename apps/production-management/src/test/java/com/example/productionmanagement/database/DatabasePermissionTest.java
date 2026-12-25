@@ -32,7 +32,10 @@ class DatabasePermissionTest {
     @ValueSource(strings = {
         "UPDATE \"変更履歴データ\" SET \"変更者\" = 'x'",
         "DELETE FROM \"変更履歴データ\"",
-        "TRUNCATE \"変更履歴データ\""
+        "TRUNCATE \"変更履歴データ\"",
+        "UPDATE \"監査ログデータ\" SET \"結果\" = '成功'",
+        "DELETE FROM \"監査ログデータ\"",
+        "TRUNCATE \"監査ログデータ\""
     })
     void 追記のみの表は更新も削除もできない(String sql) {
         権限がない(sql);
@@ -54,6 +57,8 @@ class DatabasePermissionTest {
     @ValueSource(strings = {
         "DELETE FROM \"採番履歴データ\"",
         "DELETE FROM \"採番マスタ\"",
+        "DELETE FROM \"担当者マスタ\"",
+        "DELETE FROM \"利用者マスタ\"",
         "CREATE TABLE \"勝手な表\" (\"ID\" integer)",
         "ALTER TABLE \"採番マスタ\" ADD COLUMN \"勝手な列\" integer",
         "DELETE FROM flyway_schema_history"
@@ -94,7 +99,12 @@ class DatabasePermissionTest {
         assertThat(表ごとの印()).containsExactlyInAnyOrderEntriesOf(Map.of(
                 "変更履歴データ", "[append-only]",
                 "採番マスタ", "[no-delete]",
-                "採番履歴データ", "[no-delete]"));
+                "採番履歴データ", "[no-delete]",
+                "部門マスタ", "",
+                "担当者マスタ", "[no-delete]",
+                "利用者マスタ", "[no-delete]",
+                "利用者役割", "",
+                "監査ログデータ", "[append-only]"));
     }
 
     private Map<String, String> 表ごとの印() throws SQLException {
