@@ -25,8 +25,13 @@ repositories {
 dependencies {
     implementation(platform(SpringBootPlugin.BOM_COORDINATES))
     implementation(libs.spring.boot.starter)
+    // ドメインの型の役割と、層の輪を表す注釈。
+    implementation(libs.jmolecules.ddd)
+    implementation(libs.jmolecules.onion)
 
     testImplementation(libs.spring.boot.starter.test)
+    testImplementation(libs.archunit.junit5)
+    testImplementation(libs.jmolecules.archunit)
     testRuntimeOnly(libs.junit.platform.launcher)
 }
 
@@ -39,9 +44,16 @@ tasks.withType<Test>().configureEach {
     useJUnitPlatform()
 }
 
+// アーキテクチャテストの見本は、違反をわざと含むため、静的解析の対象にしない。
+val samples = "**/architecture/sample/**"
+
 checkstyle {
     toolVersion = libs.versions.checkstyle.get()
     maxWarnings = 0
+}
+
+tasks.withType<Checkstyle>().configureEach {
+    exclude(samples)
 }
 
 pmd {
@@ -56,6 +68,7 @@ pmd {
 val jrtFs = javaToolchains.launcherFor(java.toolchain).map { it.metadata.installationPath.file("lib/jrt-fs.jar") }
 
 tasks.withType<Pmd>().configureEach {
+    exclude(samples)
     classpath = files(classpath, jrtFs)
 }
 
