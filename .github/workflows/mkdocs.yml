@@ -36,6 +36,21 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Set up Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: gradle
+
+      # JIG の設計ドキュメントと ER 図は、コードとマイグレーションから生成する。リポジトリには置かない
+      - name: Generate design documents
+        working-directory: apps/accounting
+        run: |
+          ./gradlew jigReports schemaSpy --no-daemon
+          cp -r build/jig ../../docs/assets/jig
+          cp -r build/schemaspy ../../docs/assets/schemaspy
+
       - name: Build documentation
         run: npm run docs:build
 
