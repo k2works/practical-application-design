@@ -34,13 +34,16 @@ public class 認証の設定 {
                 .formLogin(form -> form.loginPage("/login").defaultSuccessUrl("/journals/new").permitAll())
                 // ログアウトの後の画面は、ログインせずに開く。
                 .logout(logout -> logout.permitAll())
-                // 画面はログインの画面へ移し、API は移さずに 401 を返す。
+                // 画面はログインの画面へ移し、API は移さずに 401 か 403 を返す（端末が理由を見分けられるように）。
                 .exceptionHandling(errors -> errors
                         .defaultAuthenticationEntryPointFor(
                                 new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED),
                                 PathPatternRequestMatcher.withDefaults().matcher("/api/**"))
                         .defaultAuthenticationEntryPointFor(
-                                new LoginUrlAuthenticationEntryPoint("/login"), AnyRequestMatcher.INSTANCE))
+                                new LoginUrlAuthenticationEntryPoint("/login"), AnyRequestMatcher.INSTANCE)
+                        .defaultAccessDeniedHandlerFor(
+                                (request, response, denied) -> response.setStatus(HttpStatus.FORBIDDEN.value()),
+                                PathPatternRequestMatcher.withDefaults().matcher("/api/**")))
                 .build();
     }
 

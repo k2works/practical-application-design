@@ -4,12 +4,86 @@
   <th:block th:replace="~{fragments/layout :: head}"></th:block>
   <meta name="_csrf" th:content="${_csrf.token}">
   <title>仕訳入力 - D 社 会計システム</title>
+  <style>
+    fieldset { border: 0; margin: 0; padding: 0; }
+    #description { width: 100%; max-width: 40rem; }
+    #lines td { padding: 0.25rem 0.5rem 0.25rem 0; vertical-align: top; }
+    #lines [data-field="accountCode"] { width: 16rem; }
+    #lines [data-field="amount"] { width: 11rem; }
+    #lines [data-field="taxCode"] { width: 14rem; }
+    [aria-invalid="true"] { border: 2px solid #b00020; }
+    .totals { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; margin: 1rem 0; font-size: 1.125rem; }
+    .totals output { font-weight: bold; font-variant-numeric: tabular-nums; margin-left: 0.5rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1rem 0; }
+  </style>
+  <script type="module" th:src="@{/journal/entry-screen.js}"></script>
 </head>
 <body>
   <header th:replace="~{fragments/layout :: header(${loginId})}"></header>
   <main>
     <h1>仕訳入力</h1>
-    <p>仕訳の入力は準備中です。</p>
+    <p th:if="${accounts.isEmpty()}">仕訳に使える勘定科目がありません。先に<a th:href="@{/accounts}">科目を登録</a>してください。</p>
+    <noscript><p class="error">この画面を使うには、ブラウザの JavaScript を有効にしてください。</p></noscript>
+
+    <form id="entry" autocomplete="off" novalidate>
+      <fieldset id="inputs">
+        <div class="field">
+          <label for="entryDate">起票日</label>
+          <input id="entryDate" type="date" required>
+        </div>
+        <div class="field">
+          <label for="description">摘要</label>
+          <input id="description" maxlength="200" required>
+        </div>
+        <table>
+          <thead>
+            <tr><th>行</th><th>貸借</th><th>勘定科目</th><th>金額（円）</th><th>税区分</th><th></th></tr>
+          </thead>
+          <tbody id="lines"></tbody>
+        </table>
+        <div class="actions"><button type="button" id="add-line">行を追加</button></div>
+      </fieldset>
+
+      <div class="totals">
+        <div><label for="debitTotal">借方合計</label><output id="debitTotal">0</output></div>
+        <div><label for="creditTotal">貸方合計</label><output id="creditTotal">0</output></div>
+        <div><label for="difference">差額</label><output id="difference">0</output>
+          <strong id="difference-note" class="error" hidden></strong></div>
+      </div>
+
+      <div id="result" role="status"></div>
+      <div class="actions">
+        <button type="button" id="save">保存（下書き）</button>
+        <button type="button" id="next" hidden>次の仕訳を入力する</button>
+      </div>
+    </form>
+
+    <template id="line-template">
+      <tr>
+        <td class="number" data-number></td>
+        <td>
+          <select data-field="side" data-label="貸借">
+            <option value="">選ぶ</option>
+            <option>借方</option>
+            <option>貸方</option>
+          </select>
+        </td>
+        <td>
+          <select data-field="accountCode" data-label="勘定科目">
+            <option value="">選んでください</option>
+            <option th:each="account : ${accounts}" th:value="${account.code()}" th:text="${account.label()}"></option>
+          </select>
+        </td>
+        <td><input class="number" data-field="amount" data-label="金額" inputmode="numeric"></td>
+        <td>
+          <select data-field="taxCode" data-label="税区分">
+            <option value="">選んでください</option>
+            <option th:each="tax : ${taxCategories}" th:value="${tax.code()}" th:text="${tax.label()}"></option>
+          </select>
+        </td>
+        <td><button type="button" data-remove>削除</button></td>
+      </tr>
+    </template>
   </main>
 </body>
 </html>

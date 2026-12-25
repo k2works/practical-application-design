@@ -1,0 +1,282 @@
+package com.example.accounting.e2e;
+
+import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.example.accounting.testsupport.仕訳の準備;
+import com.example.accounting.testsupport.記録の初期化;
+import com.microsoft.playwright.Browser;
+import com.microsoft.playwright.BrowserType;
+import com.microsoft.playwright.Locator;
+import com.microsoft.playwright.Page;
+import com.microsoft.playwright.Playwright;
+import com.microsoft.playwright.options.AriaRole;
+import java.util.UUID;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Named;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+
+/** 経理の PC とタブレットの寸法で、仕訳を入力して下書きに保存できる（US-08）。 */
+@Tag("e2e")
+@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
+@ActiveProfiles("dev")
+@Import(仕訳の準備.class)
+class 仕訳入力E2eTest {
+
+    private static final String PASSWORD = UUID.randomUUID().toString();
+    private static final String 保存 = "保存（下書き）";
+    private static final String 送り直す = "もう一度送る";
+    private static final String API = "**/api/v1/journals";
+
+    @LocalServerPort
+    private int port;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
+    @Autowired
+    private 仕訳の準備 準備;
+
+    @DynamicPropertySource
+    static void initialPassword(DynamicPropertyRegistry registry) {
+        registry.add("accounting.initial-passwords.keiri", () -> PASSWORD);
+    }
+
+    static Stream<Arguments> 端末() {
+        return Stream.of(
+                Arguments.of(Named.<Function<Playwright, BrowserType>>of("Chromium", Playwright::chromium), 1280, 800),
+                Arguments.of(Named.<Function<Playwright, BrowserType>>of("WebKit", Playwright::webkit), 1024, 768));
+    }
+
+    @BeforeEach
+    void 用意する() {
+        準備.用意する();
+    }
+
+    @AfterEach
+    void 記録を戻す() {
+        記録の初期化.戻す(jdbcTemplate);
+    }
+
+    @ParameterizedTest
+    @MethodSource("端末")
+    void 入力のたびに差額が変わり_一致した下書きを保存できる(
+            Function<Playwright, BrowserType> browserType, int width, int height) {
+        開いて(browserType, width, height, page -> {
+            見出しを入れる(page, "2027-04-10");
+            行を入れる(page, 1, "借方", "11410", "110,000", "99");
+            行を足して入れる(page, 2, "貸方", "41110", "100000", "10");
+            assertThat(page.getByLabel("借方合計")).hasText("110,000");
+            assertThat(page.getByLabel("貸方合計")).hasText("100,000");
+            assertThat(page.getByLabel("差額")).hasText("10,000");
+            assertThat(page.getByText("差額あり（借方が多い）")).isVisible();
+
+            行を足して入れる(page, 3, "貸方", "21510", "１００００", "99");
+            assertThat(page.getByLabel("差額")).hasText("0");
+            assertThat(page.getByText("差額あり")).isHidden();
+
+            ボタン(page, "3 行目を削除").click();
+            assertThat(page.getByLabel("差額")).hasText("10,000");
+            行を足して入れる(page, 3, "貸方", "21510", "10000", "99");
+            ボタン(page, "行を追加").click();
+
+            ボタン(page, 保存).dblclick();
+            assertThat(page.getByRole(AriaRole.STATUS).filter(含む("下書きを保存しました"))).isVisible();
+            assertThat(page.getByText("この仕訳は確定できる状態です。")).isVisible();
+            assertThat(page.getByLabel("摘要")).isDisabled();
+            assertThat(件数("仕訳")).isEqualTo(1);
+            assertThat(件数("仕訳貸借明細")).isEqualTo(3);
+            次の仕訳へ進む(page);
+        });
+    }
+
+    @Test
+    void 貸借が一致しなくても保存でき_確定できない理由が出る() {
+        PCで開いて(page -> {
+            見出しを入れる(page, "2027-04-10");
+            行を入れる(page, 1, "貸方", "41110", "100000", "10");
+            assertThat(page.getByText("差額あり（貸方が多い）")).isVisible();
+            ボタン(page, 保存).click();
+
+            assertThat(page.getByText("貸借が一致していません。貸方が 100,000 円多くなっています。")).isVisible();
+            assertThat(page.getByText("借方と貸方の明細を、合わせて 2 件以上入力してください。")).isVisible();
+            assertThat(件数("仕訳")).isEqualTo(1);
+        });
+    }
+
+    @Test
+    void 誤りは該当する欄に示し_直せば保存できる() {
+        PCで開いて(page -> {
+            見出しを入れる(page, "2027-03-31");
+            行を入れる(page, 1, "借方", "11410", "100", "99");
+            ボタン(page, "行を追加").click();
+            行を足して入れる(page, 3, "貸方", "41110", "0", "10");
+            ボタン(page, 保存).click();
+            assertThat(page.getByRole(AriaRole.ALERT)).containsText("2 行目：明細の金額は、1 円以上");
+            assertThat(page.getByLabel("2 行目の貸借")).isFocused();
+
+            page.getByLabel("2 行目の金額").fill("100");
+            ボタン(page, 保存).click();
+            assertThat(page.getByRole(AriaRole.ALERT)).containsText("2027-03-31 の会計期間がありません。");
+            assertThat(page.getByLabel("起票日")).isFocused();
+            assertThat(page.getByLabel("起票日")).hasAttribute("aria-invalid", "true");
+
+            page.getByLabel("起票日").fill("2027-04-01");
+            ボタン(page, 保存).click();
+            assertThat(page.getByText("この仕訳は確定できる状態です。")).isVisible();
+            assertThat(page.getByRole(AriaRole.ALERT)).hasCount(0);
+        });
+    }
+
+    @Test
+    void 応答が届かなければ入力を残し_送り直しても1件だけ残る() {
+        PCで開いて(page -> {
+            page.route(API, route -> {
+                route.fetch();
+                route.abort();
+            }, new Page.RouteOptions().setTimes(1));
+            見出しを入れる(page, "2027-04-10");
+            行を入れる(page, 1, "借方", "11410", "100", "99");
+            ボタン(page, 保存).click();
+
+            assertThat(page.getByRole(AriaRole.ALERT)).containsText("保存できたか確認できません。");
+            assertThat(page.getByLabel("摘要")).hasValue("見本の売上");
+            assertThat(page.getByLabel("摘要")).isDisabled();
+            assertThat(件数("仕訳")).isEqualTo(1);
+
+            ボタン(page, 送り直す).click();
+            assertThat(page.getByText("下書きを保存しました")).isVisible();
+            assertThat(件数("仕訳")).isEqualTo(1);
+        });
+    }
+
+    @Test
+    void ログインの期限が切れても入力は残り_別のタブでログインすれば保存できる() {
+        PCで開いて(page -> {
+            見出しを入れる(page, "2027-04-10");
+            行を入れる(page, 1, "借方", "11410", "100", "99");
+            page.context().clearCookies();
+            ボタン(page, 保存).click();
+            assertThat(page.getByRole(AriaRole.ALERT)).containsText("ログインの期限が切れました。");
+            assertThat(件数("仕訳")).isZero();
+
+            Page 別のタブ = page.context().waitForPage(() -> page.getByRole(AriaRole.LINK,
+                    new Page.GetByRoleOptions().setName("別のタブでログイン")).click());
+            ログインする(別のタブ);
+            assertThat(別のタブ.getByLabel("起票日")).isVisible();
+            ボタン(page, 保存).click();
+            assertThat(page.getByText("下書きを保存しました")).isVisible();
+            assertThat(件数("仕訳")).isEqualTo(1);
+        });
+    }
+
+    @Test
+    void キーボードだけで明細を入れて保存できる() {
+        PCで開いて(page -> {
+            見出しを入れる(page, "2027-04-10");
+            page.getByLabel("摘要").focus();
+            キーで行を入れる(page, "ArrowDown", 1, "100", 1);
+            page.keyboard().press("Shift+Tab");
+            page.keyboard().press("Enter");
+            assertThat(page.getByLabel("2 行目の貸借")).isFocused();
+            page.keyboard().press("Shift+Tab");
+            キーで行を入れる(page, "ArrowDown ArrowDown", 3, "100", 2);
+            assertThat(page.getByLabel("差額")).hasText("0");
+            押す(page, "Tab", 3);
+            assertThat(ボタン(page, 保存)).isFocused();
+            page.keyboard().press("Enter");
+            assertThat(page.getByText("この仕訳は確定できる状態です。")).isVisible();
+            assertThat(ボタン(page, "次の仕訳を入力する")).isFocused();
+        });
+    }
+
+    private static void 次の仕訳へ進む(Page page) {
+        ボタン(page, "次の仕訳を入力する").click();
+        assertThat(page.getByLabel("摘要")).isEnabled();
+        assertThat(page.getByLabel("摘要")).hasValue("");
+    }
+
+    /** 今いる欄の次から、貸借、科目、金額、税区分の順に、キーだけで入れる。最後は税区分の欄にいる。 */
+    private static void キーで行を入れる(Page page, String 貸借のキー, int 科目の位置, String 金額, int 税区分の位置) {
+        page.keyboard().press("Tab");
+        Stream.of(貸借のキー.split(" ")).forEach(page.keyboard()::press);
+        page.keyboard().press("Tab");
+        押す(page, "ArrowDown", 科目の位置);
+        page.keyboard().press("Tab");
+        page.keyboard().type(金額);
+        page.keyboard().press("Tab");
+        押す(page, "ArrowDown", 税区分の位置);
+    }
+
+    private static void 押す(Page page, String キー, int 回数) {
+        Stream.generate(() -> キー).limit(回数).forEach(page.keyboard()::press);
+    }
+
+    private void PCで開いて(Consumer<Page> 操作) {
+        開いて(Playwright::chromium, 1280, 800, 操作);
+    }
+
+    private void 開いて(Function<Playwright, BrowserType> browserType, int width, int height, Consumer<Page> 操作) {
+        try (Playwright playwright = Playwright.create();
+                Browser browser = browserType.apply(playwright).launch();
+                Page page = browser.newPage(new Browser.NewPageOptions().setViewportSize(width, height))) {
+            page.setDefaultTimeout(5_000);
+            page.navigate("http://localhost:" + port + "/login");
+            ログインする(page);
+            操作.accept(page);
+        }
+    }
+
+    private static void ログインする(Page page) {
+        page.getByLabel("利用者 ID").fill("keiri");
+        page.getByLabel("パスワード").fill(PASSWORD);
+        ボタン(page, "ログイン").click();
+    }
+
+    private static void 見出しを入れる(Page page, String 起票日) {
+        page.getByLabel("起票日").fill(起票日);
+        page.getByLabel("摘要").fill("見本の売上");
+    }
+
+    private static void 行を足して入れる(Page page, int 行, String... 値) {
+        ボタン(page, "行を追加").click();
+        行を入れる(page, 行, 値);
+    }
+
+    /** 値は、貸借、科目、金額、税区分の順。 */
+    private static void 行を入れる(Page page, int 行, String... 値) {
+        page.getByLabel(行 + " 行目の貸借").selectOption(値[0]);
+        page.getByLabel(行 + " 行目の勘定科目").selectOption(値[1]);
+        page.getByLabel(行 + " 行目の金額").fill(値[2]);
+        page.getByLabel(行 + " 行目の税区分").selectOption(値[3]);
+    }
+
+    private static Locator ボタン(Page page, String 名前) {
+        return page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName(名前).setExact(true));
+    }
+
+    private static Locator.FilterOptions 含む(String 文) {
+        return new Locator.FilterOptions().setHasText(文);
+    }
+
+    private Integer 件数(String 表) {
+        return jdbcTemplate.queryForObject("SELECT COUNT(*) FROM \"" + 表 + "\"", Integer.class);
+    }
+}

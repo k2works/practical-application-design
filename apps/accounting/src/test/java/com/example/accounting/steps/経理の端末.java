@@ -146,7 +146,7 @@ final class 経理の端末 implements AutoCloseable {
     /** 画面は空の行を 1 つ持ち、「行を追加」で次の空の行ができる。 */
     private void 行を足す(仕訳の入力.行 行) {
         page.getByLabel("貸借").last().selectOption(行.貸借());
-        page.getByLabel("勘定科目").last().fill(行.科目().コード());
+        page.getByLabel("勘定科目").last().selectOption(行.科目().コード());
         page.getByLabel("金額").last().fill(String.valueOf(行.金額()));
         page.getByLabel("税区分").last().selectOption(行.科目().税区分());
         ボタン("行を追加").click();
