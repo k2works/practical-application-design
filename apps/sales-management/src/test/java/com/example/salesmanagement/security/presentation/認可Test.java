@@ -82,6 +82,13 @@ class 認可Test {
             new 要求("POST", "/stock/expiry-alerts/1/read", "期限の通知"),
             new 要求("GET", "/stock/expiry-thresholds", "期限閾値の設定"),
             new 要求("POST", "/stock/expiry-thresholds", "期限閾値の設定"),
+            new 要求("GET", "/product-plans", "商品企画"),
+            new 要求("POST", "/product-plans", "商品企画"),
+            new 要求("GET", "/product-plans/PLAN-1", "商品企画"),
+            new 要求("POST", "/product-plans/PLAN-1/adopt", "商品企画"),
+            new 要求("POST", "/product-plans/PLAN-1/reject", "商品企画"),
+            new 要求("GET", "/prototypes", "試作の記録"),
+            new 要求("POST", "/prototypes/PLAN-1", "試作の記録"),
             new 要求("GET", "/stock/stocktakes/new", "棚卸"),
             new 要求("POST", "/stock/stocktakes", "棚卸"),
             new 要求("GET", "/stock/stocktakes/ST-1", "棚卸"),
@@ -105,16 +112,16 @@ class 認可Test {
 
     private static final List<String> すべての操作 = List.of(
             "店頭販売", "後入力", "販売の取消", "顧客", "提案", "案内", "商品の管理", "売上の参照", "利用者の管理", "監査ログの参照", "入荷の記録",
-            "引当と出庫", "補充入庫", "棚卸", "在庫照会", "期限の通知", "期限閾値の設定");
+            "引当と出庫", "補充入庫", "棚卸", "在庫照会", "期限の通知", "期限閾値の設定", "商品企画", "試作の記録");
 
     private static final java.util.Map<String, Set<String>> 初期の対応 = java.util.Map.of(
             "店舗スタッフ", Set.of("店頭販売", "後入力", "販売の取消", "顧客", "提案", "案内"),
             "EC 担当", Set.of(),
             "卸売営業", Set.of(),
-            "工場", Set.of("入荷の記録", "引当と出庫", "補充入庫", "棚卸", "在庫照会", "期限の通知"),
+            "工場", Set.of("入荷の記録", "引当と出庫", "補充入庫", "棚卸", "在庫照会", "期限の通知", "試作の記録"),
             "経理", Set.of(),
             "経営", Set.of("商品の管理", "売上の参照", "入荷の記録", "引当と出庫", "補充入庫", "棚卸", "在庫照会", "期限の通知",
-                    "期限閾値の設定"),
+                    "期限閾値の設定", "商品企画", "試作の記録"),
             "管理者", Set.copyOf(すべての操作));
 
     @Autowired

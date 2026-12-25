@@ -1,0 +1,145 @@
+package com.example.salesmanagement.productplan.presentation;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.util.UUID;
+import org.hamcrest.Matchers;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+
+/** S-20 商品企画、S-21 企画の詳細、試作の記録（US-27）。起こし、試作を記録し、採用か見送りかを決める。 */
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("dev")
+@WithMockUser("senmu")
+class 商品企画画面Test {
+
+    private static final String 一覧 = "/product-plans";
+    private static final String 試作 = "/prototypes";
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Test
+    void 一覧の画面は_企画を起こす入力を出す() throws Exception {
+        mockMvc.perform(get(一覧))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("name=\"name\"")))
+                .andExpect(content().string(Matchers.containsString("name=\"aim\"")))
+                .andExpect(content().string(Matchers.containsString("name=\"channel\"")));
+    }
+
+    @Test
+    void 企画を起こすと_詳細に移り_企画中で名称と狙いが出る_一覧にも出る() throws Exception {
+        String 名称 = "画面の企画-" + UUID.randomUUID();
+
+        String 詳細 = 起こす(名称);
+
+        mockMvc.perform(get(詳細)).andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString(名称)))
+                .andExpect(content().string(Matchers.containsString("企画中")))
+                .andExpect(content().string(Matchers.containsString("在庫の冷凍肉を使い切る")));
+        mockMvc.perform(get(一覧)).andExpect(content().string(Matchers.containsString(名称)));
+    }
+
+    @Test
+    void 名称が空なら_メッセージで断り_入力を残す() throws Exception {
+        mockMvc.perform(post(一覧).with(csrf()).param("name", " ").param("aim", "狙いの入力").param("channel", "店頭"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("名称がありません")))
+                .andExpect(content().string(Matchers.containsString("value=\"店頭\"")));
+    }
+
+    @Test
+    void 試作を記録すると_試作評価になり_メモと原価が詳細に出る() throws Exception {
+        String 詳細 = 起こす("試作の企画-" + UUID.randomUUID());
+        String 番号 = 詳細.substring(詳細.lastIndexOf('/') + 1);
+
+        mockMvc.perform(post(試作 + "/" + 番号).with(csrf()).param("memo", "焼き色はよい").param("cost", "320"))
+                .andExpect(status().is3xxRedirection());
+
+        mockMvc.perform(get(詳細))
+                .andExpect(content().string(Matchers.containsString("試作評価")))
+                .andExpect(content().string(Matchers.containsString("焼き色はよい")))
+                .andExpect(content().string(Matchers.containsString(">320<")));
+    }
+
+    @Test
+    void 試作の原価が数字でなければ_メッセージで断る() throws Exception {
+        String 番号 = 番号(起こす("原価の誤り-" + UUID.randomUUID()));
+
+        mockMvc.perform(post(試作 + "/" + 番号).with(csrf()).param("memo", "メモ").param("cost", "abc"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("原価の見込みは、数字で入れてください")));
+    }
+
+    @Test
+    void 試作のあと理由を付けて採用すると_採用と理由が出る_試作の前は断る() throws Exception {
+        String 詳細 = 起こす("採用の企画-" + UUID.randomUUID());
+        String 番号 = 番号(詳細);
+        mockMvc.perform(post(詳細 + "/adopt").with(csrf()).param("reason", "理由"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("採用できるのは")));
+        mockMvc.perform(post(試作 + "/" + 番号).with(csrf()).param("memo", "メモ").param("cost", "300"));
+
+        mockMvc.perform(post(詳細 + "/adopt").with(csrf()).param("reason", "原価が収まる"))
+                .andExpect(status().is3xxRedirection());
+
+        mockMvc.perform(get(詳細))
+                .andExpect(content().string(Matchers.containsString("採用")))
+                .andExpect(content().string(Matchers.containsString("原価が収まる")));
+    }
+
+    @Test
+    void 見送ると_理由が出る() throws Exception {
+        String 詳細 = 起こす("見送りの企画-" + UUID.randomUUID());
+
+        mockMvc.perform(post(詳細 + "/reject").with(csrf()).param("reason", "原料が足りない"))
+                .andExpect(status().is3xxRedirection());
+
+        mockMvc.perform(get(詳細))
+                .andExpect(content().string(Matchers.containsString("見送り")))
+                .andExpect(content().string(Matchers.containsString("原料が足りない")));
+    }
+
+    @Test
+    void 試作の画面は_試作できる企画だけを出し_見送った企画は出さない() throws Exception {
+        String 出る = "試作の対象-" + UUID.randomUUID();
+        String 出ない = "見送り済み-" + UUID.randomUUID();
+        起こす(出る);
+        mockMvc.perform(post(起こす(出ない) + "/reject").with(csrf()).param("reason", "やめる"));
+
+        String 本文 = mockMvc.perform(get(試作)).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+
+        assertThat(本文).contains(出る, "name=\"memo\"", "name=\"cost\"").doesNotContain(出ない);
+    }
+
+    @Test
+    void 存在しない企画は_メッセージで断る() throws Exception {
+        mockMvc.perform(get(一覧 + "/PLAN-NONE"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("がありません")));
+    }
+
+    private String 起こす(String 名称) throws Exception {
+        return mockMvc.perform(post(一覧).with(csrf()).param("name", 名称)
+                        .param("aim", "在庫の冷凍肉を使い切る").param("channel", "店頭"))
+                .andExpect(redirectedUrlPattern("/product-plans/PLAN*"))
+                .andReturn().getResponse().getRedirectedUrl();
+    }
+
+    private static String 番号(String 詳細のパス) {
+        return 詳細のパス.substring(詳細のパス.lastIndexOf('/') + 1);
+    }
+}

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>試作の記録 - B 社 販売管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/menu.css}">
+  <style>
+    body { font-family: sans-serif; margin: 0; padding-left: 1rem; padding-right: 1rem; }
+    input, select, textarea, button { min-height: 3rem; font-size: 1.125rem; box-sizing: border-box; max-width: 100%; }
+    textarea { width: 100%; }
+    label { display: block; margin-bottom: 0.75rem; }
+    .error { color: #a40000; font-weight: bold; }
+    .message { color: #14532d; font-weight: bold; }
+    table { border-collapse: collapse; margin-bottom: 1.5rem; }
+    th, td { border: 1px solid #888; padding: 0.5rem; text-align: left; }
+    td.num { text-align: right; }
+    fieldset { margin-bottom: 1.5rem; }
+  </style></head>
+<body>
+  <header th:replace="~{security/menu :: menu}"></header>
+  <main>    <h1>試作の記録</h1>
+    <p>試作の結果のメモと、1 個あたりの原価の見込みを残します。</p>
+    <p class="message" role="status" th:if="${message}" th:text="${message}"></p>
+    <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
+    <p th:if="${#lists.isEmpty(plans)}">試作できる企画はありません</p>
+    <form th:each="p : ${plans}" th:action="@{/prototypes/{n}(n=${p.番号().値()})}" method="post">
+      <fieldset>
+        <legend><span th:text="${p.名称()}"></span>（<span th:text="${p.番号().値()}"></span>・<span th:text="${p.状態()}"></span>）</legend>
+        <label>試作のメモ
+          <textarea name="memo" rows="2" maxlength="500" required></textarea>
+        </label>
+        <label>原価の見込み（円）
+          <input type="text" inputmode="numeric" name="cost" required>
+        </label>
+        <button type="submit">記録する</button>
+      </fieldset>
+    </form>  </main>
+</body>
+</html>

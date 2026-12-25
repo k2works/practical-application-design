@@ -57,6 +57,13 @@ class 商品企画Test {
     }
 
     @Test
+    void 原価の見込みが負なら_記録できない() {
+        金額 負 = new 金額(-1);
+        assertThatThrownBy(() -> new 試作の記録("メモ", 負))
+                .isInstanceOf(業務ルール違反.class).hasMessageContaining("0 円以上");
+    }
+
+    @Test
     void 試作評価の企画は_理由を付けて採用できる() {
         商品企画 企画 = 試作評価の企画().採用する("原価が 320 円で収まり、店舗の評価もよい");
 

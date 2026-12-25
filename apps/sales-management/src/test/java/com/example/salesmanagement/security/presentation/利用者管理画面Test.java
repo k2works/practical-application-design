@@ -128,7 +128,7 @@ class 利用者管理画面Test {
         mvc.perform(許す操作を変える("工場", "提案", "案内")).andExpect(redirectedUrl("/permissions?saved"));
 
         mvc.perform(get("/proposals").with(user("goro"))).andExpect(status().isOk());
-        assertThat(監査("工場")).contains("権限変更 工場: 入荷の記録、引当と出庫、補充入庫、棚卸、在庫照会、期限の通知 → 提案、案内");
+        assertThat(監査("工場")).contains("権限変更 工場: 入荷の記録、引当と出庫、補充入庫、棚卸、在庫照会、期限の通知、試作の記録 → 提案、案内");
     }
 
     @Test
