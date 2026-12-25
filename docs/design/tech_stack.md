@@ -216,7 +216,7 @@ sources:
 | :--- | :--- | :--- | :--- | :--- |
 | ユニット・サービス | JUnit 6（Jupiter） | Spring Boot に従う | ドメイン・サービスのテスト | — |
 | アサーション | AssertJ | Spring Boot に従う | 読みやすい検証 | — |
-| 性質テスト | jqwik（候補） | 最新の安定版（JUnit Platform に対応） | 貸借の一致、試算表の貸借合計の一致、金額の分割の和、訂正後の残高の不変 | 版ごとに確認する |
+| 性質テスト | jqwik（候補。[Bolt 1-1](../development/bolt_1-1_plan.md) で見合わせ。Bolt 5-1 の前に決める） | 最新の安定版（JUnit Platform に対応） | 貸借の一致、試算表の貸借合計の一致、金額の分割の和、訂正後の残高の不変 | 版ごとに確認する |
 | モック | Mockito（境界だけ） | Spring Boot に従う | 外部サービスの置き換え。ドメインオブジェクトはモックしない | — |
 | 結合（DB） | Testcontainers（PostgreSQL） | Spring Boot の BOM に従う | 実 DB・実マイグレーションでの権限・制約の検証（H2 で再現できないもの） | — |
 | 結合（API・DB） | Spring Boot Test、MockMvc、H2 | Spring Boot に従う | 認可の対応表からのテスト生成、通常の結合テスト | — |
