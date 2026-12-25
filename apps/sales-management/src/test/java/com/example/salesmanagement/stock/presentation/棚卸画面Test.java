@@ -103,8 +103,9 @@ class 棚卸画面Test {
         String 本文 = mockMvc.perform(get(開始する(場所))).andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
 
-        assertThat(本文).contains("<th>商品名</th>", "<th>残日数</th>", "<td>" + 名前);
-        assertThat(本文).as("期限まで 5 日").contains("<td class=\"num\">5</td>");
+        assertThat(本文).as("期限まで 5 日")
+                .contains("<th>商品名</th>", "<th>残日数</th>", "<td>" + 名前)
+                .contains("<td class=\"num\">5</td>");
     }
     @Test
     void US33_2b_確定すると_差異の分が履歴に残り_入力の画面に戻る() throws Exception {

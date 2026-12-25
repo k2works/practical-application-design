@@ -160,8 +160,8 @@ class 在庫照会画面Test {
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
 
-        assertThat(本文).as("一覧に、商品名が出る").contains("<td>" + 名前);
-        assertThat(本文).as("商品は、名前で選ぶ（入力欄ではなく、選択肢）")
+        assertThat(本文).as("一覧に商品名が出て、商品は名前で選ぶ（入力欄ではなく、選択肢）")
+                .contains("<td>" + 名前)
                 .contains("<option value=\"" + 商品 + "\" selected=\"selected\">" + 名前)
                 .doesNotContain("<input type=\"text\" name=\"product\"");
     }

@@ -155,8 +155,9 @@ class 期限通知画面Test {
         String 本文 = mockMvc.perform(get(通知画面)).andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
 
-        assertThat(本文).contains("<th>商品名</th>", "<th>残日数</th>", "<th>残数</th>", "<td>" + 名前);
-        assertThat(本文).as("期限の 1 日前、残数 5").contains("<td class=\"num\">1</td>", "<td class=\"num\">5</td>");
+        assertThat(本文).as("期限の 1 日前、残数 5")
+                .contains("<th>商品名</th>", "<th>残日数</th>", "<th>残数</th>", "<td>" + 名前)
+                .contains("<td class=\"num\">1</td>", "<td class=\"num\">5</td>");
     }
     private String 期限間近のロットを通知する() {
         String ロット = "LOT-AL-" + UUID.randomUUID().toString().substring(0, 8);
