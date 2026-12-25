@@ -16,4 +16,10 @@ public class 仕訳入力画面 {
         model.addAttribute("loginId", principal.getName());
         return "journal/entry";
     }
+
+    /** 住所の先頭から入った利用者を、最初の画面へ移す。 */
+    @GetMapping("/")
+    String 最初の画面へ移す() {
+        return "redirect:/journals/new";
+    }
 }

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.accounting.period.datasource.会計カレンダーMapper">
+
+  <select id="すべての年度" resultType="com.example.accounting.period.datasource.会計年度の行">
+    SELECT "決算期", "開始日", "終了日", CAST("会計年度状態" AS VARCHAR) AS "会計年度状態"
+    FROM "会計年度マスタ"
+    ORDER BY "開始日"
+  </select>
+
+  <select id="すべての期間" resultType="com.example.accounting.period.datasource.会計期間の行">
+    SELECT "決算期", "月度", "開始日", "終了日", CAST("会計期間状態" AS VARCHAR) AS "会計期間状態"
+    FROM "会計期間マスタ"
+    ORDER BY "決算期", "月度"
+  </select>
+
+  <insert id="年度を足す">
+    INSERT INTO "会計年度マスタ" ("決算期", "開始日", "終了日", "会計年度状態", "作成者", "更新者")
+    VALUES (
+      #{row.決算期}, #{row.開始日}, #{row.終了日}, CAST(#{row.会計年度状態} AS "会計年度状態"),
+      #{operator}, #{operator})
+  </insert>
+
+  <insert id="期間を足す">
+    INSERT INTO "会計期間マスタ" ("決算期", "月度", "開始日", "終了日", "会計期間状態", "作成者", "更新者")
+    VALUES
+    <foreach collection="rows" item="row" separator=",">
+      (#{row.決算期}, #{row.月度}, #{row.開始日}, #{row.終了日}, CAST(#{row.会計期間状態} AS "会計期間状態"),
+       #{operator}, #{operator})
+    </foreach>
+  </insert>
+</mapper>

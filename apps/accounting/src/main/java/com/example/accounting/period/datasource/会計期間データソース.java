@@ -1,0 +1,45 @@
+package com.example.accounting.period.datasource;
+
+import com.example.accounting.period.domain.会計期間;
+import com.example.accounting.period.domain.会計期間の一覧;
+import com.example.accounting.period.domain.会計期間リポジトリ;
+import com.example.accounting.period.domain.会計期間状態;
+import com.example.accounting.period.domain.期間;
+import com.example.accounting.shared.会計期間ID;
+import com.example.accounting.shared.操作者;
+import com.example.accounting.shared.月度;
+import com.example.accounting.shared.決算期;
+import org.springframework.stereotype.Repository;
+
+/**
+ * 会計期間のデータソース。
+ */
+@Repository
+public class 会計期間データソース implements 会計期間リポジトリ {
+
+    private final 会計カレンダーMapper mapper;
+
+    public 会計期間データソース(会計カレンダーMapper mapper) {
+        this.mapper = mapper;
+    }
+
+    @Override
+    public 会計期間の一覧 すべての期間() {
+        return new 会計期間の一覧(mapper.すべての期間().stream().map(会計期間データソース::期間にする).toList());
+    }
+
+    @Override
+    public void 新しい期間を残す(会計期間の一覧 期間, 操作者 操作者) {
+        mapper.期間を足す(期間.値().stream().map(会計期間データソース::行にする).toList(), 操作者.ログインID());
+    }
+
+    private static 会計期間の行 行にする(会計期間 期間) {
+        return new 会計期間の行(期間.番号().決算期().値(), 期間.番号().月度().値(),
+                期間.範囲().開始日(), 期間.範囲().終了日(), 期間.状態().name());
+    }
+
+    private static 会計期間 期間にする(会計期間の行 行) {
+        return new 会計期間(new 会計期間ID(new 決算期(行.決算期()), new 月度(行.月度())),
+                new 期間(行.開始日(), 行.終了日()), 会計期間状態.valueOf(行.会計期間状態()));
+    }
+}

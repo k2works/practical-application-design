@@ -70,4 +70,9 @@ class 遮断Test {
     void ログアウトするとログインの画面へ移る() throws Exception {
         mvc.perform(logout()).andExpect(redirectedUrl("/login?logout"));
     }
+
+    @Test
+    void 先頭の住所から入ると_仕訳入力へ移る() throws Exception {
+        mvc.perform(get("/").with(user("keiri"))).andExpect(redirectedUrl("/journals/new"));
+    }
 }

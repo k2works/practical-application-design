@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{fragments/layout :: head}"></th:block>
+  <title>会計期間 - D 社 会計システム</title>
+</head>
+<body>
+  <header th:replace="~{fragments/layout :: header(${loginId})}"></header>
+  <main>
+    <h1>会計期間</h1>
+    <p th:if="${message}" role="status" th:text="${message}"></p>
+
+    <h2>新しい会計年度</h2>
+    <form th:action="@{/fiscal-periods}" method="post" novalidate>
+      <div class="field">
+        <label for="startDate">開始日</label>
+        <input id="startDate" name="startDate" type="date" required
+               th:value="${startDate}" th:attr="aria-invalid=${error != null}"
+               aria-describedby="startDate-note startDate-error">
+        <p id="startDate-note">月の初日を選びます。1 年分の、月ごとの 12 の期間を作ります。</p>
+        <p id="startDate-error" class="error" role="alert" th:if="${error}" th:text="${error}"></p>
+      </div>
+      <button type="submit">作成</button>
+    </form>
+
+    <h2>作成済みの期間</h2>
+    <p th:if="${periods.isEmpty()}">会計年度は、まだありません。</p>
+    <table th:unless="${periods.isEmpty()}">
+      <thead>
+        <tr><th>年度</th><th class="number">月度</th><th>開始日</th><th>終了日</th><th>状態</th></tr>
+      </thead>
+      <tbody>
+        <tr th:each="period : ${periods}">
+          <td th:text="${period.year()}"></td>
+          <td class="number" th:text="${period.month()}"></td>
+          <td th:text="${period.startDate()}"></td>
+          <td th:text="${period.endDate()}"></td>
+          <td th:text="${period.status()}"></td>
+        </tr>
+      </tbody>
+    </table>
+  </main>
+</body>
+</html>
