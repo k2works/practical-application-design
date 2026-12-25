@@ -4,7 +4,7 @@ title: "技術スタック選定 - C 社 生産管理システム"
 description: "C 社 生産管理システム Phase 1 の技術スタック。Java・Spring Boot・PostgreSQL・MyBatis・Flyway を第一候補とし、選定理由、バージョンとサポート期限、不採用の選択肢、未決事項を示す。画面はサーバー側描画（Thymeleaf）と小さな島、インフラは AWS 東京の単一構成。"
 tags: [design, tech-stack, java, spring-boot, postgresql]
 status: draft
-generated: { by: claude-code/2.1.352, at: 2026-12-25T06:38:13Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-25T06:53:24Z }
 sources:
   - id: architecture-backend
     resource: /design/architecture_backend.md
@@ -195,6 +195,8 @@ sources:
 | アーキテクチャ | ArchUnit（jMolecules との併用） | 最新の安定版 | 依存方向・命名・パッケージの循環の禁止・追記のみの表への更新文の禁止 | — |
 | 変異テスト | PIT（pitest） ＋ JUnit 5 プラグイン（JUnit 6 で動作を確認） | 最新の安定版 | ドメインに限定。**MVP の後に導入**。目標値はテスト戦略に従う | — |
 | カバレッジ | JaCoCo | **Java 25 に対応する版**（参照資料は 0.8.14） | 目標値はテスト戦略に従う | — |
+| 設計文書の生成 | JIG、SchemaSpy | 導入時の最新の安定版 | 用語集・ドメインモデル（JIG）、ER 図・表定義（SchemaSpy） | — |
+| 品質の解析 | SonarQube（手元） | 導入済みの `sonar-local` に従う | Bolt の完了の前の解析 | — |
 | 静的解析 | Checkstyle、PMD、SpotBugs | **Java 25 に対応する版**（参照資料は 10.20.2、7.16.0、4.9.8） | 品質ゲート | — |
 | 受け入れ（BDD） | Cucumber-JVM（JUnit Platform エンジン、Spring 連携） | **Java 25 と Spring Boot 4 に対応する版** | 日本語 Gherkin のシナリオ。DB は Testcontainers の PostgreSQL | 版ごとに確認する |
 | E2E | Playwright for Java | 最新の安定版 | 現場・計画の主要シナリオ、画面が必要な受け入れシナリオ | — |
