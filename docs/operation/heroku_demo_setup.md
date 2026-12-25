@@ -4,7 +4,7 @@ title: "Heroku デモ環境セットアップ手順書"
 description: "C 社 生産管理システムのデモ環境を Heroku に作り、配備し、確かめ、止める手順。"
 tags: [operation, heroku, demo]
 status: draft
-generated: { by: claude-code/2.1.352, at: 2026-12-25T11:27:13Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-25T12:17:35Z }
 ---
 
 # Heroku デモ環境セットアップ手順書
@@ -76,6 +76,7 @@ npx gulp deploy:demo:status
 | 稼働の確認 | `200` と `"status":"UP"` |
 | ログイン | `/masters/products` を開くと `/login` に移り、入力済みの値のまま `admin` でログインできる |
 | 製品の登録 | 登録すると、製品コードが付いて一覧に出る |
+| 受注の登録 | 架空の顧客 `CUS-001` を選んで登録すると、受注番号が付く |
 | ログ（`deploy:demo:logs`） | R14、R15（メモリ不足）が出ていない |
 
 最初の配備（2026-12-25）では、稼働の確認、未ログインの遮断、誤ったパスワードの拒否、移行の成功を確かめました。メモリは起動の後で約 360 MB でした。同じ日の 2 回目の配備で、入力済みの値のままログインし、製品を登録できることを確かめました。

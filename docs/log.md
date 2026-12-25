@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-25
+* **Update**: [Bolt 1-2-2 ステップ計画](/development/bolt_1-2-2_plan.md) に実施の結果を記録し、[データモデル設計](/design/data-model.md) にマイグレーションの分け方と架空の顧客の置き場所を、[手順書](/operation/heroku_demo_setup.md) に受注の登録の確認を足した（claude-code/2.1.352）
 * **Update**: デモ環境と手元の起動で、ログインの画面に管理者の値を入力しておくことにし、[ADR-009](/adr/009-heroku-demo-environment.md) と [手順書](/operation/heroku_demo_setup.md) を直した（claude-code/2.1.352）
 * **Creation**: [Bolt 1-2-2 ステップ計画](/development/bolt_1-2-2_plan.md) を作成（承認待ち、claude-code/2.1.352）
 * **Update**: デモ環境を配備し、[ADR-009](/adr/009-heroku-demo-environment.md) と [Bolt 1-2-1 ステップ計画](/development/bolt_1-2-1_plan.md) を承認済みに、[手順書](/operation/heroku_demo_setup.md) を実施済みにした（claude-code/2.1.352）
