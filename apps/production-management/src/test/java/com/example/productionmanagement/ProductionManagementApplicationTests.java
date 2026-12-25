@@ -22,9 +22,7 @@ class ProductionManagementApplicationTests {
 
     @DynamicPropertySource
     static void database(DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url", ProductionDatabase::jdbcUrl);
-        registry.add("spring.datasource.username", () -> ProductionDatabase.APP_USER);
-        registry.add("spring.datasource.password", () -> ProductionDatabase.APP_PASSWORD);
+        ProductionDatabase.register(registry);
     }
 
     @Test

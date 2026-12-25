@@ -5,6 +5,7 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.Map;
 import org.flywaydb.core.Flyway;
+import org.springframework.test.context.DynamicPropertyRegistry;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /** テストで共有する使い捨ての DB。所有者が移行し、アプリケーション用の利用者を分ける。 */
@@ -36,8 +37,11 @@ public final class ProductionDatabase {
                 .migrate();
     }
 
-    public static String jdbcUrl() {
-        return CONTAINER.getJdbcUrl();
+    /** テストで起動するアプリケーションを、アプリケーション用の利用者でつなぐ。 */
+    public static void register(DynamicPropertyRegistry registry) {
+        registry.add("spring.datasource.url", CONTAINER::getJdbcUrl);
+        registry.add("spring.datasource.username", () -> APP_USER);
+        registry.add("spring.datasource.password", () -> APP_PASSWORD);
     }
 
     public static Connection connectAsApp() throws SQLException {

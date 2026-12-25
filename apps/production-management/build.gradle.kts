@@ -27,7 +27,8 @@ repositories {
 
 dependencies {
     implementation(platform(SpringBootPlugin.BOM_COORDINATES))
-    implementation(libs.spring.boot.starter)
+    implementation(libs.spring.boot.starter.webmvc)
+    implementation(libs.spring.boot.starter.actuator)
     // ドメインの型の役割と、層の輪を表す注釈。
     implementation(libs.jmolecules.ddd)
     implementation(libs.jmolecules.onion)
@@ -35,6 +36,12 @@ dependencies {
     runtimeOnly(libs.postgresql)
 
     testImplementation(libs.spring.boot.starter.test)
+    testImplementation(platform(libs.cucumber.bom))
+    testImplementation(libs.cucumber.java)
+    testImplementation(libs.cucumber.spring)
+    testImplementation(libs.cucumber.junit.platform.engine)
+    testImplementation(libs.junit.platform.suite)
+    testImplementation(libs.playwright)
     // 移行は、アプリケーションとは別のタスクが行う。本番の jar に Flyway を入れない。
     testImplementation(libs.flyway.core)
     testImplementation(libs.testcontainers.postgresql)
@@ -42,6 +49,11 @@ dependencies {
     testImplementation(libs.jmolecules.archunit)
     testRuntimeOnly(libs.flyway.postgresql)
     testRuntimeOnly(libs.junit.platform.launcher)
+}
+
+// CI の脆弱性の検査が、実行時の依存の一覧（gradle.lockfile）を出力する。リポジトリには置かない。
+configurations.runtimeClasspath {
+    resolutionStrategy.activateDependencyLocking()
 }
 
 tasks.withType<JavaCompile>().configureEach {
@@ -94,8 +106,44 @@ jacoco {
     toolVersion = libs.versions.jacoco.get()
 }
 
+// ブラウザを使う検証は e2eTest で行う。
+// 未完成の受け入れシナリオには @wip を付け、junit-platform.properties で check と CI から除く。
 tasks.test {
+    useJUnitPlatform { excludeTags("e2e") }
     finalizedBy(tasks.jacocoTestReport)
+}
+
+tasks.register<Test>("acceptanceWip") {
+    group = "verification"
+    description = "未完成（@wip）の受け入れシナリオだけを実行する。失敗する間は、次に作るものを示す"
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    include("**/AcceptanceTest.class")
+    systemProperty("cucumber.filter.tags", "@wip")
+}
+
+tasks.register<Test>("e2eTest") {
+    group = "verification"
+    description = "ブラウザで画面を操作して検証する（Docker が必要。最初に installBrowsers を実行する）"
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    useJUnitPlatform {
+        includeTags("e2e")
+        // 受け入れテストのスイートは test で実行する。空のスイートは失敗になるため除く。
+        excludeEngines("junit-platform-suite")
+    }
+    // 既定では、使わないブラウザまで自動で取得する。取得は installBrowsers に限る。
+    environment("PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD", "1")
+    shouldRunAfter(tasks.test)
+}
+
+// ブラウザの取得。Linux の CI では -PwithDeps を付けて、OS のライブラリも入れる。
+tasks.register<JavaExec>("installBrowsers") {
+    group = "verification"
+    description = "Playwright のブラウザ（Chromium）を取得する"
+    classpath = sourceSets.test.get().runtimeClasspath
+    mainClass = "com.microsoft.playwright.CLI"
+    args = listOfNotNull("install", "--with-deps".takeIf { project.hasProperty("withDeps") }, "chromium")
 }
 
 tasks.jacocoTestReport {
