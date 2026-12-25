@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 100-1 計画 - 監査の接続の持ち方（ADR-021）"
 description: "引当などの書き込みが、業務の接続を持ったまま監査の 2 本目の接続を待って行き詰まる問題を、監査専用の小さな接続プールで直す。負荷の計測を既定の接続の数（10）で失敗 0 件にする。"
 tags: [plan, bolt, it26, audit, connection-pool]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-25T04:38:04Z }
 sources:
   - id: iteration-plan-26
@@ -12,6 +12,8 @@ sources:
   - id: load-test
     resource: /operation/load_test.md
     title: "負荷試験の手順（同時 30 人）"
+verified:
+  - { by: human:k2works, at: 2026-12-25T04:49:07Z }
 ---
 
 # Bolt 100-1 計画 - 監査の接続の持ち方

@@ -3,8 +3,8 @@ type: ADR
 title: "ADR-021: 監査の書き込みは、業務とは別の専用の小さな接続プールで行う"
 description: "業務の接続を持ったまま、同じプールから監査の 2 本目の接続を待って行き詰まる問題を、監査専用のプールで構造的に防ぐ。却下した案（NESTED、outbox、接続の数を増やすだけ）とその理由を書く。"
 tags: [adr, architecture, audit, connection-pool]
-status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-25T04:38:04Z }
+status: stable
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-25T04:49:06Z }
 sources:
   - id: iteration-plan-26
     resource: /development/iteration_plan-26.md
@@ -15,6 +15,8 @@ sources:
   - id: load-test
     resource: /operation/load_test.md
     title: "負荷試験の手順（同時 30 人）"
+verified:
+  - { by: human:k2works, at: 2026-12-25T04:49:07Z }
 ---
 
 # ADR-021: 監査の書き込みは、業務とは別の専用の小さな接続プールで行う
@@ -23,7 +25,7 @@ sources:
 
 ## ステータス
 
-提案（承認待ち）。IT26 の Bolt 100-1 で実装した。
+承認済み（2026-12-25）。IT26 の Bolt 100-1 で実装した。
 
 ## コンテキスト
 

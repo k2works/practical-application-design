@@ -26,6 +26,6 @@
 | [ADR-018](018-gift-recipient-aggregate-root-comparison.md) | ギフト送付先を集約ルートにするかの比較（案） | 提案中（案） |
 | [ADR-019](019-concurrent-allocation-uses-lot-sequence-unique-constraint.md) | 同時の引当は、ロット内連番の一意制約で守る | 承認済み（2026-12-24） |
 | [ADR-020](020-resubmission-guard-uses-request-token.md) | 確定の二重送信は、画面を開くたびに作る識別子の一意制約で防ぐ | 承認済み（2026-12-25） |
-| [ADR-021](021-audit-write-uses-dedicated-connection-pool.md) | 監査の書き込みは、業務とは別の専用の小さな接続プールで行う | 提案（承認待ち） |
+| [ADR-021](021-audit-write-uses-dedicated-connection-pool.md) | 監査の書き込みは、業務とは別の専用の小さな接続プールで行う | 承認済み（2026-12-25） |
 
 ADR の作成には `creating-adr` スキルを使用してください。
