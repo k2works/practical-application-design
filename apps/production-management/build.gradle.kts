@@ -30,10 +30,16 @@ dependencies {
     // ドメインの型の役割と、層の輪を表す注釈。
     implementation(libs.jmolecules.ddd)
     implementation(libs.jmolecules.onion)
+    implementation(libs.mybatis.spring.boot.starter)
+    runtimeOnly(libs.postgresql)
 
     testImplementation(libs.spring.boot.starter.test)
+    // 移行は、アプリケーションとは別のタスクが行う。本番の jar に Flyway を入れない。
+    testImplementation(libs.flyway.core)
+    testImplementation(libs.testcontainers.postgresql)
     testImplementation(libs.archunit.junit5)
     testImplementation(libs.jmolecules.archunit)
+    testRuntimeOnly(libs.flyway.postgresql)
     testRuntimeOnly(libs.junit.platform.launcher)
 }
 
