@@ -17,7 +17,7 @@ sources:
   - id: test-strategy
     resource: /design/test_strategy.md
     title: "テスト戦略"
-generated: { by: claude-code/2.1.352, at: 2026-12-25T07:10:01Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-25T07:25:12Z }
 ---
 
 # Bolt 1-1-2 ステップ計画 - DB の利用者の分離と追記のみの保護
@@ -57,93 +57,12 @@ generated: { by: claude-code/2.1.352, at: 2026-12-25T07:10:01Z }
 | 所有者（移行用） | `prodmgmt_owner` | Flyway だけ |
 | アプリケーション用 | `prodmgmt_app` | アプリケーション |
 
-### SQL の案
+### SQL
 
-ファイル名は `V<作成日時>__create_common.sql` です。実装したらファイルを正とし、この節はリンクに置き換えます。
+次のファイルを正とします。
 
-```sql
--- 共通の表。表の説明の末尾の印を見て、afterMigrate がアプリケーションの権限を絞る。
-
-CREATE TABLE "変更履歴データ" (
-    "ID" SERIAL PRIMARY KEY,
-    "テーブル名" VARCHAR(100) NOT NULL,
-    "レコードID" VARCHAR(100) NOT NULL,
-    "操作種別" VARCHAR(10) NOT NULL,
-    "変更日時" TIMESTAMP NOT NULL,
-    "変更者" VARCHAR(50) NOT NULL,
-    "変更前データ" JSONB,
-    "変更後データ" JSONB,
-    "変更理由" TEXT,
-    "作成日時" TIMESTAMP DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo') NOT NULL,
-    "作成者" VARCHAR(50) NOT NULL,
-    "更新日時" TIMESTAMP DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo') NOT NULL,
-    "更新者" VARCHAR(50) NOT NULL,
-    CONSTRAINT "CK_変更履歴_操作種別" CHECK ("操作種別" IN ('INSERT', 'UPDATE', 'DELETE'))
-);
-CREATE INDEX "IDX_変更履歴_対象" ON "変更履歴データ" ("テーブル名", "レコードID");
-CREATE INDEX "IDX_変更履歴_変更日時" ON "変更履歴データ" ("変更日時");
-COMMENT ON TABLE "変更履歴データ" IS 'マスタと更新を許す表の、変更前後の値の記録 [append-only]';
-COMMENT ON COLUMN "変更履歴データ"."ID" IS '連番';
-COMMENT ON COLUMN "変更履歴データ"."テーブル名" IS '変更した表';
-COMMENT ON COLUMN "変更履歴データ"."レコードID" IS '変更した行';
-COMMENT ON COLUMN "変更履歴データ"."操作種別" IS 'INSERT、UPDATE、DELETE';
-COMMENT ON COLUMN "変更履歴データ"."変更日時" IS '変更した日時（日本時間）';
-COMMENT ON COLUMN "変更履歴データ"."変更者" IS '変更した利用者のログイン ID';
-COMMENT ON COLUMN "変更履歴データ"."変更前データ" IS '変更前の値';
-COMMENT ON COLUMN "変更履歴データ"."変更後データ" IS '変更後の値';
-COMMENT ON COLUMN "変更履歴データ"."変更理由" IS '任意の理由';
-COMMENT ON COLUMN "変更履歴データ"."作成日時" IS '作成日時（日本時間）';
-COMMENT ON COLUMN "変更履歴データ"."作成者" IS '作成した利用者のログイン ID';
-COMMENT ON COLUMN "変更履歴データ"."更新日時" IS '最終更新日時（日本時間）';
-COMMENT ON COLUMN "変更履歴データ"."更新者" IS '最終更新した利用者のログイン ID';
-
-CREATE TABLE "採番マスタ" (
-    "採番コード" VARCHAR(20) PRIMARY KEY,
-    "採番名" VARCHAR(100) NOT NULL,
-    "プレフィックス" VARCHAR(10) NOT NULL,
-    "採番形式" VARCHAR(20) NOT NULL,
-    "桁数" INTEGER NOT NULL,
-    "作成日時" TIMESTAMP DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo') NOT NULL,
-    "作成者" VARCHAR(50) NOT NULL,
-    "更新日時" TIMESTAMP DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo') NOT NULL,
-    "更新者" VARCHAR(50) NOT NULL,
-    CONSTRAINT "CK_採番_採番形式" CHECK ("採番形式" IN ('MONTHLY', 'DAILY', 'SEQUENTIAL')),
-    CONSTRAINT "CK_採番_桁数" CHECK ("桁数" > 0)
-);
-COMMENT ON TABLE "採番マスタ" IS '業務番号の採番の定義 [no-delete]';
-COMMENT ON COLUMN "採番マスタ"."採番コード" IS '採番の種類';
-COMMENT ON COLUMN "採番マスタ"."採番名" IS '名称';
-COMMENT ON COLUMN "採番マスタ"."プレフィックス" IS '番号の先頭の文字';
-COMMENT ON COLUMN "採番マスタ"."採番形式" IS '連番を区切る単位。MONTHLY、DAILY、SEQUENTIAL（区切らない）';
-COMMENT ON COLUMN "採番マスタ"."桁数" IS '連番の桁数';
-COMMENT ON COLUMN "採番マスタ"."作成日時" IS '作成日時（日本時間）';
-COMMENT ON COLUMN "採番マスタ"."作成者" IS '作成した利用者のログイン ID';
-COMMENT ON COLUMN "採番マスタ"."更新日時" IS '最終更新日時（日本時間）';
-COMMENT ON COLUMN "採番マスタ"."更新者" IS '最終更新した利用者のログイン ID';
-
-CREATE TABLE "採番履歴データ" (
-    "ID" SERIAL PRIMARY KEY,
-    "採番コード" VARCHAR(20) NOT NULL,
-    "採番年月" VARCHAR(8) NOT NULL,
-    "最終番号" BIGINT NOT NULL,
-    "作成日時" TIMESTAMP DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo') NOT NULL,
-    "作成者" VARCHAR(50) NOT NULL,
-    "更新日時" TIMESTAMP DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo') NOT NULL,
-    "更新者" VARCHAR(50) NOT NULL,
-    CONSTRAINT "FK_採番履歴_採番" FOREIGN KEY ("採番コード") REFERENCES "採番マスタ" ("採番コード"),
-    CONSTRAINT "UK_採番履歴_採番コード_採番年月" UNIQUE ("採番コード", "採番年月"),
-    CONSTRAINT "CK_採番履歴_最終番号" CHECK ("最終番号" > 0)
-);
-COMMENT ON TABLE "採番履歴データ" IS '期間ごとの、最後に発番した番号 [no-delete]';
-COMMENT ON COLUMN "採番履歴データ"."ID" IS '連番';
-COMMENT ON COLUMN "採番履歴データ"."採番コード" IS '採番の種類';
-COMMENT ON COLUMN "採番履歴データ"."採番年月" IS '連番を区切る年月（6 桁）か日付（8 桁）。区切らない採番は「-」';
-COMMENT ON COLUMN "採番履歴データ"."最終番号" IS '最後に発番した番号';
-COMMENT ON COLUMN "採番履歴データ"."作成日時" IS '作成日時（日本時間）';
-COMMENT ON COLUMN "採番履歴データ"."作成者" IS '作成した利用者のログイン ID';
-COMMENT ON COLUMN "採番履歴データ"."更新日時" IS '最終更新日時（日本時間）';
-COMMENT ON COLUMN "採番履歴データ"."更新者" IS '最終更新した利用者のログイン ID';
-```
+- [V20261225160000__create_common.sql](../../apps/production-management/src/main/resources/db/migration/V20261225160000__create_common.sql)
+- [afterMigrate__grant_app_user.sql](../../apps/production-management/src/main/resources/db/callback/afterMigrate__grant_app_user.sql)
 
 権限は、事例 1 と同じ `callback/afterMigrate__grant_app_user.sql` で付けます。移行のたびに、すべての権限を外してから、表の説明の末尾の印を見て付け直します。表の名前を書かないので、表を足しても直す必要がありません。
 
@@ -158,31 +77,50 @@ COMMENT ON COLUMN "採番履歴データ"."更新者" IS '最終更新した利�
 
 記号は `[ ]` 未着手、`[-]` 進行中、`[?]` 承認待ち、`[x]` 完了、`[S]` スキップです。
 
-- [-] 1. 依存の追加
-  - [ ] 1.1 `mybatis-spring-boot-starter` 4.1.0、PostgreSQL の JDBC ドライバ、Flyway、Testcontainers（版は Spring Boot に従う）を足す
-  - [ ] 1.2 起動時の自動の移行を無効にし、Flyway を本番の jar に入れない
-  - [ ] 1.3 起動のテストを、アプリケーション用の利用者でコンテナに接続する形に直し、Spring Boot 4.2.1 で動くことを確かめる
-- [ ] 2. 権限のテスト（Red）
-  - [ ] 2.1 全テストで 1 つのコンテナを共有する土台を作る
-  - [ ] 2.2 変更履歴データに INSERT でき、UPDATE・DELETE・TRUNCATE が拒否される
-  - [ ] 2.3 採番の 2 つの表は UPDATE でき、DELETE が拒否される
-  - [ ] 2.4 表の作成と変更が拒否される
-  - [ ] 2.5 表の印が、データモデル設計 9.5 の一覧と一致する
-- [ ] 3. マイグレーション（Green）
-  - [ ] 3.1 上の SQL と、権限のコールバックを置く
-  - [ ] 3.2 空の DB に移行が通り、2 回目も成功して権限が変わらない
-  - [ ] 3.3 作成日時の既定値が、日本時間で入る
-- [ ] 4. SchemaSpy で、3 つの表の図と説明を生成する（`docker-compose.schemaspy.yml` と Gradle のタスク。事例 1 と同じ構成）
-- [ ] 5. 完了の確認と記録
-  - [ ] 5.1 印を 1 つ外すと、テストが失敗することを確かめて戻す
-  - [ ] 5.2 データモデル設計（9.1、9.2、9.6）と開発戦略を直し、結果をこの文書に書く
+- [x] 1. 依存の追加
+  - [x] 1.1 `mybatis-spring-boot-starter` 4.1.0、PostgreSQL の JDBC ドライバ、Flyway、Testcontainers（版は Spring Boot に従う）を足す
+  - [x] 1.2 起動時の自動の移行を無効にし、Flyway を本番の jar に入れない
+  - [x] 1.3 起動のテストを、アプリケーション用の利用者でコンテナに接続する形に直し、Spring Boot 4.2.1 で動くことを確かめる
+- [x] 2. 権限のテスト（Red）
+  - [x] 2.1 全テストで 1 つのコンテナを共有する土台を作る
+  - [x] 2.2 変更履歴データに INSERT でき、UPDATE・DELETE・TRUNCATE が拒否される
+  - [x] 2.3 採番の 2 つの表は UPDATE でき、DELETE が拒否される
+  - [x] 2.4 表の作成と変更が拒否される
+  - [x] 2.5 表の印が、データモデル設計 9.5 の一覧と一致する
+- [x] 3. マイグレーション（Green）
+  - [x] 3.1 上の SQL と、権限のコールバックを置く
+  - [x] 3.2 空の DB に移行が通り、2 回目も成功して権限が変わらない
+  - [x] 3.3 作成日時の既定値が、日本時間で入る
+- [x] 4. SchemaSpy で、3 つの表の図と説明を生成する（`./gradlew schemaSpy`。事例 1 と同じ構成）
+- [?] 5. 完了の確認と記録（人の承認待ち）
+  - [x] 5.1 印を 1 つ外すと、テストが失敗することを確かめて戻す
+  - [x] 5.2 データモデル設計（9.1、9.2、9.6）と開発戦略を直し、結果をこの文書に書く
 
 ## 完了の判定
 
-- [ ] `./gradlew check` が成功する（Docker が必要）
-- [ ] 追記のみの表の UPDATE・DELETE・TRUNCATE が、アプリケーション用の利用者で拒否される
-- [ ] 空の DB に移行が通り、繰り返し実行できる
-- [ ] SchemaSpy の図と説明が出る
+- [x] `./gradlew check` が成功する（Docker が必要）
+- [x] 追記のみの表の UPDATE・DELETE・TRUNCATE が、アプリケーション用の利用者で拒否される
+- [x] 空の DB に移行が通り、繰り返し実行できる
+- [x] SchemaSpy の図と説明が出る
+
+## 結果（2026-12-25 実施）
+
+| 確認 | 結果 |
+| :--- | :--- |
+| Spring Boot 4.2.1 と MyBatis の starter 4.1.0 | アプリケーション用の利用者で接続して起動する |
+| 権限のテスト | 表を作る前は 12 件が失敗し、作った後に成功した |
+| `./gradlew check` | 成功。テストは 47 件（48 秒） |
+| 変更履歴データの印を外す | 4 件のテストが失敗する（確認の後に戻した） |
+| `./gradlew schemaSpy` | 3 つの表の図と説明が出る。使い捨ての DB は残らない |
+| 本番の jar | Flyway と Testcontainers が入っていない |
+| SonarQube の解析 | Quality Gate は合格。Bug と Vulnerability は 0 件。依存の並びの指摘 1 件は直した |
+
+**計画との違い**
+
+- テストに限って、固定のパスワード（SpotBugs）と、1 つのテストでの複数の検証（PMD）の指摘を除外しました。事例 1 と同じです。
+- SonarQube の Security Hotspot が 1 件残っています。依存ライブラリの検証ファイル（`verification-metadata.xml`）がないという指摘です。CI を作る Bolt 1-1-3 の計画で、入れるかどうかを決めます。
+- カバレッジは 33.3% です。本体のコードが起動クラスだけなので、まだ目安になりません。
+- 移行の SQL ファイルは jar に入ります。jar に Flyway がないので、アプリケーションが実行することはありません。
 
 ## 判断してほしい点
 

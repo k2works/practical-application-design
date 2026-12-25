@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-25
+* **Update**: [Bolt 1-1-2 ステップ計画](/development/bolt_1-1-2_plan.md) に実施の結果を記録し、[データモデル設計](/design/data-model.md) の採番・日時の既定値・マイグレーションの構成を実装に合わせた（claude-code/2.1.352）
 * **Update**: [IT1 Bolt 計画](/development/iteration_plan-1.md) に日程、設計の図、着手前の確認を足し、設計文書との整合を検証して食い違いを直した（承認待ち、claude-code/2.1.352）
 * **Creation**: [Bolt 1-1-2 ステップ計画](/development/bolt_1-1-2_plan.md) を作成（承認待ち、claude-code/2.1.352）
 * **Creation**: [開発戦略](/development/development_strategy.md) 、[IT1 Bolt 計画](/development/iteration_plan-1.md)、[Bolt 1-1-1 ステップ計画](/development/bolt_1-1-1_plan.md) を作成し、開発文書の構成を事例 1 に合わせた（2026-12-25 に計画を承認、claude-code/2.1.352）

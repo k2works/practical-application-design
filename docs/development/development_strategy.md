@@ -14,7 +14,7 @@ sources:
   - id: coding-guide
     resource: /reference/コーディングとテストガイド_AI-DLC版.md
     title: "コーディングとテストガイド（AI-DLC 版）"
-generated: { by: claude-code/2.1.352, at: 2026-12-25T07:05:34Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-25T07:21:46Z }
 ---
 
 # 開発戦略 - C 社 生産管理システム Phase 1（MVP）
@@ -54,12 +54,13 @@ Bolt はイテレーション（2 週間）で束ねます。デモ項目は `it
 
 ## コマンド
 
-`apps/production-management/` で実行します。使えるようになった Bolt で追記します。
+`apps/production-management/` で実行します。使えるようになった Bolt で追記します。`test`・`check`・`schemaSpy` は、Docker が動いている必要があります。
 
 | コマンド | 内容 |
 | :--- | :--- |
 | `./gradlew test` | テストとカバレッジのレポート |
 | `./gradlew check` | テストと静的解析（Checkstyle、PMD、SpotBugs）。コミットの前に成功させる |
+| `./gradlew schemaSpy` | ER 図と表の説明の生成（`build/schemaspy/`）。使い捨ての DB を作り、終わると片付ける |
 | `./gradlew jigReports` | 用語集とドメインモデルの生成（`build/jig/`） |
 
 ### Bolt ごとの品質チェック（SonarQube）
