@@ -21,6 +21,8 @@ import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
 
 /** S-20 商品企画、S-21 企画の詳細、試作の記録（US-27）。起こし、試作を記録し、採用か見送りかを決める。 */
 @SpringBootTest
@@ -103,6 +105,49 @@ class 商品企画画面Test {
         mockMvc.perform(get(詳細))
                 .andExpect(content().string(Matchers.containsString("採用")))
                 .andExpect(content().string(Matchers.containsString("原価が収まる")));
+    }
+
+    @Test
+    void 採用した企画を商品として登録すると_商品コードと商品登録済が出る() throws Exception {
+        String 詳細 = 起こす("登録の企画-" + UUID.randomUUID());
+        mockMvc.perform(post(試作 + "/" + 番号(詳細)).with(csrf()).param("memo", "メモ").param("cost", "300"));
+        mockMvc.perform(post(詳細 + "/adopt").with(csrf()).param("reason", "原価が収まる"));
+        mockMvc.perform(get(詳細))
+                .andExpect(content().string(Matchers.containsString("商品として登録する")));
+
+        mockMvc.perform(post(詳細 + "/product").with(csrf()).params(商品の入力("1000")))
+                .andExpect(status().is3xxRedirection());
+
+        mockMvc.perform(get(詳細))
+                .andExpect(content().string(Matchers.containsString("商品登録済")))
+                .andExpect(content().string(Matchers.containsString("商品コード")))
+                .andExpect(content().string(Matchers.not(Matchers.containsString("商品として登録する"))));
+    }
+
+    @Test
+    void 商品の登録の誤りは_メッセージで返り_採用のまま() throws Exception {
+        String 詳細 = 起こす("登録の誤り-" + UUID.randomUUID());
+        mockMvc.perform(post(試作 + "/" + 番号(詳細)).with(csrf()).param("memo", "メモ").param("cost", "300"));
+        mockMvc.perform(post(詳細 + "/adopt").with(csrf()).param("reason", "原価が収まる"));
+
+        mockMvc.perform(post(詳細 + "/product").with(csrf()).params(商品の入力("abc")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("単価は 1 円以上の整数で入力してください")));
+
+        mockMvc.perform(get(詳細))
+                .andExpect(content().string(Matchers.containsString("商品として登録する")));
+    }
+
+    private static MultiValueMap<String, String> 商品の入力(String 単価) {
+        LinkedMultiValueMap<String, String> 入力 = new LinkedMultiValueMap<>();
+        入力.add("category", "加工品");
+        入力.add("saleUnit", "個数売り");
+        入力.add("temperatureZone", "冷蔵");
+        入力.add("taxType", "外税");
+        入力.add("taxRateType", "軽減税率");
+        入力.add("rounding", "切り捨て");
+        入力.add("retailUnitPrice", 単価);
+        return 入力;
     }
 
     @Test

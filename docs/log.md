@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-25
+* **Update**: [bolt_102-1_plan](/development/bolt_102-1_plan.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [17-商品企画](/manual/17-商品企画.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [00-はじめに](/manual/00-はじめに.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [bolt_101-4_plan](/development/bolt_101-4_plan.md) を更新（claude-code/claude-sonnet-5-5）

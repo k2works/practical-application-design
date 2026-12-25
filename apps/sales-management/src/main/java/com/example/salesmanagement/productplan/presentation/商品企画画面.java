@@ -1,9 +1,20 @@
 package com.example.salesmanagement.productplan.presentation;
 
+import com.example.salesmanagement.productplan.application.企画の商品登録;
 import com.example.salesmanagement.productplan.application.商品企画の記録;
 import com.example.salesmanagement.productplan.application.商品企画の照会;
 import com.example.salesmanagement.productplan.domain.商品企画;
+import com.example.salesmanagement.shared.円未満の丸め方;
+import com.example.salesmanagement.shared.取扱の指定;
+import com.example.salesmanagement.shared.商品コード;
 import com.example.salesmanagement.shared.業務ルール違反;
+import com.example.salesmanagement.shared.税区分;
+import com.example.salesmanagement.shared.税率区分;
+import com.example.salesmanagement.shared.課税の指定;
+import com.example.salesmanagement.shared.販売単位;
+import com.example.salesmanagement.shared.金額;
+import java.util.Arrays;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Supplier;
 import org.springframework.http.CacheControl;
@@ -12,6 +23,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -34,10 +46,12 @@ public class 商品企画画面 {
 
     private final 商品企画の記録 記録;
     private final 商品企画の照会 照会;
+    private final 企画の商品登録 商品登録;
 
-    public 商品企画画面(商品企画の記録 記録, 商品企画の照会 照会) {
+    public 商品企画画面(商品企画の記録 記録, 商品企画の照会 照会, 企画の商品登録 商品登録) {
         this.記録 = 記録;
         this.照会 = 照会;
+        this.商品登録 = 商品登録;
     }
 
     @GetMapping
@@ -91,6 +105,18 @@ public class 商品企画画面 {
         return 結果(番号, 失敗, model);
     }
 
+    /** 採用した企画を、商品として登録する。名称と試作の原価は引き継ぐので、取扱い・課税・単価だけを受ける。 */
+    @PostMapping("/{number}/product")
+    public String 商品にする(@PathVariable("number") String 番号, @ModelAttribute("spec") 商品の指定 指定,
+            Model model, RedirectAttributes 次の画面) {
+        Optional<String> 失敗 = 試す(() -> {
+            商品登録.登録する(番号, 指定.取扱(), 指定.課税(), 指定.単価());
+            return null;
+        });
+        次の画面.addFlashAttribute(メッセージ, "商品として登録しました");
+        return 結果(番号, 失敗, model);
+    }
+
     @PostMapping("/{number}/reject")
     public String 見送る(@PathVariable("number") String 番号, @RequestParam("reason") String 理由,
             Model model, RedirectAttributes 次の画面) {
@@ -100,7 +126,7 @@ public class 商品企画画面 {
     }
 
     /** 操作を試し、業務ルール違反なら、その理由を返す。 */
-    private static Optional<String> 試す(Supplier<商品企画> 操作) {
+    private static Optional<String> 試す(Supplier<?> 操作) {
         try {
             操作.get();
             return Optional.empty();
@@ -122,6 +148,8 @@ public class 商品企画画面 {
         model.addAttribute("plan", 企画);
         model.addAttribute("lots", 照会.ロット(企画.番号().値()));
         model.addAttribute("photos", 照会.写真のある試作(企画.番号().値()));
+        model.addAttribute("product", 照会.商品(企画.番号().値()).map(商品コード::値).orElse(""));
+        model.addAttribute("spec", 商品の指定.初期値());
         return 詳細の画面;
     }
 
@@ -132,5 +160,36 @@ public class 商品企画画面 {
 
     /** 画面に戻すための、企画を起こす入力。 */
     public record 企画の入力(String name, String aim, String channel) {
+    }
+
+    /** 商品として登録するときの入力（画面の名前のまま）。画面の値は文字列で受け、ここで検査する。 */
+    public record 商品の指定(String category, String saleUnit, String temperatureZone, String taxType,
+            String taxRateType, String rounding, String retailUnitPrice) {
+
+        static 商品の指定 初期値() {
+            return new 商品の指定("加工品", "個数売り", "冷蔵", "外税", "軽減税率", "切り捨て", "");
+        }
+
+        取扱の指定 取扱() {
+            return new 取扱の指定(category, 選ぶ(販売単位.class, saleUnit, "販売単位"), temperatureZone);
+        }
+
+        課税の指定 課税() {
+            return new 課税の指定(選ぶ(税区分.class, taxType, "税区分"), 選ぶ(税率区分.class, taxRateType, "税率区分"),
+                    選ぶ(円未満の丸め方.class, rounding, "円未満の丸め"));
+        }
+
+        金額 単価() {
+            try {
+                return new 金額(Long.parseLong(Objects.requireNonNullElse(retailUnitPrice, "").strip()));
+            } catch (NumberFormatException 誤り) {
+                throw new 業務ルール違反("単価は 1 円以上の整数で入力してください", 誤り);
+            }
+        }
+
+        private static <E extends Enum<E>> E 選ぶ(Class<E> 種類, String 値, String 項目) {
+            return Arrays.stream(種類.getEnumConstants()).filter(候補 -> 候補.name().equals(値)).findFirst()
+                    .orElseThrow(() -> new 業務ルール違反(項目 + "を選んでください"));
+        }
     }
 }

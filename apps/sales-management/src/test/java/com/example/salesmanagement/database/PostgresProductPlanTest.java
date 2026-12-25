@@ -2,12 +2,20 @@ package com.example.salesmanagement.database;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.example.salesmanagement.productplan.application.企画の商品登録;
 import com.example.salesmanagement.productplan.application.商品企画の記録;
 import com.example.salesmanagement.productplan.application.商品企画の照会;
 import com.example.salesmanagement.productplan.domain.企画の状態;
 import com.example.salesmanagement.productplan.domain.写真の種類;
 import com.example.salesmanagement.productplan.domain.試作の記録;
 import com.example.salesmanagement.productplan.domain.試作の写真;
+import com.example.salesmanagement.shared.円未満の丸め方;
+import com.example.salesmanagement.shared.取扱の指定;
+import com.example.salesmanagement.shared.商品コード;
+import com.example.salesmanagement.shared.税区分;
+import com.example.salesmanagement.shared.税率区分;
+import com.example.salesmanagement.shared.課税の指定;
+import com.example.salesmanagement.shared.販売単位;
 import com.example.salesmanagement.shared.金額;
 import com.example.salesmanagement.productplan.domain.商品企画;
 import com.example.salesmanagement.testsupport.同時に実行する;
@@ -35,6 +43,9 @@ class PostgresProductPlanTest {
     @Autowired
     private 商品企画の照会 照会;
 
+    @Autowired
+    private 企画の商品登録 商品登録;
+
     @DynamicPropertySource
     static void database(DynamicPropertyRegistry registry) {
         String url = SalesDatabase.専用のDB("productplan");
@@ -51,6 +62,19 @@ class PostgresProductPlanTest {
         記録.採用する(番号, "原価が収まる");
 
         assertThat(照会.探す(番号)).hasValueSatisfying(企画 -> assertThat(企画.状態()).isEqualTo(企画の状態.採用));
+    }
+
+    @Test
+    void 採用した企画を商品にして_対応を残せる() {
+        String 番号 = 記録.起こす("商品にする企画", "狙い", "店頭").番号().値();
+        記録.試作を記録する(番号, "焼き色はよい", 320);
+        記録.採用する(番号, "原価が収まる");
+
+        商品コード 商品 = 商品登録.登録する(番号, new 取扱の指定("加工品", 販売単位.個数売り, "冷蔵"),
+                new 課税の指定(税区分.外税, 税率区分.軽減税率, 円未満の丸め方.切り捨て), new 金額(1000));
+
+        assertThat(照会.商品(番号)).contains(商品);
+        assertThat(照会.探す(番号)).hasValueSatisfying(企画 -> assertThat(企画.状態()).isEqualTo(企画の状態.商品登録済));
     }
 
     @Test

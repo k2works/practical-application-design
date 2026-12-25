@@ -29,6 +29,7 @@
       <tr><th>想定販路</th><td th:text="${plan.想定販路()}"></td></tr>
       <tr><th>状態</th><td th:text="${plan.状態()}"></td></tr>
       <tr th:if="${!plan.理由().isEmpty()}"><th>理由</th><td th:text="${plan.理由()}"></td></tr>
+      <tr th:if="${!product.isEmpty()}"><th>商品コード</th><td th:text="${product}"></td></tr>
     </table>
     <h2>紐づいたロット</h2>
     <p th:if="${lots.件数() == 0}">ロットはまだ紐づいていません。<a th:href="@{/stock/inventory}">在庫照会</a>の行から紐づけられます</p>
@@ -75,6 +76,38 @@
           <textarea name="reason" rows="2" maxlength="500" required></textarea>
         </label>
         <button type="submit">採用する</button>
+      </fieldset>
+    </form>
+    <form th:if="${plan.状態().進められる(T(com.example.salesmanagement.productplan.domain.企画の状態).商品登録済)}"
+          th:action="@{/product-plans/{n}/product(n=${plan.番号().値()})}" method="post">
+      <fieldset>
+        <legend>商品として登録する</legend>
+        <p>名称と、試作の原価の見込みは、そのまま引き継ぎます。</p>
+        <label>商品区分
+          <select name="category">
+            <option th:each="c : ${T(java.util.List).of('食肉', '加工品', '半調理品')}" th:value="${c}" th:text="${c}"
+                    th:selected="${c == spec.category()}"></option>
+          </select>
+        </label>
+        <label>販売単位
+          <select name="saleUnit">
+            <option th:each="u : ${T(java.util.List).of('個数売り', '計量売り')}" th:value="${u}" th:text="${u}"
+                    th:selected="${u == spec.saleUnit()}"></option>
+          </select>
+        </label>
+        <label>温度帯
+          <select name="temperatureZone">
+            <option th:each="t : ${T(java.util.List).of('冷蔵', '冷凍')}" th:value="${t}" th:text="${t}"
+                    th:selected="${t == spec.temperatureZone()}"></option>
+          </select>
+        </label>
+        <input type="hidden" name="taxType" value="外税">
+        <input type="hidden" name="taxRateType" value="軽減税率">
+        <input type="hidden" name="rounding" value="切り捨て">
+        <label>店頭の単価（円、税抜）
+          <input type="text" name="retailUnitPrice" th:value="${spec.retailUnitPrice()}" inputmode="numeric" required>
+        </label>
+        <button type="submit">商品として登録する</button>
       </fieldset>
     </form>
     <form th:if="${plan.状態().進められる(T(com.example.salesmanagement.productplan.domain.企画の状態).見送り)}"

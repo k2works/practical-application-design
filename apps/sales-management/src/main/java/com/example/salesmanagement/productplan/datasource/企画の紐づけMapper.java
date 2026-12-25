@@ -17,4 +17,9 @@ public interface 企画の紐づけMapper {
             @Param("ロット番号") String ロット番号, @Param("操作者") String 操作者);
 
     List<紐づいたロットの行> 紐づいたロットを探す(@Param("企画番号") String 企画番号);
+
+    void 商品を対応づける(@Param("企画番号") String 企画番号, @Param("商品コード") String 商品コード,
+            @Param("操作者") String 操作者);
+
+    List<String> 対応する商品を探す(@Param("企画番号") String 企画番号);
 }

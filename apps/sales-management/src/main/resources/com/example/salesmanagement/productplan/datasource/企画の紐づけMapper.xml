@@ -22,4 +22,16 @@
     WHERE p."企画番号" = #{企画番号}
     ORDER BY k."ID"
   </select>
+  <insert id="商品を対応づける">
+    INSERT INTO "企画商品データ" ("企画ID", "商品コード", "作成者", "更新者")
+    SELECT p."ID", #{商品コード}, #{操作者}, #{操作者}
+    FROM "商品企画データ" p WHERE p."企画番号" = #{企画番号}
+  </insert>
+
+  <select id="対応する商品を探す" resultType="string">
+    SELECT c."商品コード"
+    FROM "企画商品データ" c
+    JOIN "商品企画データ" p ON p."ID" = c."企画ID"
+    WHERE p."企画番号" = #{企画番号}
+  </select>
 </mapper>

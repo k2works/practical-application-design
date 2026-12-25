@@ -9,6 +9,7 @@ import com.example.salesmanagement.shared.操作者の提供;
 import com.example.salesmanagement.stock.domain.ロットの鍵;
 import com.example.salesmanagement.stock.domain.ロット番号;
 import com.example.salesmanagement.stock.domain.在庫照会リポジトリ;
+import java.util.Optional;
 import org.springframework.stereotype.Repository;
 
 /**
@@ -40,6 +41,16 @@ public class 企画の紐づけデータソース implements 企画の紐づけ�
     @Override
     public void ロットを紐づける(企画番号 番号, ロットの鍵 ロット) {
         mapper.ロットを紐づける(番号.値(), ロット.商品().値(), ロット.ロット().値(), 操作者.ログインID());
+    }
+
+    @Override
+    public void 商品を対応づける(企画番号 番号, 商品コード 商品) {
+        mapper.商品を対応づける(番号.値(), 商品.値(), 操作者.ログインID());
+    }
+
+    @Override
+    public Optional<商品コード> 対応する商品(企画番号 番号) {
+        return mapper.対応する商品を探す(番号.値()).stream().findFirst().map(商品コード::new);
     }
 
     @Override

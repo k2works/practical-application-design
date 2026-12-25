@@ -1,6 +1,8 @@
 package com.example.salesmanagement.productplan.domain;
 
 import com.example.salesmanagement.shared.業務ルール違反;
+import com.example.salesmanagement.shared.金額;
+import java.util.Optional;
 import org.jmolecules.ddd.annotation.AggregateRoot;
 import org.jmolecules.ddd.annotation.Identity;
 
@@ -36,6 +38,11 @@ public record 商品企画(@Identity 企画番号 番号, String 名称, String 
     public 商品企画 見送る(String 見送りの理由) {
         要る("理由", 見送りの理由, 500);
         return 進める(企画の状態.見送り, 試作, 見送りの理由.strip(), "見送れるのは、企画中・試作評価のときだけです");
+    }
+
+    /** 商品の標準原価にする、いちばん新しい試作の原価の見込み。 */
+    public Optional<金額> 標準原価() {
+        return 試作.最新の試作の原価();
     }
 
     /** 商品として登録できた。採用のあとだけ。 */
