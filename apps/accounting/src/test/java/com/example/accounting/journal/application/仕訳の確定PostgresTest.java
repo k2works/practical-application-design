@@ -2,8 +2,6 @@ package com.example.accounting.journal.application;
 
 import com.example.accounting.database.AccountingDatabase;
 import com.example.accounting.testsupport.仕訳の準備;
-import com.example.accounting.testsupport.記録の初期化;
-import java.sql.Connection;
 import java.sql.SQLException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -12,7 +10,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.datasource.SingleConnectionDataSource;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 
@@ -46,12 +43,9 @@ class 仕訳の確定PostgresTest implements 仕訳の確定の契約 {
         registry.add("spring.datasource.password", () -> AccountingDatabase.APP_PASSWORD);
     }
 
-    /** アプリケーション用の利用者は会計期間を削除できないので、所有者で戻す。 */
     @AfterEach
     void 記録を戻す() throws SQLException {
-        try (Connection owner = AccountingDatabase.connectAsOwner()) {
-            記録の初期化.戻す(new JdbcTemplate(new SingleConnectionDataSource(owner, true)));
-        }
+        AccountingDatabase.記録を戻す();
     }
 
     @Override
