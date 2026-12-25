@@ -1,6 +1,9 @@
 # Docs Update Log
 
 ## 2026-12-25
+* **Creation**: [リリース計画](/development/release_plan.md) を作成。Phase 1 の 39 ストーリーを 8 Unit・30 Bolt に分け、日程・削る順・リスク・着手前に決めることを定めた（2026-12-25 に計画を承認、claude-code/2.1.352）
+* **Update**: [ユーザーストーリー](/requirements/user_story.md) の US-11・26・32・39 の受入条件を、承認を得て設計の決定に合わせて追補（claude-code/2.1.352）
+* **Update**: [設計](/design/index.md) の 10 ドキュメントと [ADR](/adr/index.md) 005〜008 に、[設計レビュー](/review/design_review_20261225.md) の指摘（重要度「高」）と、人の決定 4 点（テストの DB を PostgreSQL に一本化、MVP に載せる部品の範囲、廃棄ロットの扱い、在庫を減らす時点）を反映（claude-code/2.1.352）
 * **Creation**: [設計ドキュメントのレビュー](/review/design_review_20261225.md) を作成。5 視点（プロダクトマネージャー・アーキテクト・インタラクションデザイナー・テスター・ユーザー代表）のレビューを統合（status: draft、claude-code/claude-sonnet-5-5）
 * **Creation**: [設計](/design/index.md) の 10 ドキュメント（バックエンド・フロントエンド・インフラの各アーキテクチャ、データモデル、ドメインモデル、UI 設計、テスト戦略、非機能要件、運用要件、技術スタック）を case-1/take-1 と同じ構成で C 社 生産管理システム向けに作成（status: draft、claude-code/claude-sonnet-5-5）
 * **Creation**: [ADR](/adr/index.md) ADR-001〜008 を提案中として作成
