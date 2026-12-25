@@ -12,7 +12,7 @@
 | [ADR-004](004-domain-model-modular-monolith.md) | バックエンドはドメインモデルパターンのモジュラーモノリスとし、軽い CQS で構成する | 承認済み |
 | [ADR-005](005-database-design-follows-practical-database-design-part3.md) | データベース設計は『実践データベース設計』第 3 部（財務会計編）に従う | 承認済み |
 | [ADR-006](006-java-spring-boot-mybatis-postgresql.md) | Java・Spring Boot・MyBatis・PostgreSQL で構成し、Lombok と JPA は採らない | 承認済み |
-| [ADR-007](007-server-rendered-ui-with-journal-entry-island.md) | 画面はサーバー側描画の複数ページ構成とし、仕訳入力の画面だけ小さな「島」を持つ | 提案中 |
+| [ADR-007](007-server-rendered-ui-with-journal-entry-island.md) | 画面はサーバー側描画の複数ページ構成とし、仕訳入力の画面だけ小さな「島」を持つ | 承認済み |
 | [ADR-008](008-aws-single-configuration-with-terraform.md) | インフラは AWS 東京の単一構成（Fargate・RDS 単一 AZ・時点復旧）とし、Terraform で管理する | 提案中 |
 | [ADR-009](009-h2-for-development-and-acceptance-tests.md) | 開発環境と受け入れ・E2E テストは H2 で動かし、DB に固有の検証は PostgreSQL で行う | 承認済み |
 
