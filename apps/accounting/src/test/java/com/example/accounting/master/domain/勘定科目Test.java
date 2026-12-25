@@ -31,9 +31,9 @@ class 勘定科目Test {
     }
 
     @Test
-    void 表示順は0以上で_決めなければコードと同じ値にする() {
+    void 表示順は1以上で_決めなければコードと同じ値にする() {
         assertThat(表示順.コードと同じ(new 勘定科目コード("62100"))).isEqualTo(new 表示順(62100));
-        assertThatThrownBy(() -> new 表示順(-1))
-                .isInstanceOf(業務ルール違反.class).hasMessage("表示順は 0 以上の整数で入力してください。");
+        assertThatThrownBy(() -> new 表示順(0))
+                .isInstanceOf(業務ルール違反.class).hasMessage("表示順は 1 以上の整数で入力してください。");
     }
 }

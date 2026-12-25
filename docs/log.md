@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-25
+* **Update**: [Bolt 5-1](/development/bolt_5-1_plan.md) の結果を記録し、性質テストを JUnit で書くことを[テスト戦略](/design/test_strategy.md)と[技術スタック](/design/tech_stack.md)に反映。[トップページ](/index.md)に、JIG と SchemaSpy の生成ドキュメントへのリンクを追加（claude-code/claude-opus-5-6）
 * **Creation**: [Bolt 3-2](/development/bolt_3-2_plan.md) の結果を記録し、[Bolt 5-1](/development/bolt_5-1_plan.md)・[Bolt 4](/development/bolt_4_plan.md) のステップ計画を作成（claude-code/claude-opus-5-6）
 * **Creation**: [ADR-010](/adr/010-jmolecules-role-annotations.md) を作成し、[Bolt 3-1](/development/bolt_3-1_plan.md) の結果を記録（claude-code/claude-opus-5-6）
 * **Creation**: [Bolt 3-1](/development/bolt_3-1_plan.md)・[Bolt 3-2](/development/bolt_3-2_plan.md) のステップ計画を作成（claude-code/claude-opus-5-6）

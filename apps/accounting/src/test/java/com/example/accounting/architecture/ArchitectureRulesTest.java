@@ -84,6 +84,11 @@ class ArchitectureRulesTest {
     }
 
     @Test
+    void ドメインで金額を直接計算すると違反になる() {
+        違反を検出する("calculation", ArchitectureRules::金額の計算は金額の値だけが行う);
+    }
+
+    @Test
     void 設計どおりの依存は違反にならない() {
         String base = SAMPLE + "valid";
         JavaClasses classes = new ClassFileImporter().importPackages(base);

@@ -83,7 +83,7 @@ sources:
 | ビルド | Gradle（Kotlin DSL）、Java ツールチェーン | 確定案 |
 | 金額・計算 | `BigDecimal` を金額の値オブジェクトに包む。丸めは 1 か所に閉じる | 確定案（第 4.3 節） |
 | 帳票出力 | CSV：Apache Commons CSV。PDF：サーバー側で HTML から生成する方式を第一候補 | 候補（第 4.4 節） |
-| テスト | JUnit 6、AssertJ、Testcontainers、ArchUnit、PIT、Cucumber-JVM、jqwik（性質テスト） | 確定案 |
+| テスト | JUnit 6、AssertJ、Testcontainers、ArchUnit、PIT、Cucumber-JVM | 確定案 |
 | 画面 | サーバー側描画（Thymeleaf）＋ Bootstrap。仕訳入力画面だけ小さな島 | 確定案（ADR-007） |
 | 実行環境・CI/CD | AWS 東京の単一構成、コンテナ実行、GitHub Actions、Terraform | 確定案（ADR-008） |
 | 開発・受入・E2E の DB | H2。PostgreSQL 固有の検証だけ Testcontainers | 確定（ADR-009） |
@@ -216,7 +216,7 @@ sources:
 | :--- | :--- | :--- | :--- | :--- |
 | ユニット・サービス | JUnit 6（Jupiter） | Spring Boot に従う | ドメイン・サービスのテスト | — |
 | アサーション | AssertJ | Spring Boot に従う | 読みやすい検証 | — |
-| 性質テスト | jqwik（候補。[Bolt 1-1](../development/bolt_1-1_plan.md) で見合わせ。Bolt 5-1 の前に決める） | 最新の安定版（JUnit Platform に対応） | 貸借の一致、試算表の貸借合計の一致、金額の分割の和、訂正後の残高の不変 | 版ごとに確認する |
+| 性質テスト | JUnit 6（ライブラリは足さない。[Bolt 5-1](../development/bolt_5-1_plan.md) で決定） | JUnit と同じ | 貸借の一致、試算表の貸借合計の一致、金額の分割の和、訂正後の残高の不変 | 版ごとに確認する |
 | モック | Mockito（境界だけ） | Spring Boot に従う | 外部サービスの置き換え。ドメインオブジェクトはモックしない | — |
 | 結合（DB） | Testcontainers（PostgreSQL） | Spring Boot の BOM に従う | 実 DB・実マイグレーションでの権限・制約の検証（H2 で再現できないもの） | — |
 | 結合（API・DB） | Spring Boot Test、MockMvc、H2 | Spring Boot に従う | 認可の対応表からのテスト生成、通常の結合テスト | — |
@@ -324,7 +324,7 @@ sources:
 | 仕訳を唯一の事実にする（ADR-001） | 残高を仕訳から再構築できる SQL。再構築と現行の残高を照合する結合テスト |
 | 確定した仕訳は追記のみ（ADR-002） | PostgreSQL の権限、MyBatis の SQL に更新文を書かない。ArchUnit と DB の結合テストで検査 |
 | 費用の区分は科目に持たせる（ADR-003） | 勘定科目の表と区分オブジェクト。仕訳には持たせない |
-| 貸借一致・金額の正確さ（REQ-02、リスク 1） | `BigDecimal` の金額の値オブジェクト、CHECK 制約、jqwik の性質テスト、与件の数値による受け入れテスト |
+| 貸借一致・金額の正確さ（REQ-02、リスク 1） | `BigDecimal` の金額の値オブジェクト、CHECK 制約、性質テスト、与件の数値による受け入れテスト |
 | 帳票・CSV の出力（REQ-10、UC-17） | CSV：Commons CSV、PDF：HTML から生成（候補）。出力アダプターに閉じる |
 | 認証・ロック・セッション（NFR） | Spring Security |
 | 監査ログ（REQ-09） | 追記のみの表 ＋ 業務と同一のトランザクション |
@@ -344,7 +344,7 @@ sources:
 | 7 | 締めの通知メールの送信方式 | AWS の送信サービスを候補。画面通知を主とし、メールは補助 | インフラ設計、運用要件 |
 | 8 | 管理者・社長の多要素認証（非機能要件） | Phase 1 は必須にしない。Spring Security で後から足せる | 管理部門の責任者 |
 | 9 | 性能テストのツール | 未決。k6 などを候補 | 開発者。性能テストの着手時 |
-| 10 | 各ツール（JaCoCo、PMD、SpotBugs、PIT、ArchUnit、jqwik）の Java 25 対応版 | 導入時に確認 | 開発者。ウォーキングスケルトン |
+| 10 | 各ツール（JaCoCo、PMD、SpotBugs、PIT、ArchUnit）の Java 25 対応版 | 導入時に確認 | 開発者。ウォーキングスケルトン |
 | 11 | PDF の生成部品（ライセンス、日本語の組版）と、PDF を作らず印刷 CSS で代替するか | 第 4.4 節の第一候補は HTML から PDF。ウォーキングスケルトンで試す | 開発者。帳票を初めて出す Bolt |
 
 ## 15. 後続工程への引継ぎ

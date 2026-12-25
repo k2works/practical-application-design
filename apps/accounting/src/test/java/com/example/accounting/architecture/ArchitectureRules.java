@@ -1,5 +1,9 @@
 package com.example.accounting.architecture;
 
+import static com.tngtech.archunit.core.domain.JavaCall.Predicates.target;
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.type;
+import static com.tngtech.archunit.core.domain.properties.HasName.Predicates.nameMatching;
+import static com.tngtech.archunit.core.domain.properties.HasOwner.Predicates.With.owner;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.methods;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
@@ -13,6 +17,7 @@ import com.tngtech.archunit.lang.CompositeArchRule;
 import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
 import java.lang.annotation.Annotation;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -70,7 +75,8 @@ final class ArchitectureRules {
                 ドメインの型は役割を注釈で表す(base),
                 層のパッケージは輪を宣言する(base),
                 輪の依存は内側へ向く(),
-                集約は識別子で参照する());
+                集約は識別子で参照する(),
+                金額の計算は金額の値だけが行う(base));
     }
 
     static ArchRule ドメインは他の層とフレームワークを参照しない(String base) {
@@ -189,6 +195,20 @@ final class ArchitectureRules {
                         }
                     }
                 })
+                .allowEmptyShould(true);
+    }
+
+    private static final String 金額の計算の操作 =
+            "add|subtract|multiply|divide.*|negate|abs|setScale|round|remainder|pow";
+
+    /** 丸めと円未満の扱いを 1 か所に集める（ドメインモデル設計 6.1）。 */
+    static ArchRule 金額の計算は金額の値だけが行う(String base) {
+        return noClasses()
+                .that().resideInAnyPackage(base + ".*.domain..", base + ".shared..")
+                .and().doNotHaveFullyQualifiedName(base + ".shared.金額")
+                .should().callMethodWhere(target(owner(type(BigDecimal.class)))
+                        .and(target(nameMatching(金額の計算の操作))))
+                .as("金額の計算は、金額の値だけが行う")
                 .allowEmptyShould(true);
     }
 

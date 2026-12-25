@@ -61,7 +61,7 @@ final class 勘定科目の読み取り {
         try {
             return Optional.of(new 表示順(Integer.parseInt(文字)));
         } catch (NumberFormatException e) {
-            throw new 業務ルール違反("表示順は 0 以上の整数で入力してください。", e);
+            throw new 業務ルール違反("表示順は 1 以上の整数で入力してください。", e);
         }
     }
 }
