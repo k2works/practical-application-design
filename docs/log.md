@@ -1,6 +1,9 @@
 # Docs Update Log
 
 ## 2026-12-25
+* **Update**: [bolt_100-4_plan](/development/bolt_100-4_plan.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [iteration_plan-26](/development/iteration_plan-26.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [020-resubmission-guard-uses-request-token](/adr/020-resubmission-guard-uses-request-token.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [bolt_100-3_plan](/development/bolt_100-3_plan.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [user_story](/requirements/user_story.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [16-期限の通知](/manual/16-期限の通知.md) を更新（claude-code/claude-sonnet-5-5）

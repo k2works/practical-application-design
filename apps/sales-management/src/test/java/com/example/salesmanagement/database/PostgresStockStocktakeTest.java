@@ -35,19 +35,16 @@ import com.example.salesmanagement.stock.domain.棚卸;
 import com.example.salesmanagement.stock.domain.棚卸リポジトリ;
 import com.example.salesmanagement.stock.domain.棚卸の確定;
 import com.example.salesmanagement.stock.domain.保管場所;
+import com.example.salesmanagement.testsupport.同時に実行する;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.security.core.context.SecurityContext;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -164,14 +161,11 @@ class PostgresStockStocktakeTest {
         入荷する(商品, "LOT-P1", 10, 5, 冷蔵庫);
         棚卸 棚卸 = 棚卸を開始する(冷蔵庫);
         棚卸の確定 確定 = 確定を作る(棚卸, 商品, 6);
-        SecurityContext 認証 = SecurityContextHolder.getContext();
 
-        CompletableFuture<Boolean> 一 = CompletableFuture.supplyAsync(() -> 成功したか(認証, 確定));
-        CompletableFuture<Boolean> 二 = CompletableFuture.supplyAsync(() -> 成功したか(認証, 確定));
+        long 成功 = 同時に実行する.業務上の失敗だけを許して成功した数(2,
+                () -> 取引.executeWithoutResult(s -> 棚卸一覧.確定を記録する(確定, LocalDateTime.now())));
 
-        boolean 一つ目 = 一.get(30, TimeUnit.SECONDS);
-        boolean 二つ目 = 二.get(30, TimeUnit.SECONDS);
-        assertThat(List.of(一つ目, 二つ目)).containsExactlyInAnyOrder(true, false);
+        assertThat(成功).as("同時の確定は、1 回だけ通る").isEqualTo(1);
         assertThat(残数(商品, "LOT-P1")).isEqualTo(6);
         assertThat(履歴の行数(棚卸, "棚卸減")).isEqualTo(1);
     }
@@ -200,18 +194,6 @@ class PostgresStockStocktakeTest {
         String ロット = 帳簿.行().stream().filter(行 -> 行.ロット().商品().equals(商品)).findFirst().orElseThrow()
                 .ロット().ロット().値();
         return 棚卸.確定する(帳簿, 数えた結果の一覧(商品, 帳簿, 数える(ロット, 実数, 差異理由.数え違い)), 今日);
-    }
-
-    private boolean 成功したか(SecurityContext 認証, 棚卸の確定 確定) {
-        SecurityContextHolder.setContext(認証);
-        try {
-            取引.executeWithoutResult(s -> 棚卸一覧.確定を記録する(確定, LocalDateTime.now()));
-            return true;
-        } catch (業務ルール違反 _) {
-            return false;
-        } finally {
-            SecurityContextHolder.clearContext();
-        }
     }
 
     private 棚卸 棚卸を開始する(String 場所) {

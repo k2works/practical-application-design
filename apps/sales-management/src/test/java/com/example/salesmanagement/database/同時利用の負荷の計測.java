@@ -58,6 +58,8 @@ class 同時利用の負荷の計測 {
     private static final Logger LOG = LoggerFactory.getLogger(同時利用の負荷の計測.class);
     private static final int 同時の人数 = 30;
     private static final int 繰り返し = 10;
+    /** 実測（IT25）の最大は約 0.8 秒。その 3 倍強を、遅くなったのに気づくための上限にする。 */
+    private static final long 応答時間の上限ミリ秒 = 3000;
     private static final String PASSWORD = UUID.randomUUID().toString();
 
     @LocalServerPort
@@ -102,6 +104,19 @@ class 同時利用の負荷の計測 {
         報告する(計測, 経過);
         assertThat(計測.stream().filter(値 -> !値.成功()).count()).as("失敗した要求の数").isZero();
         assertThat(計測).hasSize(同時の人数 * 繰り返し * 負荷の利用者.一巡の要求数);
+        assertThat(計測.stream().map(負荷の計測値::種類).distinct().toList())
+                .allSatisfy(種類 -> assertThat(p95(時間(計測, 種類)))
+                        .as("%s の 95 パーセンタイル（ミリ秒）。性能の目標ではなく、遅くなったのに気づくための上限", 種類)
+                        .isLessThanOrEqualTo(応答時間の上限ミリ秒));
+    }
+
+    private static List<Long> 時間(Queue<負荷の計測値> 計測, String 種類) {
+        return 計測.stream().filter(値 -> 値.種類().equals(種類)).map(負荷の計測値::ミリ秒)
+                .sorted(Comparator.naturalOrder()).toList();
+    }
+
+    private static long p95(List<Long> 時間) {
+        return 時間.get(Math.min(時間.size() - 1, (int) (時間.size() * 0.95)));
     }
 
     private void 全員を同時に動かす(String 商品, Queue<負荷の計測値> 計測) throws Exception {
@@ -129,12 +144,10 @@ class 同時利用の負荷の計測 {
         }
         LOG.info("負荷の計測（同時 {} 人、{} 回ずつ。全体で {} ms、要求 {} 件）", 同時の人数, 繰り返し, 経過ミリ秒, 計測.size());
         計測.stream().map(負荷の計測値::種類).distinct().sorted().forEach(種類 -> {
-            List<Long> 時間 = 計測.stream().filter(値 -> 値.種類().equals(種類)).map(負荷の計測値::ミリ秒)
-                    .sorted(Comparator.naturalOrder()).toList();
+            List<Long> 時間 = 時間(計測, 種類);
             long 失敗 = 計測.stream().filter(値 -> 値.種類().equals(種類) && !値.成功()).count();
-            int 位置 = Math.min(時間.size() - 1, (int) (時間.size() * 0.95));
             LOG.info("{}: 件数 {}、中央値 {} ms、95 パーセンタイル {} ms、最大 {} ms、失敗 {}", 種類, 時間.size(),
-                    時間.get(時間.size() / 2), 時間.get(位置), 時間.get(時間.size() - 1), 失敗);
+                    時間.get(時間.size() / 2), p95(時間), 時間.get(時間.size() - 1), 失敗);
         });
     }
 

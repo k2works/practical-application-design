@@ -31,6 +31,7 @@ import com.example.salesmanagement.stock.application.引当の記録;
 import com.example.salesmanagement.stock.domain.呼び出し元;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
+import java.util.Objects;
 import java.util.UUID;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
@@ -184,6 +185,41 @@ class 棚卸画面Test {
                 .andExpect(content().string(Matchers.containsString("は期限が切れていないので、廃棄にできません")));
     }
 
+    @Test
+    void US33_監査_確定は_保管場所と調整と廃棄の数を監査ログに残す() throws Exception {
+        String 場所 = 場所を作る();
+        String 商品 = 商品();
+        入荷する(商品, "LOT-A1", 10, 5, 場所);
+        String 表 = 開始する(場所);
+
+        mockMvc.perform(確定(表, 商品, "LOT-A1", "10", 数え("7", "破損", ""))).andExpect(status().is3xxRedirection());
+
+        assertThat(監査の件数("棚卸確定データ", "棚卸の確定: 保管場所 " + 場所 + "、調整 1 ロット、廃棄 0 ロット"))
+                .as("確定の監査ログ").isEqualTo(1);
+        assertThat(監査の件数("棚卸データ", "棚卸の開始: " + 場所)).as("開始の監査ログ").isEqualTo(1);
+    }
+
+    @Test
+    void US33_監査_期限切れのロットの廃棄は_廃棄のロット数を監査ログに残す() throws Exception {
+        String 場所 = 場所を作る();
+        String 商品 = 商品();
+        入荷する(商品, "LOT-A2", 10, 5, 場所);
+        jdbc.update("UPDATE \"在庫ロット\" SET \"期限\" = ? WHERE \"ロット番号\" = 'LOT-A2' AND \"商品コード\" = ?",
+                今日.minusDays(1), 商品);
+        String 表 = 開始する(場所);
+
+        mockMvc.perform(確定(表, 商品, "LOT-A2", "10", 数え("", "", "")).param("discard", "0"))
+                .andExpect(status().is3xxRedirection());
+
+        assertThat(監査の件数("棚卸確定データ", "棚卸の確定: 保管場所 " + 場所 + "、調整 1 ロット、廃棄 1 ロット"))
+                .as("廃棄の監査ログ").isEqualTo(1);
+    }
+
+    private int 監査の件数(String テーブル, String 備考) {
+        return Objects.requireNonNull(jdbc.queryForObject(
+                "SELECT COUNT(*) FROM \"監査ログデータ\" WHERE \"テーブル名\" = ? AND \"備考\" = ?",
+                Integer.class, テーブル, 備考));
+    }
     @Test
     void US33_1c_棚卸表は_数える前の表を印刷用に出し_実数と理由の欄は空にする() throws Exception {
         String 場所 = 場所を作る();

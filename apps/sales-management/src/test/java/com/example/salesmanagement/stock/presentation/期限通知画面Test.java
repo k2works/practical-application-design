@@ -119,6 +119,21 @@ class 期限通知画面Test {
         assertThat(変更履歴の件数()).isEqualTo(件数 + 1);
     }
 
+    @Test
+    void US35_監査_閾値を変えると_変更前と変更後の日数を監査ログに残す() throws Exception {
+        String 備考 = "期限の閾値 冷蔵: 2 日 → 4 日";
+        int 件数 = 監査の件数(備考);
+
+        mockMvc.perform(post(閾値画面).param("temperature", "冷蔵").param("days", "4").with(csrf()))
+                .andExpect(redirectedUrl(閾値画面));
+
+        assertThat(監査の件数(備考)).isEqualTo(件数 + 1);
+    }
+
+    private int 監査の件数(String 備考) {
+        return Objects.requireNonNull(
+                jdbc.queryForObject("SELECT COUNT(*) FROM \"監査ログデータ\" WHERE \"備考\" = ?", Integer.class, 備考));
+    }
     @AfterEach
     void 閾値を初期値に戻す() throws Exception {
         mockMvc.perform(post(閾値画面).param("temperature", "冷蔵").param("days", "2").with(csrf()));

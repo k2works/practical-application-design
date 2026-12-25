@@ -1,5 +1,6 @@
 package com.example.salesmanagement.stock.presentation;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -35,6 +36,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 /** S-15 引当・出庫（US-32）。タブレットで、商品と数量から候補を見て確定し、出庫・取消する。 */
@@ -120,6 +122,26 @@ class 引当画面Test {
                 .andExpect(content().string(Matchers.containsString("取消")));
     }
 
+    @Test
+    void US32_再送_同じ識別子の確定が二度届いても_1回分だけ引き当て_同じ番号を返す() throws Exception {
+        String 肉 = 商品(商品区分.食肉);
+        入荷する(肉, "LOT-V9", 10, 3);
+        String 識別子 = UUID.randomUUID().toString();
+
+        String 一回目 = 番号を取り出す(mockMvc.perform(確定(肉, "4").param("requestId", 識別子)).andReturn());
+        String 二回目 = 番号を取り出す(mockMvc.perform(確定(肉, "4").param("requestId", 識別子)).andReturn());
+
+        assertThat(二回目).as("再送は、先の結果を返す").isEqualTo(一回目);
+        Integer 履歴 = jdbc.queryForObject("SELECT COUNT(*) FROM \"入出庫履歴データ\" h "
+                + "JOIN \"在庫ロット\" l ON l.\"ID\" = h.\"在庫ロットID\" "
+                + "WHERE l.\"商品コード\" = ? AND h.\"移動区分\" = '引当'", Integer.class, 肉);
+        assertThat(履歴).as("引当の履歴は 1 回分").isEqualTo(1);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static String 番号を取り出す(MvcResult 結果) {
+        return ((java.util.List<String>) 結果.getFlashMap().get("allocated")).get(0);
+    }
     @Test
     void US32_8c_数字でない数量と存在しない引当番号は_理由を出す() throws Exception {
         String 肉 = 商品(商品区分.食肉);
