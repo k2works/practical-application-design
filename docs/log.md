@@ -1,6 +1,9 @@
 # Docs Update Log
 
 ## 2026-12-25
+* **Update**: [bolt_100-2_plan](/development/bolt_100-2_plan.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [iteration_plan-26](/development/iteration_plan-26.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [test_strategy](/design/test_strategy.md) を更新（claude-code/claude-sonnet-5-5）
 * **Verification**: [bolt_100-1_plan](/development/bolt_100-1_plan.md) を human:k2works が検証
 * **Verification**: [021-audit-write-uses-dedicated-connection-pool](/adr/021-audit-write-uses-dedicated-connection-pool.md) を human:k2works が検証
 * **Update**: [021-audit-write-uses-dedicated-connection-pool](/adr/021-audit-write-uses-dedicated-connection-pool.md) を更新（claude-code/claude-sonnet-5-5）

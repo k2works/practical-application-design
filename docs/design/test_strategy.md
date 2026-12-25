@@ -4,7 +4,7 @@ title: "テスト戦略 - B 社 販売管理システム"
 description: "B 社 販売管理システム Phase 1 のテスト戦略。ドメインモデルを厚くする設計に合わせたピラミッド型を選び、テストレベルの責務、受入条件からのトレーサビリティ、DB の追記のみ制約やアーキテクチャの依存の検査、カバレッジ目標、CI での実行を定める。"
 tags: [design, test-strategy, tdd]
 status: stable
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-25T04:38:04Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-25T05:23:28Z }
 sources:
   - id: user-story
     resource: /requirements/user_story.md
@@ -207,7 +207,7 @@ TDD の三原則（失敗するテストを書く前にコードを書かない�
 
 | 検証項目 | 内容 | 根拠 |
 | :--- | :--- | :--- |
-| 日次のジョブ（US-35） | 時刻は `Clock` で固定する。ジョブを 2 回流しても、同時に流しても、同じロットの同じ状態の通知は 1 件（一意制約と、追記の 1 文）。状態が変われば、もう 1 件。残数 0 は通知しない。自動の起動は、`sales.expiry-job.enabled=false` で、テストの最中は止める | `PostgresExpiryNotificationTest` |
+| 日次のジョブ（US-35） | 時刻は `Clock` で固定する。ジョブを 2 回流しても、同時に流しても、同じロットの同じ状態の通知は 1 件（一意制約と、追記の 1 文。競合は `ON CONFLICT DO NOTHING` で 0 行にし、同じ取引の次の文を中断しない）。ジョブの確認は 1 つの取引で、先頭で advisory lock（`pg_try_advisory_xact_lock`）を取り、ほかのタスクが調べている間は何もしない。閾値の変更は、設定の行を `FOR UPDATE` で押さえる。待ちと排他のテストは、ラッチと専用の Executor で、先の取引を開けたまま確かめる。状態が変われば、もう 1 件。残数 0 は通知しない。自動の起動は、`sales.expiry-job.enabled=false` で、テストの最中は止める | `PostgresExpiryNotificationTest` |
 | 棚卸の同時実行（US-33） | 同じ棚卸を同時に確定しても 1 件だけ成功する。確定したあと、残数は実数に等しい | `PostgresStockStocktakeTest` |
 | 既読（US-35） | 通知と利用者の組で 1 回だけ追記される。ほかの利用者の未読は変わらない | `PostgresExpiryAlertTest` |
 | 負荷の計測（判断 8） | 同時 30 人が、ログイン・照会・引当を繰り返し、**本番の既定の接続の数（10）で**失敗が 0 件であること（ADR-021。接続を 2 本使う処理は、この計測を完了条件に入れる）。`measure` のタグを付け、`./gradlew measureLoad` で実行する（既定の検証には入れない。Docker が必要）。結果の読み方は、[運用手順書](../operation/load_test.md) | `同時利用の負荷の計測` |

@@ -14,6 +14,7 @@ import com.example.salesmanagement.stock.domain.期限通知リポジトリ;
 import java.time.Clock;
 import java.time.LocalDate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 期限の確認（US-35）。今日の状態を調べて、状態が変わったロットだけを通知の履歴に追記する。
@@ -35,8 +36,15 @@ public class 期限の確認 {
         this.監査 = 監査;
     }
 
-    /** 残数が 1 以上のロットの、今日の状態を調べて、新しく通知した件数を返す。 */
+    /**
+     * 残数が 1 以上のロットの、今日の状態を調べて、新しく通知した件数を返す。1 つの取引で行い、先頭で排他を取る。
+     * ほかのタスクが調べている間は、何もせず 0 を返す（そのタスクが通知する）。
+     */
+    @Transactional
     public int 今日の状態を調べて通知する() {
+        if (!通知.日次ジョブの排他を取る()) {
+            return 0;
+        }
         LocalDate 今日 = LocalDate.now(時計);
         期限の閾値の設定 設定 = 通知.閾値を読む();
         在庫の一覧 対象 = 在庫.探す(在庫の絞り込み.なし(), 今日);

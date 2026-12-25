@@ -5,7 +5,6 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -17,7 +16,6 @@ import org.springframework.stereotype.Component;
  * 失敗はエラーのログに残し、次の日に流し直せる（冪等）。テストでは、自動起動を止める（sales.expiry-job.enabled=false）。
  */
 @Component
-@EnableScheduling
 @ConditionalOnProperty(name = "sales.expiry-job.enabled", havingValue = "true", matchIfMissing = true)
 public class 期限の日次ジョブ {
 

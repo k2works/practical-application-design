@@ -21,14 +21,23 @@ import com.example.salesmanagement.stock.application.入荷の記録;
 import com.example.salesmanagement.stock.application.引当の依頼;
 import com.example.salesmanagement.stock.application.引当の記録;
 import com.example.salesmanagement.stock.application.期限の確認;
+import com.example.salesmanagement.stock.domain.ロットの鍵;
+import com.example.salesmanagement.stock.domain.ロット番号;
 import com.example.salesmanagement.stock.domain.呼び出し元;
+import com.example.salesmanagement.stock.domain.期限の状態;
+import com.example.salesmanagement.stock.domain.期限の通知;
 import com.example.salesmanagement.stock.domain.期限の閾値の設定;
 import com.example.salesmanagement.stock.domain.期限通知リポジトリ;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -40,6 +49,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /** 本番と同じ PostgreSQL で、期限の通知が、状態が変わったときだけ 1 回だけ追記されることを確かめる（US-35。Bolt 98-1）。 */
 @Tag("postgres")
@@ -69,6 +79,9 @@ class PostgresExpiryNotificationTest {
 
     @Autowired
     private JdbcTemplate jdbc;
+
+    @Autowired
+    private TransactionTemplate 取引;
 
     @DynamicPropertySource
     static void database(DynamicPropertyRegistry registry) {
@@ -161,6 +174,137 @@ class PostgresExpiryNotificationTest {
         assertThat(通知(商品, "LOT-P1")).as("6 つが同時に流れても、通知は 1 件").hasSize(1);
     }
 
+    @Test
+    void 同時に同じ通知を追記した側も_同じ取引で続けて追記できる() throws Exception {
+        商品コード 商品 = 商品(温度帯.冷蔵);
+        入荷する(商品, "LOT-C1", 5, 1);
+        入荷する(商品, "LOT-C2", 5, 1);
+        期限の通知 同じ = 通知を作る(商品, "LOT-C1");
+        期限の通知 別 = 通知を作る(商品, "LOT-C2");
+
+        List<Boolean> 後の結果 = 先が書いた後に同じ組を書かせる(
+                () -> 通知履歴.追記する(同じ), () -> List.of(通知履歴.追記する(同じ), 通知履歴.追記する(別)));
+
+        assertThat(後の結果).as("同じ組は追記されず、別の組は同じ取引で追記される").containsExactly(false, true);
+    }
+
+    @Test
+    void 同時に同じ既読を追記した側も_同じ取引で続けて追記できる() throws Exception {
+        商品コード 商品 = 商品(温度帯.冷蔵);
+        入荷する(商品, "LOT-C3", 5, 1);
+        入荷する(商品, "LOT-C4", 5, 1);
+        通知履歴.追記する(通知を作る(商品, "LOT-C3"));
+        通知履歴.追記する(通知を作る(商品, "LOT-C4"));
+        long 一つ目 = 通知ID(商品, "LOT-C3");
+        long 二つ目 = 通知ID(商品, "LOT-C4");
+
+        List<Boolean> 後の結果 = 先が書いた後に同じ組を書かせる(
+                () -> 通知履歴.既読にする(一つ目, "reader"),
+                () -> List.of(通知履歴.既読にする(一つ目, "reader"), 通知履歴.既読にする(二つ目, "reader")));
+
+        assertThat(後の結果).as("同じ組は追記されず、別の組は同じ取引で追記される").containsExactly(false, true);
+    }
+
+    @Test
+    void 閾値を押さえている間_別の取引が閾値を押さえようとすると待つ() throws Exception {
+        SecurityContext 認証 = SecurityContextHolder.getContext();
+        CountDownLatch 押さえた = new CountDownLatch(1);
+        CountDownLatch 手放す = new CountDownLatch(1);
+        try (ExecutorService 実行 = Executors.newFixedThreadPool(2)) {
+            Future<?> 先 = 実行.submit(() -> {
+                SecurityContextHolder.setContext(認証);
+                取引.executeWithoutResult(状態 -> {
+                    通知履歴.閾値を押さえて読む();
+                    押さえた.countDown();
+                    待つ(手放す);
+                });
+            });
+            assertThat(押さえた.await(30, TimeUnit.SECONDS)).isTrue();
+            Future<?> 後 = 実行.submit(() -> {
+                SecurityContextHolder.setContext(認証);
+                取引.executeWithoutResult(状態 -> 通知履歴.閾値を押さえて読む());
+            });
+            TimeUnit.MILLISECONDS.sleep(500);
+            assertThat(後.isDone()).as("先がコミットするまで、後は待つ").isFalse();
+            手放す.countDown();
+            先.get(30, TimeUnit.SECONDS);
+            後.get(30, TimeUnit.SECONDS);
+        }
+    }
+
+    @Test
+    void 日次ジョブの排他は_取引の間だけ1本に限り_取引が終われば取り直せる() throws Exception {
+        SecurityContext 認証 = SecurityContextHolder.getContext();
+        CountDownLatch 取った = new CountDownLatch(1);
+        CountDownLatch 手放す = new CountDownLatch(1);
+        try (ExecutorService 実行 = Executors.newFixedThreadPool(2)) {
+            Future<Boolean> 先 = 実行.submit(() -> {
+                SecurityContextHolder.setContext(認証);
+                return 取引.execute(状態 -> {
+                    boolean 取れた = 通知履歴.日次ジョブの排他を取る();
+                    取った.countDown();
+                    待つ(手放す);
+                    return 取れた;
+                });
+            });
+            assertThat(取った.await(30, TimeUnit.SECONDS)).isTrue();
+            Future<Boolean> 後 = 実行.submit(() -> 取引.execute(状態 -> 通知履歴.日次ジョブの排他を取る()));
+            assertThat(後.get(30, TimeUnit.SECONDS)).as("先が持っている間は、取れない（待たずに false）").isFalse();
+            手放す.countDown();
+            assertThat(先.get(30, TimeUnit.SECONDS)).isTrue();
+        }
+        Boolean 取り直せた = 取引.execute(状態 -> 通知履歴.日次ジョブの排他を取る());
+        assertThat(取り直せた).as("先の取引が終われば、取り直せる").isTrue();
+    }
+    /**
+     * 先の取引が書いてコミットする前に、後の取引が同じ組を書く（一意制約の待ちになる）。先がコミットしたあと、
+     * 後の取引は、同じ取引の中で続けて書く。後の取引の結果を返す。
+     */
+    private List<Boolean> 先が書いた後に同じ組を書かせる(
+            java.util.function.BooleanSupplier 先の書き込み, java.util.function.Supplier<List<Boolean>> 後の書き込み)
+            throws Exception {
+        SecurityContext 認証 = SecurityContextHolder.getContext();
+        CountDownLatch 先が書いた = new CountDownLatch(1);
+        CountDownLatch 先がコミットする = new CountDownLatch(1);
+        try (ExecutorService 実行 = Executors.newFixedThreadPool(2)) {
+            Future<Boolean> 先 = 実行.submit(() -> {
+                SecurityContextHolder.setContext(認証);
+                return 取引.execute(状態 -> {
+                    boolean 書けた = 先の書き込み.getAsBoolean();
+                    先が書いた.countDown();
+                    待つ(先がコミットする);
+                    return 書けた;
+                });
+            });
+            assertThat(先が書いた.await(30, TimeUnit.SECONDS)).isTrue();
+            Future<List<Boolean>> 後 = 実行.submit(() -> {
+                SecurityContextHolder.setContext(認証);
+                return 取引.execute(状態 -> 後の書き込み.get());
+            });
+            TimeUnit.MILLISECONDS.sleep(500);
+            先がコミットする.countDown();
+            assertThat(先.get(30, TimeUnit.SECONDS)).isTrue();
+            return 後.get(30, TimeUnit.SECONDS);
+        }
+    }
+
+    private static void 待つ(CountDownLatch 合図) {
+        try {
+            合図.await(30, TimeUnit.SECONDS);
+        } catch (InterruptedException 割り込み) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    private static 期限の通知 通知を作る(商品コード 商品, String ロット) {
+        return new 期限の通知(new ロットの鍵(商品, new ロット番号(ロット)), 期限の状態.期限間近, 今日);
+    }
+
+    private long 通知ID(商品コード 商品, String ロット) {
+        Long ID = jdbc.queryForObject("SELECT n.\"ID\" FROM \"期限通知データ\" n JOIN \"在庫ロット\" l ON l.\"ID\" = n.\"在庫ロットID\" "
+                + "WHERE l.\"商品コード\" = ? AND l.\"ロット番号\" = ?", Long.class, 商品.値(), ロット);
+        return Objects.requireNonNull(ID);
+    }
     private List<String> 通知(商品コード 商品, String ロット) {
         return jdbc.queryForList("SELECT n.\"状態\" FROM \"期限通知データ\" n JOIN \"在庫ロット\" l ON l.\"ID\" = n.\"在庫ロットID\" "
                 + "WHERE l.\"商品コード\" = ? AND l.\"ロット番号\" = ?", String.class, 商品.値(), ロット);
