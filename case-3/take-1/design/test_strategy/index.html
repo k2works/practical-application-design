@@ -1,0 +1,6086 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="D 社 会計システム Phase 1 のテスト戦略。ドメインモデルを厚くする設計に合わせたピラミッド型を選び、貸借一致・試算表の貸借一致・月次残高の再計算可能性を性質テスト（jqwik）で守る。確定仕訳の不変、赤黒訂正、月次締め後の記帳制限、同時確定の排他を、PostgreSQL（Testcontainers）と結合テストで確かめる。受入条件とのトレーサビリティ、アーキテクチャテスト、仕訳入力の島の E2E、品質ゲートを定める。">
+      
+      
+        <meta name="author" content="k2works">
+      
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>テスト戦略 - D 社 会計システム - 実践アプリケーション設計</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/css/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#-d" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="実践アプリケーション設計" class="md-header__button md-logo" aria-label="実践アプリケーション設計" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            実践アプリケーション設計
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              テスト戦略 - D 社 会計システム
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/k2works/practical-application-design" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    practical-application-design
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../strategy/" class="md-tabs__link">
+          
+  
+  
+  戦略
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../requirements/" class="md-tabs__link">
+          
+  
+  
+  要件
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../" class="md-tabs__link">
+          
+  
+  
+  設計
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../development/" class="md-tabs__link">
+          
+  
+  
+  開発
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../operation/" class="md-tabs__link">
+          
+  
+  
+  運用
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../review/" class="md-tabs__link">
+          
+  
+  
+  レビュー
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../adr/" class="md-tabs__link">
+          
+  
+  
+  ADR
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../article/" class="md-tabs__link">
+          
+  
+  
+  記事
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../reference/" class="md-tabs__link">
+          
+  
+  
+  リファレンス
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../template/" class="md-tabs__link">
+          
+  
+  
+  テンプレート
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="実践アプリケーション設計" class="md-nav__button md-logo" aria-label="実践アプリケーション設計" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    実践アプリケーション設計
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/k2works/practical-application-design" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    practical-application-design
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    戦略
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    戦略
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../strategy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../strategy/business_case/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    企業分析（D 社の事例）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../strategy/business_strategy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    経営戦略
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../strategy/business_architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ビジネスアーキテクチャ
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../strategy/inception-deck/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    インセプションデッキ
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    要件
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    要件
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../requirements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../requirements/requirements_definition/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    要件定義
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../requirements/business_usecase/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ビジネスユースケース
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../requirements/system_usecase/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    システムユースケース
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../requirements/user_story/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ユーザーストーリー
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    設計
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    設計
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    開発
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    開発
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/release_plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    リリース計画
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/development_strategy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    開発戦略
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/iteration_plan-1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    IT1 Bolt 計画
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/bolt_1-1_plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bolt 1-1 ステップ計画
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/bolt_1-2_plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bolt 1-2 ステップ計画
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    運用
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    運用
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../operation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    レビュー
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    レビュー
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../review/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    ADR
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    記事
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    記事
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../article/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../article/getting-start-tdd/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    テスト駆動開発から始めるプログラミング入門
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../article/grokkingfp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Grokking Functional Programming
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../article/grokking-concurrency/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Grokking Concurrency
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../article/functional-desgin-ppp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    関数型デザイン - 原則、パターン、実践
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../article/practical-database-design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    実践データベース設計：基幹業務システム編
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../article/getting-start-docker-kubernetes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docker/Kubernetes 実践コンテナ解説
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10" >
+        
+          
+          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    リファレンス
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    リファレンス
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E3%82%88%E3%81%84%E3%82%BD%E3%83%95%E3%83%88%E3%82%A6%E3%82%A7%E3%82%A2%E3%81%A8%E3%81%AF/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    よいソフトウェアとは
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E3%83%AD%E3%82%B8%E3%82%AB%E3%83%AB%E3%82%B7%E3%83%B3%E3%82%AD%E3%83%B3%E3%82%B0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ロジカルシンキング
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E9%96%8B%E7%99%BA%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    開発ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E9%96%8B%E7%99%BA%E3%82%AC%E3%82%A4%E3%83%89_AI-DLC%E7%89%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    開発ガイド（AI-DLC 版）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/AI-DLC%E5%B0%8E%E5%85%A5%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI-DLC 導入ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/AI-DLC%E7%94%A8%E8%AA%9E%E9%9B%86/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI-DLC 用語集
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E7%B5%8C%E5%96%B6%E6%88%A6%E7%95%A5%E5%88%86%E6%9E%90%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    経営戦略分析ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E3%83%93%E3%82%B8%E3%83%8D%E3%82%B9%E3%82%A2%E3%83%BC%E3%82%AD%E3%83%86%E3%82%AF%E3%83%81%E3%83%A3%E5%88%86%E6%9E%90%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ビジネスアーキテクチャ分析ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E8%A6%81%E4%BB%B6%E5%AE%9A%E7%BE%A9%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    要件定義ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E3%83%A6%E3%83%BC%E3%82%B9%E3%82%B1%E3%83%BC%E3%82%B9%E4%BD%9C%E6%88%90%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ユースケース作成ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E3%83%A6%E3%83%BC%E3%82%B9%E3%82%B1%E3%83%BC%E3%82%B9%E4%BD%9C%E6%88%90%E3%82%AC%E3%82%A4%E3%83%89_AI-DLC%E7%89%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ユースケース作成ガイド（AI-DLC 版）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E3%82%A2%E3%83%BC%E3%82%AD%E3%83%86%E3%82%AF%E3%83%81%E3%83%A3%E8%A8%AD%E8%A8%88%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    アーキテクチャ設計ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E3%83%87%E3%83%BC%E3%82%BF%E3%83%A2%E3%83%87%E3%83%AB%E8%A8%AD%E8%A8%88%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    データモデル設計ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E3%83%89%E3%83%A1%E3%82%A4%E3%83%B3%E3%83%A2%E3%83%87%E3%83%AB%E8%A8%AD%E8%A8%88%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ドメインモデル設計ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E3%82%AA%E3%83%96%E3%82%B8%E3%82%A7%E3%82%AF%E3%83%88%E6%8C%87%E5%90%91%E9%96%8B%E7%99%BA%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    オブジェクト指向開発ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/UI%E8%A8%AD%E8%A8%88%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UI 設計ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E3%83%86%E3%82%B9%E3%83%88%E6%88%A6%E7%95%A5%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    テスト戦略ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/BDD%E5%B0%8E%E5%85%A5%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    BDD 導入ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E9%9D%9E%E6%A9%9F%E8%83%BD%E8%A6%81%E4%BB%B6%E5%AE%9A%E7%BE%A9%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    非機能要件定義ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E9%81%8B%E7%94%A8%E8%A6%81%E4%BB%B6%E5%AE%9A%E7%BE%A9%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    運用要件定義ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E3%82%A4%E3%83%B3%E3%83%95%E3%83%A9%E8%A8%AD%E8%A8%88%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    インフラ設計ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E3%82%B3%E3%83%BC%E3%83%87%E3%82%A3%E3%83%B3%E3%82%B0%E3%81%A8%E3%83%86%E3%82%B9%E3%83%88%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    コーディングとテストガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E3%82%B3%E3%83%BC%E3%83%87%E3%82%A3%E3%83%B3%E3%82%B0%E3%81%A8%E3%83%86%E3%82%B9%E3%83%88%E3%82%AC%E3%82%A4%E3%83%89_AI-DLC%E7%89%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    コーディングとテストガイド（AI-DLC 版）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E3%82%A8%E3%82%AF%E3%82%B9%E3%83%88%E3%83%AA%E3%83%BC%E3%83%A0%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    エクストリームプログラミング
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E3%83%AA%E3%83%AA%E3%83%BC%E3%82%B9%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    リリースガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E3%83%AA%E3%83%AA%E3%83%BC%E3%82%B9%E3%83%BB%E3%82%A4%E3%83%86%E3%83%AC%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E8%A8%88%E7%94%BB%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    リリース・イテレーション計画ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E3%83%AA%E3%83%AA%E3%83%BC%E3%82%B9%E3%83%BB%E3%82%A4%E3%83%86%E3%83%AC%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E8%A8%88%E7%94%BB%E3%82%AC%E3%82%A4%E3%83%89_AI-DLC%E7%89%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    リリース・イテレーション計画ガイド（AI-DLC 版）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E7%92%B0%E5%A2%83%E5%A4%89%E6%95%B0%E7%AE%A1%E7%90%86%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    環境変数管理ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E8%A8%80%E8%AA%9E%E5%88%A5%E9%96%8B%E7%99%BA%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    言語別開発ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E9%96%A2%E6%95%B0%E5%9E%8B%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%E3%82%AC%E3%82%A4%E3%83%89_Kotlin%E7%B7%A8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    関数型プログラミングガイド（Kotlin 編）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E9%96%A2%E6%95%B0%E5%9E%8B%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%E3%82%AC%E3%82%A4%E3%83%89_Rust%E7%B7%A8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    関数型プログラミングガイド（Rust 編）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E9%96%A2%E6%95%B0%E5%9E%8B%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%E3%82%AC%E3%82%A4%E3%83%89_Scala%E7%B7%A8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    関数型プログラミングガイド（Scala 編）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E9%96%A2%E6%95%B0%E5%9E%8B%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%E3%82%AC%E3%82%A4%E3%83%89_TypeScript%E7%B7%A8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    関数型プログラミングガイド（TypeScript 編）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/Java%E3%82%A2%E3%83%97%E3%83%AA%E3%82%B1%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E7%92%B0%E5%A2%83%E6%A7%8B%E7%AF%89%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Java アプリケーション環境構築ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/Java%E3%82%A2%E3%83%97%E3%83%AA%E3%82%B1%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E3%83%87%E3%83%A2%E7%92%B0%E5%A2%83%E6%A7%8B%E7%AF%89%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Java アプリケーションデモ環境構築ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/TypeScript%E3%82%A2%E3%83%97%E3%83%AA%E3%82%B1%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E7%92%B0%E5%A2%83%E6%A7%8B%E7%AF%89%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TypeScript アプリケーション環境構築ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E9%81%8B%E7%94%A8%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%97%E3%83%88%E4%BD%9C%E6%88%90%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    運用スクリプト作成ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/CodexCLIMCP%E3%82%A2%E3%83%97%E3%83%AA%E3%82%B1%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E9%96%8B%E7%99%BA%E3%83%95%E3%83%AD%E3%83%BC/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Codex CLI MCP アプリケーション開発フロー
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/CodexCLIMCP%E3%82%B5%E3%83%BC%E3%83%90%E3%83%BC%E8%A8%AD%E5%AE%9A%E6%89%8B%E9%A0%86/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Codex CLI MCP サーバー設定手順
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/SonarQube%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%AB%E7%92%B0%E5%A2%83%E3%82%BB%E3%83%83%E3%83%88%E3%82%A2%E3%83%83%E3%83%97%E6%89%8B%E9%A0%86%E6%9B%B8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SonarQube ローカル環境セットアップ手順書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/Vim%E6%93%8D%E4%BD%9C%E3%83%9E%E3%83%8B%E3%83%A5%E3%82%A2%E3%83%AB/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vim 操作マニュアル
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/OKF%E5%B0%8E%E5%85%A5%E3%82%AC%E3%82%A4%E3%83%89_V0.2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OKF 導入ガイド（Open Knowledge Format v0.2）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E3%83%89%E3%82%AD%E3%83%A5%E3%83%A1%E3%83%B3%E3%83%88%E6%A7%8B%E6%88%90%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ドキュメント構成ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/LivingDocumentation%E5%B0%8E%E5%85%A5%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Living Documentation 導入ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E3%82%A2%E3%83%8E%E3%83%86%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E5%B0%8E%E5%85%A5%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    アノテーション導入ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E3%82%AC%E3%82%A4%E3%83%89%E3%83%84%E3%82%A2%E3%83%BC%E3%83%BB%E3%82%B5%E3%82%A4%E3%83%88%E3%82%B7%E3%83%BC%E3%82%A4%E3%83%B3%E3%82%B0%E5%B0%8E%E5%85%A5%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ガイドツアー・サイトシーイング導入ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/JIG%E5%B0%8E%E5%85%A5%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    JIG 導入ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/SchemaSpy%E5%B0%8E%E5%85%A5%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SchemaSpy 導入ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E3%83%80%E3%82%A4%E3%83%8A%E3%83%9F%E3%83%83%E3%82%AF%E3%82%AD%E3%83%A5%E3%83%AC%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E5%B0%8E%E5%85%A5%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ダイナミックキュレーション導入ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E3%83%A1%E3%83%B3%E3%82%BF%E3%83%AB%E3%83%A2%E3%83%87%E3%83%AB%E6%A7%8B%E7%AF%89%E3%82%AC%E3%82%A4%E3%83%89_%E6%B1%8E%E7%94%A8%E7%89%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    メンタルモデル構築ガイド（汎用版）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E4%BC%81%E6%A5%AD%E7%B5%8C%E5%96%B6%E8%AB%96/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    企業経営論
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E9%81%8B%E5%96%B6%E7%AE%A1%E7%90%86/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    運営管理
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_11" >
+        
+          
+          <label class="md-nav__link" for="__nav_11" id="__nav_11_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    テンプレート
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    テンプレート
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template/%E3%81%BE%E3%81%9A%E3%81%93%E3%82%8C%E3%82%92%E8%AA%AD%E3%82%82%E3%81%86%E3%83%AA%E3%82%B9%E3%83%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    まずこれを読もうリスト
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template/%E3%83%93%E3%82%B8%E3%83%8D%E3%82%B9%E3%82%A2%E3%83%BC%E3%82%AD%E3%83%86%E3%82%AF%E3%83%81%E3%83%A3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ビジネスアーキテクチャ
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template/%E8%A6%81%E4%BB%B6%E5%AE%9A%E7%BE%A9/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    要件定義
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template/%E5%AE%8C%E5%85%A8%E5%BD%A2%E5%BC%8F%E3%81%AE%E3%83%A6%E3%83%BC%E3%82%B9%E3%82%B1%E3%83%BC%E3%82%B9/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    完全形式のユースケース
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template/%E8%A8%AD%E8%A8%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    設計
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template/ADR/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template/%E3%82%A4%E3%83%B3%E3%82%BB%E3%83%97%E3%82%B7%E3%83%A7%E3%83%B3%E3%83%87%E3%83%83%E3%82%AD/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    インセプションデッキ
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template/%E3%82%A4%E3%83%86%E3%83%AC%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E8%A8%88%E7%94%BB/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    イテレーション計画
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template/%E3%82%A4%E3%83%86%E3%83%AC%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E5%AE%8C%E4%BA%86%E5%A0%B1%E5%91%8A%E6%9B%B8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    イテレーション完了報告書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template/%E3%83%AA%E3%83%AA%E3%83%BC%E3%82%B9%E8%A8%88%E7%94%BB/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    リリース計画
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template/%E3%83%AA%E3%83%AA%E3%83%BC%E3%82%B9%E5%AE%8C%E4%BA%86%E5%A0%B1%E5%91%8A%E6%9B%B8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    リリース完了報告書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template/%E3%82%A2%E3%83%97%E3%83%AA%E3%82%B1%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E9%96%8B%E7%99%BA%E7%92%B0%E5%A2%83%E3%82%BB%E3%83%83%E3%83%88%E3%82%A2%E3%83%83%E3%83%97%E6%89%8B%E9%A0%86%E6%9B%B8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    アプリケーション開発環境セットアップ手順書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template/%E9%96%8B%E7%99%BA%E7%92%B0%E5%A2%83%E3%82%BB%E3%83%83%E3%83%88%E3%82%A2%E3%83%83%E3%83%97%E6%89%8B%E9%A0%86%E6%9B%B8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    開発環境セットアップ手順書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template/AWS%E3%82%B9%E3%83%86%E3%83%BC%E3%82%B8%E3%83%B3%E3%82%B0%E7%92%B0%E5%A2%83%E3%82%BB%E3%83%83%E3%83%88%E3%82%A2%E3%83%83%E3%83%97%E6%89%8B%E9%A0%86%E6%9B%B8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS ステージング環境セットアップ手順書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template/AWS%E3%83%97%E3%83%AD%E3%83%80%E3%82%AF%E3%82%B7%E3%83%A7%E3%83%B3%E7%92%B0%E5%A2%83%E3%82%BB%E3%83%83%E3%83%88%E3%82%A2%E3%83%83%E3%83%97%E6%89%8B%E9%A0%86%E6%9B%B8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS プロダクション環境セットアップ手順書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template/%E4%BC%81%E6%A5%AD%E5%88%86%E6%9E%90/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    企業分析
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template/%E4%BA%8B%E4%BE%8B%E5%88%86%E6%9E%90/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    事例分析
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template/README.md" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    README
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="-d">テスト戦略 - D 社 会計システム<a class="headerlink" href="#-d" title="Permanent link">&para;</a></h1>
+<h2 id="1">1. この文書の位置づけ<a class="headerlink" href="#1" title="Permanent link">&para;</a></h2>
+<p><code>analyzing-test-strategy</code> の成果物です。対象は Phase 1（マスタ管理・仕訳・元帳と試算表・月次決算と財務諸表・利用者と監査）です。ユーザーストーリー US-01〜27 の受入条件を受入テストの基準にし、設計書（アーキテクチャ・データモデル・UI）が決めた構造を、テストでどう守るかを定めます。</p>
+<p>会計システムのテストで最も重いのは、<strong>数字が合うこと</strong>と<strong>確定した記録が変わらないこと</strong>です。この文書は、次の 2 つを中心に組み立てます。</p>
+<ol>
+<li>貸借一致、試算表の貸借一致、月次残高が仕訳から再計算できること、という<strong>会計の恒等式を性質テスト（jqwik）で守る</strong>（第 6 章）。</li>
+<li>確定仕訳の不変、赤黒訂正、月次締め後の記帳制限、同時確定の排他を、<strong>ドメインと DB の二重の防御としてそれぞれ検査する</strong>（第 7 章）。</li>
+</ol>
+<p>技術スタックは <a href="../tech_stack/">技術スタック選定</a> 第 8 章で選定済みで、ツール名は第 13 章に従います。ドメインオブジェクトの名前は <a href="../domain-model/">ドメインモデル設計</a> に合わせます（<code>仕訳確定ポリシー</code>、<code>訂正ポリシー</code>、<code>月次締めポリシー</code>、<code>期首残高ポリシー</code>、<code>取込ポリシー</code>、<code>操作許可ポリシー</code>、<code>下書き仕訳</code>、<code>確定仕訳</code>、仕訳区分など）。数値は <a href="../non_functional/">非機能要件</a> の ID（NFR-P、NFR-A、NFR-M）を引用し、本書に数値を重ねて書きません。</p>
+<h2 id="2">2. テスト形状の選択<a class="headerlink" href="#2" title="Permanent link">&para;</a></h2>
+<p><strong>ピラミッド型</strong>を選びます。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">観点</th>
+<th style="text-align: left;">判断</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">アーキテクチャ</td>
+<td style="text-align: left;">ドメインモデルパターン。貸借一致・記帳可能期間・締め条件などの判断と計算をドメインオブジェクトに集め、どの層にも依存させない（architecture_backend 5.1）</td>
+</tr>
+<tr>
+<td style="text-align: left;">業務ルールの量</td>
+<td style="text-align: left;">貸借一致、記帳可能期間、訂正の期間の振り替え、締めの条件、費用区分、損益の段階など、会計のルールが多い（architecture_backend 11）</td>
+</tr>
+<tr>
+<td style="text-align: left;">外部連携</td>
+<td style="text-align: left;">売上・給与の CSV 取り込み、PDF・CSV 出力は境界のアダプターに閉じる（architecture_backend 9）。結合の検証はアダプターに限定できる</td>
+</tr>
+<tr>
+<td style="text-align: left;">ガイドの対応</td>
+<td style="text-align: left;">ドメインモデル → ピラミッド型（テスト戦略ガイド）</td>
+</tr>
+</tbody>
+</table>
+<p>ガイドの標準比率（80:15:5）を出発点にしますが、本システムには <strong>DB 側の防御</strong>（確定仕訳の不変を守るトリガー、追記のみの権限、CHECK・UNIQUE）が設計の一部としてあります（data-model 7.5）。これはユニットテストでは検証できないため、結合テストの割合をやや上げます。H2 ではその防御が働かないため、第 2 の防御として<strong>リポジトリの条件付き更新・削除（影響行数 1 の検査）</strong>を設けます（第 7.1 節、ADR-009）。性質テストはユニットテストの一種として数えます。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">レベル</th>
+<th style="text-align: left;">割合（目安）</th>
+<th style="text-align: left;">速度の目標</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">ユニットテスト（性質テストを含む）</td>
+<td style="text-align: left;">70%</td>
+<td style="text-align: left;">全体で 30 秒以内（性質テストの試行回数は既定 1,000 回までに抑える）</td>
+</tr>
+<tr>
+<td style="text-align: left;">結合テスト</td>
+<td style="text-align: left;">25%</td>
+<td style="text-align: left;">全体で 3 分以内（Testcontainers の起動を含む）</td>
+</tr>
+<tr>
+<td style="text-align: left;">E2E テスト</td>
+<td style="text-align: left;">5%</td>
+<td style="text-align: left;">全体で 10 分以内</td>
+</tr>
+</tbody>
+</table>
+<p>割合はテスト本数の目安であり、達成を目的にしません。形が崩れたとき（結合テストが増え続ける、E2E が遅いなど）にふりかえる指標とします。</p>
+<blockquote>
+<p>仮定：利用者は少数（経理担当者・社長ほか数名）で、月末でも同時の確定は数件です（architecture_backend 8.1、NFR-P-20）。そのため負荷テストは第 8 章の確認にとどめ、大規模な性能テスト基盤は作りません。ただし、NFR-P-22（5 年・約 75 万行）の合成データを作る仕組みは Phase 1 で用意します（TS-02）。</p>
+</blockquote>
+<h2 id="3">3. テストレベルの責務<a class="headerlink" href="#3" title="Permanent link">&para;</a></h2>
+<p>検証内容を重複させないため、各レベルの責務を次のように分けます。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">レベル</th>
+<th style="text-align: left;">対象</th>
+<th style="text-align: left;">検証すること</th>
+<th style="text-align: left;">検証しないこと</th>
+<th style="text-align: left;">外部依存</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">ユニット</td>
+<td style="text-align: left;">値オブジェクト（<code>Money</code>、貸借の組など）、区分オブジェクト、<code>Rule</code>・<code>Policy</code>、エンティティ、ドメインサービス</td>
+<td style="text-align: left;">業務ルール、金額の計算と丸め、状態遷移、不変条件</td>
+<td style="text-align: left;">DB・画面・外部サービスとの結合</td>
+<td style="text-align: left;">なし。リポジトリはインメモリ実装</td>
+</tr>
+<tr>
+<td style="text-align: left;">性質（ユニットの一種）</td>
+<td style="text-align: left;">仕訳、残高の導出、試算表、訂正</td>
+<td style="text-align: left;">乱数で作った入力に対して常に成り立つ会計の恒等式（第 6 章）</td>
+<td style="text-align: left;">個別の例の期待値（例示テストで済ませる）</td>
+<td style="text-align: left;">なし</td>
+</tr>
+<tr>
+<td style="text-align: left;">サービス</td>
+<td style="text-align: left;">基本サービス、シナリオクラス（確定・訂正・締めの申請と承認・取り込み）</td>
+<td style="text-align: left;">進行役としての呼び出し順序、トランザクション境界、監査ログの記録、失敗時の振る舞い</td>
+<td style="text-align: left;">業務ルールの詳細（ユニットで済ませる）</td>
+<td style="text-align: left;">リポジトリを差し替える</td>
+</tr>
+<tr>
+<td style="text-align: left;">結合（DB）</td>
+<td style="text-align: left;">リポジトリ実装、マイグレーション、残高の UPSERT</td>
+<td style="text-align: left;">永続化と復元、制約、確定仕訳の不変（トリガー）、追記のみの権限、採番、排他、残高の再計算との一致、更新・削除の影響行数（条件付き SQL）</td>
+<td style="text-align: left;">業務ルールの判断</td>
+<td style="text-align: left;">通常は H2、PostgreSQL 固有の検査は実 DB（コンテナ）</td>
+</tr>
+<tr>
+<td style="text-align: left;">結合（API）</td>
+<td style="text-align: left;">コントローラー、認証・認可の入口</td>
+<td style="text-align: left;">入出力の変換、エラー応答（409・422 など）、認可の拒否、冪等性（同じ確定要求の再送）、拒否の監査ログ</td>
+<td style="text-align: left;">画面の見た目</td>
+<td style="text-align: left;">H2、外部連携はテスト用の代替</td>
+</tr>
+<tr>
+<td style="text-align: left;">結合（アダプター）</td>
+<td style="text-align: left;">売上・給与の CSV 取り込み、PDF・CSV 出力</td>
+<td style="text-align: left;">外部形式との変換、誤りの行の報告、二重取り込みの防止、出力の内容（残高が試算表と一致）</td>
+<td style="text-align: left;">外部サービスそのもの</td>
+<td style="text-align: left;">ファイルはテスト用データ</td>
+</tr>
+<tr>
+<td style="text-align: left;">アーキテクチャ</td>
+<td style="text-align: left;">パッケージ全体</td>
+<td style="text-align: left;">依存の向き、他パッケージのテーブルへの直接アクセスの禁止、金額の直接計算の禁止、追記のみの表への更新文の禁止</td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;">なし</td>
+</tr>
+<tr>
+<td style="text-align: left;">E2E</td>
+<td style="text-align: left;">主要な画面の流れ（仕訳入力の島を含む）</td>
+<td style="text-align: left;">ウォーキングスケルトンの流れが通ること、島とサーバーの合計の一致</td>
+<td style="text-align: left;">受入条件の網羅（下位のレベルで済ませる）</td>
+<td style="text-align: left;">H2、ブラウザ</td>
+</tr>
+<tr>
+<td style="text-align: left;">受入</td>
+<td style="text-align: left;">ユーザーストーリー</td>
+<td style="text-align: left;">受入条件が満たされること。与件の数値（令和 4 年度）を期待値にする</td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;">上の各レベルで実行する。第 5 章</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>ユニットテストは、DB や画面を使わずに動くことを必須にします。ドメインモデルが外側に依存していないことの、最も直接の証拠です。</p>
+</blockquote>
+<h2 id="4-tdd">4. TDD の進め方<a class="headerlink" href="#4-tdd" title="Permanent link">&para;</a></h2>
+<p>TDD の三原則（失敗するテストを書く前にコードを書かない、など）は変えません。</p>
+<p>局面ごとの使い分け（序盤・終盤はシナリオを入口にするアウトサイドイン、中盤はインサイドアウト）は、開発戦略（<code>docs/development/</code>、作成後に参照）を正とします。</p>
+<ul>
+<li><strong>インサイドアウト</strong>：ドメインモデル（<code>Money</code> → 区分 → ルール → 仕訳 → 残高の導出）から始め、リポジトリ、サービス、API の順に外へ向かう。画面は API が固まった後にアウトサイドインで受け入れを確認する。</li>
+<li><strong>最初の Bolt（ウォーキングスケルトン）</strong>：ログイン → 勘定科目の登録 → 会計期間の設定 → 仕訳の入力 → 確定 → 試算表の照会の一本を、薄く E2E まで通す。このとき、ユニット・性質・結合・アーキテクチャ・E2E の各レベルの雛形（テストの置き場所、データ準備、CI 実行、PostgreSQL コンテナの用意）を確立する。</li>
+<li><strong>性質は例示の後に足す</strong>：貸借一致などの恒等式は、まず例（借方 売掛金 110,000／貸方 売上高 100,000・仮受消費税 10,000）で TDD し、その後で性質テストに一般化する。性質テストが見つけた反例は、そのまま例示テストに固定する。</li>
+<li><strong>テスト名は業務の言葉</strong>で書く（例：「貸借が一致しない仕訳は確定できない」）。テストコードを実行できる仕様書にする。</li>
+<li><strong>AI が書いたテストも人が読む</strong>。承認ゲートで、テストが受入条件を表しているかを確認する。</li>
+</ul>
+<h2 id="5">5. 受入条件とテストの対応<a class="headerlink" href="#5" title="Permanent link">&para;</a></h2>
+<h3 id="51">5.1 方針<a class="headerlink" href="#51" title="Permanent link">&para;</a></h3>
+<ul>
+<li>すべての受入条件を、少なくとも 1 つのテストに対応づける。受入条件の文を、テスト名か注釈にそのまま使う。</li>
+<li>テストには、対応するストーリー ID（例：<code>US-10</code>）を付ける。ツール上でタグ・注釈として持たせ、「このストーリーはどのテストで守られているか」を機械的に引けるようにする（Living Documentation）。</li>
+<li>受入条件は、できるだけ<strong>低いレベル</strong>で検証する。画面を通さないと検証できないものだけを E2E に回す。</li>
+<li>与件の数値（令和 4 年度の貸借対照表・損益計算書。US-06・US-20・US-21 の受入条件に明記）は、受入テストのテストデータにして期待値にする。</li>
+</ul>
+<h3 id="52-phase-1">5.2 Phase 1 のレベル割り当て<a class="headerlink" href="#52-phase-1" title="Permanent link">&para;</a></h3>
+<p>◎ 主な検証の場、○ 補助、— 対象外。「性質」は第 6 章の性質テスト、「PG」は PostgreSQL（Testcontainers）の結合テストを表す。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">エピック</th>
+<th style="text-align: left;">ストーリー</th>
+<th style="text-align: left;">主な検証内容</th>
+<th style="text-align: left;">ユニット（性質）</th>
+<th style="text-align: left;">結合</th>
+<th style="text-align: left;">E2E</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">A マスタ管理</td>
+<td style="text-align: left;">US-01</td>
+<td style="text-align: left;">コード重複の拒否、使用中の科目の削除・区分変更の拒否、無効科目が選べない、監査ログ</td>
+<td style="text-align: left;">◎ 科目のルール</td>
+<td style="text-align: left;">○ 一意制約、使用中の判定、監査ログ</td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">US-02</td>
+<td style="text-align: left;">費用科目だけが費用区分を持つ、費用以外は選べない、変更の記録</td>
+<td style="text-align: left;">◎ 区分ごとの規則（パラメータ化）</td>
+<td style="text-align: left;">○ 変更ログ</td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">US-03</td>
+<td style="text-align: left;">開始日からの 12 期間の生成、重なり・連続の検査、状態の一覧、権限</td>
+<td style="text-align: left;">◎ 期間の生成（月末・閏年を含む）</td>
+<td style="text-align: left;">○ 排他・一意、認可</td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">US-04、05</td>
+<td style="text-align: left;">製品・取引先の登録、コード重複、無効化、使用中の削除不可</td>
+<td style="text-align: left;">○</td>
+<td style="text-align: left;">○ 制約、使用中の判定</td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">US-06</td>
+<td style="text-align: left;">借方・貸方合計の一致、収益・費用への入力の拒否、内訳の合計との差額、期首残高の仕訳の生成（区分「期首残高」）、与件の期首貸借対照表との一致、売掛金・買掛金の取引先別の内訳入力（D-H11）、最初の期間が締め済になる前は「全件取り消して登録し直す」（赤黒で打ち消し、区分「期首残高」で入れ直す）、締め済の後は通常の訂正</td>
+<td style="text-align: left;">◎ 貸借一致の性質、内訳の差額、期首残高ポリシー</td>
+<td style="text-align: left;">◎ 期首仕訳と残高、与件との一致</td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">US-07</td>
+<td style="text-align: left;">CSV の行検証、1 件でも誤りがあれば全件不登録、参考残高の不変</td>
+<td style="text-align: left;">◎ 行ごとの検証</td>
+<td style="text-align: left;">◎ 取り込み（全件または全くなし）、参考残高の追記のみ（PG）</td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;">B 仕訳</td>
+<td style="text-align: left;">US-08</td>
+<td style="text-align: left;">下書き保存、差額の表示、貸借不一致でも下書きは可・確定不可、締め済・締め申請中の期間・期間なしの日付の拒否（下書きの登録と起票日の変更の両方。D-H4）、0 以下の金額の拒否、複製、税区分の初期値の自動入力と消費税額の行の候補（D-H9。第 6.3 節）</td>
+<td style="text-align: left;">◎ 貸借一致条件、金額の不変条件</td>
+<td style="text-align: left;">◎ 下書きの永続化、残高に反映されない</td>
+<td style="text-align: left;">◎ 島の入力（第 10 章）</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">US-09</td>
+<td style="text-align: left;">製品・取引先のひも付け、売掛金・買掛金の取引先必須、無効の拒否</td>
+<td style="text-align: left;">◎ 科目ごとの必須規則</td>
+<td style="text-align: left;">○</td>
+<td style="text-align: left;">○ 島の科目属性による出し分け</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">US-10</td>
+<td style="text-align: left;">確定の条件、年度ごとの連番、残高への反映、一括確定の結果、確定後の変更・削除の拒否、確定者の記録</td>
+<td style="text-align: left;">◎ 確定のルール、残高への反映の性質</td>
+<td style="text-align: left;">◎ 1 トランザクション、確定仕訳の不変（PG）、連番の欠番なし、同時確定（PG）</td>
+<td style="text-align: left;">◎ 確定までの流れ</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">US-11</td>
+<td style="text-align: left;">赤伝・黒伝の生成、理由必須、元の仕訳の不変、相互参照、記帳先の決定（記帳可の最も古い期間。第 6.4 節）、再訂正の規則（赤伝は不可、黒伝は可、打ち消しだけの訂正の後は不可）、赤伝フラグと仕訳訂正データの一致</td>
+<td style="text-align: left;">◎ 赤黒の性質（訂正後の残高の不変など）、訂正ポリシー、記帳先の決定</td>
+<td style="text-align: left;">◎ 訂正は元につき 1 件（一意制約。両方）、締め済期間の残高が変わらない、赤伝フラグと仕訳訂正データの一致検査</td>
+<td style="text-align: left;">○ 訂正の流れ</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">US-12</td>
+<td style="text-align: left;">条件の組み合わせ検索、詳細表示、訂正の参照、役割ごとの操作の出し分け、CSV 出力</td>
+<td style="text-align: left;">○ 検索条件</td>
+<td style="text-align: left;">◎ 検索クエリ、認可、出力</td>
+<td style="text-align: left;">○ 税理士に操作が出ない</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">US-13</td>
+<td style="text-align: left;">取り込みの検証、全件または全くなし、二重取り込みの防止、取り消し、確定の流れ</td>
+<td style="text-align: left;">◎ 取込行の検証、取込ポリシー（1 件でも誤りがあれば全件拒否。誤りの行は保存しない）</td>
+<td style="text-align: left;">◎ アダプター（伝票番号で 1 仕訳にまとめる 3 行以上の仕訳、行ごとの税区分。D-H10）、二重取り込みの一意制約、取り消しで下書きだけ削除</td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;">C 元帳・試算表</td>
+<td style="text-align: left;">US-14</td>
+<td style="text-align: left;">開始残高・明細・終了残高、下書きの除外、試算表との一致、諸口の表示、PDF・CSV</td>
+<td style="text-align: left;">○ 残高の組み立て、◎ 元帳と試算表の一致（性質）</td>
+<td style="text-align: left;">◎ 元帳クエリ、出力</td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">US-15</td>
+<td style="text-align: left;">開始・借方・貸方・終了、借方合計 = 貸方合計、複数月の累計、下書き件数の表示</td>
+<td style="text-align: left;">◎ 試算表の貸借一致（性質）、期間の累計</td>
+<td style="text-align: left;">◎ 残高の再計算との一致、出力</td>
+<td style="text-align: left;">○ 試算表の表示</td>
+</tr>
+<tr>
+<td style="text-align: left;">D 月次決算</td>
+<td style="text-align: left;">US-16</td>
+<td style="text-align: left;">日付・区分の既定、通常の仕訳と同じ検証、複製。<strong>決算月（月度 12）が締め済でも、決算仕訳フラグが真の決算整理仕訳は年次確定まで期末日付で記帳できる</strong>（D-H8）</td>
+<td style="text-align: left;">○</td>
+<td style="text-align: left;">◎ 締め済の月度 12 への決算整理の記帳、前期への記帳が翌期の月初残高に追従する（受入）</td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">US-17</td>
+<td style="text-align: left;">申請の条件（未確定なし・前期間が締め済）、申請中の記帳停止、取り下げ、通知</td>
+<td style="text-align: left;">◎ 月次締めポリシー</td>
+<td style="text-align: left;">◎ 申請中の確定拒否、期間の行ロック（PG）、申請と下書き登録の同時実行（C-7）、承認時の未確定件数の数え直し</td>
+<td style="text-align: left;">○ 申請の流れ</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">US-18</td>
+<td style="text-align: left;">承認で締め済、差し戻しの理由、戻す操作がないこと、権限、監査ログ</td>
+<td style="text-align: left;">◎ 状態遷移の全組み合わせ</td>
+<td style="text-align: left;">◎ 締め済の期間への記帳拒否（確定・訂正・取り込み）、認可</td>
+<td style="text-align: left;">◎ 承認の流れ（タブレット寸法）</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">US-19</td>
+<td style="text-align: left;">貸借対照表の構成と合計の一致、年度途中の当期利益、未確定の表示</td>
+<td style="text-align: left;">◎ 恒等式（資産 = 負債 + 純資産）の性質</td>
+<td style="text-align: left;">○ 残高からの導出、出力</td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">US-20</td>
+<td style="text-align: left;">損益の段階、当月と累計、当期純利益と貸借対照表の一致、与件の数値（売上高 4,547,908 千円、営業利益 527,037 千円）</td>
+<td style="text-align: left;">◎ 段階計算、貸借対照表との一致（性質）</td>
+<td style="text-align: left;">◎ 与件の数値の再現（受入）、出力</td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">US-21</td>
+<td style="text-align: left;">増減額・増減率の計算と丸め、比較対象のない場合の空欄、参考残高</td>
+<td style="text-align: left;">◎ 増減率の丸め（第 6.3 節）</td>
+<td style="text-align: left;">○</td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">US-22</td>
+<td style="text-align: left;">CSV の出力、試算表との一致、未確定の確認、出力の記録</td>
+<td style="text-align: left;">○</td>
+<td style="text-align: left;">◎ 出力アダプター、監査ログ</td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;">E 利用者・権限・監査</td>
+<td style="text-align: left;">US-23</td>
+<td style="text-align: left;">認証、無効な利用者の拒否、未ログインの拒否、タイムアウト、記録</td>
+<td style="text-align: left;">○</td>
+<td style="text-align: left;">◎ 認証 API</td>
+<td style="text-align: left;">○ ログイン</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">US-24</td>
+<td style="text-align: left;">登録・役割の変更・無効化、最後の管理者の保護、通知</td>
+<td style="text-align: left;">◎ 最後の管理者の保護</td>
+<td style="text-align: left;">○</td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">US-25</td>
+<td style="text-align: left;">役割ごとの許可・拒否、直接呼び出しの拒否、拒否の記録</td>
+<td style="text-align: left;">◎ 操作許可ポリシー</td>
+<td style="text-align: left;">◎ 認可の対応表から全エンドポイントのテストを生成（監査ログの照会は管理部門の責任者と、社長の照会のみ。D-H12）</td>
+<td style="text-align: left;">○ 役割による画面の出し分け</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">US-26</td>
+<td style="text-align: left;">記録の対象・内容、変更・削除不可、操作と記録の同時成立</td>
+<td style="text-align: left;">○</td>
+<td style="text-align: left;">◎ 追記のみ（PG）、記録失敗時に操作が成立しない</td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">US-27</td>
+<td style="text-align: left;">検索・詳細・権限（管理部門の責任者と社長だけが照会でき、社長は照会のみ。D-H12）・CSV</td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;">○ 責任者・社長は可、経理担当者・税理士は 403</td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;">Could・Should</td>
+<td style="text-align: left;">US-07、13、21、22、27</td>
+<td style="text-align: left;">上記のとおり。Should 以下は Must の後に実施する（第 11 章の品質ゲートは Must のみ必須）</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+<h3 id="53">5.3 受入テストの形<a class="headerlink" href="#53" title="Permanent link">&para;</a></h3>
+<p>受入条件は「〜できる」「〜は表示されない」の形で書かれている。これを次の形に落とす。</p>
+<div class="highlight"><pre><span></span><code>テスト名: 貸借が一致しない仕訳は確定できない   [US-10]
+前提: 借方 売掛金 110,000／貸方 売上高 100,000 の下書き（差額 10,000）、期間は記帳可
+操作: 確定する
+期待: 確定されず、「貸借が一致していません（差額 10,000）」が理由として返る。
+      仕訳の状態は下書きのまま、残高は変わらない
+</code></pre></div>
+<p>デモ項目と、業務の人と認識を合わせる必要がある規則は、日本語の Gherkin のシナリオにして Cucumber-JVM で実行する（開発戦略の BDD の方針）。シナリオは原則として API で実行し、画面が必要なものだけを Playwright で実行する。</p>
+<p>画面の受入条件のうち「タブレットで操作できる」（US-18）は、自動テストでは寸法と操作の可否までを検証し、使い勝手は<strong>社長による受け入れ確認</strong>で検証する。</p>
+<h2 id="6">6. ドメインのテスト設計<a class="headerlink" href="#6" title="Permanent link">&para;</a></h2>
+<p>ドメインモデルのテストが最も多く、最も重要です。次の技法を使います。</p>
+<h3 id="61">6.1 値オブジェクト・区分オブジェクト<a class="headerlink" href="#61" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>不変条件</strong>：生成時に不正な値が拒否される（例：0 以下の仕訳金額、貸借のない明細、空の摘要、区分と費用区分の不整合）。</li>
+<li><strong>等価性</strong>：同じ値なら等しい。</li>
+<li><strong>演算</strong>：金額の加減算・合計・符号の反転（赤伝）は、基本型ではなく <code>Money</code> 同士で行う。<code>BigDecimal</code> や <code>long</code> の直接計算は、ドメイン外に出さない（アーキテクチャテストで検査。第 9 章）。</li>
+<li><strong>区分ごとの振る舞い</strong>：勘定科目の区分（資産・負債・純資産・収益・費用）ごとの残高の符号（借方残か貸方残か）、費用の区分（変動費・固定費・対象外）の可否、製品・取引先の必須規則を、区分の全値について網羅する（パラメータ化テスト）。区分に値を足したとき、テストが漏れに気づける作りにする。</li>
+</ul>
+<h3 id="62-jqwik">6.2 性質テスト（jqwik）：会計の恒等式<a class="headerlink" href="#62-jqwik" title="Permanent link">&para;</a></h3>
+<p>仕訳は、乱数で作った大量の入力で成り立つ性質を確かめるのに向いています。jqwik で次の性質を検査します。例示テストは手で選んだ入力しか通らないため、<strong>丸めの端数や、複数行・複数科目の組み合わせ</strong>で見落とす誤りを性質で拾います。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">#</th>
+<th style="text-align: left;">性質</th>
+<th style="text-align: left;">検査の内容</th>
+<th style="text-align: left;">関連 US</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">P-1</td>
+<td style="text-align: left;">貸借一致の判定</td>
+<td style="text-align: left;">借方の明細合計 = 貸方の明細合計のときだけ「確定できる」と判定される。1 円ずらすと必ず不成立になる</td>
+<td style="text-align: left;">US-08、10</td>
+</tr>
+<tr>
+<td style="text-align: left;">P-2</td>
+<td style="text-align: left;">金額の分割の和</td>
+<td style="text-align: left;">1 つの金額を複数行に分割した（例：売上高を W・X・Y の 3 製品に分ける）とき、行の合計は元の金額に等しい。端数は 1 か所に寄せる</td>
+<td style="text-align: left;">US-09</td>
+</tr>
+<tr>
+<td style="text-align: left;">P-3</td>
+<td style="text-align: left;">確定による残高の増分</td>
+<td style="text-align: left;">任意の確定仕訳を反映すると、各科目の月次残高は、<strong>仕訳区分ごとの反映規則に従って</strong>増減し、ほかの科目は変わらない（通常・訂正・決算整理は、その科目の借方・貸方の合計を加算（記帳可の期間は合計だけを持ち、月初・月末は導出。D-H2）。期首残高は月初残高になり、借方・貸方の合計には含めない。決算仕訳フラグは主キーの一部で、別の行に反映される）</td>
+<td style="text-align: left;">US-10、06</td>
+</tr>
+<tr>
+<td style="text-align: left;">P-4</td>
+<td style="text-align: left;">試算表の貸借一致</td>
+<td style="text-align: left;">任意の確定仕訳の集まり（赤伝・黒伝を含む）に対して、試算表の「借方合計の総和 = 貸方合計の総和」、開始残高の借方側の総和 = 貸方側の総和、終了残高の借方側の総和 = 貸方側の総和が常に成り立つ</td>
+<td style="text-align: left;">US-15</td>
+</tr>
+<tr>
+<td style="text-align: left;">P-5</td>
+<td style="text-align: left;">月次残高の再計算可能性</td>
+<td style="text-align: left;">確定時に更新した（UPSERT）月次残高は、確定仕訳の全件から<strong>ゼロから再計算した結果と常に一致する</strong>。記帳可の期間は借方・貸方の累計だけを持ち、月初・月末は前期の月末残高との和で導く。締め済にした時点で月初・月末を確定する（D-H2）。操作列は、確定・訂正・取り消しに加え、<strong>「前月を締める前に翌月へ記帳 → 前月を締める」の順序</strong>、前期（締め済）への決算整理の記帳（D-H8）、期首残高の取り消しと再登録（D-H11）を乱数の順に並べても一致する</td>
+<td style="text-align: left;">US-10、14、15（data-model 5.5）</td>
+</tr>
+<tr>
+<td style="text-align: left;">P-6</td>
+<td style="text-align: left;">元帳と試算表の一致</td>
+<td style="text-align: left;">任意の科目・期間で、総勘定元帳の終了残高 = 試算表の同じ科目の終了残高。開始残高 + 期間中の借方 − 貸方（科目の残高の符号による）= 終了残高</td>
+<td style="text-align: left;">US-14、15</td>
+</tr>
+<tr>
+<td style="text-align: left;">P-7</td>
+<td style="text-align: left;">赤伝・黒伝（訂正）の相殺</td>
+<td style="text-align: left;">任意の確定仕訳に対し、打ち消しの仕訳（貸借反転）を加えると、全科目の残高は元の仕訳を入れる前に戻る。訂正（赤伝 + 黒伝）の後の残高 = 黒伝だけを入れた場合の残高</td>
+<td style="text-align: left;">US-11</td>
+</tr>
+<tr>
+<td style="text-align: left;">P-8</td>
+<td style="text-align: left;">訂正による締め済期間の不変</td>
+<td style="text-align: left;">元の仕訳が締め済期間にあっても、訂正を確定した後の<strong>締め済期間の月次残高は 1 件も変わらない</strong>（訂正は記帳可の最も古い期間に入る。締め申請中・締め済の期間には入らない。D-H6）。ただし、決算月の決算整理仕訳（D-H8）は、この性質の対象外とし、別に受入テストで確かめる</td>
+<td style="text-align: left;">US-11</td>
+</tr>
+<tr>
+<td style="text-align: left;">P-9</td>
+<td style="text-align: left;">貸借対照表の恒等式</td>
+<td style="text-align: left;">任意の確定仕訳の集まりで、資産の合計 = 負債の合計 + 純資産の合計（年度の途中は当期の利益を純資産に含めて）</td>
+<td style="text-align: left;">US-19</td>
+</tr>
+<tr>
+<td style="text-align: left;">P-10</td>
+<td style="text-align: left;">損益と貸借対照表の一致</td>
+<td style="text-align: left;">損益計算書の当期純利益 = 同じ期間の貸借対照表の当期の利益。損益の各段階（売上総利益・営業利益・経常利益・税引前当期純利益）が、定義どおりに積み上がる</td>
+<td style="text-align: left;">US-19、20</td>
+</tr>
+<tr>
+<td style="text-align: left;">P-11</td>
+<td style="text-align: left;">累計の加法性</td>
+<td style="text-align: left;">期間の累計（複数月）の借方・貸方の合計 = 各月の合計の和。<strong>「締め済の期間の直後」に限り</strong>、その期間の終了残高 = 次の期間の開始残高（記帳可の期間は月初・月末を持たず導出するため。D-H2）。年度をまたぐときは、PL 科目を繰り越さない</td>
+<td style="text-align: left;">US-15</td>
+</tr>
+<tr>
+<td style="text-align: left;">P-12</td>
+<td style="text-align: left;">島とサーバーの合計の一致</td>
+<td style="text-align: left;">乱数の明細に対して、島が足し算して表示する借方合計・貸方合計・差額が、サーバーが返す値と一致する（フロントエンドは第 10 章。サーバー側の値の生成はここで検査）</td>
+<td style="text-align: left;">US-08（architecture_frontend 6、14）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>ジェネレーターの方針</strong></p>
+<ul>
+<li>勘定科目（5 区分を網羅）、金額、日付、<strong>仕訳区分（通常・訂正・期首残高・決算整理）、取引先、製品、決算仕訳フラグ</strong>の粒度を含めて生成する部品を持ち、<strong>貸借が一致する仕訳</strong>を作る生成器（貸方を作ってから借方を分割するなど）と、<strong>一致しない仕訳</strong>を作る生成器を別に用意する。</li>
+<li>金額は 1 円以上の整数（円単位）を基本にし、境界として 1 円、桁あふれに近い大きな額（与件は千円単位で数十億円規模。仮定）を必ず含める。</li>
+<li>乱数の種（seed）は失敗時に出力し、同じ種で再現できるようにする。jqwik の縮小（shrinking）が出した最小の反例は、例示テストとして追加する。</li>
+<li>試行回数の既定は 1,000 回とし、夜間実行（第 12 章）で 10,000 回に増やす。</li>
+<li>性質テストはドメインとインメモリのリポジトリだけで動かし、DB を使わない（P-5 の「再計算との一致」は、結合テストで同じ性質を DB 経由でも 1 本確かめる。第 7 章）。</li>
+</ul>
+<h3 id="63">6.3 金額と丸め<a class="headerlink" href="#63" title="Permanent link">&para;</a></h3>
+<p>会計では、<strong>端数の処理が正解データと 1 円ずれる</strong>ことが重大な欠陥になります。金額の計算は <code>Money</code> に集め、丸めの規則を 1 か所に持ちます（tech_stack 4.3）。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">対象</th>
+<th style="text-align: left;">主な境界・分割</th>
+<th style="text-align: left;">備考</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">仕訳金額</td>
+<td style="text-align: left;">1 円（最小）、0 円・負（拒否）、桁数の上限</td>
+<td style="text-align: left;">金額は円単位の整数が基本（仮定）</td>
+</tr>
+<tr>
+<td style="text-align: left;">消費税額</td>
+<td style="text-align: left;">税抜金額 × 税率の端数が 0.4・0.5・0.6 円相当、丸めの種類ごと（切り捨て・四捨五入・切り上げ）</td>
+<td style="text-align: left;">税抜経理。消費税額は仕訳の行として入力する。自動計算は入力補助で、端数は切り捨て（仮）。要件の未決事項 2、data-model 未決事項 2</td>
+</tr>
+<tr>
+<td style="text-align: left;">税区分</td>
+<td style="text-align: left;">製品または科目からの初期値（サプリメントは軽減 8 %、化粧品は 10 % など。分類は仮定で税理士に確認）、税区分の一覧の全値、消費税額の行の候補（本体金額 × 税率から仮受・仮払消費税の行を作る）、税区分別の集計表（課税売上高・課税仕入高の税率別）と仮受・仮払消費税残高の突合</td>
+<td style="text-align: left;">D-H9。例示テストで期待値を手計算する</td>
+</tr>
+<tr>
+<td style="text-align: left;">増減率</td>
+<td style="text-align: left;">比較対象が 0（空欄）、△表示、小数第 2 位の丸め</td>
+<td style="text-align: left;">与件の例：売上高 △21.54 %、営業利益 △46.50 %（US-21）</td>
+</tr>
+<tr>
+<td style="text-align: left;">金額の分割</td>
+<td style="text-align: left;">3 等分など割り切れない分割、端数を 1 か所に寄せる</td>
+<td style="text-align: left;">性質 P-2</td>
+</tr>
+<tr>
+<td style="text-align: left;">千円表示</td>
+<td style="text-align: left;">円 → 千円の丸め（財務諸表の表示）</td>
+<td style="text-align: left;">与件の財務諸表は千円単位。表示の丸めで合計が 1 千円ずれる場合の扱いを決める（第 15 章 #3）</td>
+</tr>
+</tbody>
+</table>
+<p>丸めの種類は、<strong>期待値を手計算で確かめた例示テスト</strong>を必ず持ちます（性質テストだけでは、規則そのものが間違っている場合に気づけないため）。</p>
+<h3 id="64">6.4 境界値と同値分割<a class="headerlink" href="#64" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">対象</th>
+<th style="text-align: left;">主な境界・分割</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">会計期間の生成</td>
+<td style="text-align: left;">開始日 2027-04-01 → 2028-03-31 の 12 期間（月末・閏年の 2028-02-29 を含む）、既存の年度との重なり、前の年度の終了日の翌日でない開始日</td>
+</tr>
+<tr>
+<td style="text-align: left;">記帳可能期間</td>
+<td style="text-align: left;">期間の初日・末日、期間のない日付、期間の状態ごと（記帳可・締め申請中・締め済・年次確定）の全組み合わせ</td>
+</tr>
+<tr>
+<td style="text-align: left;">仕訳の行数</td>
+<td style="text-align: left;">1 行（拒否）、2 行（最小）、多数の行</td>
+</tr>
+<tr>
+<td style="text-align: left;">貸借の差額</td>
+<td style="text-align: left;">0、1 円、負、大きな差額</td>
+</tr>
+<tr>
+<td style="text-align: left;">仕訳番号</td>
+<td style="text-align: left;">年度ごとの連番、年度の切り替わり（4 月 1 日に 1 に戻る）、欠番なし</td>
+</tr>
+<tr>
+<td style="text-align: left;">訂正</td>
+<td style="text-align: left;">元の仕訳が記帳可の期間／締め申請中／締め済の期間、すでに訂正済、打ち消しだけ、理由なし、赤伝の訂正（拒否）。記帳先の境界値は下の表</td>
+</tr>
+<tr>
+<td style="text-align: left;">締め</td>
+<td style="text-align: left;">未確定の仕訳が 0 件／1 件、前の期間が締め済／未締め、承認・差し戻し・取り下げ、締め済から戻す操作がないこと</td>
+</tr>
+<tr>
+<td style="text-align: left;">期首残高</td>
+<td style="text-align: left;">借方・貸方が一致／不一致、収益・費用への入力、売掛金・買掛金の内訳の合計との差額</td>
+</tr>
+<tr>
+<td style="text-align: left;">取り込み</td>
+<td style="text-align: left;">空のファイル、全件正常、<strong>1 行だけ誤り（期待値は全件拒否で、誤りの行も保存しない）</strong>、同じ内容のファイル、締めた期間の日付を含む行、伝票番号で 3 行以上にまとまる仕訳、伝票内の貸借不一致</td>
+</tr>
+</tbody>
+</table>
+<p><strong>訂正の記帳先の境界値</strong>（D-H6）。記帳先は「記帳可の最も古い期間」で、締め申請中・締め済は不可です。ロックを取った後に決めます。訂正日の既定は、当日（当日が記帳可の期間外なら、その記帳先期間の初日）です。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">#</th>
+<th style="text-align: left;">期間の状態（元の仕訳は 4 月）</th>
+<th style="text-align: left;">期待</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">T-1</td>
+<td style="text-align: left;">4 月 締め済、5 月 締め申請中、6 月 記帳可</td>
+<td style="text-align: left;">訂正の赤伝・黒伝は 6 月に入る。4 月・5 月の残高は変わらない</td>
+</tr>
+<tr>
+<td style="text-align: left;">T-2</td>
+<td style="text-align: left;">4 月 締め済、5 月 記帳可</td>
+<td style="text-align: left;">5 月に入る（元の仕訳の期間が締め申請中でも、記帳先は別の期間のため訂正できる）</td>
+</tr>
+<tr>
+<td style="text-align: left;">T-3</td>
+<td style="text-align: left;">記帳可の期間が 1 つもない（すべて締め申請中・締め済）</td>
+<td style="text-align: left;">訂正を拒否し、理由を返す</td>
+</tr>
+<tr>
+<td style="text-align: left;">T-4</td>
+<td style="text-align: left;">年度の最後の期間まですべて締め済、翌年度 4 月が記帳可</td>
+<td style="text-align: left;">翌年度 4 月に入り、仕訳番号は新年度で 1 から採番される</td>
+</tr>
+<tr>
+<td style="text-align: left;">T-5</td>
+<td style="text-align: left;">訂正日の指定が記帳可の範囲内／範囲外（締め済の日付）</td>
+<td style="text-align: left;">範囲内は受理。範囲外は拒否</td>
+</tr>
+</tbody>
+</table>
+<p><strong>再訂正の規則</strong>（D-H7）。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">#</th>
+<th style="text-align: left;">操作</th>
+<th style="text-align: left;">期待</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">R-1</td>
+<td style="text-align: left;">赤伝を訂正する</td>
+<td style="text-align: left;">拒否（赤伝は訂正しない）</td>
+</tr>
+<tr>
+<td style="text-align: left;">R-2</td>
+<td style="text-align: left;">黒伝を訂正する</td>
+<td style="text-align: left;">可。その黒伝が「訂正済」になる（P-7 の連鎖の一般化：元 → 黒伝 1 → 黒伝 2 でも、残高は最後の黒伝だけを入れた場合に等しい）</td>
+</tr>
+<tr>
+<td style="text-align: left;">R-3</td>
+<td style="text-align: left;">打ち消しだけの訂正（黒伝なし）の後に、元の仕訳または赤伝を再訂正する</td>
+<td style="text-align: left;">拒否</td>
+</tr>
+<tr>
+<td style="text-align: left;">R-4</td>
+<td style="text-align: left;">すでに訂正済の仕訳を訂正する</td>
+<td style="text-align: left;">拒否（訂正は元につき 1 件）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>赤伝フラグと仕訳訂正データの一致検査</strong>：仕訳の赤伝フラグが真の仕訳と、仕訳訂正データの赤伝の参照が、過不足なく対応することを問い合わせで検査する（日次検査にも含める。NFR-A-15）。</p>
+<h3 id="65">6.5 ルールとポリシー<a class="headerlink" href="#65" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>Rule</code>（貸借が一致している、期間が記帳可である、使える科目である、未確定の仕訳がない、訂正済でない、赤伝でないなど。名前は domain-model 8 章）は 1 つずつ、成立する場合と成立しない場合を検証する。</li>
+<li><code>Policy</code>（<code>仕訳確定ポリシー</code>、<code>訂正ポリシー</code>、<code>月次締めポリシー</code>、<code>期首残高ポリシー</code>、<code>取込ポリシー</code>、<code>操作許可ポリシー</code> など。<code>complyWithAll</code>）は、すべて成立 / 1 つだけ不成立（各ルールごと）を検証し、<strong>どのルール違反かが利用者に返る</strong>ことを確認する（受入条件の「理由が表示される」）。</li>
+<li>ルールを追加・変更したとき、既存のテストが変わらないこと（ルール単位の独立）を保つ。</li>
+</ul>
+<h3 id="66">6.6 状態遷移と赤黒処理<a class="headerlink" href="#66" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>仕訳の状態</strong>：<code>下書き仕訳</code> と <code>確定仕訳</code> は<strong>別の型</strong>で、<code>下書き仕訳.確定する(...)</code> が <code>確定仕訳</code> を返す。確定仕訳は変更のメソッドを持たない（ArchUnit で「確定仕訳に変更メソッド（setter・更新の操作）がない」ことを検査する。第 9 章）。<strong>「訂正済」は状態ではなく、仕訳訂正データから導く</strong>（訂正の窓口が値で返す）。例示テストで、(a) 訂正データがなければ訂正済でない、(b) 訂正データがあれば訂正済、(c) 訂正済の確定仕訳に訂正ポリシーが理由付きで不成立を返す、を確かめる。再訂正の規則は第 6.4 節の R-1〜R-4。</li>
+<li><strong>会計期間の状態</strong>：記帳可 → 締め申請中 → 締め済 → 年次確定（Phase 2）。差し戻し・取り下げで記帳可に戻れるが、締め済から戻す操作はない。許されない遷移の全組み合わせを検証する。例示テストに、<strong>「前月（4 月）を締める前に翌月（5 月）へ記帳し、その後で前月を締める」順序</strong>を含め、5 月の月初残高が 4 月の締め済の確定後に正しく導かれることを確かめる（D-H2）。決算月（月度 12）が締め済でも、決算整理仕訳（決算仕訳フラグが真）は年次確定まで記帳でき、通常の仕訳は拒否されることを確かめる（D-H8）。</li>
+<li><strong>赤黒</strong>：訂正は元の仕訳を書き換えず、打ち消し（赤伝）と正しい仕訳（黒伝）を追加する。<strong>元のデータが変わらない</strong>ことを、訂正の前後で比較して検証する（性質 P-7）。赤伝は元の仕訳と貸借が逆で、合計すると 0 になる。</li>
+</ul>
+<h3 id="67">6.7 時刻・採番の固定<a class="headerlink" href="#67" title="Permanent link">&para;</a></h3>
+<p>現在時刻と仕訳番号・取込番号の採番は、差し替えられる部品として注入する（architecture_backend 10）。テストでは固定し、「今日」「月末」「年度の切り替わり」を自由に作れるようにする。実行日に依存するテストを作らない。</p>
+<h3 id="68">6.8 テストデータ<a class="headerlink" href="#68" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Object Mother</strong>：業務上意味のある典型（「売掛金 110,000／売上高 100,000・仮受消費税 10,000 の下書き」「確定済みの仕訳」「締め済みの 2027 年 4 月」「令和 4 年度末の期首貸借対照表」）を名前付きで用意する。</li>
+<li><strong>テストデータビルダー</strong>：特定の属性だけを変えたいとき（日付、科目、金額、製品・取引先の有無）に使う。</li>
+<li>与件の財務諸表（令和 3・4 年度）は、受入テスト用の<strong>共通の固定データ</strong>として 1 か所に持つ。</li>
+<li>インメモリのリポジトリ実装を用意し、サービスのテストを速く保つ。実装は本物のリポジトリ契約の結合テストと<strong>同じ契約テスト</strong>を通す（挙動の乖離を防ぐ）。</li>
+</ul>
+<h2 id="7">7. データベースのテスト<a class="headerlink" href="#7" title="Permanent link">&para;</a></h2>
+<p>データモデルが DB 側に持たせた防御は、ドメインのルールと<strong>二重に</strong>守る設計の一部です（architecture_backend 11、data-model 7.5）。</p>
+<h3 id="71-h2-postgresql">7.1 H2 と PostgreSQL の使い分け<a class="headerlink" href="#71-h2-postgresql" title="Permanent link">&para;</a></h3>
+<p>開発・受入・E2E は H2（PostgreSQL 互換モード）、本番は PostgreSQL です（tech_stack、<a href="../../adr/009-h2-for-development-and-acceptance-tests/">ADR-009</a>）。同じ Flyway のマイグレーションを使いますが、<strong>H2 では次の定義を再現できません</strong>。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">定義</th>
+<th style="text-align: left;">PostgreSQL</th>
+<th style="text-align: left;">H2</th>
+<th style="text-align: left;">検査の置き場</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">確定した仕訳の UPDATE・DELETE を拒否するトリガー</td>
+<td style="text-align: left;"><code>afterMigrate</code> で作成</td>
+<td style="text-align: left;">トリガー（Java クラスが必要）を使わない</td>
+<td style="text-align: left;">PostgreSQL の結合テスト（Testcontainers）。H2 では、ドメインと SQL の統合テストで同じ検査を補う（data-model 未決事項 10 への回答。第 15 章 #2）</td>
+</tr>
+<tr>
+<td style="text-align: left;">追記のみの権限（UPDATE・DELETE の剥奪）</td>
+<td style="text-align: left;"><code>afterMigrate</code> の GRANT・REVOKE</td>
+<td style="text-align: left;">利用者の権限の仕組みが異なる</td>
+<td style="text-align: left;">PostgreSQL の結合テスト</td>
+</tr>
+<tr>
+<td style="text-align: left;">ENUM 型</td>
+<td style="text-align: left;">ENUM 型</td>
+<td style="text-align: left;">DOMAIN で代替（<code>vendor/</code> で分離）</td>
+<td style="text-align: left;">両方で区分の値の検査を行う</td>
+</tr>
+<tr>
+<td style="text-align: left;">行のロック（<code>FOR UPDATE</code>）の排他</td>
+<td style="text-align: left;">有効</td>
+<td style="text-align: left;">動作の差がある</td>
+<td style="text-align: left;">PostgreSQL の結合テスト</td>
+</tr>
+<tr>
+<td style="text-align: left;">UPSERT</td>
+<td style="text-align: left;"><code>INSERT … ON CONFLICT</code></td>
+<td style="text-align: left;"><code>MERGE</code></td>
+<td style="text-align: left;">両方で同じテストを通す</td>
+</tr>
+<tr>
+<td style="text-align: left;">分離レベル・MVCC</td>
+<td style="text-align: left;">READ COMMITTED が既定。行のロックと可視性の規則が違う</td>
+<td style="text-align: left;">動作の差がある</td>
+<td style="text-align: left;">PostgreSQL の結合テスト（C-1〜C-7）</td>
+</tr>
+<tr>
+<td style="text-align: left;">日本語の照合順序</td>
+<td style="text-align: left;">DB の照合順序に従う</td>
+<td style="text-align: left;">異なる</td>
+<td style="text-align: left;">並び順に頼る検索・帳票は PostgreSQL で確かめる</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>TIMESTAMP WITH TIME ZONE</code></td>
+<td style="text-align: left;">UTC で保存し JST で表示</td>
+<td style="text-align: left;">扱いが異なる</td>
+<td style="text-align: left;">日時の保存と復元を両方で確かめる（NFR-C-05）</td>
+</tr>
+<tr>
+<td style="text-align: left;">JSON／JSONB</td>
+<td style="text-align: left;">JSONB（監査ログの変更前後など）</td>
+<td style="text-align: left;">JSON 型の差</td>
+<td style="text-align: left;">PostgreSQL の結合テスト</td>
+</tr>
+<tr>
+<td style="text-align: left;">制約違反 → 409／422 への変換</td>
+<td style="text-align: left;">例外の種類・SQLSTATE が PostgreSQL のもの</td>
+<td style="text-align: left;">異なる</td>
+<td style="text-align: left;">一意制約・外部キー・CHECK の各違反が、利用者に返る 409／422 に変換されることを両方で確かめる</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>DECIMAL</code> の桁あふれ</td>
+<td style="text-align: left;">エラーで拒否</td>
+<td style="text-align: left;">挙動が異なりうる</td>
+<td style="text-align: left;">桁上限の金額を PostgreSQL で確かめる（第 6.3 節）</td>
+</tr>
+</tbody>
+</table>
+<p>PostgreSQL 固有のテストには <code>postgres</code> のタグを付け、<code>./gradlew postgresTest</code>（仮）で実行します。Docker が必要です。それ以外のテスト（受入・E2E を含む）は、H2 を使い Docker なしで実行します。</p>
+<p><strong>H2 だけで通る死角を埋める</strong>（H18、ADR-009）：</p>
+<ul>
+<li><strong>夜間に、Cucumber の API シナリオを PostgreSQL でも 1 回実行します</strong>（第 12 章）。受入・E2E が H2 で通ったことを、本番で動く保証にしません。</li>
+<li><strong>性能の検証は PostgreSQL ＋ 75 万行（NFR-P-22）の合成データで行います</strong>。合成データの作成の仕組みは Phase 1 で用意します（TS-02）。5 年分の本検証は Phase 2 とし、Phase 1 は 1〜2 年分と実測から始めます（M9）。</li>
+<li><strong>第 2 の防御</strong>：リポジトリの下書きの更新・削除の SQL は「<code>WHERE 仕訳状態 = '下書き' AND バージョン = ?</code>」を必ず付け、<strong>影響行数が 1 であること</strong>を検査します（0 行なら確定済みまたは版違いとして業務の例外にする）。H2 の結合テストで、確定済みの仕訳に対する更新・削除が 0 行になり例外になることを確かめます。マッパーの SQL がこの条件を持つことは、アーキテクチャテストでも検査します（第 9 章）。</li>
+</ul>
+<blockquote>
+<p><strong>H2 では検査できない部分を結合テストで補う方法</strong>：H2 で動く結合テストは、(a) ドメイン（確定した仕訳は変更の操作自体を拒否する）、(b) リポジトリ（確定した仕訳への更新文を発行しない、アーキテクチャテストで検査）、(c) 同じ性質を持つ SQL（<code>UPDATE … WHERE 仕訳状態 = '確定'</code> が 0 行になることを確認する検査用の問い合わせ）で、アプリケーションが誤った更新を<strong>出さない</strong>ことを確かめます。DB が<strong>拒否する</strong>ことの検査は PostgreSQL に限ります。</p>
+</blockquote>
+<h3 id="72">7.2 検証項目<a class="headerlink" href="#72" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">検証項目</th>
+<th style="text-align: left;">内容</th>
+<th style="text-align: left;">根拠</th>
+<th style="text-align: left;">PG</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">マイグレーション</td>
+<td style="text-align: left;">空の DB に全マイグレーションが通る。繰り返し実行できる（<code>afterMigrate</code> を含む）。H2・PostgreSQL の両方</td>
+<td style="text-align: left;">data-model 7.6</td>
+<td style="text-align: left;">両方</td>
+</tr>
+<tr>
+<td style="text-align: left;">確定仕訳の不変（更新）</td>
+<td style="text-align: left;">アプリケーションの DB 利用者で、確定した仕訳・仕訳明細・仕訳貸借明細への UPDATE が<strong>トリガーで拒否される</strong>。下書き → 確定の更新だけは許され、そのとき貸借一致・2 行以上・仕訳番号の付与が検査される</td>
+<td style="text-align: left;">data-model 7.5、ADR-002</td>
+<td style="text-align: left;">○</td>
+</tr>
+<tr>
+<td style="text-align: left;">確定仕訳の不変（削除）</td>
+<td style="text-align: left;">確定した仕訳・明細への DELETE が拒否される。下書きの DELETE は許される</td>
+<td style="text-align: left;">同上</td>
+<td style="text-align: left;">○</td>
+</tr>
+<tr>
+<td style="text-align: left;">貸借一致の DB 検査</td>
+<td style="text-align: left;">貸借が一致しない仕訳を確定にする UPDATE が拒否される（ドメインを経由しない直接 SQL でも）</td>
+<td style="text-align: left;">同上（第 16 章の貸借チェックを警告ではなく拒否にする）</td>
+<td style="text-align: left;">○</td>
+</tr>
+<tr>
+<td style="text-align: left;">追記のみの権限</td>
+<td style="text-align: left;">追記のみの表（仕訳訂正データ、会計期間履歴データ、監査ログデータ、変更ログ、参考勘定科目残高）への UPDATE・DELETE が拒否される</td>
+<td style="text-align: left;">data-model 7.5</td>
+<td style="text-align: left;">○</td>
+</tr>
+<tr>
+<td style="text-align: left;">削除しない表</td>
+<td style="text-align: left;">マスタ・取込データ・採番履歴などへの DELETE が拒否される</td>
+<td style="text-align: left;">data-model 7.5</td>
+<td style="text-align: left;">○</td>
+</tr>
+<tr>
+<td style="text-align: left;">設計の一覧との一致</td>
+<td style="text-align: left;">表のコメントの印（<code>[append-only]</code>、<code>[no-delete]</code>）と、実際の権限が一致する。印の付け忘れを検出する</td>
+<td style="text-align: left;">data-model 7.5</td>
+<td style="text-align: left;">○</td>
+</tr>
+<tr>
+<td style="text-align: left;">権限の剥奪</td>
+<td style="text-align: left;">アプリケーションの DB 利用者は <code>TRUNCATE</code> と表の作成・変更もできない</td>
+<td style="text-align: left;">architecture_infrastructure</td>
+<td style="text-align: left;">○</td>
+</tr>
+<tr>
+<td style="text-align: left;">制約</td>
+<td style="text-align: left;">NOT NULL、UNIQUE（仕訳番号、勘定科目コード、二重取り込み防止キー）、CHECK（仕訳金額が正、貸借区分、費用区分は費用科目だけ）、外部キー</td>
+<td style="text-align: left;">data-model 4〜6</td>
+<td style="text-align: left;">両方</td>
+</tr>
+<tr>
+<td style="text-align: left;">訂正の一意性</td>
+<td style="text-align: left;">同じ元の仕訳に対する訂正データは 1 件だけ。2 回目は一意制約で拒否され、再送は記録済みの訂正を返す（5.2 の US-11 と同じ「両方」）</td>
+<td style="text-align: left;">architecture_backend 7.1</td>
+<td style="text-align: left;">両方</td>
+</tr>
+<tr>
+<td style="text-align: left;">赤伝フラグと仕訳訂正データの一致</td>
+<td style="text-align: left;">赤伝フラグが真の仕訳と、仕訳訂正データの赤伝の参照が過不足なく対応する</td>
+<td style="text-align: left;">data-model</td>
+<td style="text-align: left;">両方</td>
+</tr>
+<tr>
+<td style="text-align: left;">締め済の前期への決算整理と翌期の繰越</td>
+<td style="text-align: left;">月度 12 が締め済でも決算整理仕訳を記帳でき、記帳後に月初（繰越）残高のスナップショットが再作成され、翌期の月初残高が追従する</td>
+<td style="text-align: left;">D-H8</td>
+<td style="text-align: left;">両方</td>
+</tr>
+<tr>
+<td style="text-align: left;">影響行数の検査</td>
+<td style="text-align: left;">下書きの更新・削除が「仕訳状態 = '下書き' AND バージョン = ?」付きで、影響行数 1 を検査する。確定済み・版違いは 0 行で例外</td>
+<td style="text-align: left;">ADR-009</td>
+<td style="text-align: left;">両方</td>
+</tr>
+<tr>
+<td style="text-align: left;">仕訳番号の連番</td>
+<td style="text-align: left;">同時に確定しても、年度ごとの連番に<strong>欠番・重複がない</strong>（採番履歴の行ロックで直列にする）。ロールバックで欠番を作らない</td>
+<td style="text-align: left;">data-model 未決事項 13</td>
+<td style="text-align: left;">○</td>
+</tr>
+<tr>
+<td style="text-align: left;">残高の UPSERT</td>
+<td style="text-align: left;">確定で月次勘定科目残高の借方・貸方の合計が加算される（記帳可の期間は月初・月末を持たない）。同じ主キーの同時更新で加算が失われない。下書きは反映されない。期間を締め済にした時点で月初・月末のスナップショットが確定する（D-H2）</td>
+<td style="text-align: left;">data-model 5.5</td>
+<td style="text-align: left;">両方（同時性は PG）</td>
+</tr>
+<tr>
+<td style="text-align: left;">残高の再計算との一致</td>
+<td style="text-align: left;">確定仕訳（赤伝・黒伝を含む）から全件を再計算した結果と、月次勘定科目残高が一致する。不一致を検出する問い合わせが動く</td>
+<td style="text-align: left;">data-model 5.5、性質 P-5</td>
+<td style="text-align: left;">両方</td>
+</tr>
+<tr>
+<td style="text-align: left;">楽観ロック</td>
+<td style="text-align: left;">同時更新で後から更新した側が失敗する（仕訳の下書き、取込データなど）</td>
+<td style="text-align: left;">data-model 10</td>
+<td style="text-align: left;">両方</td>
+</tr>
+<tr>
+<td style="text-align: left;">冪等性</td>
+<td style="text-align: left;">同じ確定要求の識別子を 2 回送っても 1 回だけ確定される。同じ識別子で内容が違う要求は 409 になり、何も記録されない</td>
+<td style="text-align: left;">architecture_backend 7.1</td>
+<td style="text-align: left;">両方</td>
+</tr>
+<tr>
+<td style="text-align: left;">リポジトリ契約</td>
+<td style="text-align: left;">登録した集約を取得して等価であること。業務の言葉のクエリ（<code>findLedgerLines</code> など）が期待の結果を返す</td>
+<td style="text-align: left;">architecture_backend 5.2</td>
+<td style="text-align: left;">両方</td>
+</tr>
+</tbody>
+</table>
+<p>確定仕訳の不変・追記のみの権限のテストは、<strong>アプリケーションと同じ権限の接続</strong>で行う（管理者の接続で行うと、拒否されることを確認できない）。テストの準備（データの投入）は別の接続で行い、アプリケーションの接続は検査にだけ使う。</p>
+<h3 id="73-postgresql">7.3 同時実行・月次締めの排他（PostgreSQL）<a class="headerlink" href="#73-postgresql" title="Permanent link">&para;</a></h3>
+<p>architecture_backend 8.1 は、確定と締めの申請が同時に走っても「締めた期間に確定仕訳が入る」ことを防ぐため、<strong>会計期間の行を <code>FOR UPDATE</code> で読んで直列にする</strong>と決めています。これは H2 の単一スレッドの検査では確かめられないため、PostgreSQL で次を検査します。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">#</th>
+<th style="text-align: left;">シナリオ</th>
+<th style="text-align: left;">期待</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">C-1</td>
+<td style="text-align: left;">同じ期間の仕訳を 2 つのトランザクションで同時に確定する</td>
+<td style="text-align: left;">両方成功し、仕訳番号は連番で重複しない。残高は 2 件分の合計になり、加算が失われない</td>
+</tr>
+<tr>
+<td style="text-align: left;">C-2</td>
+<td style="text-align: left;">同じ下書きを 2 つのトランザクションで同時に確定する</td>
+<td style="text-align: left;">1 件だけ成功し、もう 1 つは「すでに確定済み」（冪等な応答または 409）。残高は 1 件分</td>
+</tr>
+<tr>
+<td style="text-align: left;">C-3</td>
+<td style="text-align: left;">期間の締めの申請と、その期間の仕訳の確定を同時に走らせる（ラッチで順序を作る）</td>
+<td style="text-align: left;">「確定が先」なら申請は未確定がなくなったことを確かめて成功する。「申請が先」なら確定は期間が「締め申請中」のため拒否される。<strong>どちらの順でも、締め申請中・締め済の期間に確定した仕訳が入らない</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;">C-4</td>
+<td style="text-align: left;"><strong>締めの申請と、訂正の確定</strong>を同時に走らせる。実際に起きる競合は「申請」と「訂正」である（訂正の記帳先は記帳可の最も古い期間で、その期間は申請の対象になりうる。承認は申請中の期間に対する操作で、その期間には訂正は記帳されない）。ロックを取った後に記帳先を決める</td>
+<td style="text-align: left;">申請が先なら、その期間は記帳先から外れ、訂正は次の記帳可の期間に入る（記帳可の期間がなければ拒否）。訂正が先なら、申請は未確定の仕訳の件数を数え直して判断し、条件を満たせば成功する。<strong>どちらの順でも、締め申請中・締め済の期間に訂正の仕訳が入らず、締め済の期間の残高は承認の後に変わらない</strong>。補足：承認と訂正の同時実行は、訂正が先でも後でも承認は成功し、訂正は承認の対象の期間に入らないことを確かめる</td>
+</tr>
+<tr>
+<td style="text-align: left;">C-5</td>
+<td style="text-align: left;">同じ仕訳の訂正を同時に 2 回要求する</td>
+<td style="text-align: left;">訂正は元の仕訳につき 1 件（一意制約）。2 回目は記録済みの訂正を返す</td>
+</tr>
+<tr>
+<td style="text-align: left;">C-6</td>
+<td style="text-align: left;">同時の確定で残高の UPSERT が競合する</td>
+<td style="text-align: left;">後続は待ち、デッドロックにならない（ロックの順序を固定していること）</td>
+</tr>
+<tr>
+<td style="text-align: left;">C-7</td>
+<td style="text-align: left;"><strong>締めの申請と、下書きの登録（または起票日の変更）を同時に走らせる</strong>（D-H4）。下書きの登録は期間の行を共有ロックで読み、期間が記帳可であることを検査する</td>
+<td style="text-align: left;">「登録が先」なら、申請は未確定の仕訳の件数に登録した下書きを数え、条件を満たさず拒否される。「申請が先」なら、登録は期間が締め申請中のため拒否される。<strong>どちらの順でも、締め申請中・締め済の期間を起票日とする下書きが残らない</strong>。<strong>承認のときも期間の行をロックして未確定の仕訳の件数を数え直し</strong>、承認の直前に下書きが入った場合は承認を拒否する（承認時の件数の再計算のテスト）</td>
+</tr>
+</tbody>
+</table>
+<p>待ちと排他のテストは、ラッチと専用の Executor で、先のトランザクションを開けたまま確かめます。時刻は <code>Clock</code> で固定し、スリープに頼りません。</p>
+<h3 id="74">7.4 月次締め後の記帳制限の検査<a class="headerlink" href="#74" title="Permanent link">&para;</a></h3>
+<p>「締めた期間には記帳できない」ことは、<strong>複数の入口</strong>から確かめます。ドメインのルールだけを検査して、入口の抜けを見落とさないためです。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">入口</th>
+<th style="text-align: left;">検査</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">仕訳の入力（下書きの保存・起票日の変更）</td>
+<td style="text-align: left;">締め申請中・締め済の期間・期間のない日付は保存できない（US-08。D-H4）</td>
+</tr>
+<tr>
+<td style="text-align: left;">仕訳の確定</td>
+<td style="text-align: left;">締め申請中・締め済・年次確定の期間は確定できない（US-10）。例外は決算月の決算整理仕訳だけ（下の行）</td>
+</tr>
+<tr>
+<td style="text-align: left;">一括確定</td>
+<td style="text-align: left;">対象に締め済の期間の仕訳が混ざっても、その仕訳だけが理由付きで確定されない（US-10）</td>
+</tr>
+<tr>
+<td style="text-align: left;">訂正</td>
+<td style="text-align: left;">元の仕訳が締め済・締め申請中でも、訂正の仕訳は記帳可の最も古い期間に入り、締め済の期間の残高は変わらない（US-11。境界値は第 6.4 節 T-1〜T-5）</td>
+</tr>
+<tr>
+<td style="text-align: left;">取り込み</td>
+<td style="text-align: left;">締めた期間の日付を含む行は、行番号と理由が返り、全件取り込まれない（US-13）</td>
+</tr>
+<tr>
+<td style="text-align: left;">期首残高</td>
+<td style="text-align: left;">最初の期間が締め済になる前は、全件を取り消して区分「期首残高」で登録し直せる。締め済の後は通常の訂正（US-06。D-H11）</td>
+</tr>
+<tr>
+<td style="text-align: left;">決算整理仕訳</td>
+<td style="text-align: left;">通常の仕訳と同じ検証（US-16）。ただし<strong>決算月（月度 12）が締め済でも、決算仕訳フラグが真の決算整理仕訳は年次確定まで期末日付で記帳でき</strong>、通常の仕訳は拒否される。前期へ記帳した後、翌期の月初（繰越）残高が追従する（受入テスト。D-H8）</td>
+</tr>
+<tr>
+<td style="text-align: left;">直接 SQL</td>
+<td style="text-align: left;">確定仕訳の不変トリガー（第 7.2 節）。期間の状態そのものの検査は、ドメインとサービスで行う（第 15 章 #4：DB の制約にするか）</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8">8. 非機能のテスト<a class="headerlink" href="#8" title="Permanent link">&para;</a></h2>
+<p><a href="../non_functional/">非機能要件</a>の ID を、テストの合格基準として引用します。数値そのものは非機能要件を正とし、本書では重ねて書きません。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">項目</th>
+<th style="text-align: left;">基準（NFR の ID）</th>
+<th style="text-align: left;">出典</th>
+<th style="text-align: left;">検証方法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">島の反応</td>
+<td style="text-align: left;">NFR-P-23（端末側の合計・差額の再計算）、NFR-U-04</td>
+<td style="text-align: left;">architecture_frontend 6</td>
+<td style="text-align: left;">島のユニットテストで計算量を確認。体感は受け入れ確認</td>
+</tr>
+<tr>
+<td style="text-align: left;">試算表・財務諸表の表示</td>
+<td style="text-align: left;">NFR-P-07（試算表）、NFR-P-08（財務諸表）。データ量は NFR-P-22（年約 15 万行・5 年約 75 万行）</td>
+<td style="text-align: left;">architecture_backend AB-04</td>
+<td style="text-align: left;">PostgreSQL ＋ 合成データでの結合テスト。Phase 1 は 1〜2 年分、5 年分の本検証は Phase 2（第 7.1 節）</td>
+</tr>
+<tr>
+<td style="text-align: left;">確定・検索の応答</td>
+<td style="text-align: left;">NFR-P-03（確定）、NFR-P-05（仕訳一覧）、NFR-P-06（元帳）</td>
+<td style="text-align: left;">US-10、12、14</td>
+<td style="text-align: left;">同上</td>
+</tr>
+<tr>
+<td style="text-align: left;">与件の数値の再現</td>
+<td style="text-align: left;">NFR-A-17。令和 4 年度の仕訳相当のデータから、売上高 4,547,908 千円、営業利益 527,037 千円、期首の貸借対照表が与件と一致</td>
+<td style="text-align: left;">US-06、20</td>
+<td style="text-align: left;">受入テスト（API）</td>
+</tr>
+<tr>
+<td style="text-align: left;">月次残高の再計算</td>
+<td style="text-align: left;">NFR-A-15、NFR-P-25（日次検査を 5 分以内）</td>
+<td style="text-align: left;">data-model 5.5</td>
+<td style="text-align: left;">結合テスト（夜間）。PostgreSQL ＋ 合成データ</td>
+</tr>
+<tr>
+<td style="text-align: left;">同時の確定</td>
+<td style="text-align: left;">NFR-P-20（同時利用）、NFR-A-18（締めた期間の保護）。失敗・欠番・加算の損失が 0 件</td>
+<td style="text-align: left;">architecture_backend 8.1</td>
+<td style="text-align: left;">第 7.3 節</td>
+</tr>
+<tr>
+<td style="text-align: left;">認可の抜け漏れ</td>
+<td style="text-align: left;">NFR-S-10。権限のない役割で API を呼ぶと拒否（403）され、拒否が監査ログに残る。<strong>監査ログの照会は管理部門の責任者と社長（照会のみ）だけ</strong>で、経理担当者・税理士は拒否（NFR-S-35。D-H12）</td>
+<td style="text-align: left;">US-25、27</td>
+<td style="text-align: left;">全エンドポイントを対象に、役割と操作の対応表からテストを生成</td>
+</tr>
+<tr>
+<td style="text-align: left;">機密の出力</td>
+<td style="text-align: left;">ログに利用者の認証情報・連絡先が出ない</td>
+<td style="text-align: left;">tech_stack 7</td>
+<td style="text-align: left;">ログ出力の検査</td>
+</tr>
+<tr>
+<td style="text-align: left;">監査ログ</td>
+<td style="text-align: left;">記録対象の操作がすべて記録され、変更・削除できず、操作と同時に成立する</td>
+<td style="text-align: left;">US-26</td>
+<td style="text-align: left;">結合テスト（失敗時に記録だけが残らない）</td>
+</tr>
+</tbody>
+</table>
+<p>性能は、<strong>データ量を実規模（NFR-P-22）</strong>にして、<strong>PostgreSQL 上の合成データ</strong>で測ります（H2 の測定値は根拠にしません）。性能の目標値は非機能要件に従います。負荷テストの専用ツール（k6 など）の選定は、性能テストの着手時に行います（tech_stack 第 14 章 #9）。</p>
+<h2 id="9">9. アーキテクチャテスト<a class="headerlink" href="#9" title="Permanent link">&para;</a></h2>
+<p>設計書が決めた依存の向きとコーディング規約を、ビルド時に自動検査します（architecture_backend 5.2 の規則 5）。ArchUnit を使います。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">検査</th>
+<th style="text-align: left;">内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">ドメインの独立</td>
+<td style="text-align: left;">ドメインモデルのパッケージが、アプリケーション層・プレゼンテーション層・データソース層・フレームワーク（Spring・MyBatis）を参照しない</td>
+</tr>
+<tr>
+<td style="text-align: left;">層の依存方向</td>
+<td style="text-align: left;">プレゼンテーション → アプリケーション → ドメインの向きだけを許す。データソース層は、ドメインのリポジトリインターフェースを実装する</td>
+</tr>
+<tr>
+<td style="text-align: left;">パッケージ間</td>
+<td style="text-align: left;">依存は <code>仕訳 → マスタ・会計期間</code>、<code>元帳・試算表 → 仕訳</code>、<code>財務諸表 → 元帳・試算表</code>、<code>月次決算 → 会計期間・仕訳</code> の向きだけ。他パッケージのドメインオブジェクトを直接つかまない（識別子と公開インターフェースを通す）。循環依存がない。<strong>仕訳パッケージの「確定仕訳の受け手」ポートを、元帳・試算表パッケージが実装する</strong>（DIP。仕訳は元帳・試算表に依存しない。ADR-004、D-H3）</td>
+</tr>
+<tr>
+<td style="text-align: left;">テーブルの所有</td>
+<td style="text-align: left;">各パッケージのデータソースが、他パッケージのテーブルを直接読み書きしない（導出する側が事実の表を読む正規の経路は、公開の参照サービス経由に限る）</td>
+</tr>
+<tr>
+<td style="text-align: left;">金額の直接計算の禁止</td>
+<td style="text-align: left;">金額の加減算・乗除・丸めは <code>Money</code> を経由する。ドメイン層・アプリケーション層で <code>BigDecimal</code> の演算や <code>long</code> の金額計算を直接書かない（<code>Money</code> 自身を除く）</td>
+</tr>
+<tr>
+<td style="text-align: left;">追記のみの表への更新文の禁止</td>
+<td style="text-align: left;">追記のみの表（監査ログ、仕訳訂正データなど）と確定仕訳に対する UPDATE・DELETE の SQL（MyBatis のマッパー）を書かない。マッパーの SQL 文字列を走査して検査する。仕訳の下書きへの UPDATE・DELETE は「仕訳状態 = '下書き' AND バージョン = ?」を持つ</td>
+</tr>
+<tr>
+<td style="text-align: left;">確定仕訳の変更メソッドの禁止</td>
+<td style="text-align: left;"><code>確定仕訳</code> に setter・更新の操作がない（下書きと確定は別の型。第 6.6 節）</td>
+</tr>
+<tr>
+<td style="text-align: left;">命名・禁止事項</td>
+<td style="text-align: left;">getter・setter だけのクラスや <code>XxxUtil</code> を作らない（OO ガイドの規約）。リポジトリの宣言が <code>save</code>・<code>select</code> などの技術の言葉でない</td>
+</tr>
+<tr>
+<td style="text-align: left;">月次決算の無状態</td>
+<td style="text-align: left;">月次決算のパッケージが独自の永続クラスを持たない（architecture_backend 6.2）</td>
+</tr>
+</tbody>
+</table>
+<p>これらは違反が構造として現れるため、自動検査に向いています。CI で<strong>最初に</strong>実行します。</p>
+<h2 id="10-e2e">10. E2E テスト<a class="headerlink" href="#10-e2e" title="Permanent link">&para;</a></h2>
+<p>E2E は少数に絞り、ウォーキングスケルトンと、画面でしか確認できない主要な流れだけを対象にします。画面は、サーバー描画の複数ページと<strong>仕訳入力の島</strong>で構成されます（architecture_frontend FD1・FD2）。ブラウザを自動操作するツール（Playwright）で、H2 を使って行います。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">#</th>
+<th style="text-align: left;">シナリオ</th>
+<th style="text-align: left;">対応 US</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">E-1</td>
+<td style="text-align: left;">ログイン → 勘定科目・会計期間の設定 → 仕訳の入力 → 確定 → 試算表に反映され、貸借が一致している</td>
+<td style="text-align: left;">US-23、01、03、08、10、15</td>
+</tr>
+<tr>
+<td style="text-align: left;">E-2</td>
+<td style="text-align: left;">仕訳入力の島：明細行の追加・削除、キーボードだけでの入力（Enter で行を追加）、貸借差額のリアルタイム表示（借方 売掛金 110,000／貸方 売上高 100,000・仮受消費税 10,000 で差額 0）</td>
+<td style="text-align: left;">US-08</td>
+</tr>
+<tr>
+<td style="text-align: left;">E-3</td>
+<td style="text-align: left;">島とサーバーの合計の一致：島の表示と、保存の応答のサーバーの値が異なるとき、サーバーの値で上書きされる</td>
+<td style="text-align: left;">US-08（architecture_frontend 6）</td>
+</tr>
+<tr>
+<td style="text-align: left;">E-4</td>
+<td style="text-align: left;">貸借が一致しない仕訳は下書きで保存でき、確定できない（理由が表示される）。修正して差額 0 にすると確定できる</td>
+<td style="text-align: left;">US-08、10</td>
+</tr>
+<tr>
+<td style="text-align: left;">E-5</td>
+<td style="text-align: left;">科目による出し分け：売掛金・買掛金は取引先が必須、収益・費用は製品を選べる</td>
+<td style="text-align: left;">US-09</td>
+</tr>
+<tr>
+<td style="text-align: left;">E-6</td>
+<td style="text-align: left;">確定の応答を遮断 → 「確定中」で編集できない → 再送で 1 件だけ確定される（通信遮断・再送の冪等）</td>
+<td style="text-align: left;">US-10</td>
+</tr>
+<tr>
+<td style="text-align: left;">E-7</td>
+<td style="text-align: left;">確定した仕訳の訂正：打ち消しの仕訳と正しい仕訳の下書きが提示され、理由を入れて確定すると元が「訂正済」になる</td>
+<td style="text-align: left;">US-11</td>
+</tr>
+<tr>
+<td style="text-align: left;">E-8</td>
+<td style="text-align: left;">月次の締め：経理担当者が申請 → 社長が承認 → 締め済の期間に仕訳が入力できなくなる（タブレット寸法）</td>
+<td style="text-align: left;">US-17、18</td>
+</tr>
+<tr>
+<td style="text-align: left;">E-9</td>
+<td style="text-align: left;">役割による画面の出し分け：税理士に修正・確定・訂正の操作が出ない。社長に仕訳の入力が出ない</td>
+<td style="text-align: left;">US-12、25</td>
+</tr>
+<tr>
+<td style="text-align: left;">E-10</td>
+<td style="text-align: left;">財務諸表の表示：貸借対照表の資産合計 = 負債・純資産合計、与件の数値の確認</td>
+<td style="text-align: left;">US-19、20</td>
+</tr>
+</tbody>
+</table>
+<p>島の JavaScript は、ユニットテスト（Node の標準ツール。第 13 章）で、行の追加・削除、合計・差額、保存の破損・版違いの破棄、確定中の保持を検査します。DOM を触る <code>journal-screen</code> は E2E で検査し、細かく単体テストしません（architecture_frontend 14）。</p>
+<p><strong>実行の時期</strong>：主要な E2E は E-1（仕訳の一本）と E-6（二重確定の防止）と E-2（島の入力）とし、受け入れテストとあわせてマージの前に実行します。残りの E2E は、夜間または main へのマージ後に実行します。</p>
+<p>画面の詳細（レイアウト、アクセシビリティ、PC 寸法・タブレット寸法）は、UI 設計の画面ごとの確認と、経理担当者・社長による受け入れで確かめます。自動の E2E を増やさないことで、保守のコストを抑えます。</p>
+<h2 id="11">11. カバレッジ目標と品質ゲート<a class="headerlink" href="#11" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">対象</th>
+<th style="text-align: left;">目標</th>
+<th style="text-align: left;">測定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">ドメインモデル</td>
+<td style="text-align: left;">行 90% 以上、分岐 85% 以上</td>
+<td style="text-align: left;">カバレッジ測定ツール</td>
+</tr>
+<tr>
+<td style="text-align: left;">ドメインモデルの変異テスト</td>
+<td style="text-align: left;">対象別に定める。<strong>金額・丸め（<code>Money</code>）90% 以上、<code>Rule</code>・<code>Policy</code> 85% 以上、残高の導出 80% 以上</strong>。この閾値を正とし、NFR-M-01 は本欄を引用する</td>
+<td style="text-align: left;">変異テストツール</td>
+</tr>
+<tr>
+<td style="text-align: left;">性質テスト</td>
+<td style="text-align: left;">第 6.2 節の P-1〜P-12 がすべて存在し、CI で実行される</td>
+<td style="text-align: left;">テストの一覧の検査（タグ）</td>
+</tr>
+<tr>
+<td style="text-align: left;">アプリケーション層</td>
+<td style="text-align: left;">行 80% 以上</td>
+<td style="text-align: left;">同上</td>
+</tr>
+<tr>
+<td style="text-align: left;">データソース層</td>
+<td style="text-align: left;">行 70% 以上（制約・権限・トリガーは第 7 章の項目表で網羅を確認する）</td>
+<td style="text-align: left;">同上</td>
+</tr>
+<tr>
+<td style="text-align: left;">プレゼンテーション層</td>
+<td style="text-align: left;">行 70% 以上</td>
+<td style="text-align: left;">同上</td>
+</tr>
+<tr>
+<td style="text-align: left;">全体</td>
+<td style="text-align: left;">行 80% 以上</td>
+<td style="text-align: left;">同上</td>
+</tr>
+<tr>
+<td style="text-align: left;">島の JavaScript</td>
+<td style="text-align: left;">状態の関数（<code>entry-form</code>）は行・分岐 90% 以上（仮）</td>
+<td style="text-align: left;">Node の標準ツールのカバレッジ</td>
+</tr>
+<tr>
+<td style="text-align: left;">受入条件</td>
+<td style="text-align: left;">Must のストーリーの受入条件が<strong>すべて</strong>テストに対応している</td>
+<td style="text-align: left;">ストーリー ID のタグから集計</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>変異スコアの閾値は、金額と丸めの誤りが 1 円のずれとして現れるため、case-1（75%）より高く、対象別に仮置きする（金額・丸め 90%、<code>Rule</code>・<code>Policy</code> 85%、残高の導出 80%。第 15 章 #5）。</li>
+<li>カバレッジは<strong>最低限の指標</strong>であり、達成だけを目的にしない。ドメインでは、変異テストで「テストが本当に判断を検証しているか」を確かめる。</li>
+<li>品質ゲート：カバレッジの目標未達、アーキテクチャテストの失敗、性質テストの失敗、PostgreSQL の結合テストの失敗、Must の受入条件に対応するテストがないとき、マージを止める。</li>
+</ul>
+<h2 id="12-ci">12. CI での実行<a class="headerlink" href="#12-ci" title="Permanent link">&para;</a></h2>
+<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2ZXJzaW9uPSIxLjEiIGRhdGEtZGlhZ3JhbS10eXBlPSJBQ1RJVklUWSIgc3R5bGU9IndpZHRoOjEyNjBweDtoZWlnaHQ6NjgycHg7YmFja2dyb3VuZDojRkZGRkZGOyIgd2lkdGg9IjEyNjBweCIgaGVpZ2h0PSI2ODJweCIgdmlld0JveD0iMCAwIDEyNjAgNjgyIiB6b29tQW5kUGFuPSJtYWduaWZ5IiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBjb250ZW50U3R5bGVUeXBlPSJ0ZXh0L2NzcyI+PD9wbGFudHVtbCAxLjIwMjYuMTA/PjxkZWZzLz48ZyBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgbGVuZ3RoQWRqdXN0PSJzcGFjaW5nIj48ZyBjbGFzcz0idGl0bGUiIGRhdGEtc291cmNlLWxpbmU9IjEiPjx0ZXh0IHg9IjU3My4wMzUiIHk9IjMyLjk5NSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMTEyIiBmb250LXdlaWdodD0iNzAwIj7jg4bjgrnjg4jjga7lrp/ooYzpoIbluo88L3RleHQ+PC9nPjxlbGxpcHNlIGN4PSI4NzEuMDczIiBjeT0iNjIuMjk3IiByeD0iMTAiIHJ5PSIxMCIgZmlsbD0iIzIyMiIgc3R5bGU9InN0cm9rZTojMjIyO3N0cm9rZS13aWR0aDoxOyIvPjxyZWN0IHg9IjgzNy4wNzMiIHk9IjkyLjI5NyIgd2lkdGg9IjY4IiBoZWlnaHQ9IjMzLjk2OSIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiByeD0iMTIuNSIgcnk9IjEyLjUiLz48dGV4dCB4PSI4NDcuMDczIiB5PSIxMTMuNDM2IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjEyIiB0ZXh0TGVuZ3RoPSI0OCI+44Kz44Of44OD44OIPC90ZXh0PjxyZWN0IHg9IjY5MC4yMyIgeT0iMTQ2LjI2NiIgd2lkdGg9IjM2MS42ODYiIGhlaWdodD0iMzMuOTY5IiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIHJ4PSIxMi41IiByeT0iMTIuNSIvPjx0ZXh0IHg9IjcwMC4yMyIgeT0iMTY3LjQwNCIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMiIgdGV4dExlbmd0aD0iMzQxLjY4NiI+44Ki44O844Kt44OG44Kv44OB44Oj44OG44K544OIICsg44Om44OL44OD44OI44OG44K544OI77yI5oCn6LOq44OG44K544OI44KS5ZCr44KA77yJPC90ZXh0Pjxwb2x5Z29uIHBvaW50cz0iODU3LjE1NCwyMDAuMjM0LDg4NC45OTMsMjAwLjIzNCw4OTYuOTkzLDIxMi4yMzQsODg0Ljk5MywyMjQuMjM0LDg1Ny4xNTQsMjI0LjIzNCw4NDUuMTU0LDIxMi4yMzQsODU3LjE1NCwyMDAuMjM0IiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PHRleHQgeD0iODU3LjE1NCIgeT0iMjE2LjA0MiIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMSIgdGV4dExlbmd0aD0iMjcuODM4Ij7miJDlip8/PC90ZXh0Pjx0ZXh0IHg9IjgyNi4xNDYiIHk9IjIwOS42NCIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMSIgdGV4dExlbmd0aD0iMTkuMDA4Ij55ZXM8L3RleHQ+PHRleHQgeD0iODk2Ljk5MyIgeT0iMjA5LjY0IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjExIiB0ZXh0TGVuZ3RoPSIxMy43MDIiPm5vPC90ZXh0PjxyZWN0IHg9IjQ3NC43NSIgeT0iMjM0LjIzNCIgd2lkdGg9IjM1MC42NTgiIGhlaWdodD0iMzMuOTY5IiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIHJ4PSIxMi41IiByeT0iMTIuNSIvPjx0ZXh0IHg9IjQ4NC43NSIgeT0iMjU1LjM3MyIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMiIgdGV4dExlbmd0aD0iMzMwLjY1OCI+44K144O844OT44K544OG44K544OIICsg57WQ5ZCI44OG44K544OI77yISDI6IERC44O7QVBJ44O744Ki44OA44OX44K/44O877yJPC90ZXh0Pjxwb2x5Z29uIHBvaW50cz0iNjM2LjE2LDI4OC4yMDMsNjYzLjk5OCwyODguMjAzLDY3NS45OTgsMzAwLjIwMyw2NjMuOTk4LDMxMi4yMDMsNjM2LjE2LDMxMi4yMDMsNjI0LjE2LDMwMC4yMDMsNjM2LjE2LDI4OC4yMDMiIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41O3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48dGV4dCB4PSI2MzYuMTYiIHk9IjMwNC4wMTEiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTEiIHRleHRMZW5ndGg9IjI3LjgzOCI+5oiQ5YqfPzwvdGV4dD48dGV4dCB4PSI2MDUuMTUyIiB5PSIyOTcuNjA5IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjExIiB0ZXh0TGVuZ3RoPSIxOS4wMDgiPnllczwvdGV4dD48dGV4dCB4PSI2NzUuOTk4IiB5PSIyOTcuNjA5IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjExIiB0ZXh0TGVuZ3RoPSIxMy43MDIiPm5vPC90ZXh0PjxyZWN0IHg9IjI1My4yNTYiIHk9IjMyMi4yMDMiIHdpZHRoPSI0MDUuNjcyIiBoZWlnaHQ9IjMzLjk2OSIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiByeD0iMTIuNSIgcnk9IjEyLjUiLz48dGV4dCB4PSIyNjMuMjU2IiB5PSIzNDMuMzQyIiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjEyIiB0ZXh0TGVuZ3RoPSIzODUuNjcyIj5Qb3N0Z3JlU1FMIOOBrue1kOWQiOODhuOCueODiO+8iFRlc3Rjb250YWluZXJzOiDjg4jjg6rjgqzjg7zjg7vmqKnpmZDjg7vmjpLku5bvvIk8L3RleHQ+PHBvbHlnb24gcG9pbnRzPSI0NDIuMTczLDM3Ni4xNzIsNDcwLjAxMSwzNzYuMTcyLDQ4Mi4wMTEsMzg4LjE3Miw0NzAuMDExLDQwMC4xNzIsNDQyLjE3Myw0MDAuMTcyLDQzMC4xNzMsMzg4LjE3Miw0NDIuMTczLDM3Ni4xNzIiIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41O3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48dGV4dCB4PSI0NDIuMTczIiB5PSIzOTEuOTgiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTEiIHRleHRMZW5ndGg9IjI3LjgzOCI+5oiQ5YqfPzwvdGV4dD48dGV4dCB4PSI0MTEuMTY1IiB5PSIzODUuNTc4IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjExIiB0ZXh0TGVuZ3RoPSIxOS4wMDgiPnllczwvdGV4dD48dGV4dCB4PSI0ODIuMDExIiB5PSIzODUuNTc4IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjExIiB0ZXh0TGVuZ3RoPSIxMy43MDIiPm5vPC90ZXh0PjxyZWN0IHg9IjYyLjIzNiIgeT0iNDEwLjE3MiIgd2lkdGg9IjQzNi43OTciIGhlaWdodD0iMzMuOTY5IiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIHJ4PSIxMi41IiByeT0iMTIuNSIvPjx0ZXh0IHg9IjcyLjIzNiIgeT0iNDMxLjMxMSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMiIgdGV4dExlbmd0aD0iNDE2Ljc5NyI+5Y+X44GR5YWl44KM44OG44K544OI77yIQ3VjdW1iZXLjgIFBUEnvvInjg7vjgqvjg5Djg6zjg4Pjgrjjg7vlj5flhaXmnaHku7bjga7lr77lv5zjg4Hjgqfjg4Pjgq88L3RleHQ+PHBvbHlnb24gcG9pbnRzPSIyMjguMjE2LDQ2NC4xNDEsMzMzLjA1NCw0NjQuMTQxLDM0NS4wNTQsNDc2LjE0MSwzMzMuMDU0LDQ4OC4xNDEsMjI4LjIxNiw0ODguMTQxLDIxNi4yMTYsNDc2LjE0MSwyMjguMjE2LDQ2NC4xNDEiIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41O3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48dGV4dCB4PSIyMjguMjE2IiB5PSI0NzkuOTQ5IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjExIiB0ZXh0TGVuZ3RoPSIxMDQuODM4Ij7lk4Hos6rjgrLjg7zjg4jjgpLmuoDjgZ/jgZk/PC90ZXh0Pjx0ZXh0IHg9IjE5Ny4yMDgiIHk9IjQ3My41NDYiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTEiIHRleHRMZW5ndGg9IjE5LjAwOCI+eWVzPC90ZXh0Pjx0ZXh0IHg9IjM0NS4wNTQiIHk9IjQ3My41NDYiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTEiIHRleHRMZW5ndGg9IjEzLjcwMiI+bm88L3RleHQ+PHJlY3QgeD0iNTIuMTIiIHk9IjQ5OC4xNDEiIHdpZHRoPSIyMjkuMDY5IiBoZWlnaHQ9IjMzLjk2OSIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiByeD0iMTIuNSIgcnk9IjEyLjUiLz48dGV4dCB4PSI2Mi4xMiIgeT0iNTE5LjI3OSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMiIgdGV4dExlbmd0aD0iMjA5LjA2OSI+5Li76KaB44GqIEUyRSDjg4bjgrnjg4jvvIhFLTHjg7tFLTLjg7tFLTbvvIk8L3RleHQ+PHBvbHlnb24gcG9pbnRzPSIxNTIuNzM1LDU1Mi4xMDksMTgwLjU3Myw1NTIuMTA5LDE5Mi41NzMsNTY0LjEwOSwxODAuNTczLDU3Ni4xMDksMTUyLjczNSw1NzYuMTA5LDE0MC43MzUsNTY0LjEwOSwxNTIuNzM1LDU1Mi4xMDkiIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41O3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48dGV4dCB4PSIxNTIuNzM1IiB5PSI1NjcuOTE3IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjExIiB0ZXh0TGVuZ3RoPSIyNy44MzgiPuaIkOWKnz88L3RleHQ+PHRleHQgeD0iMTIxLjcyNyIgeT0iNTYxLjUxNSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMSIgdGV4dExlbmd0aD0iMTkuMDA4Ij55ZXM8L3RleHQ+PHRleHQgeD0iMTkyLjU3MyIgeT0iNTYxLjUxNSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMSIgdGV4dExlbmd0aD0iMTMuNzAyIj5ubzwvdGV4dD48cmVjdCB4PSIxNiIgeT0iNTg2LjEwOSIgd2lkdGg9IjE1Mi4wMDEiIGhlaWdodD0iMzMuOTY5IiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIHJ4PSIxMi41IiByeT0iMTIuNSIvPjx0ZXh0IHg9IjI2IiB5PSI2MDcuMjQ4IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjEyIiB0ZXh0TGVuZ3RoPSIxMzIuMDAxIj7jg57jg7zjgrjlj6/jg7vjg4fjg5fjg63jgqTlgJnoo5w8L3RleHQ+PGVsbGlwc2UgY3g9IjkyLjAwMSIgY3k9IjY1MS4wNzgiIHJ4PSIxMSIgcnk9IjExIiBmaWxsPSJub25lIiBzdHlsZT0ic3Ryb2tlOiMyMjI7c3Ryb2tlLXdpZHRoOjE7Ii8+PGVsbGlwc2UgY3g9IjkyLjAwMSIgY3k9IjY1MS4wNzgiIHJ4PSI2IiByeT0iNiIgZmlsbD0iIzIyMiIgc3R5bGU9InN0cm9rZTojMjIyO3N0cm9rZS13aWR0aDoxOyIvPjxyZWN0IHg9IjE4OC4wMDEiIHk9IjU4Ni4xMDkiIHdpZHRoPSIxMDYuNjE0IiBoZWlnaHQ9IjMzLjk2OSIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiByeD0iMTIuNSIgcnk9IjEyLjUiLz48dGV4dCB4PSIxOTguMDAxIiB5PSI2MDcuMjQ4IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjEyIiB0ZXh0TGVuZ3RoPSI4Ni42MTQiPkUyRSDlpLHmlZfjgpLpgJrnn6U8L3RleHQ+PGVsbGlwc2UgY3g9IjI0MS4zMDgiIGN5PSI2NTEuMDc4IiByeD0iMTEiIHJ5PSIxMSIgZmlsbD0ibm9uZSIgc3R5bGU9InN0cm9rZTojMjIyO3N0cm9rZS13aWR0aDoxOyIvPjxlbGxpcHNlIGN4PSIyNDEuMzA4IiBjeT0iNjUxLjA3OCIgcng9IjYiIHJ5PSI2IiBmaWxsPSIjMjIyIiBzdHlsZT0ic3Ryb2tlOiMyMjI7c3Ryb2tlLXdpZHRoOjE7Ii8+PHJlY3QgeD0iMzI0LjYxNSIgeT0iNDk4LjE0MSIgd2lkdGg9IjE0MC4wMDEiIGhlaWdodD0iMzMuOTY5IiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIHJ4PSIxMi41IiByeT0iMTIuNSIvPjx0ZXh0IHg9IjMzNC42MTUiIHk9IjUxOS4yNzkiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTIiIHRleHRMZW5ndGg9IjEyMC4wMDEiPuWTgeizquOCsuODvOODiOacqumBlOOCkumAmuefpTwvdGV4dD48ZWxsaXBzZSBjeD0iMzk0LjYxNSIgY3k9IjU2My4xMDkiIHJ4PSIxMSIgcnk9IjExIiBmaWxsPSJub25lIiBzdHlsZT0ic3Ryb2tlOiMyMjI7c3Ryb2tlLXdpZHRoOjE7Ii8+PGVsbGlwc2UgY3g9IjM5NC42MTUiIGN5PSI1NjMuMTA5IiByeD0iNiIgcnk9IjYiIGZpbGw9IiMyMjIiIHN0eWxlPSJzdHJva2U6IzIyMjtzdHJva2Utd2lkdGg6MTsiLz48cmVjdCB4PSI1MTkuMDMzIiB5PSI0MTAuMTcyIiB3aWR0aD0iMjI1LjAzMiIgaGVpZ2h0PSIzMy45NjkiIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgcng9IjEyLjUiIHJ5PSIxMi41Ii8+PHRleHQgeD0iNTI5LjAzMyIgeT0iNDMxLjMxMSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMiIgdGV4dExlbmd0aD0iMjA1LjAzMiI+UG9zdGdyZVNRTCDjga7ntZDlkIjjg4bjgrnjg4jlpLHmlZfjgpLpgJrnn6U8L3RleHQ+PGVsbGlwc2UgY3g9IjYzMS41NSIgY3k9IjQ3NS4xNDEiIHJ4PSIxMSIgcnk9IjExIiBmaWxsPSJub25lIiBzdHlsZT0ic3Ryb2tlOiMyMjI7c3Ryb2tlLXdpZHRoOjE7Ii8+PGVsbGlwc2UgY3g9IjYzMS41NSIgY3k9IjQ3NS4xNDEiIHJ4PSI2IiByeT0iNiIgZmlsbD0iIzIyMiIgc3R5bGU9InN0cm9rZTojMjIyO3N0cm9rZS13aWR0aDoxOyIvPjxyZWN0IHg9Ijc3NC4wNjYiIHk9IjMyMi4yMDMiIHdpZHRoPSIxNDAuMDAxIiBoZWlnaHQ9IjMzLjk2OSIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiByeD0iMTIuNSIgcnk9IjEyLjUiLz48dGV4dCB4PSI3ODQuMDY2IiB5PSIzNDMuMzQyIiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjEyIiB0ZXh0TGVuZ3RoPSIxMjAuMDAxIj7ntZDlkIjjg4bjgrnjg4jlpLHmlZfjgpLpgJrnn6U8L3RleHQ+PGVsbGlwc2UgY3g9Ijg0NC4wNjYiIGN5PSIzODcuMTcyIiByeD0iMTEiIHJ5PSIxMSIgZmlsbD0ibm9uZSIgc3R5bGU9InN0cm9rZTojMjIyO3N0cm9rZS13aWR0aDoxOyIvPjxlbGxpcHNlIGN4PSI4NDQuMDY2IiBjeT0iMzg3LjE3MiIgcng9IjYiIHJ5PSI2IiBmaWxsPSIjMjIyIiBzdHlsZT0ic3Ryb2tlOiMyMjI7c3Ryb2tlLXdpZHRoOjE7Ii8+PHJlY3QgeD0iOTQ0LjA2NyIgeT0iMjM0LjIzNCIgd2lkdGg9IjI5Ni4wMDIiIGhlaWdodD0iMzMuOTY5IiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIHJ4PSIxMi41IiByeT0iMTIuNSIvPjx0ZXh0IHg9Ijk1NC4wNjciIHk9IjI1NS4zNzMiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTIiIHRleHRMZW5ndGg9IjI3Ni4wMDIiPuODpuODi+ODg+ODiOODu+aAp+izquODu+OCouODvOOCreODhuOCr+ODgeODo+ODhuOCueODiOWkseaVl+OCkumAmuefpTwvdGV4dD48ZWxsaXBzZSBjeD0iMTA5Mi4wNjgiIGN5PSIyOTkuMjAzIiByeD0iMTEiIHJ5PSIxMSIgZmlsbD0ibm9uZSIgc3R5bGU9InN0cm9rZTojMjIyO3N0cm9rZS13aWR0aDoxOyIvPjxlbGxpcHNlIGN4PSIxMDkyLjA2OCIgY3k9IjI5OS4yMDMiIHJ4PSI2IiByeT0iNiIgZmlsbD0iIzIyMiIgc3R5bGU9InN0cm9rZTojMjIyO3N0cm9rZS13aWR0aDoxOyIvPjxsaW5lIHgxPSI4NzEuMDczIiB5MT0iNzIuMjk3IiB4Mj0iODcxLjA3MyIgeTI9IjkyLjI5NyIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxwb2x5Z29uIHBvaW50cz0iODY3LjA3Myw4Mi4yOTcsODcxLjA3Myw5Mi4yOTcsODc1LjA3Myw4Mi4yOTcsODcxLjA3Myw4Ni4yOTciIGZpbGw9IiMxODE4MTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PGxpbmUgeDE9Ijg3MS4wNzMiIHkxPSIxMjYuMjY2IiB4Mj0iODcxLjA3MyIgeTI9IjE0Ni4yNjYiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiLz48cG9seWdvbiBwb2ludHM9Ijg2Ny4wNzMsMTM2LjI2Niw4NzEuMDczLDE0Ni4yNjYsODc1LjA3MywxMzYuMjY2LDg3MS4wNzMsMTQwLjI2NiIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48bGluZSB4MT0iOTIuMDAxIiB5MT0iNjIwLjA3OCIgeDI9IjkyLjAwMSIgeTI9IjY0MC4wNzgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiLz48cG9seWdvbiBwb2ludHM9Ijg4LjAwMSw2MzAuMDc4LDkyLjAwMSw2NDAuMDc4LDk2LjAwMSw2MzAuMDc4LDkyLjAwMSw2MzQuMDc4IiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjxsaW5lIHgxPSIyNDEuMzA4IiB5MT0iNjIwLjA3OCIgeDI9IjI0MS4zMDgiIHkyPSI2NDAuMDc4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PHBvbHlnb24gcG9pbnRzPSIyMzcuMzA4LDYzMC4wNzgsMjQxLjMwOCw2NDAuMDc4LDI0NS4zMDgsNjMwLjA3OCwyNDEuMzA4LDYzNC4wNzgiIGZpbGw9IiMxODE4MTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PGxpbmUgeDE9IjE0MC43MzUiIHkxPSI1NjQuMTA5IiB4Mj0iOTIuMDAxIiB5Mj0iNTY0LjEwOSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxsaW5lIHgxPSI5Mi4wMDEiIHkxPSI1NjQuMTA5IiB4Mj0iOTIuMDAxIiB5Mj0iNTg2LjEwOSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxwb2x5Z29uIHBvaW50cz0iODguMDAxLDU3Ni4xMDksOTIuMDAxLDU4Ni4xMDksOTYuMDAxLDU3Ni4xMDksOTIuMDAxLDU4MC4xMDkiIGZpbGw9IiMxODE4MTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PGxpbmUgeDE9IjE5Mi41NzMiIHkxPSI1NjQuMTA5IiB4Mj0iMjQxLjMwOCIgeTI9IjU2NC4xMDkiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiLz48bGluZSB4MT0iMjQxLjMwOCIgeTE9IjU2NC4xMDkiIHgyPSIyNDEuMzA4IiB5Mj0iNTg2LjEwOSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxwb2x5Z29uIHBvaW50cz0iMjM3LjMwOCw1NzYuMTA5LDI0MS4zMDgsNTg2LjEwOSwyNDUuMzA4LDU3Ni4xMDksMjQxLjMwOCw1ODAuMTA5IiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjxsaW5lIHgxPSIxNjYuNjU0IiB5MT0iNTMyLjEwOSIgeDI9IjE2Ni42NTQiIHkyPSI1NTIuMTA5IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PHBvbHlnb24gcG9pbnRzPSIxNjIuNjU0LDU0Mi4xMDksMTY2LjY1NCw1NTIuMTA5LDE3MC42NTQsNTQyLjEwOSwxNjYuNjU0LDU0Ni4xMDkiIGZpbGw9IiMxODE4MTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PGxpbmUgeDE9IjM5NC42MTUiIHkxPSI1MzIuMTA5IiB4Mj0iMzk0LjYxNSIgeTI9IjU1Mi4xMDkiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiLz48cG9seWdvbiBwb2ludHM9IjM5MC42MTUsNTQyLjEwOSwzOTQuNjE1LDU1Mi4xMDksMzk4LjYxNSw1NDIuMTA5LDM5NC42MTUsNTQ2LjEwOSIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48bGluZSB4MT0iMjE2LjIxNiIgeTE9IjQ3Ni4xNDEiIHgyPSIxNjYuNjU0IiB5Mj0iNDc2LjE0MSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxsaW5lIHgxPSIxNjYuNjU0IiB5MT0iNDc2LjE0MSIgeDI9IjE2Ni42NTQiIHkyPSI0OTguMTQxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PHBvbHlnb24gcG9pbnRzPSIxNjIuNjU0LDQ4OC4xNDEsMTY2LjY1NCw0OTguMTQxLDE3MC42NTQsNDg4LjE0MSwxNjYuNjU0LDQ5Mi4xNDEiIGZpbGw9IiMxODE4MTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PGxpbmUgeDE9IjM0NS4wNTQiIHkxPSI0NzYuMTQxIiB4Mj0iMzk0LjYxNSIgeTI9IjQ3Ni4xNDEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiLz48bGluZSB4MT0iMzk0LjYxNSIgeTE9IjQ3Ni4xNDEiIHgyPSIzOTQuNjE1IiB5Mj0iNDk4LjE0MSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxwb2x5Z29uIHBvaW50cz0iMzkwLjYxNSw0ODguMTQxLDM5NC42MTUsNDk4LjE0MSwzOTguNjE1LDQ4OC4xNDEsMzk0LjYxNSw0OTIuMTQxIiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjxsaW5lIHgxPSIyODAuNjM1IiB5MT0iNDQ0LjE0MSIgeDI9IjI4MC42MzUiIHkyPSI0NjQuMTQxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PHBvbHlnb24gcG9pbnRzPSIyNzYuNjM1LDQ1NC4xNDEsMjgwLjYzNSw0NjQuMTQxLDI4NC42MzUsNDU0LjE0MSwyODAuNjM1LDQ1OC4xNDEiIGZpbGw9IiMxODE4MTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PGxpbmUgeDE9IjYzMS41NSIgeTE9IjQ0NC4xNDEiIHgyPSI2MzEuNTUiIHkyPSI0NjQuMTQxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PHBvbHlnb24gcG9pbnRzPSI2MjcuNTUsNDU0LjE0MSw2MzEuNTUsNDY0LjE0MSw2MzUuNTUsNDU0LjE0MSw2MzEuNTUsNDU4LjE0MSIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48bGluZSB4MT0iNDMwLjE3MyIgeTE9IjM4OC4xNzIiIHgyPSIyODAuNjM1IiB5Mj0iMzg4LjE3MiIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxsaW5lIHgxPSIyODAuNjM1IiB5MT0iMzg4LjE3MiIgeDI9IjI4MC42MzUiIHkyPSI0MTAuMTcyIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PHBvbHlnb24gcG9pbnRzPSIyNzYuNjM1LDQwMC4xNzIsMjgwLjYzNSw0MTAuMTcyLDI4NC42MzUsNDAwLjE3MiwyODAuNjM1LDQwNC4xNzIiIGZpbGw9IiMxODE4MTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PGxpbmUgeDE9IjQ4Mi4wMTEiIHkxPSIzODguMTcyIiB4Mj0iNjMxLjU1IiB5Mj0iMzg4LjE3MiIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxsaW5lIHgxPSI2MzEuNTUiIHkxPSIzODguMTcyIiB4Mj0iNjMxLjU1IiB5Mj0iNDEwLjE3MiIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxwb2x5Z29uIHBvaW50cz0iNjI3LjU1LDQwMC4xNzIsNjMxLjU1LDQxMC4xNzIsNjM1LjU1LDQwMC4xNzIsNjMxLjU1LDQwNC4xNzIiIGZpbGw9IiMxODE4MTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PGxpbmUgeDE9IjQ1Ni4wOTIiIHkxPSIzNTYuMTcyIiB4Mj0iNDU2LjA5MiIgeTI9IjM3Ni4xNzIiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiLz48cG9seWdvbiBwb2ludHM9IjQ1Mi4wOTIsMzY2LjE3Miw0NTYuMDkyLDM3Ni4xNzIsNDYwLjA5MiwzNjYuMTcyLDQ1Ni4wOTIsMzcwLjE3MiIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48bGluZSB4MT0iODQ0LjA2NiIgeTE9IjM1Ni4xNzIiIHgyPSI4NDQuMDY2IiB5Mj0iMzc2LjE3MiIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxwb2x5Z29uIHBvaW50cz0iODQwLjA2NiwzNjYuMTcyLDg0NC4wNjYsMzc2LjE3Miw4NDguMDY2LDM2Ni4xNzIsODQ0LjA2NiwzNzAuMTcyIiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjxsaW5lIHgxPSI2MjQuMTYiIHkxPSIzMDAuMjAzIiB4Mj0iNDU2LjA5MiIgeTI9IjMwMC4yMDMiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiLz48bGluZSB4MT0iNDU2LjA5MiIgeTE9IjMwMC4yMDMiIHgyPSI0NTYuMDkyIiB5Mj0iMzIyLjIwMyIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxwb2x5Z29uIHBvaW50cz0iNDUyLjA5MiwzMTIuMjAzLDQ1Ni4wOTIsMzIyLjIwMyw0NjAuMDkyLDMxMi4yMDMsNDU2LjA5MiwzMTYuMjAzIiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjxsaW5lIHgxPSI2NzUuOTk4IiB5MT0iMzAwLjIwMyIgeDI9Ijg0NC4wNjYiIHkyPSIzMDAuMjAzIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PGxpbmUgeDE9Ijg0NC4wNjYiIHkxPSIzMDAuMjAzIiB4Mj0iODQ0LjA2NiIgeTI9IjMyMi4yMDMiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiLz48cG9seWdvbiBwb2ludHM9Ijg0MC4wNjYsMzEyLjIwMyw4NDQuMDY2LDMyMi4yMDMsODQ4LjA2NiwzMTIuMjAzLDg0NC4wNjYsMzE2LjIwMyIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48bGluZSB4MT0iNjUwLjA3OSIgeTE9IjI2OC4yMDMiIHgyPSI2NTAuMDc5IiB5Mj0iMjg4LjIwMyIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxwb2x5Z29uIHBvaW50cz0iNjQ2LjA3OSwyNzguMjAzLDY1MC4wNzksMjg4LjIwMyw2NTQuMDc5LDI3OC4yMDMsNjUwLjA3OSwyODIuMjAzIiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjxsaW5lIHgxPSIxMDkyLjA2OCIgeTE9IjI2OC4yMDMiIHgyPSIxMDkyLjA2OCIgeTI9IjI4OC4yMDMiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiLz48cG9seWdvbiBwb2ludHM9IjEwODguMDY4LDI3OC4yMDMsMTA5Mi4wNjgsMjg4LjIwMywxMDk2LjA2OCwyNzguMjAzLDEwOTIuMDY4LDI4Mi4yMDMiIGZpbGw9IiMxODE4MTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PGxpbmUgeDE9Ijg0NS4xNTQiIHkxPSIyMTIuMjM0IiB4Mj0iNjUwLjA3OSIgeTI9IjIxMi4yMzQiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiLz48bGluZSB4MT0iNjUwLjA3OSIgeTE9IjIxMi4yMzQiIHgyPSI2NTAuMDc5IiB5Mj0iMjM0LjIzNCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxwb2x5Z29uIHBvaW50cz0iNjQ2LjA3OSwyMjQuMjM0LDY1MC4wNzksMjM0LjIzNCw2NTQuMDc5LDIyNC4yMzQsNjUwLjA3OSwyMjguMjM0IiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjxsaW5lIHgxPSI4OTYuOTkzIiB5MT0iMjEyLjIzNCIgeDI9IjEwOTIuMDY4IiB5Mj0iMjEyLjIzNCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxsaW5lIHgxPSIxMDkyLjA2OCIgeTE9IjIxMi4yMzQiIHgyPSIxMDkyLjA2OCIgeTI9IjIzNC4yMzQiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiLz48cG9seWdvbiBwb2ludHM9IjEwODguMDY4LDIyNC4yMzQsMTA5Mi4wNjgsMjM0LjIzNCwxMDk2LjA2OCwyMjQuMjM0LDEwOTIuMDY4LDIyOC4yMzQiIGZpbGw9IiMxODE4MTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PGxpbmUgeDE9Ijg3MS4wNzMiIHkxPSIxODAuMjM0IiB4Mj0iODcxLjA3MyIgeTI9IjIwMC4yMzQiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiLz48cG9seWdvbiBwb2ludHM9Ijg2Ny4wNzMsMTkwLjIzNCw4NzEuMDczLDIwMC4yMzQsODc1LjA3MywxOTAuMjM0LDg3MS4wNzMsMTk0LjIzNCIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48P3BsYW50dW1sLXNyYyBkTERCQm1EMTdCX2xmdlhaSEhwcXVEMFVuQUM5WUdGWDJ0V0NjaDJMeFpndXhTbTR6T1lrVWdMSXJsakhoR1FmTEJWWG1fbXhncHR2MmNQNksySEJOMlF4YXpfaF9uV3BRYXZYMTZtMXcwRW0xOTFoVmt0SzNiVmgxbWt5ZERHcW1ub0VjcmU4dzFxbTFuV0pjQjN5Rkc5TTBQZk5uMDhtMGtwdUdtR3IyeTRwTzJqbC04X3hicWgyaXl2aFR6YkZFdmhZelhMR3d3TW81RFFZdW9aVzlNby14Qkd0OE5DSXdvV21YdXFjUUxVS1RjbjNpSnZUZGVpc2p4X2V6bUgzZ0JpSmNEbEh0b2pFYlRDMmpXRnFJSVp1a19KNzM3Q1laV1M3LWYxZW1xX2o4TW9PZXA3VDc4eGdFNnc0YTJlajJwSWRpaGRVbk1LelJTa0ZqTEpMdFZSdHVpYVQ4RWp5X1hKZVFnRDdyLXBleEZHOFplRDVIMEwyR25MbjFLbTh2c0d4UUtkUzJCUVdVZGs3TFZUVUpncG1vOXlvU1dacU42NEFSeXZ5V3lYY3FyaUxLM1JSQXJqMDcyM2ZSdDZnOVJUc0hlMWFLSUdPR09zMThZc2ptWjNJNGJIZHNvenBPbGpnQktleU1QMzFzUTlpRlNpM0ZVNU1rZFFTMk9qellpcmVVQ2gwQUEzNzE0Tnd5UENSUnFrQ0E1TXRUZi1UcXRVR0ZYT1RSdUgtQXlWQlBFamF5clVNeHJKX3dGbV9yalN0dUJ3bGxrbF9VN3A0Tm00MD8+PC9nPjwvc3ZnPg==" class="uml" alt="uml diagram" title="" /></p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">項目</th>
+<th style="text-align: left;">方針</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">手元での実行</td>
+<td style="text-align: left;">ユニットテスト（性質を含む）は、保存のたびに実行できる速さを保つ（DB 不要）。PostgreSQL のテストは <code>postgres</code> のタグで分け、必要なときに実行する</td>
+</tr>
+<tr>
+<td style="text-align: left;">プルリクエスト</td>
+<td style="text-align: left;">アーキテクチャ・ユニット・性質・サービス・結合（H2・PostgreSQL）・受け入れテスト・主要な E2E（E-1・E-2・E-6）を必ず実行する</td>
+</tr>
+<tr>
+<td style="text-align: left;">夜間または main へのマージ後</td>
+<td style="text-align: left;">変異テスト、性質テストの試行回数を増やした実行（10,000 回）、残りの E2E、全件再計算の時間の確認、<strong>Cucumber の API シナリオの PostgreSQL での実行（1 回）</strong>、PostgreSQL ＋ 合成データの性能測定（NFR-P-22）を実行する</td>
+</tr>
+<tr>
+<td style="text-align: left;">失敗したとき</td>
+<td style="text-align: left;">先に進めない。性質テストの失敗は、乱数の種と縮小した反例を出力して再現できるようにし、反例を例示テストに追加する。不安定なテスト（実行のたびに結果が変わる）は、見つけたらすぐ原因を直すか、隔離して期限付きで直す</td>
+</tr>
+<tr>
+<td style="text-align: left;">実行時間</td>
+<td style="text-align: left;">第 2 章の目標を超えたら、速度の改善をバックログに積む</td>
+</tr>
+</tbody>
+</table>
+<p>具体的な CI の構成は <code>operating-cicd</code> で作成します。PostgreSQL のコンテナを CI で使えること（Docker の有無）は、infrastructure の引継ぎで確認します（第 16 章 TS-03）。</p>
+<h2 id="13">13. ツール<a class="headerlink" href="#13" title="Permanent link">&para;</a></h2>
+<p>技術スタックは <a href="../tech_stack/">技術スタック選定</a> 第 8 章で選定しました。以下は、その内容に沿った一覧です。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">用途</th>
+<th style="text-align: left;">候補</th>
+<th style="text-align: left;">備考</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">ユニット・サービス</td>
+<td style="text-align: left;">JUnit 6（Jupiter）、AssertJ</td>
+<td style="text-align: left;">モックは境界（外部サービス）にだけ使い、ドメインオブジェクトはモックしない</td>
+</tr>
+<tr>
+<td style="text-align: left;">性質テスト</td>
+<td style="text-align: left;">jqwik（候補）</td>
+<td style="text-align: left;">JUnit Platform に対応する版。乱数の種の出力と縮小を有効にする。ジェネレーターは貸借一致の仕訳・不一致の仕訳を別に用意（第 6.2 節）</td>
+</tr>
+<tr>
+<td style="text-align: left;">結合（DB）</td>
+<td style="text-align: left;">Testcontainers（PostgreSQL）、Flyway</td>
+<td style="text-align: left;">本番と同じ DB 製品・同じマイグレーションを使う。確定仕訳の不変・権限・排他の検査</td>
+</tr>
+<tr>
+<td style="text-align: left;">結合（API・DB）・受け入れ・E2E の DB</td>
+<td style="text-align: left;">Spring Boot Test、MockMvc、H2（PostgreSQL 互換モード）</td>
+<td style="text-align: left;">同じ移行ファイルを使う。Docker は不要。認可の対応表からのテスト生成を含む</td>
+</tr>
+<tr>
+<td style="text-align: left;">アーキテクチャ</td>
+<td style="text-align: left;">ArchUnit</td>
+<td style="text-align: left;">第 9 章</td>
+</tr>
+<tr>
+<td style="text-align: left;">変異テスト</td>
+<td style="text-align: left;">PIT（pitest）</td>
+<td style="text-align: left;">ドメインに限定</td>
+</tr>
+<tr>
+<td style="text-align: left;">カバレッジ</td>
+<td style="text-align: left;">JaCoCo</td>
+<td style="text-align: left;">Java 25 に対応する版を確かめる</td>
+</tr>
+<tr>
+<td style="text-align: left;">静的解析</td>
+<td style="text-align: left;">Checkstyle、PMD、SpotBugs</td>
+<td style="text-align: left;">品質ゲート（Java 25 に対応する版）</td>
+</tr>
+<tr>
+<td style="text-align: left;">受け入れ（BDD）</td>
+<td style="text-align: left;">Cucumber-JVM（JUnit Platform、Spring 連携）</td>
+<td style="text-align: left;">日本語の Gherkin。ストーリー ID をタグにする。与件の数値を期待値にする</td>
+</tr>
+<tr>
+<td style="text-align: left;">E2E</td>
+<td style="text-align: left;">Playwright for Java</td>
+<td style="text-align: left;">ステップ定義と同じ言語で画面を操作する。PC 寸法・タブレット寸法・WebKit</td>
+</tr>
+<tr>
+<td style="text-align: left;">島の JavaScript</td>
+<td style="text-align: left;">Node の標準のテスト実行・型検査（開発時のみ）</td>
+<td style="text-align: left;">実行環境（サーバー）には Node を持ち込まない（architecture_frontend 13）</td>
+</tr>
+<tr>
+<td style="text-align: left;">外部ファイルの代替</td>
+<td style="text-align: left;">テスト用の CSV ファイル</td>
+<td style="text-align: left;">売上・給与の取り込み、出力の検査</td>
+</tr>
+<tr>
+<td style="text-align: left;">性能</td>
+<td style="text-align: left;">k6 など（候補）</td>
+<td style="text-align: left;">性能テストの着手時に選ぶ</td>
+</tr>
+</tbody>
+</table>
+<h2 id="14">14. 設計書との対応<a class="headerlink" href="#14" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">設計書</th>
+<th style="text-align: left;">テスト戦略での扱い</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">architecture_backend</td>
+<td style="text-align: left;">層と依存の向きの検査（第 9 章）、ピラミッド型（第 2 章）、トランザクション境界・冪等・排他の検証（第 3・7 章）、確定・訂正・締めの流れ（第 7.3 節）</td>
+</tr>
+<tr>
+<td style="text-align: left;">architecture_frontend</td>
+<td style="text-align: left;">島のユニットテスト・E2E（第 10 章）、島とサーバーの合計の一致（性質 P-12、E-3）</td>
+</tr>
+<tr>
+<td style="text-align: left;">architecture_infrastructure</td>
+<td style="text-align: left;">PostgreSQL のコンテナ・DB の権限の検査（第 7 章）、CI の構成（第 12 章）</td>
+</tr>
+<tr>
+<td style="text-align: left;">domain-model</td>
+<td style="text-align: left;">ルール・ポリシー・区分・値オブジェクトの検証、性質テスト（第 6 章）。名前は domain-model 8 章に合わせた</td>
+</tr>
+<tr>
+<td style="text-align: left;">non_functional</td>
+<td style="text-align: left;">合格基準は NFR の ID で引用する（第 8 章、第 11 章）</td>
+</tr>
+<tr>
+<td style="text-align: left;">data-model</td>
+<td style="text-align: left;">制約・トリガー・権限・マイグレーション・再計算・冪等性の検証（第 7 章）</td>
+</tr>
+<tr>
+<td style="text-align: left;">ui_design</td>
+<td style="text-align: left;">E2E のシナリオ（第 10 章）。画面項目と用語の一致は UI 設計の確認で行う</td>
+</tr>
+<tr>
+<td style="text-align: left;">tech_stack</td>
+<td style="text-align: left;">ツールの一覧（第 13 章）</td>
+</tr>
+<tr>
+<td style="text-align: left;">user_story</td>
+<td style="text-align: left;">受入条件とテストの対応（第 5 章）</td>
+</tr>
+</tbody>
+</table>
+<h2 id="15">15. 未決事項<a class="headerlink" href="#15" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">#</th>
+<th style="text-align: left;">項目</th>
+<th style="text-align: left;">現在の仮定</th>
+<th style="text-align: left;">決める時期・相手</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">ドメインモデルの名前との突き合わせ</td>
+<td style="text-align: left;">反映済み（domain-model 8 章の名前）。domain-model の名前が変わったときに合わせ直す</td>
+<td style="text-align: left;">domain-model の変更時</td>
+</tr>
+<tr>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">H2 での確定仕訳の不変の検査（data-model 未決事項 10）</td>
+<td style="text-align: left;">トリガーは PostgreSQL だけ。H2 は、ドメイン・リポジトリ・検査用 SQL で「更新を出さない」ことを補う（第 7.1 節）。H2 でも DB が拒否する必要があるか</td>
+<td style="text-align: left;">ウォーキングスケルトン。経理・開発で合意</td>
+</tr>
+<tr>
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">千円表示の丸めと合計のずれ</td>
+<td style="text-align: left;">財務諸表は円単位で計算し、表示のときだけ千円に丸める。表示の合計が 1 千円ずれる場合は調整せず、注記で示す（仮）。与件の数値との一致の方法は経理に確認する</td>
+<td style="text-align: left;">経理担当者・税理士。Phase 1 の初期</td>
+</tr>
+<tr>
+<td style="text-align: left;">4</td>
+<td style="text-align: left;">期間の状態を DB の制約にするか</td>
+<td style="text-align: left;">期間の状態による記帳制限は、ドメインとサービス（<code>FOR UPDATE</code>）で守る。DB のトリガーで締め済期間への挿入を拒否するかは、確定仕訳の不変のトリガーで足りるかを見て決める</td>
+<td style="text-align: left;">データモデルの確定時</td>
+</tr>
+<tr>
+<td style="text-align: left;">5</td>
+<td style="text-align: left;">変異テストの対象範囲と閾値</td>
+<td style="text-align: left;">対象別（金額・丸め 90%、<code>Rule</code>・<code>Policy</code> 85%、残高の導出 80%）。本書を正とし、NFR-M-01 が引用する</td>
+<td style="text-align: left;">ウォーキングスケルトンの結果を見て調整</td>
+</tr>
+<tr>
+<td style="text-align: left;">6</td>
+<td style="text-align: left;">受入テストの実施者・タイミング</td>
+<td style="text-align: left;">各イテレーションの着手前にシナリオを 3 者（経理担当者・開発・AI）で合意し、各 Bolt の終わりに経理担当者が、月次の締めの Bolt で社長が確認する</td>
+<td style="text-align: left;"><code>planning-releases</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">7</td>
+<td style="text-align: left;">性質テストの試行回数と実行時間</td>
+<td style="text-align: left;">手元・PR は 1,000 回、夜間は 10,000 回。ユニットの総時間が 30 秒を超えたら見直す</td>
+<td style="text-align: left;">ウォーキングスケルトン</td>
+</tr>
+<tr>
+<td style="text-align: left;">8</td>
+<td style="text-align: left;">与件の財務諸表のテストデータ化</td>
+<td style="text-align: left;">令和 3・4 年度の貸借対照表・損益計算書を共通の固定データにする。仕訳に分解する方法（科目ごとの 1 本の仕訳など）は経理に確認する</td>
+<td style="text-align: left;">経理担当者。Phase 1 の初期</td>
+</tr>
+<tr>
+<td style="text-align: left;">9</td>
+<td style="text-align: left;">島の JavaScript のテスト実行ツールとカバレッジ目標</td>
+<td style="text-align: left;">Node の標準ツール。目標は 90%（仮）</td>
+<td style="text-align: left;">ウォーキングスケルトン</td>
+</tr>
+<tr>
+<td style="text-align: left;">10</td>
+<td style="text-align: left;">Phase 2・3 のテスト（損益分岐点、製品別損益、年次決算、投資評価、減価償却、債権・債務）</td>
+<td style="text-align: left;">各 Phase 着手前に追記する。年次決算の損益振替（残高の恒等式）と減価償却の端数は、性質テストを足す</td>
+<td style="text-align: left;">Phase 2 着手前</td>
+</tr>
+<tr>
+<td style="text-align: left;">11</td>
+<td style="text-align: left;">非機能要件の数値の反映</td>
+<td style="text-align: left;">反映済み（第 8 章は NFR の ID を引用）。NFR の数値が変わったら、ID の引用先を確かめる</td>
+<td style="text-align: left;">非機能要件の変更時</td>
+</tr>
+<tr>
+<td style="text-align: left;">12</td>
+<td style="text-align: left;">税区分の分類・税率の期待値</td>
+<td style="text-align: left;">例示テストの税率の分類（軽減 8 %、10 % など）は仮定。税理士の確認後に確定する</td>
+<td style="text-align: left;">税理士。Phase 1 の初期</td>
+</tr>
+<tr>
+<td style="text-align: left;">13</td>
+<td style="text-align: left;">決算月の決算整理の区分・法人税等の遡及修正</td>
+<td style="text-align: left;">決算仕訳フラグが真の仕訳（区分「決算整理」）を年次確定まで期末日付で記帳可。どの区分で記帳するかは税理士に確認する</td>
+<td style="text-align: left;">税理士</td>
+</tr>
+</tbody>
+</table>
+<h2 id="16">16. 後続工程への引継ぎ<a class="headerlink" href="#16" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">ID</th>
+<th style="text-align: left;">引継ぎ内容</th>
+<th style="text-align: left;">引継ぎ先</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">TS-01</td>
+<td style="text-align: left;">第 13 章のツールの確定（jqwik の版、PIT の JUnit 6 での動作）、テスト用の DB 接続（アプリケーションと同じ権限）の用意</td>
+<td style="text-align: left;">技術スタック選定</td>
+</tr>
+<tr>
+<td style="text-align: left;">TS-02</td>
+<td style="text-align: left;">第 8 章の性能・セキュリティの基準は NFR の ID で引用済み。<strong>PostgreSQL ＋ 75 万行（NFR-P-22）の合成データを作る仕組み</strong>（生成の規模・仕訳区分・取引先・製品・決算仕訳フラグの粒度を含む）を Phase 1 で用意する</td>
+<td style="text-align: left;">非機能要件、開発</td>
+</tr>
+<tr>
+<td style="text-align: left;">TS-03</td>
+<td style="text-align: left;">CI の段階構成（第 12 章）、PostgreSQL のコンテナの用意、夜間実行、性質テストの試行回数の切り替え</td>
+<td style="text-align: left;">運用要件、CI/CD 構築</td>
+</tr>
+<tr>
+<td style="text-align: left;">TS-04</td>
+<td style="text-align: left;">ウォーキングスケルトンでの各テストレベルの雛形づくり（第 4 章）。貸借一致の性質（P-1）と確定仕訳の不変（第 7.2 節）を最初に通す</td>
+<td style="text-align: left;">リリース・イテレーション計画</td>
+</tr>
+<tr>
+<td style="text-align: left;">TS-05</td>
+<td style="text-align: left;">ストーリー ID のタグによる受入条件の対応表の自動生成</td>
+<td style="text-align: left;">開発（Living Documentation）</td>
+</tr>
+<tr>
+<td style="text-align: left;">TS-06</td>
+<td style="text-align: left;">domain-model の名前に合わせ済み。domain-model の名前や 18 章の反映事項が変わったら、第 6 章の対象を突き合わせ直す</td>
+<td style="text-align: left;">ドメインモデル設計</td>
+</tr>
+<tr>
+<td style="text-align: left;">TS-07</td>
+<td style="text-align: left;">確定仕訳の不変・権限・トリガーを H2 でどう補うか（第 15 章 #2）の合意</td>
+<td style="text-align: left;">データモデル設計、開発</td>
+</tr>
+<tr>
+<td style="text-align: left;">TS-08</td>
+<td style="text-align: left;">与件の財務諸表を固定データにする方法の確認（第 15 章 #8）</td>
+<td style="text-align: left;">要件定義（経理担当者への確認）</td>
+</tr>
+</tbody>
+</table>
+<h2 id="17">17. 関連文書<a class="headerlink" href="#17" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../architecture_backend/">バックエンドアーキテクチャ</a></li>
+<li><a href="../architecture_frontend/">フロントエンドアーキテクチャ</a></li>
+<li><a href="../architecture_infrastructure/">インフラストラクチャアーキテクチャ</a></li>
+<li><a href="../data-model/">データモデル設計</a></li>
+<li><a href="../ui_design/">UI 設計</a></li>
+<li><a href="../tech_stack/">技術スタック選定</a></li>
+<li><a href="../../requirements/user_story/">ユーザーストーリー</a></li>
+<li><a href="../../reference/%E3%83%86%E3%82%B9%E3%83%88%E6%88%A6%E7%95%A5%E3%82%AC%E3%82%A4%E3%83%89/">テスト戦略ガイド</a></li>
+</ul>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="https://github.com/k2works" target="_blank" rel="noopener" title="GitHub Repository/practical-application-design" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "toc.integrate", "search.suggest", "search.highlight"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mermaid@10.6.1/dist/mermaid.min.js"></script>
+      
+        <script src="../../assets/js/extra.js"></script>
+      
+        <script src="../../assets/js/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

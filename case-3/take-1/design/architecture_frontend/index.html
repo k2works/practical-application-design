@@ -1,0 +1,5995 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="D 社 会計システム Phase 1 のフロントエンドアーキテクチャ。サーバー側描画の画面に、仕訳入力だけをブラウザ側の小さな島として加える構成。明細行の動的追加、貸借差額のリアルタイム表示、下書き保存の冪等、通信不良時の回復、セキュリティ、性能、テストの方針を定める。">
+      
+      
+        <meta name="author" content="k2works">
+      
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>フロントエンドアーキテクチャ - D 社 会計システム - 実践アプリケーション設計</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/css/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#-d" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="実践アプリケーション設計" class="md-header__button md-logo" aria-label="実践アプリケーション設計" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            実践アプリケーション設計
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              フロントエンドアーキテクチャ - D 社 会計システム
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/k2works/practical-application-design" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    practical-application-design
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../strategy/" class="md-tabs__link">
+          
+  
+  
+  戦略
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../requirements/" class="md-tabs__link">
+          
+  
+  
+  要件
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../" class="md-tabs__link">
+          
+  
+  
+  設計
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../development/" class="md-tabs__link">
+          
+  
+  
+  開発
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../operation/" class="md-tabs__link">
+          
+  
+  
+  運用
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../review/" class="md-tabs__link">
+          
+  
+  
+  レビュー
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../adr/" class="md-tabs__link">
+          
+  
+  
+  ADR
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../article/" class="md-tabs__link">
+          
+  
+  
+  記事
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../reference/" class="md-tabs__link">
+          
+  
+  
+  リファレンス
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../template/" class="md-tabs__link">
+          
+  
+  
+  テンプレート
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="実践アプリケーション設計" class="md-nav__button md-logo" aria-label="実践アプリケーション設計" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    実践アプリケーション設計
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/k2works/practical-application-design" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    practical-application-design
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    戦略
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    戦略
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../strategy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../strategy/business_case/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    企業分析（D 社の事例）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../strategy/business_strategy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    経営戦略
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../strategy/business_architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ビジネスアーキテクチャ
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../strategy/inception-deck/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    インセプションデッキ
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    要件
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    要件
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../requirements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../requirements/requirements_definition/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    要件定義
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../requirements/business_usecase/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ビジネスユースケース
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../requirements/system_usecase/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    システムユースケース
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../requirements/user_story/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ユーザーストーリー
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    設計
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    設計
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    開発
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    開発
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/release_plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    リリース計画
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/development_strategy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    開発戦略
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/iteration_plan-1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    IT1 Bolt 計画
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/bolt_1-1_plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bolt 1-1 ステップ計画
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/bolt_1-2_plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bolt 1-2 ステップ計画
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    運用
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    運用
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../operation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    レビュー
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    レビュー
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../review/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    ADR
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    記事
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    記事
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../article/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../article/getting-start-tdd/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    テスト駆動開発から始めるプログラミング入門
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../article/grokkingfp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Grokking Functional Programming
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../article/grokking-concurrency/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Grokking Concurrency
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../article/functional-desgin-ppp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    関数型デザイン - 原則、パターン、実践
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../article/practical-database-design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    実践データベース設計：基幹業務システム編
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../article/getting-start-docker-kubernetes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docker/Kubernetes 実践コンテナ解説
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10" >
+        
+          
+          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    リファレンス
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    リファレンス
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E3%82%88%E3%81%84%E3%82%BD%E3%83%95%E3%83%88%E3%82%A6%E3%82%A7%E3%82%A2%E3%81%A8%E3%81%AF/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    よいソフトウェアとは
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E3%83%AD%E3%82%B8%E3%82%AB%E3%83%AB%E3%82%B7%E3%83%B3%E3%82%AD%E3%83%B3%E3%82%B0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ロジカルシンキング
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E9%96%8B%E7%99%BA%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    開発ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E9%96%8B%E7%99%BA%E3%82%AC%E3%82%A4%E3%83%89_AI-DLC%E7%89%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    開発ガイド（AI-DLC 版）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/AI-DLC%E5%B0%8E%E5%85%A5%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI-DLC 導入ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/AI-DLC%E7%94%A8%E8%AA%9E%E9%9B%86/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI-DLC 用語集
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E7%B5%8C%E5%96%B6%E6%88%A6%E7%95%A5%E5%88%86%E6%9E%90%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    経営戦略分析ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E3%83%93%E3%82%B8%E3%83%8D%E3%82%B9%E3%82%A2%E3%83%BC%E3%82%AD%E3%83%86%E3%82%AF%E3%83%81%E3%83%A3%E5%88%86%E6%9E%90%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ビジネスアーキテクチャ分析ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E8%A6%81%E4%BB%B6%E5%AE%9A%E7%BE%A9%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    要件定義ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E3%83%A6%E3%83%BC%E3%82%B9%E3%82%B1%E3%83%BC%E3%82%B9%E4%BD%9C%E6%88%90%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ユースケース作成ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E3%83%A6%E3%83%BC%E3%82%B9%E3%82%B1%E3%83%BC%E3%82%B9%E4%BD%9C%E6%88%90%E3%82%AC%E3%82%A4%E3%83%89_AI-DLC%E7%89%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ユースケース作成ガイド（AI-DLC 版）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E3%82%A2%E3%83%BC%E3%82%AD%E3%83%86%E3%82%AF%E3%83%81%E3%83%A3%E8%A8%AD%E8%A8%88%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    アーキテクチャ設計ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E3%83%87%E3%83%BC%E3%82%BF%E3%83%A2%E3%83%87%E3%83%AB%E8%A8%AD%E8%A8%88%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    データモデル設計ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E3%83%89%E3%83%A1%E3%82%A4%E3%83%B3%E3%83%A2%E3%83%87%E3%83%AB%E8%A8%AD%E8%A8%88%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ドメインモデル設計ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E3%82%AA%E3%83%96%E3%82%B8%E3%82%A7%E3%82%AF%E3%83%88%E6%8C%87%E5%90%91%E9%96%8B%E7%99%BA%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    オブジェクト指向開発ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/UI%E8%A8%AD%E8%A8%88%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UI 設計ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E3%83%86%E3%82%B9%E3%83%88%E6%88%A6%E7%95%A5%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    テスト戦略ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/BDD%E5%B0%8E%E5%85%A5%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    BDD 導入ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E9%9D%9E%E6%A9%9F%E8%83%BD%E8%A6%81%E4%BB%B6%E5%AE%9A%E7%BE%A9%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    非機能要件定義ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E9%81%8B%E7%94%A8%E8%A6%81%E4%BB%B6%E5%AE%9A%E7%BE%A9%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    運用要件定義ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E3%82%A4%E3%83%B3%E3%83%95%E3%83%A9%E8%A8%AD%E8%A8%88%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    インフラ設計ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E3%82%B3%E3%83%BC%E3%83%87%E3%82%A3%E3%83%B3%E3%82%B0%E3%81%A8%E3%83%86%E3%82%B9%E3%83%88%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    コーディングとテストガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E3%82%B3%E3%83%BC%E3%83%87%E3%82%A3%E3%83%B3%E3%82%B0%E3%81%A8%E3%83%86%E3%82%B9%E3%83%88%E3%82%AC%E3%82%A4%E3%83%89_AI-DLC%E7%89%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    コーディングとテストガイド（AI-DLC 版）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E3%82%A8%E3%82%AF%E3%82%B9%E3%83%88%E3%83%AA%E3%83%BC%E3%83%A0%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    エクストリームプログラミング
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E3%83%AA%E3%83%AA%E3%83%BC%E3%82%B9%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    リリースガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E3%83%AA%E3%83%AA%E3%83%BC%E3%82%B9%E3%83%BB%E3%82%A4%E3%83%86%E3%83%AC%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E8%A8%88%E7%94%BB%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    リリース・イテレーション計画ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E3%83%AA%E3%83%AA%E3%83%BC%E3%82%B9%E3%83%BB%E3%82%A4%E3%83%86%E3%83%AC%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E8%A8%88%E7%94%BB%E3%82%AC%E3%82%A4%E3%83%89_AI-DLC%E7%89%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    リリース・イテレーション計画ガイド（AI-DLC 版）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E7%92%B0%E5%A2%83%E5%A4%89%E6%95%B0%E7%AE%A1%E7%90%86%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    環境変数管理ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E8%A8%80%E8%AA%9E%E5%88%A5%E9%96%8B%E7%99%BA%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    言語別開発ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E9%96%A2%E6%95%B0%E5%9E%8B%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%E3%82%AC%E3%82%A4%E3%83%89_Kotlin%E7%B7%A8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    関数型プログラミングガイド（Kotlin 編）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E9%96%A2%E6%95%B0%E5%9E%8B%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%E3%82%AC%E3%82%A4%E3%83%89_Rust%E7%B7%A8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    関数型プログラミングガイド（Rust 編）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E9%96%A2%E6%95%B0%E5%9E%8B%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%E3%82%AC%E3%82%A4%E3%83%89_Scala%E7%B7%A8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    関数型プログラミングガイド（Scala 編）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E9%96%A2%E6%95%B0%E5%9E%8B%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%E3%82%AC%E3%82%A4%E3%83%89_TypeScript%E7%B7%A8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    関数型プログラミングガイド（TypeScript 編）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/Java%E3%82%A2%E3%83%97%E3%83%AA%E3%82%B1%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E7%92%B0%E5%A2%83%E6%A7%8B%E7%AF%89%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Java アプリケーション環境構築ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/Java%E3%82%A2%E3%83%97%E3%83%AA%E3%82%B1%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E3%83%87%E3%83%A2%E7%92%B0%E5%A2%83%E6%A7%8B%E7%AF%89%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Java アプリケーションデモ環境構築ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/TypeScript%E3%82%A2%E3%83%97%E3%83%AA%E3%82%B1%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E7%92%B0%E5%A2%83%E6%A7%8B%E7%AF%89%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TypeScript アプリケーション環境構築ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E9%81%8B%E7%94%A8%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%97%E3%83%88%E4%BD%9C%E6%88%90%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    運用スクリプト作成ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/CodexCLIMCP%E3%82%A2%E3%83%97%E3%83%AA%E3%82%B1%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E9%96%8B%E7%99%BA%E3%83%95%E3%83%AD%E3%83%BC/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Codex CLI MCP アプリケーション開発フロー
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/CodexCLIMCP%E3%82%B5%E3%83%BC%E3%83%90%E3%83%BC%E8%A8%AD%E5%AE%9A%E6%89%8B%E9%A0%86/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Codex CLI MCP サーバー設定手順
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/SonarQube%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%AB%E7%92%B0%E5%A2%83%E3%82%BB%E3%83%83%E3%83%88%E3%82%A2%E3%83%83%E3%83%97%E6%89%8B%E9%A0%86%E6%9B%B8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SonarQube ローカル環境セットアップ手順書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/Vim%E6%93%8D%E4%BD%9C%E3%83%9E%E3%83%8B%E3%83%A5%E3%82%A2%E3%83%AB/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vim 操作マニュアル
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/OKF%E5%B0%8E%E5%85%A5%E3%82%AC%E3%82%A4%E3%83%89_V0.2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OKF 導入ガイド（Open Knowledge Format v0.2）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E3%83%89%E3%82%AD%E3%83%A5%E3%83%A1%E3%83%B3%E3%83%88%E6%A7%8B%E6%88%90%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ドキュメント構成ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/LivingDocumentation%E5%B0%8E%E5%85%A5%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Living Documentation 導入ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E3%82%A2%E3%83%8E%E3%83%86%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E5%B0%8E%E5%85%A5%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    アノテーション導入ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E3%82%AC%E3%82%A4%E3%83%89%E3%83%84%E3%82%A2%E3%83%BC%E3%83%BB%E3%82%B5%E3%82%A4%E3%83%88%E3%82%B7%E3%83%BC%E3%82%A4%E3%83%B3%E3%82%B0%E5%B0%8E%E5%85%A5%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ガイドツアー・サイトシーイング導入ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/JIG%E5%B0%8E%E5%85%A5%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    JIG 導入ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/SchemaSpy%E5%B0%8E%E5%85%A5%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SchemaSpy 導入ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E3%83%80%E3%82%A4%E3%83%8A%E3%83%9F%E3%83%83%E3%82%AF%E3%82%AD%E3%83%A5%E3%83%AC%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E5%B0%8E%E5%85%A5%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ダイナミックキュレーション導入ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E3%83%A1%E3%83%B3%E3%82%BF%E3%83%AB%E3%83%A2%E3%83%87%E3%83%AB%E6%A7%8B%E7%AF%89%E3%82%AC%E3%82%A4%E3%83%89_%E6%B1%8E%E7%94%A8%E7%89%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    メンタルモデル構築ガイド（汎用版）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E4%BC%81%E6%A5%AD%E7%B5%8C%E5%96%B6%E8%AB%96/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    企業経営論
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/%E9%81%8B%E5%96%B6%E7%AE%A1%E7%90%86/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    運営管理
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_11" >
+        
+          
+          <label class="md-nav__link" for="__nav_11" id="__nav_11_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    テンプレート
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    テンプレート
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template/%E3%81%BE%E3%81%9A%E3%81%93%E3%82%8C%E3%82%92%E8%AA%AD%E3%82%82%E3%81%86%E3%83%AA%E3%82%B9%E3%83%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    まずこれを読もうリスト
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template/%E3%83%93%E3%82%B8%E3%83%8D%E3%82%B9%E3%82%A2%E3%83%BC%E3%82%AD%E3%83%86%E3%82%AF%E3%83%81%E3%83%A3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ビジネスアーキテクチャ
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template/%E8%A6%81%E4%BB%B6%E5%AE%9A%E7%BE%A9/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    要件定義
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template/%E5%AE%8C%E5%85%A8%E5%BD%A2%E5%BC%8F%E3%81%AE%E3%83%A6%E3%83%BC%E3%82%B9%E3%82%B1%E3%83%BC%E3%82%B9/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    完全形式のユースケース
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template/%E8%A8%AD%E8%A8%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    設計
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template/ADR/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template/%E3%82%A4%E3%83%B3%E3%82%BB%E3%83%97%E3%82%B7%E3%83%A7%E3%83%B3%E3%83%87%E3%83%83%E3%82%AD/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    インセプションデッキ
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template/%E3%82%A4%E3%83%86%E3%83%AC%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E8%A8%88%E7%94%BB/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    イテレーション計画
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template/%E3%82%A4%E3%83%86%E3%83%AC%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E5%AE%8C%E4%BA%86%E5%A0%B1%E5%91%8A%E6%9B%B8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    イテレーション完了報告書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template/%E3%83%AA%E3%83%AA%E3%83%BC%E3%82%B9%E8%A8%88%E7%94%BB/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    リリース計画
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template/%E3%83%AA%E3%83%AA%E3%83%BC%E3%82%B9%E5%AE%8C%E4%BA%86%E5%A0%B1%E5%91%8A%E6%9B%B8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    リリース完了報告書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template/%E3%82%A2%E3%83%97%E3%83%AA%E3%82%B1%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E9%96%8B%E7%99%BA%E7%92%B0%E5%A2%83%E3%82%BB%E3%83%83%E3%83%88%E3%82%A2%E3%83%83%E3%83%97%E6%89%8B%E9%A0%86%E6%9B%B8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    アプリケーション開発環境セットアップ手順書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template/%E9%96%8B%E7%99%BA%E7%92%B0%E5%A2%83%E3%82%BB%E3%83%83%E3%83%88%E3%82%A2%E3%83%83%E3%83%97%E6%89%8B%E9%A0%86%E6%9B%B8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    開発環境セットアップ手順書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template/AWS%E3%82%B9%E3%83%86%E3%83%BC%E3%82%B8%E3%83%B3%E3%82%B0%E7%92%B0%E5%A2%83%E3%82%BB%E3%83%83%E3%83%88%E3%82%A2%E3%83%83%E3%83%97%E6%89%8B%E9%A0%86%E6%9B%B8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS ステージング環境セットアップ手順書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template/AWS%E3%83%97%E3%83%AD%E3%83%80%E3%82%AF%E3%82%B7%E3%83%A7%E3%83%B3%E7%92%B0%E5%A2%83%E3%82%BB%E3%83%83%E3%83%88%E3%82%A2%E3%83%83%E3%83%97%E6%89%8B%E9%A0%86%E6%9B%B8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS プロダクション環境セットアップ手順書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template/%E4%BC%81%E6%A5%AD%E5%88%86%E6%9E%90/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    企業分析
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template/%E4%BA%8B%E4%BE%8B%E5%88%86%E6%9E%90/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    事例分析
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template/README.md" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    README
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="-d">フロントエンドアーキテクチャ - D 社 会計システム<a class="headerlink" href="#-d" title="Permanent link">&para;</a></h1>
+<h2 id="1">1. この文書の位置づけ<a class="headerlink" href="#1" title="Permanent link">&para;</a></h2>
+<p><code>analyzing-architecture</code> のフロントエンド編です。<a href="../ui_design/">UI 設計</a>が「実装方式に依存しない画面の構成と操作」を定めたのに対し、本書は<strong>その実装方式</strong>を決めます。<a href="../tech_stack/">技術スタック</a>の画面方式（Thymeleaf と少量の JavaScript）を、確認点に答えて確定します（<a href="../../adr/007-server-rendered-ui-with-journal-entry-island/">ADR-007</a>）。</p>
+<p>対象は Phase 1 の 15 画面（UC-01〜19、US-01〜27）です。Phase 2・3 の画面は第 16 章で、変わる点だけを示します。</p>
+<p>本書の数値のうち出典のないものは<strong>仮定</strong>です。仮定は未決事項（第 17 章）に集めています。</p>
+<h2 id="2">2. 設計を決める要件<a class="headerlink" href="#2" title="Permanent link">&para;</a></h2>
+<p>方式を左右するのは、次の要件です。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">#</th>
+<th style="text-align: left;">要件</th>
+<th style="text-align: left;">出典</th>
+<th style="text-align: left;">方式への影響</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">仕訳の入力中、明細行を自由に足し引きでき、借方合計・貸方合計・差額を<strong>常に</strong>見せる</td>
+<td style="text-align: left;">US-08、UC-06（主成功 5）</td>
+<td style="text-align: left;">入力の間じゅう、ブラウザ側で反応する部品が要る</td>
+</tr>
+<tr>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">貸借が不一致の仕訳も下書きとして保存できる。確定はできない</td>
+<td style="text-align: left;">US-08、UC-06（6a）</td>
+<td style="text-align: left;">下書きは<strong>サーバーの記録</strong>（状態「下書き」）。端末に別の下書きを持つ必要が薄い</td>
+</tr>
+<tr>
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">確定した仕訳は変更・削除できない。訂正は赤伝（打ち消しの仕訳）と黒伝（正しい仕訳）で行う</td>
+<td style="text-align: left;">US-10、US-11、ADR-002</td>
+<td style="text-align: left;">画面は確定済みの仕訳を編集できる見た目にしない。訂正は専用の導線</td>
+</tr>
+<tr>
+<td style="text-align: left;">4</td>
+<td style="text-align: left;">貸借一致・記帳可能期間・費用区分などの判断はドメインが決め、画面に業務ルールを複製しない</td>
+<td style="text-align: left;">ADR-004、UI 設計 7</td>
+<td style="text-align: left;">画面側は判断の結果を表示する</td>
+</tr>
+<tr>
+<td style="text-align: left;">5</td>
+<td style="text-align: left;">1 日 30〜100 件の記帳を、キーボード中心で少ない手数で入力できる</td>
+<td style="text-align: left;">UC-06 の使用時のコンテキスト、US-08</td>
+<td style="text-align: left;">画面を移らず、マウスなしで 1 件を終えられる入力部品</td>
+</tr>
+<tr>
+<td style="text-align: left;">6</td>
+<td style="text-align: left;">勘定科目・製品・取引先を、入力の途中で素早く選べる。無効な科目は選べない</td>
+<td style="text-align: left;">US-08、US-09</td>
+<td style="text-align: left;">選択部品。候補の取得を待たせない</td>
+</tr>
+<tr>
+<td style="text-align: left;">7</td>
+<td style="text-align: left;">保存・確定の通信が切れても、入力を失わず、再送しても 1 件だけ記録される</td>
+<td style="text-align: left;">UC-06、UC-07、NFR-A（二重送信の防止）</td>
+<td style="text-align: left;">入力内容の保持と、保存要求の冪等キー</td>
+</tr>
+<tr>
+<td style="text-align: left;">8</td>
+<td style="text-align: left;">社長は月次の締めの承認と財務諸表の確認を、タブレットで行う</td>
+<td style="text-align: left;">US-18、画面一覧（月次締め・財務諸表は PC・タブレット）</td>
+<td style="text-align: left;">事務画面もタブレット幅で崩れない</td>
+</tr>
+<tr>
+<td style="text-align: left;">9</td>
+<td style="text-align: left;">開発者 2 名、運用担当なし。ビルドと依存の運用を増やさない</td>
+<td style="text-align: left;">インセプションデッキ（チーム、運用）</td>
+<td style="text-align: left;">部品点数を絞る</td>
+</tr>
+<tr>
+<td style="text-align: left;">10</td>
+<td style="text-align: left;">月額数万円のクラウド費用に収める</td>
+<td style="text-align: left;">インセプションデッキ（費用）</td>
+<td style="text-align: left;">画面と API を 1 つの実行物で配る。CDN・別サーバーを置かない</td>
+</tr>
+<tr>
+<td style="text-align: left;">11</td>
+<td style="text-align: left;">最新ブラウザ数種（Chrome・Edge・Safari）。PC 幅 1280px 以上、タブレット横向き 1024px 以上</td>
+<td style="text-align: left;">非機能要件（仮定。<a href="../non_functional/">非機能要件</a>が正）</td>
+<td style="text-align: left;">標準機能で足りる</td>
+</tr>
+<tr>
+<td style="text-align: left;">12</td>
+<td style="text-align: left;">オフライン対応は Phase 1 では行わない</td>
+<td style="text-align: left;">仮定（紙の証憑は後から入力できる）</td>
+<td style="text-align: left;">通信不良は「保持して再試行」まで</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3">3. アーキテクチャの決定<a class="headerlink" href="#3" title="Permanent link">&para;</a></h2>
+<h3 id="31">3.1 決定の要約<a class="headerlink" href="#31" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">#</th>
+<th style="text-align: left;">決定</th>
+<th style="text-align: left;">理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">FD1</td>
+<td style="text-align: left;"><strong>サーバー側描画の複数ページ構成</strong>を土台にする。画面は URL を持ち、フォーム送信は POST → リダイレクト → GET</td>
+<td style="text-align: left;">15 画面のうち 14 は、検索・一覧・フォーム・帳票の業務画面。開発・テスト・保守が最も軽い。戻る・再読み込み・ブックマークが素直に動く</td>
+</tr>
+<tr>
+<td style="text-align: left;">FD2</td>
+<td style="text-align: left;"><strong>仕訳入力の画面（S-02）だけ、ブラウザ側で動く小さな「島」</strong>を持つ。勘定科目・製品・取引先の選択部品も、島の部品として持つ</td>
+<td style="text-align: left;">要件 1・5・6・7 が、この画面に集中している。ほかの画面に広げない</td>
+</tr>
+<tr>
+<td style="text-align: left;">FD3</td>
+<td style="text-align: left;">島が持つ状態は、<strong>入力中のフォームの状態（明細行の並びと入力値）だけ</strong>。確定できるか・その理由・訂正の可否は、サーバーの応答が返す</td>
+<td style="text-align: left;">要件 4。ブラウザ側に業務ルールを複製しない</td>
+</tr>
+<tr>
+<td style="text-align: left;">FD4</td>
+<td style="text-align: left;"><strong>貸借差額の表示だけは、島の中で足し算して見せる</strong>（表示の補助）。確定の可否の判断は、保存後のサーバーの応答だけに従う</td>
+<td style="text-align: left;">要件 1（常に表示）。サーバーを往復すると、入力のたびに待ちが出る。足し算は円単位の整数どうしで、丸めを含まない（第 6.3 節）</td>
+</tr>
+<tr>
+<td style="text-align: left;">FD5</td>
+<td style="text-align: left;">下書きは<strong>サーバーに保存</strong>する（状態「下書き」の仕訳）。端末のローカル保存に別の下書きを持たない</td>
+<td style="text-align: left;">要件 2。下書きは業務の記録であり、貸借不一致でも保存できる。端末に複製を持つと二重管理になる</td>
+</tr>
+<tr>
+<td style="text-align: left;">FD6</td>
+<td style="text-align: left;">島は<strong>ビルド工程のない ES モジュール</strong>で書き、JSDoc と型検査で守る。UI フレームワーク・バンドラーは入れない</td>
+<td style="text-align: left;">要件 9。島は 1 つで、状態は 1 つの仕訳フォーム</td>
+</tr>
+<tr>
+<td style="text-align: left;">FD7</td>
+<td style="text-align: left;">画面は Thymeleaf のテンプレートと<strong>ビュー専用オブジェクト</strong>で組み立てる。テンプレートに業務の <code>if</code> を書かない</td>
+<td style="text-align: left;">UI 設計 7.1、OO ガイド</td>
+</tr>
+<tr>
+<td style="text-align: left;">FD8</td>
+<td style="text-align: left;">API の失敗は<strong>共通の形式（Problem Details）</strong>で返し、画面側は種類ごとに決まった回復動作をする</td>
+<td style="text-align: left;">要件 7。業務の言葉のメッセージはサーバーが返す</td>
+</tr>
+<tr>
+<td style="text-align: left;">FD9</td>
+<td style="text-align: left;"><strong>PWA・オフライン対応は Phase 1 では採らない</strong>。通信不良は、入力の保持と再試行で受ける</td>
+<td style="text-align: left;">要件 12</td>
+</tr>
+</tbody>
+</table>
+<p>FD4 は、case-1 の「画面では計算しない」の例外にあたります。例外を作る条件は、第 6.3 節に置きます。</p>
+<h3 id="32">3.2 検討した案<a class="headerlink" href="#32" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">観点（重み）</th>
+<th style="text-align: left;">A：全画面を複数ページ（島なし）</th>
+<th style="text-align: left;"><strong>B：複数ページ＋仕訳入力の島（採用）</strong></th>
+<th style="text-align: left;">C：全画面を SPA</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">明細行の動的追加・差額の即時表示（要件 1）（高）</td>
+<td style="text-align: left;">行の追加のたびにサーバーへ往復（行追加ボタン→再描画）。入力値の保持が煩雑で、1 日 100 件の入力に向かない</td>
+<td style="text-align: left;">ブラウザ側で自然に実現できる</td>
+<td style="text-align: left;">自然に実現できる</td>
+</tr>
+<tr>
+<td style="text-align: left;">キーボード中心の入力（要件 5）（高）</td>
+<td style="text-align: left;">再描画のたびに焦点が失われる</td>
+<td style="text-align: left;">焦点・Enter での行追加を島が制御できる</td>
+<td style="text-align: left;">良い</td>
+</tr>
+<tr>
+<td style="text-align: left;">業務ルールを複製しない（高）</td>
+<td style="text-align: left;">守りやすい</td>
+<td style="text-align: left;">表示の補助（足し算）だけ複製。判断は守れる</td>
+<td style="text-align: left;">守れるが、画面に判断を寄せたくなる誘惑が強い</td>
+</tr>
+<tr>
+<td style="text-align: left;">開発・運用の軽さ（高）</td>
+<td style="text-align: left;">最も軽い</td>
+<td style="text-align: left;">島 1 つ分だけ増える</td>
+<td style="text-align: left;">ビルド・状態管理・ルーティング・API 全面が増える</td>
+</tr>
+<tr>
+<td style="text-align: left;">テストの重さ（中）</td>
+<td style="text-align: left;">軽い</td>
+<td style="text-align: left;">島の単体テストが加わる</td>
+<td style="text-align: left;">重い</td>
+</tr>
+<tr>
+<td style="text-align: left;">開発者のスキル（中）</td>
+<td style="text-align: left;">参照資料に実績</td>
+<td style="text-align: left;">参照資料＋少量の JavaScript</td>
+<td style="text-align: left;">追加の習得が要る</td>
+</tr>
+<tr>
+<td style="text-align: left;">評価</td>
+<td style="text-align: left;">要件 1・5 に弱い</td>
+<td style="text-align: left;"><strong>要件を満たす最小の構成</strong></td>
+<td style="text-align: left;">31 名の会社に過剰（ADR-004 の方針に反する）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="33">3.3 全体の構成<a class="headerlink" href="#33" title="Permanent link">&para;</a></h3>
+<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2ZXJzaW9uPSIxLjEiIGRhdGEtZGlhZ3JhbS10eXBlPSJERVNDUklQVElPTiIgc3R5bGU9IndpZHRoOjkzMHB4O2hlaWdodDo2MzJweDtiYWNrZ3JvdW5kOiNGRkZGRkY7IiB3aWR0aD0iOTMwcHgiIGhlaWdodD0iNjMycHgiIHZpZXdCb3g9IjAgMCA5MzAgNjMyIiB6b29tQW5kUGFuPSJtYWduaWZ5IiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBjb250ZW50U3R5bGVUeXBlPSJ0ZXh0L2NzcyI+PD9wbGFudHVtbCAxLjIwMjYuMTA/PjxkZWZzLz48ZyBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgbGVuZ3RoQWRqdXN0PSJzcGFjaW5nIj48ZyBjbGFzcz0idGl0bGUiIGRhdGEtc291cmNlLWxpbmU9IjEiPjx0ZXh0IHg9IjM3Ny44ODQiIHk9IjIyLjk5NSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMTY3Ljk5OSIgZm9udC13ZWlnaHQ9IjcwMCI+44OV44Ot44Oz44OI44Ko44Oz44OJ44Gu5YWo5L2T5qeL5oiQPC90ZXh0PjwvZz48IS0tY2x1c3RlciBicm93c2VyLS0+PGcgY2xhc3M9ImNsdXN0ZXIiIGRhdGEtcXVhbGlmaWVkLW5hbWU9ImJyb3dzZXIiIGlkPSJlbnQwMDAxIiBkYXRhLXNvdXJjZS1saW5lPSIzIj48cGF0aCBkPSJNOC41LDQzLjI5NyBMMTk4LjAzNCw0My4yOTcgQTMuNzUsMy43NSAwIDAgMSAyMDAuNTM0LDQ1Ljc5NyBMMjA3LjUzNCw2NS41OTQgTDg2My41LDY1LjU5NCBBMi41LDIuNSAwIDAgMSA4NjYsNjguMDk0IEw4NjYsMzQ0Ljk4NyBBMi41LDIuNSAwIDAgMSA4NjMuNSwzNDcuNDg3IEw4LjUsMzQ3LjQ4NyBBMi41LDIuNSAwIDAgMSA2LDM0NC45ODcgTDYsNDUuNzk3IEEyLjUsMi41IDAgMCAxIDguNSw0My4yOTciIHN0eWxlPSJzdHJva2U6IzAwMDtzdHJva2Utd2lkdGg6MS41OyIgZmlsbD0ibm9uZSIvPjxsaW5lIHgxPSI2IiB5MT0iNjUuNTk0IiB4Mj0iMjA3LjUzNCIgeTI9IjY1LjU5NCIgc3R5bGU9InN0cm9rZTojMDAwO3N0cm9rZS13aWR0aDoxLjU7Ii8+PHRleHQgeD0iMTAiIHk9IjU4LjI5MiIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMTg4LjUzNCIgZm9udC13ZWlnaHQ9IjcwMCI+44OW44Op44Km44K277yIUEPjg7vjgr/jg5bjg6zjg4Pjg4jvvIk8L3RleHQ+PC9nPjwhLS1jbHVzdGVyIGlzbGFuZC0tPjxnIGNsYXNzPSJjbHVzdGVyIiBkYXRhLXF1YWxpZmllZC1uYW1lPSJicm93c2VyLmlzbGFuZCIgaWQ9ImVudDAwMDMiIGRhdGEtc291cmNlLWxpbmU9IjUiPjxwYXRoIGQ9Ik0zMi41LDg2LjI5NyBMMjQwLjAyLDg2LjI5NyBBMy43NSwzLjc1IDAgMCAxIDI0Mi41Miw4OC43OTcgTDI0OS41MiwxMDguNTk0IEw2ODMuNSwxMDguNTk0IEEyLjUsMi41IDAgMCAxIDY4NiwxMTEuMDk0IEw2ODYsMzIwLjk4NyBBMi41LDIuNSAwIDAgMSA2ODMuNSwzMjMuNDg3IEwzMi41LDMyMy40ODcgQTIuNSwyLjUgMCAwIDEgMzAsMzIwLjk4NyBMMzAsODguNzk3IEEyLjUsMi41IDAgMCAxIDMyLjUsODYuMjk3IiBzdHlsZT0ic3Ryb2tlOiMwMDA7c3Ryb2tlLXdpZHRoOjEuNTsiIGZpbGw9Im5vbmUiLz48bGluZSB4MT0iMzAiIHkxPSIxMDguNTk0IiB4Mj0iMjQ5LjUyIiB5Mj0iMTA4LjU5NCIgc3R5bGU9InN0cm9rZTojMDAwO3N0cm9rZS13aWR0aDoxLjU7Ii8+PHRleHQgeD0iMzQiIHk9IjEwMS4yOTIiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjIwNi41MiIgZm9udC13ZWlnaHQ9IjcwMCI+5LuV6Kiz5YWl5Yqb44Gu5bO277yIRVMg44Oi44K444Ol44O844Or77yJPC90ZXh0PjwvZz48IS0tY2x1c3RlciBzZXJ2ZXItLT48ZyBjbGFzcz0iY2x1c3RlciIgZGF0YS1xdWFsaWZpZWQtbmFtZT0ic2VydmVyIiBpZD0iZW50MDAwOCIgZGF0YS1zb3VyY2UtbGluZT0iMTMiPjxwYXRoIGQ9Ik0zNDIuNSwzOTYuNDg3IEw1MTkuMjExLDM5Ni40ODcgQTMuNzUsMy43NSAwIDAgMSA1MjEuNzExLDM5OC45ODcgTDUyOC43MTEsNDE4Ljc4NCBMODkwLjUsNDE4Ljc4NCBBMi41LDIuNSAwIDAgMSA4OTMsNDIxLjI4NCBMODkzLDYxNC44NzcgQTIuNSwyLjUgMCAwIDEgODkwLjUsNjE3LjM3NyBMMzQyLjUsNjE3LjM3NyBBMi41LDIuNSAwIDAgMSAzNDAsNjE0Ljg3NyBMMzQwLDM5OC45ODcgQTIuNSwyLjUgMCAwIDEgMzQyLjUsMzk2LjQ4NyIgc3R5bGU9InN0cm9rZTojMDAwO3N0cm9rZS13aWR0aDoxLjU7IiBmaWxsPSJub25lIi8+PGxpbmUgeDE9IjM0MCIgeTE9IjQxOC43ODQiIHgyPSI1MjguNzExIiB5Mj0iNDE4Ljc4NCIgc3R5bGU9InN0cm9rZTojMDAwO3N0cm9rZS13aWR0aDoxLjU7Ii8+PHRleHQgeD0iMzQ0IiB5PSI0MTEuNDgyIiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIxNzUuNzExIiBmb250LXdlaWdodD0iNzAwIj7jgrXjg7zjg5Djg7zvvIhTcHJpbmcgTVZD77yJPC90ZXh0PjwvZz48IS0tZW50aXR5IHBhZ2UtLT48ZyBjbGFzcz0iZW50aXR5IiBkYXRhLXF1YWxpZmllZC1uYW1lPSJicm93c2VyLnBhZ2UiIGlkPSJlbnQwMDAyIiBkYXRhLXNvdXJjZS1saW5lPSI0Ij48cmVjdCB4PSI3MDEuNTIiIHk9IjEyMS4yOTciIHdpZHRoPSIxNDguOTU4IiBoZWlnaHQ9IjYyLjU5NCIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiByeD0iMi41IiByeT0iMi41Ii8+PHJlY3QgeD0iODMwLjQ3OCIgeT0iMTI2LjI5NyIgd2lkdGg9IjE1IiBoZWlnaHQ9IjEwIiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiLz48cmVjdCB4PSI4MjguNDc4IiB5PSIxMjguMjk3IiB3aWR0aD0iNCIgaGVpZ2h0PSIyIiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiLz48cmVjdCB4PSI4MjguNDc4IiB5PSIxMzIuMjk3IiB3aWR0aD0iNCIgaGVpZ2h0PSIyIiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiLz48dGV4dCB4PSI3MTYuNTIiIHk9IjE1NC4yOTIiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjEwOC45NTgiPuODmuODvOOCuO+8iEhUTUzvvIk8L3RleHQ+PHRleHQgeD0iNzE2LjUyIiB5PSIxNzAuNTg5IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSI5OCI+44K144O844OQ44O844GM5o+P55S7PC90ZXh0PjwvZz48IS0tZW50aXR5IGZvcm0tLT48ZyBjbGFzcz0iZW50aXR5IiBkYXRhLXF1YWxpZmllZC1uYW1lPSJicm93c2VyLmlzbGFuZC5mb3JtIiBpZD0iZW50MDAwNCIgZGF0YS1zb3VyY2UtbGluZT0iNiI+PHJlY3QgeD0iNDYiIHk9IjI0NC44OTciIHdpZHRoPSIxMzgiIGhlaWdodD0iNjIuNTk0IiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIHJ4PSIyLjUiIHJ5PSIyLjUiLz48cmVjdCB4PSIxNjQiIHk9IjI0OS44OTciIHdpZHRoPSIxNSIgaGVpZ2h0PSIxMCIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PHJlY3QgeD0iMTYyIiB5PSIyNTEuODk3IiB3aWR0aD0iNCIgaGVpZ2h0PSIyIiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiLz48cmVjdCB4PSIxNjIiIHk9IjI1NS44OTciIHdpZHRoPSI0IiBoZWlnaHQ9IjIiIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIvPjx0ZXh0IHg9IjYxIiB5PSIyNzcuODkyIiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSI5OCI+44OV44Kp44O844Og44Gu54q25oWLPC90ZXh0Pjx0ZXh0IHg9IjYxIiB5PSIyOTQuMTg5IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSI4NS44OCI+KGVudHJ5LWZvcm0pPC90ZXh0PjwvZz48IS0tZW50aXR5IGFwaS0tPjxnIGNsYXNzPSJlbnRpdHkiIGRhdGEtcXVhbGlmaWVkLW5hbWU9ImJyb3dzZXIuaXNsYW5kLmFwaSIgaWQ9ImVudDAwMDUiIGRhdGEtc291cmNlLWxpbmU9IjciPjxyZWN0IHg9IjIxOSIgeT0iMjQ0Ljg5NyIgd2lkdGg9IjE3OS45OTkiIGhlaWdodD0iNjIuNTk0IiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIHJ4PSIyLjUiIHJ5PSIyLjUiLz48cmVjdCB4PSIzNzguOTk5IiB5PSIyNDkuODk3IiB3aWR0aD0iMTUiIGhlaWdodD0iMTAiIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIvPjxyZWN0IHg9IjM3Ni45OTkiIHk9IjI1MS44OTciIHdpZHRoPSI0IiBoZWlnaHQ9IjIiIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIvPjxyZWN0IHg9IjM3Ni45OTkiIHk9IjI1NS44OTciIHdpZHRoPSI0IiBoZWlnaHQ9IjIiIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIvPjx0ZXh0IHg9IjIzNCIgeT0iMjc3Ljg5MiIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMTM5Ljk5OSI+5L+d5a2Y44O756K65a6a44Gu5ZG844Gz5Ye644GXPC90ZXh0Pjx0ZXh0IHg9IjIzNCIgeT0iMjk0LjE4OSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iODUuNzU3Ij4oam91cm5hbC1hcGkpPC90ZXh0PjwvZz48IS0tZW50aXR5IHNjcmVlbi0tPjxnIGNsYXNzPSJlbnRpdHkiIGRhdGEtcXVhbGlmaWVkLW5hbWU9ImJyb3dzZXIuaXNsYW5kLnNjcmVlbiIgaWQ9ImVudDAwMDYiIGRhdGEtc291cmNlLWxpbmU9IjgiPjxyZWN0IHg9IjIzMy4zOCIgeT0iMTIxLjI5NyIgd2lkdGg9IjE1MS4yNDgiIGhlaWdodD0iNjIuNTk0IiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIHJ4PSIyLjUiIHJ5PSIyLjUiLz48cmVjdCB4PSIzNjQuNjI4IiB5PSIxMjYuMjk3IiB3aWR0aD0iMTUiIGhlaWdodD0iMTAiIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIvPjxyZWN0IHg9IjM2Mi42MjgiIHk9IjEyOC4yOTciIHdpZHRoPSI0IiBoZWlnaHQ9IjIiIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIvPjxyZWN0IHg9IjM2Mi42MjgiIHk9IjEzMi4yOTciIHdpZHRoPSI0IiBoZWlnaHQ9IjIiIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIvPjx0ZXh0IHg9IjI0OC4zOCIgeT0iMTU0LjI5MiIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iNzAiPueUu+mdouOBruabtOaWsDwvdGV4dD48dGV4dCB4PSIyNDguMzgiIHk9IjE3MC41ODkiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjExMS4yNDgiPihqb3VybmFsLXNjcmVlbik8L3RleHQ+PC9nPjwhLS1lbnRpdHkgcGlja2Vycy0tPjxnIGNsYXNzPSJlbnRpdHkiIGRhdGEtcXVhbGlmaWVkLW5hbWU9ImJyb3dzZXIuaXNsYW5kLnBpY2tlcnMiIGlkPSJlbnQwMDA3IiBkYXRhLXNvdXJjZS1saW5lPSI5Ij48cmVjdCB4PSI0MzQiIHk9IjI0NC44OTciIHdpZHRoPSIyMzUuOTk5IiBoZWlnaHQ9IjYyLjU5NCIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiByeD0iMi41IiByeT0iMi41Ii8+PHJlY3QgeD0iNjQ5Ljk5OSIgeT0iMjQ5Ljg5NyIgd2lkdGg9IjE1IiBoZWlnaHQ9IjEwIiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiLz48cmVjdCB4PSI2NDcuOTk5IiB5PSIyNTEuODk3IiB3aWR0aD0iNCIgaGVpZ2h0PSIyIiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiLz48cmVjdCB4PSI2NDcuOTk5IiB5PSIyNTUuODk3IiB3aWR0aD0iNCIgaGVpZ2h0PSIyIiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiLz48dGV4dCB4PSI0NDkiIHk9IjI3Ny44OTIiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjE5NS45OTkiPuWLmOWumuenkeebruODu+ijveWTgeODu+WPluW8leWFiOOBrumBuOaKnjwvdGV4dD48dGV4dCB4PSI0NDkiIHk9IjI5NC4xODkiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjYxLjE2OCI+KHBpY2tlcnMpPC90ZXh0PjwvZz48IS0tZW50aXR5IHZpZXctLT48ZyBjbGFzcz0iZW50aXR5IiBkYXRhLXF1YWxpZmllZC1uYW1lPSJzZXJ2ZXIudmlldyIgaWQ9ImVudDAwMDkiIGRhdGEtc291cmNlLWxpbmU9IjE0Ij48cmVjdCB4PSI1ODUiIHk9IjQzMS40ODciIHdpZHRoPSIyOTEuOTk5IiBoZWlnaHQ9IjYyLjU5NCIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiByeD0iMi41IiByeT0iMi41Ii8+PHJlY3QgeD0iODU2Ljk5OSIgeT0iNDM2LjQ4NyIgd2lkdGg9IjE1IiBoZWlnaHQ9IjEwIiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiLz48cmVjdCB4PSI4NTQuOTk5IiB5PSI0MzguNDg3IiB3aWR0aD0iNCIgaGVpZ2h0PSIyIiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiLz48cmVjdCB4PSI4NTQuOTk5IiB5PSI0NDIuNDg3IiB3aWR0aD0iNCIgaGVpZ2h0PSIyIiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiLz48dGV4dCB4PSI2MDAiIHk9IjQ2NC40ODIiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjEyNS45OTkiPueUu+mdouOCs+ODs+ODiOODreODvOODqeODvDwvdGV4dD48dGV4dCB4PSI2MDAiIHk9IjQ4MC43NzkiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjI1MS45OTkiPuODhuODs+ODl+ODrOODvOODiOODu+ODk+ODpeODvOWwgueUqOOCquODluOCuOOCp+OCr+ODiDwvdGV4dD48L2c+PCEtLWVudGl0eSByZXN0LS0+PGcgY2xhc3M9ImVudGl0eSIgZGF0YS1xdWFsaWZpZWQtbmFtZT0ic2VydmVyLnJlc3QiIGlkPSJlbnQwMDEwIiBkYXRhLXNvdXJjZS1saW5lPSIxNSI+PHJlY3QgeD0iMzU2IiB5PSI0MzEuNDg3IiB3aWR0aD0iMTkzLjk5OSIgaGVpZ2h0PSI2Mi41OTQiIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgcng9IjIuNSIgcnk9IjIuNSIvPjxyZWN0IHg9IjUyOS45OTkiIHk9IjQzNi40ODciIHdpZHRoPSIxNSIgaGVpZ2h0PSIxMCIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PHJlY3QgeD0iNTI3Ljk5OSIgeT0iNDM4LjQ4NyIgd2lkdGg9IjQiIGhlaWdodD0iMiIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PHJlY3QgeD0iNTI3Ljk5OSIgeT0iNDQyLjQ4NyIgd2lkdGg9IjQiIGhlaWdodD0iMiIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PHRleHQgeD0iMzcxIiB5PSI0NjQuNDgyIiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIxMjQuNTk4Ij5BUEkg44Kz44Oz44OI44Ot44O844Op44O8PC90ZXh0Pjx0ZXh0IHg9IjM3MSIgeT0iNDgwLjc3OSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMTUzLjk5OSI+5LuV6Kiz44Gu5L+d5a2Y44O756K65a6a44O76KiC5q2jPC90ZXh0PjwvZz48IS0tZW50aXR5IGFwcC0tPjxnIGNsYXNzPSJlbnRpdHkiIGRhdGEtcXVhbGlmaWVkLW5hbWU9InNlcnZlci5hcHAiIGlkPSJlbnQwMDExIiBkYXRhLXNvdXJjZS1saW5lPSIxNiI+PHJlY3QgeD0iNDc0IiB5PSI1NTUuMDc3IiB3aWR0aD0iMjc3Ljk5OSIgaGVpZ2h0PSI0Ni4yOTciIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgcng9IjIuNSIgcnk9IjIuNSIvPjxyZWN0IHg9IjczMS45OTkiIHk9IjU2MC4wNzciIHdpZHRoPSIxNSIgaGVpZ2h0PSIxMCIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PHJlY3QgeD0iNzI5Ljk5OSIgeT0iNTYyLjA3NyIgd2lkdGg9IjQiIGhlaWdodD0iMiIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PHJlY3QgeD0iNzI5Ljk5OSIgeT0iNTY2LjA3NyIgd2lkdGg9IjQiIGhlaWdodD0iMiIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PHRleHQgeD0iNDg5IiB5PSI1ODguMDcyIiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIyMzcuOTk5Ij7jgqLjg5fjg6rjgrHjg7zjgrfjg6fjg7PlsaTjg7vjg4njg6HjgqTjg7Pjg6Ljg4fjg6s8L3RleHQ+PC9nPjwhLS1saW5rIHBhZ2UgdG8gdmlldy0tPjxnIGNsYXNzPSJsaW5rIiBkYXRhLWVudGl0eS0xPSJlbnQwMDAyIiBkYXRhLWVudGl0eS0yPSJlbnQwMDA5IiBpZD0ibG5rMTIiIGRhdGEtc291cmNlLWxpbmU9IjE5IiBkYXRhLWxpbmstdHlwZT0iZGVwZW5kZW5jeSI+PHBhdGggZD0iTTc3MS41MiwxODQuMjc3IEM3NjIuOSwyNDMuMzQ3IDc0NC43OTIsMzY3LjMwOSA3MzYuMTgyLDQyNi4yNzkiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiIGZpbGw9Im5vbmUiIGlkPSJwYWdlLXRvLXZpZXciLz48cG9seWdvbiBwb2ludHM9IjczNS40Niw0MzEuMjI3LDc0MC43MTgsNDIyLjg5OSw3MzYuMTgyLDQyNi4yNzksNzMyLjgwMiw0MjEuNzQzLDczNS40Niw0MzEuMjI3IiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjx0ZXh0IHg9Ijc2My42MyIgeT0iMjgwLjc1NCIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMyIgdGV4dExlbmd0aD0iMTUxLjEzOCI+R0VUIC8gUE9TVO+8iOODleOCqeODvOODoO+8iTwvdGV4dD48L2c+PCEtLWxpbmsgc2NyZWVuIHRvIGZvcm0tLT48ZyBjbGFzcz0ibGluayIgZGF0YS1lbnRpdHktMT0iZW50MDAwNiIgZGF0YS1lbnRpdHktMj0iZW50MDAwNCIgaWQ9ImxuazEzIiBkYXRhLXNvdXJjZS1saW5lPSIyMCIgZGF0YS1saW5rLXR5cGU9ImRlcGVuZGVuY3kiPjxwYXRoIGQ9Ik0yNjAuMDUsMTg0LjI3NyBDMjMwLjY0LDIwMi43MDcgMTk3LjU3NiwyMjMuNDMxIDE2OC4xNzYsMjQxLjg2MSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIgZmlsbD0ibm9uZSIgaWQ9InNjcmVlbi10by1mb3JtIi8+PHBvbHlnb24gcG9pbnRzPSIxNjMuOTQsMjQ0LjUxNywxNzMuNjksMjQzLjEyNiwxNjguMTc2LDI0MS44NjEsMTY5LjQ0MSwyMzYuMzQ3LDE2My45NCwyNDQuNTE3IiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjwvZz48IS0tbGluayBzY3JlZW4gdG8gcGlja2Vycy0tPjxnIGNsYXNzPSJsaW5rIiBkYXRhLWVudGl0eS0xPSJlbnQwMDA2IiBkYXRhLWVudGl0eS0yPSJlbnQwMDA3IiBpZD0ibG5rMTQiIGRhdGEtc291cmNlLWxpbmU9IjIxIiBkYXRhLWxpbmstdHlwZT0iZGVwZW5kZW5jeSI+PHBhdGggZD0iTTM3MC4zMiwxODQuMjc3IEM0MDcuMTYsMjAyLjcwNyA0NDkuMzk5LDIyMy44NDkgNDg2LjIyOSwyNDIuMjc5IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7IiBmaWxsPSJub25lIiBpZD0ic2NyZWVuLXRvLXBpY2tlcnMiLz48cG9seWdvbiBwb2ludHM9IjQ5MC43LDI0NC41MTcsNDg0LjQ0MSwyMzYuOTEyLDQ4Ni4yMjksMjQyLjI3OSw0ODAuODYxLDI0NC4wNjYsNDkwLjcsMjQ0LjUxNyIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48L2c+PCEtLWxpbmsgYXBpIHRvIHJlc3QtLT48ZyBjbGFzcz0ibGluayIgZGF0YS1lbnRpdHktMT0iZW50MDAwNSIgZGF0YS1lbnRpdHktMj0iZW50MDAxMCIgaWQ9ImxuazE1IiBkYXRhLXNvdXJjZS1saW5lPSIyMiIgZGF0YS1saW5rLXR5cGU9ImRlcGVuZGVuY3kiPjxwYXRoIGQ9Ik0zMzIuNzgsMzA3LjY2NyBDMzU5LjQ2LDM0MS44NzcgMzk5LjQxNCwzOTMuMDk1IDQyNi4xMTQsNDI3LjMxNSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIgZmlsbD0ibm9uZSIgaWQ9ImFwaS10by1yZXN0Ii8+PHBvbHlnb24gcG9pbnRzPSI0MjkuMTksNDMxLjI1Nyw0MjYuODA3LDQyMS43MDEsNDI2LjExNCw0MjcuMzE1LDQyMC41LDQyNi42MjIsNDI5LjE5LDQzMS4yNTciIGZpbGw9IiMxODE4MTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PHRleHQgeD0iMzg2LjMyIiB5PSIzNzYuNTU0IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjEzIiB0ZXh0TGVuZ3RoPSI5MS4xMDIiPmZldGNo77yISlNPTu+8iTwvdGV4dD48L2c+PCEtLWxpbmsgc2NyZWVuIHRvIGFwaS0tPjxnIGNsYXNzPSJsaW5rIiBkYXRhLWVudGl0eS0xPSJlbnQwMDA2IiBkYXRhLWVudGl0eS0yPSJlbnQwMDA1IiBpZD0ibG5rMTYiIGRhdGEtc291cmNlLWxpbmU9IjIzIiBkYXRhLWxpbmstdHlwZT0iZGVwZW5kZW5jeSI+PHBhdGggZD0iTTMwOSwxODQuMjc3IEMzMDksMjAyLjcwNyAzMDksMjIxLjA4NyAzMDksMjM5LjUxNyIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIgZmlsbD0ibm9uZSIgaWQ9InNjcmVlbi10by1hcGkiLz48cG9seWdvbiBwb2ludHM9IjMwOSwyNDQuNTE3LDMxMywyMzUuNTE3LDMwOSwyMzkuNTE3LDMwNSwyMzUuNTE3LDMwOSwyNDQuNTE3IiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjwvZz48IS0tbGluayB2aWV3IHRvIGFwcC0tPjxnIGNsYXNzPSJsaW5rIiBkYXRhLWVudGl0eS0xPSJlbnQwMDA5IiBkYXRhLWVudGl0eS0yPSJlbnQwMDExIiBpZD0ibG5rMTciIGRhdGEtc291cmNlLWxpbmU9IjI0IiBkYXRhLWxpbmstdHlwZT0iZGVwZW5kZW5jeSI+PHBhdGggZD0iTTY5OS4wNyw0OTQuNDg3IEM2NzkuMjcsNTEzLjUxNyA2NTcuODkzLDUzNC4wNiA2MzkuOTUzLDU1MS4zMiIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIgZmlsbD0ibm9uZSIgaWQ9InZpZXctdG8tYXBwIi8+PHBvbHlnb24gcG9pbnRzPSI2MzYuMzUsNTU0Ljc4Nyw2NDUuNjA5LDU1MS40Myw2MzkuOTUzLDU1MS4zMiw2NDAuMDYyLDU0NS42NjQsNjM2LjM1LDU1NC43ODciIGZpbGw9IiMxODE4MTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PC9nPjwhLS1saW5rIHJlc3QgdG8gYXBwLS0+PGcgY2xhc3M9ImxpbmsiIGRhdGEtZW50aXR5LTE9ImVudDAwMTAiIGRhdGEtZW50aXR5LTI9ImVudDAwMTEiIGlkPSJsbmsxOCIgZGF0YS1zb3VyY2UtbGluZT0iMjUiIGRhdGEtbGluay10eXBlPSJkZXBlbmRlbmN5Ij48cGF0aCBkPSJNNDk2LjMsNDk0LjQ4NyBDNTIzLjA0LDUxMy40NDcgNTUyLjcwMSw1MzQuNDc1IDU3Ny4wMTEsNTUxLjcxNSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIgZmlsbD0ibm9uZSIgaWQ9InJlc3QtdG8tYXBwIi8+PHBvbHlnb24gcG9pbnRzPSI1ODEuMDksNTU0LjYwNyw1NzYuMDYzLDU0Ni4xMzgsNTc3LjAxMSw1NTEuNzE1LDU3MS40MzUsNTUyLjY2Myw1ODEuMDksNTU0LjYwNyIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48L2c+PD9wbGFudHVtbC1zcmMgVEw5VEpuRDE1N3NWTnA3WElIeVF0dHFtQ09KdTRQNGNSTm1mRmducm1QTXd0VW5NWTM0LVQyUUxWZldLS2JlODNLT0JzMExqWExJSHEyTnljRGxQWElWLVdkVGNqaDRYQ0tzUVVzVmxGVVZDRUxFbTJaY0owY3kyeG00VjAyeTN5ckxIV005VmJGcEhVSUZpcmlCbzZZNkVhTHFvNWFxdzFSbTVfMDNPRHMwZHJxNHZFR3J5MkVuMjdWeTBwWDdiRWdYQ0tTRVpCenB5WWNVd3ozdDkwRHk2N1cweG5QTTd3VGFkRTM5bDBfaWozX2NRXzJ6LTJrbHJRNkZ1TjZ1d0lGTUZTWkhpTmxlM0tUZU5yUk9LRGYzNENvYkt0YTU0dUZpQXZWa09ybDlvWGxySWlwUTE3UVlsTnQwbmdmdzRmVGd5VlNrcTItd3huNEJVVk5EUnFTY0FQNE9ORXdBdFhUVTlFY1VZbG9zUHJiN05HQW9VR040SnJyeGR0eGdzYUtpT1pnTnRpMjBQcjdvcnF5N2ZpRnFoUjFyRHA3YlBycEhqRlFmaGFYNnJCU0lFa2tqSGt1ektieGxkZWI3NEdqSFI4Y1lBS1hjMWhlZ2RPVktwMFpiTVRpYnFGT3FHRC1HM19ZUlljRjBHTkthdmhjS2xxamJkcXNDdEM4MWJkSzRpYjB0WWg2TmVXU29JMXZXNV93WUVEck1BV1ZlLTFEeEd4ZWVaNWN0dW0wdmJwNld2d21CeFlKREFzQjliaGYzQ19VR1otWHppZEh6VXhBUjNVNy1WWFJyVDFVRVFOVzRaT25xYnVYM09pTmVuVnUxdDRMR1N4b2IxNVUxVldVcWY2Zm5TblRwWkExcGoydmdJSURuSmVrWFQtYzBjSlVfR3Y1bWdaVVBDRldVcVgtWENyQlh3MEhGenM2bkNNRkxJN0M4amM4TmlBcUh3ZDlmeFVXRDFsV0w1Z1hrN2c5TXUtR2kwPz48L2c+PC9zdmc+" class="uml" alt="uml diagram" title="" /></p>
+<p>画面コントローラー（HTML を返す）と API コントローラー（JSON を返す）は、どちらもプレゼンテーション層に置き、更新と判断はアプリケーション層とドメインに任せます（<a href="../architecture_backend/">バックエンドアーキテクチャ</a>）。</p>
+<h2 id="4">4. 画面ごとの方式<a class="headerlink" href="#4" title="Permanent link">&para;</a></h2>
+<p>画面の ID と範囲は <a href="../ui_design/">UI 設計</a> 第 4 章に従います。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">ID</th>
+<th style="text-align: left;">画面</th>
+<th style="text-align: left;">方式</th>
+<th style="text-align: left;">理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">S-01</td>
+<td style="text-align: left;">ログイン</td>
+<td style="text-align: left;">ページ（フォーム送信）</td>
+<td style="text-align: left;">単純。JavaScript なしで動く</td>
+</tr>
+<tr>
+<td style="text-align: left;">S-02</td>
+<td style="text-align: left;">仕訳入力（決算整理・訂正を含む）</td>
+<td style="text-align: left;"><strong>島</strong>（ページに島を載せる）。画面の 1 行は仕訳貸借明細（借方または貸方の片側）1 件。決算月の決算整理は、S-07・S-06 から区分「決算整理」で開く</td>
+<td style="text-align: left;">要件 1・5・6・7</td>
+</tr>
+<tr>
+<td style="text-align: left;">S-03</td>
+<td style="text-align: left;">仕訳一覧</td>
+<td style="text-align: left;">ページ。GET の絞り込み。確定・一括確定・訂正の起点は、フォームの POST</td>
+<td style="text-align: left;">検索・照会が中心。一括確定は結果（確定できなかった仕訳と理由）を次のページで示す</td>
+</tr>
+<tr>
+<td style="text-align: left;">S-04</td>
+<td style="text-align: left;">仕訳データ取込</td>
+<td style="text-align: left;">ページ（ファイル選択→検証結果→取り込みの実行→結果）。段階ごとのページ。行は伝票番号でまとめて 1 つの仕訳にし、行ごとに税区分を持つ</td>
+<td style="text-align: left;">誤りの行を確認してから実行する。<strong>1 件でも誤りがあれば全件を拒否する</strong>（US-13。レビュー H1・H10）</td>
+</tr>
+<tr>
+<td style="text-align: left;">S-05</td>
+<td style="text-align: left;">総勘定元帳</td>
+<td style="text-align: left;">ページ（GET の絞り込み）。仕訳の明細へのリンク</td>
+<td style="text-align: left;">参照のみ。出力は GET のダウンロード</td>
+</tr>
+<tr>
+<td style="text-align: left;">S-06</td>
+<td style="text-align: left;">合計残高試算表</td>
+<td style="text-align: left;">ページ（GET の絞り込み）。科目から元帳へのリンク</td>
+<td style="text-align: left;">参照のみ</td>
+</tr>
+<tr>
+<td style="text-align: left;">S-07</td>
+<td style="text-align: left;">月次締め</td>
+<td style="text-align: left;">ページ。申請・取り下げ・承認・差し戻しは POST。差し戻しは理由が必須。当月に記帳した訂正（元の仕訳の期間・金額・理由）と決算整理の一覧、「決算整理仕訳を入力する」の入口を持つ</td>
+<td style="text-align: left;">PC・タブレット。承認前に財務諸表を同じ画面で確かめる（レビュー H8・H15）</td>
+</tr>
+<tr>
+<td style="text-align: left;">S-08</td>
+<td style="text-align: left;">財務諸表</td>
+<td style="text-align: left;">ページ（GET の絞り込み）。CSV は GET のダウンロード</td>
+<td style="text-align: left;">PC・タブレット。集計はサーバー</td>
+</tr>
+<tr>
+<td style="text-align: left;">S-09</td>
+<td style="text-align: left;">勘定科目</td>
+<td style="text-align: left;">ページ（一覧とフォーム）。区分・費用の区分・表示順</td>
+<td style="text-align: left;">PC。使用中の科目は削除できない旨を、ビュー専用オブジェクトが表示</td>
+</tr>
+<tr>
+<td style="text-align: left;">S-10</td>
+<td style="text-align: left;">会計期間</td>
+<td style="text-align: left;">ページ（フォーム）。年度の開始日から 12 の期間を作る</td>
+<td style="text-align: left;">PC。管理部門の責任者</td>
+</tr>
+<tr>
+<td style="text-align: left;">S-11</td>
+<td style="text-align: left;">製品</td>
+<td style="text-align: left;">ページ（一覧とフォーム）。製品系列を含む</td>
+<td style="text-align: left;">PC</td>
+</tr>
+<tr>
+<td style="text-align: left;">S-12</td>
+<td style="text-align: left;">取引先</td>
+<td style="text-align: left;">ページ（一覧とフォーム）</td>
+<td style="text-align: left;">PC</td>
+</tr>
+<tr>
+<td style="text-align: left;">S-13</td>
+<td style="text-align: left;">期首残高</td>
+<td style="text-align: left;">ページ（科目別の残高表のフォーム）。取引先必須の科目（売掛金・買掛金など）は、取引先別の内訳を入力する。貸借が一致しなければ登録できない。最初の期間が締め済になる前は、全件取り消して登録し直すフォームの POST</td>
+<td style="text-align: left;">PC。科目の一覧を行にした表で、島は使わない。取引先別の内訳の行は、「内訳を追加」の POST と再描画で足す（行数は少ない見込み。入力が重いと分かったら見直す。レビュー H11）</td>
+</tr>
+<tr>
+<td style="text-align: left;">S-14</td>
+<td style="text-align: left;">利用者・権限</td>
+<td style="text-align: left;">ページ（フォーム）。登録・役割変更・無効化</td>
+<td style="text-align: left;">PC</td>
+</tr>
+<tr>
+<td style="text-align: left;">S-15</td>
+<td style="text-align: left;">監査ログ</td>
+<td style="text-align: left;">ページ（GET の絞り込み）。照会専用。CSV は GET のダウンロード（責任者のみ。社長は照会だけで、CSV のボタンを出さない）</td>
+<td style="text-align: left;">PC。責任者と社長（照会のみ。レビュー H12）</td>
+</tr>
+</tbody>
+</table>
+<p>S-13 は S-02 と似て見えますが、行が「科目の一覧」（と取引先別の内訳）で固定的なため、島を使いません。仕訳の形（貸借・科目・金額）で期首残高を入れる案は、UI 設計で確定します（未決事項 3）。</p>
+<h3 id="41-url">4.1 URL とフォームの規約<a class="headerlink" href="#41-url" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">項目</th>
+<th style="text-align: left;">方針</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">URL</td>
+<td style="text-align: left;">業務の用語で、画面の URL と API の URL を揃える（<code>/journals</code>、<code>/accounts</code>）。API は <code>/api/v1/...</code>、画面は <code>/...</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">参照</td>
+<td style="text-align: left;">GET。絞り込み条件は検索パラメーターに入れ、ブックマーク・再読み込みで同じ結果が出る</td>
+</tr>
+<tr>
+<td style="text-align: left;">更新</td>
+<td style="text-align: left;">フォームの POST。成功したらリダイレクトして GET（二重送信と再読み込みの事故を防ぐ）</td>
+</tr>
+<tr>
+<td style="text-align: left;">入力エラー</td>
+<td style="text-align: left;">同じ画面を再描画し、入力値を残して、入力欄の近くにメッセージを出す</td>
+</tr>
+<tr>
+<td style="text-align: left;">確認</td>
+<td style="text-align: left;">確定済みの扱いを変える操作（一括確定、取り込みの実行、締めの申請・承認・差し戻し、利用者の無効化）の確認は、標準の <code>&lt;dialog&gt;</code> を使う。影響を 1 行で示し、「戻る」を既定にする</td>
+</tr>
+<tr>
+<td style="text-align: left;">識別子</td>
+<td style="text-align: left;">確定した仕訳は、仕訳番号（年度ごとの連番）で指す。下書きは内部の識別子で指す（番号は確定時に付く。UC-07）</td>
+</tr>
+</tbody>
+</table>
+<p>画面の URL は次のとおりです。URL と必要な操作の対応は 1 か所で定義し、定義にない URL は拒否します。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">画面</th>
+<th style="text-align: left;">URL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">仕訳入力、仕訳の複製</td>
+<td style="text-align: left;"><code>/journals/new</code>、<code>/journals/new?copyFrom={仕訳番号}</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">下書きの編集、仕訳の詳細</td>
+<td style="text-align: left;"><code>/journals/{ID}/edit</code>、<code>/journals/{ID}</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">仕訳の訂正</td>
+<td style="text-align: left;"><code>/journals/{仕訳番号}/correction</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">仕訳一覧</td>
+<td style="text-align: left;"><code>/journals</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">仕訳データ取込</td>
+<td style="text-align: left;"><code>/imports</code>、<code>/imports/{ID}</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">総勘定元帳、試算表</td>
+<td style="text-align: left;"><code>/ledger</code>、<code>/trial-balance</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">月次締め</td>
+<td style="text-align: left;"><code>/closing</code>、<code>/closing/{年度}/{月}</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">財務諸表</td>
+<td style="text-align: left;"><code>/financial-statements</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">マスタ</td>
+<td style="text-align: left;"><code>/accounts</code>、<code>/fiscal-periods</code>、<code>/products</code>、<code>/partners</code>、<code>/opening-balances</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">利用者・権限、監査ログ</td>
+<td style="text-align: left;"><code>/users</code>、<code>/audit-logs</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>/</code> は、ログイン後に、利用者の役割別のホームへ転送します（社長：承認待ちの月を最上部／経理担当者：自分の下書きの件数・差し戻しと理由・今月の締めの条件／税理士：照会の入口。内容は <a href="../ui_design/">UI 設計</a> 5.1.1）。ホームは、ビュー専用オブジェクトが役割ごとに既存の画面の入口を並べるページで、島は使いません。</p>
+<p><strong>通知とログイン後の戻り先（レビュー H15）</strong>：ヘッダーの通知の印（未読の件数）は、レイアウトの共通部品がページの描画のたびにサーバーから取得して描く（ポーリングや push を使わない。画面を開き直すと更新される）。通知のメールに入れるリンク（<code>/closing/{年度}/{月}</code> など）を未ログインで開いたら、ログインへ転送し、<strong>成功後に元の URL へ戻す</strong>。戻り先はサイト内の相対パスだけを受け付け、外部の URL・<code>//</code> 始まり・スキームつきの値は無視してホームへ転送する（オープンリダイレクトを防ぐ）。戻り先の画面を開く権限がなければ、ホームへ転送して理由を示す。</p>
+<h2 id="5">5. 画面の組み立て（サーバー側）<a class="headerlink" href="#5" title="Permanent link">&para;</a></h2>
+<h3 id="51">5.1 テンプレートとビュー専用オブジェクト<a class="headerlink" href="#51" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>src/main/resources/templates/
+  layout/        共通の枠（ヘッダー、サイドメニュー、タブレットの上部メニュー）
+  fragments/     共通部品（金額表示、状態の印、確認ダイアログ、エラー表示、空の表示、貸借差額の表示）
+  &lt;パッケージ名&gt;/ 画面ごとのテンプレート（journal、ledger、closing、master ...）
+</code></pre></div>
+<ul>
+<li>テンプレートは「表示する」だけにし、<code>if</code> で状態や区分を見分けない。表示する文言と、押せるかどうかは、<strong>ビュー専用オブジェクト</strong>が持つ（UI 設計 7.1）。ビュー専用オブジェクトは、ドメインオブジェクトの判断（仕訳の確定可否、会計期間の状態、役割）を呼んで作る。</li>
+<li>ビュー専用オブジェクトを置くのは、複数のドメインオブジェクトを組み合わせる画面に限る（例：月次締め画面の「期間の状態＋未確定の仕訳の一覧＋財務諸表」）。1 つのドメインオブジェクトで足りるなら、それを直接読む（過剰な変換層を作らない）。</li>
+<li>共通部品は、テンプレートの部品（fragment）として 1 か所に置き、金額の書式（桁区切り、右寄せ、等幅数字）・訂正済み仕訳の表示・状態の印（色と文字の両方）を統一する。</li>
+<li>権限による表示は、ビュー専用オブジェクトに役割の判断を問い合わせて決める。<strong>表示しないだけでは認可にならない</strong>ので、サーバー側の認可を必ず別に行う（US-25）。</li>
+</ul>
+<h3 id="52">5.2 配信物<a class="headerlink" href="#52" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">項目</th>
+<th style="text-align: left;">方針</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">見た目</td>
+<td style="text-align: left;">Bootstrap の CSS（WebJars）と、本システムの小さな CSS。<strong>Bootstrap の JavaScript は使わない</strong>（確認は <code>&lt;dialog&gt;</code>、開閉は標準機能）</td>
+</tr>
+<tr>
+<td style="text-align: left;">JavaScript</td>
+<td style="text-align: left;">島と部品の ES モジュール（外部ファイルだけ。インラインのスクリプトは書かない。第 10 章の CSP）</td>
+</tr>
+<tr>
+<td style="text-align: left;">静的ファイルの更新</td>
+<td style="text-align: left;">ファイル名の版（ハッシュ）で配信し、更新時に確実に取り直す。長期キャッシュを付ける</td>
+</tr>
+<tr>
+<td style="text-align: left;">文字</td>
+<td style="text-align: left;">端末の標準フォントを使う。Web フォントは配信しない。<strong>金額の桁がそろう等幅の数字</strong>（<code>font-variant-numeric: tabular-nums</code>）を使う</td>
+</tr>
+<tr>
+<td style="text-align: left;">圧縮</td>
+<td style="text-align: left;">HTML・CSS・JavaScript・JSON を圧縮して返す</td>
+</tr>
+<tr>
+<td style="text-align: left;">印刷</td>
+<td style="text-align: left;">元帳・試算表・財務諸表は、印刷用のスタイル（メニューを隠し、表を用紙の幅に収める）を持つ。PDF の生成方式は<a href="../tech_stack/">技術スタック</a>に従う（未決事項 4）</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6">6. 仕訳入力の島<a class="headerlink" href="#6" title="Permanent link">&para;</a></h2>
+<p>仕訳入力（S-02）は、1 日 30〜100 件を、少ない手数で、貸借の間違いにその場で気づきながら入力する画面です。島はこの画面のためだけに作ります。</p>
+<h3 id="61">6.1 島が持つもの・持たないもの<a class="headerlink" href="#61" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">持つ</th>
+<th style="text-align: left;">持たない（サーバーに任せる）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">フォームの状態（日付、摘要、明細行の並び：貸借・勘定科目・金額・税区分・製品・取引先、訂正の理由、保存要求 ID、版）</td>
+<td style="text-align: left;">確定できるか・できない理由の判断</td>
+</tr>
+<tr>
+<td style="text-align: left;">画面の一時状態（選択中の行、候補の表示、確認の表示）</td>
+<td style="text-align: left;">日付が記帳できる期間かの判断（記帳可能期間条件）</td>
+</tr>
+<tr>
+<td style="text-align: left;">通信の状態（保存中、確定中、結果不明、失敗）</td>
+<td style="text-align: left;">勘定科目が有効か・製品を選べるか・取引先が必須かの判断（科目の属性は応答から読む）</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>表示の補助</strong>：借方の合計・貸方の合計・差額（入力した金額の足し算の事実。「差額 ○○ 円」）</td>
+<td style="text-align: left;">仕訳番号の採番、確定の可否と「確定できる／できない」の文言、確定ボタンの無効化、訂正の可否、残高への反映、消費税額の計算、税区分の既定の決定、起票日の期間の状態の判断</td>
+</tr>
+</tbody>
+</table>
+<p><strong>ブラウザ側のコードに、確定可否・期間の判断・科目ごとの入力規則の判断を書きません。</strong> 判断を足したくなったら、ドメインオブジェクトとサーバーの応答に足します（OO ガイド：判断はデータと一緒に置く）。</p>
+<p>画面の 1 行は、仕訳貸借明細（借方または貸方の片側）1 件です。ドメインモデルの「仕訳明細」（1 行に借方・貸方 1 件ずつ）とは、画面では 2 行に分かれて見える点が違います（対応は <a href="../ui_design/">UI 設計</a> 6.1）。島の行の型・API の明細は、片側 1 件で持ちます。</p>
+<p>科目ごとに「製品を選べるか」「取引先が必須か」が変わります（US-09）。島は、科目の一覧と一緒に<strong>サーバーが返した属性</strong>（<code>productSelectable</code>、<code>partnerRequired</code> のような項目）を読み、欄の有効・必須の印を切り替えます。属性の値を決めるのはドメイン（勘定科目）で、島は表示を切り替えるだけです。保存時にサーバーが改めて検証します。この属性の持ち方は、<a href="../data-model/">データモデル</a>と<a href="../domain-model/">ドメインモデル</a>で決めます（引継ぎ FE-H2）。</p>
+<h3 id="62">6.2 フォームの操作（キーボード中心）<a class="headerlink" href="#62" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">操作</th>
+<th style="text-align: left;">ふるまい</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">行の追加</td>
+<td style="text-align: left;">最終行の金額欄で Enter、または「行を追加」。追加した行の貸借欄に焦点を移す</td>
+</tr>
+<tr>
+<td style="text-align: left;">行の削除</td>
+<td style="text-align: left;">行ごとの削除ボタン。確認なし（保存前で、すぐ加え直せる）。2 行未満になったら保存できない旨は、サーバーが保存時に返す</td>
+</tr>
+<tr>
+<td style="text-align: left;">貸借の既定</td>
+<td style="text-align: left;">新しい行の貸借は、差額を打ち消す側（差額が貸方超過なら借方）を既定にする。<strong>既定値の提案</strong>であり、判断ではない</td>
+</tr>
+<tr>
+<td style="text-align: left;">差額を入れる</td>
+<td style="text-align: left;">「差額を入れる」で、差額を新しい行（または選択中の行）の金額欄に入れる。1 日 100 件の入力の手数を減らす</td>
+</tr>
+<tr>
+<td style="text-align: left;">勘定科目の選択</td>
+<td style="text-align: left;">コードまたは名称の一部を打つと候補を絞る（第 6.7 節）。無効な科目は候補に出さない</td>
+</tr>
+<tr>
+<td style="text-align: left;">製品・取引先</td>
+<td style="text-align: left;">科目の属性に応じて、欄を有効にする。製品は任意（選ばなければ共通費。UI に注記を出す）、取引先は科目が必須とする場合に必須の印</td>
+</tr>
+<tr>
+<td style="text-align: left;">税区分</td>
+<td style="text-align: left;">勘定科目・製品を選んだとき、サーバーが返した<strong>既定の税区分</strong>（科目・製品の一覧の属性）を初期値として入れる（製品の既定を優先）。入れるだけで、判断や計算ではない。利用者が選び直せる。選択肢は 1 つの一覧（<a href="../ui_design/">UI 設計</a> 6.1.1）を埋め込む</td>
+</tr>
+<tr>
+<td style="text-align: left;">消費税の行を作る</td>
+<td style="text-align: left;">「消費税の行を作る」で、課税の明細の金額と税区分を<strong>サーバーに渡し</strong>、仮受・仮払消費税の行の候補を受け取って末尾に足す（<code>POST /api/v1/journals/consumption-tax-lines</code>。本体金額×税率と端数処理はサーバー）。島は呼び出しと行の追加だけ。足した行は、利用者が編集できる</td>
+</tr>
+<tr>
+<td style="text-align: left;">起票日の期間の状態</td>
+<td style="text-align: left;">起票日を変えるたびに、サーバーへ期間の状態を問い合わせ（<code>GET /api/v1/fiscal-periods/status?date=</code>）、日付欄の近くに表示する。応答が遅れたら「確認中」。表示は参考で、保存の応答が最終（締め申請中・締め済の期間の日付は、下書きとしても保存を拒否される。レビュー H4）</td>
+</tr>
+<tr>
+<td style="text-align: left;">金額</td>
+<td style="text-align: left;">円単位の整数のみ。桁区切りは表示だけで、入力値は数字だけにする。0 以下や未入力は、保存時にサーバーが指摘し、該当の行を示す</td>
+</tr>
+<tr>
+<td style="text-align: left;">保存</td>
+<td style="text-align: left;">「保存（下書き）」。差額があっても保存できる。成功すると、応答の確定可否と理由を表示する。締め申請中・締め済の期間を起票日とする下書きは保存できない（422。理由を日付欄の近くに表示）</td>
+</tr>
+<tr>
+<td style="text-align: left;">確定</td>
+<td style="text-align: left;">「保存して確定」または保存済みの下書きの「確定」。保存の前は「保存すると確定できるかを確かめます」と表示し、「確定できます」とは出さない。確定できない場合の無効化と理由は、<strong>保存の応答の後に</strong>、応答の確定可否と理由を表示する</td>
+</tr>
+<tr>
+<td style="text-align: left;">複製</td>
+<td style="text-align: left;"><code>?copyFrom=</code> で、既存の仕訳の内容を新しい下書きの初期値にする（US-08）。日付は空にする</td>
+</tr>
+<tr>
+<td style="text-align: left;">離脱の警告</td>
+<td style="text-align: left;">未保存の変更があるときに画面を離れようとしたら、標準の確認を出す</td>
+</tr>
+</tbody>
+</table>
+<h3 id="63">6.3 「差額をその場で見せる」と「画面で計算しない」<a class="headerlink" href="#63" title="Permanent link">&para;</a></h3>
+<p>要件は「入力の間、借方の合計・貸方の合計・差額が常に表示される」（US-08）と、「業務の判断は画面に複製しない」（ADR-004）の両方を求めています。次のとおり分けて両立させます。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">目標</th>
+<th style="text-align: left;">方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">入力のたびに合計・差額を見せる（反応は 100ms 以内。仮）</td>
+<td style="text-align: left;"><strong>島の中で、入力した金額を足し算して表示する</strong>。金額は円単位の整数で、足し算以外の計算（税、丸め、換算）をしない。整数で扱い、浮動小数点の誤差を持ち込まない</td>
+</tr>
+<tr>
+<td style="text-align: left;">貸借が一致しているかの<strong>判断</strong>（確定できるか）</td>
+<td style="text-align: left;">島は「差額 ○○ 円」の事実だけを示し、「確定できる」「確定できない」「一致」の語で確定の可否を示さない。確定の可否・確定ボタンの無効化・理由は、<strong>保存の応答</strong>（サーバーの評価）の後に限り表示する（<a href="../ui_design/">UI 設計</a> 6.1 のワイヤーフレームも、保存前は「保存すると確定できるかを確かめます」）</td>
+</tr>
+<tr>
+<td style="text-align: left;">表示と判断のずれを防ぐ</td>
+<td style="text-align: left;">保存の応答に、サーバーが数えた借方合計・貸方合計・差額を含める。島の表示と異なれば、<strong>サーバーの値で上書き</strong>し、E2E テストで検知する</td>
+</tr>
+<tr>
+<td style="text-align: left;">税額</td>
+<td style="text-align: left;">島は計算しない。消費税の行は、「消費税の行を作る」でサーバーが作る<strong>候補</strong>を足すか、利用者が仮受・仮払消費税の明細として入力する（未決事項 2 の仮定。<a href="../../requirements/requirements_definition/">要件定義書</a>）</td>
+</tr>
+<tr>
+<td style="text-align: left;">外貨・小数</td>
+<td style="text-align: left;">Phase 1 は円のみ（仮定。未決事項 6）。入れる場合は、金額の型と丸めをサーバーに寄せる</td>
+</tr>
+</tbody>
+</table>
+<p>この例外を許す条件は、(1) 足し算だけであること、(2) 判断（確定可否）を含めないこと、(3) サーバーの値で上書きできること、の 3 つです。これを破る変更（たとえば、島で「確定する」の可否を決める）は、ADR で判断し直します。</p>
+<h3 id="64">6.4 保存と確定の流れ<a class="headerlink" href="#64" title="Permanent link">&para;</a></h3>
+<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2ZXJzaW9uPSIxLjEiIGRhdGEtZGlhZ3JhbS10eXBlPSJTRVFVRU5DRSIgc3R5bGU9IndpZHRoOjExNTlweDtoZWlnaHQ6NzM3cHg7YmFja2dyb3VuZDojRkZGRkZGOyIgd2lkdGg9IjExNTlweCIgaGVpZ2h0PSI3MzdweCIgdmlld0JveD0iMCAwIDExNTkgNzM3IiB6b29tQW5kUGFuPSJtYWduaWZ5IiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBjb250ZW50U3R5bGVUeXBlPSJ0ZXh0L2NzcyI+PD9wbGFudHVtbCAxLjIwMjYuMTA/PjxkZWZzLz48ZyBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgbGVuZ3RoQWRqdXN0PSJzcGFjaW5nIj48ZyBjbGFzcz0idGl0bGUiIGRhdGEtc291cmNlLWxpbmU9IjEiPjx0ZXh0IHg9IjUwOC45ODMiIHk9IjI3Ljk5NSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMTM5Ljk5OSIgZm9udC13ZWlnaHQ9IjcwMCI+5LuV6Kiz5YWl5Yqb77ya5L+d5a2Y44Go56K65a6aPC90ZXh0PjwvZz48ZyBjbGFzcz0icGFydGljaXBhbnQtbGlmZWxpbmUiIGRhdGEtcXVhbGlmaWVkLW5hbWU9Ii4uLi4uIiBkYXRhLWVudGl0eS11aWQ9InBhcnQxIiBpZD0icGFydDEtbGlmZWxpbmUiIGRhdGEtc291cmNlLWxpbmU9IjMiPjxnPjx0aXRsZT4uLi4uLjwvdGl0bGU+PHJlY3QgeD0iNDQuNSIgeT0iMTIzLjU5NCIgd2lkdGg9IjgiIGhlaWdodD0iNTI2LjI1OCIgZmlsbD0iIzAwMCIgZmlsbC1vcGFjaXR5PSIwIi8+PGxpbmUgeDE9IjQ4IiB5MT0iMTIzLjU5NCIgeDI9IjQ4IiB5Mj0iNjQ5Ljg1MiIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7c3Ryb2tlLWRhc2hhcnJheTo1LDU7Ii8+PC9nPjwvZz48ZyBjbGFzcz0icGFydGljaXBhbnQtbGlmZWxpbmUiIGRhdGEtcXVhbGlmaWVkLW5hbWU9InVpIiBkYXRhLWVudGl0eS11aWQ9InBhcnQyIiBpZD0icGFydDItbGlmZWxpbmUiIGRhdGEtc291cmNlLWxpbmU9IjQiPjxnPjx0aXRsZT4uPC90aXRsZT48cmVjdCB4PSIyODkuNSIgeT0iMTIzLjU5NCIgd2lkdGg9IjgiIGhlaWdodD0iNTI2LjI1OCIgZmlsbD0iIzAwMCIgZmlsbC1vcGFjaXR5PSIwIi8+PGxpbmUgeDE9IjI5MyIgeTE9IjEyMy41OTQiIHgyPSIyOTMiIHkyPSI2NDkuODUyIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTtzdHJva2UtZGFzaGFycmF5OjUsNTsiLz48L2c+PC9nPjxnIGNsYXNzPSJwYXJ0aWNpcGFudC1saWZlbGluZSIgZGF0YS1xdWFsaWZpZWQtbmFtZT0iZm9ybSIgZGF0YS1lbnRpdHktdWlkPSJwYXJ0MyIgaWQ9InBhcnQzLWxpZmVsaW5lIiBkYXRhLXNvdXJjZS1saW5lPSI1Ij48Zz48dGl0bGU+Li4uLi4uLjwvdGl0bGU+PHJlY3QgeD0iNTYwLjUiIHk9IjEyMy41OTQiIHdpZHRoPSI4IiBoZWlnaHQ9IjUyNi4yNTgiIGZpbGw9IiMwMDAiIGZpbGwtb3BhY2l0eT0iMCIvPjxsaW5lIHgxPSI1NjQiIHkxPSIxMjMuNTk0IiB4Mj0iNTY0IiB5Mj0iNjQ5Ljg1MiIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7c3Ryb2tlLWRhc2hhcnJheTo1LDU7Ii8+PC9nPjwvZz48ZyBjbGFzcz0icGFydGljaXBhbnQtbGlmZWxpbmUiIGRhdGEtcXVhbGlmaWVkLW5hbWU9ImFwaSIgZGF0YS1lbnRpdHktdWlkPSJwYXJ0NCIgaWQ9InBhcnQ0LWxpZmVsaW5lIiBkYXRhLXNvdXJjZS1saW5lPSI2Ij48Zz48dGl0bGU+Li4uLi48L3RpdGxlPjxyZWN0IHg9IjY4Ny4zOTUiIHk9IjEyMy41OTQiIHdpZHRoPSI4IiBoZWlnaHQ9IjUyNi4yNTgiIGZpbGw9IiMwMDAiIGZpbGwtb3BhY2l0eT0iMCIvPjxsaW5lIHgxPSI2OTAuODk1IiB5MT0iMTIzLjU5NCIgeDI9IjY5MC44OTUiIHkyPSI2NDkuODUyIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTtzdHJva2UtZGFzaGFycmF5OjUsNTsiLz48L2c+PC9nPjxnIGNsYXNzPSJwYXJ0aWNpcGFudC1saWZlbGluZSIgZGF0YS1xdWFsaWZpZWQtbmFtZT0ic3J2IiBkYXRhLWVudGl0eS11aWQ9InBhcnQ1IiBpZD0icGFydDUtbGlmZWxpbmUiIGRhdGEtc291cmNlLWxpbmU9IjciPjxnPjx0aXRsZT4uLi4uPC90aXRsZT48cmVjdCB4PSIxMTEwLjQ2NiIgeT0iMTIzLjU5NCIgd2lkdGg9IjgiIGhlaWdodD0iNTI2LjI1OCIgZmlsbD0iIzAwMCIgZmlsbC1vcGFjaXR5PSIwIi8+PGxpbmUgeDE9IjExMTMuOTY2IiB5MT0iMTIzLjU5NCIgeDI9IjExMTMuOTY2IiB5Mj0iNjQ5Ljg1MiIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7c3Ryb2tlLWRhc2hhcnJheTo1LDU7Ii8+PC9nPjwvZz48ZyBjbGFzcz0icGFydGljaXBhbnQgcGFydGljaXBhbnQtaGVhZCIgZGF0YS1xdWFsaWZpZWQtbmFtZT0iLi4uLi4iIGRhdGEtZW50aXR5LXVpZD0icGFydDEiIGlkPSJwYXJ0MS1oZWFkIiBkYXRhLXNvdXJjZS1saW5lPSIzIj48dGV4dCB4PSIxMCIgeT0iMTIwLjI5MiIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iNzAiPue1jOeQhuaLheW9k+iAhTwvdGV4dD48ZWxsaXBzZSBjeD0iNDgiIGN5PSI1NS43OTciIHJ4PSI4IiByeT0iOCIgZmlsbD0iI0UyRTJGMCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PHBhdGggZD0iTTQ4LDYzLjc5NyBMNDgsOTAuNzk3IE0zNSw3MS43OTcgTDYxLDcxLjc5NyBNNDgsOTAuNzk3IEwzNSwxMDUuNzk3IE00OCw5MC43OTcgTDYxLDEwNS43OTciIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgZmlsbD0ibm9uZSIvPjwvZz48ZyBjbGFzcz0icGFydGljaXBhbnQgcGFydGljaXBhbnQtaGVhZCIgZGF0YS1xdWFsaWZpZWQtbmFtZT0idWkiIGRhdGEtZW50aXR5LXVpZD0icGFydDIiIGlkPSJwYXJ0Mi1oZWFkIiBkYXRhLXNvdXJjZS1saW5lPSI0Ij48cmVjdCB4PSIyMjEuODM4IiB5PSI3NiIgd2lkdGg9IjE0Mi4zMjQiIGhlaWdodD0iNDYuNTk0IiBmaWxsPSIjRTJFMkYwIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIHJ4PSIyLjUiIHJ5PSIyLjUiLz48dGV4dCB4PSIyODYiIHk9Ijk1Ljk5NSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCI+5bO2PC90ZXh0Pjx0ZXh0IHg9IjIyOC44MzgiIHk9IjExMi4yOTIiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjEyOC4zMjQiPu+8iGpvdXJuYWwtc2NyZWVu77yJPC90ZXh0PjwvZz48ZyBjbGFzcz0icGFydGljaXBhbnQgcGFydGljaXBhbnQtaGVhZCIgZGF0YS1xdWFsaWZpZWQtbmFtZT0iZm9ybSIgZGF0YS1lbnRpdHktdWlkPSJwYXJ0MyIgaWQ9InBhcnQzLWhlYWQiIGRhdGEtc291cmNlLWxpbmU9IjUiPjxyZWN0IHg9IjUwNS41MjIiIHk9Ijc2IiB3aWR0aD0iMTE2Ljk1NiIgaGVpZ2h0PSI0Ni41OTQiIGZpbGw9IiNFMkUyRjAiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgcng9IjIuNSIgcnk9IjIuNSIvPjx0ZXh0IHg9IjUxNS4wMDEiIHk9Ijk1Ljk5NSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iOTgiPuODleOCqeODvOODoOOBrueKtuaFizwvdGV4dD48dGV4dCB4PSI1MTIuNTIyIiB5PSIxMTIuMjkyIiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIxMDIuOTU2Ij7vvIhlbnRyeS1mb3Jt77yJPC90ZXh0PjwvZz48ZyBjbGFzcz0icGFydGljaXBhbnQgcGFydGljaXBhbnQtaGVhZCIgZGF0YS1xdWFsaWZpZWQtbmFtZT0iYXBpIiBkYXRhLWVudGl0eS11aWQ9InBhcnQ0IiBpZD0icGFydDQtaGVhZCIgZGF0YS1zb3VyY2UtbGluZT0iNiI+PHJlY3QgeD0iNjMyLjQ3OCIgeT0iNzYiIHdpZHRoPSIxMTYuODMzIiBoZWlnaHQ9IjQ2LjU5NCIgZmlsbD0iI0UyRTJGMCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiByeD0iMi41IiByeT0iMi41Ii8+PHRleHQgeD0iNjU1Ljg5NSIgeT0iOTUuOTk1IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSI3MCI+5L+d5a2Y44O756K65a6aPC90ZXh0Pjx0ZXh0IHg9IjYzOS40NzgiIHk9IjExMi4yOTIiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjEwMi44MzMiPu+8iGpvdXJuYWwtYXBp77yJPC90ZXh0PjwvZz48ZyBjbGFzcz0icGFydGljaXBhbnQgcGFydGljaXBhbnQtaGVhZCIgZGF0YS1xdWFsaWZpZWQtbmFtZT0ic3J2IiBkYXRhLWVudGl0eS11aWQ9InBhcnQ1IiBpZD0icGFydDUtaGVhZCIgZGF0YS1zb3VyY2UtbGluZT0iNyI+PHJlY3QgeD0iMTA3OC45NjYiIHk9Ijc2IiB3aWR0aD0iNzAiIGhlaWdodD0iNDYuNTk0IiBmaWxsPSIjRTJFMkYwIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIHJ4PSIyLjUiIHJ5PSIyLjUiLz48dGV4dCB4PSIxMDg1Ljk2NiIgeT0iOTUuOTk1IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSI1NiI+44K144O844OQ44O8PC90ZXh0Pjx0ZXh0IHg9IjEwODguODkyIiB5PSIxMTIuMjkyIiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSI1MC4xNDgiPu+8iEFQSe+8iTwvdGV4dD48L2c+PGcgY2xhc3M9InBhcnRpY2lwYW50IHBhcnRpY2lwYW50LXRhaWwiIGRhdGEtcXVhbGlmaWVkLW5hbWU9Ii4uLi4uIiBkYXRhLWVudGl0eS11aWQ9InBhcnQxIiBpZD0icGFydDEtdGFpbCIgZGF0YS1zb3VyY2UtbGluZT0iMyI+PHRleHQgeD0iMTAiIHk9IjY2Mi44NDciIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjcwIj7ntYznkIbmi4XlvZPogIU8L3RleHQ+PGVsbGlwc2UgY3g9IjQ4IiBjeT0iNjc0LjY0OCIgcng9IjgiIHJ5PSI4IiBmaWxsPSIjRTJFMkYwIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiLz48cGF0aCBkPSJNNDgsNjgyLjY0OCBMNDgsNzA5LjY0OCBNMzUsNjkwLjY0OCBMNjEsNjkwLjY0OCBNNDgsNzA5LjY0OCBMMzUsNzI0LjY0OCBNNDgsNzA5LjY0OCBMNjEsNzI0LjY0OCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiBmaWxsPSJub25lIi8+PC9nPjxnIGNsYXNzPSJwYXJ0aWNpcGFudCBwYXJ0aWNpcGFudC10YWlsIiBkYXRhLXF1YWxpZmllZC1uYW1lPSJ1aSIgZGF0YS1lbnRpdHktdWlkPSJwYXJ0MiIgaWQ9InBhcnQyLXRhaWwiIGRhdGEtc291cmNlLWxpbmU9IjQiPjxyZWN0IHg9IjIyMS44MzgiIHk9IjY0OS44NTIiIHdpZHRoPSIxNDIuMzI0IiBoZWlnaHQ9IjQ2LjU5NCIgZmlsbD0iI0UyRTJGMCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiByeD0iMi41IiByeT0iMi41Ii8+PHRleHQgeD0iMjg2IiB5PSI2NjkuODQ3IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0Ij7ls7Y8L3RleHQ+PHRleHQgeD0iMjI4LjgzOCIgeT0iNjg2LjE0NCIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMTI4LjMyNCI+77yIam91cm5hbC1zY3JlZW7vvIk8L3RleHQ+PC9nPjxnIGNsYXNzPSJwYXJ0aWNpcGFudCBwYXJ0aWNpcGFudC10YWlsIiBkYXRhLXF1YWxpZmllZC1uYW1lPSJmb3JtIiBkYXRhLWVudGl0eS11aWQ9InBhcnQzIiBpZD0icGFydDMtdGFpbCIgZGF0YS1zb3VyY2UtbGluZT0iNSI+PHJlY3QgeD0iNTA1LjUyMiIgeT0iNjQ5Ljg1MiIgd2lkdGg9IjExNi45NTYiIGhlaWdodD0iNDYuNTk0IiBmaWxsPSIjRTJFMkYwIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIHJ4PSIyLjUiIHJ5PSIyLjUiLz48dGV4dCB4PSI1MTUuMDAxIiB5PSI2NjkuODQ3IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSI5OCI+44OV44Kp44O844Og44Gu54q25oWLPC90ZXh0Pjx0ZXh0IHg9IjUxMi41MjIiIHk9IjY4Ni4xNDQiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjEwMi45NTYiPu+8iGVudHJ5LWZvcm3vvIk8L3RleHQ+PC9nPjxnIGNsYXNzPSJwYXJ0aWNpcGFudCBwYXJ0aWNpcGFudC10YWlsIiBkYXRhLXF1YWxpZmllZC1uYW1lPSJhcGkiIGRhdGEtZW50aXR5LXVpZD0icGFydDQiIGlkPSJwYXJ0NC10YWlsIiBkYXRhLXNvdXJjZS1saW5lPSI2Ij48cmVjdCB4PSI2MzIuNDc4IiB5PSI2NDkuODUyIiB3aWR0aD0iMTE2LjgzMyIgaGVpZ2h0PSI0Ni41OTQiIGZpbGw9IiNFMkUyRjAiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgcng9IjIuNSIgcnk9IjIuNSIvPjx0ZXh0IHg9IjY1NS44OTUiIHk9IjY2OS44NDciIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjcwIj7kv53lrZjjg7vnorrlrpo8L3RleHQ+PHRleHQgeD0iNjM5LjQ3OCIgeT0iNjg2LjE0NCIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMTAyLjgzMyI+77yIam91cm5hbC1hcGnvvIk8L3RleHQ+PC9nPjxnIGNsYXNzPSJwYXJ0aWNpcGFudCBwYXJ0aWNpcGFudC10YWlsIiBkYXRhLXF1YWxpZmllZC1uYW1lPSJzcnYiIGRhdGEtZW50aXR5LXVpZD0icGFydDUiIGlkPSJwYXJ0NS10YWlsIiBkYXRhLXNvdXJjZS1saW5lPSI3Ij48cmVjdCB4PSIxMDc4Ljk2NiIgeT0iNjQ5Ljg1MiIgd2lkdGg9IjcwIiBoZWlnaHQ9IjQ2LjU5NCIgZmlsbD0iI0UyRTJGMCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiByeD0iMi41IiByeT0iMi41Ii8+PHRleHQgeD0iMTA4NS45NjYiIHk9IjY2OS44NDciIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjU2Ij7jgrXjg7zjg5Djg7w8L3RleHQ+PHRleHQgeD0iMTA4OC44OTIiIHk9IjY4Ni4xNDQiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjUwLjE0OCI+77yIQVBJ77yJPC90ZXh0PjwvZz48ZyBjbGFzcz0ibWVzc2FnZSIgZGF0YS1lbnRpdHktMT0icGFydDEiIGRhdGEtZW50aXR5LTI9InBhcnQyIiBpZD0ibXNnMSIgZGF0YS1zb3VyY2UtbGluZT0iOSI+PHBvbHlnb24gcG9pbnRzPSIyODEsMTQ4LjcyNywyOTEsMTUyLjcyNywyODEsMTU2LjcyNywyODUsMTUyLjcyNyIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48bGluZSB4MT0iNDgiIHkxPSIxNTIuNzI3IiB4Mj0iMjg3IiB5Mj0iMTUyLjcyNyIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjx0ZXh0IHg9IjU1IiB5PSIxNDcuNjYxIiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjEzIiB0ZXh0TGVuZ3RoPSIxODIiPuaYjue0sOOCkuWFpeWKm+OBmeOCi++8iOenkeebruODu+mHkemhje+8iTwvdGV4dD48L2c+PGcgY2xhc3M9Im1lc3NhZ2UiIGRhdGEtZW50aXR5LTE9InBhcnQyIiBkYXRhLWVudGl0eS0yPSJwYXJ0MyIgaWQ9Im1zZzIiIGRhdGEtc291cmNlLWxpbmU9IjEwIj48cG9seWdvbiBwb2ludHM9IjU1MiwxNzcuODU5LDU2MiwxODEuODU5LDU1MiwxODUuODU5LDU1NiwxODEuODU5IiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjxsaW5lIHgxPSIyOTMiIHkxPSIxODEuODU5IiB4Mj0iNTU4IiB5Mj0iMTgxLjg1OSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjx0ZXh0IHg9IjMwMCIgeT0iMTc2Ljc5MyIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMyIgdGV4dExlbmd0aD0iNzgiPuihjOOCkuabtOaWsOOBmeOCizwvdGV4dD48L2c+PGcgY2xhc3M9Im1lc3NhZ2UiIGRhdGEtZW50aXR5LTE9InBhcnQzIiBkYXRhLWVudGl0eS0yPSJwYXJ0MiIgaWQ9Im1zZzMiIGRhdGEtc291cmNlLWxpbmU9IjExIj48cG9seWdvbiBwb2ludHM9IjMwNCwyMDYuOTkyLDI5NCwyMTAuOTkyLDMwNCwyMTQuOTkyLDMwMCwyMTAuOTkyIiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjxsaW5lIHgxPSIyOTgiIHkxPSIyMTAuOTkyIiB4Mj0iNTYzIiB5Mj0iMjEwLjk5MiIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1kYXNoYXJyYXk6MiwyOyIvPjx0ZXh0IHg9IjMxMCIgeT0iMjA1LjkyNiIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMyIgdGV4dExlbmd0aD0iMjQ3Ij7mlrDjgZfjgYTnirbmhYvvvIjlgJ/mlrnlkIjoqIjjg7vosrjmlrnlkIjoqIjjg7vlt67poY3vvIk8L3RleHQ+PC9nPjxnIGNsYXNzPSJtZXNzYWdlIiBkYXRhLWVudGl0eS0xPSJwYXJ0MiIgZGF0YS1lbnRpdHktMj0icGFydDEiIGlkPSJtc2c0IiBkYXRhLXNvdXJjZS1saW5lPSIxMiI+PHBvbHlnb24gcG9pbnRzPSI1OSwyMzYuMTI1LDQ5LDI0MC4xMjUsNTksMjQ0LjEyNSw1NSwyNDAuMTI1IiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjxsaW5lIHgxPSI1MyIgeTE9IjI0MC4xMjUiIHgyPSIyOTIiIHkyPSIyNDAuMTI1IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWRhc2hhcnJheToyLDI7Ii8+PHRleHQgeD0iNjUiIHk9IjIzNS4wNTkiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTMiIHRleHRMZW5ndGg9IjE1NiI+5ZCI6KiI44O75beu6aGN44KS44Gd44Gu5aC044Gn5pu05pawPC90ZXh0PjwvZz48ZyBjbGFzcz0ibWVzc2FnZSIgZGF0YS1lbnRpdHktMT0icGFydDEiIGRhdGEtZW50aXR5LTI9InBhcnQyIiBpZD0ibXNnNSIgZGF0YS1zb3VyY2UtbGluZT0iMTQiPjxwb2x5Z29uIHBvaW50cz0iMjgxLDI2NS4yNTgsMjkxLDI2OS4yNTgsMjgxLDI3My4yNTgsMjg1LDI2OS4yNTgiIGZpbGw9IiMxODE4MTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PGxpbmUgeDE9IjQ4IiB5MT0iMjY5LjI1OCIgeDI9IjI4NyIgeTI9IjI2OS4yNTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiLz48dGV4dCB4PSI1NSIgeT0iMjY0LjE5MiIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMyIgdGV4dExlbmd0aD0iMTE3Ij7jgIzkv53lrZjvvIjkuIvmm7jjgY3vvInjgI08L3RleHQ+PC9nPjxnIGNsYXNzPSJtZXNzYWdlIiBkYXRhLWVudGl0eS0xPSJwYXJ0MiIgZGF0YS1lbnRpdHktMj0icGFydDIiIGlkPSJtc2c2IiBkYXRhLXNvdXJjZS1saW5lPSIxNSI+PGxpbmUgeDE9IjI5MyIgeTE9IjI5OC4zOTEiIHgyPSIzMzUiIHkyPSIyOTguMzkxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PGxpbmUgeDE9IjMzNSIgeTE9IjI5OC4zOTEiIHgyPSIzMzUiIHkyPSIzMTEuMzkxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PGxpbmUgeDE9IjI5NCIgeTE9IjMxMS4zOTEiIHgyPSIzMzUiIHkyPSIzMTEuMzkxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PHBvbHlnb24gcG9pbnRzPSIzMDQsMzA3LjM5MSwyOTQsMzExLjM5MSwzMDQsMzE1LjM5MSwzMDAsMzExLjM5MSIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48dGV4dCB4PSIzMDAiIHk9IjI5My4zMjUiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTMiIHRleHRMZW5ndGg9IjE5NSI+5LqM5bqm5oq844GX44KS6Ziy44GQ77yI5L+d5a2Y5Lit44Gr44GZ44KL77yJPC90ZXh0PjwvZz48ZyBjbGFzcz0ibWVzc2FnZSIgZGF0YS1lbnRpdHktMT0icGFydDIiIGRhdGEtZW50aXR5LTI9InBhcnQ0IiBpZD0ibXNnNyIgZGF0YS1zb3VyY2UtbGluZT0iMTYiPjxwb2x5Z29uIHBvaW50cz0iNjc4Ljg5NSwzMzYuNTIzLDY4OC44OTUsMzQwLjUyMyw2NzguODk1LDM0NC41MjMsNjgyLjg5NSwzNDAuNTIzIiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjxsaW5lIHgxPSIyOTMiIHkxPSIzNDAuNTIzIiB4Mj0iNjg0Ljg5NSIgeTI9IjM0MC41MjMiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiLz48dGV4dCB4PSIzMDAiIHk9IjMzNS40NTgiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTMiIHRleHRMZW5ndGg9IjIyMy4xMiI+5L+d5a2Y44GZ44KLKOODleOCqeODvOODoOOAgeS/neWtmOimgeaxgiBJROOAgeeJiCk8L3RleHQ+PC9nPjxnIGNsYXNzPSJtZXNzYWdlIiBkYXRhLWVudGl0eS0xPSJwYXJ0NCIgZGF0YS1lbnRpdHktMj0icGFydDUiIGlkPSJtc2c4IiBkYXRhLXNvdXJjZS1saW5lPSIxNyI+PHBvbHlnb24gcG9pbnRzPSIxMTAxLjk2NiwzNjUuNjU2LDExMTEuOTY2LDM2OS42NTYsMTEwMS45NjYsMzczLjY1NiwxMTA1Ljk2NiwzNjkuNjU2IiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjxsaW5lIHgxPSI2OTAuODk1IiB5MT0iMzY5LjY1NiIgeDI9IjExMDcuOTY2IiB5Mj0iMzY5LjY1NiIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjx0ZXh0IHg9IjY5Ny44OTUiIHk9IjM2NC41OSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMyIgdGV4dExlbmd0aD0iMzk5LjA3MSI+UE9TVCAvYXBpL3YxL2pvdXJuYWxz77yI5paw6KaP77yJ44G+44Gf44GvIFBVVCAvYXBpL3YxL2pvdXJuYWxzL3tJRH08L3RleHQ+PC9nPjxnIGNsYXNzPSJtZXNzYWdlIiBkYXRhLWVudGl0eS0xPSJwYXJ0NSIgZGF0YS1lbnRpdHktMj0icGFydDQiIGlkPSJtc2c5IiBkYXRhLXNvdXJjZS1saW5lPSIxOCI+PHBvbHlnb24gcG9pbnRzPSI3MDEuODk1LDM5NC43ODksNjkxLjg5NSwzOTguNzg5LDcwMS44OTUsNDAyLjc4OSw2OTcuODk1LDM5OC43ODkiIGZpbGw9IiMxODE4MTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PGxpbmUgeDE9IjY5NS44OTUiIHkxPSIzOTguNzg5IiB4Mj0iMTExMi45NjYiIHkyPSIzOTguNzg5IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWRhc2hhcnJheToyLDI7Ii8+PHRleHQgeD0iNzA3Ljg5NSIgeT0iMzkzLjcyMyIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMyIgdGV4dExlbmd0aD0iMzkyLjYwMyI+MjAw77yPMjAxIOS4i+abuOOBje+8iElE44CB44K144O844OQ44O844Gu5ZCI6KiI44O75beu6aGN44CB56K65a6a5Y+v5ZCm44Go55CG55Sx77yJPC90ZXh0PjwvZz48ZyBjbGFzcz0ibWVzc2FnZSIgZGF0YS1lbnRpdHktMT0icGFydDQiIGRhdGEtZW50aXR5LTI9InBhcnQyIiBpZD0ibXNnMTAiIGRhdGEtc291cmNlLWxpbmU9IjE5Ij48cG9seWdvbiBwb2ludHM9IjMwNCw0MjMuOTIyLDI5NCw0MjcuOTIyLDMwNCw0MzEuOTIyLDMwMCw0MjcuOTIyIiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjxsaW5lIHgxPSIyOTgiIHkxPSI0MjcuOTIyIiB4Mj0iNjg5Ljg5NSIgeTI9IjQyNy45MjIiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtZGFzaGFycmF5OjIsMjsiLz48dGV4dCB4PSIzMTAiIHk9IjQyMi44NTYiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTMiIHRleHRMZW5ndGg9IjI2Ij7miJDlip88L3RleHQ+PC9nPjxnIGNsYXNzPSJtZXNzYWdlIiBkYXRhLWVudGl0eS0xPSJwYXJ0MiIgZGF0YS1lbnRpdHktMj0icGFydDEiIGlkPSJtc2cxMSIgZGF0YS1zb3VyY2UtbGluZT0iMjAiPjxwb2x5Z29uIHBvaW50cz0iNTksNDUzLjA1NSw0OSw0NTcuMDU1LDU5LDQ2MS4wNTUsNTUsNDU3LjA1NSIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48bGluZSB4MT0iNTMiIHkxPSI0NTcuMDU1IiB4Mj0iMjkyIiB5Mj0iNDU3LjA1NSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1kYXNoYXJyYXk6MiwyOyIvPjx0ZXh0IHg9IjY1IiB5PSI0NTEuOTg5IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjEzIiB0ZXh0TGVuZ3RoPSIyMDgiPuS/neWtmOOBruihqOekuuOAgueiuuWumuWPr+WQpuOBqOeQhueUseOCkuihqOekujwvdGV4dD48L2c+PGcgY2xhc3M9Im1lc3NhZ2UiIGRhdGEtZW50aXR5LTE9InBhcnQxIiBkYXRhLWVudGl0eS0yPSJwYXJ0MiIgaWQ9Im1zZzEyIiBkYXRhLXNvdXJjZS1saW5lPSIyMiI+PHBvbHlnb24gcG9pbnRzPSIyODEsNDgyLjE4OCwyOTEsNDg2LjE4OCwyODEsNDkwLjE4OCwyODUsNDg2LjE4OCIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48bGluZSB4MT0iNDgiIHkxPSI0ODYuMTg4IiB4Mj0iMjg3IiB5Mj0iNDg2LjE4OCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjx0ZXh0IHg9IjU1IiB5PSI0ODEuMTIyIiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjEzIiB0ZXh0TGVuZ3RoPSI1MiI+44CM56K65a6a44CNPC90ZXh0PjwvZz48ZyBjbGFzcz0ibWVzc2FnZSIgZGF0YS1lbnRpdHktMT0icGFydDIiIGRhdGEtZW50aXR5LTI9InBhcnQ0IiBpZD0ibXNnMTMiIGRhdGEtc291cmNlLWxpbmU9IjIzIj48cG9seWdvbiBwb2ludHM9IjY3OC44OTUsNTExLjMyLDY4OC44OTUsNTE1LjMyLDY3OC44OTUsNTE5LjMyLDY4Mi44OTUsNTE1LjMyIiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjxsaW5lIHgxPSIyOTMiIHkxPSI1MTUuMzIiIHgyPSI2ODQuODk1IiB5Mj0iNTE1LjMyIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PHRleHQgeD0iMzAwIiB5PSI1MTAuMjU0IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjEzIiB0ZXh0TGVuZ3RoPSI3NS45ODgiPueiuuWumuOBmeOCiyhJRCk8L3RleHQ+PC9nPjxnIGNsYXNzPSJtZXNzYWdlIiBkYXRhLWVudGl0eS0xPSJwYXJ0NCIgZGF0YS1lbnRpdHktMj0icGFydDUiIGlkPSJtc2cxNCIgZGF0YS1zb3VyY2UtbGluZT0iMjQiPjxwb2x5Z29uIHBvaW50cz0iMTEwMS45NjYsNTQwLjQ1MywxMTExLjk2Niw1NDQuNDUzLDExMDEuOTY2LDU0OC40NTMsMTEwNS45NjYsNTQ0LjQ1MyIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48bGluZSB4MT0iNjkwLjg5NSIgeTE9IjU0NC40NTMiIHgyPSIxMTA3Ljk2NiIgeTI9IjU0NC40NTMiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiLz48dGV4dCB4PSI2OTcuODk1IiB5PSI1MzkuMzg3IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjEzIiB0ZXh0TGVuZ3RoPSIyMjcuNzU0Ij5QT1NUIC9hcGkvdjEvam91cm5hbHMve0lEfS9jb25maXJtPC90ZXh0PjwvZz48ZyBjbGFzcz0ibWVzc2FnZSIgZGF0YS1lbnRpdHktMT0icGFydDUiIGRhdGEtZW50aXR5LTI9InBhcnQ0IiBpZD0ibXNnMTUiIGRhdGEtc291cmNlLWxpbmU9IjI1Ij48cG9seWdvbiBwb2ludHM9IjcwMS44OTUsNTY5LjU4Niw2OTEuODk1LDU3My41ODYsNzAxLjg5NSw1NzcuNTg2LDY5Ny44OTUsNTczLjU4NiIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48bGluZSB4MT0iNjk1Ljg5NSIgeTE9IjU3My41ODYiIHgyPSIxMTEyLjk2NiIgeTI9IjU3My41ODYiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtZGFzaGFycmF5OjIsMjsiLz48dGV4dCB4PSI3MDcuODk1IiB5PSI1NjguNTIiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTMiIHRleHRMZW5ndGg9IjE4NC45NDUiPjIwMCDnorrlrprjgZfjgZ/ku5XoqLPvvIjku5XoqLPnlarlj7fvvIk8L3RleHQ+PC9nPjxnIGNsYXNzPSJtZXNzYWdlIiBkYXRhLWVudGl0eS0xPSJwYXJ0NCIgZGF0YS1lbnRpdHktMj0icGFydDIiIGlkPSJtc2cxNiIgZGF0YS1zb3VyY2UtbGluZT0iMjYiPjxwb2x5Z29uIHBvaW50cz0iMzA0LDU5OC43MTksMjk0LDYwMi43MTksMzA0LDYwNi43MTksMzAwLDYwMi43MTkiIGZpbGw9IiMxODE4MTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PGxpbmUgeDE9IjI5OCIgeTE9IjYwMi43MTkiIHgyPSI2ODkuODk1IiB5Mj0iNjAyLjcxOSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1kYXNoYXJyYXk6MiwyOyIvPjx0ZXh0IHg9IjMxMCIgeT0iNTk3LjY1MyIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMyIgdGV4dExlbmd0aD0iMjYiPuaIkOWKnzwvdGV4dD48L2c+PGcgY2xhc3M9Im1lc3NhZ2UiIGRhdGEtZW50aXR5LTE9InBhcnQyIiBkYXRhLWVudGl0eS0yPSJwYXJ0MSIgaWQ9Im1zZzE3IiBkYXRhLXNvdXJjZS1saW5lPSIyNyI+PHBvbHlnb24gcG9pbnRzPSI1OSw2MjcuODUyLDQ5LDYzMS44NTIsNTksNjM1Ljg1Miw1NSw2MzEuODUyIiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjxsaW5lIHgxPSI1MyIgeTE9IjYzMS44NTIiIHgyPSIyOTIiIHkyPSI2MzEuODUyIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWRhc2hhcnJheToyLDI7Ii8+PHRleHQgeD0iNjUiIHk9IjYyNi43ODYiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTMiIHRleHRMZW5ndGg9IjIyMSI+56K65a6a44Gu6KGo56S677yI5LuV6Kiz55Wq5Y+377yJ44CC5qyh44Gu5YWl5Yqb44G4PC90ZXh0PjwvZz48P3BsYW50dW1sLXNyYyBiTEpGUm45MTVCeGxOcDdmSUd5NHNjQ0Y5WVBTRTRjWXRobmkyNHRNTDIzQmplYW45WmtCcjJyR3NMUWZNRDlHWjVCeUtWZ0JqYVhIX3ZYWFRmT0pfdTlsUGRRSDd6UmVYR25sdGxVenh0dGxwSGdRaVBmNFcta0FycGdkLU8tcUsxbHJ6bU9fei1iSGJVME1Vei1aeEpyNUtIRDZNYVZpZWlJUzNSVU9menpWVXNQVW9RWXdlSU1xWjllb3EwOHpsdG9LNmxOam4tYXJGUU1rWGg4OUZQYzRtRU8yS2hEZUpQbEU5aGFBaUp3SE45X2EzV1hraXlBYmNveUFWMzlidzR6M0FzZHpJTzNidnNjcWhvenRCVkxEckxLcE1XMjR1cW5Md3FBS1RFMU5XRXg2T3E1b0xiek5iOWFFS1VXRUE0VkJvQXMtT2ZxSk9rcjhZbVgtSHdtWXVEZFhEZ2tyR1NabXZWUW1pR0xTMmtHM1ljaTZkRFNlMFNZalRUcFQ0bWJJbjRyZUpDcFpSbWItOEhxMEljaE10VHJsckI2emJXdDR0YmJ0eVktelFhX0swUFBQblNqZTlYVmc0eG1GN2pFMzNpNjdLaWxEZEhBcDlEcTVBT0RrcVFycjJVUnJZQmRiam9SSTFocUl4Sk5UR2YtaGp0UTZySkUyN0d1SHM0N3RZRTBsV0trMTlwMEVabEh0WXpfVGNiZTM0eWl4aHVkVEttbDVlWDFYY19QalhHQzEzbkMyVkZwVV9HU2UzQTdtLWNCTzd0ZU1BYUROTmhGQ2JVOFYxRFM5RmFSblhfRVB1TVVudzdFNUt1TjZhZk9ZYUw2X2wxSFBIMUNUc3dCLXZDUG0zc1V5MU81WTBzZHZjM2ZEX2MyUzNWUmNiRlNpSDhfN1Iza3FLQnp2UGU0ZlJRX0hPWHp3bkJKLW8wakVvdUlfcGF6MlZtekNEa2I3ZlUtbndCLXVBaG1BOXpBZjVHclV1OW5kT3FoT3R4aHlXbDBENDBUTS1LcEJMX19qR3kzZS1wMUYxeXd1Tm5qeTRsdjN4RnUyPz48L2c+PC9zdmc+" class="uml" alt="uml diagram" title="" /></p>
+<h3 id="65">6.5 保存・確定の冪等<a class="headerlink" href="#65" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">場面</th>
+<th style="text-align: left;">扱い</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">保存要求 ID の発行</td>
+<td style="text-align: left;">新しい仕訳の入力を開くたびに端末が発行し、新規保存の要求に付ける。サーバーは同じ ID の再送を、作成済みの下書きの応答として返す（重複する下書きを作らない）</td>
+</tr>
+<tr>
+<td style="text-align: left;">保存済みの下書き</td>
+<td style="text-align: left;">以後の保存は <code>PUT</code>（ID と版）。楽観ロックの競合は 409 で返す</td>
+</tr>
+<tr>
+<td style="text-align: left;">保存の結果不明（通信エラー・時間切れ・5xx）</td>
+<td style="text-align: left;">フォームの状態を保持したまま、「保存できたか確認できません」を表示し、<strong>同じ保存要求 ID で再送</strong>して結果を確かめる。入力内容は画面に残る</td>
+</tr>
+<tr>
+<td style="text-align: left;">確定の結果不明</td>
+<td style="text-align: left;">同様に、再度「確定」を押して結果を確かめる。確定は「下書き」の仕訳にだけ成立するため、すでに確定していれば、サーバーは確定済みの仕訳番号を同じ応答で返す（二重に番号を付けない。欠番を作らない）</td>
+</tr>
+<tr>
+<td style="text-align: left;">訂正の結果不明</td>
+<td style="text-align: left;">「訂正済」の仕訳は再度訂正できない。再送された訂正は、作成済みの訂正の仕訳を返す</td>
+</tr>
+<tr>
+<td style="text-align: left;">二度押し</td>
+<td style="text-align: left;">保存中・確定中は、ボタンを押せなくする。それでも重なった要求は、保存要求 ID の一意制約と仕訳の状態で 1 回になる</td>
+</tr>
+<tr>
+<td style="text-align: left;">同じ ID で内容が違う</td>
+<td style="text-align: left;">サーバーが 409 で拒否し、記録済みの下書きを示す。端末は自動で ID を作り直さない</td>
+</tr>
+</tbody>
+</table>
+<h3 id="66">6.6 島の状態<a class="headerlink" href="#66" title="Permanent link">&para;</a></h3>
+<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2ZXJzaW9uPSIxLjEiIGRhdGEtZGlhZ3JhbS10eXBlPSJTVEFURSIgc3R5bGU9IndpZHRoOjg3NHB4O2hlaWdodDo5MzhweDtiYWNrZ3JvdW5kOiNGRkZGRkY7IiB3aWR0aD0iODc0cHgiIGhlaWdodD0iOTM4cHgiIHZpZXdCb3g9IjAgMCA4NzQgOTM4IiB6b29tQW5kUGFuPSJtYWduaWZ5IiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBjb250ZW50U3R5bGVUeXBlPSJ0ZXh0L2NzcyI+PD9wbGFudHVtbCAxLjIwMjYuMTA/PjxkZWZzLz48ZyBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgbGVuZ3RoQWRqdXN0PSJzcGFjaW5nIj48ZyBjbGFzcz0idGl0bGUiIGRhdGEtc291cmNlLWxpbmU9IjEiPjx0ZXh0IHg9IjM3MC44ODUiIHk9IjIyLjk5NSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMTI1Ljk5OSIgZm9udC13ZWlnaHQ9IjcwMCI+5LuV6Kiz5YWl5Yqb44Gu5bO244Gu54q25oWLPC90ZXh0PjwvZz48ZyBjbGFzcz0ic3RhcnRfZW50aXR5IiBkYXRhLXF1YWxpZmllZC1uYW1lPSIuc3RhcnQuIiBpZD0iZW50MDAwMSIgZGF0YS1zb3VyY2UtbGluZT0iMyI+PGVsbGlwc2UgY3g9IjE5MyIgY3k9IjUzLjI5NyIgcng9IjEwIiByeT0iMTAiIGZpbGw9IiMyMjIiIHN0eWxlPSJzdHJva2U6IzIyMjtzdHJva2Utd2lkdGg6MTsiLz48L2c+PGcgY2xhc3M9ImVudGl0eSIgZGF0YS1xdWFsaWZpZWQtbmFtZT0iLi4iIGlkPSJlbnQwMDAyIiBkYXRhLXNvdXJjZS1saW5lPSIzIj48cmVjdCB4PSIzOSIgeT0iMTQwLjI5NyIgd2lkdGg9IjUwIiBoZWlnaHQ9IjUwIiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIHJ4PSIxMi41IiByeT0iMTIuNSIvPjxsaW5lIHgxPSIzOSIgeTE9IjE2Ni41OTQiIHgyPSI4OSIgeTI9IjE2Ni41OTQiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIvPjx0ZXh0IHg9IjUwIiB5PSIxNTguMjkyIiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIyOCI+5paw6KaPPC90ZXh0PjwvZz48ZyBjbGFzcz0iZW50aXR5IiBkYXRhLXF1YWxpZmllZC1uYW1lPSIuLi4uIiBpZD0iZW50MDAwNCIgZGF0YS1zb3VyY2UtbGluZT0iNCI+PHJlY3QgeD0iMTk4IiB5PSIxNDAuMjk3IiB3aWR0aD0iNzYiIGhlaWdodD0iNTAiIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgcng9IjEyLjUiIHJ5PSIxMi41Ii8+PGxpbmUgeDE9IjE5OCIgeTE9IjE2Ni41OTQiIHgyPSIyNzQiIHkyPSIxNjYuNTk0IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiLz48dGV4dCB4PSIyMDgiIHk9IjE1OC4yOTIiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjU2Ij7oqq3ovrzmuIjjgb88L3RleHQ+PC9nPjxnIGNsYXNzPSJlbnRpdHkiIGRhdGEtcXVhbGlmaWVkLW5hbWU9Ii4uLiIgaWQ9ImVudDAwMDYiIGRhdGEtc291cmNlLWxpbmU9IjUiPjxyZWN0IHg9IjM0NiIgeT0iMTQwLjI5NyIgd2lkdGg9IjYyIiBoZWlnaHQ9IjUwIiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIHJ4PSIxMi41IiByeT0iMTIuNSIvPjxsaW5lIHgxPSIzNDYiIHkxPSIxNjYuNTk0IiB4Mj0iNDA4IiB5Mj0iMTY2LjU5NCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PHRleHQgeD0iMzU2IiB5PSIxNTguMjkyIiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSI0MiI+6KiC5q2j5qGIPC90ZXh0PjwvZz48ZyBjbGFzcz0iZW50aXR5IiBkYXRhLXF1YWxpZmllZC1uYW1lPSIuLi4iIGlkPSJlbnQwMDA4IiBkYXRhLXNvdXJjZS1saW5lPSI3Ij48cmVjdCB4PSIyNjkiIHk9IjI2Ny4yOTciIHdpZHRoPSI2MiIgaGVpZ2h0PSI1MCIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiByeD0iMTIuNSIgcnk9IjEyLjUiLz48bGluZSB4MT0iMjY5IiB5MT0iMjkzLjU5NCIgeDI9IjMzMSIgeTI9IjI5My41OTQiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIvPjx0ZXh0IHg9IjI3OSIgeT0iMjg1LjI5MiIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iNDIiPue3qOmbhuS4rTwvdGV4dD48L2c+PGcgY2xhc3M9ImVudGl0eSIgZGF0YS1xdWFsaWZpZWQtbmFtZT0iLi4uIiBpZD0iZW50MDAxMyIgZGF0YS1zb3VyY2UtbGluZT0iMTEiPjxyZWN0IHg9IjU1MSIgeT0iMzk0LjI5NyIgd2lkdGg9IjYyIiBoZWlnaHQ9IjUwIiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIHJ4PSIxMi41IiByeT0iMTIuNSIvPjxsaW5lIHgxPSI1NTEiIHkxPSI0MjAuNTk0IiB4Mj0iNjEzIiB5Mj0iNDIwLjU5NCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PHRleHQgeD0iNTYxIiB5PSI0MTIuMjkyIiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSI0MiI+5L+d5a2Y5LitPC90ZXh0PjwvZz48ZyBjbGFzcz0iZW50aXR5IiBkYXRhLXF1YWxpZmllZC1uYW1lPSIuLi4uIiBpZD0iZW50MDAxNSIgZGF0YS1zb3VyY2UtbGluZT0iMTIiPjxyZWN0IHg9IjI3MyIgeT0iNTIxLjI5NyIgd2lkdGg9Ijc2IiBoZWlnaHQ9IjUwIiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIHJ4PSIxMi41IiByeT0iMTIuNSIvPjxsaW5lIHgxPSIyNzMiIHkxPSI1NDcuNTk0IiB4Mj0iMzQ5IiB5Mj0iNTQ3LjU5NCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PHRleHQgeD0iMjgzIiB5PSI1MzkuMjkyIiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSI1NiI+5L+d5a2Y5riI44G/PC90ZXh0PjwvZz48ZyBjbGFzcz0iZW50aXR5IiBkYXRhLXF1YWxpZmllZC1uYW1lPSIuLi4uIiBpZD0iZW50MDAxOCIgZGF0YS1zb3VyY2UtbGluZT0iMTQiPjxyZWN0IHg9IjU0NCIgeT0iNzc1LjI5NyIgd2lkdGg9Ijc2IiBoZWlnaHQ9IjUwIiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIHJ4PSIxMi41IiByeT0iMTIuNSIvPjxsaW5lIHgxPSI1NDQiIHkxPSI4MDEuNTk0IiB4Mj0iNjIwIiB5Mj0iODAxLjU5NCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PHRleHQgeD0iNTU0IiB5PSI3OTMuMjkyIiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSI1NiI+57WQ5p6c5LiN5piOPC90ZXh0PjwvZz48ZyBjbGFzcz0iZW50aXR5IiBkYXRhLXF1YWxpZmllZC1uYW1lPSIuLi4iIGlkPSJlbnQwMDIyIiBkYXRhLXNvdXJjZS1saW5lPSIxNyI+PHJlY3QgeD0iMzE1IiB5PSI2NDguMjk3IiB3aWR0aD0iNjIiIGhlaWdodD0iNTAiIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgcng9IjEyLjUiIHJ5PSIxMi41Ii8+PGxpbmUgeDE9IjMxNSIgeTE9IjY3NC41OTQiIHgyPSIzNzciIHkyPSI2NzQuNTk0IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiLz48dGV4dCB4PSIzMjUiIHk9IjY2Ni4yOTIiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjQyIj7norrlrprkuK08L3RleHQ+PC9nPjxnIGNsYXNzPSJlbnRpdHkiIGRhdGEtcXVhbGlmaWVkLW5hbWU9Ii4uLi4iIGlkPSJlbnQwMDI0IiBkYXRhLXNvdXJjZS1saW5lPSIxOCI+PHJlY3QgeD0iNyIgeT0iNzc1LjI5NyIgd2lkdGg9Ijc2IiBoZWlnaHQ9IjUwIiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIHJ4PSIxMi41IiByeT0iMTIuNSIvPjxsaW5lIHgxPSI3IiB5MT0iODAxLjU5NCIgeDI9IjgzIiB5Mj0iODAxLjU5NCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PHRleHQgeD0iMTciIHk9Ijc5My4yOTIiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjU2Ij7norrlrprmuIjjgb88L3RleHQ+PC9nPjxnIGNsYXNzPSJlbmRfZW50aXR5IiBkYXRhLXF1YWxpZmllZC1uYW1lPSIuZW5kLiIgaWQ9ImVudDAwMjkiIGRhdGEtc291cmNlLWxpbmU9IjIyIj48ZWxsaXBzZSBjeD0iNDUiIGN5PSI5MTMuMjk3IiByeD0iMTEiIHJ5PSIxMSIgZmlsbD0ibm9uZSIgc3R5bGU9InN0cm9rZTojMjIyO3N0cm9rZS13aWR0aDoxOyIvPjxlbGxpcHNlIGN4PSI0NSIgY3k9IjkxMy4yOTciIHJ4PSI2IiByeT0iNiIgZmlsbD0iIzIyMiIgc3R5bGU9InN0cm9rZTojMjIyO3N0cm9rZS13aWR0aDoxOyIvPjwvZz48IS0tbGluayAqc3RhcnQqIHRvIOaWsOimjy0tPjxnIGNsYXNzPSJsaW5rIiBkYXRhLWVudGl0eS0xPSJlbnQwMDAxIiBkYXRhLWVudGl0eS0yPSJlbnQwMDAyIiBpZD0ibG5rMyIgZGF0YS1zb3VyY2UtbGluZT0iMyIgZGF0YS1saW5rLXR5cGU9ImRlcGVuZGVuY3kiPjxwYXRoIGQ9Ik0xODIuNzEsNTUuMzY3IEMxNjIuMjYsNTguMDM3IDExNi4yMiw2Ni43ODcgOTAsOTMuMjk3IEM3Ny42MywxMDUuODA3IDcyLjE5NCwxMTkuNzkgNjguNzY0LDEzNC45NCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIgZmlsbD0ibm9uZSIgaWQ9IipzdGFydCotdG8t5paw6KaPIi8+PHBvbHlnb24gcG9pbnRzPSI2Ny42NiwxMzkuODE3LDczLjU0OSwxMzEuOTIyLDY4Ljc2NCwxMzQuOTQsNjUuNzQ2LDEzMC4xNTYsNjcuNjYsMTM5LjgxNyIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48dGV4dCB4PSI5MSIgeT0iMTA2LjM2NCIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMyIgdGV4dExlbmd0aD0iODcuMzY5Ij4vam91cm5hbHMvbmV3PC90ZXh0PjwvZz48IS0tbGluayAqc3RhcnQqIHRvIOiqrei+vOa4iOOBvy0tPjxnIGNsYXNzPSJsaW5rIiBkYXRhLWVudGl0eS0xPSJlbnQwMDAxIiBkYXRhLWVudGl0eS0yPSJlbnQwMDA0IiBpZD0ibG5rNSIgZGF0YS1zb3VyY2UtbGluZT0iNCIgZGF0YS1saW5rLXR5cGU9ImRlcGVuZGVuY3kiPjxwYXRoIGQ9Ik0xOTAuMzcsNjMuMzU3IEMxODcuNTYsNzQuNzA3IDE4NC4yMSw5NC41ODcgMTkwLDExMC4yOTcgQzE5NCwxMjEuMTU3IDE5Ny45MzIsMTI3LjU5NiAyMDUuNTMyLDEzNi4xMTYiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiIGZpbGw9Im5vbmUiIGlkPSIqc3RhcnQqLXRvLeiqrei+vOa4iOOBvyIvPjxwb2x5Z29uIHBvaW50cz0iMjA4Ljg2LDEzOS44NDcsMjA1Ljg1NCwxMzAuNDY4LDIwNS41MzIsMTM2LjExNiwxOTkuODg0LDEzNS43OTMsMjA4Ljg2LDEzOS44NDciIGZpbGw9IiMxODE4MTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PHRleHQgeD0iMTkxIiB5PSIxMDYuMzY0IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjEzIiB0ZXh0TGVuZ3RoPSIxODUuMjI1Ij4vam91cm5hbHMve0lEfS9lZGl077yI5LiL5pu444GN77yJPC90ZXh0PjwvZz48IS0tbGluayAqc3RhcnQqIHRvIOioguato+ahiC0tPjxnIGNsYXNzPSJsaW5rIiBkYXRhLWVudGl0eS0xPSJlbnQwMDAxIiBkYXRhLWVudGl0eS0yPSJlbnQwMDA2IiBpZD0ibG5rNyIgZGF0YS1zb3VyY2UtbGluZT0iNSIgZGF0YS1saW5rLXR5cGU9ImRlcGVuZGVuY3kiPjxwYXRoIGQ9Ik0yMDMuMTcsNTQuNzg3IEMyMzguOTYsNTYuNzI3IDM1OC4xNyw2NS4yNDcgMzgxLDkzLjI5NyBDMzkxLjQ0LDEwNi4xMjcgMzkxLjExLDEyMC4xMzYgMzg3LjIyLDEzNS4xOTYiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiIGZpbGw9Im5vbmUiIGlkPSIqc3RhcnQqLXRvLeioguato+ahiCIvPjxwb2x5Z29uIHBvaW50cz0iMzg1Ljk3LDE0MC4wMzcsMzkyLjA5NCwxMzIuMzIzLDM4Ny4yMiwxMzUuMTk2LDM4NC4zNDgsMTMwLjMyMywzODUuOTcsMTQwLjAzNyIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48dGV4dCB4PSIzODkuMjQiIHk9IjEwNi4zNjQiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTMiIHRleHRMZW5ndGg9IjE3My4yNTkiPi9qb3VybmFscy9755Wq5Y+3fS9jb3JyZWN0aW9uPC90ZXh0PjwvZz48IS0tbGluayDmlrDopo8gdG8g57eo6ZuG5LitLS0+PGcgY2xhc3M9ImxpbmsiIGRhdGEtZW50aXR5LTE9ImVudDAwMDIiIGRhdGEtZW50aXR5LTI9ImVudDAwMDgiIGlkPSJsbms5IiBkYXRhLXNvdXJjZS1saW5lPSI3IiBkYXRhLWxpbmstdHlwZT0iZGVwZW5kZW5jeSI+PHBhdGggZD0iTTg5LjE5LDE3OS42NDcgQzExNi4xMiwxOTMuOTE3IDE2MC4wOCwyMTcuMjA3IDE5OCwyMzcuMjk3IEMyMjEuNzMsMjQ5Ljg2NyAyNDQuMTQxLDI2MS43MjcgMjY0LjMzMSwyNzIuNDE3IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7IiBmaWxsPSJub25lIiBpZD0i5paw6KaPLXRvLee3qOmbhuS4rSIvPjxwb2x5Z29uIHBvaW50cz0iMjY4Ljc1LDI3NC43NTcsMjYyLjY2OCwyNjcuMDEsMjY0LjMzMSwyNzIuNDE3LDI1OC45MjQsMjc0LjA4MSwyNjguNzUsMjc0Ljc1NyIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48dGV4dCB4PSIxOTkiIHk9IjIzMy4zNjQiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTMiIHRleHRMZW5ndGg9IjUyIj7lhaXlipvjgZnjgos8L3RleHQ+PC9nPjwhLS1saW5rIOiqrei+vOa4iOOBvyB0byDnt6jpm4bkuK0tLT48ZyBjbGFzcz0ibGluayIgZGF0YS1lbnRpdHktMT0iZW50MDAwNCIgZGF0YS1lbnRpdHktMj0iZW50MDAwOCIgaWQ9ImxuazEwIiBkYXRhLXNvdXJjZS1saW5lPSI4IiBkYXRhLWxpbmstdHlwZT0iZGVwZW5kZW5jeSI+PHBhdGggZD0iTTI0Ni4xNiwxOTAuNjA3IEMyNTIuMTUsMjA0LjQ2NyAyNjAuMDgsMjIyLjA1NyAyNjgsMjM3LjI5NyBDMjczLjEyLDI0Ny4xNTcgMjc2LjY3MSwyNTMuNDU0IDI4Mi4xODEsMjYyLjYwNCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIgZmlsbD0ibm9uZSIgaWQ9Iuiqrei+vOa4iOOBvy10by3nt6jpm4bkuK0iLz48cG9seWdvbiBwb2ludHM9IjI4NC43NiwyNjYuODg3LDI4My41NDQsMjU3LjExMywyODIuMTgxLDI2Mi42MDQsMjc2LjY5LDI2MS4yNCwyODQuNzYsMjY2Ljg4NyIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48dGV4dCB4PSIyNjkiIHk9IjIzMy4zNjQiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTMiIHRleHRMZW5ndGg9IjUyIj7lhaXlipvjgZnjgos8L3RleHQ+PC9nPjwhLS1saW5rIOioguato+ahiCB0byDnt6jpm4bkuK0tLT48ZyBjbGFzcz0ibGluayIgZGF0YS1lbnRpdHktMT0iZW50MDAwNiIgZGF0YS1lbnRpdHktMj0iZW50MDAwOCIgaWQ9ImxuazExIiBkYXRhLXNvdXJjZS1saW5lPSI5IiBkYXRhLWxpbmstdHlwZT0iZGVwZW5kZW5jeSI+PHBhdGggZD0iTTM2MS45NywxOTAuNjk3IEMzNDguNCwyMTIuNzE3IDMzMS4xNzQsMjQwLjcgMzE3LjYxNCwyNjIuNyIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIgZmlsbD0ibm9uZSIgaWQ9Iuioguato+ahiC10by3nt6jpm4bkuK0iLz48cG9seWdvbiBwb2ludHM9IjMxNC45OSwyNjYuOTU3LDMyMy4xMTcsMjYxLjM5NCwzMTcuNjE0LDI2Mi43LDMxNi4zMDcsMjU3LjE5NiwzMTQuOTksMjY2Ljk1NyIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48dGV4dCB4PSIzNDQuMTEiIHk9IjIzMy4zNjQiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTMiIHRleHRMZW5ndGg9IjE2OSI+6KiC5q2j44Gu5YaF5a6544Go55CG55Sx44KS5YWl5Yqb44GZ44KLPC90ZXh0PjwvZz48IS0tbGluayDnt6jpm4bkuK0gdG8g57eo6ZuG5LitLS0+PGcgY2xhc3M9ImxpbmsiIGRhdGEtZW50aXR5LTE9ImVudDAwMDgiIGRhdGEtZW50aXR5LTI9ImVudDAwMDgiIGlkPSJsbmsxMiIgZGF0YS1zb3VyY2UtbGluZT0iMTAiIGRhdGEtbGluay10eXBlPSJkZXBlbmRlbmN5Ij48cGF0aCBkPSJNMzMxLjIzLDI4MS4wNDcgQzM0OS4yNCwyNzguNzQ3IDM2NiwyODIuNDk3IDM2NiwyOTIuMjk3IEMzNjYsMzAyLjA5NyAzNTQuMiwzMDYuNDggMzM2LjE5LDMwNC4xOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIgZmlsbD0ibm9uZSIgaWQ9Iue3qOmbhuS4rS10by3nt6jpm4bkuK0iLz48cG9seWdvbiBwb2ludHM9IjMzMS4yMywzMDMuNTQ3LDMzOS42NTEsMzA4LjY1NSwzMzYuMTksMzA0LjE4LDM0MC42NjQsMzAwLjcxOSwzMzEuMjMsMzAzLjU0NyIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48dGV4dCB4PSIzNzIiIHk9IjI5Ni44NjQiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTMiIHRleHRMZW5ndGg9IjIyMSI+6KGM44Gu6L+95Yqg44O75YmK6Zmk44O75YWl5Yqb77yI5beu6aGN44KS5pu05paw77yJPC90ZXh0PjwvZz48IS0tbGluayDnt6jpm4bkuK0gdG8g5L+d5a2Y5LitLS0+PGcgY2xhc3M9ImxpbmsiIGRhdGEtZW50aXR5LTE9ImVudDAwMDgiIGRhdGEtZW50aXR5LTI9ImVudDAwMTMiIGlkPSJsbmsxNCIgZGF0YS1zb3VyY2UtbGluZT0iMTEiIGRhdGEtbGluay10eXBlPSJkZXBlbmRlbmN5Ij48cGF0aCBkPSJNMzMxLjI2LDI5NC4zMDcgQzM5OS4xMywyOTcuMjE3IDU1Ni40NywzMDguMTI3IDU4OSwzNDcuMjk3IEM1OTkuNiwzNjAuMDY3IDU5OC42ODIsMzc0LjE0NSA1OTMuOTcyLDM4OS4yMTUiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiIGZpbGw9Im5vbmUiIGlkPSLnt6jpm4bkuK0tdG8t5L+d5a2Y5LitIi8+PHBvbHlnb24gcG9pbnRzPSI1OTIuNDgsMzkzLjk4Nyw1OTguOTgzLDM4Ni41OSw1OTMuOTcyLDM4OS4yMTUsNTkxLjM0NywzODQuMjAzLDU5Mi40OCwzOTMuOTg3IiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjx0ZXh0IHg9IjU5Ny4wNSIgeT0iMzYwLjM2NCIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMyIgdGV4dExlbmd0aD0iMjYiPuS/neWtmDwvdGV4dD48L2c+PCEtLWxpbmsg5L+d5a2Y5LitIHRvIOe3qOmbhuS4rS0tPjxnIGNsYXNzPSJsaW5rIiBkYXRhLWVudGl0eS0xPSJlbnQwMDEzIiBkYXRhLWVudGl0eS0yPSJlbnQwMDA4IiBpZD0ibG5rMTciIGRhdGEtc291cmNlLWxpbmU9IjEzIiBkYXRhLWxpbmstdHlwZT0iZGVwZW5kZW5jeSI+PHBhdGggZD0iTTU1MC44OSw0MTUuNzU3IEM0ODkuNCw0MTAuMTE3IDM1NS4zNSwzOTQuNjA3IDMyMiwzNjQuMjk3IEMzMDkuMDEsMzUyLjQ5NyAzMDQuMzEzLDMzOC4xNDcgMzAyLjExMywzMjIuNjQ3IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7IiBmaWxsPSJub25lIiBpZD0i5L+d5a2Y5LitLXRvLee3qOmbhuS4rSIvPjxwb2x5Z29uIHBvaW50cz0iMzAxLjQxLDMxNy42OTcsMjk4LjcxNCwzMjcuMTcsMzAyLjExMywzMjIuNjQ3LDMwNi42MzUsMzI2LjA0NSwzMDEuNDEsMzE3LjY5NyIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48dGV4dCB4PSIzMjMiIHk9IjM2MC4zNjQiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTMiIHRleHRMZW5ndGg9IjI1Ny42MjYiPuWFpeWKm+OBruS4jeWCme+8iDQwMOODuzQyMuOAguipsuW9k+OBruihjOOCkuekuuOBme+8iTwvdGV4dD48L2c+PCEtLWxpbmsg5L+d5a2Y5LitIHRvIOS/neWtmOa4iOOBvy0tPjxnIGNsYXNzPSJsaW5rIiBkYXRhLWVudGl0eS0xPSJlbnQwMDEzIiBkYXRhLWVudGl0eS0yPSJlbnQwMDE1IiBpZD0ibG5rMTYiIGRhdGEtc291cmNlLWxpbmU9IjEyIiBkYXRhLWxpbmstdHlwZT0iZGVwZW5kZW5jeSI+PHBhdGggZD0iTTU1MC41MSw0MjIuNDk3IEM1MDcuMzEsNDI2Ljc2NyA0MjguNTgsNDM5LjEwNyAzNzIsNDc0LjI5NyBDMzUzLjIzLDQ4NS45NjcgMzQwLjA2NSw1MDEuMTg2IDMyOS4xNDUsNTE2LjcyNiIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIgZmlsbD0ibm9uZSIgaWQ9IuS/neWtmOS4rS10by3kv53lrZjmuIjjgb8iLz48cG9seWdvbiBwb2ludHM9IjMyNi4yNyw1MjAuODE3LDMzNC43MTcsNTE1Ljc1MywzMjkuMTQ1LDUxNi43MjYsMzI4LjE3Miw1MTEuMTUzLDMyNi4yNyw1MjAuODE3IiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjx0ZXh0IHg9IjM3MyIgeT0iNDg3LjM2NCIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMyIgdGV4dExlbmd0aD0iMTgyIj7miJDlip/vvIjnorrlrprlj6/lkKbjgajnkIbnlLHjgpLooajnpLrvvIk8L3RleHQ+PC9nPjwhLS1saW5rIOS/neWtmOS4rSB0byDntZDmnpzkuI3mmI4tLT48ZyBjbGFzcz0ibGluayIgZGF0YS1lbnRpdHktMT0iZW50MDAxMyIgZGF0YS1lbnRpdHktMj0iZW50MDAxOCIgaWQ9ImxuazE5IiBkYXRhLXNvdXJjZS1saW5lPSIxNCIgZGF0YS1saW5rLXR5cGU9ImRlcGVuZGVuY3kiPjxwYXRoIGQ9Ik01ODEuNDcsNDQ0LjU5NyBDNTgwLjc0LDQ3OS4zMzcgNTc5LjQ2LDU0NS4xOTcgNTc5LDYwMS4yOTcgQzU3OC40OCw2NjMuODY3IDU4MC4wODEsNzMyLjU0OSA1ODEuMTIxLDc2OS45MTkiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiIGZpbGw9Im5vbmUiIGlkPSLkv53lrZjkuK0tdG8t57WQ5p6c5LiN5piOIi8+PHBvbHlnb24gcG9pbnRzPSI1ODEuMjYsNzc0LjkxNyw1ODUuMDA4LDc2NS44MDksNTgxLjEyMSw3NjkuOTE5LDU3Ny4wMTEsNzY2LjAzMiw1ODEuMjYsNzc0LjkxNyIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48dGV4dCB4PSI1ODAiIHk9IjYxNC4zNjQiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTMiIHRleHRMZW5ndGg9IjEzMCI+6YCa5L+h44Ko44Op44O844O75pmC6ZaT5YiH44KMPC90ZXh0PjwvZz48IS0tbGluayDntZDmnpzkuI3mmI4gdG8g5L+d5a2Y5LitLS0+PGcgY2xhc3M9ImxpbmsiIGRhdGEtZW50aXR5LTE9ImVudDAwMTgiIGRhdGEtZW50aXR5LTI9ImVudDAwMTMiIGlkPSJsbmsyMCIgZGF0YS1zb3VyY2UtbGluZT0iMTUiIGRhdGEtbGluay10eXBlPSJkZXBlbmRlbmN5Ij48cGF0aCBkPSJNNjA3Ljk3LDc3NS4wNDcgQzY0MC4zMiw3NDIuODY3IDY5My45Miw2ODIuNTg3IDcxNSw2MTguMjk3IEM3MzguNzQsNTQ1Ljg5NyA2NjMuNjgzLDQ3OC4yNDMgNjE3LjMxMyw0NDQuMjUzIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7IiBmaWxsPSJub25lIiBpZD0i57WQ5p6c5LiN5piOLXRvLeS/neWtmOS4rSIvPjxwb2x5Z29uIHBvaW50cz0iNjEzLjI4LDQ0MS4yOTcsNjE4LjE3NCw0NDkuODQ0LDYxNy4zMTMsNDQ0LjI1Myw2MjIuOTA0LDQ0My4zOTIsNjEzLjI4LDQ0MS4yOTciIGZpbGw9IiMxODE4MTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PHRleHQgeD0iNzE5LjY2IiB5PSI2MTQuMzY0IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjEzIiB0ZXh0TGVuZ3RoPSIxMzkuMTA5Ij7lkIzjgZjkv53lrZjopoHmsYIgSUQg44Gn5YaN6YCBPC90ZXh0PjwvZz48IS0tbGluayDkv53lrZjmuIjjgb8gdG8g57eo6ZuG5LitLS0+PGcgY2xhc3M9ImxpbmsiIGRhdGEtZW50aXR5LTE9ImVudDAwMTUiIGRhdGEtZW50aXR5LTI9ImVudDAwMDgiIGlkPSJsbmsyMSIgZGF0YS1zb3VyY2UtbGluZT0iMTYiIGRhdGEtbGluay10eXBlPSJkZXBlbmRlbmN5Ij48cGF0aCBkPSJNMzA5LjYzLDUyMS4wMDcgQzMwNy43LDQ4Ni4yNzcgMzA0LjE5LDQyMC40MTcgMzAyLDM2NC4yOTcgQzMwMS40LDM0OC43NjcgMzAxLjAyNCwzMzYuMzI1IDMwMC42ODQsMzIyLjYxNSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIgZmlsbD0ibm9uZSIgaWQ9IuS/neWtmOa4iOOBvy10by3nt6jpm4bkuK0iLz48cG9seWdvbiBwb2ludHM9IjMwMC41NiwzMTcuNjE3LDI5Ni43ODQsMzI2LjcxMywzMDAuNjg0LDMyMi42MTUsMzA0Ljc4MiwzMjYuNTE1LDMwMC41NiwzMTcuNjE3IiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjx0ZXh0IHg9IjMwNi40NiIgeT0iNDIzLjg2NCIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMyIgdGV4dExlbmd0aD0iNTIiPuWFpeWKm+OBmeOCizwvdGV4dD48L2c+PCEtLWxpbmsg5L+d5a2Y5riI44G/IHRvIOeiuuWumuS4rS0tPjxnIGNsYXNzPSJsaW5rIiBkYXRhLWVudGl0eS0xPSJlbnQwMDE1IiBkYXRhLWVudGl0eS0yPSJlbnQwMDIyIiBpZD0ibG5rMjMiIGRhdGEtc291cmNlLWxpbmU9IjE3IiBkYXRhLWxpbmstdHlwZT0iZGVwZW5kZW5jeSI+PHBhdGggZD0iTTM0Ny44MSw1NzEuNzA3IEMzNTcuMTMsNTc5LjkwNyAzNjUuOTMsNTg5LjkwNyAzNzEsNjAxLjI5NyBDMzc3Ljc1LDYxNi40NTcgMzc0LjExNCw2MjkuNjk2IDM2Ni4yNTQsNjQzLjU3NiIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIgZmlsbD0ibm9uZSIgaWQ9IuS/neWtmOa4iOOBvy10by3norrlrprkuK0iLz48cG9seWdvbiBwb2ludHM9IjM2My43OSw2NDcuOTI3LDM3MS43MDUsNjQyLjA2NiwzNjYuMjU0LDY0My41NzYsMzY0Ljc0NCw2MzguMTI0LDM2My43OSw2NDcuOTI3IiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjx0ZXh0IHg9IjM3NC44OSIgeT0iNjE0LjM2NCIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMyIgdGV4dExlbmd0aD0iMTMwIj7norrlrprvvIjnorrlrprlj6/jga7jgajjgY3vvIk8L3RleHQ+PC9nPjwhLS1saW5rIOeiuuWumuS4rSB0byDkv53lrZjmuIjjgb8tLT48ZyBjbGFzcz0ibGluayIgZGF0YS1lbnRpdHktMT0iZW50MDAyMiIgZGF0YS1lbnRpdHktMj0iZW50MDAxNSIgaWQ9ImxuazI2IiBkYXRhLXNvdXJjZS1saW5lPSIxOSIgZGF0YS1saW5rLXR5cGU9ImRlcGVuZGVuY3kiPjxwYXRoIGQ9Ik0zMTQuNTEsNjcxLjE2NyBDMjQ3LjQsNjY4LjAyNyA5My44LDY1Ni43MTcgNjIsNjE4LjI5NyBDNTcuMTgsNjEyLjQ3NyA1Ny4yNiw2MDcuMTc3IDYyLDYwMS4yOTcgQzg4LjAzLDU2OS4wMTcgMjA0LjUxNyw1NTUuNDY0IDI2Ny42NjcsNTUwLjMwNCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIgZmlsbD0ibm9uZSIgaWQ9IueiuuWumuS4rS10by3kv53lrZjmuIjjgb8iLz48cG9seWdvbiBwb2ludHM9IjI3Mi42NSw1NDkuODk3LDI2My4zNTQsNTQ2LjY0MywyNjcuNjY3LDU1MC4zMDQsMjY0LjAwNiw1NTQuNjE3LDI3Mi42NSw1NDkuODk3IiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjx0ZXh0IHg9IjYzIiB5PSI2MTQuMzY0IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjEzIiB0ZXh0TGVuZ3RoPSIyOTkiPualreWLmeODq+ODvOODq+mBleWPje+8iOacn+mWk+OBjOe3oOOCgea4iOOBquOBqeOAgueQhueUseOCkuihqOekuu+8iTwvdGV4dD48L2c+PCEtLWxpbmsg56K65a6a5LitIHRvIOeiuuWumua4iOOBvy0tPjxnIGNsYXNzPSJsaW5rIiBkYXRhLWVudGl0eS0xPSJlbnQwMDIyIiBkYXRhLWVudGl0eS0yPSJlbnQwMDI0IiBpZD0ibG5rMjUiIGRhdGEtc291cmNlLWxpbmU9IjE4IiBkYXRhLWxpbmstdHlwZT0iZGVwZW5kZW5jeSI+PHBhdGggZD0iTTMxNC42NCw2ODcuMzE3IEMyNTkuMDgsNzEwLjM5NyAxNDguMTY4LDc1Ni40NDkgODcuOTY4LDc4MS40NDkiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiIGZpbGw9Im5vbmUiIGlkPSLnorrlrprkuK0tdG8t56K65a6a5riI44G/Ii8+PHBvbHlnb24gcG9pbnRzPSI4My4zNSw3ODMuMzY3LDkzLjE5Niw3ODMuNjA5LDg3Ljk2OCw3ODEuNDQ5LDkwLjEyOCw3NzYuMjIxLDgzLjM1LDc4My4zNjciIGZpbGw9IiMxODE4MTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PHRleHQgeD0iMjE0LjUyIiB5PSI3NDEuMzY0IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjEzIiB0ZXh0TGVuZ3RoPSIxMDQiPuaIkOWKn++8iOS7leios+eVquWPt++8iTwvdGV4dD48L2c+PCEtLWxpbmsg56K65a6a5LitIHRvIOe1kOaenOS4jeaYji0tPjxnIGNsYXNzPSJsaW5rIiBkYXRhLWVudGl0eS0xPSJlbnQwMDIyIiBkYXRhLWVudGl0eS0yPSJlbnQwMDE4IiBpZD0ibG5rMjciIGRhdGEtc291cmNlLWxpbmU9IjIwIiBkYXRhLWxpbmstdHlwZT0iZGVwZW5kZW5jeSI+PHBhdGggZD0iTTM2Ny44Nyw2OTguNzk3IEMzODIuNSw3MTMuOTQ3IDQwMi44OCw3MzIuODA3IDQyNCw3NDUuMjk3IEM0NjEuOTMsNzY3LjcxNyA1MDUuNjcxLDc4MS4zMzggNTM4Ljg5MSw3ODkuNjg4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7IiBmaWxsPSJub25lIiBpZD0i56K65a6a5LitLXRvLee1kOaenOS4jeaYjiIvPjxwb2x5Z29uIHBvaW50cz0iNTQzLjc0LDc5MC45MDcsNTM1Ljk4Nyw3ODQuODM0LDUzOC44OTEsNzg5LjY4OCw1MzQuMDM2LDc5Mi41OTIsNTQzLjc0LDc5MC45MDciIGZpbGw9IiMxODE4MTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PHRleHQgeD0iNDI1IiB5PSI3NDEuMzY0IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjEzIiB0ZXh0TGVuZ3RoPSIxMzAiPumAmuS/oeOCqOODqeODvOODu+aZgumWk+WIh+OCjDwvdGV4dD48L2c+PCEtLWxpbmsg56K65a6a5riI44G/IHRvIOaWsOimjy0tPjxnIGNsYXNzPSJsaW5rIiBkYXRhLWVudGl0eS0xPSJlbnQwMDI0IiBkYXRhLWVudGl0eS0yPSJlbnQwMDAyIiBpZD0ibG5rMjgiIGRhdGEtc291cmNlLWxpbmU9IjIxIiBkYXRhLWxpbmstdHlwZT0iZGVwZW5kZW5jeSI+PHBhdGggZD0iTTM0LjI0LDc3NC45MjcgQzI0LjI4LDc1MC4xMTcgMTEsNzEwLjI3NyAxMSw2NzQuMjk3IEMxMSwyOTEuMjk3IDExLDI5MS4yOTcgMTEsMjkxLjI5NyBDMTEsMjUzLjgxNyAyOC43NjEsMjE4Ljg5MiA0NC4yNTEsMTk0LjYxMiIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIgZmlsbD0ibm9uZSIgaWQ9IueiuuWumua4iOOBvy10by3mlrDopo8iLz48cG9seWdvbiBwb2ludHM9IjQ2Ljk0LDE5MC4zOTcsMzguNzI3LDE5NS44MzMsNDQuMjUxLDE5NC42MTIsNDUuNDcyLDIwMC4xMzYsNDYuOTQsMTkwLjM5NyIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48dGV4dCB4PSIxMiIgeT0iNDg3LjM2NCIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMyIgdGV4dExlbmd0aD0iOTEiPue2muOBkeOBpuWFpeWKm+OBmeOCizwvdGV4dD48L2c+PCEtLWxpbmsg56K65a6a5riI44G/IHRvICplbmQqLS0+PGcgY2xhc3M9ImxpbmsiIGRhdGEtZW50aXR5LTE9ImVudDAwMjQiIGRhdGEtZW50aXR5LTI9ImVudDAwMjkiIGlkPSJsbmszMCIgZGF0YS1zb3VyY2UtbGluZT0iMjIiIGRhdGEtbGluay10eXBlPSJkZXBlbmRlbmN5Ij48cGF0aCBkPSJNNDUsODI1LjY1NyBDNDUsODQ5LjUyNyA0NSw4NzkuNzU3IDQ1LDg5Ny4wMDciIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiIGZpbGw9Im5vbmUiIGlkPSLnorrlrprmuIjjgb8tdG8tKmVuZCoiLz48cG9seWdvbiBwb2ludHM9IjQ1LDkwMi4wMDcsNDksODkzLjAwNyw0NSw4OTcuMDA3LDQxLDg5My4wMDcsNDUsOTAyLjAwNyIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48dGV4dCB4PSI0NiIgeT0iODY4LjM2NCIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMyIgdGV4dExlbmd0aD0iMzkiPuS4gOimp+OBuDwvdGV4dD48L2c+PD9wbGFudHVtbC1zcmMgYlBGRFJqZjA1OE50VldnbEFxTDRLTFBUVDlMRGRnN2dlYWZQSzRLV0tRZWtnYVpDOEFYWmVCWDlZSjJhSlRtY1pZNm9jdnlNdDhJS1huZFZpUnRBQV9HUWZ2V25BNTh0cmlYcHBmYnhseGJKb2ZNc2l4OXRzbXdpUXdZVVdqZlpuODdoOE52elRTWWhUS2J3X2tJNWxCQm9KRU83NXU3UGFmX0FjVFU1anlOeW8tcXRjTnBzdE1teDZEWjFkcDV0NUtPY1drWnp2aVBFOWxpZ0x4ZVZBdnZSdnBzTmFVUnpVM1RuTWZKUnR4Y1hZM1FfRk8zTVEyVXBMSVdNaXJrYk4yNGxJR3lySDJ2X1A4TXpja1ZRd0ZmTmtTdmVOSDhBVUxtdkVwV2pZdFNZNUJLZ0VCeVBpTm9qdmQtLVA3SEZJNFd5Mm1iNjAtdDF2MHhLT3JRdlhMcXJyNC1ZblRJRUE2M2FYNE9KMHRkbDl4T0wwSDdKbENhTmkzam5NaG9NYWItOU80UVNBbmdlSHZaaVZ4aTFmbWtqN3cyUHl2SzdYa01WdDRHN1lKZEItM1lVc21JZ096aHd3WWdNbFJ3c25pZXF3NV8xdE54SzV0UDd6cDBERUltOV9BTm5odVVPbTNpVkNKQ2lUeHM5bVFaNUFkck02TUNRcnNidWkwX0ExcU9SYWcxRURtdVFPa3A0Vm1BSnk0aWdSc3g4WjluMWhIY01ZSUdtVUZJbzV2TEpKQjRvTmktcG1vUUh0U0VhOWpCNGtDV3pWYU5uczJ3d3FoVHJRYURUUHZOcEFQN3BhQklYWE1TZl9GMDhxSjNJeTRWN1o5QWZWaTE4Ny1hbGtTWEtPVl83VlJ1RHVPN3htb3VaZG5Xbm5MYkZ3d0Z0WXdGZmJXRnBaMTd0Qm0wMD8+PC9nPjwvc3ZnPg==" class="uml" alt="uml diagram" title="" /></p>
+<p>「確定中」から「保存済み」へ戻るのは、サーバーが確定しなかったと分かる業務ルール違反（貸借の不一致、期間が締め申請中・締め済・年次確定など）だけです。結果が分からない失敗は「結果不明」にし、再送で結果を確かめます。確定済みの仕訳は、島でも編集できません。</p>
+<h3 id="67">6.7 選択部品<a class="headerlink" href="#67" title="Permanent link">&para;</a></h3>
+<p>勘定科目・製品・取引先の選択は、S-02、S-03（検索条件）、S-05（元帳の科目指定）などで同じ見た目・ふるまいにします。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">部品</th>
+<th style="text-align: left;">内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">勘定科目選択</td>
+<td style="text-align: left;">コードまたは名称の一部で絞り込む。<strong>有効な科目の一覧を、画面を開くときにページへ埋め込む</strong>（科目は多くても数百件の見込み。仮定）。絞り込みはブラウザ側で行い、サーバーを呼ばない。区分・費用の区分・製品選択可・取引先必須・既定の税区分の属性を含める。無効な科目は含めない</td>
+</tr>
+<tr>
+<td style="text-align: left;">製品選択</td>
+<td style="text-align: left;">同様に、有効な製品の一覧（製品系列で絞り込める）を埋め込む。既定の税区分の属性を含める</td>
+</tr>
+<tr>
+<td style="text-align: left;">税区分選択</td>
+<td style="text-align: left;">税区分の 1 つの一覧（課税売上 10 %／8 %（軽減）、非課税売上、免税売上、課税仕入 10 %／8 %（軽減）、控除 80 %／50 %、不課税、対象外）を埋め込む。値の持ち方はデータモデルの課税取引マスタ</td>
+</tr>
+<tr>
+<td style="text-align: left;">取引先選択</td>
+<td style="text-align: left;">同様に、有効な取引先の一覧を埋め込む。仕入のとき、適格請求書発行事業者の登録番号の有無を属性に含める（控除割合の区分の提案に使う）。千件を超える見込みなら、入力が止まってからサーバーへ問い合わせる方式に切り替える（未決事項 5）</td>
+</tr>
+</tbody>
+</table>
+<p>一覧を埋め込む方式は、入力のたびの待ちをなくし、開発の部品を減らします。埋め込んだ後にマスタが更新されても、保存時にサーバーが無効な科目などを拒否します（拒否の応答で、一覧の再取得を促す）。</p>
+<h2 id="7">7. 状態をどこに持つか<a class="headerlink" href="#7" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">状態</th>
+<th style="text-align: left;">持つ場所</th>
+<th style="text-align: left;">寿命</th>
+<th style="text-align: left;">備考</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">利用者・役割・認可</td>
+<td style="text-align: left;">サーバーのセッション（Cookie で識別）</td>
+<td style="text-align: left;">一定時間の無操作まで（時間は<a href="../non_functional/">非機能要件</a>）</td>
+<td style="text-align: left;">端末側に認可の判断を持たない</td>
+</tr>
+<tr>
+<td style="text-align: left;">業務のデータ（下書きを含む仕訳）</td>
+<td style="text-align: left;">データベース</td>
+<td style="text-align: left;">永続</td>
+<td style="text-align: left;">下書きもサーバーに保存。端末に複製しない</td>
+</tr>
+<tr>
+<td style="text-align: left;">画面の入力中の値（フォーム）</td>
+<td style="text-align: left;">ブラウザ（フォーム、島）</td>
+<td style="text-align: left;">送信または保存まで</td>
+<td style="text-align: left;">入力エラー時は、サーバーが入力値を戻す。島は状態を保持する</td>
+</tr>
+<tr>
+<td style="text-align: left;">絞り込み条件（一覧・元帳・試算表・財務諸表・監査ログ）</td>
+<td style="text-align: left;">URL の検索パラメーター</td>
+<td style="text-align: left;">URL が残る間</td>
+<td style="text-align: left;">共有・再読み込みで再現できる</td>
+</tr>
+<tr>
+<td style="text-align: left;">画面の一時状態（開閉・選択中の行）</td>
+<td style="text-align: left;">島または部品の中</td>
+<td style="text-align: left;">画面を離れるまで</td>
+<td style="text-align: left;">保存しない</td>
+</tr>
+</tbody>
+</table>
+<p>状態管理のライブラリは入れません。保持が必要な状態は、島の中の仕訳フォーム 1 つだけで、変更のたびに新しい状態を作る単純な不変の更新で足ります。</p>
+<p>case-1 と違い、<strong>端末のローカル保存は使いません</strong>。下書きがサーバーの記録であり、貸借不一致でも保存できるためです。保存前の入力の消失は、離脱の警告（第 6.2 節）と、こまめな保存で防ぎます。自動保存の導入は、現場の使い方を見て決めます（未決事項 1）。</p>
+<h2 id="8">8. 島のコードの構成と規律<a class="headerlink" href="#8" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>src/main/resources/static/js/
+  journal-entry/
+    entry-form.js      フォームの状態（不変の更新、行の追加・削除、合計・差額の計算、保存要求 ID）
+    journal-api.js     保存・確定・訂正の呼び出し、エラーの分類（通信、認証、業務ルール）
+    journal-screen.js  画面の更新（DOM の操作）、イベントの受付、焦点の制御
+  pickers/
+    account-picker.js  勘定科目選択
+    master-picker.js   製品・取引先選択
+  shared/
+    http.js            fetch の共通処理（CSRF、タイムアウト、Problem Details の解釈）
+    dialog.js          確認ダイアログ
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">規律</th>
+<th style="text-align: left;">内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">責務の分離</td>
+<td style="text-align: left;"><code>entry-form</code>（状態）は DOM と通信を知らない。<code>journal-api</code>（通信）は DOM を知らない。<code>journal-screen</code> だけが DOM を触る。状態の変更は純粋な関数にし、単体テストで守る</td>
+</tr>
+<tr>
+<td style="text-align: left;">業務の判断を書かない</td>
+<td style="text-align: left;">確定可否・期間の判断・科目の入力規則の判断を、JavaScript に書かない。応答の値を表示する。許される計算は、第 6.3 節の足し算だけ</td>
+</tr>
+<tr>
+<td style="text-align: left;">金額</td>
+<td style="text-align: left;">円単位の整数として扱う。<code>Number</code> の安全な整数の範囲（約 9 × 10^15）を超える値は拒否する。入力は数字だけを受け付け、文字列から整数へ厳密に変換する</td>
+</tr>
+<tr>
+<td style="text-align: left;">型</td>
+<td style="text-align: left;">JSDoc で型を書き、型検査（<code>tsc --noEmit</code>、開発時のみの依存）を品質ゲートに入れる。実行時の配信物には TypeScript を入れない</td>
+</tr>
+<tr>
+<td style="text-align: left;">用語</td>
+<td style="text-align: left;">変数・関数・画面の文言を、ユビキタス言語に合わせる（<code>仕訳</code>、<code>明細</code>、<code>借方</code>、<code>貸方</code>、<code>差額</code>。コードでも、ドメインモデルの日本語の名前をそのまま使う）</td>
+</tr>
+<tr>
+<td style="text-align: left;">依存</td>
+<td style="text-align: left;">実行時の外部ライブラリは使わない。標準の機能（<code>fetch</code>、<code>&lt;dialog&gt;</code>、<code>AbortController</code>）だけを使う</td>
+</tr>
+<tr>
+<td style="text-align: left;">外部ライブラリを入れる条件</td>
+<td style="text-align: left;">島の複雑さが増え、標準機能では保守できなくなった場合に、ADR を書いて判断する（未決事項 2）</td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-api">9. API の契約（フロントエンドから見た約束）<a class="headerlink" href="#9-api" title="Permanent link">&para;</a></h2>
+<h3 id="91">9.1 共通<a class="headerlink" href="#91" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">項目</th>
+<th style="text-align: left;">方針</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">形式</td>
+<td style="text-align: left;">JSON。金額は、円単位の整数を文字列で受け渡す（桁あふれと浮動小数点を避ける。バックエンドの Money 型に対応）。日付は <code>yyyy-MM-dd</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">日時</td>
+<td style="text-align: left;">JST の ISO 8601（仮定）。会計期間・記帳可否の判断はサーバー。端末の時計に業務の判断を任せない</td>
+</tr>
+<tr>
+<td style="text-align: left;">認証</td>
+<td style="text-align: left;">セッションの Cookie。認可の失敗は 401（未認証）と 403（権限なし）を区別して返す</td>
+</tr>
+<tr>
+<td style="text-align: left;">CSRF</td>
+<td style="text-align: left;">画面のフォームは、サーバーが埋め込むトークンを送る。島の呼び出しは、トークンをヘッダーに付ける</td>
+</tr>
+<tr>
+<td style="text-align: left;">タイムアウト</td>
+<td style="text-align: left;">保存・確定は 15 秒、選択部品を除く参照は 10 秒で打ち切り、通信エラーとして扱う（数値は仮。未決事項 7）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="92">9.2 エラーの形式と画面の回復<a class="headerlink" href="#92" title="Permanent link">&para;</a></h3>
+<p>エラーは、標準の Problem Details 形式で返します。業務ルール違反には、利用者が直せる内容を業務の言葉にした文と、種類を表すコード、該当の行番号を入れます。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">状況</th>
+<th style="text-align: left;">応答</th>
+<th style="text-align: left;">画面の動作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">入力の形式の不備（金額が 0 以下・未入力、科目の未選択）</td>
+<td style="text-align: left;">400。行ごと・欄ごとの不備</td>
+<td style="text-align: left;">該当の行・欄の近くにメッセージ。値は残す</td>
+</tr>
+<tr>
+<td style="text-align: left;">業務ルール違反（記帳できない期間、<strong>締め申請中・締め済の期間を起票日とする下書き</strong>、取引先の未選択、貸借の不一致での確定、訂正の日付が記帳可の範囲の外）</td>
+<td style="text-align: left;">422。コード、業務の言葉の文、該当の行</td>
+<td style="text-align: left;">該当の行・欄の近くに文をそのまま表示し、焦点を移す。確定できない理由として表示</td>
+</tr>
+<tr>
+<td style="text-align: left;">未認証（タイムアウト）</td>
+<td style="text-align: left;">401</td>
+<td style="text-align: left;">入力内容を保持したままログインへ移る手段を示す。<strong>ログイン後の自動の保存・確定はしない</strong>（第 6.5 節）</td>
+</tr>
+<tr>
+<td style="text-align: left;">権限なし</td>
+<td style="text-align: left;">403</td>
+<td style="text-align: left;">「この操作を行う権限がありません」を表示。メニューには元から出さない</td>
+</tr>
+<tr>
+<td style="text-align: left;">更新の競合</td>
+<td style="text-align: left;">409（楽観ロック）</td>
+<td style="text-align: left;">「他の人が先に更新しました」を表示し、最新を再表示。入力中の内容は、差分を見て選ばせる（未決事項 8）</td>
+</tr>
+<tr>
+<td style="text-align: left;">保存要求 ID の内容違い</td>
+<td style="text-align: left;">409（コードで区別）</td>
+<td style="text-align: left;">記録済みの下書きを示す（第 6.5 節）</td>
+</tr>
+<tr>
+<td style="text-align: left;">通信エラー・時間切れ・5xx</td>
+<td style="text-align: left;">（応答なし／500 番台）</td>
+<td style="text-align: left;">保存・確定：「結果不明」にして再送を促す。参照：「読み込めませんでした」と再読み込みのボタン</td>
+</tr>
+</tbody>
+</table>
+<p>401 のときの入力の保持は、タブレット・PC とも同じです。島は、別のタブでログインし直せば、元のタブの入力を失わずに保存できるように、<strong>ページを遷移させず</strong>に「ログインが切れました」を表示します（ログインのページへ移るのは、利用者が選んだとき）。</p>
+<p>エラーの文言をクライアントに持たず、サーバーが返す文を表示します（業務の言葉の一元管理）。通信エラーなどクライアントだけが知る文言は、<code>shared/</code> に集めます。</p>
+<h2 id="10">10. セキュリティ<a class="headerlink" href="#10" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">項目</th>
+<th style="text-align: left;">方針</th>
+<th style="text-align: left;">対応する要件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">XSS</td>
+<td style="text-align: left;">テンプレートの自動エスケープを使い、エスケープを外す記述を禁止する。島は DOM に文字を入れるとき、HTML として解釈させない方法（テキストとして設定）だけを使う。<strong>摘要・取引先名は自由入力</strong>であり、特に注意する</td>
+<td style="text-align: left;">US-25、非機能要件</td>
+</tr>
+<tr>
+<td style="text-align: left;">CSP</td>
+<td style="text-align: left;"><code>script-src 'self'</code>、インラインのスクリプトとスタイルを許可しない、<code>frame-ancestors 'none'</code>。インラインの <code>onclick</code> などを書かない</td>
+<td style="text-align: left;">非機能要件</td>
+</tr>
+<tr>
+<td style="text-align: left;">CSRF</td>
+<td style="text-align: left;">更新はすべて、トークンつき。GET は更新しない</td>
+<td style="text-align: left;">非機能要件</td>
+</tr>
+<tr>
+<td style="text-align: left;">Cookie</td>
+<td style="text-align: left;"><code>HttpOnly</code>、<code>Secure</code>、<code>SameSite=Lax</code></td>
+<td style="text-align: left;">非機能要件</td>
+</tr>
+<tr>
+<td style="text-align: left;">通信</td>
+<td style="text-align: left;">HTTPS のみ。HTTP は転送。HSTS</td>
+<td style="text-align: left;">非機能要件</td>
+</tr>
+<tr>
+<td style="text-align: left;">ログイン後の戻り先</td>
+<td style="text-align: left;">サイト内の相対パスだけ受け付ける。外部の URL・<code>//</code> 始まり・スキームつきの値は無視する（オープンリダイレクトの防止。4.1）</td>
+<td style="text-align: left;">US-23、US-25</td>
+</tr>
+<tr>
+<td style="text-align: left;">端末の保存</td>
+<td style="text-align: left;">財務の情報・認証情報・トークンを端末の保存領域に入れない（セッションは Cookie）</td>
+<td style="text-align: left;">財務情報の機密性</td>
+</tr>
+<tr>
+<td style="text-align: left;">キャッシュ</td>
+<td style="text-align: left;">財務の数字を含む画面と API の応答は、保存させない指定（キャッシュ禁止）にする。静的ファイルは長期キャッシュ</td>
+<td style="text-align: left;">財務情報の機密性</td>
+</tr>
+<tr>
+<td style="text-align: left;">CSV の出力</td>
+<td style="text-align: left;">セルの先頭が <code>=</code>、<code>+</code>、<code>-</code>、<code>@</code> の文字列は、式として読まれないよう無害にする（摘要・取引先名の出力で）。ただし、数値の列（負の金額）は無害化の対象にしない</td>
+<td style="text-align: left;">UC-17、US-12、US-22</td>
+</tr>
+<tr>
+<td style="text-align: left;">権限の画面制御</td>
+<td style="text-align: left;">税理士には、修正・確定・訂正の操作を表示しない。社長には、仕訳の入力・確定・訂正を表示しない（US-12、US-25）。監査ログは責任者と社長（照会のみ。社長に CSV 出力は出さない）。表示の制御とは別に、サーバーで必ず認可する</td>
+<td style="text-align: left;">US-25</td>
+</tr>
+<tr>
+<td style="text-align: left;">ログ</td>
+<td style="text-align: left;">画面と API のログに、摘要・金額の明細・取引先名を出さない（誤って機微な情報を残さない）。仕訳の識別子と結果だけを出す</td>
+<td style="text-align: left;">財務情報の機密性</td>
+</tr>
+<tr>
+<td style="text-align: left;">外部資源</td>
+<td style="text-align: left;">CDN から読み込まない（外部のスクリプト・フォントを使わない）。すべて自サーバーから配信する</td>
+<td style="text-align: left;">非機能要件</td>
+</tr>
+</tbody>
+</table>
+<p>税理士など社外の関係者が閲覧する前提（インセプションデッキ）のため、<strong>認証の強度（多要素認証など）と、閲覧の範囲</strong>は、<a href="../non_functional/">非機能要件</a>で決めます（未決事項 9）。</p>
+<h2 id="11">11. 性能<a class="headerlink" href="#11" title="Permanent link">&para;</a></h2>
+<p>数値は仮定です。<a href="../non_functional/">非機能要件</a>の確定に合わせて更新します。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">項目</th>
+<th style="text-align: left;">目標（仮）</th>
+<th style="text-align: left;">方針</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">仕訳入力画面の初回表示</td>
+<td style="text-align: left;">3 秒以内</td>
+<td style="text-align: left;">配信物を小さく保つ。Web フォント・外部資源なし。圧縮と長期キャッシュ。科目一覧の埋め込みは、数百件で数十 KB に収める</td>
+</tr>
+<tr>
+<td style="text-align: left;">画面内の反応（行の追加・合計の更新）</td>
+<td style="text-align: left;">100ms 以内</td>
+<td style="text-align: left;">端末側で完結させる。サーバーの応答を待たない</td>
+</tr>
+<tr>
+<td style="text-align: left;">科目・製品・取引先の絞り込み</td>
+<td style="text-align: left;">100ms 以内</td>
+<td style="text-align: left;">ブラウザ側で絞り込む</td>
+</tr>
+<tr>
+<td style="text-align: left;">保存・確定（サーバー側）</td>
+<td style="text-align: left;">1 秒以内</td>
+<td style="text-align: left;">1 仕訳の保存・確定に、重い集計を含めない。勘定残高の更新を同じ取引の中で行う（バックエンドで検討）</td>
+</tr>
+<tr>
+<td style="text-align: left;">元帳・試算表・財務諸表の初回表示</td>
+<td style="text-align: left;">3 秒以内（月次の期間）</td>
+<td style="text-align: left;">集計はサーバー。勘定残高の持ち方は<a href="../data-model/">データモデル</a>で決める</td>
+</tr>
+<tr>
+<td style="text-align: left;">配信物の上限（目安）</td>
+<td style="text-align: left;">島と部品の JavaScript の合計が圧縮後 50KB 以内。1 画面の初回転送が 300KB 以内</td>
+<td style="text-align: left;">品質ゲートで上限を超えたら知らせる。数値は実測で見直す（未決事項 7）</td>
+</tr>
+</tbody>
+</table>
+<p>利用者は少数（経理担当者を中心に数名）であり、負荷の観点の性能問題は小さい見込みです（インセプションデッキ「性能：31 名の会社の仕訳の量」）。体感の性能を確かめるため、実際の帳票（1 か月分の元帳、1 年分の試算表）の表示時間を、受け入れの前に実測します。</p>
+<h2 id="12">12. 使用性・アクセシビリティ・互換性<a class="headerlink" href="#12" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">項目</th>
+<th style="text-align: left;">方針</th>
+<th style="text-align: left;">対応する要件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">レイアウト</td>
+<td style="text-align: left;">PC（幅 1280px 以上）を主とし、月次締め（S-07）と財務諸表（S-08）はタブレット（横向き、幅 1024px 以上）でも使える配置にする。スマートフォンは対象外</td>
+<td style="text-align: left;">画面一覧の端末、US-18</td>
+</tr>
+<tr>
+<td style="text-align: left;">タップ</td>
+<td style="text-align: left;">タブレットで使う画面は、操作部品を 44px 角以上にし、隣との間隔を空ける</td>
+<td style="text-align: left;">US-18</td>
+</tr>
+<tr>
+<td style="text-align: left;">入力</td>
+<td style="text-align: left;">金額の欄は数字用のキーボードを出す（タブレット）。入力欄の文字は、拡大表示が起きない大きさにする</td>
+<td style="text-align: left;">使いやすさ</td>
+</tr>
+<tr>
+<td style="text-align: left;">色</td>
+<td style="text-align: left;">状態（下書き・確定・訂正済・記帳可・締め済）は色と文字の両方で示す。コントラストは WCAG 2.1 AA を目安にする</td>
+<td style="text-align: left;">アクセシビリティ</td>
+</tr>
+<tr>
+<td style="text-align: left;">キーボード</td>
+<td style="text-align: left;">PC の画面は、キーボードだけで主要な操作を完了できる。仕訳入力では、行の追加・削除・科目の選択・保存を、焦点の順序どおりに行える。確認ダイアログは、開いたときに「戻る」へ焦点を置き、閉じたら元の位置へ戻す</td>
+<td style="text-align: left;">要件 5</td>
+</tr>
+<tr>
+<td style="text-align: left;">読み上げ</td>
+<td style="text-align: left;">借方合計・貸方合計・差額・エラーの更新は、読み上げ技術に伝わる指定（更新領域）を付ける。入力のたびに読み上げが続かないよう、入力が止まってから伝える。標準の HTML の意味づけ（見出し・表・ラベル）を使う。明細行は表の行として意味づける</td>
+<td style="text-align: left;">アクセシビリティ</td>
+</tr>
+<tr>
+<td style="text-align: left;">ブラウザ</td>
+<td style="text-align: left;">Chrome・Edge・Safari の最新版とその 1 つ前（仮定）。標準機能だけを使うので、特別な互換処理は持たない</td>
+<td style="text-align: left;">要件 11</td>
+</tr>
+</tbody>
+</table>
+<h2 id="13">13. ビルドと配布<a class="headerlink" href="#13" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">項目</th>
+<th style="text-align: left;">方針</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">ビルド</td>
+<td style="text-align: left;">JavaScript・CSS は、バンドルや変換をしない。ソースをそのまま配信し、Gradle のリソース処理に含める</td>
+</tr>
+<tr>
+<td style="text-align: left;">型検査・テスト</td>
+<td style="text-align: left;">開発時のみ、Node の標準ツール（型検査と、標準のテスト実行）を使う。実行環境（サーバー）には Node を持ち込まない</td>
+</tr>
+<tr>
+<td style="text-align: left;">依存</td>
+<td style="text-align: left;">実行時の依存は Bootstrap の CSS だけ（WebJars で版を固定）。開発時の依存は、型検査用のコンパイラだけ（候補）</td>
+</tr>
+<tr>
+<td style="text-align: left;">配布</td>
+<td style="text-align: left;">アプリケーションの 1 つの実行物（コンテナ）に静的ファイルを含める。画面と API の版が常に揃う。CDN・別サーバーは置かない（月額の費用の制約。<a href="../architecture_infrastructure/">インフラストラクチャ</a>）</td>
+</tr>
+<tr>
+<td style="text-align: left;">版の不一致</td>
+<td style="text-align: left;">古い画面が開いたまま新しい版へ更新されても、API の互換性を保つ。互換を壊す変更は、版を分ける</td>
+</tr>
+</tbody>
+</table>
+<h2 id="14">14. テスト<a class="headerlink" href="#14" title="Permanent link">&para;</a></h2>
+<p><a href="../test_strategy/">テスト戦略</a>の層に、フロントエンドを次のとおり割り当てます。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">対象</th>
+<th style="text-align: left;">層</th>
+<th style="text-align: left;">方法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">ビュー専用オブジェクト（表示の文言・押せるか）</td>
+<td style="text-align: left;">ユニット</td>
+<td style="text-align: left;">通常のユニットテスト（ドメインの判断を呼び、結果を検証）</td>
+</tr>
+<tr>
+<td style="text-align: left;">画面コントローラー・テンプレート</td>
+<td style="text-align: left;">結合（API）</td>
+<td style="text-align: left;">MockMvc で、役割ごとの表示項目と認可の対応表を検証。入力エラー時の再描画。税理士・社長に操作が出ないこと</td>
+</tr>
+<tr>
+<td style="text-align: left;">島の状態（<code>entry-form</code>）</td>
+<td style="text-align: left;">ユニット（JavaScript）</td>
+<td style="text-align: left;">純粋な関数のテスト。行の追加・削除、合計・差額（例：借方 売掛金 110,000／貸方 売上高 100,000・仮受消費税 10,000 で差額 0）、保存要求 ID、複製</td>
+</tr>
+<tr>
+<td style="text-align: left;">島の通信（<code>journal-api</code>）</td>
+<td style="text-align: left;">ユニット（JavaScript）</td>
+<td style="text-align: left;">通信の代役を使い、応答の種類（400/401/403/409/422/通信エラー）ごとの分類を検証</td>
+</tr>
+<tr>
+<td style="text-align: left;">島の画面（<code>journal-screen</code>）</td>
+<td style="text-align: left;">E2E</td>
+<td style="text-align: left;">実ブラウザで検証。DOM を細かく単体テストしない</td>
+</tr>
+<tr>
+<td style="text-align: left;">入力の主要シナリオ</td>
+<td style="text-align: left;">E2E</td>
+<td style="text-align: left;">実ブラウザ（Chromium と WebKit）で、<strong>PC の画面寸法</strong>。仕訳の入力→保存→確定、貸借不一致の保存と確定の拒否、通信切断での保存・確定の再送、訂正、複製</td>
+</tr>
+<tr>
+<td style="text-align: left;">島とサーバーの合計の一致</td>
+<td style="text-align: left;">E2E・性質テスト</td>
+<td style="text-align: left;">島の合計・差額が、保存の応答のサーバーの値と一致すること（乱数の明細で検証）</td>
+</tr>
+<tr>
+<td style="text-align: left;">確定可否の表示のタイミング</td>
+<td style="text-align: left;">E2E</td>
+<td style="text-align: left;">保存前は「差額 ○○ 円」だけで、「確定できます／できません」と確定ボタンの無効化が出ないこと。保存の応答の後に出ること</td>
+</tr>
+<tr>
+<td style="text-align: left;">通知・役割別のホーム・ログイン後の戻り先</td>
+<td style="text-align: left;">結合（API）・E2E</td>
+<td style="text-align: left;">役割別のホームの内容、メールのリンク（<code>/closing/{年度}/{月}</code>）からログイン後に元の URL へ戻ること、外部の URL を戻り先にしても無視されること</td>
+</tr>
+<tr>
+<td style="text-align: left;">決算月の決算整理・期首残高の取り直し</td>
+<td style="text-align: left;">E2E</td>
+<td style="text-align: left;">決算月が締め済でも区分「決算整理」で記帳でき、通常の区分は断られること。最初の期間が締め済になる前の期首残高の全件取り消しと再登録</td>
+</tr>
+<tr>
+<td style="text-align: left;">月次締め・財務諸表のタブレット表示</td>
+<td style="text-align: left;">E2E</td>
+<td style="text-align: left;">タブレット寸法（横向き）で、承認・差し戻し</td>
+</tr>
+<tr>
+<td style="text-align: left;">アクセシビリティ</td>
+<td style="text-align: left;">E2E（任意）</td>
+<td style="text-align: left;">自動検査ツールを主要画面で実行する。重大な違反は品質ゲートで落とす（導入は未決事項 10）</td>
+</tr>
+<tr>
+<td style="text-align: left;">業務ルールの混入</td>
+<td style="text-align: left;">レビュー・E2E</td>
+<td style="text-align: left;">JavaScript に確定可否・期間の判断がないことを、レビューの観点にする（<code>journal-screen</code> に判断がない）</td>
+</tr>
+</tbody>
+</table>
+<p>通信エラー・時間切れ・二重送信は、実ブラウザの E2E で、通信を遮断・遅延させて検証します。受け入れ・E2E のデータベースには H2 を使います（<a href="../../adr/009-h2-for-development-and-acceptance-tests/">ADR-009</a>）。</p>
+<h2 id="15">15. オブジェクト指向開発ガイドへの適合<a class="headerlink" href="#15" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">ガイドの規律</th>
+<th style="text-align: left;">本書での扱い</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">画面はタスク単位</td>
+<td style="text-align: left;">画面は 15 のタスクに分け、島は仕訳入力 1 つに限る</td>
+</tr>
+<tr>
+<td style="text-align: left;">画面項目をドメインの構成と用語に合わせる</td>
+<td style="text-align: left;">テンプレート・JavaScript の用語をユビキタス言語に揃える（第 8 章）</td>
+</tr>
+<tr>
+<td style="text-align: left;">業務ルールは画面に書かない</td>
+<td style="text-align: left;">判断はビュー専用オブジェクトとサーバーの応答に置く（第 5・6 章）。足し算の例外は 3 条件で縛る（第 6.3 節）</td>
+</tr>
+<tr>
+<td style="text-align: left;">データとロジックを一体にする</td>
+<td style="text-align: left;">仕訳フォームの操作（行を加える・削除する・合計を求める）は、<code>entry-form</code> の関数に集める。呼び出し側が状態を直接書き換えない</td>
+</tr>
+<tr>
+<td style="text-align: left;">基本型を避ける</td>
+<td style="text-align: left;">API の金額は、円単位の整数の文字列として受け渡す。島の中でも、金額・貸借・明細を意味のある値として扱う</td>
+</tr>
+<tr>
+<td style="text-align: left;">変更を楽に安全にする</td>
+<td style="text-align: left;">島を 1 つに絞り、状態を 1 つに絞る。判断をサーバーに一元化する</td>
+</tr>
+</tbody>
+</table>
+<h2 id="16-phase-23">16. Phase 2・3 の拡張<a class="headerlink" href="#16-phase-23" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">変わること</th>
+<th style="text-align: left;">方針</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">経営指標・製品別損益・判断記録（Phase 2）</td>
+<td style="text-align: left;">複数ページの方式で足す。島は増やさない。表と簡単なグラフは、サーバーが描画する（グラフの要否は UI 設計で判断）</td>
+</tr>
+<tr>
+<td style="text-align: left;">損益分岐点の試算、販売中止の試算（UC-22、UC-24）</td>
+<td style="text-align: left;">前提を入力して結果を見る往復になる。まずは、フォームの送信と再描画で受ける。入力のたびの再計算が必要と分かった場合に、第 2 の島を ADR で判断する（未決事項 11）</td>
+</tr>
+<tr>
+<td style="text-align: left;">年次決算（UC-26）</td>
+<td style="text-align: left;">12 か月の締めの確認と、損益の振替・繰越の確認を、複数ページの段階で足す</td>
+</tr>
+<tr>
+<td style="text-align: left;">投資案の入力、投資評価（UC-27〜29、Phase 3）</td>
+<td style="text-align: left;">販売の前提と投資額を別の区画で入力するフォーム。ケース別の計算はサーバー。島は増やさない</td>
+</tr>
+<tr>
+<td style="text-align: left;">固定資産・減価償却・債権債務（Phase 3）</td>
+<td style="text-align: left;">複数ページの方式で足す</td>
+</tr>
+<tr>
+<td style="text-align: left;">外部の利用者（税理士の閲覧の拡大）</td>
+<td style="text-align: left;">認証・認可・画面の分離を再検討する（<a href="../tech_stack/">技術スタック</a>）</td>
+</tr>
+</tbody>
+</table>
+<h2 id="17">17. 未決事項<a class="headerlink" href="#17" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">#</th>
+<th style="text-align: left;">内容</th>
+<th style="text-align: left;">現在の仮定</th>
+<th style="text-align: left;">決める人・時期</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">入力中の自動保存の導入（一定時間ごとに下書きを保存）</td>
+<td style="text-align: left;">導入しない。明示の保存と離脱の警告だけ</td>
+<td style="text-align: left;">経理担当者。プロトタイプの操作</td>
+</tr>
+<tr>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">島が複雑になったときの UI フレームワークの導入</td>
+<td style="text-align: left;">入れない。入れる場合は ADR</td>
+<td style="text-align: left;">開発者。島の保守が難しくなったとき</td>
+</tr>
+<tr>
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">期首残高（S-13）の入力形式：科目別の残高表か、仕訳の形か</td>
+<td style="text-align: left;">科目別の残高表（島を使わない）。登録の結果は、区分「期首残高」の仕訳になる（UI 設計で確定）</td>
+<td style="text-align: left;">経理担当者。UI 設計</td>
+</tr>
+<tr>
+<td style="text-align: left;">4</td>
+<td style="text-align: left;">帳票の PDF 出力の方式（サーバー生成か、ブラウザの印刷か）と、CSV の文字コード（税務申告ソフト向け）</td>
+<td style="text-align: left;">画面は印刷用スタイル、CSV は UTF-8（BOM 付き）。PDF は<a href="../tech_stack/">技術スタック</a>に従う</td>
+<td style="text-align: left;">税理士、開発者。Phase 1 の出力の実装時</td>
+</tr>
+<tr>
+<td style="text-align: left;">5</td>
+<td style="text-align: left;">取引先・製品の件数の見込み（一覧の埋め込みが成り立つか）</td>
+<td style="text-align: left;">取引先は数百件以下、製品は数十件、勘定科目は数百件以下</td>
+<td style="text-align: left;">経理担当者。マスタ移行時</td>
+</tr>
+<tr>
+<td style="text-align: left;">6</td>
+<td style="text-align: left;">外貨・小数の金額の有無</td>
+<td style="text-align: left;">円のみ。小数なし</td>
+<td style="text-align: left;">管理部門の責任者</td>
+</tr>
+<tr>
+<td style="text-align: left;">7</td>
+<td style="text-align: left;">タイムアウトの秒数、配信物の上限、反応時間の目標</td>
+<td style="text-align: left;">保存・確定 15 秒、参照 10 秒、JavaScript 圧縮後 50KB、反応 100ms（仮）</td>
+<td style="text-align: left;">開発者。実測、非機能要件</td>
+</tr>
+<tr>
+<td style="text-align: left;">8</td>
+<td style="text-align: left;">409（更新の競合）のときの、入力中の内容の扱い（上書き・差分を見て選ぶ）</td>
+<td style="text-align: left;">最新を再表示し、入力中の内容は画面に残して手で直させる</td>
+<td style="text-align: left;">経理担当者。プロトタイプ</td>
+</tr>
+<tr>
+<td style="text-align: left;">9</td>
+<td style="text-align: left;">税理士など社外の閲覧者の認証の強度（多要素認証）と、接続元の制限</td>
+<td style="text-align: left;"><a href="../non_functional/">非機能要件</a>で決める。画面側の仕様は変わらない</td>
+<td style="text-align: left;">管理部門の責任者、税理士</td>
+</tr>
+<tr>
+<td style="text-align: left;">10</td>
+<td style="text-align: left;">アクセシビリティの自動検査の導入と、基準（WCAG 2.1 AA の範囲）</td>
+<td style="text-align: left;">任意で導入</td>
+<td style="text-align: left;">開発者。非機能要件</td>
+</tr>
+<tr>
+<td style="text-align: left;">11</td>
+<td style="text-align: left;">Phase 2 の試算画面で、入力のたびの再計算（第 2 の島）が必要か</td>
+<td style="text-align: left;">必要としない。フォームの送信と再描画で受ける</td>
+<td style="text-align: left;">社長、開発者。Phase 2 着手前</td>
+</tr>
+<tr>
+<td style="text-align: left;">12</td>
+<td style="text-align: left;">経理担当者が使う端末・ブラウザ（キーボードの配列、テンキーの有無）</td>
+<td style="text-align: left;">PC・通常のブラウザ。テンキーがあるものとして金額の入力を設計</td>
+<td style="text-align: left;">経理担当者</td>
+</tr>
+<tr>
+<td style="text-align: left;">13</td>
+<td style="text-align: left;">仕訳の確定を入力者と分けるか（要件定義書の未決事項 4）。分ける場合の画面（承認待ちの導線）</td>
+<td style="text-align: left;">分けない。経理担当者が自分で確定する。月次の締めを社長が承認する</td>
+<td style="text-align: left;">管理部門の責任者、税理士。Phase 1 着手前</td>
+</tr>
+<tr>
+<td style="text-align: left;">14</td>
+<td style="text-align: left;">科目・過去の月次残高の CSV 一括登録（US-07）の画面（S-09・S-13 に含めるか、別画面か）</td>
+<td style="text-align: left;">S-09・S-13 の操作に含める（画面数は増やさない）。UI 設計で確定</td>
+<td style="text-align: left;">経理担当者。UI 設計</td>
+</tr>
+<tr>
+<td style="text-align: left;">15</td>
+<td style="text-align: left;">通知の手段（ヘッダーの印のほか、メール）と、ヘッダーの未読の件数の更新（ページの描画のたび。ポーリングなし）</td>
+<td style="text-align: left;">ヘッダーの印とメール。リンクは要ログインで、ログイン後に元の URL へ戻る</td>
+<td style="text-align: left;">社長、管理部門の責任者。Phase 1 着手前</td>
+</tr>
+</tbody>
+</table>
+<h2 id="18">18. 後続工程への引継ぎ<a class="headerlink" href="#18" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">ID</th>
+<th style="text-align: left;">内容</th>
+<th style="text-align: left;">引き継ぎ先</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">FE-H1</td>
+<td style="text-align: left;">仕訳の保存・確定・訂正の API を設ける。保存の応答に、サーバーが数えた借方合計・貸方合計・差額、確定可否と理由、版を含める。保存は保存要求 ID で冪等にする（作成済みの下書きの応答を返す）</td>
+<td style="text-align: left;">バックエンド</td>
+</tr>
+<tr>
+<td style="text-align: left;">FE-H2</td>
+<td style="text-align: left;">勘定科目の属性（製品を選べるか、取引先が必須か、有効か）を、科目の一覧の応答で返す。属性の持ち方を決める</td>
+<td style="text-align: left;">バックエンド、データモデル、ドメインモデル</td>
+</tr>
+<tr>
+<td style="text-align: left;">FE-H3</td>
+<td style="text-align: left;">確定の API の仕様：下書き以外には成立せず、確定済みなら確定済みの仕訳番号を同じ応答で返す。訂正の API：「訂正済」の再訂正は作成済みの訂正の仕訳を返す。いずれも仕訳番号に欠番を作らない</td>
+<td style="text-align: left;">バックエンド</td>
+</tr>
+<tr>
+<td style="text-align: left;">FE-H4</td>
+<td style="text-align: left;">エラー応答の共通形式（Problem Details）と、業務ルール違反のコード体系（行番号を含む）。業務の言葉の文はサーバーが持つ</td>
+<td style="text-align: left;">バックエンド</td>
+</tr>
+<tr>
+<td style="text-align: left;">FE-H5</td>
+<td style="text-align: left;">本書の決定（複数ページ＋仕訳入力の島、下書きはサーバー、フレームワークを入れない）を ADR に記録する</td>
+<td style="text-align: left;">記録する（ADR-007）</td>
+</tr>
+<tr>
+<td style="text-align: left;">FE-H6</td>
+<td style="text-align: left;"><a href="../tech_stack/">技術スタック</a>の画面の項を、本書の決定で確定済みにする。JavaScript の型検査・テストの開発時の依存を加える</td>
+<td style="text-align: left;">技術スタック</td>
+</tr>
+<tr>
+<td style="text-align: left;">FE-H7</td>
+<td style="text-align: left;">テスト戦略に、島の JavaScript のユニットテスト、PC 寸法・WebKit での E2E、通信遮断の E2E、島とサーバーの合計の一致の検証を加える</td>
+<td style="text-align: left;">テスト戦略</td>
+</tr>
+<tr>
+<td style="text-align: left;">FE-H8</td>
+<td style="text-align: left;">最初の Bolt（ウォーキングスケルトン）で、「仕訳を 1 件入力して確定する」を、島・保存 API・確定 API・DB の縦を通して作る。貸借不一致の保存と確定の拒否、通信遮断と二重送信の E2E を最初から入れる</td>
+<td style="text-align: left;">開発（最初の Bolt）</td>
+</tr>
+<tr>
+<td style="text-align: left;">FE-H9</td>
+<td style="text-align: left;">税理士・社長の画面で、役割に応じた操作の非表示と、サーバーの認可の対応表を作る（監査ログ S-15 は責任者と、照会のみの社長）</td>
+<td style="text-align: left;">UI 設計、バックエンド、テスト戦略</td>
+</tr>
+<tr>
+<td style="text-align: left;">FE-H10</td>
+<td style="text-align: left;">島向けの API を足す：消費税の行の候補を返す（<code>POST /api/v1/journals/consumption-tax-lines</code>）、起票日の期間の状態を返す（<code>GET /api/v1/fiscal-periods/status?date=</code>）。科目・製品の一覧に既定の税区分、取引先の一覧に登録番号の有無を含める。締め申請中・締め済の期間を起票日とする下書きの保存を 422 で拒否する</td>
+<td style="text-align: left;">バックエンド、データモデル</td>
+</tr>
+<tr>
+<td style="text-align: left;">FE-H11</td>
+<td style="text-align: left;">通知（未読の件数と一覧）、役割別のホームの表示項目、ログイン後の戻り先（サイト内の相対パスのみ）、S-07 の当月の訂正・決算整理の一覧の取得</td>
+<td style="text-align: left;">バックエンド、UI 設計</td>
+</tr>
+<tr>
+<td style="text-align: left;">FE-H12</td>
+<td style="text-align: left;">取込の API：伝票番号でまとめた仕訳・行ごとの税区分・全件拒否（1 件でも誤りがあれば保存しない）。期首残高の取引先別の内訳と、全件取り消して登録し直す操作</td>
+<td style="text-align: left;">バックエンド、データモデル</td>
+</tr>
+</tbody>
+</table>
+<h2 id="19">19. トレーサビリティ<a class="headerlink" href="#19" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">UC</th>
+<th style="text-align: left;">US</th>
+<th style="text-align: left;">画面</th>
+<th style="text-align: left;">方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">UC-06、UC-13</td>
+<td style="text-align: left;">US-08、US-09、US-16</td>
+<td style="text-align: left;">S-02</td>
+<td style="text-align: left;">島</td>
+</tr>
+<tr>
+<td style="text-align: left;">UC-07</td>
+<td style="text-align: left;">US-10</td>
+<td style="text-align: left;">S-02、S-03</td>
+<td style="text-align: left;">島（確定）、ページ（一括確定）</td>
+</tr>
+<tr>
+<td style="text-align: left;">UC-08</td>
+<td style="text-align: left;">US-11</td>
+<td style="text-align: left;">S-03（起点）、S-02（訂正）</td>
+<td style="text-align: left;">ページ＋島</td>
+</tr>
+<tr>
+<td style="text-align: left;">UC-09</td>
+<td style="text-align: left;">US-12</td>
+<td style="text-align: left;">S-03</td>
+<td style="text-align: left;">ページ</td>
+</tr>
+<tr>
+<td style="text-align: left;">UC-10</td>
+<td style="text-align: left;">US-13</td>
+<td style="text-align: left;">S-04</td>
+<td style="text-align: left;">ページ（段階）</td>
+</tr>
+<tr>
+<td style="text-align: left;">UC-11</td>
+<td style="text-align: left;">US-14</td>
+<td style="text-align: left;">S-05</td>
+<td style="text-align: left;">ページ</td>
+</tr>
+<tr>
+<td style="text-align: left;">UC-12</td>
+<td style="text-align: left;">US-15</td>
+<td style="text-align: left;">S-06</td>
+<td style="text-align: left;">ページ</td>
+</tr>
+<tr>
+<td style="text-align: left;">UC-14、UC-15</td>
+<td style="text-align: left;">US-17、US-18</td>
+<td style="text-align: left;">S-07（通知・役割別のホーム・当月の訂正と決算整理の一覧を含む）</td>
+<td style="text-align: left;">ページ（タブレット可）</td>
+</tr>
+<tr>
+<td style="text-align: left;">UC-16、UC-17</td>
+<td style="text-align: left;">US-19〜22</td>
+<td style="text-align: left;">S-08</td>
+<td style="text-align: left;">ページ（タブレット可）、CSV</td>
+</tr>
+<tr>
+<td style="text-align: left;">UC-01</td>
+<td style="text-align: left;">US-01、US-02、US-07（CSV 一括登録）</td>
+<td style="text-align: left;">S-09</td>
+<td style="text-align: left;">ページ（CSV の取り込みは S-04 と同じ段階の方式。未決事項 14）</td>
+</tr>
+<tr>
+<td style="text-align: left;">UC-02</td>
+<td style="text-align: left;">US-03</td>
+<td style="text-align: left;">S-10</td>
+<td style="text-align: left;">ページ</td>
+</tr>
+<tr>
+<td style="text-align: left;">UC-03</td>
+<td style="text-align: left;">US-04</td>
+<td style="text-align: left;">S-11</td>
+<td style="text-align: left;">ページ</td>
+</tr>
+<tr>
+<td style="text-align: left;">UC-04</td>
+<td style="text-align: left;">US-05</td>
+<td style="text-align: left;">S-12</td>
+<td style="text-align: left;">ページ</td>
+</tr>
+<tr>
+<td style="text-align: left;">UC-05</td>
+<td style="text-align: left;">US-06、US-07（過去の残高の CSV）</td>
+<td style="text-align: left;">S-13</td>
+<td style="text-align: left;">ページ（取引先別の内訳、全件取り消して登録し直す）</td>
+</tr>
+<tr>
+<td style="text-align: left;">UC-18</td>
+<td style="text-align: left;">US-23〜25</td>
+<td style="text-align: left;">S-01、S-14</td>
+<td style="text-align: left;">ページ</td>
+</tr>
+<tr>
+<td style="text-align: left;">UC-19</td>
+<td style="text-align: left;">US-26、US-27</td>
+<td style="text-align: left;">S-15</td>
+<td style="text-align: left;">ページ</td>
+</tr>
+</tbody>
+</table>
+<h2 id="20">20. 関連文書<a class="headerlink" href="#20" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../ui_design/">UI 設計</a></li>
+<li><a href="../architecture_backend/">バックエンドアーキテクチャ</a></li>
+<li><a href="../architecture_infrastructure/">インフラストラクチャアーキテクチャ</a></li>
+<li><a href="../data-model/">データモデル設計</a></li>
+<li><a href="../domain-model/">ドメインモデル設計</a></li>
+<li><a href="../tech_stack/">技術スタック選定</a></li>
+<li><a href="../non_functional/">非機能要件</a></li>
+<li><a href="../test_strategy/">テスト戦略</a></li>
+<li><a href="../../adr/004-domain-model-modular-monolith/">ADR-004 ドメインモデルとモジュラーモノリス</a></li>
+<li><a href="../../adr/007-server-rendered-ui-with-journal-entry-island/">ADR-007 サーバー側描画と仕訳入力の島</a></li>
+<li><a href="../../adr/009-h2-for-development-and-acceptance-tests/">ADR-009 開発・受入・E2E の DB に H2 を使う</a></li>
+</ul>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="https://github.com/k2works" target="_blank" rel="noopener" title="GitHub Repository/practical-application-design" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "toc.integrate", "search.suggest", "search.highlight"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mermaid@10.6.1/dist/mermaid.min.js"></script>
+      
+        <script src="../../assets/js/extra.js"></script>
+      
+        <script src="../../assets/js/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>
