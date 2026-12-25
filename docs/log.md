@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-25
+* **Creation**: [Bolt 2-1](/development/bolt_2-1_plan.md) の結果を記録し、[Bolt 2-2 のステップ計画](/development/bolt_2-2_plan.md)を作成（claude-code/claude-opus-5-6）
 * **Creation**: [Bolt 2-1 のステップ計画](/development/bolt_2-1_plan.md)を作成（claude-code/claude-opus-5-6）
 * **Update**: [Bolt 1-4](/development/bolt_1-4_plan.md) の結果を記録。ADR-004・005・006・009 と IT1 の計画を承認済みに変更。[データモデル設計](/design/data-model.md)の権限の一覧と勘定科目マスタの列を修正（claude-code/claude-opus-5-6）
 * **Update**: [IT1 の計画](/development/iteration_plan-1.md)に、日程、対象範囲の設計、設計との整合性の確認を追加（claude-code/claude-opus-5-6）
