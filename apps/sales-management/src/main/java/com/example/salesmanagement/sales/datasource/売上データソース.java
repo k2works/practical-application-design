@@ -107,6 +107,11 @@ public class 売上データソース implements 売上リポジトリ {
     }
 
     @Override
+    public Optional<LocalDate> 最初の売上日(商品コード 商品) {
+        return Optional.ofNullable(mapper.最初の売上日(商品.値()));
+    }
+
+    @Override
     public long 打ち消す(発生元の伝票 元, LocalDate 計上日, String 担当者コード) {
         String 番号 = 発番.発番する("SALES", 計上日);
         String ログインID = 操作者.ログインID();

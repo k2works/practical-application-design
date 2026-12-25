@@ -42,8 +42,10 @@ import com.example.salesmanagement.product.domain.商品名;
 import com.example.salesmanagement.product.domain.温度帯;
 import com.example.salesmanagement.product.domain.税の扱い;
 import com.example.salesmanagement.shared.円未満の丸め方;
+import com.example.salesmanagement.shared.取扱の指定;
 import com.example.salesmanagement.shared.税区分;
 import com.example.salesmanagement.shared.税率区分;
+import com.example.salesmanagement.shared.課税の指定;
 import com.example.salesmanagement.shared.販売単位;
 import com.example.salesmanagement.productplan.domain.試作の記録;
 import com.example.salesmanagement.productplan.domain.試作の写真;
@@ -126,6 +128,9 @@ class マニュアルのキャプチャ {
 
     @Autowired
     private com.example.salesmanagement.productplan.application.企画のロットの紐づけ 企画ロット;
+
+    @Autowired
+    private com.example.salesmanagement.productplan.application.企画の商品登録 企画商品登録;
 
     @Autowired
     private Clock 時計;
@@ -369,13 +374,18 @@ class マニュアルのキャプチャ {
         String 商品 = 商品を登録する("ロース（企画の見本・冷凍）", 温度帯.冷凍);
         入荷を足す(商品, "LOT-企画-1", 8, 20, "FACTORY-COLD");
         String 番号 = 企画を仕込む(商品);
+        String 採用の番号 = 採用の企画を仕込む("冷凍コロッケ（見本・採用）");
+        String 販売中の番号 = 販売中の企画を仕込む();
         撮る("senmu", page -> {
             撮影(page, "/product-plans", "17-product-plans.png");
             撮影(page, "/product-plans/" + 番号, "17-product-plan-detail.png");
+            撮影(page, "/product-plans/" + 採用の番号, "17-product-register.png");
+            撮影(page, "/product-plans/" + 販売中の番号, "17-product-selling.png");
             撮影(page, "/prototypes", "17-prototypes.png");
             撮影(page, "/product-plans/lot-link?product=" + 商品 + "&lot=LOT-企画-1", "17-lot-link.png");
         });
-        撮れている("17-product-plans.png", "17-product-plan-detail.png", "17-prototypes.png", "17-lot-link.png");
+        撮れている("17-product-plans.png", "17-product-plan-detail.png", "17-prototypes.png", "17-lot-link.png",
+                "17-product-register.png", "17-product-selling.png");
     }
 
     /** 見本の企画。名称・狙いはダミーで、実在の商品や人の情報は使わない。 */
@@ -391,6 +401,34 @@ class マニュアルのキャプチャ {
             String 見送り = 企画記録.起こす("大判のギフト箱（見本）", "ギフトの単価を上げる", "ギフト").番号().値();
             企画記録.試作を記録する(見送り, "箱の強度が足りない", 900);
             企画記録.見送る(見送り, "原価が合わない");
+            return 番号;
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+    }
+
+    private String 採用の企画を仕込む(String 名称) {
+        SecurityContextHolder.getContext().setAuthentication(
+                UsernamePasswordAuthenticationToken.authenticated("senmu", "n/a", List.of()));
+        try {
+            String 番号 = 企画記録.起こす(名称, "冷凍の総菜を増やす", "店頭").番号().値();
+            企画記録.試作を記録する(番号, "衣のさくさく感がよい", 90);
+            企画記録.採用する(番号, "原価が収まり、冷凍で日持ちする");
+            return 番号;
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+    }
+
+    /** 商品にして、最初の売上まで仕込んだ企画（販売中の見本）。 */
+    private String 販売中の企画を仕込む() {
+        String 番号 = 採用の企画を仕込む("季節の惣菜セット（見本・販売中）");
+        SecurityContextHolder.getContext().setAuthentication(
+                UsernamePasswordAuthenticationToken.authenticated("senmu", "n/a", List.of()));
+        try {
+            String 商品 = 企画商品登録.登録する(番号, new 取扱の指定("加工品", 販売単位.個数売り, "冷蔵"),
+                    new 課税の指定(税区分.外税, 税率区分.軽減税率, 円未満の丸め方.切り捨て), new 金額(800)).値();
+            販売の仕込み.仕込む(jdbc, 商品, LocalDateTime.now(時計));
             return 番号;
         } finally {
             SecurityContextHolder.clearContext();

@@ -67,6 +67,7 @@ class 商品企画E2eTest {
             page.getByRole(AriaRole.ROW, new Page.GetByRoleOptions().setName(名称))
                     .getByRole(AriaRole.LINK).first().click();
             店舗の評価を残して採用する(page);
+            商品として登録する(page);
         }
     }
 
@@ -94,6 +95,20 @@ class 商品企画E2eTest {
         page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("採用する")).click();
         assertThat(page.getByRole(AriaRole.STATUS)).containsText("採用しました");
         assertThat(page.locator("table").first()).containsText("原価が収まる");
+    }
+
+    private void 商品として登録する(Page page) {
+        Locator 登録の枠 = page.locator("fieldset", new Page.LocatorOptions().setHasText("商品として登録する"));
+        登録の枠.getByLabel("店頭の単価").fill("abc");
+        登録の枠.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("商品として登録する")).click();
+        assertThat(page.getByRole(AriaRole.ALERT)).containsText("単価は 1 円以上の整数で入力してください");
+        page.locator("fieldset", new Page.LocatorOptions().setHasText("商品として登録する"))
+                .getByLabel("店頭の単価").fill("1000");
+        page.locator("fieldset", new Page.LocatorOptions().setHasText("商品として登録する"))
+                .getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("商品として登録する")).click();
+        assertThat(page.getByRole(AriaRole.STATUS)).containsText("商品として登録しました");
+        assertThat(page.locator("table").first()).containsText("商品登録済");
+        assertThat(page.locator("table").first()).containsText("商品コード");
     }
 
     private void メニューを開く(Page page, String 名前) {

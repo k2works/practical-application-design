@@ -11,12 +11,16 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.example.salesmanagement.testsupport.販売の仕込み;
+import java.time.LocalDateTime;
 import java.util.UUID;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import com.example.salesmanagement.productplan.application.商品企画の照会;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
@@ -36,6 +40,12 @@ class 商品企画画面Test {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private 商品企画の照会 照会;
+
+    @Autowired
+    private JdbcTemplate jdbc;
 
     @Test
     void 一覧の画面は_企画を起こす入力を出す() throws Exception {
@@ -122,6 +132,23 @@ class 商品企画画面Test {
                 .andExpect(content().string(Matchers.containsString("商品登録済")))
                 .andExpect(content().string(Matchers.containsString("商品コード")))
                 .andExpect(content().string(Matchers.not(Matchers.containsString("商品として登録する"))));
+    }
+
+    @Test
+    void 売れ始めると_販売中と販売開始日が出る() throws Exception {
+        String 詳細 = 起こす("売れ始めの企画-" + UUID.randomUUID());
+        mockMvc.perform(post(試作 + "/" + 番号(詳細)).with(csrf()).param("memo", "メモ").param("cost", "300"));
+        mockMvc.perform(post(詳細 + "/adopt").with(csrf()).param("reason", "原価が収まる"));
+        mockMvc.perform(post(詳細 + "/product").with(csrf()).params(商品の入力("1000")));
+        mockMvc.perform(get(詳細))
+                .andExpect(content().string(Matchers.not(Matchers.containsString("販売開始日"))));
+
+        販売の仕込み.仕込む(jdbc, 照会.商品(番号(詳細)).orElseThrow().値(), LocalDateTime.of(2030, 4, 1, 9, 0));
+
+        mockMvc.perform(get(詳細))
+                .andExpect(content().string(Matchers.containsString("販売中")))
+                .andExpect(content().string(Matchers.containsString("販売開始日")))
+                .andExpect(content().string(Matchers.containsString("2030-04-01")));
     }
 
     @Test

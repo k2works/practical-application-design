@@ -13,6 +13,7 @@ import com.example.salesmanagement.shared.税率区分;
 import com.example.salesmanagement.shared.課税の指定;
 import com.example.salesmanagement.shared.販売単位;
 import com.example.salesmanagement.shared.金額;
+import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.Objects;
 import java.util.Optional;
@@ -150,6 +151,7 @@ public class 商品企画画面 {
         model.addAttribute("photos", 照会.写真のある試作(企画.番号().値()));
         model.addAttribute("product", 照会.商品(企画.番号().値()).map(商品コード::値).orElse(""));
         model.addAttribute("spec", 商品の指定.初期値());
+        model.addAttribute("salesStart", 照会.販売開始日(企画.番号().値()).map(LocalDate::toString).orElse(""));
         return 詳細の画面;
     }
 
