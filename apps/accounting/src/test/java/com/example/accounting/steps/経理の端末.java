@@ -1,0 +1,177 @@
+package com.example.accounting.steps;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.google.gson.JsonParser;
+import com.microsoft.playwright.APIResponse;
+import com.microsoft.playwright.Browser;
+import com.microsoft.playwright.Locator;
+import com.microsoft.playwright.Page;
+import com.microsoft.playwright.Playwright;
+import com.microsoft.playwright.Response;
+import com.microsoft.playwright.options.AriaRole;
+import com.microsoft.playwright.options.RequestOptions;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 利用者 1 人の PC。ブラウザで画面を操作し、同じログインのまま API も呼ぶ。
+ *
+ * <p>画面と API の形はここだけに置く。まだ無いものの形は仮で、作る Bolt で確定する。
+ */
+final class 経理の端末 implements AutoCloseable {
+
+    /** 島が描画されるまで待つ長さ。無い画面を長く待たない。 */
+    private static final double 待つ時間 = 5_000;
+
+    private final String baseUrl;
+    private final Playwright playwright = Playwright.create();
+    private final Browser browser;
+    private final Page page;
+
+    経理の端末(int port) {
+        this.baseUrl = "http://localhost:" + port;
+        this.browser = playwright.chromium().launch();
+        this.page = browser.newPage(new Browser.NewPageOptions().setViewportSize(1280, 800));
+        page.setDefaultTimeout(待つ時間);
+    }
+
+    void ログインする(String ログインID, String パスワード) {
+        画面を開く("/login");
+        page.getByLabel("利用者 ID").fill(ログインID);
+        page.getByLabel("パスワード").fill(パスワード);
+        ボタン("ログイン").click();
+        assertThat(今の画面()).as("ログインに成功した後の画面").isNotEqualTo("/login");
+    }
+
+    void 勘定科目を登録する(見本の科目 科目) {
+        画面を開く("/accounts");
+        page.getByLabel("コード").fill(科目.コード());
+        page.getByLabel("名称").fill(科目.名称());
+        page.getByLabel("区分", 完全に一致()).selectOption(科目.区分());
+        ボタン("登録").click();
+        assertThat(page.getByRole(AriaRole.TABLE).textContent()).as("勘定科目の一覧").contains(科目.コード(), 科目.名称());
+    }
+
+    void 会計年度を作る(LocalDate 開始日) {
+        画面を開く("/fiscal-periods");
+        page.getByLabel("開始日").fill(開始日.toString());
+        ボタン("作成").click();
+        assertThat(page.getByRole(AriaRole.TABLE).textContent()).as("会計期間の一覧").contains("記帳可");
+    }
+
+    void 下書きを保存する(仕訳の入力 仕訳) {
+        仕訳を入力する(仕訳);
+        ボタン("保存（下書き）").click();
+    }
+
+    /** 画面から確定して、表示された仕訳番号を返す。 */
+    String 確定する(仕訳の入力 仕訳) {
+        仕訳を入力する(仕訳);
+        確定を押す();
+        return page.getByLabel("仕訳番号").innerText().strip();
+    }
+
+    void 確定を押す() {
+        ボタン("保存して確定").click();
+    }
+
+    String 差額() {
+        return page.getByLabel("差額").innerText().strip();
+    }
+
+    String 確定できない理由() {
+        return page.getByRole(AriaRole.ALERT).innerText().strip();
+    }
+
+    /** 試算表の合計の行を、借方合計、貸方合計の順に返す。 */
+    List<String> 試算表の合計(YearMonth 月) {
+        画面を開く("/trial-balance?from=" + 月.atDay(1) + "&to=" + 月.atEndOfMonth());
+        Locator 合計の行 = page.getByRole(AriaRole.ROW).filter(new Locator.FilterOptions().setHasText("合計"));
+        return 合計の行.getByRole(AriaRole.CELL).allTextContents().stream().map(String::strip).limit(2).toList();
+    }
+
+    /** API で下書きを保存し、その ID を返す。 */
+    int 下書きを送る(String 保存要求ID, 仕訳の入力 仕訳) {
+        List<Map<String, Object>> lines = 仕訳.行の一覧().stream()
+                .map(行 -> Map.<String, Object>of(
+                        "side", 行.貸借(),
+                        "accountCode", 行.科目().コード(),
+                        "amount", 行.金額(),
+                        "taxCode", 行.科目().税区分()))
+                .toList();
+        String 応答 = 送る("/api/v1/journals", Map.of(
+                "requestId", 保存要求ID,
+                "entryDate", 仕訳.起票日().toString(),
+                "type", "通常",
+                "description", "見本の売上",
+                "lines", lines));
+        return Integer.parseInt(応答の値(応答, "id"));
+    }
+
+    /** API で確定し、仕訳番号を返す。同じ確定要求 ID で呼ぶと、再送になる。 */
+    String 確定を送る(int 仕訳ID, String 確定要求ID) {
+        return 応答の値(
+                送る("/api/v1/journals/" + 仕訳ID + "/confirm", Map.of("requestId", 確定要求ID)), "journalNumber");
+    }
+
+    /** ログインの前でも開けるように、結果は確かめずに画面だけを開く。 */
+    Response 開いてみる(String path) {
+        return page.navigate(baseUrl + path);
+    }
+
+    String 今の画面() {
+        return page.url().replace(baseUrl, "");
+    }
+
+    @Override
+    public void close() {
+        browser.close();
+        playwright.close();
+    }
+
+    private void 画面を開く(String path) {
+        assertThat(開いてみる(path).status()).as("画面 GET %s", path).isEqualTo(200);
+    }
+
+    private void 仕訳を入力する(仕訳の入力 仕訳) {
+        画面を開く("/journals/new");
+        page.getByLabel("起票日").fill(仕訳.起票日().toString());
+        page.getByLabel("摘要").fill("見本の売上");
+        仕訳.行の一覧().forEach(this::行を足す);
+    }
+
+    /** 画面は空の行を 1 つ持ち、「行を追加」で次の空の行ができる。 */
+    private void 行を足す(仕訳の入力.行 行) {
+        page.getByLabel("貸借").last().selectOption(行.貸借());
+        page.getByLabel("勘定科目").last().fill(行.科目().コード());
+        page.getByLabel("金額").last().fill(String.valueOf(行.金額()));
+        page.getByLabel("税区分").last().selectOption(行.科目().税区分());
+        ボタン("行を追加").click();
+    }
+
+    private String 送る(String path, Map<String, Object> 内容) {
+        画面を開く("/journals/new");
+        String token = page.locator("meta[name=_csrf]").getAttribute("content");
+        APIResponse response = page.request().post(baseUrl + path,
+                RequestOptions.create().setHeader("X-CSRF-TOKEN", token).setData(内容));
+        assertThat(response.status()).as("API POST %s", path).isBetween(200, 299);
+        return response.text();
+    }
+
+    private static String 応答の値(String json, String 項目) {
+        var 値 = JsonParser.parseString(json).getAsJsonObject().get(項目);
+        assertThat(値).as("応答の %s", 項目).isNotNull();
+        return 値.getAsString();
+    }
+
+    private Locator ボタン(String 名前) {
+        return page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName(名前).setExact(true));
+    }
+
+    private static Page.GetByLabelOptions 完全に一致() {
+        return new Page.GetByLabelOptions().setExact(true);
+    }
+}
