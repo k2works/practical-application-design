@@ -1,6 +1,8 @@
 package com.example.accounting.period.domain;
 
+import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import org.jmolecules.ddd.annotation.ValueObject;
 
 /**
@@ -12,5 +14,19 @@ public record 会計期間の一覧(List<会計期間> 値) {
 
     public 会計期間の一覧 {
         値 = List.copyOf(値);
+    }
+
+    public Optional<会計期間> 始まる期間(LocalDate 開始日) {
+        return 値.stream().filter(一つ -> 一つ.範囲().開始日().equals(開始日)).findFirst();
+    }
+
+    public Optional<会計期間> 終わる期間(LocalDate 終了日) {
+        return 値.stream().filter(一つ -> 一つ.範囲().終了日().equals(終了日)).findFirst();
+    }
+
+    /** 日付までに始まった最後の期間。どれも始まっていなければ、最初の期間。 */
+    public Optional<会計期間> 近い期間(LocalDate 日付) {
+        return 値.stream().filter(一つ -> !一つ.範囲().開始日().isAfter(日付)).reduce((前, 後) -> 後)
+                .or(() -> 値.stream().findFirst());
     }
 }

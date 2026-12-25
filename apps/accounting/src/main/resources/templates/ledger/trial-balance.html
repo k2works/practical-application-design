@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{fragments/layout :: head}"></th:block>
+  <title>合計残高試算表 - D 社 会計システム</title>
+  <style>
+    .period { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem; }
+    tfoot th, tfoot td { border-top: 2px solid #333; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <header th:replace="~{fragments/layout :: header(${loginId})}"></header>
+  <main>
+    <h1>合計残高試算表</h1>
+    <p th:if="${months.isEmpty()}">会計年度がありません。先に<a th:href="@{/fiscal-periods}">会計年度を作成</a>してください。</p>
+
+    <form class="period" th:unless="${months.isEmpty()}" th:action="@{/trial-balance}" method="get">
+      <div class="field">
+        <label for="from">始まりの月</label>
+        <select id="from" name="from" th:attr="aria-invalid=${error != null}" aria-describedby="period-error">
+          <option th:each="month : ${months}" th:value="${month.startDate()}" th:text="${month.label()}"
+                  th:selected="${month.startDate().toString() == from}"></option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="to">終わりの月</label>
+        <select id="to" name="to" th:attr="aria-invalid=${error != null}" aria-describedby="period-error">
+          <option th:each="month : ${months}" th:value="${month.endDate()}" th:text="${month.label()}"
+                  th:selected="${month.endDate().toString() == to}"></option>
+        </select>
+      </div>
+      <div class="field"><button type="submit">表示</button></div>
+    </form>
+    <p id="period-error" class="error" role="alert" th:if="${error}" th:text="${error}"></p>
+
+    <th:block th:if="${trialBalance}">
+      <p class="error" role="alert" th:unless="${trialBalance.balanced()}">
+        借方と貸方が一致していません。残高の記録が壊れているおそれがあります。システムの管理者に連絡してください。</p>
+      <p th:if="${trialBalance.draftCount() > 0}">
+        この期間に、下書きの仕訳が <span th:remove="tag" th:text="${trialBalance.draftCount()}"></span> 件残っています。試算表には含まれません。</p>
+      <p th:if="${trialBalance.rows().isEmpty()}">この期間に、動きも残高もありません。</p>
+      <table>
+        <thead>
+          <tr>
+            <th>コード</th><th>勘定科目</th><th>残高の側</th><th class="number">開始残高</th>
+            <th class="number">借方合計</th><th class="number">貸方合計</th><th class="number">終了残高</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="row : ${trialBalance.rows()}">
+            <td th:text="${row.code()}"></td>
+            <td th:text="${row.name()}"></td>
+            <td th:text="${row.side()}"></td>
+            <td class="number" th:text="${row.opening()}"></td>
+            <td class="number" th:text="${row.debit()}"></td>
+            <td class="number" th:text="${row.credit()}"></td>
+            <td class="number" th:text="${row.closing()}"></td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr>
+            <th colspan="4" scope="row">合計</th>
+            <td class="number" th:text="${trialBalance.debitTotal()}"></td>
+            <td class="number" th:text="${trialBalance.creditTotal()}"></td>
+            <td th:text="${trialBalance.balanced()} ? '一致しています' : '一致していません'"></td>
+          </tr>
+        </tfoot>
+      </table>
+      <p>残高は、残高の側にあるときに正の数で表します。開始残高は、同じ会計年度の記帳だけから求めます。前の年度からの繰越は含みません。</p>
+    </th:block>
+  </main>
+</body>
+</html>

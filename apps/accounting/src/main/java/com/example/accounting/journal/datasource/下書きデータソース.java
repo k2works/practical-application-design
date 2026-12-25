@@ -7,6 +7,7 @@ import com.example.accounting.journal.domain.仕訳明細;
 import com.example.accounting.journal.domain.保存要求ID;
 import com.example.accounting.journal.domain.保存要求の重複;
 import com.example.accounting.journal.domain.新しい下書き;
+import com.example.accounting.period.domain.期間;
 import com.example.accounting.shared.操作者;
 import java.util.List;
 import java.util.Optional;
@@ -33,6 +34,11 @@ public class 下書きデータソース implements 下書きリポジトリ {
     @Override
     public Optional<下書き仕訳> 確定前の下書き(仕訳ID 番号) {
         return mapper.確定前の下書き(番号.値()).map(this::下書きにする);
+    }
+
+    @Override
+    public int 下書きの件数(期間 起票日の範囲) {
+        return mapper.下書きの件数(起票日の範囲.開始日(), 起票日の範囲.終了日());
     }
 
     @Override

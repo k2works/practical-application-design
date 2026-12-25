@@ -18,6 +18,11 @@
     WHERE j."ID" = #{id} AND j."仕訳状態" = '下書き'
   </select>
 
+  <select id="下書きの件数" resultType="int">
+    SELECT COUNT(*) FROM "仕訳"
+    WHERE "仕訳状態" = '下書き' AND "起票日" BETWEEN #{from} AND #{to}
+  </select>
+
   <select id="貸借明細" resultType="com.example.accounting.journal.datasource.貸借明細の行">
     SELECT "仕訳行番号" AS "line", CAST("仕訳行貸借区分" AS VARCHAR) AS "side",
            "勘定科目コード" AS "accountCode", "仕訳金額" AS "amount", "課税取引コード" AS "taxCode"

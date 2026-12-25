@@ -2,6 +2,14 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.example.accounting.ledger.datasource.残高Mapper">
 
+  <select id="合計する" resultType="com.example.accounting.ledger.datasource.科目の合計の行">
+    SELECT "勘定科目コード" AS "accountCode", SUM("借方金額") AS "debit", SUM("貸方金額") AS "credit"
+    FROM "月次勘定科目残高"
+    WHERE "決算期" = #{year} AND "月度" BETWEEN #{first} AND #{last}
+    GROUP BY "勘定科目コード"
+    ORDER BY "勘定科目コード"
+  </select>
+
   <!-- 同じ期間の確定は、会計期間の行を押さえて 1 件ずつ進むので、行の追加は重ならない。 -->
   <update id="足す">
     MERGE INTO "月次勘定科目残高" b

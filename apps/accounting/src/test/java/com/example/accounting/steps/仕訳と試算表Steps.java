@@ -13,7 +13,6 @@ import io.cucumber.java.ja.前提;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Stream;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,7 +25,6 @@ public class 仕訳と試算表Steps {
     @LocalServerPort
     private int port;
 
-    /** 試算表の画面ができる Bolt 7 までは、試算表の元になる月次の残高を読んで確かめる。書き込みには使わない。 */
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
@@ -91,7 +89,7 @@ public class 仕訳と試算表Steps {
     @かつ("確定しようとすると理由が表示され、試算表は変わらない")
     public void 確定できず試算表は変わらない() {
         assertThat(端末.確定できない理由()).contains("貸借が一致していません");
-        assertThat(残高の合計()).isEqualTo(Map.of("借方", 0, "貸方", 0));
+        assertThat(四月の試算表の合計()).containsExactly("0", "0");
     }
 
     @かつ("起票日 {日付}、{明細} の仕訳を確定している")
@@ -102,7 +100,7 @@ public class 仕訳と試算表Steps {
 
     @かつ("確定の応答が端末に届かなかった")
     public void 応答が届かなかった() {
-        // 端末は結果を知らないので、同じ確定要求 ID を持ち続ける。通信の遮断は Bolt 6-3 の E2E で確かめる。
+        // 端末は結果を知らないので、同じ確定要求 ID を持ち続ける。通信の遮断は、仕訳の確定の E2E で確かめる。
         assertThat(再送で返った仕訳番号).isNull();
     }
 
@@ -114,7 +112,7 @@ public class 仕訳と試算表Steps {
     @ならば("同じ仕訳番号が返り、試算表の金額は 1 件分のままである")
     public void 一件分のままである() {
         assertThat(再送で返った仕訳番号).isEqualTo(仕訳番号);
-        assertThat(残高の合計()).isEqualTo(Map.of("借方", 110_000, "貸方", 110_000));
+        assertThat(四月の試算表の合計()).containsExactly("110,000", "110,000");
     }
 
     @もし("ログインせずに仕訳入力の画面を開く")
@@ -127,9 +125,7 @@ public class 仕訳と試算表Steps {
         assertThat(端末.今の画面()).as("ログインせずに開いた後の画面").isEqualTo("/login");
     }
 
-    private Map<String, Integer> 残高の合計() {
-        return jdbcTemplate.queryForObject(
-                "SELECT COALESCE(SUM(\"借方金額\"), 0), COALESCE(SUM(\"貸方金額\"), 0) FROM \"月次勘定科目残高\"",
-                (row, number) -> Map.of("借方", row.getInt(1), "貸方", row.getInt(2)));
+    private List<String> 四月の試算表の合計() {
+        return 端末.試算表の合計(YearMonth.of(2027, 4));
     }
 }
