@@ -1,14 +1,14 @@
-// 下書きの保存の呼び出し。応答を、画面が次にすることの種類に分ける。
+// 仕訳の保存と確定の呼び出し。応答を、画面が次にすることの種類に分ける。
 
 const TIMEOUT_MS = 10_000;
 const PAGE = '/journals/new';
 
 let token = document.querySelector('meta[name=_csrf]').content;
 
-const post = (draft) => fetch('/api/v1/journals', {
+const post = (path, body) => fetch(path, {
   method: 'POST',
   headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': token },
-  body: JSON.stringify(draft),
+  body: JSON.stringify(body),
   signal: AbortSignal.timeout(TIMEOUT_MS),
 });
 
@@ -26,18 +26,18 @@ const renewToken = async () => {
 
 const needsLogin = (response) => response.status === 401 || response.status === 403;
 
-/** 同じ requestId で送る限り、何度送っても下書きは 1 件になる。 */
-export const saveDraft = async (draft) => {
+/** 応答の種類は、done（journal つき）、rejected（problem つき）、login、unknown（届いたか分からない）。 */
+const send = async (path, body) => {
   try {
-    let response = await post(draft);
+    let response = await post(path, body);
     if (needsLogin(response) && await renewToken()) {
-      response = await post(draft);
+      response = await post(path, body);
     }
     if (needsLogin(response)) {
       return { kind: 'login' };
     }
     if (response.ok) {
-      return { kind: 'saved', draft: await response.json() };
+      return { kind: 'done', journal: await response.json() };
     }
     return response.status < 500
       ? { kind: 'rejected', problem: await response.json() }
@@ -46,3 +46,9 @@ export const saveDraft = async (draft) => {
     return { kind: 'unknown' };
   }
 };
+
+/** 同じ requestId で送る限り、何度送っても下書きは 1 件になる。 */
+export const saveDraft = (draft) => send('/api/v1/journals', draft);
+
+/** 同じ requestId で送る限り、何度送っても確定は 1 回になる。 */
+export const confirmDraft = (id, requestId) => send(`/api/v1/journals/${id}/confirm`, { requestId });

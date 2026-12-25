@@ -83,6 +83,23 @@ class 仕訳の確定APITest {
     }
 
     @Test
+    void 確定した後に保存を再送すると_確定した状態と仕訳番号を返す() throws Exception {
+        String 保存の要求 = """
+                {"requestId": "save-1", "entryDate": "2027-04-10", "type": "通常", "description": "見本の売上", "lines": [
+                 {"side": "借方", "accountCode": "11410", "amount": 100, "taxCode": "99"},
+                 {"side": "貸方", "accountCode": "41110", "amount": 100, "taxCode": "10"}]}""";
+        送る("/api/v1/journals", 保存の要求).andExpect(jsonPath("$.status").value("下書き"))
+                .andExpect(jsonPath("$.journalNumber").isEmpty());
+        int 番号 = jdbcTemplate.queryForList("SELECT \"ID\" FROM \"仕訳\"", Integer.class).getFirst();
+        送る(番号, "{\"requestId\": \"confirm-1\"}");
+
+        送る("/api/v1/journals", 保存の要求).andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("確定"))
+                .andExpect(jsonPath("$.journalNumber").value("J-2027-000001"))
+                .andExpect(jsonPath("$.confirmable").value(false));
+    }
+
+    @Test
     void 同じ要求でほかの仕訳を確定すると409にする() throws Exception {
         送る(下書き(仕訳の例.税込の売上("2027-04-10", 1_000)), "{\"requestId\": \"confirm-1\"}");
 
@@ -106,15 +123,19 @@ class 仕訳の確定APITest {
     void ない仕訳は404_番号でなければ400にする() throws Exception {
         送る(-1, "{\"requestId\": \"confirm-1\"}").andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("NOT_FOUND"));
-        送る("abc", "{\"requestId\": \"confirm-1\"}").andExpect(status().isBadRequest());
+        送る("/api/v1/journals/abc/confirm", "{\"requestId\": \"confirm-1\"}").andExpect(status().isBadRequest());
     }
 
     private int 下書き(仕訳の内容 内容) {
         return 保存.保存する(new 保存要求ID(UUID.randomUUID().toString()), 内容, new 操作者("keiri")).下書き().番号().値();
     }
 
-    private ResultActions 送る(Object 番号, String 内容) throws Exception {
-        return 画面の呼び出し.用意する(context).perform(post("/api/v1/journals/{id}/confirm", 番号)
+    private ResultActions 送る(int 番号, String 内容) throws Exception {
+        return 送る("/api/v1/journals/" + 番号 + "/confirm", 内容);
+    }
+
+    private ResultActions 送る(String 宛先, String 内容) throws Exception {
+        return 画面の呼び出し.用意する(context).perform(post(宛先)
                 .with(user("keiri")).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(内容));
     }
 }

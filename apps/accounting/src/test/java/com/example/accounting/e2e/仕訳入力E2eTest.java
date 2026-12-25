@@ -1,16 +1,20 @@
 package com.example.accounting.e2e;
 
+import static com.example.accounting.e2e.仕訳入力の操作.ボタン;
+import static com.example.accounting.e2e.仕訳入力の操作.見出しを入れる;
+import static com.example.accounting.e2e.仕訳入力の操作.行を入れる;
+import static com.example.accounting.e2e.仕訳入力の操作.行を足して入れる;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.example.accounting.testsupport.仕訳の準備;
 import com.example.accounting.testsupport.記録の初期化;
-import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserType;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
 import com.microsoft.playwright.options.AriaRole;
+import com.microsoft.playwright.options.ViewportSize;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -179,7 +183,7 @@ class 仕訳入力E2eTest {
 
             Page 別のタブ = page.context().waitForPage(() -> page.getByRole(AriaRole.LINK,
                     new Page.GetByRoleOptions().setName("別のタブでログイン")).click());
-            ログインする(別のタブ);
+            new 仕訳入力の操作(port, PASSWORD).ログインする(別のタブ);
             assertThat(別のタブ.getByLabel("起票日")).isVisible();
             ボタン(page, 保存).click();
             assertThat(page.getByText("下書きを保存しました")).isVisible();
@@ -234,42 +238,7 @@ class 仕訳入力E2eTest {
     }
 
     private void 開いて(Function<Playwright, BrowserType> browserType, int width, int height, Consumer<Page> 操作) {
-        try (Playwright playwright = Playwright.create();
-                Browser browser = browserType.apply(playwright).launch();
-                Page page = browser.newPage(new Browser.NewPageOptions().setViewportSize(width, height))) {
-            page.setDefaultTimeout(5_000);
-            page.navigate("http://localhost:" + port + "/login");
-            ログインする(page);
-            操作.accept(page);
-        }
-    }
-
-    private static void ログインする(Page page) {
-        page.getByLabel("利用者 ID").fill("keiri");
-        page.getByLabel("パスワード").fill(PASSWORD);
-        ボタン(page, "ログイン").click();
-    }
-
-    private static void 見出しを入れる(Page page, String 起票日) {
-        page.getByLabel("起票日").fill(起票日);
-        page.getByLabel("摘要").fill("見本の売上");
-    }
-
-    private static void 行を足して入れる(Page page, int 行, String... 値) {
-        ボタン(page, "行を追加").click();
-        行を入れる(page, 行, 値);
-    }
-
-    /** 値は、貸借、科目、金額、税区分の順。 */
-    private static void 行を入れる(Page page, int 行, String... 値) {
-        page.getByLabel(行 + " 行目の貸借").selectOption(値[0]);
-        page.getByLabel(行 + " 行目の勘定科目").selectOption(値[1]);
-        page.getByLabel(行 + " 行目の金額").fill(値[2]);
-        page.getByLabel(行 + " 行目の税区分").selectOption(値[3]);
-    }
-
-    private static Locator ボタン(Page page, String 名前) {
-        return page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName(名前).setExact(true));
+        new 仕訳入力の操作(port, PASSWORD).開いて(browserType, new ViewportSize(width, height), 操作);
     }
 
     private static Locator.FilterOptions 含む(String 文) {

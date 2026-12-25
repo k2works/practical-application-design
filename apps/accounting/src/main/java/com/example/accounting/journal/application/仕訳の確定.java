@@ -50,6 +50,11 @@ public class 仕訳の確定 {
         return 記帳.記帳する(下書き, 要求, 操作者);
     }
 
+    @Transactional(readOnly = true)
+    public Optional<確定仕訳> 確定した仕訳(仕訳ID 番号) {
+        return 確定の記録先.確定した仕訳(番号);
+    }
+
     private static 確定仕訳 再送に答える(確定仕訳 確定済み, 確定要求ID 要求) {
         if (!確定済み.この要求で確定した(要求)) {
             throw new 仕訳の確定済み(確定済み.通し番号());

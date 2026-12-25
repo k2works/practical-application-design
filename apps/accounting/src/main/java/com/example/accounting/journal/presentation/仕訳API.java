@@ -27,12 +27,13 @@ public class 仕訳API {
         this.確定 = 確定;
     }
 
-    /** 新しく保存したら 201、再送で保存済みの下書きを返すときは 200。 */
+    /** 新しく保存したら 201、再送で保存済みの仕訳を返すときは 200。再送の前に確定していれば、確定の状態で返す。 */
     @PostMapping("/api/v1/journals")
     ResponseEntity<下書きの応答> 下書きを保存する(@RequestBody 下書きの入力 入力, Principal principal) {
         保存の結果 結果 = 保存.保存する(入力.要求(), 入力.内容にする(), new 操作者(principal.getName()));
+        下書きの応答 応答 = 下書きの応答.下書きから作る(結果.下書き());
         return ResponseEntity.status(結果.新しく保存した() ? HttpStatus.CREATED : HttpStatus.OK)
-                .body(下書きの応答.下書きから作る(結果.下書き()));
+                .body(確定.確定した仕訳(結果.下書き().番号()).map(応答::確定済みにする).orElse(応答));
     }
 
     /** 同じ要求の再送にも、最初と同じ応答を返す。 */

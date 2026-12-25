@@ -90,8 +90,7 @@ public class 仕訳と試算表Steps {
 
     @かつ("確定しようとすると理由が表示され、試算表は変わらない")
     public void 確定できず試算表は変わらない() {
-        端末.確定を押す();
-        assertThat(端末.確定できない理由()).contains("貸借が一致しません");
+        assertThat(端末.確定できない理由()).contains("貸借が一致していません");
         assertThat(残高の合計()).isEqualTo(Map.of("借方", 0, "貸方", 0));
     }
 

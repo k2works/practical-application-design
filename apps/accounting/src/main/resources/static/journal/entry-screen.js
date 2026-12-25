@@ -1,19 +1,20 @@
-// 仕訳入力の画面。行の追加と削除、合計の表示、保存の結果の表示を行う。
+// 仕訳入力の画面。行の追加と削除、合計の表示、保存と確定の結果の表示を行う。
 import { amountToSend, isBlank, totals } from './entry-form.js';
-import { saveDraft } from './journal-api.js';
+import { confirmDraft, saveDraft } from './journal-api.js';
 
 const byId = (id) => document.getElementById(id);
 const inputs = byId('inputs');
 const entryDate = byId('entryDate');
 const lines = byId('lines');
-const saveButton = byId('save');
-const nextButton = byId('next');
 const result = byId('result');
+const buttons = Object.fromEntries(
+  ['save', 'save-confirm', 'confirm', 'retry', 'next'].map((id) => [id, byId(id)]));
 
-/** この入力の番号。送り直しても同じ番号を使う。 */
+/** この入力の番号と、確定の番号。送り直しても同じ番号を使う。 */
 const requestId = crypto.randomUUID();
-/** 前に送った結果が分からない間は true。内容を変えずに送り直す。 */
-let outcomeUnknown = false;
+const confirmRequestId = crypto.randomUUID();
+/** 前に送った結果が分からない間は、もう一度送る処理が入る。内容を変えずに送り直す。 */
+let resend = null;
 
 const fieldOf = (row, name) => row.querySelector(`[data-field=${name}]`);
 const readLine = (row) => Object.fromEntries(
@@ -112,51 +113,129 @@ const loginMessage = () => {
   return ['ログインの期限が切れました。入力は残っています。', link, 'してから、この画面でもう一度送ってください。'];
 };
 
-const showSaved = (draft) => {
-  showTotals(draft);
-  const saved = document.createElement('p');
-  saved.textContent = '下書きを保存しました。まだ確定していないので、残高には入っていません。';
-  const reasons = draft.confirmable ? ['この仕訳は確定できる状態です。'] : draft.reasons;
-  result.replaceChildren(saved, ...reasons.map((reason) => {
-    const item = document.createElement('p');
-    item.textContent = reason;
-    return item;
-  }));
-  saveButton.hidden = true;
-  nextButton.hidden = false;
-  nextButton.focus();
+const paragraph = (text) => {
+  const element = document.createElement('p');
+  element.textContent = text;
+  return element;
 };
 
-const save = async () => {
+/** 今できる操作のボタンだけを出し、最初のボタンへ移る。 */
+const offer = (...ids) => {
+  Object.entries(buttons).forEach(([id, button]) => {
+    button.hidden = !ids.includes(id);
+    button.disabled = false;
+  });
+  buttons[ids[0]].focus();
+};
+
+/** 送っている間は、入力もボタンも止める。二度押しで 2 回送らないため。 */
+const stopWhileSending = () => {
   clearError();
-  if (!outcomeUnknown) {
+  inputs.disabled = true;
+  Object.values(buttons).forEach((button) => { button.disabled = true; });
+};
+
+const askToResend = (action, target) => {
+  resend = action;
+  offer('retry');
+  showError([`${target}できたか確認できません。入力は残っています。「もう一度送る」を押して確かめてください。同じ仕訳が 2 件になることはありません。`], result);
+};
+
+const showConfirmed = ({ journalNumber }) => {
+  const number = document.createElement('p');
+  number.innerHTML = '<label for="journalNumber">仕訳番号</label> <output id="journalNumber"></output>';
+  number.querySelector('output').textContent = journalNumber;
+  result.replaceChildren(
+    paragraph(`仕訳 ${journalNumber} を確定しました。`), number, paragraph('確定した仕訳は、変更も削除もできません。'));
+  offer('next');
+};
+
+const showSaved = (draft) => {
+  showTotals(draft);
+  result.replaceChildren(paragraph('下書きを保存しました。まだ確定していないので、残高には入っていません。'));
+  // Enter の押し続けで確定しないように、確定のボタンへは移らない。
+  offer('next', 'confirm');
+};
+
+/** 確定できない理由を示し、確定のボタンと結び付ける。確定を求められていたら、警告として示す。 */
+const showNotConfirmable = ({ reasons }, wantsConfirm) => {
+  const reason = document.createElement('span');
+  reason.id = 'confirm-reason';
+  reason.textContent = reasons.join('');
+  if (wantsConfirm) {
+    showError(['確定していません。', reason], result);
+  } else {
+    const item = paragraph('');
+    item.append(reason);
+    result.append(item);
+  }
+  buttons.confirm.disabled = true;
+  buttons.confirm.setAttribute('aria-describedby', reason.id);
+};
+
+const confirm = async (id) => {
+  stopWhileSending();
+  const answer = await confirmDraft(id, confirmRequestId);
+  if (answer.kind === 'done') {
+    showConfirmed(answer.journal);
+  } else if (answer.kind === 'unknown') {
+    askToResend(() => confirm(id), '確定');
+  } else {
+    offer('confirm', 'next');
+    showError(answer.kind === 'login'
+      ? loginMessage()
+      : [answer.problem.detail ?? '確定できませんでした。下書きは残っています。'], result);
+  }
+};
+
+const afterSave = async (draft, wantsConfirm) => {
+  if (draft.journalNumber) {
+    showTotals(draft);
+    showConfirmed(draft);
+    return;
+  }
+  showSaved(draft);
+  buttons.confirm.onclick = () => confirm(draft.id);
+  if (!draft.confirmable) {
+    showNotConfirmable(draft, wantsConfirm);
+  } else if (wantsConfirm) {
+    await confirm(draft.id);
+  } else {
+    result.append(paragraph('この仕訳は確定できる状態です。'));
+  }
+};
+
+const save = async (wantsConfirm) => {
+  if (!resend) {
     removeBlankLines();
   }
   const draft = readDraft();
-  inputs.disabled = true;
-  saveButton.disabled = true;
+  stopWhileSending();
   const answer = await saveDraft(draft);
-  saveButton.disabled = false;
-
-  if (answer.kind === 'saved') {
-    showSaved(answer.draft);
+  if (answer.kind === 'done') {
+    await afterSave(answer.journal, wantsConfirm);
     return;
-  }
-  if (answer.kind !== 'login') {
-    outcomeUnknown = answer.kind === 'unknown';
   }
   if (lines.rows.length === 0) {
     addLine();
   }
-  inputs.disabled = outcomeUnknown;
-  saveButton.textContent = outcomeUnknown ? 'もう一度送る' : '保存（下書き）';
-  if (answer.kind === 'rejected') {
-    showRejected(answer.problem);
-  } else if (answer.kind === 'login') {
+  if (answer.kind === 'unknown') {
+    askToResend(() => save(wantsConfirm), '保存');
+    return;
+  }
+  if (answer.kind === 'login' && resend) {
+    // 前に送った結果がまだ分からないので、内容は変えさせない。
+    offer('retry');
+    showError(loginMessage(), result);
+    return;
+  }
+  resend = null;
+  inputs.disabled = false;
+  offer('save', 'save-confirm');
+  if (answer.kind === 'login') {
     showError(loginMessage(), result);
   } else {
-    showError(['保存できたか確認できません。入力は残っています。「もう一度送る」を押して確かめてください。同じ仕訳が 2 件になることはありません。'], result);
-    saveButton.focus();
+    showRejected(answer.problem);
   }
 };
 
@@ -177,7 +256,9 @@ lines.addEventListener('keydown', (event) => {
 // Enter を押しただけで保存しないようにする。
 byId('entry').addEventListener('submit', (event) => event.preventDefault());
 byId('add-line').addEventListener('click', () => fieldOf(addLine(), 'side').focus());
-saveButton.addEventListener('click', save);
-nextButton.addEventListener('click', () => location.assign('/journals/new'));
+buttons.save.addEventListener('click', () => save(false));
+buttons['save-confirm'].addEventListener('click', () => save(true));
+buttons.retry.addEventListener('click', () => resend());
+buttons.next.addEventListener('click', () => location.assign('/journals/new'));
 
 addLine();

@@ -70,20 +70,19 @@ final class 経理の端末 implements AutoCloseable {
     /** 画面から確定して、表示された仕訳番号を返す。 */
     String 確定する(仕訳の入力 仕訳) {
         仕訳を入力する(仕訳);
-        確定を押す();
-        return page.getByLabel("仕訳番号").innerText().strip();
-    }
-
-    void 確定を押す() {
         ボタン("保存して確定").click();
+        return page.getByLabel("仕訳番号").innerText().strip();
     }
 
     String 差額() {
         return page.getByLabel("差額").innerText().strip();
     }
 
+    /** 保存した下書きの「確定する」が押せないことを確かめ、ボタンに結び付いた理由を返す。 */
     String 確定できない理由() {
-        return page.getByRole(AriaRole.ALERT).innerText().strip();
+        Locator 確定 = ボタン("確定する");
+        assertThat(確定.isDisabled()).as("「確定する」が押せない").isTrue();
+        return page.locator("#" + 確定.getAttribute("aria-describedby")).innerText().strip();
     }
 
     /** 試算表の合計の行を、借方合計、貸方合計の順に返す。 */
