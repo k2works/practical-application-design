@@ -20,7 +20,7 @@
 
 | イテレーション | 計画 | ふりかえり | 完了報告書 | 状態 |
 |---------------|------|-----------|-----------|------|
-| IT1 ウォーキングスケルトン | [Bolt 計画](iteration_plan-1.md)、[Bolt 1-1](bolt_1-1_plan.md)、[Bolt 1-2](bolt_1-2_plan.md)、[Bolt 1-3](bolt_1-3_plan.md)、[Bolt 1-4](bolt_1-4_plan.md) | - | - | Bolt 1-3 を実施。IT1 の計画と Bolt 1-4 の計画は承認待ち |
+| IT1 ウォーキングスケルトン | [Bolt 計画](iteration_plan-1.md)、[Bolt 1-1](bolt_1-1_plan.md)、[Bolt 1-2](bolt_1-2_plan.md)、[Bolt 1-3](bolt_1-3_plan.md)、[Bolt 1-4](bolt_1-4_plan.md) | - | - | 土台（Bolt 1-1〜1-4）を実施。IT1 の計画は承認済み |
 
 イテレーション開始時に行を追加します。
 
