@@ -1,0 +1,60 @@
+package com.example.salesmanagement.productplan.domain;
+
+import com.example.salesmanagement.shared.業務ルール違反;
+import org.jmolecules.ddd.annotation.AggregateRoot;
+import org.jmolecules.ddd.annotation.Identity;
+
+/**
+ * 商品企画（集約ルート）。狙い・想定販路を持ち、試作の記録を重ねて、採用か見送りかを決める。
+ * 値は変えず、操作は新しい企画を返す。遷移できないときは、何も変えず業務ルール違反にする。
+ */
+@AggregateRoot
+public record 商品企画(@Identity 企画番号 番号, String 名称, String 狙い, String 想定販路, 企画の状態 状態,
+        試作の記録の一覧 試作, String 理由) {
+
+    public static 商品企画 起こす(企画番号 番号, String 名称, String 狙い, String 想定販路) {
+        要る("名称", 名称);
+        要る("狙い", 狙い);
+        return new 商品企画(番号, 名称.strip(), 狙い.strip(), 想定販路 == null ? "" : 想定販路.strip(), 企画の状態.企画中, 試作の記録の一覧.なし(), "");
+    }
+
+    /** 試作を記録する。企画中・試作評価のときだけ。試作評価になる。 */
+    public 商品企画 試作を記録する(試作の記録 記録) {
+        return 進める(企画の状態.試作評価, 試作.加える(記録), 理由, "試作を記録できるのは、企画中・試作評価のときだけです");
+    }
+
+    /** 採用する。試作評価のときだけ。理由が要る。 */
+    public 商品企画 採用する(String 採用の理由) {
+        要る("理由", 採用の理由);
+        return 進める(企画の状態.採用, 試作, 採用の理由.strip(), "採用できるのは、試作評価のときだけです");
+    }
+
+    /** 見送る。企画中・試作評価のときだけ。理由が要る。 */
+    public 商品企画 見送る(String 見送りの理由) {
+        要る("理由", 見送りの理由);
+        return 進める(企画の状態.見送り, 試作, 見送りの理由.strip(), "見送れるのは、企画中・試作評価のときだけです");
+    }
+
+    /** 商品として登録できた。採用のあとだけ。 */
+    public 商品企画 商品登録済にする() {
+        return 進める(企画の状態.商品登録済, 試作, 理由, "商品登録済にできるのは、採用のあとだけです");
+    }
+
+    /** 販売が始まった。商品登録済のあとだけ。 */
+    public 商品企画 販売中にする() {
+        return 進める(企画の状態.販売中, 試作, 理由, "販売中にできるのは、商品登録済のあとだけです");
+    }
+
+    private 商品企画 進める(企画の状態 先, 試作の記録の一覧 新しい試作, String 新しい理由, String 断る文) {
+        if (!状態.進められる(先)) {
+            throw new 業務ルール違反(断る文 + "（いまは「" + 状態 + "」）");
+        }
+        return new 商品企画(番号, 名称, 狙い, 想定販路, 先, 新しい試作, 新しい理由);
+    }
+
+    private static void 要る(String 項目, String 値) {
+        if (値 == null || 値.isBlank()) {
+            throw new 業務ルール違反(項目 + "がありません");
+        }
+    }
+}
