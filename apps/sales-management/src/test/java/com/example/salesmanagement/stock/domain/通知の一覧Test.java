@@ -26,6 +26,6 @@ class 通知の一覧Test {
 
     private static 通知の行 行(long id, boolean 既読) {
         return new 通知の行(id, new ロットの鍵(new 商品コード("PD000001"), new ロット番号("LOT-" + id)),
-                new 保管場所("FACTORY-COLD"), 期限の状態.期限間近, 今日, new 期限(今日.plusDays(1)), 既読);
+                new 保管場所("FACTORY-COLD"), 期限の状態.期限間近, 今日, new 期限(今日.plusDays(1)), 5, 既読);
     }
 }

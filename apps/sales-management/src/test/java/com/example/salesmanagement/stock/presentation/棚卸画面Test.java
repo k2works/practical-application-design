@@ -94,6 +94,19 @@ class 棚卸画面Test {
     }
 
     @Test
+    void 数える表は_商品名と残日数も出す() throws Exception {
+        String 場所 = 場所を作る();
+        String 商品 = 商品();
+        入荷する(商品, "LOT-V9", 10, 5, 場所);
+        String 名前 = jdbc.queryForObject("SELECT \"商品名\" FROM \"商品マスタ\" WHERE \"商品コード\" = ?", String.class, 商品);
+
+        String 本文 = mockMvc.perform(get(開始する(場所))).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+
+        assertThat(本文).contains("<th>商品名</th>", "<th>残日数</th>", "<td>" + 名前);
+        assertThat(本文).as("期限まで 5 日").contains("<td class=\"num\">5</td>");
+    }
+    @Test
     void US33_2b_確定すると_差異の分が履歴に残り_入力の画面に戻る() throws Exception {
         String 場所 = 場所を作る();
         String 商品 = 商品();

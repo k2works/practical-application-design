@@ -32,6 +32,8 @@
   <select id="通知を探す" resultType="com.example.salesmanagement.stock.datasource.通知の取得行">
     SELECT n."ID" AS "通知ID", l."商品コード" AS "商品コード", l."ロット番号" AS "ロット番号",
       l."ロケーションコード" AS "ロケーションコード", n."状態" AS "状態", n."通知日" AS "通知日", l."期限" AS "期限",
+      (SELECT <include refid="com.example.salesmanagement.stock.datasource.引当Mapper.残数の式"/>
+       FROM "入出庫履歴データ" h WHERE h."在庫ロットID" = l."ID") AS "残数",
       CASE WHEN r."ID" IS NULL THEN FALSE ELSE TRUE END AS "既読"
     FROM "期限通知データ" n
     JOIN "在庫ロット" l ON l."ID" = n."在庫ロットID"

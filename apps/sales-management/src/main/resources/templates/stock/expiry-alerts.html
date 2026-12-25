@@ -26,15 +26,18 @@
     <p th:if="${alerts.行().isEmpty()}">通知はありません</p>
     <table th:unless="${alerts.行().isEmpty()}">
       <thead>
-        <tr><th>状態</th><th>商品コード</th><th>ロット</th><th>保管場所</th><th>期限</th><th>通知日</th><th>既読</th></tr>
+        <tr><th>状態</th><th>商品名</th><th>商品コード</th><th>ロット</th><th>保管場所</th><th>期限</th><th>残日数</th><th>残数</th><th>通知日</th><th>既読</th></tr>
       </thead>
       <tbody>
         <tr th:each="a : ${alerts.行()}" th:classappend="${a.既読()} ? '' : 'unread'">
           <td th:classappend="${a.状態().name() == '期限切れ'} ? 'expired' : 'soon'" th:text="${a.状態().name()}"></td>
-          <td th:text="${a.ロット().商品().値()}"></td>
+          <td th:text="${names.getOrDefault(a.ロット().商品().値(), a.ロット().商品().値())}"></td>
+<td th:text="${a.ロット().商品().値()}"></td>
           <td th:text="${a.ロット().ロット().値()}"></td>
           <td th:text="${a.場所().コード()}"></td>
           <td th:text="${a.期限().日()}"></td>
+<td class="num" th:text="${a.残日数(today)}">1</td>
+<td class="num" th:text="${a.残数()}">5</td>
           <td th:text="${a.通知日()}"></td>
           <td>
             <span th:if="${a.既読()}">既読</span>

@@ -26,13 +26,15 @@
       ／ 開始日 <span th:text="${sheet.棚卸().開始日()}">2030-04-01</span></p>
     <table>
       <thead>
-        <tr><th>ロット</th><th>商品</th><th>期限</th><th>帳簿数</th><th>実数</th><th>差異の理由・備考</th></tr>
+        <tr><th>ロット</th><th>商品名</th><th>商品コード</th><th>期限</th><th>残日数</th><th>帳簿数</th><th>実数</th><th>差異の理由・備考</th></tr>
       </thead>
       <tbody>
         <tr th:each="行 : ${sheet.帳簿().行()}">
           <td th:text="${行.ロット().ロット().値()}">LOT-001</td>
+          <td th:text="${names.getOrDefault(行.ロット().商品().値(), 行.ロット().商品().値())}">冷凍ハンバーグ</td>
           <td th:text="${行.ロット().商品().値()}">PD000001</td>
           <td><span th:text="${行.期限().日()}" th:classappend="${行.期限().切れている(sheet.今日())} ? 'expired'">2030-04-06</span><span th:if="${行.期限().切れている(sheet.今日())}">（期限切れ）</span></td>
+          <td class="num" th:text="${T(java.time.temporal.ChronoUnit).DAYS.between(sheet.今日(), 行.期限().日())}">5</td>
           <td th:text="${行.残数()}">10</td>
           <td class="blank"></td>
           <td class="blank"></td>

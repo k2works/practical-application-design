@@ -30,7 +30,7 @@
       <p>ロットごとに、数えた実数を入れてください。帳簿と違うときは、理由を選びます。期限が切れたロットは、廃棄にできます。</p>
       <table>
         <thead>
-          <tr><th>ロット</th><th>商品</th><th>期限</th><th>帳簿数</th><th>実数</th><th>差異の理由</th><th>備考</th><th>廃棄</th></tr>
+          <tr><th>ロット</th><th>商品名</th><th>商品コード</th><th>期限</th><th>残日数</th><th>帳簿数</th><th>実数</th><th>差異の理由</th><th>備考</th><th>廃棄</th></tr>
         </thead>
         <tbody>
           <tr th:each="r : ${rows}" th:classappend="${r.動いた()} ? 'moved'">
@@ -39,8 +39,10 @@
               <input type="hidden" name="lotNumber" th:value="${r.ロット番号()}">
               <input type="hidden" name="bookQty" th:value="${r.帳簿数()}">
             </td>
+            <td th:text="${names.getOrDefault(r.商品コード(), r.商品コード())}">冷凍ハンバーグ</td>
             <td th:text="${r.商品コード()}">PD000001</td>
             <td><span th:text="${r.期限()}" th:classappend="${r.期限切れ()} ? 'expired'">2030-04-06</span><span th:if="${r.期限切れ()}">（期限切れ）</span></td>
+            <td class="num" th:text="${r.残日数()}">5</td>
             <td><span th:text="${r.帳簿数()}">10</span><span th:if="${r.動いた()}">（動きました。数え直してください）</span></td>
             <td><input type="text" inputmode="numeric" name="actual" th:aria-label="${'ロット ' + r.ロット番号() + ' の実数'}" th:value="${r.実数()}"></td>
             <td>

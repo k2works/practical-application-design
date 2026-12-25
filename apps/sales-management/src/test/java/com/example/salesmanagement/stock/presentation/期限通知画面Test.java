@@ -146,6 +146,18 @@ class 期限通知画面Test {
         assertThat(閾値("冷蔵")).isEqualTo(2);
     }
 
+    @Test
+    void US35_通知の一覧は_商品名と残日数と残数を出す() throws Exception {
+        String ロット = 期限間近のロットを通知する();
+        String 名前 = jdbc.queryForObject("SELECT m.\"商品名\" FROM \"在庫ロット\" l JOIN \"商品マスタ\" m "
+                + "ON m.\"商品コード\" = l.\"商品コード\" WHERE l.\"ロット番号\" = ?", String.class, ロット);
+
+        String 本文 = mockMvc.perform(get(通知画面)).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+
+        assertThat(本文).contains("<th>商品名</th>", "<th>残日数</th>", "<th>残数</th>", "<td>" + 名前);
+        assertThat(本文).as("期限の 1 日前、残数 5").contains("<td class=\"num\">1</td>", "<td class=\"num\">5</td>");
+    }
     private String 期限間近のロットを通知する() {
         String ロット = "LOT-AL-" + UUID.randomUUID().toString().substring(0, 8);
         String 仕入先 = "S" + UUID.randomUUID().toString().substring(0, 8);

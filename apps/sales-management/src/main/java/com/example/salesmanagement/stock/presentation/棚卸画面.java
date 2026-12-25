@@ -9,6 +9,7 @@ import com.example.salesmanagement.stock.domain.差異理由;
 import com.example.salesmanagement.stock.domain.棚卸の確定;
 import com.example.salesmanagement.stock.domain.棚卸明細;
 import java.nio.charset.StandardCharsets;
+import java.time.temporal.ChronoUnit;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.IntStream;
@@ -127,7 +128,8 @@ public class 棚卸画面 {
         boolean 動いた = 前.isPresent() && 前.get().帳簿数() != 帳簿.残数();
         var 残す = 前.filter(入力の行 -> !動いた);
         boolean 切れた = 帳簿.期限().切れている(表.今日());
-        return new 数える行(番号, 商品, ロット, 帳簿.期限().日().toString(), 帳簿.残数(), 切れた, 動いた,
+        long 残日数 = ChronoUnit.DAYS.between(表.今日(), 帳簿.期限().日());
+        return new 数える行(番号, 商品, ロット, 帳簿.期限().日().toString(), 残日数, 帳簿.残数(), 切れた, 動いた,
                 残す.map(棚卸のフォーム.行の入力::実数).orElse(""), 残す.map(棚卸のフォーム.行の入力::理由).orElse(""),
                 残す.map(棚卸のフォーム.行の入力::備考).orElse(""), 残す.map(棚卸のフォーム.行の入力::廃棄).orElse(false));
     }

@@ -1,6 +1,13 @@
 # Docs Update Log
 
 ## 2026-12-25
+* **Update**: [bolt_100-3_plan](/development/bolt_100-3_plan.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [user_story](/requirements/user_story.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [16-期限の通知](/manual/16-期限の通知.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [15-在庫の照会](/manual/15-在庫の照会.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [14-棚卸](/manual/14-棚卸.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [iteration_plan-26](/development/iteration_plan-26.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [ui_design](/design/ui_design.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [bolt_100-2_plan](/development/bolt_100-2_plan.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [iteration_plan-26](/development/iteration_plan-26.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [test_strategy](/design/test_strategy.md) を更新（claude-code/claude-sonnet-5-5）

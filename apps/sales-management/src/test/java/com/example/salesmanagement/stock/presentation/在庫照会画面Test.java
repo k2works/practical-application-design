@@ -149,6 +149,22 @@ class 在庫照会画面Test {
                 .andExpect(content().string(Matchers.containsString("それ以降")));
     }
 
+    @Test
+    void 商品名を出し_絞り込みの商品は名前で選べる() throws Exception {
+        String 場所 = 場所を作る();
+        String 商品 = 商品(温度帯.冷蔵);
+        入荷する(商品, "LOT-N1", 4, 5, 場所);
+        String 名前 = jdbc.queryForObject("SELECT \"商品名\" FROM \"商品マスタ\" WHERE \"商品コード\" = ?", String.class, 商品);
+
+        String 本文 = mockMvc.perform(get(画面).param("location", 場所).param("product", 商品))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+
+        assertThat(本文).as("一覧に、商品名が出る").contains("<td>" + 名前);
+        assertThat(本文).as("商品は、名前で選ぶ（入力欄ではなく、選択肢）")
+                .contains("<option value=\"" + 商品 + "\" selected=\"selected\">" + 名前)
+                .doesNotContain("<input type=\"text\" name=\"product\"");
+    }
     private String 場所を作る() {
         String コード = "V-" + UUID.randomUUID().toString().substring(0, 8);
         jdbc.update("INSERT INTO \"ロケーションマスタ\" (\"ロケーションコード\", \"倉庫コード\", \"保管場所区分\", \"作成者\", \"更新者\") "

@@ -36,7 +36,10 @@
         </select>
       </label>
       <label>商品コード
-        <input type="text" name="product" th:value="${filter.product}">
+        <select name="product">
+          <option value="">すべて</option>
+          <option th:each="e : ${names}" th:value="${e.key}" th:text="${e.value + ' (' + e.key + ')'}" th:selected="${e.key == filter.product}"></option>
+        </select>
       </label>
       <label>保管場所
         <select name="location">
@@ -54,11 +57,12 @@
     <p th:if="${inventory.空() and error == null}">該当する在庫はありません</p>
     <table th:unless="${inventory.空()}">
       <thead>
-        <tr><th>商品</th><th>ロット</th><th>保管場所</th><th>温度帯</th><th>区分</th><th>期限</th><th>残日数</th><th>残数</th></tr>
+        <tr><th>商品名</th><th>商品コード</th><th>ロット</th><th>保管場所</th><th>温度帯</th><th>区分</th><th>期限</th><th>残日数</th><th>残数</th></tr>
       </thead>
       <tbody>
         <tr th:each="r : ${inventory.行()}" th:classappend="${r.期限切れ(today)} ? 'expired'">
-          <td th:text="${r.ロット().商品().値()}">PD000001</td>
+          <td th:text="${names.getOrDefault(r.ロット().商品().値(), r.ロット().商品().値())}">冷凍ハンバーグ</td>
+<td th:text="${r.ロット().商品().値()}">PD000001</td>
           <td th:text="${r.ロット().ロット().値()}">LOT-001</td>
           <td th:text="${r.場所().コード()}">FACTORY-COLD</td>
           <td th:text="${r.温度帯()}">冷蔵</td>
