@@ -137,7 +137,7 @@ class DatabasePermissionTest {
                 Map.entry("棚卸確定データ", "[append-only]"),
                 Map.entry("商品企画データ", "[append-only]"),
                 Map.entry("企画試作データ", "[append-only]"),
-                Map.entry("企画判断データ", "[append-only]"),
+                Map.entry("企画状態履歴データ", "[append-only]"),
                 Map.entry("企画ロット紐づけデータ", "[append-only]"),
                 Map.entry("企画写真データ", "[append-only]"),
                 Map.entry("企画商品データ", "[append-only]"),

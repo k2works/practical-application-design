@@ -19,9 +19,9 @@ public interface 商品企画Mapper {
 
     List<企画試作の行> 試作を探す(@Param("企画番号") String 企画番号);
 
-    List<企画判断の行> 判断を探す(@Param("企画番号") String 企画番号);
+    List<企画状態履歴の行> 状態履歴を探す(@Param("企画番号") String 企画番号);
 
     void 試作を登録する(@Param("行") 企画試作の行 行, @Param("操作者") String 操作者);
 
-    void 判断を登録する(@Param("行") 企画判断の行 行, @Param("操作者") String 操作者);
+    void 状態履歴を登録する(@Param("行") 企画状態履歴の行 行, @Param("操作者") String 操作者);
 }

@@ -4,7 +4,7 @@ title: "IT26 Bolt 計画 - 商品開発支援（US-27、28、29）と、監査�
 description: "Phase 2 の 4 つ目のイテレーション。企画から採否までを記録し、採用した企画を商品として登録し、販売反応を週次で見られる。IT25 の持ち越し（監査の接続の持ち方ほか）を先に返す。承認済み（2026-12-25）。"
 tags: [plan, iteration, it26, phase2]
 status: stable
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-25T06:07:57Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-25T10:35:01Z }
 sources:
   - id: release-plan-phase2
     resource: /development/release_plan_phase2.md
@@ -266,7 +266,7 @@ entity 企画商品データ {
   企画ID <<FK, UK>>
   商品コード <<FK, UK>>
 }
-entity 企画判断データ <<append-only>> {
+entity 企画状態履歴データ <<append-only>> {
   ID <<PK>>
   --
   企画ID <<FK>>
@@ -281,7 +281,7 @@ entity 商品マスタ
 商品企画データ ||--o{ 試作評価データ
 商品企画データ ||--o{ 企画ロット紐づけデータ
 商品企画データ ||--o| 企画商品データ
-商品企画データ ||--o{ 企画判断データ
+商品企画データ ||--o{ 企画状態履歴データ
 試作評価データ }o--o| 企画写真データ
 企画ロット紐づけデータ }o--|| 在庫ロット
 企画商品データ }o--|| 商品マスタ

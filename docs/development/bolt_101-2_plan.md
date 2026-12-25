@@ -4,7 +4,7 @@ title: "Bolt 101-2 計画 - 商品企画の永続化とアプリケーション�
 description: "商品企画・試作・判断を、追記だけの 3 つの表に保存し、企画を起こす・試作を記録する・採用する・見送るサービスと、一覧・詳細の照会を作る。スキーマは draft として進め、承認は IT26 の終わりにまとめる。"
 tags: [plan, bolt, it26, productplan, database]
 status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-25T06:58:31Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-25T10:35:01Z }
 sources:
   - id: iteration-plan-26
     resource: /development/iteration_plan-26.md
@@ -18,7 +18,7 @@ sources:
 
 ## 設計の要点
 
-- 表は 3 つ、すべて追記だけ：商品企画データ、企画試作データ、企画判断データ（`(企画 ID, 状態)` で一意。採用・見送りは理由が必須）。
+- 表は 3 つ、すべて追記だけ：商品企画データ、企画試作データ、企画状態履歴データ（`(企画 ID, 状態)` で一意。採用・見送りは理由が必須）。
 - 状態は列に持たない。最後の判断から、判断がなければ試作の有無から導く。理由は、採用か見送りの判断のもの。
 - 同じ企画への同時の操作は、企画の行を `FOR UPDATE` で押さえて直列にする（状態を確かめてから追記する）。
 - 企画番号は採番マスタ `PRODUCTPLAN`（`PLAN` + 日付 + 4 桁）。

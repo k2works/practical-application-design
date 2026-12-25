@@ -135,6 +135,16 @@ class 商品企画画面Test {
     }
 
     @Test
+    void 店舗評価の原価は_0_ではなく_ダッシュで出す() throws Exception {
+        String 詳細 = 起こす("ダッシュの企画-" + UUID.randomUUID());
+        mockMvc.perform(post(詳細 + "/store-evaluation").with(csrf()).param("memo", "評判がよい"));
+
+        mockMvc.perform(get(詳細))
+                .andExpect(content().string(Matchers.containsString("評判がよい")))
+                .andExpect(content().string(Matchers.containsString(">—</td>")));
+    }
+
+    @Test
     void 売れ始めると_販売中と販売開始日が出る() throws Exception {
         String 詳細 = 起こす("売れ始めの企画-" + UUID.randomUUID());
         mockMvc.perform(post(試作 + "/" + 番号(詳細)).with(csrf()).param("memo", "メモ").param("cost", "300"));

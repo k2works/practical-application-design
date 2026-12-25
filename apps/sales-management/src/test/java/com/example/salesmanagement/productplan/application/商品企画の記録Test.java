@@ -77,7 +77,7 @@ class 商品企画の記録Test {
         assertThatThrownBy(() -> 記録.採用する("PLAN-NONE", "理由"))
                 .isInstanceOf(業務ルール違反.class).hasMessageContaining("がありません");
 
-        assertThat(件数("企画判断データ", 番号)).isZero();
+        assertThat(件数("企画状態履歴データ", 番号)).isZero();
         assertThat(照会.探す(番号).orElseThrow().状態()).isEqualTo(企画の状態.企画中);
     }
 
