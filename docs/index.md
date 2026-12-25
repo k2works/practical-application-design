@@ -30,6 +30,13 @@ okf_version: "0.2"
 | [リファレンス](./reference/index.md) | 開発ガイドラインやベストプラクティス                  | 30 件のドキュメントを配置 |
 | [テンプレート](./template/index.md) | 各種ドキュメントの作成テンプレート                   | 18 件のテンプレートを配置 |
 
+## コードから生成するドキュメント
+
+ドキュメントの公開時に、コードとマイグレーションから生成します。手元のプレビューには、生成して `docs/assets/` に置くまで現れません。リンクは別タブで開きます。
+
+- [JIG ドキュメント](./assets/jig/index.html){target="_blank" rel="noopener"} - パッケージの関連、ドメインモデル、ユースケース、用語集を示します。
+- [ER 図と表定義](./assets/schemaspy/index.html){target="_blank" rel="noopener"} - SchemaSpy が生成する、表とその関連です。
+
 ## 補足
 
 - `strategy/` と `requirements/` は C 社 生産管理システム（令和 4 年度 事例 III）の分析成果物を配置済みです。`design/` は Phase 1 を中心に 10 件の設計ドキュメントを配置済みです（status: draft）。`development/` はリリース計画・開発戦略・IT1 の Bolt 計画（status: draft）を配置済みです。`operation/` は現時点ではカテゴリ索引が中心です。
