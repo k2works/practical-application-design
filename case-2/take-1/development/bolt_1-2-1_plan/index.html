@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="単位と品目の表、製品コードの採番、製品の登録と一覧の画面を作る手順。承認の対象となる SQL の案を含む。">
+        <meta name="description" content="単位と品目の表、製品コードの採番、製品の登録と一覧の画面を作る手順。実施の結果を含む。">
       
       
         <meta name="author" content="k2works">
@@ -1470,34 +1470,6 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="スキーマ（承認の対象）">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#sql" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        表の SQL の案
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#sql_1" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        初期データの SQL の案
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
 </li>
       
         <li class="md-nav__item">
@@ -1527,6 +1499,17 @@
     <span class="md-ellipsis">
       
         完了の判定
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2026-12-25" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        結果（2026-12-25 実施）
       
     </span>
   </a>
@@ -1654,6 +1637,41 @@
     
   </span>
   
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../operation/heroku_demo_setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Heroku デモ環境セットアップ手順書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
   
 
       </a>
@@ -4736,7 +4754,6 @@
 
 
 <h1 id="bolt-1-2-1-">Bolt 1-2-1 ステップ計画 - 製品の登録<a class="headerlink" href="#bolt-1-2-1-" title="Permanent link">&para;</a></h1>
-<p><strong>承認待ちです。</strong> 承認をいただくまで、実装しません。</p>
 <h2 id="_1">ゴール<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
 <p>製品名、製品区分、材質を入れて製品を登録でき、<code>PROD-0001</code> の形の製品コードが付く。製品名が空のときは登録できず、理由が画面に出る。</p>
 <table>
@@ -4813,79 +4830,11 @@
 <li>製品には、製品区分と材質が必ず要ることを、制約でも守ります。</li>
 <li>使い捨ての PostgreSQL 18 で、作成、制約、権限を確かめました。</li>
 </ul>
-<h3 id="sql">表の SQL の案<a class="headerlink" href="#sql" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span class="c1">-- 単位と品目。Phase 1 の品目は製品だけ。</span>
-
-<span class="k">CREATE</span><span class="w"> </span><span class="k">TYPE</span><span class="w"> </span><span class="ss">"品目区分"</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">ENUM</span><span class="w"> </span><span class="p">(</span><span class="s1">'製品'</span><span class="p">,</span><span class="w"> </span><span class="s1">'半製品'</span><span class="p">,</span><span class="w"> </span><span class="s1">'中間品'</span><span class="p">,</span><span class="w"> </span><span class="s1">'部品'</span><span class="p">,</span><span class="w"> </span><span class="s1">'材料'</span><span class="p">,</span><span class="w"> </span><span class="s1">'原料'</span><span class="p">,</span><span class="w"> </span><span class="s1">'資材'</span><span class="p">);</span>
-<span class="k">CREATE</span><span class="w"> </span><span class="k">TYPE</span><span class="w"> </span><span class="ss">"製品区分"</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">ENUM</span><span class="w"> </span><span class="p">(</span><span class="s1">'プレス加工製品'</span><span class="p">,</span><span class="w"> </span><span class="s1">'板金加工製品'</span><span class="p">);</span>
-
-<span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="ss">"単位マスタ"</span><span class="w"> </span><span class="p">(</span>
-<span class="w">    </span><span class="ss">"単位コード"</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span><span class="w"> </span><span class="k">PRIMARY</span><span class="w"> </span><span class="k">KEY</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"単位記号"</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"単位名"</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">50</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"作成日時"</span><span class="w"> </span><span class="k">TIMESTAMP</span><span class="w"> </span><span class="k">DEFAULT</span><span class="w"> </span><span class="p">(</span><span class="k">CURRENT_TIMESTAMP</span><span class="w"> </span><span class="k">AT</span><span class="w"> </span><span class="k">TIME</span><span class="w"> </span><span class="k">ZONE</span><span class="w"> </span><span class="s1">'Asia/Tokyo'</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"作成者"</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">50</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"更新日時"</span><span class="w"> </span><span class="k">TIMESTAMP</span><span class="w"> </span><span class="k">DEFAULT</span><span class="w"> </span><span class="p">(</span><span class="k">CURRENT_TIMESTAMP</span><span class="w"> </span><span class="k">AT</span><span class="w"> </span><span class="k">TIME</span><span class="w"> </span><span class="k">ZONE</span><span class="w"> </span><span class="s1">'Asia/Tokyo'</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"更新者"</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">50</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span>
-<span class="p">);</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="ss">"単位マスタ"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'数量の単位 [no-delete]'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"単位マスタ"</span><span class="p">.</span><span class="ss">"単位コード"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'単位の識別子'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"単位マスタ"</span><span class="p">.</span><span class="ss">"単位記号"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'画面と帳票に出す表記'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"単位マスタ"</span><span class="p">.</span><span class="ss">"単位名"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'名称'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"単位マスタ"</span><span class="p">.</span><span class="ss">"作成日時"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'作成日時（日本時間）'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"単位マスタ"</span><span class="p">.</span><span class="ss">"作成者"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'作成した利用者のログイン ID'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"単位マスタ"</span><span class="p">.</span><span class="ss">"更新日時"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'最終更新日時（日本時間）'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"単位マスタ"</span><span class="p">.</span><span class="ss">"更新者"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'最終更新した利用者のログイン ID'</span><span class="p">;</span>
-
-<span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="ss">"品目マスタ"</span><span class="w"> </span><span class="p">(</span>
-<span class="w">    </span><span class="ss">"ID"</span><span class="w"> </span><span class="nb">SERIAL</span><span class="w"> </span><span class="k">PRIMARY</span><span class="w"> </span><span class="k">KEY</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"品目コード"</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">20</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"品名"</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"品名カナ"</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">100</span><span class="p">),</span>
-<span class="w">    </span><span class="ss">"品目区分"</span><span class="w"> </span><span class="ss">"品目区分"</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"製品区分"</span><span class="w"> </span><span class="ss">"製品区分"</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"材質"</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">50</span><span class="p">),</span>
-<span class="w">    </span><span class="ss">"価格帯"</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">50</span><span class="p">),</span>
-<span class="w">    </span><span class="ss">"単位コード"</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"適用停止日"</span><span class="w"> </span><span class="nb">DATE</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"バージョン"</span><span class="w"> </span><span class="nb">INTEGER</span><span class="w"> </span><span class="k">DEFAULT</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"作成日時"</span><span class="w"> </span><span class="k">TIMESTAMP</span><span class="w"> </span><span class="k">DEFAULT</span><span class="w"> </span><span class="p">(</span><span class="k">CURRENT_TIMESTAMP</span><span class="w"> </span><span class="k">AT</span><span class="w"> </span><span class="k">TIME</span><span class="w"> </span><span class="k">ZONE</span><span class="w"> </span><span class="s1">'Asia/Tokyo'</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"作成者"</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">50</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"更新日時"</span><span class="w"> </span><span class="k">TIMESTAMP</span><span class="w"> </span><span class="k">DEFAULT</span><span class="w"> </span><span class="p">(</span><span class="k">CURRENT_TIMESTAMP</span><span class="w"> </span><span class="k">AT</span><span class="w"> </span><span class="k">TIME</span><span class="w"> </span><span class="k">ZONE</span><span class="w"> </span><span class="s1">'Asia/Tokyo'</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="ss">"更新者"</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">50</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="k">CONSTRAINT</span><span class="w"> </span><span class="ss">"UK_品目_品目コード"</span><span class="w"> </span><span class="k">UNIQUE</span><span class="w"> </span><span class="p">(</span><span class="ss">"品目コード"</span><span class="p">),</span>
-<span class="w">    </span><span class="k">CONSTRAINT</span><span class="w"> </span><span class="ss">"FK_品目_単位"</span><span class="w"> </span><span class="k">FOREIGN</span><span class="w"> </span><span class="k">KEY</span><span class="w"> </span><span class="p">(</span><span class="ss">"単位コード"</span><span class="p">)</span><span class="w"> </span><span class="k">REFERENCES</span><span class="w"> </span><span class="ss">"単位マスタ"</span><span class="w"> </span><span class="p">(</span><span class="ss">"単位コード"</span><span class="p">),</span>
-<span class="w">    </span><span class="k">CONSTRAINT</span><span class="w"> </span><span class="ss">"CK_品目_品名"</span><span class="w"> </span><span class="k">CHECK</span><span class="w"> </span><span class="p">(</span><span class="n">btrim</span><span class="p">(</span><span class="ss">"品名"</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;&gt;</span><span class="w"> </span><span class="s1">''</span><span class="p">),</span>
-<span class="w">    </span><span class="k">CONSTRAINT</span><span class="w"> </span><span class="ss">"CK_品目_製品区分"</span><span class="w"> </span><span class="k">CHECK</span><span class="w"> </span><span class="p">((</span><span class="ss">"品目区分"</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'製品'</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="ss">"製品区分"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">)),</span>
-<span class="w">    </span><span class="k">CONSTRAINT</span><span class="w"> </span><span class="ss">"CK_品目_製品の材質"</span><span class="w"> </span><span class="k">CHECK</span><span class="w"> </span><span class="p">(</span><span class="ss">"品目区分"</span><span class="w"> </span><span class="o">&lt;&gt;</span><span class="w"> </span><span class="s1">'製品'</span><span class="w"> </span><span class="k">OR</span><span class="w"> </span><span class="ss">"材質"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">)</span>
-<span class="p">);</span>
-<span class="k">CREATE</span><span class="w"> </span><span class="k">INDEX</span><span class="w"> </span><span class="ss">"IDX_品目_品目区分"</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="ss">"品目マスタ"</span><span class="w"> </span><span class="p">(</span><span class="ss">"品目区分"</span><span class="p">);</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="ss">"品目マスタ"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'品目。Phase 1 は製品だけ [no-delete]'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"品目マスタ"</span><span class="p">.</span><span class="ss">"ID"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'連番'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"品目マスタ"</span><span class="p">.</span><span class="ss">"品目コード"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'製品は PROD- と 4 桁の連番'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"品目マスタ"</span><span class="p">.</span><span class="ss">"品名"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'製品名'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"品目マスタ"</span><span class="p">.</span><span class="ss">"品名カナ"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'製品名の読み'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"品目マスタ"</span><span class="p">.</span><span class="ss">"品目区分"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'Phase 1 は製品だけを使う'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"品目マスタ"</span><span class="p">.</span><span class="ss">"製品区分"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'製品だけが持つ'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"品目マスタ"</span><span class="p">.</span><span class="ss">"材質"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'製品では必須'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"品目マスタ"</span><span class="p">.</span><span class="ss">"価格帯"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'任意の文字列'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"品目マスタ"</span><span class="p">.</span><span class="ss">"単位コード"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'数量の単位'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"品目マスタ"</span><span class="p">.</span><span class="ss">"適用停止日"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'新しく使えなくなる日'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"品目マスタ"</span><span class="p">.</span><span class="ss">"バージョン"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'楽観ロック'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"品目マスタ"</span><span class="p">.</span><span class="ss">"作成日時"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'作成日時（日本時間）'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"品目マスタ"</span><span class="p">.</span><span class="ss">"作成者"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'作成した利用者のログイン ID'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"品目マスタ"</span><span class="p">.</span><span class="ss">"更新日時"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'最終更新日時（日本時間）'</span><span class="p">;</span>
-<span class="k">COMMENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="ss">"品目マスタ"</span><span class="p">.</span><span class="ss">"更新者"</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="s1">'最終更新した利用者のログイン ID'</span><span class="p">;</span>
-</code></pre></div>
-<h3 id="sql_1">初期データの SQL の案<a class="headerlink" href="#sql_1" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span class="c1">-- 製品の単位と、製品コードの採番。</span>
-
-<span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="ss">"単位マスタ"</span><span class="w"> </span><span class="p">(</span><span class="ss">"単位コード"</span><span class="p">,</span><span class="w"> </span><span class="ss">"単位記号"</span><span class="p">,</span><span class="w"> </span><span class="ss">"単位名"</span><span class="p">,</span><span class="w"> </span><span class="ss">"作成者"</span><span class="p">,</span><span class="w"> </span><span class="ss">"更新者"</span><span class="p">)</span><span class="w"> </span><span class="k">VALUES</span>
-<span class="w">    </span><span class="p">(</span><span class="s1">'PCS'</span><span class="p">,</span><span class="w"> </span><span class="s1">'個'</span><span class="p">,</span><span class="w"> </span><span class="s1">'個'</span><span class="p">,</span><span class="w"> </span><span class="s1">'system'</span><span class="p">,</span><span class="w"> </span><span class="s1">'system'</span><span class="p">);</span>
-
-<span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="ss">"採番マスタ"</span><span class="w"> </span><span class="p">(</span><span class="ss">"採番コード"</span><span class="p">,</span><span class="w"> </span><span class="ss">"採番名"</span><span class="p">,</span><span class="w"> </span><span class="ss">"プレフィックス"</span><span class="p">,</span><span class="w"> </span><span class="ss">"採番形式"</span><span class="p">,</span><span class="w"> </span><span class="ss">"桁数"</span><span class="p">,</span><span class="w"> </span><span class="ss">"作成者"</span><span class="p">,</span><span class="w"> </span><span class="ss">"更新者"</span><span class="p">)</span><span class="w"> </span><span class="k">VALUES</span>
-<span class="w">    </span><span class="p">(</span><span class="s1">'ITEM'</span><span class="p">,</span><span class="w"> </span><span class="s1">'品目コード（製品）'</span><span class="p">,</span><span class="w"> </span><span class="s1">'PROD'</span><span class="p">,</span><span class="w"> </span><span class="s1">'SEQUENTIAL'</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="s1">'system'</span><span class="p">,</span><span class="w"> </span><span class="s1">'system'</span><span class="p">);</span>
-</code></pre></div>
+<p>SQL は、次のファイルを正とします。</p>
+<ul>
+<li><a href="../../apps/production-management/src/main/resources/db/migration/V20261225190000__create_item.sql">表</a></li>
+<li><a href="../../apps/production-management/src/main/resources/db/migration/V20261225190100__insert_item.sql">単位と採番の定義</a></li>
+</ul>
 <h2 id="_4">作り方（承認の対象）<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -4926,38 +4875,78 @@
 </tbody>
 </table>
 <p>採番は、番号を 1 つ進めて受け取る処理を、1 つの SQL で行います。使い捨ての DB で 4 つの接続から同時に 100 回発番し、重複がないことを確かめました。登録に失敗したときは、番号も一緒に戻ります。</p>
-<div class="highlight"><pre><span></span><code><span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="ss">"採番履歴データ"</span><span class="w"> </span><span class="p">(</span><span class="ss">"採番コード"</span><span class="p">,</span><span class="w"> </span><span class="ss">"採番年月"</span><span class="p">,</span><span class="w"> </span><span class="ss">"最終番号"</span><span class="p">,</span><span class="w"> </span><span class="ss">"作成者"</span><span class="p">,</span><span class="w"> </span><span class="ss">"更新者"</span><span class="p">)</span>
-<span class="k">VALUES</span><span class="w"> </span><span class="p">(</span><span class="s1">'ITEM'</span><span class="p">,</span><span class="w"> </span><span class="s1">'-'</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="s1">'admin'</span><span class="p">,</span><span class="w"> </span><span class="s1">'admin'</span><span class="p">)</span>
-<span class="k">ON</span><span class="w"> </span><span class="n">CONFLICT</span><span class="w"> </span><span class="p">(</span><span class="ss">"採番コード"</span><span class="p">,</span><span class="w"> </span><span class="ss">"採番年月"</span><span class="p">)</span><span class="w"> </span><span class="k">DO</span><span class="w"> </span><span class="k">UPDATE</span>
-<span class="w">    </span><span class="k">SET</span><span class="w"> </span><span class="ss">"最終番号"</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ss">"採番履歴データ"</span><span class="p">.</span><span class="ss">"最終番号"</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="ss">"更新者"</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">EXCLUDED</span><span class="p">.</span><span class="ss">"更新者"</span><span class="p">,</span>
-<span class="w">        </span><span class="ss">"更新日時"</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">CURRENT_TIMESTAMP</span><span class="w"> </span><span class="k">AT</span><span class="w"> </span><span class="k">TIME</span><span class="w"> </span><span class="k">ZONE</span><span class="w"> </span><span class="s1">'Asia/Tokyo'</span>
-<span class="n">RETURNING</span><span class="w"> </span><span class="ss">"最終番号"</span><span class="p">;</span>
-</code></pre></div>
+<p>SQL は <a href="../../apps/production-management/src/main/resources/com/example/productionmanagement/master/datasource/採番Mapper.xml">採番Mapper.xml</a> にあります。</p>
 <h2 id="_5">ステップ<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
 <p>記号は <code>[ ]</code> 未着手、<code>[-]</code> 進行中、<code>[?]</code> 承認待ち、<code>[x]</code> 完了、<code>[S]</code> スキップです。</p>
 <ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 1. 表</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 1.1 制約と権限のテストを書き、失敗を確認する</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 1.2 マイグレーションを足し、成功させる ※スキーマ</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 2. 製品</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 2.1 製品名、材質、製品区分のテストを書き、失敗を確認する</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 2.2 ドメインと <code>業務ルール違反</code> を作る</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 3. 採番と保存</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 3.1 採番（形、同時の発番、失敗したときの戻り）と、製品の保存と復元のテストを書き、失敗を確認する</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 3.2 採番、操作者の提供、製品の永続化、登録のサービスを作る</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 4. 画面</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 4.1 画面のテスト（表示、登録、誤りの理由、入力が残ること、未ログインの遮断）を書き、失敗を確認する</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 4.2 登録と一覧の画面を作る</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 4.3 デモ項目の「登録している」のステップ定義を足す。<code>@wip</code> は、一周が通る 1-6-2 まで外さない</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 5. 検査、CI、結果の記録</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 1. 表</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 1.1 制約と権限のテストを書き、失敗を確認する</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 1.2 マイグレーションを足し、成功させる ※スキーマ</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 2. 製品</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 2.1 製品名、材質、製品区分のテストを書き、失敗を確認する</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 2.2 ドメインと <code>業務ルール違反</code> を作る</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 3. 採番と保存</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 3.1 採番（形、同時の発番、失敗したときの戻り）と、製品の保存と復元のテストを書き、失敗を確認する</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 3.2 採番、操作者の提供、製品の永続化、登録のサービスを作る</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 4. 画面</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 4.1 画面のテスト（表示、登録、誤りの理由、入力が残ること、未ログインの遮断）を書き、失敗を確認する</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 4.2 登録と一覧の画面を作る</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 4.3 デモ項目の「登録している」のステップ定義を足す。<code>@wip</code> は、一周が通る 1-6-2 まで外さない</li>
+<li>[?] 5. 検査、CI、結果の記録（人の承認待ち）</li>
 </ul>
 <h2 id="_6">完了の判定<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>
 <ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 製品名が空、または空白だけなら登録できず、理由が出る</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 登録した製品に <code>PROD-0001</code> の形のコードが付き、一覧に出る</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 同時に登録しても、製品コードが重複しない</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> アプリケーション用の DB 利用者は、品目を削除できない</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>check</code>、<code>e2eTest</code>、SonarQube、CI が成功する</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 製品名が空、または空白だけなら登録できず、理由が出る</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 登録した製品に <code>PROD-0001</code> の形のコードが付き、一覧に出る</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 同時に登録しても、製品コードが重複しない</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> アプリケーション用の DB 利用者は、品目を削除できない</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> <code>check</code>、<code>e2eTest</code>、SonarQube、CI が成功する</li>
+</ul>
+<h2 id="2026-12-25">結果（2026-12-25 実施）<a class="headerlink" href="#2026-12-25" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">確認</th>
+<th style="text-align: left;">結果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>./gradlew check</code></td>
+<td style="text-align: left;">成功（159 件。うち 2 件は未完成のシナリオで、除いている）</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>./gradlew e2eTest</code></td>
+<td style="text-align: left;">成功（3 件）</td>
+</tr>
+<tr>
+<td style="text-align: left;">表のテスト</td>
+<td style="text-align: left;">表を作る前は 10 件が失敗し、作ると成功した</td>
+</tr>
+<tr>
+<td style="text-align: left;">画面のテスト</td>
+<td style="text-align: left;">画面を作る前は 14 件が失敗し、作ると成功した</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>acceptanceWip</code></td>
+<td style="text-align: left;">デモ項目は「製品を登録している」まで通り、受注の登録で止まる</td>
+</tr>
+<tr>
+<td style="text-align: left;">SonarQube</td>
+<td style="text-align: left;">Bug、Vulnerability、Code Smell は 0 件、カバレッジは 99.3%</td>
+</tr>
+<tr>
+<td style="text-align: left;">CI</td>
+<td style="text-align: left;">4 つのジョブがすべて成功</td>
+</tr>
+</tbody>
+</table>
+<p><strong>計画との違い</strong></p>
+<ul>
+<li>誤りがあるときの応答は、設計（業務ルール違反は 422）に合わせた。画面の見え方は変わらない。</li>
+<li>製品名などに、改行などの制御文字を使えなくした。DB に入らない文字で、エラーの画面になるのを防ぐ。</li>
+<li>採番は、区切らない連番だけを作った。月ごと、日ごとの番号は、受注番号を作る 1-2-2 から足す。</li>
+<li>採番履歴の更新を確かめる 1-1-2 のテストが、すべての行を書き換えていた。製品コードと重なるので、テスト用の行だけに直した。</li>
 </ul>
 <h2 id="_7">判断してほしい点<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h2>
 <table>
