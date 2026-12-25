@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-26
+* **Creation**: IT1 の[ふりかえり](/development/retrospective-1.md)と[完了報告書](/development/iteration_report-1.md)、[IT2 の Bolt 計画の案](/development/iteration_plan-2.md)を作成し、IT1 の完了条件とリリース計画の進捗を更新（claude-code）
 * **Update**: [Bolt 7](/development/bolt_7_plan.md) の承認と結果を記録（claude-code/claude-opus-5-6）
 * **Update**: [Bolt 6-3](/development/bolt_6-3_plan.md) の承認と結果を記録（claude-code/claude-opus-5-6）
 
