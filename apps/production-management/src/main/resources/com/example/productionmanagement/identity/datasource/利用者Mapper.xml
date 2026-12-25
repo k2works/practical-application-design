@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.productionmanagement.identity.datasource.利用者Mapper">
+
+  <select id="利用者を探す" resultType="com.example.productionmanagement.identity.datasource.利用者の行">
+    SELECT "ログインID", "利用者名", "パスワードハッシュ", CAST("利用者状態" AS VARCHAR) AS "利用者状態"
+    FROM "利用者マスタ"
+    WHERE "ログインID" = #{loginId}
+  </select>
+
+  <select id="役割を探す" resultType="string">
+    SELECT CAST(r."役割" AS VARCHAR)
+    FROM "利用者役割" r
+    JOIN "利用者マスタ" u ON u."利用者ID" = r."利用者ID"
+    WHERE u."ログインID" = #{loginId}
+  </select>
+
+  <!-- ! は未設定を表す（移行の初期データ）。 -->
+  <update id="初期パスワードを残す">
+    UPDATE "利用者マスタ"
+    SET "パスワードハッシュ" = #{hash},
+        "更新日時" = CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo',
+        "更新者" = 'system',
+        "バージョン" = "バージョン" + 1
+    WHERE "ログインID" = #{loginId} AND "パスワードハッシュ" = '!'
+  </update>
+</mapper>

@@ -29,6 +29,8 @@ dependencies {
     implementation(platform(SpringBootPlugin.BOM_COORDINATES))
     implementation(libs.spring.boot.starter.webmvc)
     implementation(libs.spring.boot.starter.actuator)
+    implementation(libs.spring.boot.starter.security)
+    implementation(libs.spring.boot.starter.thymeleaf)
     // ドメインの型の役割と、層の輪を表す注釈。
     implementation(libs.jmolecules.ddd)
     implementation(libs.jmolecules.onion)
@@ -36,6 +38,8 @@ dependencies {
     runtimeOnly(libs.postgresql)
 
     testImplementation(libs.spring.boot.starter.test)
+    testImplementation(libs.spring.boot.starter.security.test)
+    testImplementation(libs.spring.boot.starter.webmvc.test)
     testImplementation(platform(libs.cucumber.bom))
     testImplementation(libs.cucumber.java)
     testImplementation(libs.cucumber.spring)

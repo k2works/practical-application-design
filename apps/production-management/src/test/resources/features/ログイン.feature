@@ -1,5 +1,5 @@
 # language: ja
-@demo-IT1 @wip
+@demo-IT1
 機能: ログインした人だけが使える
 
   @US-36

@@ -13,6 +13,8 @@ public final class ProductionDatabase {
 
     public static final String APP_USER = "prodmgmt_app";
     public static final String APP_PASSWORD = "prodmgmt_app";
+    /** 使い捨ての DB の管理者（admin）のパスワード。DB を共有するため、どのテストでも同じ値にする。 */
+    public static final String ADMIN_PASSWORD = "local-admin-only";
 
     private static final PostgreSQLContainer CONTAINER = new PostgreSQLContainer("postgres:18")
             .withDatabaseName("prodmgmt")
@@ -39,9 +41,15 @@ public final class ProductionDatabase {
 
     /** テストで起動するアプリケーションを、アプリケーション用の利用者でつなぐ。 */
     public static void register(DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url", CONTAINER::getJdbcUrl);
-        registry.add("spring.datasource.username", () -> APP_USER);
-        registry.add("spring.datasource.password", () -> APP_PASSWORD);
+        properties().forEach((name, value) -> registry.add(name, () -> value));
+    }
+
+    public static Map<String, String> properties() {
+        return Map.of(
+                "spring.datasource.url", CONTAINER.getJdbcUrl(),
+                "spring.datasource.username", APP_USER,
+                "spring.datasource.password", APP_PASSWORD,
+                "prodmgmt.initial-password.admin", ADMIN_PASSWORD);
     }
 
     public static Connection connectAsApp() throws SQLException {

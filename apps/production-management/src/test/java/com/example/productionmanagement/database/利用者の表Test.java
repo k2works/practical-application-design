@@ -28,7 +28,7 @@ class 利用者の表Test {
         assertThatThrownBy(() -> アプリで読む("""
                 INSERT INTO "利用者マスタ"
                     ("ログインID", "利用者状態", "停止日時", "利用者名", "部門コード", "パスワードハッシュ", "作成者", "更新者")
-                VALUES (%s, 'テスト', '100', '!', 'test', 'test') RETURNING "ログインID\"""".formatted(値)))
+                VALUES (:値, 'テスト', '100', '!', 'test', 'test') RETURNING "ログインID\"""".replace(":値", 値)))
                 .isInstanceOf(SQLException.class)
                 .hasMessageContaining(制約);
     }

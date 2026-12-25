@@ -5,6 +5,22 @@ spring:
     username: ${PRODMGMT_DB_USER:prodmgmt_app}
     password: ${PRODMGMT_DB_PASSWORD:}
 
+server:
+  servlet:
+    session:
+      # 事務の利用者に合わせる（NFR-S-05）。現場の共用端末の長さは、Bolt 2 で分ける。
+      timeout: 30m
+      tracking-modes: cookie
+      cookie:
+        http-only: true
+        same-site: lax
+        secure: true
+
+prodmgmt:
+  initial-password:
+    # 最初の管理者（admin）のパスワードが未設定のときだけ使う。
+    admin: ${PRODMGMT_INITIAL_PASSWORD_ADMIN:}
+
 management:
   endpoints:
     web:
