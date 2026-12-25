@@ -13,16 +13,13 @@ import java.time.LocalDateTime;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.PlatformTransactionManager;
-import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
-import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * 監査ログへの追記を進行する。業務のトランザクションとは分けて書く。
  */
-@MustSee(topic = MustSee.題材.監査, description = "業務がコミットした後に、別のトランザクションで書く。記録に失敗しても業務は止めない（NFR-A-21）。")
+@MustSee(topic = MustSee.題材.監査, description = "業務がコミットした後に、監査専用の接続で書く（ADR-021）。記録に失敗しても業務は止めない（NFR-A-21）。")
 @Service
 public class 監査の記録係 implements 監査の記録 {
 
@@ -31,14 +28,11 @@ public class 監査の記録係 implements 監査の記録 {
     private final 監査記録リポジトリ 保管庫;
     private final 操作者の提供 操作者;
     private final Clock 時計;
-    private final TransactionTemplate 別のトランザクション;
 
-    public 監査の記録係(監査記録リポジトリ 保管庫, 操作者の提供 操作者, Clock 時計, PlatformTransactionManager 管理) {
+    public 監査の記録係(監査記録リポジトリ 保管庫, 操作者の提供 操作者, Clock 時計) {
         this.保管庫 = 保管庫;
         this.操作者 = 操作者;
         this.時計 = 時計;
-        this.別のトランザクション = new TransactionTemplate(管理);
-        this.別のトランザクション.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
     }
 
     @Override
@@ -72,11 +66,10 @@ public class 監査の記録係 implements 監査の記録 {
     @SuppressWarnings("PMD.AvoidCatchingGenericException")
     private void 書く(監査記録 記録) {
         try {
-            別のトランザクション.executeWithoutResult(状態 -> {
-                if (保管庫.監査対象の設定を読む().記録するか(記録.操作())) {
-                    保管庫.記録する(記録);
-                }
-            });
+            // 取引は張らない。監査専用の接続（ADR-021）で、1 文ずつ書く。業務の接続は取らない。
+            if (保管庫.監査対象の設定を読む().記録するか(記録.操作())) {
+                保管庫.記録する(記録);
+            }
         } catch (RuntimeException 失敗) {
             if (LOG.isErrorEnabled()) {
                 LOG.error("監査ログの記録に失敗しました。操作={}", 記録.操作(), 失敗);

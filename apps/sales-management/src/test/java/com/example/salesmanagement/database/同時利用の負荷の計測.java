@@ -85,9 +85,9 @@ class 同時利用の負荷の計測 {
         registry.add("sales.initial-passwords-random", () -> "false");
         registry.add("sales.initial-passwords.senmu", () -> PASSWORD);
         registry.add("server.servlet.session.cookie.secure", () -> "false");
-        // 接続の数。既定（10）のままだと、同時の引当が詰まる（応答が 30 秒待って失敗する）。比べるときは SALES_MEASURE_POOL で変える。
+        // 接続の数は、本番の既定（10）にする。監査は専用のプールで書くので、詰まらない（ADR-021）。比べるときは SALES_MEASURE_POOL で変える。
         registry.add("spring.datasource.hikari.maximum-pool-size",
-                () -> Objects.requireNonNullElse(System.getenv("SALES_MEASURE_POOL"), "60"));
+                () -> Objects.requireNonNullElse(System.getenv("SALES_MEASURE_POOL"), "10"));
     }
 
     @Test

@@ -4,7 +4,7 @@ title: "IT26 Bolt 計画 - 商品開発支援（US-27、28、29）と、監査�
 description: "Phase 2 の 4 つ目のイテレーション。企画から採否までを記録し、採用した企画を商品として登録し、販売反応を週次で見られる。IT25 の持ち越し（監査の接続の持ち方ほか）を先に返す。承認済み（2026-12-25）。"
 tags: [plan, iteration, it26, phase2]
 status: stable
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-25T04:02:24Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-25T04:38:04Z }
 sources:
   - id: release-plan-phase2
     resource: /development/release_plan_phase2.md
@@ -319,8 +319,8 @@ S18 --> S21 : ロットを企画へ紐づける（POST）
 
 | # | タスク | 見積もり | 状態 |
 | :--- | :--- | :--- | :--- |
-| 1.1 | 失敗するテスト：接続の数 10 で、同時 30 人の引当が、失敗 0 件で終わる（負荷の計測を既定の接続の数で流す）。ADR-021 を書く（人の確認を受ける） | 2h | [ ] |
-| 1.2 | 監査専用の接続プールと、監査の書き込みの経路。`connection-timeout`・`leak-detection-threshold` の設定 | 2h | [ ] |
+| 1.1 | 失敗するテスト：接続の数 10 で、同時 30 人の引当が、失敗 0 件で終わる（負荷の計測を既定の接続の数で流す）。ADR-021 を書く（人の確認を受ける） | 2h | [x] |
+| 1.2 | 監査専用の接続プールと、監査の書き込みの経路。`connection-timeout`・`leak-detection-threshold` の設定 | 2h | [x] |
 | 1.3 | 失敗するテスト：同じ（ロット・状態）の通知・同じ既読の重複を、取引の中でも、後続の追記を止めずに受ける。`ON CONFLICT DO NOTHING` に置き換える | 1.5h | [ ] |
 | 1.4 | 閾値の変更の排他（`FOR UPDATE`）と、同時の変更の PostgreSQL テスト。日次ジョブの advisory lock、手動の流し直しの口、`@EnableScheduling` の移動 | 2.5h | [ ] |
 | 1.5 | 失敗する画面のテスト：商品名・残日数・残数が出る、在庫照会の商品を名前で選べる。S-17・S-18・S-19 の画面を直す。受入条件の「閾値未満」を「以下」に直し、再通知しない仕様を設計書に書く | 4h | [ ] |

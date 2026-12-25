@@ -2,17 +2,6 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.example.salesmanagement.security.datasource.監査Mapper">
 
-  <!-- 利用者ID は、存在しないログイン ID なら NULL になる。 -->
-  <insert id="追記する">
-    INSERT INTO "監査ログデータ" (
-      "利用者ID", "ログインID", "操作", "結果", "テーブル名", "レコードID", "操作日時", "備考", "作成者", "更新者")
-    VALUES (
-      (SELECT "利用者ID" FROM "利用者マスタ" WHERE "ログインID" = #{記録.ログインID}),
-      #{記録.ログインID}, CAST(#{記録.操作} AS "監査操作"), #{記録.結果},
-      #{記録.対象.テーブル名}, #{記録.対象.レコードID}, #{記録.日時}, #{記録.備考,jdbcType=VARCHAR},
-      #{記録.ログインID}, #{記録.ログインID})
-  </insert>
-
   <select id="絞り込む" resultType="com.example.salesmanagement.security.datasource.監査記録の行">
     SELECT "ログインID" AS ログインID, CAST("操作" AS VARCHAR) AS 操作, "結果" AS 結果, "テーブル名" AS テーブル名,
       "レコードID" AS レコードID, "操作日時" AS 操作日時, "備考" AS 備考
@@ -33,9 +22,5 @@
     SELECT DISTINCT "テーブル名" FROM "監査ログデータ"
     WHERE "操作日時" &gt;= #{以降} AND "操作日時" &lt; #{より前}
     ORDER BY "テーブル名"
-  </select>
-
-  <select id="記録しない操作を読む" resultType="string">
-    SELECT CAST("操作" AS VARCHAR) FROM "監査対象設定" WHERE "記録する" = FALSE
   </select>
 </mapper>

@@ -15,9 +15,13 @@ spring:
     username: ${SALES_DB_USER:sales_app}
     password: ${SALES_DB_PASSWORD:}
     hikari:
-      # 接続の数。既定は Hikari と同じ 10。引当などは、業務の接続のほかに、監査の記録の接続も要る（コミットの後、別の取引で書く）ので、
-      # 同時に動く要求の 2 倍までが、詰まらない目安になる（負荷の計測。運用手順書 load_test.md）。
+      # 業務の接続の数。既定は Hikari と同じ 10。監査の書き込みは、専用の小さなプール（sales.audit.pool-size、既定 3）を使うので、
+      # 同時の書き込みの数がこの数に近づいても行き詰まらない（ADR-021。負荷の計測は運用手順書 load_test.md）。
       maximum-pool-size: ${SALES_DB_POOL_SIZE:10}
+      # 待ちの上限は短くする。詰まりを 30 秒の失敗ではなく、早い失敗で見つけるため（ADR-021）。
+      connection-timeout: ${SALES_DB_CONNECTION_TIMEOUT_MS:5000}
+      # 接続を長く持ったままの処理を、ログで見つける。
+      leak-detection-threshold: ${SALES_DB_LEAK_DETECTION_MS:20000}
   flyway:
     # スキーマの変更は移行用の利用者だけが行い、アプリケーションの起動時には行わない。
     enabled: false

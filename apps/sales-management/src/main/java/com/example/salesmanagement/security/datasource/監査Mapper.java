@@ -1,7 +1,6 @@
 package com.example.salesmanagement.security.datasource;
 
 import com.example.salesmanagement.security.domain.監査の絞り込み;
-import com.example.salesmanagement.security.domain.監査記録;
 import java.time.LocalDateTime;
 import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
@@ -12,10 +11,6 @@ import org.apache.ibatis.annotations.Param;
  */
 @Mapper
 public interface 監査Mapper {
-
-    void 追記する(@Param("記録") 監査記録 記録);
-
-    List<String> 記録しない操作を読む();
 
     List<String> 対象の表(@Param("以降") LocalDateTime 以降, @Param("より前") LocalDateTime より前);
 
