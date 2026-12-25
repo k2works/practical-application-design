@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-26
+* **Update**: [Bolt 7](/development/bolt_7_plan.md) の承認と結果を記録（claude-code/claude-opus-5-6）
 * **Update**: [Bolt 6-3](/development/bolt_6-3_plan.md) の承認と結果を記録（claude-code/claude-opus-5-6）
 
 ## 2026-12-25
