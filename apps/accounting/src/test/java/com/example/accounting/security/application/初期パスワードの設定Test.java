@@ -6,6 +6,7 @@ import com.example.accounting.security.domain.パスワードハッシュ;
 import com.example.accounting.security.domain.ログインID;
 import com.example.accounting.security.domain.ログインIDの一覧;
 import com.example.accounting.security.domain.初期パスワード;
+import com.example.accounting.security.domain.利用者;
 import com.example.accounting.security.domain.利用者リポジトリ;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -21,6 +22,11 @@ class 初期パスワードの設定Test {
     private final Map<ログインID, パスワードハッシュ> 残したハッシュ = new LinkedHashMap<>();
 
     private final 利用者リポジトリ 利用者 = new 利用者リポジトリ() {
+        @Override
+        public Optional<利用者> 利用者を探す(ログインID ログインID) {
+            return Optional.empty();
+        }
+
         @Override
         public ログインIDの一覧 パスワード未設定の利用者() {
             List<ログインID> 未設定 = new ArrayList<>(List.of(経理, 責任者));

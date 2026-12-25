@@ -43,7 +43,7 @@ final class 経理の端末 implements AutoCloseable {
         page.getByLabel("利用者 ID").fill(ログインID);
         page.getByLabel("パスワード").fill(パスワード);
         ボタン("ログイン").click();
-        assertThat(今の画面()).as("ログインに成功した後の画面").isNotEqualTo("/login");
+        assertThat(今の画面()).as("ログインに成功した後の画面").isEqualTo("/journals/new");
     }
 
     void 勘定科目を登録する(見本の科目 科目) {

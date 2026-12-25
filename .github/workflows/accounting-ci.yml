@@ -37,6 +37,12 @@ jobs:
           distribution: temurin
           java-version: '25'
           cache: gradle
+      # 受け入れシナリオが、画面をブラウザで操作する。
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('apps/accounting/gradle/libs.versions.toml') }}
+      - run: ./gradlew installBrowsers -PwithDeps --no-daemon
       - run: ./gradlew check --no-daemon
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()

@@ -32,6 +32,8 @@ dependencies {
     implementation(libs.spring.boot.starter.actuator)
     implementation(libs.mybatis.spring.boot.starter)
     implementation(libs.spring.security.crypto)
+    implementation(libs.spring.boot.starter.security)
+    implementation(libs.spring.boot.starter.thymeleaf)
     runtimeOnly(libs.postgresql)
 
     // Spring Boot が選ぶ Tomcat 11.0.27 に、重大な脆弱性（GHSA-hjgg-fgrg-v37h）がある。修正版まで上げる。Spring Boot の更新で追い付いたら外す。
@@ -43,6 +45,7 @@ dependencies {
     }
 
     testImplementation(libs.spring.boot.starter.test)
+    testImplementation(libs.spring.boot.starter.security.test)
     testImplementation(libs.archunit.junit5)
     testImplementation(platform(libs.cucumber.bom))
     testImplementation(libs.cucumber.java)
@@ -73,6 +76,7 @@ tasks.withType<Test>().configureEach {
 
 // test は Java だけで動く。PostgreSQL に固有の検証（権限、制約）は Docker を使う postgresTest、
 // ブラウザを使う検証は e2eTest で行う。
+// 受け入れシナリオは画面を Chromium で操作する。手元では最初に 1 回 installBrowsers を実行する。
 // 未完成の受け入れシナリオには @wip を付け、junit-platform.properties で check と CI から除く。
 tasks.test {
     useJUnitPlatform { excludeTags("postgres", "e2e") }

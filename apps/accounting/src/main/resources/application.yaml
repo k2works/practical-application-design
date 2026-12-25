@@ -7,9 +7,19 @@ spring:
   flyway:
     # スキーマの変更は移行用の利用者だけが行い、アプリケーションの起動時には行わない。
     enabled: false
+server:
+  servlet:
+    session:
+      # 無操作の時間（NFR-S-05）。
+      timeout: 30m
+      tracking-modes: cookie
+      cookie:
+        http-only: true
+        same-site: lax
+        secure: true
 management:
   endpoints:
     web:
       exposure:
-        # 認証ができるまで、公開するのは稼働の確認だけにする（詳細は返さない）。
+        # 公開するのは稼働の確認だけにする（詳細は返さない）。
         include: health

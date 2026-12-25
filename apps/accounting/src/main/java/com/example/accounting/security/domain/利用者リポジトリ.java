@@ -1,9 +1,13 @@
 package com.example.accounting.security.domain;
 
+import java.util.Optional;
+
 /**
  * 利用者リポジトリ。
  */
 public interface 利用者リポジトリ {
+
+    Optional<利用者> 利用者を探す(ログインID ログインID);
 
     ログインIDの一覧 パスワード未設定の利用者();
 
