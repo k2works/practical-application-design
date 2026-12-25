@@ -21,6 +21,8 @@ sources:
   - id: user-story
     resource: /requirements/user_story.md
     title: "ユーザーストーリー（US-27、28、29）"
+verified:
+  - { by: human:k2works, at: 2026-12-25T04:02:43Z }
 ---
 
 # IT26 Bolt 計画 - 商品開発支援と、監査の接続の返済
