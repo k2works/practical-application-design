@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.salesmanagement.productplan.datasource.商品企画Mapper">
+
+  <insert id="企画を登録する">
+    INSERT INTO "商品企画データ" ("企画番号", "名称", "狙い", "想定販路", "作成者", "更新者")
+    VALUES (#{行.企画番号}, #{行.名称}, #{行.狙い}, #{行.想定販路}, #{操作者}, #{操作者})
+  </insert>
+
+  <select id="企画を探す" resultType="com.example.salesmanagement.productplan.datasource.企画の行">
+    SELECT "企画番号" AS "企画番号", "名称" AS "名称", "狙い" AS "狙い", "想定販路" AS "想定販路"
+    FROM "商品企画データ"
+    <if test="企画番号 != null">WHERE "企画番号" = #{企画番号}</if>
+    ORDER BY "ID" DESC
+  </select>
+
+  <select id="企画を押さえて探す" resultType="com.example.salesmanagement.productplan.datasource.企画の行">
+    SELECT "企画番号" AS "企画番号", "名称" AS "名称", "狙い" AS "狙い", "想定販路" AS "想定販路"
+    FROM "商品企画データ" WHERE "企画番号" = #{企画番号} FOR UPDATE
+  </select>
+
+  <select id="試作を探す" resultType="com.example.salesmanagement.productplan.datasource.企画試作の行">
+    SELECT p."企画番号" AS "企画番号", t."メモ" AS "メモ", t."原価見込み" AS "原価見込み"
+    FROM "企画試作データ" t JOIN "商品企画データ" p ON p."ID" = t."企画ID"
+    <if test="企画番号 != null">WHERE p."企画番号" = #{企画番号}</if>
+    ORDER BY t."ID"
+  </select>
+
+  <select id="判断を探す" resultType="com.example.salesmanagement.productplan.datasource.企画判断の行">
+    SELECT p."企画番号" AS "企画番号", j."状態" AS "状態", j."理由" AS "理由"
+    FROM "企画判断データ" j JOIN "商品企画データ" p ON p."ID" = j."企画ID"
+    <if test="企画番号 != null">WHERE p."企画番号" = #{企画番号}</if>
+    ORDER BY j."ID"
+  </select>
+
+  <insert id="試作を登録する">
+    INSERT INTO "企画試作データ" ("企画ID", "メモ", "原価見込み", "作成者", "更新者")
+    SELECT p."ID", #{行.メモ}, #{行.原価見込み}, #{操作者}, #{操作者}
+    FROM "商品企画データ" p WHERE p."企画番号" = #{行.企画番号}
+  </insert>
+
+  <insert id="判断を登録する">
+    INSERT INTO "企画判断データ" ("企画ID", "状態", "理由", "作成者", "更新者")
+    SELECT p."ID", #{行.状態}, #{行.理由}, #{操作者}, #{操作者}
+    FROM "商品企画データ" p WHERE p."企画番号" = #{行.企画番号}
+  </insert>
+</mapper>

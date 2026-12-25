@@ -1,0 +1,27 @@
+package com.example.salesmanagement.productplan.datasource;
+
+import java.util.List;
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+
+/**
+ * 商品企画の SQL。企画番号が空（null）なら、すべての企画を新しい順に返す。
+ */
+@Mapper
+public interface 商品企画Mapper {
+
+    void 企画を登録する(@Param("行") 企画の行 行, @Param("操作者") String 操作者);
+
+    List<企画の行> 企画を探す(@Param("企画番号") String 企画番号);
+
+    /** 行を押さえて読む（FOR UPDATE）。 */
+    List<企画の行> 企画を押さえて探す(@Param("企画番号") String 企画番号);
+
+    List<企画試作の行> 試作を探す(@Param("企画番号") String 企画番号);
+
+    List<企画判断の行> 判断を探す(@Param("企画番号") String 企画番号);
+
+    void 試作を登録する(@Param("行") 企画試作の行 行, @Param("操作者") String 操作者);
+
+    void 判断を登録する(@Param("行") 企画判断の行 行, @Param("操作者") String 操作者);
+}
