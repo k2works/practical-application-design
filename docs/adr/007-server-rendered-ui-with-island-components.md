@@ -4,7 +4,7 @@ title: "ADR-007: 画面はサーバー側描画の複数ページ構成とし、
 description: "SPA を採らず、Thymeleaf の複数ページを土台に、工程実績入力（S-08）と生産計画のロット編集・段取順の並べ替え（S-06）だけ、ブラウザ側の小さな島を置く。判定の正はサーバーに置き、PWA・オフラインは採らない決定。"
 tags: [adr, frontend, ui]
 status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-25T00:00:00Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-25T06:38:13Z }
 sources:
   - id: frontend
     resource: /design/architecture_frontend.md
@@ -83,7 +83,7 @@ sources:
 - 島のコードに前工程の判定・数量の判断・納期や工程順序の判定がないことを、レビューとテストで確認する
 - 下書きに氏名・認証情報が入らないことを、保存内容の単体テストで確認する
 - 同じ確定要求 ID の再送で二重に実績が記録されないことを、統合テストで確認する
-- 通信の遮断・遅延での登録の再送を、共用タブレットの寸法の E2E（Chromium と WebKit）で確認する
+- 通信の遮断・遅延での登録の再送を、共用タブレットの寸法の E2E（Chromium。WebKit は MVP の後）で確認する
 - 島を他の画面へ広げる前に、本 ADR を見直す
 
 ## 備考
