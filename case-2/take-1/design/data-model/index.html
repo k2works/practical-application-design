@@ -6127,7 +6127,7 @@
 <h2 id="9">9. 共通テーブル<a class="headerlink" href="#9" title="Permanent link">&para;</a></h2>
 <p>第 4 部は共通処理を扱いません。採番・変更履歴・監査ログ・追記のみの権限・マイグレーションは、同じ参照資料の第 2 部第 11 章の設計に、第 4 部の規約（日本語名・監査カラム・COMMENT）を合わせて使います。</p>
 <h3 id="91">9.1 採番マスタ・採番履歴データ<a class="headerlink" href="#91" title="Permanent link">&para;</a></h3>
-<p>採番マスタ（<code>採番コード</code>・<code>採番名</code>・<code>プレフィックス</code>・<code>採番形式</code>・<code>桁数</code>）と採番履歴データ（<code>採番コード</code>・<code>採番年月</code>・<code>最終番号</code>、<code>(採番コード, 採番年月)</code> に一意制約）です（3.3 の初期データ）。日次の番号は、<code>採番年月</code> に日付（8 桁）を入れます。</p>
+<p>採番マスタ（<code>採番コード</code>・<code>採番名</code>・<code>プレフィックス</code>・<code>採番形式</code>・<code>桁数</code>）と採番履歴データ（<code>採番コード</code>・<code>採番年月</code>・<code>最終番号</code>、<code>(採番コード, 採番年月)</code> に一意制約）です（3.3 の初期データ）。<code>採番年月</code> には、月次は年月（6 桁）、日次は日付（8 桁）、連番を区切らない採番（SEQUENTIAL）は <code>-</code> を入れます。</p>
 <h3 id="92">9.2 監査カラム<a class="headerlink" href="#92" title="Permanent link">&para;</a></h3>
 <p>トランザクション（第 24・27 章）とマスタに、次の 4 つのカラムを持ちます。論理削除の列は持ちません。</p>
 <table>
@@ -6161,6 +6161,7 @@
 </tr>
 </tbody>
 </table>
+<p>日時の既定値は、日本時間を明示します（<code>CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo'</code>）。サーバーの時刻は UTC なので、<code>CURRENT_TIMESTAMP</code> のままでは 9 時間ずれます。</p>
 <p>追記のみのテーブルは、作成日時・作成者が「いつ・誰が」の記録になります。</p>
 <h3 id="93">9.3 変更履歴データ<a class="headerlink" href="#93" title="Permanent link">&para;</a></h3>
 <p>製品・取引先・担当者・利用者・役割などのマスタの変更と、受注明細・作業指示・作業指示明細・出荷の更新（数量・納期・予定・ステータスの変更）を、変更前後の値（JSONB）で記録します。インターセプターが、更新の際に自動で記録します。</p>
@@ -6305,18 +6306,15 @@
 <li><strong>追記のみの表の更新の例外</strong>は、マイグレーションが、空の値を元の記録から導ける値で一度だけ埋める場合に限る。実行はマイグレーション用の利用者だけ、取引の内容（数量・日時・訂正の関係）を変えない、更新の条件に「対象の列が空」（<code>IS NULL</code>）を足す、の 3 つを満たすときだけ許し、冒頭のコメントと設計の注に理由を残す。</li>
 </ul>
 <h3 id="96">9.6 マイグレーションの構成<a class="headerlink" href="#96" title="Permanent link">&para;</a></h3>
-<p>スキーマの変更を Flyway で版管理します。</p>
+<p>スキーマの変更を Flyway で版管理します。ファイルは、必要になった Bolt で、使う表と ENUM だけを足します（Bolt への割り当ては <a href="../../development/iteration_plan-1/">IT1 の計画</a>）。次は IT1 の例です。</p>
 <div class="highlight"><pre><span></span><code>src/main/resources/db/
 ├── migration/
-│   ├── V20270105090000__create_common.sql         区分の ENUM 型、採番・変更履歴・監査ログ
-│   ├── V20270105100100__create_master.sql         単位・場所・品目・工程・工程表・設備・金型・取引先・顧客・納品先・部門・担当者・利用者
-│   ├── V20270105100200__create_order.sql          受注・発注ファイル取込履歴
-│   ├── V20270105100300__create_work_order.sql     生産計画・作業指示・作業指示明細
-│   ├── V20270105100400__create_production.sql     工程実績・工程検査
-│   ├── V20270105100500__create_inventory.sql      在庫情報・受払・引当・棚卸・在庫調整・ビュー
-│   ├── V20270105100600__create_shipping.sql       出荷・出荷明細
-│   ├── V20270105100700__insert_initial_data.sql   初期データ（パスワードは入れない）
-│   └── （以降、Phase 2・3 の表を足す）
+│   ├── V20261225160000__create_common.sql       採番・変更履歴（Bolt 1-1-2）
+│   ├── V…__create_user.sql                      部門・担当者・利用者・役割・監査ログ（1-1-4）
+│   ├── V…__create_item.sql                      単位・品目（1-2-1）
+│   ├── V…__create_order.sql                     取引先・顧客・納品先・受注（1-2-2）
+│   ├── V…__create_work_order.sql                場所・工程・設備・金型・工程表・作業指示（1-3-1）
+│   └── （以降、Bolt ごとに足す。初期データは、使う表と同じ Bolt で入れる）
 └── callback/
     └── afterMigrate__grant_app_user.sql           権限の付与と、追記のみの表の UPDATE・DELETE の剥奪
 </code></pre></div>
@@ -6330,7 +6328,7 @@
 <tbody>
 <tr>
 <td style="text-align: left;">版番号</td>
-<td style="text-align: left;">作成日時の版番号（<code>VyyyyMMddHHmmss__説明.sql</code>）にする。<strong>既存の最大の版番号より大きくする</strong>（小さい版を後から足すと、適用済みの DB で順序外になり、検証で落ちる）。上の例の日付は構成の説明で、実際の版は作業の日時に合わせる</td>
+<td style="text-align: left;">作成日時の版番号（<code>VyyyyMMddHHmmss__説明.sql</code>）にする。<strong>既存の最大の版番号より大きくする</strong>（小さい版を後から足すと、適用済みの DB で順序外になり、検証で落ちる）。上の例の <code>V…</code> は、作業の日時に置き換える</td>
 </tr>
 <tr>
 <td style="text-align: left;">日本語名のコメント</td>
@@ -6342,7 +6340,7 @@
 </tr>
 <tr>
 <td style="text-align: left;">権限</td>
-<td style="text-align: left;">付与と剥奪は <code>afterMigrate</code> のコールバックで行い、表の作成と同じ配備で反映する。新しい表を足したら、同じ変更でコールバックを更新する</td>
+<td style="text-align: left;">付与と剥奪は <code>afterMigrate</code> のコールバックで行い、表の作成と同じ配備で反映する。コールバックは表の説明の印を見るので、表を足しても直さない（9.5）。印と、権限のテストの一覧を足す</td>
 </tr>
 <tr>
 <td style="text-align: left;">コールバックは冪等</td>
@@ -6350,7 +6348,7 @@
 </tr>
 <tr>
 <td style="text-align: left;">連番</td>
-<td style="text-align: left;"><code>SERIAL</code> の表を足したら、<code>USAGE ON ALL SEQUENCES</code> の付与も足す</td>
+<td style="text-align: left;"><code>USAGE ON ALL SEQUENCES</code> はコールバックが付ける。<code>SERIAL</code> の表を足しても直さない</td>
 </tr>
 <tr>
 <td style="text-align: left;">スキーマの自動初期化</td>
