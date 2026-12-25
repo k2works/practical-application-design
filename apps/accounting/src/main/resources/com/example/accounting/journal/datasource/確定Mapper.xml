@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.accounting.journal.datasource.確定Mapper">
+
+  <select id="仕訳の日付" resultType="java.time.LocalDate">
+    SELECT "起票日" FROM "仕訳" WHERE "ID" = #{id}
+  </select>
+
+  <select id="確定した仕訳" resultType="com.example.accounting.journal.datasource.仕訳の行">
+    SELECT j."ID" AS "id", j."起票日" AS "entryDate", j."決算期" AS "year", j."月度" AS "month",
+           j."摘要" AS "description", u."ログインID" AS "inputBy"
+    FROM "仕訳" j
+    JOIN "利用者マスタ" u ON u."利用者ID" = j."入力者ID"
+    WHERE j."ID" = #{id} AND j."仕訳状態" = '確定'
+  </select>
+
+  <select id="確定の記録" resultType="com.example.accounting.journal.datasource.確定の行">
+    SELECT j."ID" AS "id", j."仕訳番号" AS "journalNumber", j."確定要求ID" AS "requestId",
+           j."確定要求ハッシュ" AS "requestHash", u."ログインID" AS "confirmedBy", j."確定日時" AS "confirmedAt"
+    FROM "仕訳" j
+    JOIN "利用者マスタ" u ON u."利用者ID" = j."確定者ID"
+    WHERE j."ID" = #{id}
+  </select>
+
+  <update id="確定にする">
+    UPDATE "仕訳"
+    SET "仕訳状態" = CAST('確定' AS "仕訳状態"),
+        "仕訳番号" = #{journalNumber},
+        "確定要求ID" = #{requestId},
+        "確定要求ハッシュ" = #{requestHash},
+        "確定者ID" = (SELECT u."利用者ID" FROM "利用者マスタ" u WHERE u."ログインID" = #{confirmedBy}),
+        "確定日時" = #{confirmedAt},
+        "バージョン" = "バージョン" + 1,
+        "更新日時" = CURRENT_TIMESTAMP,
+        "更新者" = #{confirmedBy}
+    WHERE "ID" = #{id} AND "仕訳状態" = '下書き'
+  </update>
+
+</mapper>

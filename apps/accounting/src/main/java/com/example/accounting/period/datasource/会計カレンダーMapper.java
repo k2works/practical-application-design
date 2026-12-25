@@ -18,6 +18,8 @@ public interface 会計カレンダーMapper {
 
     Optional<会計期間の行> 日付を含む期間(@Param("date") LocalDate 日付);
 
+    Optional<会計期間の行> 日付を含む期間を押さえる(@Param("date") LocalDate 日付);
+
     void 年度を足す(@Param("row") 会計年度の行 行, @Param("operator") String 操作者);
 
     void 期間を足す(@Param("rows") List<会計期間の行> 行, @Param("operator") String 操作者);

@@ -1,7 +1,11 @@
 package com.example.accounting.journal.presentation;
 
+import com.example.accounting.journal.domain.仕訳の不在;
+import com.example.accounting.journal.domain.仕訳の確定済み;
 import com.example.accounting.journal.domain.保存要求の内容違い;
 import com.example.accounting.journal.domain.明細の誤り;
+import com.example.accounting.journal.domain.確定できない仕訳;
+import com.example.accounting.journal.domain.確定要求の重複;
 import com.example.accounting.journal.domain.起票日の誤り;
 import com.example.accounting.shared.業務ルール違反;
 import org.springframework.http.HttpStatus;
@@ -37,6 +41,30 @@ public class 仕訳APIの誤り extends ResponseEntityExceptionHandler {
     @ExceptionHandler
     ProblemDetail 保存要求が食い違う(保存要求の内容違い e) {
         return 誤り(HttpStatus.CONFLICT, "REQUEST_ID_CONFLICT", e);
+    }
+
+    @ExceptionHandler
+    ProblemDetail 確定要求が食い違う(確定要求の重複 e) {
+        return 誤り(HttpStatus.CONFLICT, "REQUEST_ID_CONFLICT", e);
+    }
+
+    @ExceptionHandler
+    ProblemDetail 仕訳がない(仕訳の不在 e) {
+        return 誤り(HttpStatus.NOT_FOUND, "NOT_FOUND", e);
+    }
+
+    @ExceptionHandler
+    ProblemDetail 確定済みである(仕訳の確定済み e) {
+        ProblemDetail 応答 = 誤り(HttpStatus.CONFLICT, "ALREADY_CONFIRMED", e);
+        応答.setProperty("journalNumber", e.付いている番号());
+        return 応答;
+    }
+
+    @ExceptionHandler
+    ProblemDetail 確定の条件を満たさない(確定できない仕訳 e) {
+        ProblemDetail 応答 = 誤り(HttpStatus.UNPROCESSABLE_CONTENT, "NOT_CONFIRMABLE", e);
+        応答.setProperty("reasons", e.満たさない条件().理由());
+        return 応答;
     }
 
     private static ProblemDetail 誤り(HttpStatus 状態, String コード, 業務ルール違反 e) {

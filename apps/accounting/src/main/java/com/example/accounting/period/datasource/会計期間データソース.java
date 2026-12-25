@@ -36,6 +36,11 @@ public class 会計期間データソース implements 会計期間リポジト�
     }
 
     @Override
+    public Optional<会計期間> 日付を含む期間を押さえる(LocalDate 日付) {
+        return mapper.日付を含む期間を押さえる(日付).map(会計期間データソース::期間にする);
+    }
+
+    @Override
     public void 新しい期間を残す(会計期間の一覧 期間, 操作者 操作者) {
         mapper.期間を足す(期間.値().stream().map(会計期間データソース::行にする).toList(), 操作者.ログインID());
     }

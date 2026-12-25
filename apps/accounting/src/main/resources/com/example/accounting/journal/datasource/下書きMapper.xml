@@ -10,6 +10,14 @@
     WHERE j."保存要求ID" = #{requestId}
   </select>
 
+  <select id="確定前の下書き" resultType="com.example.accounting.journal.datasource.仕訳の行">
+    SELECT j."ID" AS "id", j."起票日" AS "entryDate", j."決算期" AS "year", j."月度" AS "month",
+           j."摘要" AS "description", u."ログインID" AS "inputBy"
+    FROM "仕訳" j
+    JOIN "利用者マスタ" u ON u."利用者ID" = j."入力者ID"
+    WHERE j."ID" = #{id} AND j."仕訳状態" = '下書き'
+  </select>
+
   <select id="貸借明細" resultType="com.example.accounting.journal.datasource.貸借明細の行">
     SELECT "仕訳行番号" AS "line", CAST("仕訳行貸借区分" AS VARCHAR) AS "side",
            "勘定科目コード" AS "accountCode", "仕訳金額" AS "amount", "課税取引コード" AS "taxCode"

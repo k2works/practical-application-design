@@ -1,11 +1,14 @@
 package com.example.accounting.journal.presentation;
 
 import com.example.accounting.journal.application.下書きの保存;
+import com.example.accounting.journal.application.仕訳の確定;
 import com.example.accounting.journal.application.保存の結果;
+import com.example.accounting.journal.domain.仕訳ID;
 import com.example.accounting.shared.操作者;
 import java.security.Principal;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
@@ -17,9 +20,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class 仕訳API {
 
     private final 下書きの保存 保存;
+    private final 仕訳の確定 確定;
 
-    public 仕訳API(下書きの保存 保存) {
+    public 仕訳API(下書きの保存 保存, 仕訳の確定 確定) {
         this.保存 = 保存;
+        this.確定 = 確定;
     }
 
     /** 新しく保存したら 201、再送で保存済みの下書きを返すときは 200。 */
@@ -28,5 +33,12 @@ public class 仕訳API {
         保存の結果 結果 = 保存.保存する(入力.要求(), 入力.内容にする(), new 操作者(principal.getName()));
         return ResponseEntity.status(結果.新しく保存した() ? HttpStatus.CREATED : HttpStatus.OK)
                 .body(下書きの応答.下書きから作る(結果.下書き()));
+    }
+
+    /** 同じ要求の再送にも、最初と同じ応答を返す。 */
+    @PostMapping("/api/v1/journals/{id}/confirm")
+    確定の応答 確定する(@PathVariable("id") int id, @RequestBody 確定の入力 入力, Principal principal) {
+        return 確定の応答.仕訳から作る(
+                確定.確定する(new 仕訳ID(id), 入力.要求(), new 操作者(principal.getName())));
     }
 }

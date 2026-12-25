@@ -1,5 +1,6 @@
 package com.example.accounting.journal.domain;
 
+import java.io.Serializable;
 import java.util.List;
 import java.util.stream.Stream;
 import org.jmolecules.ddd.annotation.ValueObject;
@@ -9,7 +10,7 @@ import org.jmolecules.ddd.annotation.ValueObject;
  * 確定できない理由を、画面に出す文で持つ。理由がなければ確定できる。
  */
 @ValueObject
-public record 判定結果(List<String> 理由) {
+public record 判定結果(List<String> 理由) implements Serializable {
 
     public 判定結果 {
         理由 = List.copyOf(理由);
