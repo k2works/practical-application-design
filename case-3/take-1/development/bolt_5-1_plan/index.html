@@ -1645,6 +1645,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#2026-12-25" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        結果（2026-12-25 実施）
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -4850,7 +4861,6 @@
 
 
 <h1 id="bolt-5-1-">Bolt 5-1 ステップ計画 - 金額と仕訳のドメイン<a class="headerlink" href="#bolt-5-1-" title="Permanent link">&para;</a></h1>
-<p><strong>この計画は承認待ちです。実装はまだ始めていません。</strong></p>
 <h2 id="_1">ゴール<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
 <p>借方と貸方の合計が一致する仕訳だけを「確定できる」と判定する。1 円でもずれると、必ず「確定できない」になる。画面と DB はまだ使わない。</p>
 <table>
@@ -4870,6 +4880,10 @@
 <td style="text-align: left;">密（中核のドメイン）</td>
 </tr>
 <tr>
+<td style="text-align: left;">承認</td>
+<td style="text-align: left;">2026-12-25 に開発者が承認（性質テストは JUnit だけで書く）</td>
+</tr>
+<tr>
 <td style="text-align: left;">承認が必要な操作</td>
 <td style="text-align: left;">性質テストの書き方の決定（下）。ライブラリもスキーマも変えない</td>
 </tr>
@@ -4877,7 +4891,7 @@
 </table>
 <h2 id="_2">決めること: 性質テストを何で書くか<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
 <p>設計は jqwik を候補にしていましたが、<a href="../bolt_1-1_plan/">Bolt 1-1</a> で見合わせました。</p>
-<p><strong>推奨は、JUnit だけで書く案です。</strong></p>
+<p><strong>JUnit だけで書く案に決めました。</strong></p>
 <table>
 <thead>
 <tr>
@@ -4888,7 +4902,7 @@
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;">JUnit だけで書く（推奨）</td>
+<td style="text-align: left;">JUnit だけで書く（採用）</td>
 <td style="text-align: left;">ライブラリが増えない。JUnit 6 でそのまま動く</td>
 <td style="text-align: left;">失敗した入力を小さくする機能（縮小）がない</td>
 </tr>
@@ -4953,18 +4967,56 @@
 <p>金額の計算に <code>BigDecimal</code> を直接使うと、アーキテクチャテストが失敗するようにします（ドメインモデル 6.1）。</p>
 <h2 id="_5">ステップ<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
 <ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 1. 金額と仕訳金額のテストを書き、実装する</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 2. ドメインで <code>BigDecimal</code> を直接計算すると違反になる規則を足す</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 3. 下書き仕訳の組み立て、借方と貸方の合計、差額のテストを書き、実装する</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 4. 確定できるかの規則のテストを、例示と性質（P-1）で書き、実装する</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 5. テスト戦略と技術スタックの「jqwik」を、決めた書き方に直す</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 6. 変異テスト（PIT）で、規則の誤りを検出できるかを確かめる</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 7. 完了の確認と記録 ※承認</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 1. 金額と仕訳金額のテストを書き、実装する</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 2. ドメインで <code>BigDecimal</code> を直接計算すると違反になる規則を足す</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 3. 下書き仕訳の組み立て、借方と貸方の合計、差額のテストを書き、実装する</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 4. 確定できるかの規則のテストを、例示と性質（P-1）で書き、実装する</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 5. テスト戦略と技術スタックの「jqwik」を、決めた書き方に直す</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 6. 変異テスト（PIT）で、規則の誤りを検出できるかを確かめる</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 7. 完了の確認と記録 ※承認</li>
 </ul>
 <h2 id="_6">完了の判定<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>
 <ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> P-1 が 1,000 回の試行で成功し、判定をわざと誤らせると失敗して、種が表示される</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 金額と仕訳の規則の変異が、すべて検出される。残ったものは理由を記録する</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> P-1 が 1,000 回の試行で成功し、判定をわざと誤らせると失敗して、種が表示される</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 金額と仕訳の規則の変異が、すべて検出される。残ったものは理由を記録する</li>
+</ul>
+<h2 id="2026-12-25">結果（2026-12-25 実施）<a class="headerlink" href="#2026-12-25" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">確認</th>
+<th style="text-align: left;">結果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">実装前のテスト</td>
+<td style="text-align: left;">型が無いため、コンパイルで失敗した</td>
+</tr>
+<tr>
+<td style="text-align: left;">P-1</td>
+<td style="text-align: left;">1,000 回の試行で成功。1 円の差を見逃すように判定を変えると失敗し、「再現する種」が出た（確認後に元へ戻した）</td>
+</tr>
+<tr>
+<td style="text-align: left;">変異テスト（PIT）</td>
+<td style="text-align: left;">仕訳（<code>journal</code>）47 件、共有カーネル 17 件、マスタ 27 件をすべて検出</td>
+</tr>
+<tr>
+<td style="text-align: left;">金額の直接計算</td>
+<td style="text-align: left;">違反の見本を検出し、本体に違反はない</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>check</code></td>
+<td style="text-align: left;">成功。<code>test</code> 173 件（ほかに <code>@wip</code> の 3 件を除外）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>計画に無かったこと</strong></p>
+<ul>
+<li>科目の表示順は、設計では 1 以上でした。Bolt 3-2 で 0 も許していたので直しました。</li>
+<li>入力の内容を <code>仕訳の内容</code> という値にしました。下書きの集約（<code>下書き仕訳</code>）は、番号と入力者を持つので、保存を作る Bolt 5-2 で足します。</li>
+<li>変異テストで、以前に作った <code>security</code> の 13 件中 4 件が検出できませんでした。IT2 の利用者の管理で見直します。</li>
+<li>変異テストの全体の実行は約 6 分です。</li>
 </ul>
 
 

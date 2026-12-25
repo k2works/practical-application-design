@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="D 社 会計システム Phase 1 のテスト戦略。ドメインモデルを厚くする設計に合わせたピラミッド型を選び、貸借一致・試算表の貸借一致・月次残高の再計算可能性を性質テスト（jqwik）で守る。確定仕訳の不変、赤黒訂正、月次締め後の記帳制限、同時確定の排他を、PostgreSQL（Testcontainers）と結合テストで確かめる。受入条件とのトレーサビリティ、アーキテクチャテスト、仕訳入力の島の E2E、品質ゲートを定める。">
+        <meta name="description" content="D 社 会計システム Phase 1 のテスト戦略。ドメインモデルを厚くする設計に合わせたピラミッド型を選び、貸借一致・試算表の貸借一致・月次残高の再計算可能性を性質テストで守る。確定仕訳の不変、赤黒訂正、月次締め後の記帳制限、同時確定の排他を、PostgreSQL（Testcontainers）と結合テストで確かめる。受入条件とのトレーサビリティ、アーキテクチャテスト、仕訳入力の島の E2E、品質ゲートを定める。">
       
       
         <meta name="author" content="k2works">
@@ -4723,7 +4723,7 @@
 <p><code>analyzing-test-strategy</code> の成果物です。対象は Phase 1（マスタ管理・仕訳・元帳と試算表・月次決算と財務諸表・利用者と監査）です。ユーザーストーリー US-01〜27 の受入条件を受入テストの基準にし、設計書（アーキテクチャ・データモデル・UI）が決めた構造を、テストでどう守るかを定めます。</p>
 <p>会計システムのテストで最も重いのは、<strong>数字が合うこと</strong>と<strong>確定した記録が変わらないこと</strong>です。この文書は、次の 2 つを中心に組み立てます。</p>
 <ol>
-<li>貸借一致、試算表の貸借一致、月次残高が仕訳から再計算できること、という<strong>会計の恒等式を性質テスト（jqwik）で守る</strong>（第 6 章）。</li>
+<li>貸借一致、試算表の貸借一致、月次残高が仕訳から再計算できること、という<strong>会計の恒等式を性質テストで守る</strong>（第 6 章）。</li>
 <li>確定仕訳の不変、赤黒訂正、月次締め後の記帳制限、同時確定の排他を、<strong>ドメインと DB の二重の防御としてそれぞれ検査する</strong>（第 7 章）。</li>
 </ol>
 <p>技術スタックは <a href="../tech_stack/">技術スタック選定</a> 第 8 章で選定済みで、ツール名は第 13 章に従います。ドメインオブジェクトの名前は <a href="../domain-model/">ドメインモデル設計</a> に合わせます（<code>仕訳確定ポリシー</code>、<code>訂正ポリシー</code>、<code>月次締めポリシー</code>、<code>期首残高ポリシー</code>、<code>取込ポリシー</code>、<code>操作許可ポリシー</code>、<code>下書き仕訳</code>、<code>確定仕訳</code>、仕訳区分など）。数値は <a href="../non_functional/">非機能要件</a> の ID（NFR-P、NFR-A、NFR-M）を引用し、本書に数値を重ねて書きません。</p>
@@ -5136,8 +5136,8 @@
 <li><strong>演算</strong>：金額の加減算・合計・符号の反転（赤伝）は、基本型ではなく <code>Money</code> 同士で行う。<code>BigDecimal</code> や <code>long</code> の直接計算は、ドメイン外に出さない（アーキテクチャテストで検査。第 9 章）。</li>
 <li><strong>区分ごとの振る舞い</strong>：勘定科目の区分（資産・負債・純資産・収益・費用）ごとの残高の符号（借方残か貸方残か）、費用の区分（変動費・固定費・対象外）の可否、製品・取引先の必須規則を、区分の全値について網羅する（パラメータ化テスト）。区分に値を足したとき、テストが漏れに気づける作りにする。</li>
 </ul>
-<h3 id="62-jqwik">6.2 性質テスト（jqwik）：会計の恒等式<a class="headerlink" href="#62-jqwik" title="Permanent link">&para;</a></h3>
-<p>仕訳は、乱数で作った大量の入力で成り立つ性質を確かめるのに向いています。jqwik で次の性質を検査します。例示テストは手で選んだ入力しか通らないため、<strong>丸めの端数や、複数行・複数科目の組み合わせ</strong>で見落とす誤りを性質で拾います。</p>
+<h3 id="62">6.2 性質テスト：会計の恒等式<a class="headerlink" href="#62" title="Permanent link">&para;</a></h3>
+<p>仕訳は、乱数で作った大量の入力で成り立つ性質を確かめるのに向いています。次の性質を検査します。ライブラリを足さず、JUnit と種を持つ乱数で書きます（<a href="../../development/bolt_5-1_plan/">Bolt 5-1</a> で決定。<code>testsupport/性質</code>）。例示テストは手で選んだ入力しか通らないため、<strong>丸めの端数や、複数行・複数科目の組み合わせ</strong>で見落とす誤りを性質で拾います。</p>
 <table>
 <thead>
 <tr>
@@ -5226,7 +5226,7 @@
 <ul>
 <li>勘定科目（5 区分を網羅）、金額、日付、<strong>仕訳区分（通常・訂正・期首残高・決算整理）、取引先、製品、決算仕訳フラグ</strong>の粒度を含めて生成する部品を持ち、<strong>貸借が一致する仕訳</strong>を作る生成器（貸方を作ってから借方を分割するなど）と、<strong>一致しない仕訳</strong>を作る生成器を別に用意する。</li>
 <li>金額は 1 円以上の整数（円単位）を基本にし、境界として 1 円、桁あふれに近い大きな額（与件は千円単位で数十億円規模。仮定）を必ず含める。</li>
-<li>乱数の種（seed）は失敗時に出力し、同じ種で再現できるようにする。jqwik の縮小（shrinking）が出した最小の反例は、例示テストとして追加する。</li>
+<li>乱数の種（seed）は失敗時に出力し、同じ種で再現できるようにする。見つけた反例は、例示テストとして追加する。反例を自動で小さくする機能は無い。</li>
 <li>試行回数の既定は 1,000 回とし、夜間実行（第 12 章）で 10,000 回に増やす。</li>
 <li>性質テストはドメインとインメモリのリポジトリだけで動かし、DB を使わない（P-5 の「再計算との一致」は、結合テストで同じ性質を DB 経由でも 1 本確かめる。第 7 章）。</li>
 </ul>
@@ -6022,8 +6022,8 @@
 </tr>
 <tr>
 <td style="text-align: left;">性質テスト</td>
-<td style="text-align: left;">jqwik（候補）</td>
-<td style="text-align: left;">JUnit Platform に対応する版。乱数の種の出力と縮小を有効にする。ジェネレーターは貸借一致の仕訳・不一致の仕訳を別に用意（第 6.2 節）</td>
+<td style="text-align: left;">JUnit 6 と <code>SplittableRandom</code></td>
+<td style="text-align: left;">ライブラリは足さない。失敗したら乱数の種を示す。ジェネレーターは貸借一致の仕訳・不一致の仕訳を別に用意（第 6.2 節）</td>
 </tr>
 <tr>
 <td style="text-align: left;">結合（DB）</td>
@@ -6232,7 +6232,7 @@
 <tbody>
 <tr>
 <td style="text-align: left;">TS-01</td>
-<td style="text-align: left;">第 13 章のツールの確定（jqwik の版、PIT の JUnit 6 での動作）、テスト用の DB 接続（アプリケーションと同じ権限）の用意</td>
+<td style="text-align: left;">第 13 章のツールの確定（PIT の JUnit 6 での動作）、テスト用の DB 接続（アプリケーションと同じ権限）の用意</td>
 <td style="text-align: left;">技術スタック選定</td>
 </tr>
 <tr>
