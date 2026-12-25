@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-25
+* **Creation**: [Bolt 1-2 のステップ計画](/development/bolt_1-2_plan.md)と結果を作成。[データモデル設計](/design/data-model.md) 7.6 のマイグレーションの版番号の重複を修正（claude-code/claude-opus-5-6）
 * **Creation**: Phase 1 の[リリース計画](/development/release_plan.md)と [IT1 の Bolt 計画](/development/iteration_plan-1.md)を作成（2026-12-25 に開発者が承認）（claude-code/claude-opus-5-6）
 * **Creation**: [開発戦略](/development/development_strategy.md)（案）と [Bolt 1-1 のステップ計画](/development/bolt_1-1_plan.md)を、`case-1/take-1` と同じ構成で作成（claude-code/claude-opus-5-6）
 * **Update**: Bolt 1-1 の結果を記録。[ドメインモデル設計](/design/domain-model.md)のコードの命名を日本語に、[技術スタック](/design/tech_stack.md)の性質テストを再検討に変更（claude-code/claude-opus-5-6）

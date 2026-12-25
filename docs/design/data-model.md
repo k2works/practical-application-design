@@ -838,7 +838,8 @@ CSV の内容そのものは保存しません（検証して下書きの仕訳�
 ```text
 src/main/resources/db/
 ├── migration/
-│   ├── V20270101090000__create_common.sql         採番・変更ログ
+│   ├── V20261225160100__create_change_log.sql     変更ログ（Bolt 1-2 で作成済み）
+│   ├── V20270101090100__create_numbering.sql      採番
 │   ├── V20270101100100__create_master.sql         課税取引・勘定科目・構成・製品・取引先・利用者
 │   ├── V20270101100200__create_period.sql         会計年度・会計期間・履歴
 │   ├── V20270101100300__create_journal.sql        仕訳・仕訳明細・仕訳貸借明細・仕訳訂正・取込
@@ -846,8 +847,9 @@ src/main/resources/db/
 │   ├── V20270101100500__create_audit_log.sql      監査ログ
 │   └── V20270101100600__insert_initial_data.sql   初期データ（課税取引、科目、構成、管理者）
 ├── vendor/
-│   ├── postgresql/V20270101090000__create_types.sql   区分の ENUM 型
-│   └── h2/V20270101090000__create_types.sql           区分の ENUM の DOMAIN
+│   ├── postgresql/V20261225160000__create_common_types.sql   操作種別の ENUM 型（作成済み）
+│   ├── postgresql/V20270101090000__create_types.sql          ほかの区分の ENUM 型
+│   └── h2/（同じ版番号と名前）                               区分の ENUM の DOMAIN
 └── callback/
     └── postgresql/
         ├── afterMigrate__grant_app_user.sql       権限の付与と、追記のみの表の UPDATE・DELETE の剥奪
@@ -856,7 +858,7 @@ src/main/resources/db/
 
 | 規約 | 内容 |
 | :--- | :--- |
-| 版番号 | 作成日時の版番号（`VyyyyMMddHHmmss__説明.sql`）にする。既存の最大の版番号より大きくする |
+| 版番号 | 作成日時の版番号（`VyyyyMMddHHmmss__説明.sql`）にする。既存の最大の版番号より大きくする。`migration/` と `vendor/` で同じ番号を使わない（Flyway が重複として拒否する）。上の図の 2027 年の番号は例 |
 | 日本語名のコメント | 表と列に `COMMENT ON TABLE`・`COMMENT ON COLUMN` で日本語名を付ける。H2 は同じ構文で動く |
 | 権限・トリガー | 付与・剥奪・確定の不変トリガーは `afterMigrate` で行い（PostgreSQL だけ）、何度流しても同じ結果になるよう書く |
 | スキーマの自動初期化 | 使わない。表は Flyway だけが作る |
