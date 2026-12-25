@@ -41,7 +41,7 @@ sources:
 - [x] 2. 受け入れテスト（ステップ定義が無い失敗を確認してから実装）
 - [x] 3. E2E（PC 1280×800 の Chromium と、タブレット 1024×768 の WebKit）
 - [x] 4. `.github/workflows/accounting-ci.yml` と、依存の自動更新（`.github/dependabot.yml`）
-- [ ] 5. push し、CI の全ジョブの成功を確かめる
+- [x] 5. push し、CI の全ジョブの成功を確かめる
 
 ## 結果（2026-12-25 実施）
 
@@ -52,6 +52,7 @@ sources:
 | 稼働の確認を公開しない設定 | E2E が 2 件とも失敗する |
 | [CI の 1 回目](https://github.com/k2works/practical-application-design/actions/runs/51744736768) | 5 ジョブのうち 4 つが成功。「依存の脆弱性の検査」が失敗した |
 | 脆弱性 | Spring Boot 4.2.0 が選ぶ Tomcat 11.0.27 の重大な脆弱性（GHSA-hjgg-fgrg-v37h）。`case-1/take-1` と同じく 11.0.29 に上げた |
+| [CI の 2 回目](https://github.com/k2works/practical-application-design/actions/runs/51745503952) | 5 ジョブすべて成功 |
 
 **確かめていないこと**
 
