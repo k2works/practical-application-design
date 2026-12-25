@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>販売反応の詳細 - B 社 販売管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/menu.css}">
+  <style>
+    body { font-family: sans-serif; margin: 0; padding-left: 1rem; padding-right: 1rem; }
+    input, select, textarea, button { min-height: 3rem; font-size: 1.125rem; box-sizing: border-box; max-width: 100%; }
+    textarea { width: 100%; }
+    label { display: block; margin-bottom: 0.75rem; }
+    .error { color: #a40000; font-weight: bold; }
+    .message { color: #14532d; font-weight: bold; }
+    table { border-collapse: collapse; margin-bottom: 1.5rem; }
+    th, td { border: 1px solid #888; padding: 0.5rem; text-align: left; }
+    td.num { text-align: right; }
+    fieldset { margin-bottom: 1.5rem; }
+  </style></head>
+<body>
+  <header th:replace="~{security/menu :: menu}"></header>
+  <main>
+    <h1>販売反応の詳細</h1>
+    <p class="message" role="status" th:if="${message}" th:text="${message}"></p>
+    <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
+    <table>
+      <tr><th>企画番号</th><td th:text="${plan.番号().値()}"></td></tr>
+      <tr><th>名称</th><td th:text="${plan.名称()}"></td></tr>
+      <tr><th>状態</th><td th:text="${plan.状態()}"></td></tr>
+      <tr><th>商品コード</th><td th:text="${product}"></td></tr>
+      <tr th:if="${!salesStart.isEmpty()}"><th>販売開始日</th><td th:text="${salesStart}"></td></tr>
+    </table>
+
+    <h2>販売</h2>
+    <p th:unless="${response.売れている()}">まだ売れていません</p>
+    <th:block th:if="${response.売れている()}">
+      <table id="by-channel">
+        <caption>販路別（税込。取消を引いた後）</caption>
+        <thead><tr><th>販路</th><th>数量</th><th>金額（円）</th></tr></thead>
+        <tbody>
+          <tr th:each="c : ${response.販路別()}">
+            <td th:text="${c.販路()}"></td>
+            <td class="num" th:text="${c.数量().stripTrailingZeros().toPlainString()}"></td>
+            <td class="num" th:text="${#numbers.formatInteger(c.金額(), 1, 'COMMA')}"></td>
+          </tr>
+          <tr>
+            <th>合計</th>
+            <td class="num" th:text="${response.合計数量().stripTrailingZeros().toPlainString()}"></td>
+            <td class="num" th:text="${#numbers.formatInteger(response.合計金額(), 1, 'COMMA')}"></td>
+          </tr>
+        </tbody>
+      </table>
+      <table id="by-week">
+        <caption>週ごとの推移（月曜始まり。販売開始の週から、いまの週まで）</caption>
+        <thead><tr><th>週（月曜）</th><th>数量</th><th>金額（円）</th></tr></thead>
+        <tbody>
+          <tr th:each="w : ${response.週次()}">
+            <td th:text="${w.週の月曜()}"></td>
+            <td class="num" th:text="${w.数量().stripTrailingZeros().toPlainString()}"></td>
+            <td class="num" th:text="${#numbers.formatInteger(w.金額(), 1, 'COMMA')}"></td>
+          </tr>
+        </tbody>
+      </table>
+    </th:block>
+
+    <h2 th:text="'提案への反応（' + ${response.反応().合計()} + ' 件）'"></h2>
+    <table id="reactions">
+      <thead><tr><th>喜んだ</th><th>ふつう</th><th>合わなかった</th><th>未確認</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="num" th:text="${response.反応().喜んだ()}"></td>
+          <td class="num" th:text="${response.反応().ふつう()}"></td>
+          <td class="num" th:text="${response.反応().合わなかった()}"></td>
+          <td class="num" th:text="${response.反応().未確認()}"></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>判断</h2>
+    <form th:action="@{/sales-responses/{n}/decision(n=${plan.番号().値()})}" method="post">
+      <label>判断
+        <select name="verdict">
+          <option th:each="v : ${verdicts}" th:value="${v}" th:text="${v}"
+                  th:selected="${v.name() == input.verdict()}"></option>
+        </select>
+      </label>
+      <label>理由（200 文字まで。お客さまの個人情報は書かないでください）
+        <textarea name="reason" rows="3" maxlength="200" required th:text="${input.reason()}"></textarea>
+      </label>
+      <button type="submit">判断を記録する</button>
+    </form>
+    <p th:if="${decisions.件数() == 0}">判断はまだありません</p>
+    <table id="decisions" th:if="${decisions.件数() > 0}">
+      <thead><tr><th>日時</th><th>判断</th><th>理由</th></tr></thead>
+      <tbody>
+        <tr th:each="d : ${decisions}">
+          <td th:text="${#temporals.format(d.日時(), 'yyyy-MM-dd HH:mm')}"></td>
+          <td th:text="${d.区分()}"></td>
+          <td th:text="${d.理由()}"></td>
+        </tr>
+      </tbody>
+    </table>
+    <p><a th:href="@{/sales-responses}">販売反応の一覧へ</a></p>
+  </main>
+</body>
+</html>

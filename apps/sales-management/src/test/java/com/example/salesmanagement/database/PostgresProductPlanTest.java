@@ -7,6 +7,7 @@ import com.example.salesmanagement.customer.domain.会員番号;
 import com.example.salesmanagement.customer.domain.顧客名;
 import com.example.salesmanagement.customer.domain.顧客識別;
 import com.example.salesmanagement.productplan.application.企画の商品登録;
+import com.example.salesmanagement.productplan.application.企画の判断の記録;
 import com.example.salesmanagement.productplan.application.販売反応の照会;
 import com.example.salesmanagement.productplan.domain.販売反応;
 import com.example.salesmanagement.proposal.application.提案の依頼;
@@ -26,6 +27,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import com.example.salesmanagement.productplan.application.商品企画の記録;
 import com.example.salesmanagement.productplan.application.商品企画の照会;
 import com.example.salesmanagement.productplan.domain.企画の状態;
+import com.example.salesmanagement.productplan.domain.企画の判断;
 import com.example.salesmanagement.productplan.domain.写真の種類;
 import com.example.salesmanagement.productplan.domain.試作の記録;
 import com.example.salesmanagement.productplan.domain.試作の写真;
@@ -68,6 +70,9 @@ class PostgresProductPlanTest {
 
     @Autowired
     private 販売反応の照会 反応照会;
+
+    @Autowired
+    private 企画の判断の記録 判断記録;
 
     @Autowired
     private 顧客の登録 顧客登録;
@@ -128,6 +133,9 @@ class PostgresProductPlanTest {
 
         販売反応 結果 = 反応照会.照会(番号).orElseThrow();
 
+        判断記録.記録する(番号, "改良", "衣が厚いという声");
+        判断記録.記録する(番号, "継続", "改良して戻った");
+        assertThat(判断記録.履歴(番号).stream().map(企画の判断::理由)).containsExactly("改良して戻った", "衣が厚いという声");
         assertThat(結果.売れている()).isTrue();
         assertThat(結果.合計数量()).isEqualByComparingTo("1");
         assertThat(結果.反応().ふつう()).isEqualTo(1);

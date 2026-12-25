@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.salesmanagement.productplan.datasource.企画の判断Mapper">
+
+  <resultMap id="企画の判断の対応" type="com.example.salesmanagement.productplan.datasource.企画の判断の行">
+    <constructor>
+      <arg column="区分" javaType="java.lang.String"/>
+      <arg column="理由" javaType="java.lang.String"/>
+      <arg column="日時" javaType="java.time.LocalDateTime"/>
+    </constructor>
+  </resultMap>
+
+  <insert id="記録する">
+    INSERT INTO "企画判断データ" ("企画ID", "判断", "理由", "作成日時", "作成者", "更新者")
+    SELECT p."ID", #{行.区分}, #{行.理由}, #{行.日時}, #{操作者}, #{操作者}
+    FROM "商品企画データ" p WHERE p."企画番号" = #{企画番号}
+  </insert>
+
+  <!-- 新しい順。同じ日時でも、後から残したものを先に -->
+  <select id="履歴" resultMap="企画の判断の対応">
+    SELECT d."判断" AS 区分, d."理由" AS 理由, d."作成日時" AS 日時
+    FROM "企画判断データ" d
+    JOIN "商品企画データ" p ON p."ID" = d."企画ID"
+    WHERE p."企画番号" = #{企画番号}
+    ORDER BY d."ID" DESC
+  </select>
+</mapper>

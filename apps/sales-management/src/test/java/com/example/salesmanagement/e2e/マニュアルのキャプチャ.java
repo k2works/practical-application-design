@@ -133,6 +133,9 @@ class マニュアルのキャプチャ {
     private com.example.salesmanagement.productplan.application.企画の商品登録 企画商品登録;
 
     @Autowired
+    private com.example.salesmanagement.productplan.application.企画の判断の記録 企画判断;
+
+    @Autowired
     private Clock 時計;
 
     @Autowired
@@ -381,11 +384,14 @@ class マニュアルのキャプチャ {
             撮影(page, "/product-plans/" + 番号, "17-product-plan-detail.png");
             撮影(page, "/product-plans/" + 採用の番号, "17-product-register.png");
             撮影(page, "/product-plans/" + 販売中の番号, "17-product-selling.png");
+            撮影(page, "/sales-responses", "18-sales-responses.png");
+            撮影(page, "/sales-responses/" + 販売中の番号, "18-sales-response-detail.png");
             撮影(page, "/prototypes", "17-prototypes.png");
             撮影(page, "/product-plans/lot-link?product=" + 商品 + "&lot=LOT-企画-1", "17-lot-link.png");
         });
         撮れている("17-product-plans.png", "17-product-plan-detail.png", "17-prototypes.png", "17-lot-link.png",
-                "17-product-register.png", "17-product-selling.png");
+                "17-product-register.png", "17-product-selling.png", "18-sales-responses.png",
+                "18-sales-response-detail.png");
     }
 
     /** 見本の企画。名称・狙いはダミーで、実在の商品や人の情報は使わない。 */
@@ -429,6 +435,7 @@ class マニュアルのキャプチャ {
             String 商品 = 企画商品登録.登録する(番号, new 取扱の指定("加工品", 販売単位.個数売り, "冷蔵"),
                     new 課税の指定(税区分.外税, 税率区分.軽減税率, 円未満の丸め方.切り捨て), new 金額(800)).値();
             販売の仕込み.仕込む(jdbc, 商品, LocalDateTime.now(時計));
+            企画判断.記録する(番号, "継続", "発売から 1 週間で、店頭の反応がよい");
             return 番号;
         } finally {
             SecurityContextHolder.clearContext();

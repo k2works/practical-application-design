@@ -68,6 +68,7 @@ class 商品企画E2eTest {
                     .getByRole(AriaRole.LINK).first().click();
             店舗の評価を残して採用する(page);
             商品として登録する(page);
+            販売反応で判断を残す(page, 名称);
         }
     }
 
@@ -109,6 +110,23 @@ class 商品企画E2eTest {
         assertThat(page.getByRole(AriaRole.STATUS)).containsText("商品として登録しました");
         assertThat(page.locator("table").first()).containsText("商品登録済");
         assertThat(page.locator("table").first()).containsText("商品コード");
+    }
+
+    private void 販売反応で判断を残す(Page page, String 名称) {
+        メニューを開く(page, "販売反応");
+        page.getByRole(AriaRole.ROW, new Page.GetByRoleOptions().setName(名称)).getByRole(AriaRole.LINK).first().click();
+        assertThat(page.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setName("販売反応の詳細"))).isVisible();
+        assertThat(page.getByText("まだ売れていません")).isVisible();
+        assertThat(page.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setName("提案への反応（0 件）"))).isVisible();
+
+        page.getByLabel("理由").fill(" ");
+        page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("判断を記録する")).click();
+        assertThat(page.getByRole(AriaRole.ALERT)).containsText("理由を入力してください");
+        page.getByLabel("判断").selectOption("改良");
+        page.getByLabel("理由").fill("まだ売れていないので、改良して出し直す");
+        page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("判断を記録する")).click();
+        assertThat(page.getByRole(AriaRole.STATUS)).containsText("判断を記録しました");
+        assertThat(page.locator("#decisions")).containsText("まだ売れていないので、改良して出し直す");
     }
 
     private void メニューを開く(Page page, String 名前) {
