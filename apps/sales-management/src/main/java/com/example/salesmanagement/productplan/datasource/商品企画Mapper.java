@@ -14,8 +14,8 @@ public interface 商品企画Mapper {
 
     List<企画の行> 企画を探す(@Param("企画番号") String 企画番号);
 
-    /** 行を押さえて読む（FOR UPDATE）。 */
-    List<企画の行> 企画を押さえて探す(@Param("企画番号") String 企画番号);
+    /** 企画を押さえる（取引の間だけの advisory lock。追記だけの表には FOR UPDATE が使えない）。 */
+    List<Integer> 企画を押さえる(@Param("企画番号") String 企画番号);
 
     List<企画試作の行> 試作を探す(@Param("企画番号") String 企画番号);
 

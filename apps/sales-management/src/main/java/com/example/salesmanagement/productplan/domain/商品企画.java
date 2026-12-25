@@ -13,8 +13,11 @@ public record 商品企画(@Identity 企画番号 番号, String 名称, String 
         試作の記録の一覧 試作, String 理由) {
 
     public static 商品企画 起こす(企画番号 番号, String 名称, String 狙い, String 想定販路) {
-        要る("名称", 名称);
-        要る("狙い", 狙い);
+        要る("名称", 名称, 100);
+        要る("狙い", 狙い, 500);
+        if (想定販路 != null && 想定販路.strip().length() > 200) {
+            throw new 業務ルール違反("想定販路は、200 文字までです");
+        }
         return new 商品企画(番号, 名称.strip(), 狙い.strip(), 想定販路 == null ? "" : 想定販路.strip(), 企画の状態.企画中, 試作の記録の一覧.なし(), "");
     }
 
@@ -25,13 +28,13 @@ public record 商品企画(@Identity 企画番号 番号, String 名称, String 
 
     /** 採用する。試作評価のときだけ。理由が要る。 */
     public 商品企画 採用する(String 採用の理由) {
-        要る("理由", 採用の理由);
+        要る("理由", 採用の理由, 500);
         return 進める(企画の状態.採用, 試作, 採用の理由.strip(), "採用できるのは、試作評価のときだけです");
     }
 
     /** 見送る。企画中・試作評価のときだけ。理由が要る。 */
     public 商品企画 見送る(String 見送りの理由) {
-        要る("理由", 見送りの理由);
+        要る("理由", 見送りの理由, 500);
         return 進める(企画の状態.見送り, 試作, 見送りの理由.strip(), "見送れるのは、企画中・試作評価のときだけです");
     }
 
@@ -52,9 +55,12 @@ public record 商品企画(@Identity 企画番号 番号, String 名称, String 
         return new 商品企画(番号, 名称, 狙い, 想定販路, 先, 新しい試作, 新しい理由);
     }
 
-    private static void 要る(String 項目, String 値) {
+    private static void 要る(String 項目, String 値, int 上限) {
         if (値 == null || 値.isBlank()) {
             throw new 業務ルール違反(項目 + "がありません");
+        }
+        if (値.strip().length() > 上限) {
+            throw new 業務ルール違反(項目 + "は、" + 上限 + " 文字までです");
         }
     }
 }

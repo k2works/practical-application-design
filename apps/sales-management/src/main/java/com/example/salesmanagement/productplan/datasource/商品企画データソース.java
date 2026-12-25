@@ -46,7 +46,8 @@ public class 商品企画データソース implements 商品企画リポジト�
 
     @Override
     public Optional<商品企画> 押さえて探す(企画番号 番号) {
-        return mapper.企画を押さえて探す(番号.値()).stream().findFirst().map(行 -> 組み立てる(行, 試作と判断(番号.値())));
+        mapper.企画を押さえる(番号.値());
+        return 探す(番号);
     }
 
     @Override

@@ -57,6 +57,19 @@ class 商品企画Test {
     }
 
     @Test
+    void 桁が大きすぎる入力は_DBに届く前に断る() {
+        String 長い = "あ".repeat(501);
+        金額 大きい = new 金額(100_000_001L);
+
+        assertThatThrownBy(() -> 商品企画.起こす(new 企画番号("PLAN1"), "あ".repeat(101), "狙い", "店頭"))
+                .isInstanceOf(業務ルール違反.class).hasMessageContaining("名称は");
+        assertThatThrownBy(() -> new 試作の記録(長い, new 金額(1)))
+                .isInstanceOf(業務ルール違反.class).hasMessageContaining("メモは");
+        assertThatThrownBy(() -> new 試作の記録("メモ", 大きい))
+                .isInstanceOf(業務ルール違反.class).hasMessageContaining("原価の見込みは");
+    }
+
+    @Test
     void 原価の見込みが負なら_記録できない() {
         金額 負 = new 金額(-1);
         assertThatThrownBy(() -> new 試作の記録("メモ", 負))
