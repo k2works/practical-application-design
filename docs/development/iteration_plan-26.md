@@ -1,10 +1,10 @@
 ---
 type: Plan
 title: "IT26 Bolt 計画 - 商品開発支援（US-27、28、29）と、監査の接続の返済"
-description: "Phase 2 の 4 つ目のイテレーション。企画から採否までを記録し、採用した企画を商品として登録し、販売反応を週次で見られる。IT25 の持ち越し（監査の接続の持ち方ほか）を先に返す。計画案で、承認を待つ。"
+description: "Phase 2 の 4 つ目のイテレーション。企画から採否までを記録し、採用した企画を商品として登録し、販売反応を週次で見られる。IT25 の持ち越し（監査の接続の持ち方ほか）を先に返す。承認済み（2026-12-25）。"
 tags: [plan, iteration, it26, phase2]
-status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-25T03:34:02Z }
+status: stable
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-25T04:02:24Z }
 sources:
   - id: release-plan-phase2
     resource: /development/release_plan_phase2.md
@@ -25,7 +25,7 @@ sources:
 
 # IT26 Bolt 計画 - 商品開発支援と、監査の接続の返済
 
-> **この計画は案です。** 承認の前に、「決定が必要な項目」の推奨を確認してください。現場に確かめる項目は、人の作業です。確認が済むまでは、推奨で進めます。
+> **この計画は、2026-12-25 に承認を受けた**（決定が必要な項目は、推奨のとおり）。現場に確かめる項目は、人の作業である。確認が済むまでは、推奨で進める。
 
 ## ゴール
 
