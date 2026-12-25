@@ -1,6 +1,7 @@
 package com.example.salesmanagement.productplan.application;
 
 import com.example.salesmanagement.productplan.domain.企画の状態;
+import com.example.salesmanagement.productplan.domain.企画の商品の対応;
 import com.example.salesmanagement.productplan.domain.企画番号;
 import com.example.salesmanagement.productplan.domain.企画の写真リポジトリ;
 import com.example.salesmanagement.productplan.domain.企画の紐づけリポジトリ;
@@ -10,6 +11,7 @@ import com.example.salesmanagement.productplan.domain.商品企画リポジト�
 import com.example.salesmanagement.productplan.domain.写真のある試作の一覧;
 import com.example.salesmanagement.productplan.domain.試作の写真;
 import com.example.salesmanagement.productplan.domain.紐づいたロットの一覧;
+import com.example.salesmanagement.sales.domain.商品の最初の売上日;
 import com.example.salesmanagement.sales.domain.売上リポジトリ;
 import com.example.salesmanagement.shared.商品コード;
 import java.time.LocalDate;
@@ -63,7 +65,10 @@ public class 商品企画の照会 {
     /** 企画の状態は、売れ始めたかを足して導く。商品登録済で、その商品に売上があれば「販売中」（書き込まない）。 */
     @Transactional(readOnly = true)
     public 商品企画の一覧 一覧() {
-        return new 商品企画の一覧(企画一覧.一覧().企画().stream().map(this::売れ始めを反映する).toList());
+        商品企画の一覧 元 = 企画一覧.一覧();
+        企画の商品の対応 商品 = 紐づけ.商品の対応の一覧();
+        商品の最初の売上日 最初 = 売上.最初の売上日(商品.商品().toList());
+        return new 商品企画の一覧(元.企画().stream().map(企画 -> 売れ始めを反映する(企画, 商品, 最初)).toList());
     }
 
     @Transactional(readOnly = true)
@@ -86,5 +91,15 @@ public class 商品企画の照会 {
             return 企画;
         }
         return 最初の売上日(企画.番号().値()).isPresent() ? 企画.販売中にする() : 企画;
+    }
+
+    private static 商品企画 売れ始めを反映する(商品企画 企画, 企画の商品の対応 商品, 商品の最初の売上日 最初) {
+        boolean 売れた = 商品.商品(企画.番号()).flatMap(最初::商品).isPresent();
+        return 売れた ? 反映する(企画) : 企画;
+    }
+
+    /** 商品登録済の企画だけを「販売中」にする。それ以外の状態は、そのまま。 */
+    private static 商品企画 反映する(商品企画 企画) {
+        return 企画.状態() == 企画の状態.商品登録済 ? 企画.販売中にする() : 企画;
     }
 }

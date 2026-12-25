@@ -122,6 +122,21 @@
     WHERE m."商品コード" = #{商品コード} AND m."売上数量" &gt; 0
   </select>
 
+  <resultMap id="最初の売上日の対応" type="com.example.salesmanagement.sales.datasource.最初の売上日の行">
+    <constructor>
+      <arg column="商品コード" javaType="java.lang.String"/>
+      <arg column="日" javaType="java.time.LocalDate"/>
+    </constructor>
+  </resultMap>
+  <select id="最初の売上日の一覧" resultMap="最初の売上日の対応">
+    SELECT m."商品コード" AS 商品コード, MIN(s."売上日") AS 日
+    FROM "売上明細" m
+    JOIN "売上データ" s ON s."ID" = m."売上ID"
+    WHERE m."売上数量" &gt; 0 AND m."商品コード" IN
+      <foreach collection="商品コード" item="コード" open="(" separator="," close=")">#{コード}</foreach>
+    GROUP BY m."商品コード"
+  </select>
+
   <!-- 「初めて」は、記録より前の購入を知らないので、いつから記録があるかを画面に出す。匿名の販売も含む。 -->
   <select id="記録の開始日" resultType="java.time.LocalDate">
     SELECT MIN(s."売上日")

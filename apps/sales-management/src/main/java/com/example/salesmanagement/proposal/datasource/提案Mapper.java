@@ -23,5 +23,7 @@ public interface 提案Mapper {
 
     List<提案の概要の行> 顧客の提案(@Param("顧客コード") String 顧客コード, @Param("件数") int 件数);
 
+    List<反応の件数の行> 商品への反応(@Param("商品コード") String 商品コード);
+
     List<提案の商品の行> 提案の商品(@Param("提案番号") List<String> 提案番号);
 }

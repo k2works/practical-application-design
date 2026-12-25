@@ -3,6 +3,7 @@ package com.example.salesmanagement.sales.domain;
 import com.example.salesmanagement.shared.商品コード;
 import com.example.salesmanagement.shared.販路;
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.Optional;
 import org.jmolecules.ddd.annotation.Repository;
 
@@ -50,6 +51,9 @@ public interface 売上リポジトリ {
 
     /** 商品の最初の売上日（数量が正の明細。取消の赤伝は数えない）。売れたことがなければ、ない。販路は問わない。 */
     Optional<LocalDate> 最初の売上日(商品コード 商品);
+
+    /** 商品ごとの最初の売上日（数量が正の明細）をまとめて引く。売れたことがない商品は、結果に含まれない。 */
+    商品の最初の売上日 最初の売上日(Collection<商品コード> 商品);
 
     /** 指定した販路の売上の記録がある、最も早い売上日（US-21）。匿名の販売と、取り消した販売も含む。売上がなければ、ない。 */
     Optional<記録の開始日> 記録の開始日(販路 販路);

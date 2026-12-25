@@ -5,6 +5,7 @@ import com.example.salesmanagement.sales.domain.表の顧客の内訳;
 import com.example.salesmanagement.sales.domain.記録の開始日;
 import com.example.salesmanagement.sales.domain.売上;
 import com.example.salesmanagement.sales.domain.売上の伝票;
+import com.example.salesmanagement.sales.domain.商品の最初の売上日;
 import com.example.salesmanagement.sales.domain.売上リポジトリ;
 import com.example.salesmanagement.sales.domain.売上の実績;
 import com.example.salesmanagement.sales.domain.日別の実績;
@@ -24,7 +25,10 @@ import com.example.salesmanagement.shared.業務ルール違反;
 import com.example.salesmanagement.shared.顧客番号;
 import com.example.salesmanagement.shared.販路;
 import java.time.LocalDate;
+import java.util.Collection;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Repository;
 
 /**
@@ -104,6 +108,15 @@ public class 売上データソース implements 売上リポジトリ {
     @Override
     public Optional<記録の開始日> 記録の開始日(販路 販路) {
         return Optional.ofNullable(mapper.記録の開始日(販路.name())).map(記録の開始日::new);
+    }
+
+    @Override
+    public 商品の最初の売上日 最初の売上日(Collection<商品コード> 商品) {
+        if (商品.isEmpty()) {
+            return new 商品の最初の売上日(Map.of());
+        }
+        return new 商品の最初の売上日(mapper.最初の売上日の一覧(商品.stream().map(商品コード::値).toList()).stream()
+                .collect(Collectors.toMap(行 -> new 商品コード(行.商品コード()), 最初の売上日の行::日)));
     }
 
     @Override

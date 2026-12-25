@@ -21,6 +21,23 @@
     </constructor>
   </resultMap>
 
+  <resultMap id="反応の件数の対応" type="com.example.salesmanagement.proposal.datasource.反応の件数の行">
+    <constructor>
+      <arg column="反応" javaType="java.lang.String"/>
+      <arg column="件数" javaType="_int"/>
+    </constructor>
+  </resultMap>
+
+  <!-- 商品を含む提案のうち、現在の反応（反応連番が最大）ごとの件数。同じ商品が 1 つの提案に重なっても 1 件と数える -->
+  <select id="商品への反応" resultMap="反応の件数の対応">
+    SELECT r."反応" AS 反応, COUNT(DISTINCT r."提案ID") AS 件数
+    FROM "提案商品明細" d
+    JOIN "提案反応データ" r ON r."提案ID" = d."提案ID"
+    WHERE d."商品コード" = #{商品コード}
+      AND r."反応連番" = (SELECT MAX(r2."反応連番") FROM "提案反応データ" r2 WHERE r2."提案ID" = d."提案ID")
+    GROUP BY r."反応"
+  </select>
+
   <select id="要求の提案" resultType="java.lang.String">
     SELECT "提案番号" FROM "提案履歴データ" WHERE "記録要求ID" = CAST(#{要求ID} AS UUID)
   </select>

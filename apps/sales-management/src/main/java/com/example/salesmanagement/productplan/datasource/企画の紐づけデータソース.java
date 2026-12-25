@@ -1,6 +1,7 @@
 package com.example.salesmanagement.productplan.datasource;
 
 import com.example.salesmanagement.productplan.domain.企画の紐づけリポジトリ;
+import com.example.salesmanagement.productplan.domain.企画の商品の対応;
 import com.example.salesmanagement.productplan.domain.企画番号;
 import com.example.salesmanagement.productplan.domain.紐づいたロット;
 import com.example.salesmanagement.productplan.domain.紐づいたロットの一覧;
@@ -10,6 +11,7 @@ import com.example.salesmanagement.stock.domain.ロットの鍵;
 import com.example.salesmanagement.stock.domain.ロット番号;
 import com.example.salesmanagement.stock.domain.在庫照会リポジトリ;
 import java.util.Optional;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Repository;
 
 /**
@@ -51,6 +53,12 @@ public class 企画の紐づけデータソース implements 企画の紐づけ�
     @Override
     public Optional<商品コード> 対応する商品(企画番号 番号) {
         return mapper.対応する商品を探す(番号.値()).stream().findFirst().map(商品コード::new);
+    }
+
+    @Override
+    public 企画の商品の対応 商品の対応の一覧() {
+        return new 企画の商品の対応(mapper.商品の対応の一覧().stream()
+                .collect(Collectors.toMap(行 -> new 企画番号(行.企画番号()), 行 -> new 商品コード(行.商品コード()))));
     }
 
     @Override

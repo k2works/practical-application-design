@@ -22,4 +22,6 @@ public interface 企画の紐づけMapper {
             @Param("操作者") String 操作者);
 
     List<String> 対応する商品を探す(@Param("企画番号") String 企画番号);
+
+    List<企画と商品の行> 商品の対応の一覧();
 }

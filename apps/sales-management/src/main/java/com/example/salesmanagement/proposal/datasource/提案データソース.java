@@ -2,6 +2,7 @@ package com.example.salesmanagement.proposal.datasource;
 
 import com.example.salesmanagement.product.domain.商品リポジトリ;
 import com.example.salesmanagement.proposal.domain.反応;
+import com.example.salesmanagement.proposal.domain.反応の件数;
 import com.example.salesmanagement.proposal.domain.反応の記録;
 import com.example.salesmanagement.proposal.domain.提案した商品;
 import com.example.salesmanagement.proposal.domain.提案した商品の表示;
@@ -90,6 +91,14 @@ public class 提案データソース implements 提案リポジトリ {
     /** 商品の名称は、商品のコンテキストの口から引く（表は読まない）。同じ商品は 1 度だけ引く。 */
     private String 名称(Map<String, String> 引いた名称, String コード) {
         return 引いた名称.computeIfAbsent(コード, 商品コード -> 商品一覧.商品名を探す(new 商品コード(商品コード)).orElse(商品コード));
+    }
+
+    @Override
+    public 反応の件数 商品への反応(商品コード 商品) {
+        Map<String, Integer> 件数 = mapper.商品への反応(商品.値()).stream()
+                .collect(Collectors.toMap(反応の件数の行::反応, 反応の件数の行::件数));
+        return new 反応の件数(件数.getOrDefault(反応.喜んだ.name(), 0), 件数.getOrDefault(反応.ふつう.name(), 0),
+                件数.getOrDefault(反応.合わなかった.name(), 0), 件数.getOrDefault(反応.未確認.name(), 0));
     }
 
     @Override

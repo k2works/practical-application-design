@@ -1,6 +1,7 @@
 package com.example.salesmanagement.sales.datasource;
 
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -31,6 +32,8 @@ public interface 売上Mapper {
     LocalDate 記録の開始日(@Param("販路") String 販路);
 
     LocalDate 最初の売上日(@Param("商品コード") String 商品コード);
+
+    List<最初の売上日の行> 最初の売上日の一覧(@Param("商品コード") Collection<String> 商品コード);
 
     void 売上を登録する(@Param("行") 売上の行 行, @Param("操作者") String 操作者);
 

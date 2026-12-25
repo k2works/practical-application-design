@@ -28,6 +28,18 @@
     FROM "商品企画データ" p WHERE p."企画番号" = #{企画番号}
   </insert>
 
+  <resultMap id="企画と商品の対応" type="com.example.salesmanagement.productplan.datasource.企画と商品の行">
+    <constructor>
+      <arg column="企画番号" javaType="java.lang.String"/>
+      <arg column="商品コード" javaType="java.lang.String"/>
+    </constructor>
+  </resultMap>
+  <select id="商品の対応の一覧" resultMap="企画と商品の対応">
+    SELECT p."企画番号" AS 企画番号, c."商品コード" AS 商品コード
+    FROM "企画商品データ" c
+    JOIN "商品企画データ" p ON p."ID" = c."企画ID"
+  </select>
+
   <select id="対応する商品を探す" resultType="string">
     SELECT c."商品コード"
     FROM "企画商品データ" c

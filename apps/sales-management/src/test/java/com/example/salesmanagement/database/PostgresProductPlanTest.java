@@ -2,7 +2,27 @@ package com.example.salesmanagement.database;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.example.salesmanagement.customer.application.顧客の登録;
+import com.example.salesmanagement.customer.domain.会員番号;
+import com.example.salesmanagement.customer.domain.顧客名;
+import com.example.salesmanagement.customer.domain.顧客識別;
 import com.example.salesmanagement.productplan.application.企画の商品登録;
+import com.example.salesmanagement.productplan.application.販売反応の照会;
+import com.example.salesmanagement.productplan.domain.販売反応;
+import com.example.salesmanagement.proposal.application.提案の依頼;
+import com.example.salesmanagement.proposal.application.提案の記録;
+import com.example.salesmanagement.proposal.application.提案への反応の追記;
+import com.example.salesmanagement.proposal.domain.反応;
+import com.example.salesmanagement.proposal.domain.反応の記録;
+import com.example.salesmanagement.proposal.domain.提案の内容;
+import com.example.salesmanagement.proposal.domain.提案商品の一覧;
+import com.example.salesmanagement.proposal.domain.提案番号;
+import com.example.salesmanagement.shared.顧客番号;
+import com.example.salesmanagement.testsupport.販売の仕込み;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.UUID;
+import org.springframework.jdbc.core.JdbcTemplate;
 import com.example.salesmanagement.productplan.application.商品企画の記録;
 import com.example.salesmanagement.productplan.application.商品企画の照会;
 import com.example.salesmanagement.productplan.domain.企画の状態;
@@ -46,6 +66,21 @@ class PostgresProductPlanTest {
     @Autowired
     private 企画の商品登録 商品登録;
 
+    @Autowired
+    private 販売反応の照会 反応照会;
+
+    @Autowired
+    private 顧客の登録 顧客登録;
+
+    @Autowired
+    private 提案の記録 提案記録;
+
+    @Autowired
+    private 提案への反応の追記 反応追記;
+
+    @Autowired
+    private JdbcTemplate jdbc;
+
     @DynamicPropertySource
     static void database(DynamicPropertyRegistry registry) {
         String url = SalesDatabase.専用のDB("productplan");
@@ -75,6 +110,32 @@ class PostgresProductPlanTest {
 
         assertThat(照会.商品(番号)).contains(商品);
         assertThat(照会.探す(番号)).hasValueSatisfying(企画 -> assertThat(企画.状態()).isEqualTo(企画の状態.商品登録済));
+    }
+
+    @Test
+    void 売れ始めた商品の_販売反応と一覧の販売中を導ける() {
+        String 番号 = 記録.起こす("反応の企画", "狙い", "店頭").番号().値();
+        記録.試作を記録する(番号, "焼き色はよい", 320);
+        記録.採用する(番号, "原価が収まる");
+        商品コード 商品 = 商品登録.登録する(番号, new 取扱の指定("加工品", 販売単位.個数売り, "冷蔵"),
+                new 課税の指定(税区分.外税, 税率区分.軽減税率, 円未満の丸め方.切り捨て), new 金額(1000));
+        販売の仕込み.仕込む(jdbc, 商品.値(), LocalDateTime.of(2030, 3, 25, 10, 0));
+        顧客番号 顧客 = 顧客登録.登録する(new 顧客名("反応 確認"),
+                new 顧客識別(null, new 会員番号("M-" + UUID.randomUUID().toString().substring(0, 8)))).顧客番号();
+        提案番号 提案 = 提案記録.記録する(new 提案の依頼(UUID.randomUUID(), 顧客,
+                new 提案の内容(new 提案商品の一覧(List.of(商品)), null, null), new 反応の記録(反応.喜んだ, null)));
+        反応追記.追記する(提案, new 反応の記録(反応.ふつう, null), UUID.randomUUID());
+
+        販売反応 結果 = 反応照会.照会(番号).orElseThrow();
+
+        assertThat(結果.売れている()).isTrue();
+        assertThat(結果.合計数量()).isEqualByComparingTo("1");
+        assertThat(結果.反応().ふつう()).isEqualTo(1);
+        assertThat(結果.反応().喜んだ()).isZero();
+        assertThat(照会.一覧().企画()).anySatisfy(企画 -> {
+            assertThat(企画.番号().値()).isEqualTo(番号);
+            assertThat(企画.状態()).isEqualTo(企画の状態.販売中);
+        });
     }
 
     @Test
