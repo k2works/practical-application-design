@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>製品 - C 社 生産管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <header>
+    <a th:href="@{/}">ホーム</a>
+    <form th:action="@{/logout}" method="post">
+      <button type="submit">ログアウト</button>
+    </form>
+  </header>
+  <main>
+    <h1>製品</h1>
+    <p th:if="${registered}" role="status" th:text="|${registered} を登録しました。|"></p>
+    <p><a th:href="@{/masters/products/new}">製品を登録する</a></p>
+    <p th:if="${#lists.isEmpty(products)}">登録した製品は、まだありません。</p>
+    <table th:unless="${#lists.isEmpty(products)}">
+      <thead>
+        <tr>
+          <th scope="col">製品コード</th>
+          <th scope="col">製品名</th>
+          <th scope="col">製品区分</th>
+          <th scope="col">材質</th>
+          <th scope="col">価格帯</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="product : ${products}">
+          <td th:text="${product.code}"></td>
+          <td th:text="${product.name}"></td>
+          <td th:text="${product.category}"></td>
+          <td th:text="${product.material}"></td>
+          <td th:text="${product.priceRange}"></td>
+        </tr>
+      </tbody>
+    </table>
+  </main>
+</body>
+</html>

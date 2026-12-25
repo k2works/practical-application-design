@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.productionmanagement.master.datasource.採番Mapper">
+
+  <!--
+    番号を 1 つ進めて受け取るまでを 1 つの SQL で行い、同時の発番でも重複させない。
+    更新なので、同じ処理の中でも結果を使い回さない。「-」は、連番を区切らないことを表す。
+  -->
+  <select id="番号を取る" resultType="com.example.productionmanagement.master.datasource.採番の行"
+      flushCache="true" useCache="false" affectData="true">
+    WITH "発番" AS (
+      INSERT INTO "採番履歴データ" ("採番コード", "採番年月", "最終番号", "作成者", "更新者")
+      VALUES (#{コード}, '-', 1, #{操作者}, #{操作者})
+      ON CONFLICT ("採番コード", "採番年月") DO UPDATE
+        SET "最終番号" = "採番履歴データ"."最終番号" + 1,
+            "更新者" = EXCLUDED."更新者",
+            "更新日時" = CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo'
+      RETURNING "採番コード", "最終番号"
+    )
+    SELECT m."プレフィックス", m."桁数", h."最終番号" AS "番号"
+    FROM "発番" h JOIN "採番マスタ" m ON m."採番コード" = h."採番コード"
+  </select>
+</mapper>

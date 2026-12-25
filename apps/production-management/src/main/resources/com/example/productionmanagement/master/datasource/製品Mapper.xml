@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.productionmanagement.master.datasource.製品Mapper">
+
+  <!-- 製品の単位は、すべて「個」（PCS）。 -->
+  <insert id="登録する">
+    INSERT INTO "品目マスタ" (
+      "品目コード", "品名", "品目区分", "製品区分", "材質", "価格帯", "単位コード", "作成者", "更新者")
+    VALUES (
+      #{製品.コード.値}, #{製品.内容.名称.値}, '製品', CAST(#{製品.内容.区分} AS "製品区分"), #{製品.内容.材質.値},
+      NULLIF(#{製品.内容.価格帯.値}, ''), 'PCS', #{操作者}, #{操作者})
+  </insert>
+
+  <select id="すべての製品" resultType="com.example.productionmanagement.master.datasource.製品の行">
+    SELECT "品目コード", "品名", CAST("製品区分" AS VARCHAR) AS "製品区分", "材質", "価格帯"
+    FROM "品目マスタ"
+    WHERE "品目区分" = '製品'
+    ORDER BY "ID"
+  </select>
+</mapper>

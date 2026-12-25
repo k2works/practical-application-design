@@ -50,7 +50,8 @@ class DatabasePermissionTest {
                 INSERT INTO "採番履歴データ" ("採番コード", "採番年月", "最終番号", "作成者", "更新者")
                 VALUES ('TEST', '20270101', 1, 'test', 'test') ON CONFLICT DO NOTHING""");
 
-        assertThat(アプリで実行する("UPDATE \"採番履歴データ\" SET \"最終番号\" = 2")).isEqualTo(1);
+        assertThat(アプリで実行する("UPDATE \"採番履歴データ\" SET \"最終番号\" = 2 WHERE \"採番コード\" = 'TEST'"))
+                .isEqualTo(1);
     }
 
     @ParameterizedTest
@@ -59,6 +60,8 @@ class DatabasePermissionTest {
         "DELETE FROM \"採番マスタ\"",
         "DELETE FROM \"担当者マスタ\"",
         "DELETE FROM \"利用者マスタ\"",
+        "DELETE FROM \"単位マスタ\"",
+        "DELETE FROM \"品目マスタ\"",
         "CREATE TABLE \"勝手な表\" (\"ID\" integer)",
         "ALTER TABLE \"採番マスタ\" ADD COLUMN \"勝手な列\" integer",
         "DELETE FROM flyway_schema_history"
@@ -97,6 +100,8 @@ class DatabasePermissionTest {
     @Test
     void 表の権限の印が設計の一覧と一致する() throws SQLException {
         assertThat(表ごとの印()).containsExactlyInAnyOrderEntriesOf(Map.of(
+                "単位マスタ", "[no-delete]",
+                "品目マスタ", "[no-delete]",
                 "変更履歴データ", "[append-only]",
                 "採番マスタ", "[no-delete]",
                 "採番履歴データ", "[no-delete]",

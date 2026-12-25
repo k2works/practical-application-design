@@ -5,6 +5,7 @@ import com.example.productionmanagement.identity.domain.利用者;
 import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.LogoutConfigurer;
@@ -39,6 +40,8 @@ public class 認証の設定 {
                         .requestMatchers(ログインのパス, "/css/**", "/actuator/health").permitAll()
                         // 画面を足すときは、ここに 1 行ずつ足す。
                         .requestMatchers("/").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/masters/products", "/masters/products/new").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/masters/products").authenticated()
                         .anyRequest().denyAll())
                 .formLogin(form -> form.loginPage(ログインのパス).permitAll())
                 // ログアウトの後の画面は、ログインせずに開く。
