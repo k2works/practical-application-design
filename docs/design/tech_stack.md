@@ -221,6 +221,7 @@ sources:
 | 結合（DB） | Testcontainers（PostgreSQL） | Spring Boot の BOM に従う | 実 DB・実マイグレーションでの権限・制約の検証（H2 で再現できないもの） | — |
 | 結合（API・DB） | Spring Boot Test、MockMvc、H2 | Spring Boot に従う | 認可の対応表からのテスト生成、通常の結合テスト | — |
 | アーキテクチャ | ArchUnit | 最新の安定版 | 依存方向・命名・金額の直接計算の禁止・追記のみの表への更新文の禁止 | — |
+| アーキテクチャ | jMolecules（注釈と ArchUnit の規則） | 2.1（規則は 0.34） | 型と層の役割の宣言と、付け忘れの検査 | [ADR-010](../adr/010-jmolecules-role-annotations.md) |
 | 変異テスト | PIT（pitest） ＋ JUnit 5 プラグイン（JUnit 6 で動作を確認） | 最新の安定版 | ドメインに限定 | — |
 | カバレッジ | JaCoCo | **Java 25 に対応する版** | ドメインと全体の目標（テスト戦略で決める） | — |
 | 静的解析 | Checkstyle、PMD、SpotBugs | **Java 25 に対応する版** | 品質ゲート | — |
