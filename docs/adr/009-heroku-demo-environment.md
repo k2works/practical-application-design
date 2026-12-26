@@ -4,7 +4,7 @@ title: "ADR-009: 関係者が触るデモ環境は Heroku に作り、使い捨�
 description: "Heroku の Eco dyno 1 つで、アプリケーションと使い捨ての PostgreSQL を同じコンテナに入れて動かす決定。本番は ADR-008 の AWS のまま変えない。"
 tags: [adr, infrastructure, operation, demo]
 status: draft
-generated: { by: claude-code/2.1.352, at: 2026-12-25T11:22:50Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-26T04:59:08Z }
 ---
 
 # ADR-009: 関係者が触るデモ環境は Heroku に作り、使い捨ての PostgreSQL を同じコンテナで動かす
@@ -28,7 +28,7 @@ generated: { by: claude-code/2.1.352, at: 2026-12-25T11:22:50Z }
 - 起動のときに、所有者の利用者で移行を実行します。アプリケーションは、本番と同じく表を変えられない利用者で動きます。
 - 移行に要る依存（Flyway）は、デモのイメージだけに足します。本番の jar には入れません。
 - 配備は手元の Gulp タスク（`deploy:demo`）で行います。GitHub に Heroku の鍵を置きません。
-- 最初の管理者のパスワードはランダムに作り、Heroku の Config Vars だけに置きます。**ログインの画面には、`admin` の ID とパスワードを入力しておきます**（2026-12-25 の開発者の指示。手元の起動も同じ）。
+- 最初の管理者のパスワードはランダムに作り、Heroku の Config Vars だけに置きます。**ログインの画面には、`admin` の ID とパスワードを入力しておきます**（2026-12-25 の開発者の指示。手元の起動も同じ）。役割ごとの利用者も同じ画面に載せ、同じパスワードにします（2026-12-26 の指示。[Bolt 1-7](../development/bolt_1-7_plan.md)）。
 - 本番とステージングは、ADR-008 の AWS のままです。
 
 ### 代替案

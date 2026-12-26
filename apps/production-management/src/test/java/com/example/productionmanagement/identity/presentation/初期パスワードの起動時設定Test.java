@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -13,6 +14,7 @@ import com.example.productionmanagement.identity.application.初期パスワー�
 import com.example.productionmanagement.identity.domain.パスワード;
 import com.example.productionmanagement.identity.domain.ログインID;
 import com.example.productionmanagement.shared.業務ルール違反;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.boot.DefaultApplicationArguments;
@@ -34,6 +36,17 @@ class 初期パスワードの起動時設定Test {
 
         verify(設定).設定する(管理者, new パスワード(管理者, "correct-horse"), true);
         assertThat(出力).doesNotContain("correct-horse");
+    }
+
+    @Test
+    void デモの利用者にも_未設定なら同じ値を設定する() {
+        ログインID 計画担当 = new ログインID("planner");
+        when(設定.未設定である(計画担当)).thenReturn(true);
+
+        起動する("correct-horse");
+
+        verify(設定).設定する(計画担当, new パスワード(計画担当, "correct-horse"), true);
+        verify(設定, never()).設定する(eq(管理者), any(), anyBoolean());
     }
 
     @Test
@@ -63,6 +76,7 @@ class 初期パスワードの起動時設定Test {
     }
 
     private void 起動する(String 値) {
-        new 初期パスワードの起動時設定(設定, 値, true).run(new DefaultApplicationArguments());
+        new 初期パスワードの起動時設定(設定, 値, true, new デモの利用者(Map.of("planner", "生産管理課")))
+                .run(new DefaultApplicationArguments());
     }
 }

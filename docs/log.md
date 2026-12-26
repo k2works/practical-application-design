@@ -1,6 +1,8 @@
 # Docs Update Log
 
 ## 2026-12-26
+* **Creation**: [Bolt 1-7 ステップ計画](/development/bolt_1-7_plan.md)（デモ環境の業務データ）を作成して結果を記録し、[デモ環境の手順](/operation/heroku_demo_setup.md) に操作の例を足した（claude-code/2.1.352）
+* **Creation**: [Bolt 2-3 ステップ計画](/development/bolt_2-3_plan.md) を作成して結果を記録し、許可表をコードに置く決定を [データモデル設計](/design/data-model.md) と [ドメインモデル設計](/design/domain-model.md) に反映した（claude-code/2.1.352）
 * **Creation**: [Bolt 2-2 ステップ計画](/development/bolt_2-2_plan.md) を作成して結果を記録し、ログインの版と役割の変更履歴を [データモデル設計](/design/data-model.md) に反映した（claude-code/2.1.352）
 * **Update**: [Bolt 2-1](/development/bolt_2-1_plan.md) を実装した結果を記録し、仮のパスワードとロックを [データモデル設計](/design/data-model.md) と [ドメインモデル設計](/design/domain-model.md) に反映した（claude-code/2.1.352）
 * **Creation**: [Bolt 2-1 ステップ計画](/development/bolt_2-1_plan.md)（ロック、初回のパスワード設定、共用端末の有効期間）を作成した（claude-code/2.1.352）

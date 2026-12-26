@@ -11,12 +11,15 @@ public class ログイン画面 {
 
     private final boolean 入力しておく;
     private final String 初期パスワード;
+    private final デモの利用者 デモの利用者;
 
     public ログイン画面(
             @Value("${prodmgmt.login.prefill:false}") boolean 入力しておく,
-            @Value("${prodmgmt.initial-password.admin:}") String 初期パスワード) {
+            @Value("${prodmgmt.initial-password.admin:}") String 初期パスワード,
+            デモの利用者 デモの利用者) {
         this.入力しておく = 入力しておく;
         this.初期パスワード = 初期パスワード;
+        this.デモの利用者 = デモの利用者;
     }
 
     @GetMapping("/login")
@@ -24,6 +27,7 @@ public class ログイン画面 {
         if (入力しておく) {
             model.addAttribute("loginId", "admin");
             model.addAttribute("initialPassword", 初期パスワード);
+            model.addAttribute("demoUsers", デモの利用者.users());
         }
         return "identity/login";
     }

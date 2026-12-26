@@ -1,18 +1,20 @@
 package com.example.productionmanagement.identity.presentation;
 
-import com.example.productionmanagement.identity.domain.ログインID;
 import com.example.productionmanagement.identity.domain.ロックの決まり;
 import com.example.productionmanagement.identity.domain.共用端末の決まり;
 import com.example.productionmanagement.identity.domain.変えられない利用者;
 import java.time.Duration;
 import java.time.LocalTime;
 import java.util.Set;
+import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /** 環境ごとに変えられる、ログインの決まり。 */
 @Configuration
+@EnableConfigurationProperties(デモの利用者.class)
 public class ログインの決まりの設定 {
 
     @Bean
@@ -29,7 +31,9 @@ public class ログインの決まりの設定 {
     }
 
     @Bean
-    変えられない利用者 protectedUsers(@Value("${prodmgmt.login.prefill:false}") boolean 画面に入力しておく) {
-        return new 変えられない利用者(画面に入力しておく ? Set.of(ログインID.最初の管理者) : Set.of());
+    変えられない利用者 protectedUsers(
+            @Value("${prodmgmt.login.prefill:false}") boolean 画面に入力しておく, デモの利用者 デモの利用者) {
+        return new 変えられない利用者(
+                画面に入力しておく ? デモの利用者.管理者と一緒に().collect(Collectors.toSet()) : Set.of());
     }
 }
