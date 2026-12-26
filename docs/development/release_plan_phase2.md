@@ -4,7 +4,7 @@ title: "リリース計画 - B 社 販売管理システム Phase 2（在庫・�
 description: "Phase 2（US-27〜39）を 3 つの Unit に分け、5 回のイテレーションと導入で進める計画案。EC 基盤と期限の閾値が未決のため、仮定を明記する。日付は Phase 1 と同じく目安。"
 tags: [plan, release, phase2]
 status: stable
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-26T03:03:37Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-26T08:21:11Z }
 sources:
   - id: user-story
     resource: /requirements/user_story.md
@@ -212,7 +212,7 @@ gantt
 | IT24 | 11 | 11 | 完了（[Bolt 計画](iteration_plan-24.md)、[完了報告書](iteration_report-24.md)）。US-32 と US-31（補充入庫まで）を実装した。Issue #34・#35 をクローズ、マイルストーン IT24 をクローズ |
 | IT25 | 13 | 13 | 完了・承認済み（2026-12-25。[Bolt 計画](iteration_plan-25.md)、[完了報告書](iteration_report-25.md)）。US-33 棚卸、US-34 期限・冷凍在庫の照会、US-35 期限の通知、IT24 の返済、負荷試験（判断 8。接続の数 10 で引当が詰まることを確認し、IT26 で監査の接続を直す）を実装した。スキーマの移行・認可・ADR-020 を承認し、push・GitHub 同期（Issue #36・#37・#38 のクローズ、マイルストーン IT25）を行った |
 | IT26 | 13 | 13 | 完了・承認済み（2026-12-26。[Bolt 計画](iteration_plan-26.md)、[完了報告書](iteration_report-26.md)）。US-27 商品企画、US-28 企画から商品への登録、US-29 販売反応と、IT25 の返済（監査の接続の持ち方＝ADR-021、商品名の表示ほか）。商品開発は新しいコンテキスト `productplan`（ADR-022）に置く。Issue は #31（US-27）、#32（US-28）、#33（US-29） |
-| IT27 | 13 | — | 計画済み（2026-12-26 承認。[Bolt 計画](iteration_plan-27.md)）。US-36 EC 注文の取込、US-37 EC 顧客の統合。EC 基盤の製品が未定のため、受信の方式は製品に依存しない仮（アダプターで差し替える）。Issue は #39（US-36）、#40（US-37） |
+| IT27 | 13 | 13 | 完了・承認済み（2026-12-26。[Bolt 計画](iteration_plan-27.md)、[完了報告書](iteration_report-27.md)）。US-36 EC 注文の取込、US-37 EC 顧客の統合。EC 基盤の製品が未定のため、受信の方式は製品に依存しない署名付き HTTP（アダプターで差し替える）。新しいコンテキスト `ecorder`（ADR-023）。デモ環境にマスタと EC の注文を入れた（Bolt 108-1、108-2）。ADR-023・スキーマと認可の移行・受信口の認証設定を承認し、push・GitHub 同期（Issue #39・#40 のクローズ、マイルストーン IT27）・Heroku への配備を行った。持ち越し：レビューの高 2 件（注文の中身の表示、手入力の確認）と Bolt 108-3（デモ用の在庫・販売・企画）は IT28 へ。Sonar のセキュリティホットスポット 2 件は人の確認待ち |
 
 ## 次のステップ
 
