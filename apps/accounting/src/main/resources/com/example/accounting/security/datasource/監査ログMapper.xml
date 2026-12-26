@@ -13,7 +13,8 @@
 
   <insert id="変更を足す" useGeneratedKeys="true" keyProperty="id" keyColumn="ログID">
     INSERT INTO "変更ログ" (
-      "テーブル名", "レコードキー", "操作種別", "操作前データ", "操作後データ", "操作日時", "操作者", "作成者", "更新者")
+      "テーブル名", "レコードキー", "操作種別", "操作前データ", "操作後データ", "操作日時", "操作者",
+      "作成日時", "作成者", "更新日時", "更新者")
     VALUES (
       #{table}, #{key}, CAST(#{type} AS "操作種別"),
       <choose>
@@ -21,15 +22,16 @@
         <otherwise>NULL</otherwise>
       </choose>,
       <include refid="内容"><property name="values" value="after"/></include>,
-      #{at}, #{operator}, #{operator}, #{operator})
+      #{at}, #{operator}, #{at}, #{operator}, #{at}, #{operator})
   </insert>
 
   <insert id="監査を足す">
     INSERT INTO "監査ログデータ" (
-      "利用者ID", "ログインID", "操作", "結果", "対象テーブル", "対象キー", "変更ログID", "操作日時", "作成者", "更新者")
+      "利用者ID", "ログインID", "操作", "結果", "対象テーブル", "対象キー", "変更ログID", "操作日時",
+      "作成日時", "作成者", "更新日時", "更新者")
     VALUES (
       (SELECT "利用者ID" FROM "利用者マスタ" WHERE "ログインID" = #{loginId}),
       #{loginId}, CAST(#{operation} AS "監査操作"), CAST('成功' AS "結果"), #{table}, #{key},
-      #{changeId,jdbcType=INTEGER}, #{at}, #{loginId}, #{loginId})
+      #{changeId,jdbcType=INTEGER}, #{at}, #{at}, #{loginId}, #{at}, #{loginId})
   </insert>
 </mapper>

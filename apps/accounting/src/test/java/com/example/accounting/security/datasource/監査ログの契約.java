@@ -2,6 +2,7 @@ package com.example.accounting.security.datasource;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.within;
 
 import com.example.accounting.shared.変更の前後;
 import com.example.accounting.shared.操作者;
@@ -10,7 +11,11 @@ import com.example.accounting.shared.監査の記録;
 import com.example.accounting.shared.監査ログ;
 import com.example.accounting.shared.監査操作;
 import com.example.accounting.shared.記録の内容;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
 import java.util.Map;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.IllegalTransactionStateException;
@@ -37,8 +42,19 @@ interface 監査ログの契約 {
                 SELECT CONCAT_WS('/', u."ログインID", a."ログインID", a."操作", a."結果", a."対象テーブル", a."対象キー",
                     COALESCE(a."変更ログID", 0), a."作成者")
                 FROM "監査ログデータ" a JOIN "利用者マスタ" u ON u."利用者ID" = a."利用者ID"
-                WHERE a."操作日時" BETWEEN a."作成日時" - INTERVAL '1' MINUTE AND a."作成日時" + INTERVAL '1' MINUTE""",
-                String.class)).isEqualTo("keiri/keiri/確定/成功/仕訳/J-2027-000001/0/keiri");
+                """, String.class)).isEqualTo("keiri/keiri/確定/成功/仕訳/J-2027-000001/0/keiri");
+    }
+
+    /** サーバーの時刻の設定が UTC でも、日本時間で残す。 */
+    @Test
+    default void 日時はどれも日本時間で残る() {
+        残す(監査の記録.変更を含む(経理, 監査操作.登録, 科目, 変更の前後.新しく作った(new 記録の内容(Map.of("a", "b")))));
+
+        LocalDateTime 今 = LocalDateTime.now(ZoneId.of("Asia/Tokyo"));
+        assertThat(Stream.of("監査ログデータ", "変更ログ").flatMap(表 -> Stream.of("操作日時", "作成日時", "更新日時")
+                .map(列 -> jdbcTemplate().queryForObject(
+                        "SELECT \"" + 列 + "\" FROM \"" + 表 + "\"", LocalDateTime.class))))
+                .hasSize(6).allSatisfy(日時 -> assertThat(日時).isCloseTo(今, within(1, ChronoUnit.MINUTES)));
     }
 
     @Test
