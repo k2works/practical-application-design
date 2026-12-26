@@ -42,4 +42,8 @@ public record 監査記録(
     public static 監査記録 訂正に成功(入力されたログインID ログインID, 監査の対象 対象, LocalDateTime 日時, String 備考) {
         return new 監査記録(ログインID, 監査操作.訂正, 記録の結果.成功, 対象, 日時, 備考);
     }
+
+    public static 監査記録 取消に成功(入力されたログインID ログインID, 監査の対象 対象, LocalDateTime 日時, String 備考) {
+        return new 監査記録(ログインID, 監査操作.取消, 記録の結果.成功, 対象, 日時, 備考);
+    }
 }

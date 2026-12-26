@@ -17,6 +17,19 @@
     <h1>出荷指示</h1>
     <p th:if="${message}" role="status" th:text="${message}"></p>
     <p th:if="${error}" role="alert" th:text="${error}"></p>
+    <form th:action="@{/shipping-instructions}" method="get" class="filter">
+      <label for="from">納期（から）</label>
+      <input id="from" type="date" name="from" th:value="${filter.from}">
+      <label for="to">納期（まで）</label>
+      <input id="to" type="date" name="to" th:value="${filter.to}">
+      <label for="customer">顧客</label>
+      <select id="customer" name="customer">
+        <option value="">すべて</option>
+        <option th:each="one : ${customers}" th:value="${one.コード().値()}" th:text="${one.内容().名称()}"
+                th:selected="${one.コード().値() == filter.customer}"></option>
+      </select>
+      <button type="submit">絞り込む</button>
+    </form>
     <p th:if="${#lists.isEmpty(lines)}">出荷を指示できる受注明細は、ありません。</p>
     <table th:unless="${#lists.isEmpty(lines)}" aria-label="出荷を指示できる受注明細">
       <thead>
@@ -44,6 +57,61 @@
           <td th:text="${line.shipBy}"></td>
           <td><a th:href="@{/shipping-instructions/{order}/{line}(order=${line.order},line=${line.line})}"
                  th:attr="aria-label=|${line.order} の ${line.line} 行目の出荷を指示する|">指示する</a></td>
+        </tr>
+      </tbody>
+    </table>
+    <h2>納期が近い未引当の受注明細</h2>
+    <p th:if="${#lists.isEmpty(risks)}">7 日以内の納期で、未引当の受注明細はありません。</p>
+    <table th:unless="${#lists.isEmpty(risks)}" aria-label="納期が近い未引当の受注明細">
+      <thead>
+        <tr>
+          <th scope="col">受注番号</th>
+          <th scope="col">行</th>
+          <th scope="col">顧客</th>
+          <th scope="col">製品</th>
+          <th scope="col">数量（個）</th>
+          <th scope="col">納期</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="line : ${risks}">
+          <td th:text="${line.order}"></td>
+          <td th:text="${line.line}"></td>
+          <td th:text="${line.customer}"></td>
+          <td th:text="${line.product}"></td>
+          <td th:text="${line.quantity}"></td>
+          <td th:text="${line.deliveryDate}"></td>
+        </tr>
+      </tbody>
+    </table>
+    <h2>出荷を指示した出荷</h2>
+    <p th:if="${#lists.isEmpty(shipments)}">納品を待っている出荷は、ありません。</p>
+    <table th:unless="${#lists.isEmpty(shipments)}" aria-label="出荷を指示した出荷">
+      <thead>
+        <tr>
+          <th scope="col">出荷番号</th>
+          <th scope="col">出荷予定日</th>
+          <th scope="col">顧客</th>
+          <th scope="col">納品先</th>
+          <th scope="col">数量（個）</th>
+          <th scope="col">納品書</th>
+          <th scope="col">取消</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="shipment : ${shipments}">
+          <td th:text="${shipment.number}"></td>
+          <td th:text="${shipment.plannedOn}"></td>
+          <td th:text="${shipment.lines[0].customer}"></td>
+          <td th:text="${shipment.lines[0].destination}"></td>
+          <td th:text="${shipment.total}"></td>
+          <td><a th:href="@{/shipments/{number}/delivery-note(number=${shipment.number})}"
+                 th:attr="aria-label=|${shipment.number} の納品書を出す|">納品書</a></td>
+          <td>
+            <form th:action="@{/shipments/{number}/cancel(number=${shipment.number})}" method="post">
+              <button type="submit" th:attr="aria-label=|${shipment.number} の出荷指示を取り消す|">取り消す</button>
+            </form>
+          </td>
         </tr>
       </tbody>
     </table>

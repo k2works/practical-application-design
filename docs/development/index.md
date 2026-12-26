@@ -24,6 +24,7 @@
 | IT2 | [Bolt 計画](iteration_plan-2.md)、[Bolt 7](bolt_7_plan.md)、[Bolt 8-1](bolt_8-1_plan.md)、[Bolt 8-2](bolt_8-2_plan.md)、[Bolt 11](bolt_11_plan.md)、[Bolt 9](bolt_9_plan.md)、[Bolt 10-1](bolt_10-1_plan.md)、[Bolt 12](bolt_12_plan.md)、[Bolt 13](bolt_13_plan.md)、[Bolt 10-2-1](bolt_10-2-1_plan.md)、[Bolt 10-2-2](bolt_10-2-2_plan.md)、[Bolt 10-2-3](bolt_10-2-3_plan.md)、[Bolt 10-2-4](bolt_10-2-4_plan.md)、[Bolt 14-1](bolt_14-1_plan.md)、[Bolt 14-2](bolt_14-2_plan.md)、[Bolt 23](bolt_23_plan.md)、[Bolt 22](bolt_22_plan.md) | — | — | 進行中 |
 * [IT3 Bolt 計画 - 出荷から進捗まで](iteration_plan-3.md) - IT3 の Bolt の順とデモ項目を定める
 * [Bolt 15 ステップ計画](bolt_15_plan.md) - 製品在庫の絞り込みと在庫一覧表
+* [Bolt 16 ステップ計画](bolt_16_plan.md) - 出荷のまとめ、取消、納品書
 
 ## 補足
 

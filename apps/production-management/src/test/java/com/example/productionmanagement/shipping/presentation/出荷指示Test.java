@@ -24,6 +24,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -197,6 +198,137 @@ class 出荷指示Test {
     }
 
     @Test
+    void 同じ納品先の明細は_一つの出荷にまとめ_納品書は一枚で出し直せる() throws Exception {
+        二行目を引き当てる();
+        assertThat(画面(指示の画面)).contains("name=\"others\"", 受注 + "/2");
+
+        まとめて指示する().andExpect(redirectedUrl(一覧));
+        String 番号 = 出荷番号();
+
+        assertThat(出荷()).hasSize(2);
+        assertThat(受注明細の状態()).containsExactly("出荷指示済", "出荷指示済");
+        assertThat(画面(一覧)).contains(番号, "/shipments/" + 番号 + "/delivery-note");
+        for (int 回 = 0; 回 < 2; 回++) {
+            assertThat(画面("/shipments/" + 番号 + "/delivery-note"))
+                    .contains("納品書", 番号, "卸売企業の倉庫", "製品 " + 目印, 受注 + " の 1 行目", 受注 + " の 2 行目",
+                            "2039-12-28", "id=\"print\"");
+        }
+    }
+
+    @Test
+    void まとめた出荷は_納品すると全部の明細が納品済になる() throws Exception {
+        二行目を引き当てる();
+        まとめて指示する();
+        String 番号 = 出荷番号();
+        jdbcTemplate.update("""
+                UPDATE "出荷データ" SET "出荷予定日" = CURRENT_DATE WHERE "出荷番号" = ?""", 番号);
+        String 今日 = LocalDate.now(ZoneId.of("Asia/Tokyo")).toString();
+
+        assertThat(画面("/deliveries/" + 番号)).contains(受注 + " の 1 行目", 受注 + " の 2 行目");
+        mvc.perform(post("/deliveries/" + 番号).with(csrf()).param("request", UUID.randomUUID().toString())
+                .param("shippedOn", 今日).param("deliveredOn", 今日)).andExpect(status().is3xxRedirection());
+
+        assertThat(受注明細の状態()).containsExactly("納品済", "納品済");
+        assertThat(在庫()).isEqualTo("0 0");
+        取り消す(番号).andExpect(flash().attribute("error", "納品した出荷は、取り消せません"));
+    }
+
+    @Test
+    void 取り消すと_明細は引当済に戻り_納品書は出せず_もう一度指示できる() throws Exception {
+        指示する("2039-12-26");
+        String 番号 = 出荷番号();
+
+        取り消す(番号).andExpect(redirectedUrl(一覧))
+                .andExpect(flash().attribute("message", 番号 + " の出荷指示を取り消しました。"));
+
+        assertThat(受注明細の状態()).containsExactly("引当済");
+        assertThat(在庫()).isEqualTo("100 100");
+        assertThat(監査ログ()).containsExactly("admin 確定 成功 " + 受注 + " の 1 行目 100 個",
+                "admin 取消 成功 " + 受注 + " の 1 行目の出荷指示を取り消し");
+        mvc.perform(get("/shipments/" + 番号 + "/delivery-note")).andExpect(status().isNotFound());
+        取り消す(番号).andExpect(flash().attribute("error", "この出荷は、すでに取り消しています"));
+        指示する("2039-12-26").andExpect(redirectedUrl(一覧));
+    }
+
+    @Test
+    void 一覧は納期と顧客で絞り込め_納期が近い未引当の明細を知らせる() throws Exception {
+        assertThat(画面(一覧 + "?from=2039-12-28&to=2039-12-28&customer=" + 目印)).contains(受注);
+        assertThat(画面(一覧 + "?from=2039-12-29")).doesNotContain(受注);
+        assertThat(画面(一覧 + "?customer=NOBODY")).doesNotContain(受注);
+
+        jdbcTemplate.update("""
+                UPDATE "受注明細データ" SET "ステータス" = '受注済', "納期" = CURRENT_DATE + 3 WHERE "受注番号" = ?""", 受注);
+
+        assertThat(画面(一覧)).contains("納期が近い未引当の受注明細", 受注);
+    }
+
+    private void 二行目を引き当てる() {
+        二行目の受注と在庫を足す();
+        二行目の引当を足す();
+    }
+
+    private void 二行目の受注と在庫を足す() {
+        String 二行目 = "LT2-" + 目印;
+        jdbcTemplate.update("""
+                INSERT INTO "受注明細データ" ("受注番号", "受注行番号", "取引先コード", "品目コード", "受注数量", "納期",
+                    "納品先番号", "ステータス", "作成者", "更新者")
+                SELECT "受注番号", 2, "取引先コード", "品目コード", 100, "納期", "納品先番号", '引当済', 'test', 'test'
+                FROM "受注明細データ" WHERE "受注番号" = ? AND "受注行番号" = 1""", 受注);
+        jdbcTemplate.update("""
+                INSERT INTO "作業指示データ" ("作業指示番号", "作業指示日", "品目コード", "作業指示数", "場所コード", "ステータス",
+                    "作成者", "更新者")
+                SELECT ?, "作業指示日", "品目コード", 100, "場所コード", "ステータス", 'test', 'test'
+                FROM "作業指示データ" WHERE "作業指示番号" = ?""", 二行目, "LT-" + 目印);
+        jdbcTemplate.update("""
+                INSERT INTO "工程検査データ" ("工程検査番号", "作業指示番号", "検査回", "工程コード", "品目コード", "検査日",
+                    "検査担当者コード", "検査数量", "合格数", "不合格数", "判定", "確定要求ID", "作成者", "更新者")
+                VALUES (?, ?, 1, 'FINISH', ?, '2039-02-09', ?, 100, 100, 0, '合格', gen_random_uuid(), 'test', 'test')""",
+                "IN2-" + 目印, 二行目, 目印, "WK-" + 目印);
+        jdbcTemplate.update("""
+                INSERT INTO "在庫情報" ("場所コード", "品目コード", "作業指示番号", "在庫開始日", "作成者", "更新者")
+                VALUES ('WH-PRODUCT', ?, ?, '2039-02-09', 'test', 'test')""", 目印, 二行目);
+    }
+
+    private void 二行目の引当を足す() {
+        String 二行目 = "LT2-" + 目印;
+        jdbcTemplate.update("""
+                INSERT INTO "受注引当データ" ("受注明細ID", "在庫ID", "引当数量", "引当契機", "引当要求ID", "作成者", "更新者")
+                SELECT m."ID", z."ID", 100, '検査時自動', gen_random_uuid(), 'test', 'test'
+                FROM "受注明細データ" m JOIN "在庫情報" z ON z."作業指示番号" = ?
+                WHERE m."受注番号" = ? AND m."受注行番号" = 2""", 二行目, 受注);
+        jdbcTemplate.update("""
+                INSERT INTO "在庫受払データ" ("在庫ID", "受払連番", "受払区分", "在庫増減数", "引当増減数", "受払日時",
+                    "工程検査番号", "作成者", "更新者")
+                SELECT "ID", 1, '検査入庫', 100, 0, now(), ?, 'test', 'test' FROM "在庫情報" WHERE "作業指示番号" = ?""",
+                "IN2-" + 目印, 二行目);
+        jdbcTemplate.update("""
+                INSERT INTO "在庫受払データ" ("在庫ID", "受払連番", "受払区分", "在庫増減数", "引当増減数", "受払日時",
+                    "受注引当ID", "作成者", "更新者")
+                SELECT z."ID", 2, '引当', 0, 100, now(), h."ID", 'test', 'test'
+                FROM "在庫情報" z JOIN "受注引当データ" h ON h."在庫ID" = z."ID" WHERE z."作業指示番号" = ?""", 二行目);
+    }
+
+    private ResultActions まとめて指示する() throws Exception {
+        return mvc.perform(post(指示の画面).with(csrf()).param("request", UUID.randomUUID().toString())
+                .param("shipDate", "2039-12-26").param("others", 受注 + "/2"));
+    }
+
+    private ResultActions 取り消す(String 番号) throws Exception {
+        return mvc.perform(post("/shipments/" + 番号 + "/cancel").with(csrf()));
+    }
+
+    private String 出荷番号() {
+        return jdbcTemplate.queryForObject("""
+                SELECT "出荷番号" FROM "出荷データ" WHERE "取引先コード" = ?""", String.class, 目印);
+    }
+
+    private List<String> 受注明細の状態() {
+        return jdbcTemplate.queryForList(
+                "SELECT CAST(\"ステータス\" AS VARCHAR) FROM \"受注明細データ\" WHERE \"受注番号\" = ? ORDER BY \"受注行番号\"",
+                String.class, 受注);
+    }
+
+    @Test
     @WithAnonymousUser
     void 未ログインでは開けない() throws Exception {
         mvc.perform(get(一覧)).andExpect(redirectedUrl("/login"));
@@ -206,7 +338,7 @@ class 出荷指示Test {
 
     private String 指示の結果() {
         try {
-            指示.指示する(番号(), new 指示の内容(LocalDate.of(2039, 12, 26), false, new 確定要求ID(UUID.randomUUID())));
+            指示.指示する(List.of(番号()), new 指示の内容(LocalDate.of(2039, 12, 26), false, new 確定要求ID(UUID.randomUUID())));
             return "指示した";
         } catch (登録済み 違反) {
             return 違反.getMessage();
@@ -243,7 +375,7 @@ class 出荷指示Test {
 
     private String 在庫() {
         return jdbcTemplate.queryForObject("""
-                SELECT concat_ws(' ', "在庫数量"::int, "引当済数"::int) FROM "在庫残高" WHERE "品目コード" = ?""",
+                SELECT concat_ws(' ', SUM("在庫数量")::int, SUM("引当済数")::int) FROM "在庫残高" WHERE "品目コード" = ?""",
                 String.class, 目印);
     }
 

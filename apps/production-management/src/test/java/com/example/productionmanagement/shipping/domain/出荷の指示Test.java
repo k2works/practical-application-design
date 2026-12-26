@@ -1,5 +1,6 @@
 package com.example.productionmanagement.shipping.domain;
 
+import com.example.productionmanagement.shared.登録済み;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -76,7 +77,9 @@ class 出荷の指示Test {
         引当の残り一覧 なし = new 引当の残り一覧(List.of());
         出荷の証 証 = new 出荷の証(new 出荷番号("SH-1"), 今日);
 
-        assertThatThrownBy(() -> 待ち.指示する(内容, なし, 証)).isInstanceOf(業務ルール違反.class)
+        出荷待ち一覧 一つ = まとめる(待ち);
+
+        assertThatThrownBy(() -> 一つ.指示する(内容, なし, 証)).isInstanceOf(業務ルール違反.class)
                 .hasMessage("出荷できる在庫が、引き当てられていません");
     }
 
@@ -85,18 +88,43 @@ class 出荷の指示Test {
         LocalDate 出荷日 = LocalDate.of(2027, 2, 25);
         出荷 出荷 = 指示する(出荷日, false);
 
-        assertThat(出荷.同じ指示である(番号, new 指示の内容(出荷日, true, 要求))).isTrue();
-        assertThat(出荷.同じ指示である(番号, new 指示の内容(出荷日.minusDays(1), false, 要求))).isFalse();
-        assertThat(出荷.同じ指示である(new 受注明細番号(番号.受注番号(), 2), new 指示の内容(出荷日, false, 要求))).isFalse();
+        assertThat(出荷.同じ指示である(List.of(番号), new 指示の内容(出荷日, true, 要求))).isTrue();
+        assertThat(出荷.同じ指示である(List.of(番号), new 指示の内容(出荷日.minusDays(1), false, 要求))).isFalse();
+        assertThat(出荷.同じ指示である(List.of(番号, new 受注明細番号(番号.受注番号(), 2)), new 指示の内容(出荷日, false, 要求))).isFalse();
+    }
+
+    @Test
+    void 納品先の違う明細は_一つの出荷にまとめられない() {
+        出荷待ち 相手 = new 出荷待ち(new 受注明細番号(番号.受注番号(), 2), 製品, 10, LocalDate.of(2027, 2, 26),
+                new 届け先("C001", 2, "卸売 A 社", "第二倉庫", 納品リードタイム.読む(1)));
+        出荷待ち一覧 二つ = new 出荷待ち一覧(List.of(出荷待ち(LocalDate.of(2027, 2, 26), 1), 相手));
+        指示の内容 内容 = new 指示の内容(今日, false, 要求);
+        出荷の証 証 = new 出荷の証(new 出荷番号("SH-1"), 今日);
+
+        assertThatThrownBy(() -> 二つ.指示する(内容, 二つのロット, 証)).isInstanceOf(業務ルール違反.class)
+                .hasMessage("一つの出荷にまとめられるのは、同じ納品先の明細だけです");
+    }
+
+    @Test
+    void 取り消せるのは_納品する前の出荷指示だけ() {
+        出荷 出荷 = 指示する(LocalDate.of(2027, 2, 25), false);
+        出荷 取消後 = 出荷.取り消す();
+
+        assertThat(取消後.状態()).isEqualTo(出荷状態.取消);
+        assertThatThrownBy(取消後::取り消す).isInstanceOf(登録済み.class);
+    }
+
+    private static 出荷待ち一覧 まとめる(出荷待ち 待ち) {
+        return new 出荷待ち一覧(List.of(待ち));
     }
 
     private static 出荷 指示する(LocalDate 出荷日, boolean 遅れを承知) {
-        return 出荷待ち(LocalDate.of(2027, 2, 26), 1).指示する(
+        return まとめる(出荷待ち(LocalDate.of(2027, 2, 26), 1)).指示する(
                 new 指示の内容(出荷日, 遅れを承知, 要求), 二つのロット, new 出荷の証(new 出荷番号("SH-202702-0001"), 今日));
     }
 
     private static 出荷待ち 出荷待ち(LocalDate 納期, Integer 日数) {
-        return new 出荷待ち(番号, 製品, 100, 納期, new 届け先("卸売 A 社", "倉庫", 納品リードタイム.読む(日数)));
+        return new 出荷待ち(番号, 製品, 100, 納期, new 届け先("C001", 1, "卸売 A 社", "倉庫", 納品リードタイム.読む(日数)));
     }
 
     private static 引当の残り 引当(String ロット, int 数) {

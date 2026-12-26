@@ -1,6 +1,6 @@
 package com.example.productionmanagement.shipping.application;
 
-import com.example.productionmanagement.sales.domain.受注リポジトリ;
+import java.util.List;
 import com.example.productionmanagement.sales.domain.受注明細;
 import com.example.productionmanagement.shared.業務ルール違反;
 import com.example.productionmanagement.shared.登録済み;
@@ -19,13 +19,13 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class 納品の登録 {
 
-    private final 受注リポジトリ 受注の保管庫;
+    private final 受注明細の確保 確保;
     private final 出荷リポジトリ 出荷の保管庫;
     private final 納品の記録 記録;
     private final Clock 時計;
 
-    public 納品の登録(受注リポジトリ 受注の保管庫, 出荷リポジトリ 出荷の保管庫, 納品の記録 記録, Clock 時計) {
-        this.受注の保管庫 = 受注の保管庫;
+    public 納品の登録(受注明細の確保 確保, 出荷リポジトリ 出荷の保管庫, 納品の記録 記録, Clock 時計) {
+        this.確保 = 確保;
         this.出荷の保管庫 = 出荷の保管庫;
         this.記録 = 記録;
         this.時計 = 時計;
@@ -35,7 +35,7 @@ public class 納品の登録 {
     @Transactional
     public 出荷 登録する(出荷番号 番号, 納品実績 実績) {
         出荷 対象 = 出荷の保管庫.読む(番号).orElseThrow(() -> new 業務ルール違反("出荷を選び直してください"));
-        受注明細 明細 = 受注の保管庫.押さえて読む(対象.受注明細()).orElseThrow();
+        List<受注明細> 明細 = 確保.押さえる(対象.受注明細().値());
         Optional<納品> 一度目 = 出荷の保管庫.要求の納品(実績.要求());
         if (一度目.isPresent()) {
             一度目.filter(new 納品(番号, 実績)::equals).orElseThrow(登録済み::違う内容);
@@ -45,7 +45,7 @@ public class 納品の登録 {
         出荷 出荷 = 出荷の保管庫.押さえて読む(番号).orElseThrow();
         納品 納品 = 出荷.納品する(実績, 今.toLocalDate());
         記録.残す(出荷, 納品, 今);
-        受注の保管庫.状態を保存する(明細.納品済にする());
+        確保.保存する(明細.stream().map(受注明細::納品済にする).toList());
         return 出荷;
     }
 }

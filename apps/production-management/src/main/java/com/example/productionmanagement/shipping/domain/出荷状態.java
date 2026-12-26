@@ -6,5 +6,6 @@ import org.jmolecules.ddd.annotation.ValueObject;
 @ValueObject
 public enum 出荷状態 {
     出荷指示,
-    納品済
+    納品済,
+    取消
 }

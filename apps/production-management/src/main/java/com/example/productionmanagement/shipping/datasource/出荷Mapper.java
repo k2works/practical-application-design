@@ -1,5 +1,6 @@
 package com.example.productionmanagement.shipping.datasource;
 
+import java.time.LocalDate;
 import com.example.productionmanagement.sales.domain.受注明細番号;
 import com.example.productionmanagement.shipping.domain.出荷;
 import com.example.productionmanagement.shipping.domain.出荷明細;
@@ -18,7 +19,7 @@ public interface 出荷Mapper {
 
     Optional<出荷待ちの行> 出荷待ちを読む(@Param("番号") 受注明細番号 番号);
 
-    void 出荷を登録する(@Param("出荷") 出荷 出荷, @Param("操作者") String 操作者);
+    void 出荷を登録する(@Param("出荷") 出荷 出荷, @Param("先頭") 受注明細番号 先頭, @Param("操作者") String 操作者);
 
     void 明細を登録する(@Param("番号") String 番号, @Param("明細") 出荷明細 明細, @Param("操作者") String 操作者);
 
@@ -37,7 +38,13 @@ public interface 出荷Mapper {
 
     List<出荷の状況の行> 納品待ちの一覧();
 
-    Optional<出荷の状況の行> 状況(@Param("番号") String 番号);
+    List<出荷の状況の行> 状況(@Param("番号") String 番号);
 
     List<出荷明細の行> 明細(@Param("番号") String 番号);
+
+    List<出荷待ちの行> 未引当の明細(@Param("上限") LocalDate 上限);
+
+    List<受注明細の行> 受注明細(@Param("番号") String 番号);
+
+    void 出荷を取り消す(@Param("番号") String 番号, @Param("操作者") String 操作者);
 }

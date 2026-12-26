@@ -34,12 +34,12 @@
         <tr th:each="shipment : ${shipments}">
           <td th:text="${shipment.number}"></td>
           <td th:text="${shipment.plannedOn}"></td>
-          <td th:text="|${shipment.line.order} の ${shipment.line.line} 行目|"></td>
-          <td th:text="${shipment.line.customer}"></td>
-          <td th:text="${shipment.line.destination}"></td>
-          <td th:text="${shipment.line.product}"></td>
-          <td th:text="${shipment.line.quantity}"></td>
-          <td th:text="${shipment.line.deliveryDate}"></td>
+          <td><div th:each="line : ${shipment.lines}" th:text="|${line.order} の ${line.line} 行目|"></div></td>
+          <td th:text="${shipment.lines[0].customer}"></td>
+          <td th:text="${shipment.lines[0].destination}"></td>
+          <td><div th:each="line : ${shipment.lines}" th:text="${line.product}"></div></td>
+          <td th:text="${shipment.total}"></td>
+          <td><div th:each="line : ${shipment.lines}" th:text="${line.deliveryDate}"></div></td>
           <td><a th:href="@{/deliveries/{number}(number=${shipment.number})}"
                  th:attr="aria-label=|${shipment.number} の納品を登録する|">登録する</a></td>
         </tr>

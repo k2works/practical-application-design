@@ -4,21 +4,28 @@
 
   <sql id="出荷待ち">
     SELECT m."受注番号", m."受注行番号", m."品目コード", CAST(m."受注数量" AS INTEGER) AS "受注数量", m."納期",
-           t."取引先名", n."納品先名", n."納品リードタイム日数"
+           m."取引先コード", m."納品先番号", t."取引先名", n."納品先名", n."納品リードタイム日数"
     FROM "受注明細データ" m
     JOIN "取引先マスタ" t ON t."取引先コード" = m."取引先コード"
     JOIN "納品先マスタ" n ON n."取引先コード" = m."取引先コード" AND n."納品先番号" = m."納品先番号"
-    WHERE m."ステータス" = '引当済'
   </sql>
 
   <select id="出荷待ちの一覧" resultType="com.example.productionmanagement.shipping.datasource.出荷待ちの行">
     <include refid="出荷待ち"/>
+    WHERE m."ステータス" = '引当済'
     ORDER BY m."納期", m."受注番号", m."受注行番号"
   </select>
 
   <select id="出荷待ちを読む" resultType="com.example.productionmanagement.shipping.datasource.出荷待ちの行">
     <include refid="出荷待ち"/>
+    WHERE m."ステータス" = '引当済'
     AND m."受注番号" = #{番号.受注番号.値} AND m."受注行番号" = #{番号.行番号}
+  </select>
+
+  <select id="未引当の明細" resultType="com.example.productionmanagement.shipping.datasource.出荷待ちの行">
+    <include refid="出荷待ち"/>
+    WHERE m."ステータス" IN ('受注済', '計画済') AND m."納期" &lt;= #{上限}
+    ORDER BY m."納期", m."受注番号", m."受注行番号"
   </select>
 
   <insert id="出荷を登録する">
@@ -26,7 +33,7 @@
     SELECT #{出荷.番号.値}, "取引先コード", "納品先番号", #{出荷.出荷予定日}, CAST(#{出荷.状態} AS "出荷ステータス"),
            #{出荷.要求.値,jdbcType=OTHER}, #{操作者}, #{操作者}
     FROM "受注明細データ"
-    WHERE "受注番号" = #{出荷.受注明細.受注番号.値} AND "受注行番号" = #{出荷.受注明細.行番号}
+    WHERE "受注番号" = #{先頭.受注番号.値} AND "受注行番号" = #{先頭.行番号}
   </insert>
 
   <insert id="明細を登録する">
@@ -38,12 +45,18 @@
   </insert>
 
   <sql id="出荷">
-    SELECT DISTINCT s."出荷番号", j."受注番号", j."受注行番号", s."出荷予定日",
-           CAST(s."指示要求ID" AS VARCHAR) AS "指示要求ID", CAST(s."ステータス" AS VARCHAR) AS "ステータス"
+    SELECT s."出荷番号", s."出荷予定日", CAST(s."指示要求ID" AS VARCHAR) AS "指示要求ID",
+           CAST(s."ステータス" AS VARCHAR) AS "ステータス"
     FROM "出荷データ" s
-    JOIN "出荷明細データ" m ON m."出荷番号" = s."出荷番号"
-    JOIN "受注明細データ" j ON j."ID" = m."受注明細ID"
   </sql>
+
+  <select id="受注明細" resultType="com.example.productionmanagement.shipping.datasource.受注明細の行">
+    SELECT DISTINCT j."受注番号", j."受注行番号"
+    FROM "出荷明細データ" m
+    JOIN "受注明細データ" j ON j."ID" = m."受注明細ID"
+    WHERE m."出荷番号" = #{番号}
+    ORDER BY j."受注番号", j."受注行番号"
+  </select>
 
   <!-- 送り直しと出荷は、行を押さえた後に読むので、前に読んだ結果を使い回さない。 -->
   <select id="指示の出荷" resultType="com.example.productionmanagement.shipping.datasource.出荷の行" flushCache="true" useCache="false">
@@ -75,6 +88,13 @@
     WHERE "出荷番号" = #{番号}
   </update>
 
+  <update id="出荷を取り消す">
+    UPDATE "出荷データ"
+    SET "ステータス" = '取消', "バージョン" = "バージョン" + 1,
+        "更新日時" = CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo', "更新者" = #{操作者}
+    WHERE "出荷番号" = #{番号}
+  </update>
+
   <select id="要求の納品" resultType="com.example.productionmanagement.shipping.datasource.納品の行" flushCache="true" useCache="false">
     SELECT "出荷番号", "出荷日", "納品日", CAST("納品要求ID" AS VARCHAR) AS "納品要求ID"
     FROM "出荷データ"
@@ -83,7 +103,8 @@
 
   <sql id="状況の列">
     SELECT s."出荷番号", s."出荷予定日", s."出荷日", s."納品日", j."受注番号", j."受注行番号", j."品目コード",
-           CAST(m."指示数量" AS INTEGER) AS "出荷数量", j."納期", t."取引先名", n."納品先名", n."納品リードタイム日数"
+           CAST(m."指示数量" AS INTEGER) AS "出荷数量", j."納期", CAST(s."ステータス" AS VARCHAR) AS "ステータス",
+           s."取引先コード", s."納品先番号", t."取引先名", n."納品先名", n."納品リードタイム日数"
     FROM "出荷データ" s
     JOIN (SELECT "出荷番号", "受注明細ID", SUM("指示数量") AS "指示数量"
           FROM "出荷明細データ" GROUP BY "出荷番号", "受注明細ID") m ON m."出荷番号" = s."出荷番号"
@@ -95,12 +116,13 @@
   <select id="納品待ちの一覧" resultType="com.example.productionmanagement.shipping.datasource.出荷の状況の行">
     <include refid="状況の列"/>
     WHERE s."ステータス" = '出荷指示'
-    ORDER BY s."出荷予定日", s."出荷番号"
+    ORDER BY s."出荷予定日", s."出荷番号", j."受注番号", j."受注行番号"
   </select>
 
   <select id="状況" resultType="com.example.productionmanagement.shipping.datasource.出荷の状況の行">
     <include refid="状況の列"/>
     WHERE s."出荷番号" = #{番号}
+    ORDER BY j."受注番号", j."受注行番号"
   </select>
 
   <select id="明細" resultType="com.example.productionmanagement.shipping.datasource.出荷明細の行">

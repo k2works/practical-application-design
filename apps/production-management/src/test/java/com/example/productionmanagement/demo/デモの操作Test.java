@@ -129,7 +129,7 @@ class デモの操作Test {
     void 引当済の受注に出荷を指示し_納品できる(
             @Autowired 出荷待ちの照会 待ち, @Autowired 出荷の指示 指示, @Autowired 出荷の照会 照会, @Autowired 納品の登録 納品) {
         assertThat(待ち.一覧().値()).hasSize(2).allSatisfy(受注 -> assertThat(
-                指示.指示する(受注.受注明細(), new 指示の内容(待ち.今日(), true, 要求()))).isNotNull());
+                指示.指示する(List.of(受注.受注明細()), new 指示の内容(待ち.今日(), true, 要求()))).isNotNull());
 
         assertThat(照会.納品待ち().値()).hasSize(3).allSatisfy(出荷 -> assertThat(
                 納品.登録する(出荷.番号(), new 納品実績(照会.今日(), 照会.今日(), 要求()))).isNotNull());

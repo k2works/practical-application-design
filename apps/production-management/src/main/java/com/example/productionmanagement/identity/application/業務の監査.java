@@ -44,6 +44,12 @@ public class 業務の監査 implements 監査の記録 {
                 new 入力されたログインID(操作者.ログインID()), 対象, LocalDateTime.now(時計), 備考));
     }
 
+    @Override
+    public void 取り消した(監査の対象 対象, String 備考) {
+        保存の後に書く(監査記録.取消に成功(
+                new 入力されたログインID(操作者.ログインID()), 対象, LocalDateTime.now(時計), 備考));
+    }
+
     /** 業務の保存がないので、すぐに書く。 */
     public void 拒否した(String 要求) {
         書く(監査記録.拒否(new 入力されたログインID(操作者.ログインID()), LocalDateTime.now(時計), 要求));

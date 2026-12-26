@@ -13,4 +13,6 @@ public interface 監査の記録 {
     void 確定した(監査の対象 対象, String 備考);
 
     void 訂正した(監査の対象 対象, String 備考);
+
+    void 取り消した(監査の対象 対象, String 備考);
 }

@@ -14,7 +14,7 @@ sources:
   - id: domain-model
     resource: /design/domain-model.md
     title: "ドメインモデル設計"
-generated: { by: claude-code/2.1.352, at: 2026-12-26T17:23:35Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-26T17:45:16Z }
 ---
 
 # Bolt 15 ステップ計画 - 製品在庫の照会
@@ -40,7 +40,7 @@ generated: { by: claude-code/2.1.352, at: 2026-12-26T17:23:35Z }
 
 - [x] 1. テスト
 - [x] 2. 絞り込みと一覧表
-- [-] 3. 検査、CI、デモ環境での確認、結果の記録
+- [x] 3. 検査、CI、デモ環境での確認、結果の記録
 
 ## 完了の判定
 
@@ -53,8 +53,8 @@ generated: { by: claude-code/2.1.352, at: 2026-12-26T17:23:35Z }
 | :--- | :--- |
 | `./gradlew check`、`e2eTest` | 成功。テスト 991 件と E2E 12 件 |
 | SonarQube | 指摘 0 件、カバレッジ 97.9% |
-| CI | push の後に記録する |
-| デモ環境 | 配備の後に記録する |
+| CI | 全ジョブが成功した |
+| デモ環境 | 配備し、ログイン画面が開くことを確かめた |
 
 ## AI の仮定
 

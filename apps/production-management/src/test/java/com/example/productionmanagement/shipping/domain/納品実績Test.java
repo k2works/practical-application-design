@@ -61,15 +61,15 @@ class 納品実績Test {
             """)
     void 納品日が納期を過ぎていれば_納期遅延になる(LocalDate 納品日, boolean 遅延) {
         出荷待ち 対象 = new 出荷待ち(受注明細, new 製品コード("PROD-0001"), 100, LocalDate.of(2027, 2, 26),
-                new 届け先("卸売 A 社", "倉庫", 納品リードタイム.読む(null)));
+                new 届け先("C001", 1, "卸売 A 社", "倉庫", 納品リードタイム.読む(null)));
 
-        出荷の状況 状況 = new 出荷の状況(番号, 対象, 今日, 納品日, 納品日);
+        出荷の状況 状況 = new 出荷の状況(番号, new 出荷待ち一覧(List.of(対象)), 今日, 納品日, 納品日, 出荷状態.出荷指示);
 
         assertThat(状況.納期に遅れた()).isEqualTo(遅延);
         assertThat(状況.納品した()).isEqualTo(納品日 != null);
     }
 
     private static 出荷 出荷(出荷状態 状態) {
-        return new 出荷(番号, 受注明細, 今日, 要求, new 出荷明細一覧(List.of()), 状態);
+        return new 出荷(番号, new 出荷する受注明細(List.of(受注明細)), 今日, 要求, new 出荷明細一覧(List.of()), 状態);
     }
 }

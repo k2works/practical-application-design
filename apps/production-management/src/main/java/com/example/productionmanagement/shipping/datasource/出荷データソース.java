@@ -1,5 +1,9 @@
 package com.example.productionmanagement.shipping.datasource;
 
+import com.example.productionmanagement.shipping.domain.出荷する受注明細;
+import java.util.stream.Collectors;
+import java.util.LinkedHashMap;
+import java.util.List;
 import com.example.productionmanagement.inventory.domain.在庫のロット;
 import com.example.productionmanagement.inventory.domain.在庫の鍵;
 import com.example.productionmanagement.inventory.domain.引当の残り;
@@ -66,7 +70,7 @@ public class 出荷データソース implements 出荷リポジトリ {
     public void 登録する(出荷 出荷) {
         String 登録者 = 操作者.ログインID();
         try {
-            mapper.出荷を登録する(出荷, 登録者);
+            mapper.出荷を登録する(出荷, 出荷.受注明細().値().get(0), 登録者);
         } catch (DuplicateKeyException 例外) {
             throw (登録済み) 登録済み.違う内容().initCause(例外);
         }
@@ -108,23 +112,41 @@ public class 出荷データソース implements 出荷リポジトリ {
 
     @Override
     public 出荷の状況一覧 納品待ちの一覧() {
-        return new 出荷の状況一覧(mapper.納品待ちの一覧().stream().map(出荷データソース::状況にする).toList());
+        return new 出荷の状況一覧(まとめる(mapper.納品待ちの一覧()));
     }
 
     @Override
     public Optional<出荷の状況> 状況(出荷番号 番号) {
-        return mapper.状況(番号.値()).map(出荷データソース::状況にする);
+        return まとめる(mapper.状況(番号.値())).stream().findFirst();
     }
 
-    private static 出荷の状況 状況にする(出荷の状況の行 行) {
-        return new 出荷の状況(new 出荷番号(行.出荷番号()), 出荷待ちにする(行.対象()), 行.出荷予定日(), 行.出荷日(), 行.納品日());
+    /** 行は受注明細ごとなので、出荷番号でまとめる。順は保つ。 */
+    private static List<出荷の状況> まとめる(List<出荷の状況の行> 行) {
+        return 行.stream()
+                .collect(Collectors.groupingBy(出荷の状況の行::出荷番号, LinkedHashMap::new, Collectors.toList()))
+                .values().stream()
+                .map(出荷データソース::状況にする)
+                .toList();
+    }
+
+    private static 出荷の状況 状況にする(List<出荷の状況の行> 行) {
+        出荷の状況の行 先頭 = 行.get(0);
+        出荷待ち一覧 対象 = new 出荷待ち一覧(行.stream().map(一行 -> 出荷待ちにする(一行.対象())).toList());
+        return new 出荷の状況(new 出荷番号(先頭.出荷番号()), 対象, 先頭.出荷予定日(), 先頭.出荷日(), 先頭.納品日(),
+                出荷状態.valueOf(先頭.ステータス()));
     }
 
     private 出荷 出荷にする(出荷の行 行) {
-        return new 出荷(new 出荷番号(行.出荷番号()), new 受注明細番号(new 受注番号(行.受注番号()), 行.受注行番号()),
+        return new 出荷(new 出荷番号(行.出荷番号()), 受注明細を読む(行.出荷番号()),
                 行.出荷予定日(), new 確定要求ID(UUID.fromString(行.指示要求ID())),
                 new 出荷明細一覧(mapper.明細(行.出荷番号()).stream().map(出荷データソース::明細にする).toList()),
                 出荷状態.valueOf(行.ステータス()));
+    }
+
+    private 出荷する受注明細 受注明細を読む(String 出荷番号) {
+        return new 出荷する受注明細(mapper.受注明細(出荷番号).stream()
+                .map(行 -> new 受注明細番号(new 受注番号(行.受注番号()), 行.受注行番号()))
+                .toList());
     }
 
     private static 出荷明細 明細にする(出荷明細の行 行) {
@@ -135,6 +157,16 @@ public class 出荷データソース implements 出荷リポジトリ {
     private static 出荷待ち 出荷待ちにする(出荷待ちの行 行) {
         return new 出荷待ち(new 受注明細番号(new 受注番号(行.受注番号()), 行.受注行番号()), new 製品コード(行.品目コード()),
                 行.受注数量(), 行.納期(),
-                new 届け先(行.取引先名(), 行.納品先名(), 納品リードタイム.読む(行.納品リードタイム日数())));
+                new 届け先(行.取引先コード(), 行.納品先番号(), 行.取引先名(), 行.納品先名(), 納品リードタイム.読む(行.納品リードタイム日数())));
+    }
+
+    @Override
+    public void 取消を記録する(出荷番号 番号) {
+        mapper.出荷を取り消す(番号.値(), 操作者.ログインID());
+    }
+
+    @Override
+    public 出荷待ち一覧 未引当の明細(LocalDate 納期の上限) {
+        return new 出荷待ち一覧(mapper.未引当の明細(納期の上限).stream().map(出荷データソース::出荷待ちにする).toList());
     }
 }
