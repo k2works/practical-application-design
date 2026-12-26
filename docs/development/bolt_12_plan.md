@@ -14,7 +14,7 @@ sources:
   - id: domain-model
     resource: /design/domain-model.md
     title: "ドメインモデル設計"
-generated: { by: claude-code/2.1.352, at: 2026-12-26T13:44:57Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-26T13:49:45Z }
 ---
 
 # Bolt 12 ステップ計画 - 実績入力の作り込み
@@ -53,8 +53,8 @@ generated: { by: claude-code/2.1.352, at: 2026-12-26T13:44:57Z }
 | :--- | :--- |
 | `./gradlew check`、`e2eTest` | 全テスト 965 件、E2E 12 件が成功 |
 | SonarQube | Quality Gate 合格。カバレッジ 99.0%、重複 0%、指摘 0 |
-| CI | push の後に記録する |
-| デモ環境 | 配備の後に記録する |
+| CI | 5 ジョブと文書サイトの公開がすべて成功 |
+| デモ環境 | 実績入力の画面で、予定の数、予定日、使用金型が出ることを確認した。多い数の確認はテストで確認した。データは変えていない |
 
 ## AI の仮定
 
