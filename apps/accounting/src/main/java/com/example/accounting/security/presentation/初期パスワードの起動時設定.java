@@ -11,6 +11,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
@@ -22,6 +24,8 @@ import org.springframework.stereotype.Component;
  * デモ環境のように入力を明示した環境では、渡された値も入力しておく。
  */
 @Component
+// ログインの画面に最初に入力しておく利用者を、ほかの用意より先に覚える。
+@Order(Ordered.HIGHEST_PRECEDENCE)
 public class 初期パスワードの起動時設定 implements ApplicationRunner {
 
     private static final Logger LOG = LoggerFactory.getLogger(初期パスワードの起動時設定.class);

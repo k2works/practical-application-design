@@ -10,6 +10,7 @@
   <main>
     <h1>勘定科目</h1>
     <p th:if="${message}" role="status" th:text="${message}"></p>
+    <p th:if="${error}" class="error" role="alert" th:text="${error}"></p>
 
     <th:block th:if="${#sets.contains(can, '勘定科目の保守')}">
     <h2>新しい科目</h2>
@@ -66,16 +67,22 @@
     <h2>登録済みの科目</h2>
     <table>
       <thead>
-        <tr><th>コード</th><th>名称</th><th>区分</th><th>費用の区分</th><th>種類</th><th class="number">表示順</th></tr>
+        <tr><th>コード</th><th>名称</th><th>区分</th><th>費用の区分</th><th>種類</th><th class="number">表示順</th><th>状態</th></tr>
       </thead>
       <tbody>
         <tr th:each="account : ${accounts}">
-          <td th:text="${account.code()}"></td>
+          <td>
+            <a th:if="${account.editable() and #sets.contains(can, '勘定科目の保守')}"
+               th:href="@{/accounts/{code}(code=${account.code()})}" th:text="${account.code()}"></a>
+            <span th:unless="${account.editable() and #sets.contains(can, '勘定科目の保守')}"
+                  th:text="${account.code()}"></span>
+          </td>
           <td th:text="${account.name()}"></td>
           <td th:text="${account.element()}"></td>
           <td th:text="${account.costCategory()}"></td>
           <td th:text="${account.level()}"></td>
           <td class="number" th:text="${account.displayOrder()}"></td>
+          <td th:text="${account.active()} ? '使う' : '無効'"></td>
         </tr>
       </tbody>
     </table>

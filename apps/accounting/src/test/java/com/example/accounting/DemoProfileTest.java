@@ -1,6 +1,14 @@
 package com.example.accounting;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
+
+import com.example.accounting.testsupport.画面の呼び出し;
 
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -9,6 +17,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.core.env.Environment;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.web.context.WebApplicationContext;
 
 /** 公開するデモ環境の安全な設定は、環境変数の打ち忘れに頼らず、プロファイルが持つ（ADR-011）。 */
 @SpringBootTest
@@ -17,6 +27,9 @@ class DemoProfileTest {
 
     @Autowired
     private Environment environment;
+
+    @Autowired
+    private WebApplicationContext context;
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
@@ -30,9 +43,28 @@ class DemoProfileTest {
     @Test
     void 初期パスワードを渡さなければ_作らずログインできないままにする() {
         List<String> ハッシュ = jdbcTemplate.queryForList(
-                "SELECT \"パスワードハッシュ\" FROM \"利用者マスタ\"", String.class);
+                "SELECT \"パスワードハッシュ\" FROM \"利用者マスタ\" WHERE \"ログインID\" IN ('keiri', 'sekinin')",
+                String.class);
 
-        assertThat(ハッシュ).isNotEmpty().containsOnly("!");
+        assertThat(ハッシュ).hasSize(2).containsOnly("!");
+    }
+
+    @Test
+    void 照会だけの税理士と社長を用意し_ログインの画面で選べる() throws Exception {
+        assertThat(jdbcTemplate.queryForList("""
+                SELECT CONCAT_WS('/', "ログインID", CAST("役割" AS VARCHAR), "初回設定済") FROM "利用者マスタ"
+                WHERE "ログインID" IN ('zeirishi', 'shacho') ORDER BY "ログインID\"""", String.class))
+                .containsExactly("shacho/社長/TRUE", "zeirishi/税理士/TRUE");
+        MockMvc mvc = 画面の呼び出し.用意する(context);
+
+        mvc.perform(get("/login")).andExpect(content().string(containsString("/login?as=zeirishi")))
+                .andExpect(content().string(containsString("/login?as=shacho")));
+        String 画面 = mvc.perform(get("/login").param("as", "zeirishi")).andReturn().getResponse()
+                .getContentAsString();
+        assertThat(画面).contains("value=\"zeirishi\"");
+        String パスワード = 画面.replaceAll("(?s).*name=\"password\" type=\"password\" value=\"([^\"]+)\".*", "$1");
+        mvc.perform(post("/login").with(csrf()).param("username", "zeirishi").param("password", パスワード))
+                .andExpect(redirectedUrl("/"));
     }
 
     @Test

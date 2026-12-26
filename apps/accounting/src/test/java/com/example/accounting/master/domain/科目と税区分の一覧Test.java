@@ -37,6 +37,6 @@ class 科目と税区分の一覧Test {
 
     private static 勘定科目 資産の科目(String コード, 集計区分 集計) {
         return new 勘定科目(new 勘定科目コード(コード), new 勘定科目名("科目" + コード),
-                new 科目の分類(取引要素区分.資産, Optional.empty()), 集計, new 表示順(1));
+                new 科目の分類(取引要素区分.資産, Optional.empty()), 集計, new 表示順(1), true);
     }
 }

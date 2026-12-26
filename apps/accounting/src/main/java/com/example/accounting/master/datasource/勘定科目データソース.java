@@ -4,6 +4,7 @@ import com.example.accounting.master.domain.勘定科目;
 import com.example.accounting.master.domain.勘定科目の一覧;
 import com.example.accounting.master.domain.勘定科目コードの重複;
 import com.example.accounting.master.domain.勘定科目リポジトリ;
+import com.example.accounting.master.domain.更新の競合;
 import com.example.accounting.master.domain.勘定科目名;
 import com.example.accounting.master.domain.科目の分類;
 import com.example.accounting.master.domain.表示順;
@@ -42,6 +43,19 @@ public class 勘定科目データソース implements 勘定科目リポジト�
         mapper.階層を足す(科目.コード().値(), 科目.パス(), 操作者.ログインID());
     }
 
+    @Override
+    public Optional<Integer> 版を読む(勘定科目コード コード) {
+        return Optional.ofNullable(mapper.版を読む(コード.値()));
+    }
+
+    @Override
+    public void 変更を残す(勘定科目 科目, int 版, 操作者 操作者) {
+        int 件数 = mapper.科目を変える(新しい勘定科目の行.科目から作る(科目, 操作者), 科目.有効(), 版);
+        if (件数 == 0) {
+            throw new 更新の競合();
+        }
+    }
+
     private static 勘定科目 科目にする(勘定科目の行 行) {
         return new 勘定科目(
                 new 勘定科目コード(行.勘定科目コード()),
@@ -50,6 +64,7 @@ public class 勘定科目データソース implements 勘定科目リポジト�
                         取引要素区分の値.業務の区分(行.取引要素区分()),
                         Optional.ofNullable(行.費用区分()).map(費用区分::valueOf)),
                 集計区分.valueOf(行.集計区分()),
-                new 表示順(行.表示順()));
+                new 表示順(行.表示順()),
+                行.有効());
     }
 }

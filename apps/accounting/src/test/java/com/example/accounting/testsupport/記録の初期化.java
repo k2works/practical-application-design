@@ -18,8 +18,10 @@ public final class 記録の初期化 {
             "DELETE FROM \"仕訳\"",
             "DELETE FROM \"会計期間マスタ\"",
             "DELETE FROM \"会計年度マスタ\"",
-            "DELETE FROM \"勘定科目構成マスタ\" WHERE \"勘定科目コード\" NOT LIKE '%0000'",
-            "DELETE FROM \"勘定科目マスタ\" WHERE \"勘定科目コード\" NOT LIKE '%0000'",
+            "DELETE FROM \"勘定科目構成マスタ\" WHERE \"勘定科目コード\" NOT LIKE '%0000'"
+                    + " AND \"勘定科目コード\" NOT IN ('91000', '92000', '93000')",
+            "DELETE FROM \"勘定科目マスタ\" WHERE \"勘定科目コード\" NOT LIKE '%0000'"
+                    + " AND \"勘定科目コード\" NOT IN ('91000', '92000', '93000')",
             "DELETE FROM \"採番履歴データ\"",
             "DELETE FROM \"利用者マスタ\" WHERE \"作成者\" NOT IN ('system', 'mihon')",
             "UPDATE \"利用者マスタ\" SET \"連続失敗回数\" = 0, \"ロック日時\" = NULL, \"停止日時\" = NULL,"

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{fragments/layout :: head}"></th:block>
+  <title>勘定科目の変更 - D 社 会計システム</title>
+</head>
+<body>
+  <header th:replace="~{fragments/layout :: header(${loginId})}"></header>
+  <main>
+    <h1>勘定科目の変更</h1>
+    <p th:text="|${account.code()}（${account.element()}）${account.active() ? '' : '無効'}|"></p>
+    <p th:if="${error}" class="error" role="alert" th:text="${error}"></p>
+    <th:block th:if="${account.editable()}">
+    <form th:action="@{/accounts/{code}(code=${account.code()})}" method="post" novalidate>
+      <input type="hidden" name="version" th:value="${form.version()}">
+      <div class="field">
+        <label for="name">名称</label>
+        <input id="name" name="name" maxlength="100" autocomplete="off" required th:value="${form.name()}">
+      </div>
+      <div class="field" th:if="${account.element() == '費用'}">
+        <label for="costCategory">費用の区分</label>
+        <select id="costCategory" name="costCategory">
+          <option th:each="value : ${costCategories}" th:value="${value.name()}" th:text="${value.name()}"
+                  th:selected="${value.name() == form.costCategory()}"></option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="displayOrder">表示順</label>
+        <input id="displayOrder" name="displayOrder" inputmode="numeric" autocomplete="off"
+               th:value="${form.displayOrder()}">
+      </div>
+      <button type="submit">更新</button>
+    </form>
+
+    <h2>この科目を使わないようにする</h2>
+    <p>無効にすると、仕訳の入力で選べなくなります。過去の仕訳と残高は残ります。元に戻す操作はありません。</p>
+    <form th:action="@{/accounts/{code}/deactivate(code=${account.code()})}" method="post">
+      <input type="hidden" name="version" th:value="${form.version()}">
+      <button type="submit">無効にする</button>
+    </form>
+    </th:block>
+    <p><a th:href="@{/accounts}">一覧へ戻る</a></p>
+  </main>
+</body>
+</html>

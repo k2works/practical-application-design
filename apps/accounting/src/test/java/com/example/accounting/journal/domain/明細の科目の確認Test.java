@@ -53,6 +53,6 @@ class 明細の科目の確認Test {
 
     private static 勘定科目 資産の科目(String コード, String 名称, 集計区分 集計) {
         return new 勘定科目(new 勘定科目コード(コード), new 勘定科目名(名称),
-                new 科目の分類(取引要素区分.資産, Optional.empty()), 集計, new 表示順(1));
+                new 科目の分類(取引要素区分.資産, Optional.empty()), 集計, new 表示順(1), true);
     }
 }

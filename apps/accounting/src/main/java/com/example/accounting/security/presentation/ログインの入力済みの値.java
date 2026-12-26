@@ -1,7 +1,8 @@
 package com.example.accounting.security.presentation;
 
 import java.util.Optional;
-import java.util.concurrent.atomic.AtomicReference;
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 import org.springframework.stereotype.Component;
 
 /**
@@ -11,14 +12,20 @@ import org.springframework.stereotype.Component;
 @Component
 public class ログインの入力済みの値 {
 
-    private final AtomicReference<値> 覚えた値 = new AtomicReference<>();
+    private final List<値> 覚えた値 = new CopyOnWriteArrayList<>();
 
     void 覚える(String loginId, String password) {
-        覚えた値.set(new 値(loginId, password));
+        覚えた値.add(new 値(loginId, password));
     }
 
-    Optional<値> 取り出す() {
-        return Optional.ofNullable(覚えた値.get());
+    /** 選んだ利用者の値。選んでいないか、覚えていなければ、最初に覚えた利用者の値。 */
+    Optional<値> 取り出す(String loginId) {
+        return 覚えた値.stream().filter(値 -> 値.loginId().equals(loginId)).findFirst()
+                .or(() -> 覚えた値.stream().findFirst());
+    }
+
+    List<String> 利用者の一覧() {
+        return 覚えた値.stream().map(値::loginId).toList();
     }
 
     /**

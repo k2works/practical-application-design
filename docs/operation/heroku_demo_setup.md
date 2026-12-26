@@ -24,7 +24,7 @@ sources:
 | Config Vars | `SPRING_PROFILES_ACTIVE`、`ACCOUNTING_INITIAL_PASSWORDS_KEIRI`、`ACCOUNTING_INITIAL_PASSWORDS_SEKININ`、`JAVA_TOOL_OPTIONS`、`DEMO_REVISION` |
 | 費用 | Eco の定額（アカウントの全 Eco dyno に共通）。稼働時間の枠も、ほかのデモ環境と共有する |
 
-利用者 ID は `keiri`（経理担当者）と `sekinin`（管理部門の責任者）です。
+利用者 ID は `keiri`（経理担当者）と `sekinin`（管理部門の責任者）です。照会だけの `zeirishi`（税理士）と `shacho`（社長）は起動時に作り、ログインの画面の「ほかの利用者で試す」から選びます（パスワードは起動のたびに変わります）。
 
 > **注意**：URL は誰でも開け、`keiri` の利用者 ID とパスワードはログインの画面に入力済みなので、誰でもログインして操作できます。本物の取引のデータを入れないでください。データは再起動（1 日 1 回以上、配備、スリープ）で初期状態に戻ります。
 

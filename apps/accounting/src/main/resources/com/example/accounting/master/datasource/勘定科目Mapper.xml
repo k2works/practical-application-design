@@ -2,16 +2,33 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.example.accounting.master.datasource.勘定科目Mapper">
 
-  <select id="すべての科目" resultType="com.example.accounting.master.datasource.勘定科目の行">
+  <sql id="科目">
     SELECT "勘定科目コード",
            "勘定科目名",
            CAST("取引要素区分" AS VARCHAR) AS "取引要素区分",
            CAST("集計区分" AS VARCHAR) AS "集計区分",
            CAST("費用区分" AS VARCHAR) AS "費用区分",
-           "表示順"
+           "表示順",
+           "有効"
     FROM "勘定科目マスタ"
+  </sql>
+
+  <select id="すべての科目" resultType="com.example.accounting.master.datasource.勘定科目の行">
+    <include refid="科目"/>
     ORDER BY "表示順", "勘定科目コード"
   </select>
+
+  <select id="版を読む" resultType="java.lang.Integer">
+    SELECT "バージョン" FROM "勘定科目マスタ" WHERE "勘定科目コード" = #{code}
+  </select>
+
+  <update id="科目を変える">
+    UPDATE "勘定科目マスタ"
+    SET "勘定科目名" = #{row.name}, "勘定科目略名" = #{row.shortName},
+        "費用区分" = CAST(#{row.costCategory,jdbcType=VARCHAR} AS "費用区分"), "表示順" = #{row.displayOrder},
+        "有効" = #{valid}, "更新日時" = CURRENT_TIMESTAMP, "更新者" = #{row.operator}, "バージョン" = "バージョン" + 1
+    WHERE "勘定科目コード" = #{row.code} AND "バージョン" = #{version}
+  </update>
 
   <insert id="科目を足す">
     INSERT INTO "勘定科目マスタ" (
