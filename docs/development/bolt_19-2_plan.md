@@ -11,7 +11,7 @@ sources:
   - id: architecture-infrastructure
     resource: /design/architecture_infrastructure.md
     title: "インフラストラクチャアーキテクチャ"
-generated: { by: claude-code/2.1.352, at: 2026-12-26T05:33:39Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-26T05:39:14Z }
 ---
 
 # Bolt 19-2 ステップ計画 - コンテナと移行用タスク
@@ -53,7 +53,7 @@ generated: { by: claude-code/2.1.352, at: 2026-12-26T05:33:39Z }
 
 - [x] 1. 移行用タスクのテストと実装
 - [x] 2. イメージと、使い捨ての DB で通しに確かめる手順
-- [-] 3. CI への追加、検査、結果の記録
+- [x] 3. CI への追加、検査、結果の記録
 
 ## 完了の判定
 
@@ -69,7 +69,7 @@ generated: { by: claude-code/2.1.352, at: 2026-12-26T05:33:39Z }
 | イメージの通しの確認 | 手元で成功。空の DB に 18 個の移行を適用し、読み取り専用のファイルシステムと、root でない利用者で起動した |
 | `./gradlew check`、`e2eTest` | 成功（736 件と 11 件）。初めは SpotBugs がテストコードの 4 件を指摘したので、書き方を直した |
 | SonarQube | Bug、Vulnerability、Code Smell は 0 件。カバレッジは 99.1%、重複は 0%、Quality Gate は合格 |
-| CI | push の後に記録する |
+| CI | [5 つのジョブがすべて成功](https://github.com/k2works/practical-application-design/actions/runs/51903587269) |
 
 ## AI の仮定
 
