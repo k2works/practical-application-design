@@ -14,7 +14,7 @@ sources:
   - id: domain-model
     resource: /design/domain-model.md
     title: "ドメインモデル設計"
-generated: { by: claude-code/2.1.352, at: 2026-12-26T13:25:04Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-26T13:30:26Z }
 ---
 
 # Bolt 10-1 ステップ計画 - 過去の版の参照
@@ -50,8 +50,8 @@ generated: { by: claude-code/2.1.352, at: 2026-12-26T13:25:04Z }
 | :--- | :--- |
 | `./gradlew check`、`e2eTest` | 全テスト 964 件、E2E 12 件が成功 |
 | SonarQube | Quality Gate 合格。カバレッジ 99.0%、重複 0%、指摘 0 |
-| CI | push の後に記録する |
-| デモ環境 | 配備の後に記録する |
+| CI | 5 ジョブと文書サイトの公開がすべて成功 |
+| デモ環境 | 2026-12-28 の週の第 1 版が、確定した日時と人、設備、予定日、段取順とともに表示されることを確認した。データは変えていない |
 
 ## AI の仮定
 
