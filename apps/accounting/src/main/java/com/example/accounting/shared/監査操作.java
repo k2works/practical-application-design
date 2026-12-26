@@ -10,5 +10,8 @@ import org.jmolecules.ddd.annotation.ValueObject;
 public enum 監査操作 {
     登録,
     変更,
-    確定
+    確定,
+    ログイン成功,
+    ログイン失敗,
+    拒否
 }

@@ -2,11 +2,28 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.example.accounting.security.datasource.利用者Mapper">
 
-  <select id="利用者を探す" resultType="com.example.accounting.security.datasource.利用者の行">
-    SELECT "ログインID", "パスワードハッシュ", CAST("利用者状態" AS VARCHAR) AS "利用者状態"
+  <sql id="利用者">
+    SELECT "ログインID", "パスワードハッシュ", CAST("利用者状態" AS VARCHAR) AS "利用者状態",
+           "連続失敗回数", "ロック日時", CAST("役割" AS VARCHAR) AS "役割"
     FROM "利用者マスタ"
     WHERE "ログインID" = #{loginId}
+  </sql>
+
+  <select id="利用者を探す" resultType="com.example.accounting.security.datasource.利用者の行">
+    <include refid="利用者"/>
   </select>
+
+  <select id="変えるために探す" resultType="com.example.accounting.security.datasource.利用者の行">
+    <include refid="利用者"/>
+    FOR UPDATE
+  </select>
+
+  <!-- 利用者の設定は変えないので、バージョンと更新日時は変えない。責任者の編集と衝突させないため。 -->
+  <update id="ログインの失敗を更新する">
+    UPDATE "利用者マスタ"
+    SET "連続失敗回数" = #{count}, "ロック日時" = #{lockedAt,jdbcType=TIMESTAMP}
+    WHERE "ログインID" = #{loginId}
+  </update>
 
   <!-- ! は未設定を表す（移行の初期データ）。 -->
   <select id="パスワード未設定のログインID" resultType="string">

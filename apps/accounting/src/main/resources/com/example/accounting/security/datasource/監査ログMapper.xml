@@ -27,11 +27,12 @@
 
   <insert id="監査を足す">
     INSERT INTO "監査ログデータ" (
-      "利用者ID", "ログインID", "操作", "結果", "対象テーブル", "対象キー", "変更ログID", "操作日時",
+      "利用者ID", "ログインID", "操作", "結果", "対象テーブル", "対象キー", "変更ログID", "操作日時", "備考",
       "作成日時", "作成者", "更新日時", "更新者")
     VALUES (
       (SELECT "利用者ID" FROM "利用者マスタ" WHERE "ログインID" = #{loginId}),
-      #{loginId}, CAST(#{operation} AS "監査操作"), CAST('成功' AS "結果"), #{table}, #{key},
-      #{changeId,jdbcType=INTEGER}, #{at}, #{at}, #{loginId}, #{at}, #{loginId})
+      #{loginId}, CAST(#{operation} AS "監査操作"), CAST(#{result} AS "結果"),
+      #{table,jdbcType=VARCHAR}, #{key,jdbcType=VARCHAR},
+      #{changeId,jdbcType=INTEGER}, #{at}, #{note,jdbcType=VARCHAR}, #{at}, #{loginId}, #{at}, #{loginId})
   </insert>
 </mapper>

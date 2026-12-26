@@ -4,6 +4,8 @@ import com.example.accounting.master.application.勘定科目の登録;
 import com.example.accounting.master.domain.勘定科目;
 import com.example.accounting.master.domain.取引要素区分;
 import com.example.accounting.master.domain.費用区分;
+import com.example.accounting.shared.必要な操作;
+import com.example.accounting.shared.操作;
 import com.example.accounting.shared.操作者;
 import java.security.Principal;
 import java.util.Optional;
@@ -26,12 +28,14 @@ public class 勘定科目画面 {
         this.登録 = 登録;
     }
 
+    @必要な操作(操作.勘定科目の照会)
     @GetMapping("/accounts")
     ModelAndView 表示する(Principal principal) {
         return 画面(勘定科目の入力.空の入力(), new 入力の誤り(), principal);
     }
 
     /** 誤りがあれば、入力を残したまま同じ画面に理由を示す。 */
+    @必要な操作(操作.勘定科目の保守)
     @PostMapping("/accounts")
     ModelAndView 登録する(勘定科目の入力 入力, Principal principal, RedirectAttributes redirect) {
         入力の誤り 誤り = new 入力の誤り();

@@ -46,6 +46,7 @@ public class デモデータの登録 implements ApplicationRunner {
 
     private static final Logger LOG = LoggerFactory.getLogger(デモデータの登録.class);
     private static final 操作者 経理担当者 = new 操作者("keiri");
+    private static final 操作者 責任者 = new 操作者("sekinin");
 
     private final 勘定科目の登録 科目の登録;
     private final 会計年度の作成 年度の作成;
@@ -64,8 +65,8 @@ public class デモデータの登録 implements ApplicationRunner {
     public void run(ApplicationArguments args) {
         List<デモの業務データ.科目> 科目 = デモの業務データ.科目の一覧();
         科目.forEach(this::科目を登録する);
-        年度の作成.作る(デモの業務データ.最初の年度の開始日, 経理担当者);
-        年度の作成.作る(デモの業務データ.次の年度の開始日, 経理担当者);
+        年度の作成.作る(デモの業務データ.最初の年度の開始日, 責任者);
+        年度の作成.作る(デモの業務データ.次の年度の開始日, 責任者);
         List<デモの業務データ.取引> 取引 = デモの業務データ.取引の一覧();
         IntStream.range(0, 取引.size()).forEach(番号 -> 記帳する(番号 + 1, 取引.get(番号)));
         if (LOG.isInfoEnabled()) {

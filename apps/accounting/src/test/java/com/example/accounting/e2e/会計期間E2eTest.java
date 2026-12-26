@@ -26,7 +26,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 
-/** 経理の PC とタブレットの寸法で、会計年度と 12 期間を作れる。 */
+/** 責任者が、PC とタブレットの寸法で、会計年度と 12 期間を作れる。 */
 @Tag("e2e")
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("dev")
@@ -42,7 +42,7 @@ class 会計期間E2eTest {
 
     @DynamicPropertySource
     static void initialPassword(DynamicPropertyRegistry registry) {
-        registry.add("accounting.initial-passwords.keiri", () -> PASSWORD);
+        registry.add("accounting.initial-passwords.sekinin", () -> PASSWORD);
     }
 
     static Stream<Arguments> 端末() {
@@ -63,7 +63,7 @@ class 会計期間E2eTest {
                 Browser browser = browserType.apply(playwright).launch();
                 Page page = browser.newPage(new Browser.NewPageOptions().setViewportSize(width, height))) {
             page.navigate("http://localhost:" + port + "/login");
-            page.getByLabel("利用者 ID").fill("keiri");
+            page.getByLabel("利用者 ID").fill("sekinin");
             page.getByLabel("パスワード").fill(PASSWORD);
             ボタンを押す(page, "ログイン");
             page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("会計期間")).click();

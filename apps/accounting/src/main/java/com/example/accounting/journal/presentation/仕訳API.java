@@ -4,6 +4,8 @@ import com.example.accounting.journal.application.下書きの保存;
 import com.example.accounting.journal.application.仕訳の確定;
 import com.example.accounting.journal.application.保存の結果;
 import com.example.accounting.journal.domain.仕訳ID;
+import com.example.accounting.shared.必要な操作;
+import com.example.accounting.shared.操作;
 import com.example.accounting.shared.操作者;
 import java.security.Principal;
 import org.springframework.http.HttpStatus;
@@ -28,6 +30,7 @@ public class 仕訳API {
     }
 
     /** 新しく保存したら 201、再送で保存済みの仕訳を返すときは 200。再送の前に確定していれば、確定の状態で返す。 */
+    @必要な操作(操作.仕訳の記帳)
     @PostMapping("/api/v1/journals")
     ResponseEntity<下書きの応答> 下書きを保存する(@RequestBody 下書きの入力 入力, Principal principal) {
         保存の結果 結果 = 保存.保存する(入力.要求(), 入力.内容にする(), new 操作者(principal.getName()));
@@ -37,6 +40,7 @@ public class 仕訳API {
     }
 
     /** 同じ要求の再送にも、最初と同じ応答を返す。 */
+    @必要な操作(操作.仕訳の記帳)
     @PostMapping("/api/v1/journals/{id}/confirm")
     確定の応答 確定する(@PathVariable("id") int id, @RequestBody 確定の入力 入力, Principal principal) {
         return 確定の応答.仕訳から作る(

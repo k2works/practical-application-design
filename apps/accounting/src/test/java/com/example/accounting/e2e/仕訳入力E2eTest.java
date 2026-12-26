@@ -80,6 +80,7 @@ class 仕訳入力E2eTest {
 
     @AfterEach
     void 記録を戻す() {
+        役割を変える("経理担当者");
         記録の初期化.戻す(jdbcTemplate);
     }
 
@@ -267,10 +268,34 @@ class 仕訳入力E2eTest {
                     new Page.GetByRoleOptions().setName("別のタブでログイン")).click());
             new 仕訳入力の操作(port, PASSWORD).ログインする(別のタブ);
             assertThat(別のタブ.getByLabel("起票日")).isVisible();
+            assertThat(page.getByLabel("起票日")).hasValue("2027-04-10");
+            assertThat(件数("仕訳")).as("自動では保存しない").isZero();
             ボタン(page, 保存).click();
             assertThat(page.getByText("下書きを保存しました")).isVisible();
             assertThat(件数("仕訳")).isEqualTo(1);
         });
+    }
+
+    /** 入力の途中で役割が変わると、ログインし直しても保存できない。理由を分けて示す。 */
+    @Test
+    void 権限がないときは_ログイン切れと分けて示し入力を残す() {
+        PCで開いて(page -> {
+            見出しを入れる(page, "2027-04-10");
+            行を入れる(page, 1, "借方", "11410", "100", "99");
+            役割を変える("税理士");
+            ボタン(page, 保存).click();
+            assertThat(page.getByRole(AriaRole.ALERT)).containsText("この操作を行う権限がありません。");
+            assertThat(page.getByLabel("起票日")).hasValue("2027-04-10");
+
+            page.navigate("http://localhost:" + port + "/accounts");
+            assertThat(page.getByRole(AriaRole.HEADING)).hasText("この操作を行う権限がありません");
+            assertThat(page.getByRole(AriaRole.NAVIGATION).getByRole(AriaRole.LINK)).hasText(new String[] {"試算表"});
+        });
+        assertThat(件数("仕訳")).isZero();
+    }
+
+    private void 役割を変える(String 役割) {
+        jdbcTemplate.update("UPDATE \"利用者マスタ\" SET \"役割\" = ? WHERE \"ログインID\" = 'keiri'", 役割);
     }
 
     @Test

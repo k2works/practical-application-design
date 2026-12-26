@@ -173,7 +173,7 @@ final class ArchitectureRules {
     static ArchRule ドメインの型は役割を注釈で表す(String base) {
         return classes()
                 .that().resideInAnyPackage(base + ".*.domain..", base + ".shared..")
-                .and().areTopLevelClasses()
+                .and().areTopLevelClasses().and().areNotAnnotations()
                 .and().areNotAssignableTo(Throwable.class)
                 .and().doNotHaveSimpleName("package-info")
                 .should().beAnnotatedWith(AggregateRoot.class)

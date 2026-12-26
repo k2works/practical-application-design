@@ -3,6 +3,7 @@ package com.example.accounting.steps;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.example.accounting.testsupport.記録の初期化;
+import com.example.accounting.testsupport.進められる時計;
 import io.cucumber.java.After;
 import io.cucumber.java.Before;
 import io.cucumber.java.ja.かつ;

@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.example.accounting.security.domain.パスワードハッシュ;
 import com.example.accounting.security.domain.ログインID;
 import com.example.accounting.security.domain.ログインIDの一覧;
+import com.example.accounting.security.domain.ログインの失敗;
 import com.example.accounting.security.domain.初期パスワード;
 import com.example.accounting.security.domain.利用者;
 import com.example.accounting.security.domain.利用者リポジトリ;
@@ -25,6 +26,16 @@ class 初期パスワードの設定Test {
         @Override
         public Optional<利用者> 利用者を探す(ログインID ログインID) {
             return Optional.empty();
+        }
+
+        @Override
+        public Optional<利用者> 変えるために探す(ログインID ログインID) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public void ログインの失敗を残す(ログインID ログインID, ログインの失敗 失敗) {
+            throw new UnsupportedOperationException();
         }
 
         @Override

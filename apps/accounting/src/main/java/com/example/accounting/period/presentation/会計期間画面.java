@@ -2,6 +2,8 @@ package com.example.accounting.period.presentation;
 
 import com.example.accounting.period.application.会計年度の作成;
 import com.example.accounting.period.domain.会計年度;
+import com.example.accounting.shared.必要な操作;
+import com.example.accounting.shared.操作;
 import com.example.accounting.shared.操作者;
 import com.example.accounting.shared.業務ルール違反;
 import com.example.accounting.shared.決算期;
@@ -31,12 +33,14 @@ public class 会計期間画面 {
         this.作成 = 作成;
     }
 
+    @必要な操作(操作.会計期間の照会)
     @GetMapping("/fiscal-periods")
     ModelAndView 表示する(Principal principal) {
         return 画面("", principal);
     }
 
     /** 誤りがあれば、入力を残したまま同じ画面に理由を示す。 */
+    @必要な操作(操作.会計年度の作成)
     @PostMapping("/fiscal-periods")
     ModelAndView 作成する(@RequestParam("startDate") String 開始日, Principal principal, RedirectAttributes redirect) {
         try {

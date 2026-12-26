@@ -1,4 +1,4 @@
-package com.example.accounting.steps;
+package com.example.accounting.testsupport;
 
 import java.time.Clock;
 import java.time.Duration;
@@ -6,21 +6,21 @@ import java.time.Instant;
 import java.time.ZoneId;
 
 /** 「15 分が過ぎると」を待たずに確かめるための時計。進めた分だけ、今の時刻より先を指す。 */
-final class 進められる時計 extends Clock {
+public final class 進められる時計 extends Clock {
 
     private final Clock 元;
     private Duration 進み = Duration.ZERO;
 
-    進められる時計(Clock 元) {
+    public 進められる時計(Clock 元) {
         super();
         this.元 = 元;
     }
 
-    void 進める(Duration 長さ) {
+    public void 進める(Duration 長さ) {
         進み = 進み.plus(長さ);
     }
 
-    void 戻す() {
+    public void 戻す() {
         進み = Duration.ZERO;
     }
 

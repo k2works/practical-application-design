@@ -165,6 +165,7 @@ class 仕訳の確定E2eTest {
                     new Page.GetByRoleOptions().setName("別のタブでログイン")).click());
             new 仕訳入力の操作(port, PASSWORD).ログインする(別のタブ);
             assertThat(別のタブ.getByLabel("起票日")).isVisible();
+            assertThat(page.getByText(確定の表示)).not().isVisible();
             ボタン(page, 確定する).click();
             assertThat(page.getByText(確定の表示)).isVisible();
             一件だけ確定した();

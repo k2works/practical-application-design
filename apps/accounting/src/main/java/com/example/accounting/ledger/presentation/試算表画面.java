@@ -3,6 +3,8 @@ package com.example.accounting.ledger.presentation;
 import com.example.accounting.ledger.application.試算表の照会;
 import com.example.accounting.ledger.domain.照会する期間;
 import com.example.accounting.period.domain.会計期間の一覧;
+import com.example.accounting.shared.必要な操作;
+import com.example.accounting.shared.操作;
 import com.example.accounting.shared.業務ルール違反;
 import java.security.Principal;
 import java.time.Clock;
@@ -30,6 +32,7 @@ public class 試算表画面 {
     }
 
     /** 期間を指定しなければ、今日に近い月を示す。 */
+    @必要な操作(操作.試算表の照会)
     @GetMapping("/trial-balance")
     ModelAndView 表示する(
             @RequestParam(name = "from", defaultValue = "") String 開始日,

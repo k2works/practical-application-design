@@ -85,10 +85,10 @@ class 会計期間画面Test {
     }
 
     private ResultActions 画面を開く() throws Exception {
-        return mvc.perform(get("/fiscal-periods").with(user("keiri"))).andExpect(status().isOk());
+        return mvc.perform(get("/fiscal-periods").with(user("sekinin"))).andExpect(status().isOk());
     }
 
     private ResultActions 作る(String 開始日) throws Exception {
-        return mvc.perform(post("/fiscal-periods").with(user("keiri")).with(csrf()).param("startDate", 開始日));
+        return mvc.perform(post("/fiscal-periods").with(user("sekinin")).with(csrf()).param("startDate", 開始日));
     }
 }

@@ -1,5 +1,6 @@
 package com.example.accounting.steps;
 
+import com.example.accounting.testsupport.進められる時計;
 import io.cucumber.spring.CucumberContextConfiguration;
 import java.time.Clock;
 import java.time.ZoneId;

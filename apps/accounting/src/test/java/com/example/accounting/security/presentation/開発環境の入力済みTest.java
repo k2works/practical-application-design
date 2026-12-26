@@ -6,11 +6,14 @@ import static org.springframework.security.test.web.servlet.response.SecurityMoc
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
 import com.example.accounting.testsupport.画面の呼び出し;
+import com.example.accounting.testsupport.記録の初期化;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.web.context.WebApplicationContext;
 
@@ -21,6 +24,14 @@ class 開発環境の入力済みTest {
 
     @Autowired
     private WebApplicationContext context;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
+    @AfterEach
+    void 記録を戻す() {
+        記録の初期化.戻す(jdbcTemplate);
+    }
 
     @Test
     void 入力済みの値のままログインできる() throws Exception {

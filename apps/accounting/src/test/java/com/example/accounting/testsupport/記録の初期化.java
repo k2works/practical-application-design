@@ -20,7 +20,8 @@ public final class 記録の初期化 {
             "DELETE FROM \"会計年度マスタ\"",
             "DELETE FROM \"勘定科目構成マスタ\" WHERE \"勘定科目コード\" NOT LIKE '%0000'",
             "DELETE FROM \"勘定科目マスタ\" WHERE \"勘定科目コード\" NOT LIKE '%0000'",
-            "DELETE FROM \"採番履歴データ\"");
+            "DELETE FROM \"採番履歴データ\"",
+            "UPDATE \"利用者マスタ\" SET \"連続失敗回数\" = 0, \"ロック日時\" = NULL");
 
     private 記録の初期化() {
     }

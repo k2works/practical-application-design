@@ -3,9 +3,11 @@ package com.example.accounting.security.datasource;
 import com.example.accounting.security.domain.パスワードハッシュ;
 import com.example.accounting.security.domain.ログインID;
 import com.example.accounting.security.domain.ログインIDの一覧;
+import com.example.accounting.security.domain.ログインの失敗;
 import com.example.accounting.security.domain.利用者;
 import com.example.accounting.security.domain.利用者リポジトリ;
 import com.example.accounting.security.domain.利用者状態;
+import com.example.accounting.security.domain.役割;
 import java.util.Optional;
 import org.springframework.stereotype.Repository;
 
@@ -23,11 +25,26 @@ public class 利用者データソース implements 利用者リポジトリ {
 
     @Override
     public Optional<利用者> 利用者を探す(ログインID ログインID) {
-        return Optional.ofNullable(mapper.利用者を探す(ログインID.値()))
-                .map(行 -> new 利用者(
-                        new ログインID(行.ログインID()),
-                        new パスワードハッシュ(行.パスワードハッシュ()),
-                        利用者状態.valueOf(行.利用者状態())));
+        return Optional.ofNullable(mapper.利用者を探す(ログインID.値())).map(利用者データソース::利用者にする);
+    }
+
+    @Override
+    public Optional<利用者> 変えるために探す(ログインID ログインID) {
+        return Optional.ofNullable(mapper.変えるために探す(ログインID.値())).map(利用者データソース::利用者にする);
+    }
+
+    @Override
+    public void ログインの失敗を残す(ログインID ログインID, ログインの失敗 失敗) {
+        mapper.ログインの失敗を更新する(ログインID.値(), 失敗.回数(), 失敗.ロック日時().orElse(null));
+    }
+
+    private static 利用者 利用者にする(利用者の行 行) {
+        return new 利用者(
+                new ログインID(行.ログインID()),
+                new パスワードハッシュ(行.パスワードハッシュ()),
+                利用者状態.valueOf(行.利用者状態()),
+                new ログインの失敗(行.連続失敗回数(), Optional.ofNullable(行.ロック日時())),
+                役割.名称から(行.役割()));
     }
 
     @Override

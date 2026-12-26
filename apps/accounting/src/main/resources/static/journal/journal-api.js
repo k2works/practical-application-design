@@ -24,7 +24,9 @@ const renewToken = async () => {
   return true;
 };
 
-const needsLogin = (response) => response.status === 401 || response.status === 403;
+/** 本文のある 403 は、権限がないことを示す。ログインし直しても変わらないので、理由として扱う。 */
+const needsLogin = (response) => response.status === 401
+  || (response.status === 403 && !response.headers.get('Content-Type')?.startsWith('application/problem+json'));
 
 /** 応答の種類は、done（journal つき）、rejected（problem つき）、login、unknown（届いたか分からない）。 */
 const send = async (path, body) => {

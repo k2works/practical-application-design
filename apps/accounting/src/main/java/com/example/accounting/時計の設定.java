@@ -12,8 +12,10 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class 時計の設定 {
 
+    static final ZoneId 日本 = ZoneId.of("Asia/Tokyo");
+
     @Bean
     Clock clock() {
-        return Clock.system(ZoneId.of("Asia/Tokyo"));
+        return Clock.system(日本);
     }
 }
