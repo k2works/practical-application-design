@@ -19,6 +19,11 @@ public record 役割の集まり(Set<役割> 値) {
         return 値.size() == 1 && 現場.containsAll(値);
     }
 
+    /** 兼務の利用者は、どれかの役割で許されれば使える。 */
+    public boolean できる(操作 操作) {
+        return 値.stream().anyMatch(操作::許す);
+    }
+
     /** 画面に並べる順につなぐ。 */
     public String 表示() {
         return 値.stream().sorted().map(Enum::name).collect(Collectors.joining("、"));

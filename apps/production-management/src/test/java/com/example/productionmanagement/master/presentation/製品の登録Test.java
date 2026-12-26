@@ -31,7 +31,7 @@ import org.springframework.test.web.servlet.ResultActions;
 /** 製品を登録し、一覧で確かめる（US-01、S-15）。 */
 @SpringBootTest
 @AutoConfigureMockMvc
-@WithMockUser("admin")
+@WithMockUser(username = "admin", roles = "生産管理課")
 class 製品の登録Test {
 
     private static final String 一覧 = "/masters/products";

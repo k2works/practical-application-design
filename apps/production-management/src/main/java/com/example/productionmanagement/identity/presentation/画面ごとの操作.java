@@ -1,0 +1,40 @@
+package com.example.productionmanagement.identity.presentation;
+
+import com.example.productionmanagement.identity.domain.操作;
+import java.util.List;
+import org.springframework.http.HttpMethod;
+
+/** URL と操作の対応（NFR-S-10）。画面を足すときは、ここに 1 行ずつ足す。書いていない URL は、誰も使えない。 */
+record 画面ごとの操作(HttpMethod 方式, 操作 許す操作, List<String> 場所) {
+
+    static final List<画面ごとの操作> 対応表 = List.of(
+            開く(操作.受注の登録, "/orders/new"),
+            送る(操作.受注の登録, "/orders"),
+            開く(操作.受注残の参照, "/order-balance"),
+            開く(操作.計画の作成, "/production-plans", "/production-plans/*"),
+            送る(操作.計画の作成, "/production-lots", "/production-lots/*/schedule"),
+            送る(操作.計画の確定, "/production-plans/*/confirm"),
+            開く(操作.生産指示の参照, "/work-instructions", "/work-instructions/*"),
+            開く(操作.実績の入力, "/production-lots/*/results/*"),
+            送る(操作.実績の入力, "/production-lots/*/results/*"),
+            開く(操作.検査の登録, "/inspections", "/production-lots/*/inspection"),
+            送る(操作.検査の登録, "/production-lots/*/inspection"),
+            開く(操作.製品在庫の参照, "/stocks"),
+            開く(操作.出荷の指示, "/shipping-instructions", "/shipping-instructions/*/*"),
+            送る(操作.出荷の指示, "/shipping-instructions/*/*"),
+            開く(操作.納品実績の登録, "/deliveries", "/deliveries/*"),
+            送る(操作.納品実績の登録, "/deliveries/*"),
+            開く(操作.製品の参照, "/masters/products"),
+            開く(操作.製品の登録, "/masters/products/new"),
+            送る(操作.製品の登録, "/masters/products"),
+            開く(操作.利用者の管理, "/users", "/users/new", "/users/*/edit"),
+            送る(操作.利用者の管理, "/users", "/users/*", "/users/*/*"));
+
+    private static 画面ごとの操作 開く(操作 許す操作, String... 場所) {
+        return new 画面ごとの操作(HttpMethod.GET, 許す操作, List.of(場所));
+    }
+
+    private static 画面ごとの操作 送る(操作 許す操作, String... 場所) {
+        return new 画面ごとの操作(HttpMethod.POST, 許す操作, List.of(場所));
+    }
+}

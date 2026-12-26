@@ -56,7 +56,7 @@ import org.springframework.test.web.servlet.ResultActions;
 /** 生産指示を見て、3 つの工程の完了を順に登録する（US-20、22、23、S-07、S-08）。 */
 @SpringBootTest
 @AutoConfigureMockMvc
-@WithMockUser("admin")
+@WithMockUser(username = "admin", roles = "生産管理課")
 class 生産指示と実績Test {
 
     private static final LocalDate 初日 = LocalDate.of(2039, 1, 3);

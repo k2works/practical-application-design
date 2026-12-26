@@ -4,7 +4,7 @@ title: "UI 設計 - C 社 生産管理システム"
 description: "C 社 生産管理システム Phase 1 の画面一覧（S-01〜S-16）、帳票、画面遷移、画面イメージ、インタラクション設計。現場の工程実績入力と生産指示を中心に、数項目・大きなボタンで入力を終える画面にし、画面項目をドメインモデルの構成と用語に合わせる。"
 tags: [design, ui, object-oriented]
 status: draft
-generated: { by: claude-code/2.1.352, at: 2026-12-26T00:07:59Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-26T04:59:08Z }
 sources:
   - id: requirements
     resource: /requirements/requirements_definition.md
@@ -161,7 +161,7 @@ Phase 1 の帳票は 4 つです。外部のシステムとのやり取りは、
 
 ### 5.1 ナビゲーション
 
-役割ごとに、使える画面だけをメニューに表示します（US-38）。権限のない画面は、メニューに出さず、直接アクセスしても表示しません。認可は URL ごとの操作と役割の対応表で判定し、画面は判定結果を表示するだけです（[バックエンドアーキテクチャ](architecture_backend.md)）。
+役割ごとに、使える画面だけをメニューに表示します（US-38）。権限のない画面は、メニューに出さず、直接アクセスしても表示しません。認可は URL ごとの操作と役割の対応表で判定し、画面は判定結果を表示するだけです（[バックエンドアーキテクチャ](architecture_backend.md)）。いまの許可表は [Bolt 2-3](../development/bolt_2-3_plan.md) にあります。
 
 | 端末・役割 | ナビゲーション |
 | :--- | :--- |

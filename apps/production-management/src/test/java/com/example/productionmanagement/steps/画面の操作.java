@@ -24,11 +24,16 @@ public class 画面の操作 {
 
     private static final Pattern トークン = Pattern.compile("name=\"_csrf\"[^>]*value=\"([^\"]+)\"");
 
-    private final HttpClient client = HttpClient.newBuilder()
-            .cookieHandler(new CookieManager()).followRedirects(Redirect.NORMAL).build();
+    private final Map<String, HttpClient> 端末 = new HashMap<>();
+    private String 使う人 = "";
 
     @LocalServerPort
     private int port;
+
+    /** 使う人ごとに、別の端末でログインしたままにする。 */
+    public void 使う人を替える(String 名前) {
+        使う人 = 名前;
+    }
 
     public HttpResponse<String> 開く(String パス) throws IOException, InterruptedException {
         return 送る(HttpRequest.newBuilder(場所(パス)));
@@ -60,7 +65,12 @@ public class 画面の操作 {
     }
 
     private HttpResponse<String> 送る(HttpRequest.Builder 要求) throws IOException, InterruptedException {
-        return client.send(要求.build(), HttpResponse.BodyHandlers.ofString());
+        return 使う人の端末().send(要求.build(), HttpResponse.BodyHandlers.ofString());
+    }
+
+    private HttpClient 使う人の端末() {
+        return 端末.computeIfAbsent(使う人, _ -> HttpClient.newBuilder()
+                .cookieHandler(new CookieManager()).followRedirects(Redirect.NORMAL).build());
     }
 
     private URI 場所(String パス) {

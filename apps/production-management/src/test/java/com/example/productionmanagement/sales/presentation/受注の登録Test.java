@@ -38,7 +38,7 @@ import org.springframework.test.web.servlet.ResultActions;
 /** 月次依頼を、1 明細の受注として登録する（US-06、S-02）。 */
 @SpringBootTest
 @AutoConfigureMockMvc
-@WithMockUser("admin")
+@WithMockUser(username = "admin", roles = "営業")
 class 受注の登録Test {
 
     private static final String 入力の画面 = "/orders/new";

@@ -21,6 +21,12 @@ public record 監査記録(
                 new 監査の対象(利用者の表, ログインID.値()), 日時, 理由);
     }
 
+    /** 権限のない要求。何を求めたかは、備考に残す。 */
+    public static 監査記録 拒否(入力されたログインID ログインID, LocalDateTime 日時, String 要求) {
+        return new 監査記録(ログインID, 監査操作.拒否, 記録の結果.失敗,
+                new 監査の対象(利用者の表, ログインID.値()), 日時, 要求);
+    }
+
     public static 監査記録 利用者を操作(入力されたログインID 操作者, LocalDateTime 日時, ログインID 対象, 監査操作 操作) {
         return new 監査記録(操作者, 操作, 記録の結果.成功, new 監査の対象(利用者の表, 対象.値()), 日時, null);
     }

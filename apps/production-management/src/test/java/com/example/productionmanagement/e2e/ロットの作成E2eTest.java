@@ -72,7 +72,7 @@ class ロットの作成E2eTest {
 
     private void ログインする(Page page) {
         page.navigate("http://localhost:" + port + "/");
-        page.getByLabel("ログイン ID").fill("admin");
+        page.getByLabel("ログイン ID").fill(ProductionDatabase.業務の利用者);
         page.getByLabel("パスワード").fill(ProductionDatabase.ADMIN_PASSWORD);
         ボタンを押す(page, "ログイン");
     }

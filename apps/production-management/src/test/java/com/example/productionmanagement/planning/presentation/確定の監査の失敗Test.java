@@ -26,7 +26,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 /** 業務の監査ログは、業務の保存が終わった後に、別の接続で書く（NFR-A-21）。 */
 @SpringBootTest
 @ExtendWith(OutputCaptureExtension.class)
-@WithMockUser("admin")
+@WithMockUser(username = "admin", roles = "生産管理課")
 class 確定の監査の失敗Test {
 
     private static final String 業務の書き込み = """

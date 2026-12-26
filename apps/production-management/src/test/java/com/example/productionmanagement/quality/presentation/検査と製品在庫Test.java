@@ -52,7 +52,7 @@ import org.springframework.test.web.servlet.ResultActions;
 /** 検査待ちのロットを検査し、合格した数を製品在庫に載せる（S-10、S-11、US-26、US-27）。 */
 @SpringBootTest
 @AutoConfigureMockMvc
-@WithMockUser("admin")
+@WithMockUser(username = "admin", roles = {"品質管理課", "生産管理課"})
 class 検査と製品在庫Test {
 
     private static final LocalDate 初日 = LocalDate.of(2039, 2, 7);

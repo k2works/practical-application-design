@@ -10,7 +10,7 @@ import org.springframework.test.context.DynamicPropertySource;
 
 /** 受け入れテストは、アプリケーション用の DB 利用者で起動したシステムに、API で問い合わせる。 */
 @CucumberContextConfiguration
-@Import(画面の操作.class)
+@Import({画面の操作.class, 役割の利用者.class})
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
 public class CucumberSpringConfiguration {
 

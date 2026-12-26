@@ -27,7 +27,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 /** 番号の形、同時の発番、失敗したときの戻り（データモデル 3.3）。 */
 @SpringBootTest
-@WithMockUser("admin")
+@WithMockUser(username = "admin", roles = "生産管理課")
 class 採番Test {
 
     /** DB は共有なので、テストごとに別の採番を使う。 */

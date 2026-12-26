@@ -23,6 +23,9 @@ public class 受注Steps {
     private 画面の操作 画面;
 
     @Autowired
+    private 役割の利用者 利用者;
+
+    @Autowired
     private JdbcTemplate jdbcTemplate;
 
     private String 受注番号;
@@ -31,6 +34,7 @@ public class 受注Steps {
     @前提("「{}」{int} 個の月次依頼を受注として登録している")
     public void 月次依頼を受注として登録している(String 製品名, int 数量) throws IOException, InterruptedException {
         顧客の用意.月次依頼の顧客(jdbcTemplate, 顧客, "卸売企業", "卸売企業の倉庫");
+        利用者.替わる("営業");
         String 入力の画面 = "/orders/new?customer=" + 顧客;
         String 納品指定日 = LocalDate.now(ZoneId.of("Asia/Tokyo")).plusDays(納品までの日数).toString();
 
@@ -44,6 +48,7 @@ public class 受注Steps {
         assertThat(登録.find()).as("受注番号が付く").isTrue();
         assertThat(応答.body()).contains(製品名, 数量 + " 個");
         受注番号 = 登録.group(1);
+        利用者.替わる("生産管理課");
     }
 
     /** このシナリオで登録した受注。ほかのステップから使う。 */

@@ -6,7 +6,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
-/** ログインした利用者が最初に使う画面（S-01）。役割別のメニューは Bolt 2 で足す。 */
+/** ログインした利用者が最初に使う画面（S-01）。役割で使える画面だけを並べる。 */
 @Controller
 public class ホーム画面 {
 
@@ -20,7 +20,7 @@ public class ホーム画面 {
     String 表示する(Authentication ログイン中, Model model) {
         model.addAttribute("userName", 照会.利用者を探す(ログイン中.getName())
                 .map(利用者 -> 利用者.内容().名前().値()).orElseThrow());
-        model.addAttribute("administrator", 認証の情報.管理者である(ログイン中));
+        model.addAttribute("passwordChangeable", 認証の情報.パスワードを変えられる(ログイン中));
         return "identity/home";
     }
 }

@@ -54,7 +54,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 /** ロットに予定日と設備を決め、週の計画を確定する（US-14〜17、S-06）。 */
 @SpringBootTest
 @AutoConfigureMockMvc
-@WithMockUser("admin")
+@WithMockUser(username = "admin", roles = "生産管理課")
 class 生産計画Test {
 
     private static final AtomicInteger 使った週 = new AtomicInteger();

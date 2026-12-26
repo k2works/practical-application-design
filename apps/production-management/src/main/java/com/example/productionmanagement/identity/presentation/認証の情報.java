@@ -2,7 +2,9 @@ package com.example.productionmanagement.identity.presentation;
 
 import com.example.productionmanagement.identity.domain.利用者;
 import com.example.productionmanagement.identity.domain.役割;
+import com.example.productionmanagement.identity.domain.役割の集まり;
 import java.util.Optional;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -28,8 +30,15 @@ final class 認証の情報 {
                 Stream.concat(印, 役割).map(SimpleGrantedAuthority::new).toList(), 利用者.版().ログイン());
     }
 
-    static boolean 管理者である(Authentication ログイン中) {
-        return 持つ(ログイン中, 役割の接頭辞 + 役割.管理者.name());
+    static 役割の集まり 役割(Authentication ログイン中) {
+        return new 役割の集まり(Stream.of(役割.values())
+                .filter(一つ -> 持つ(ログイン中, 役割の接頭辞 + 一つ.name()))
+                .collect(Collectors.toSet()));
+    }
+
+    /** 共用端末では、最初の設定のときだけ。1 人が変えると、同じ端末を使う全員が入れなくなる。 */
+    static boolean パスワードを変えられる(Authentication ログイン中) {
+        return 仮のパスワードである(ログイン中) || !共用端末である(ログイン中);
     }
 
     static boolean 仮のパスワードである(Authentication ログイン中) {

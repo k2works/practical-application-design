@@ -9,24 +9,25 @@
 <body>
   <header>
     <span th:text="${userName}"></span>
-    <a th:href="@{/password}">パスワードを変える</a>
+    <a th:if="${passwordChangeable}" th:href="@{/password}">パスワードを変える</a>
     <form th:action="@{/logout}" method="post">
       <button type="submit">ログアウト</button>
     </form>
   </header>
   <main>
     <h1>ホーム</h1>
+    <p th:if="${permission.empty}">使える画面は、まだありません。必要な画面があれば、管理者に知らせてください。</p>
     <nav aria-label="メニュー">
-      <a th:href="@{/orders/new}">受注登録</a>
-      <a th:href="@{/order-balance}">受注残・不足数</a>
-      <a th:href="@{/production-plans}">生産計画</a>
-      <a th:href="@{/work-instructions}">生産指示</a>
-      <a th:href="@{/inspections}">検査</a>
-      <a th:href="@{/stocks}">製品在庫</a>
-      <a th:href="@{/shipping-instructions}">出荷指示</a>
-      <a th:href="@{/deliveries}">納品実績</a>
-      <a th:href="@{/masters/products}">製品</a>
-      <a th:if="${administrator}" th:href="@{/users}">利用者</a>
+      <a th:if="${permission.can('受注の登録')}" th:href="@{/orders/new}">受注登録</a>
+      <a th:if="${permission.can('受注残の参照')}" th:href="@{/order-balance}">受注残・不足数</a>
+      <a th:if="${permission.can('計画の作成')}" th:href="@{/production-plans}">生産計画</a>
+      <a th:if="${permission.can('生産指示の参照')}" th:href="@{/work-instructions}">生産指示</a>
+      <a th:if="${permission.can('検査の登録')}" th:href="@{/inspections}">検査</a>
+      <a th:if="${permission.can('製品在庫の参照')}" th:href="@{/stocks}">製品在庫</a>
+      <a th:if="${permission.can('出荷の指示')}" th:href="@{/shipping-instructions}">出荷指示</a>
+      <a th:if="${permission.can('納品実績の登録')}" th:href="@{/deliveries}">納品実績</a>
+      <a th:if="${permission.can('製品の参照')}" th:href="@{/masters/products}">製品</a>
+      <a th:if="${permission.can('利用者の管理')}" th:href="@{/users}">利用者</a>
     </nav>
   </main>
 </body>

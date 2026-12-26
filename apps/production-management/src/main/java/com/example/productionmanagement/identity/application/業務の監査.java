@@ -38,6 +38,11 @@ public class 業務の監査 implements 監査の記録 {
                 new 入力されたログインID(操作者.ログインID()), 対象, LocalDateTime.now(時計), 備考));
     }
 
+    /** 業務の保存がないので、すぐに書く。 */
+    public void 拒否した(String 要求) {
+        書く(監査記録.拒否(new 入力されたログインID(操作者.ログインID()), LocalDateTime.now(時計), 要求));
+    }
+
     void 利用者を操作した(ログインID 対象, 監査操作 操作, String 備考) {
         保存の後に書く(監査記録.利用者を操作(
                 new 入力されたログインID(操作者.ログインID()), LocalDateTime.now(時計), 対象, 操作).備考を付ける(備考));

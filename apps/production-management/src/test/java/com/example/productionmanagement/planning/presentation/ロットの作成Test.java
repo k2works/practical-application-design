@@ -58,7 +58,7 @@ import org.springframework.test.web.servlet.ResultActions;
 /** 不足数を見て、受注明細からロットを作る（US-11、US-13、S-05）。 */
 @SpringBootTest
 @AutoConfigureMockMvc
-@WithMockUser("admin")
+@WithMockUser(username = "admin", roles = "生産管理課")
 class ロットの作成Test {
 
     private static final String 一覧 = "/order-balance";

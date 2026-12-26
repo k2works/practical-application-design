@@ -3,22 +3,27 @@ package com.example.productionmanagement.identity.presentation;
 import com.example.productionmanagement.identity.application.ログインの制限;
 import com.example.productionmanagement.identity.application.利用者の照会;
 import com.example.productionmanagement.identity.domain.共用端末の決まり;
-import com.example.productionmanagement.identity.domain.役割;
 import jakarta.servlet.DispatcherType;
 import java.time.Clock;
+import java.util.function.Predicate;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.authorization.AuthenticatedAuthorizationManager;
+import org.springframework.security.authorization.AuthorizationDecision;
+import org.springframework.security.authorization.AuthorizationManager;
+import org.springframework.security.authorization.AuthorizationManagers;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer;
 import org.springframework.security.config.annotation.web.configurers.LogoutConfigurer;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.intercept.AuthorizationFilter;
+import org.springframework.security.web.access.intercept.RequestAuthorizationContext;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
 import org.springframework.security.web.context.SecurityContextHolderFilter;
@@ -34,6 +39,12 @@ public class 認証の設定 {
     /** 自分のサーバーの資源だけを使い、ほかのサイトへの埋め込みを禁じる（フロントエンドアーキテクチャ 11）。 */
     private static final String 読み込みの制限 = "default-src 'self'; script-src 'self'; style-src 'self'; "
             + "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+
+    private final 拒否の受け付け 拒否;
+
+    認証の設定(拒否の受け付け 拒否) {
+        this.拒否 = 拒否;
+    }
 
     @Bean
     SecurityFilterChain securityFilterChain(
@@ -51,6 +62,7 @@ public class 認証の設定 {
                 .headers(headers -> headers.contentSecurityPolicy(csp -> csp.policyDirectives(読み込みの制限)))
                 // 画面はログインの画面へ移し、API は移さずに 401 を返す。
                 .exceptionHandling(errors -> errors
+                        .accessDeniedHandler(拒否)
                         .defaultAuthenticationEntryPointFor(
                                 new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED),
                                 PathPatternRequestMatcher.withDefaults().matcher("/api/**"))
@@ -80,29 +92,16 @@ public class 認証の設定 {
                 // エラーの画面への内部の転送は、元の要求で判定済み。
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 .requestMatchers(ログインのパス, "/css/**", "/actuator/health").permitAll()
-                // 画面を足すときは、ここに 1 行ずつ足す。
-                .requestMatchers("/", 仮のパスワードの案内.パスワードのパス).authenticated()
-                .requestMatchers(HttpMethod.GET, "/users", "/users/new", "/users/*/edit").hasRole(役割.管理者.name())
-                .requestMatchers(HttpMethod.POST, "/users", "/users/*", "/users/*/*").hasRole(役割.管理者.name())
-                .requestMatchers(HttpMethod.GET, "/masters/products", "/masters/products/new").authenticated()
-                .requestMatchers(HttpMethod.POST, "/masters/products").authenticated()
-                .requestMatchers(HttpMethod.GET, "/orders/new").authenticated()
-                .requestMatchers(HttpMethod.POST, "/orders").authenticated()
-                .requestMatchers(HttpMethod.GET, "/order-balance").authenticated()
-                .requestMatchers(HttpMethod.POST, "/production-lots").authenticated()
-                .requestMatchers(HttpMethod.POST, "/production-lots/*/schedule").authenticated()
-                .requestMatchers(HttpMethod.GET, "/production-plans", "/production-plans/*").authenticated()
-                .requestMatchers(HttpMethod.POST, "/production-plans/*/confirm").authenticated()
-                .requestMatchers(HttpMethod.GET, "/work-instructions", "/work-instructions/*").authenticated()
-                .requestMatchers(HttpMethod.GET, "/production-lots/*/results/*").authenticated()
-                .requestMatchers(HttpMethod.POST, "/production-lots/*/results/*").authenticated()
-                .requestMatchers(HttpMethod.GET, "/inspections", "/production-lots/*/inspection").authenticated()
-                .requestMatchers(HttpMethod.POST, "/production-lots/*/inspection").authenticated()
-                .requestMatchers(HttpMethod.GET, "/stocks").authenticated()
-                .requestMatchers(HttpMethod.GET, "/shipping-instructions", "/shipping-instructions/*/*").authenticated()
-                .requestMatchers(HttpMethod.POST, "/shipping-instructions/*/*").authenticated()
-                .requestMatchers(HttpMethod.GET, "/deliveries", "/deliveries/*").authenticated()
-                .requestMatchers(HttpMethod.POST, "/deliveries/*").authenticated()
-                .anyRequest().denyAll();
+                .requestMatchers("/").authenticated()
+                .requestMatchers(仮のパスワードの案内.パスワードのパス).access(AuthorizationManagers.allOf(
+                        AuthenticatedAuthorizationManager.authenticated(), 判定する(認証の情報::パスワードを変えられる)));
+        画面ごとの操作.対応表.forEach(行 -> 要求
+                .requestMatchers(行.方式(), 行.場所().toArray(String[]::new))
+                .access(判定する(ログイン中 -> 認証の情報.役割(ログイン中).できる(行.許す操作()))));
+        要求.anyRequest().denyAll();
+    }
+
+    private static AuthorizationManager<RequestAuthorizationContext> 判定する(Predicate<Authentication> 条件) {
+        return (ログイン中, _) -> new AuthorizationDecision(条件.test(ログイン中.get()));
     }
 }

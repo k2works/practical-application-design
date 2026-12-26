@@ -51,7 +51,7 @@ import org.springframework.test.web.servlet.ResultActions;
 /** 引当済の受注明細に、出荷を指示する（S-12、US-29）。 */
 @SpringBootTest
 @AutoConfigureMockMvc
-@WithMockUser("admin")
+@WithMockUser(username = "admin", roles = "生産管理課")
 class 出荷指示Test {
 
     private static final String 一覧 = "/shipping-instructions";

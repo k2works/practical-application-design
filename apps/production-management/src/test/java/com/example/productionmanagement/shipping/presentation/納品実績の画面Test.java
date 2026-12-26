@@ -54,7 +54,7 @@ import org.springframework.test.web.servlet.ResultActions;
 /** 出荷を指示した製品の、納品実績を登録する（S-13、US-31）。 */
 @SpringBootTest
 @AutoConfigureMockMvc
-@WithMockUser("admin")
+@WithMockUser(username = "admin", roles = "生産管理課")
 class 納品実績の画面Test {
 
     private static final String 一覧 = "/deliveries";

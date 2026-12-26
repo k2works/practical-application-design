@@ -21,6 +21,9 @@ public class 検査Steps {
     private 画面の操作 画面;
 
     @Autowired
+    private 役割の利用者 利用者;
+
+    @Autowired
     private 計画Steps 計画;
 
     @Autowired
@@ -32,10 +35,12 @@ public class 検査Steps {
     @かつ("検査で {int} 個を合格にする")
     public void 検査で合格にする(int 数) throws IOException, InterruptedException {
         String 検査の画面 = "/production-lots/" + 計画.作ったロット() + "/inspection";
+        利用者.替わる("品質管理課");
 
         assertThat(画面.送信する(検査の画面, 検査の画面, Map.of("request", UUID.randomUUID().toString(),
                 "passed", String.valueOf(数), "failed", "0", "inspector", 検査者)).body())
                 .contains("合格した " + 数 + " 個を製品在庫に計上しました");
+        利用者.替わる("生産管理課");
     }
 
     @ならば("製品在庫は {int} 個である")

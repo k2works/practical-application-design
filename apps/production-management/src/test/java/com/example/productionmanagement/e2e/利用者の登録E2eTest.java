@@ -48,12 +48,25 @@ class 利用者の登録E2eTest {
             パスワードを決める(本人, 渡された値);
             ログインする(本人, 対象, 自分で決めた値);
             assertThat(見出し(本人)).hasText("ホーム");
-            assertThat(本人.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("利用者"))).hasCount(0);
+            役割で使える画面だけを使える(本人);
 
             停止する(管理者);
             本人.reload();
             assertThat(本人).hasURL(Pattern.compile("/login$"));
         }
+    }
+
+    /** 生産管理課の利用者は、受注を登録できない。メニューに出ず、URL を開いても断られる。 */
+    private void 役割で使える画面だけを使える(Page page) {
+        Locator メニュー = page.getByRole(AriaRole.NAVIGATION);
+        assertThat(メニュー).containsText("生産計画");
+        assertThat(メニュー).not().containsText("受注登録");
+        assertThat(メニュー).not().containsText("利用者");
+        画面を残す(page, "home-planner");
+        page.navigate("http://localhost:" + port + "/orders/new");
+        assertThat(見出し(page)).hasText("この操作はできません");
+        画面を残す(page, "forbidden");
+        page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("ホームを開く")).click();
     }
 
     private static String 登録する(Page page) {
