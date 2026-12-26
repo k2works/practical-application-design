@@ -21,7 +21,7 @@
 | イテレーション | 計画 | ふりかえり | 完了報告書 | 状態 |
 |---------------|------|-----------|-----------|------|
 | IT1 ウォーキングスケルトン | [Bolt 計画](iteration_plan-1.md)、[Bolt 1-1](bolt_1-1_plan.md)、[Bolt 1-2](bolt_1-2_plan.md)、[Bolt 1-3](bolt_1-3_plan.md)、[Bolt 1-4](bolt_1-4_plan.md)、[Bolt 2-1](bolt_2-1_plan.md)、[Bolt 2-2](bolt_2-2_plan.md)、[Bolt 3-1](bolt_3-1_plan.md)、[Bolt 3-2](bolt_3-2_plan.md)、[Bolt 5-1](bolt_5-1_plan.md)、[Bolt 4](bolt_4_plan.md)、[Bolt 5-2](bolt_5-2_plan.md)、[Bolt 5-3](bolt_5-3_plan.md)、[Bolt 6-1](bolt_6-1_plan.md)、[Bolt 6-2](bolt_6-2_plan.md)、[Bolt 6-3](bolt_6-3_plan.md)、[Bolt 7](bolt_7_plan.md)、[Bolt 7-1](bolt_7-1_plan.md) | [ふりかえり](retrospective-1.md) | [完了報告書](iteration_report-1.md) | 完了（2026-12-26） |
-| IT2 利用者・権限・監査と勘定科目 | [Bolt 計画](iteration_plan-2.md)、[Bolt 8-1](bolt_8-1_plan.md)、[Bolt 8-2](bolt_8-2_plan.md)、[Bolt 8-3（承認待ち）](bolt_8-3_plan.md)、[Bolt 9-1（承認待ち）](bolt_9-1_plan.md)、[Bolt 9-2（承認待ち）](bolt_9-2_plan.md) | — | — | 進行中 |
+| IT2 利用者・権限・監査と勘定科目 | [Bolt 計画](iteration_plan-2.md)、[Bolt 8-1](bolt_8-1_plan.md)、[Bolt 8-2](bolt_8-2_plan.md)、[Bolt 8-3](bolt_8-3_plan.md)、[Bolt 9-1](bolt_9-1_plan.md)、[Bolt 9-2](bolt_9-2_plan.md)、[Bolt 10-1（承認待ち）](bolt_10-1_plan.md)、[Bolt 10-2（承認待ち）](bolt_10-2_plan.md)、[Bolt 11-1（承認待ち）](bolt_11-1_plan.md) | — | — | 進行中 |
 
 イテレーション開始時に行を追加します。
 
