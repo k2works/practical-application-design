@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-26
+* **Creation**: [会計アプリ IT2 のコードレビュー](/review/accounting_it2_review_20261226.md)と [Bolt 14-1](/development/bolt_14-1_plan.md)・[Bolt 14-2](/development/bolt_14-2_plan.md) の計画の案を作成し、設計書と手順書の古い記述を直した（claude-code）
 * **Creation**: [Bolt 11-2](/development/bolt_11-2_plan.md)・[Bolt 13-1](/development/bolt_13-1_plan.md)・[Bolt 13-2](/development/bolt_13-2_plan.md)・[Bolt 13-3](/development/bolt_13-3_plan.md) の計画と結果を記録し、[手順書](/operation/heroku_demo_setup.md)に照会だけの利用者を追記（claude-code）
 * **Update**: [Bolt 12-1](/development/bolt_12-1_plan.md)・[Bolt 12-2](/development/bolt_12-2_plan.md)・[Bolt 12-3](/development/bolt_12-3_plan.md) の結果を記録（claude-code）
 * **Creation**: [ADR-013](/adr/013-authorize-at-declared-entry-points.md) を作成し、[Bolt 10-1](/development/bolt_10-1_plan.md)・[Bolt 10-2](/development/bolt_10-2_plan.md)・[Bolt 11-1](/development/bolt_11-1_plan.md) の結果を記録。認可の置き場と、登録のない ID の失敗の残し方を設計書に反映。[Bolt 12-1](/development/bolt_12-1_plan.md)・[Bolt 12-2](/development/bolt_12-2_plan.md)・[Bolt 12-3](/development/bolt_12-3_plan.md) の計画の案を作成（claude-code）

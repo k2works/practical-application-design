@@ -162,6 +162,38 @@ interface 仕訳の確定の契約 {
     }
 
     @Test
+    default void 下書きの後に無効にした科目の仕訳は確定できない() {
+        仕訳ID 番号 = 下書き(税込の売上("2027-04-10", 1_000));
+        科目を無効にする("41110");
+
+        var 確定器 = 確定();
+        var 新規要求 = 新しい要求();
+        assertThatThrownBy(() -> 確定器.確定する(番号, 新規要求, 経理))
+                .isInstanceOf(明細の誤り.class).hasMessageContaining("無効にされている");
+
+        何も確定していない();
+    }
+
+    @Test
+    default void 科目を無効にしても_確定した仕訳と残高は残る() {
+        確定().確定する(下書き(税込の売上("2027-04-10", 1_000)), 新しい要求(), 経理);
+        String 残高 = "SELECT SUM(\"貸方金額\") FROM \"月次勘定科目残高\" WHERE \"勘定科目コード\" = '41110'";
+        String 明細 = "SELECT COUNT(*) FROM \"仕訳貸借明細\" WHERE \"勘定科目コード\" = '41110'";
+        Long 前の残高 = jdbcTemplate().queryForObject(残高, Long.class);
+        Integer 前の明細 = jdbcTemplate().queryForObject(明細, Integer.class);
+
+        科目を無効にする("41110");
+
+        assertThat(前の残高).isPositive();
+        assertThat(jdbcTemplate().queryForObject(残高, Long.class)).isEqualTo(前の残高);
+        assertThat(jdbcTemplate().queryForObject(明細, Integer.class)).isEqualTo(前の明細);
+    }
+
+    private void 科目を無効にする(String コード) {
+        jdbcTemplate().update("UPDATE \"勘定科目マスタ\" SET \"有効\" = FALSE WHERE \"勘定科目コード\" = ?", コード);
+    }
+
+    @Test
     default void 残高の桁を超える仕訳は_理由を示して断る() {
         long 上限額 = 99_999_999_999_999L;
         仕訳ID 番号 = 下書き(仕訳("2027-04-10", IntStream.rangeClosed(1, 11).boxed()

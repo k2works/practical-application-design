@@ -7,7 +7,7 @@ import org.jmolecules.ddd.annotation.ValueObject;
 
 /**
  * 大分類。
- * 勘定科目コードの先頭の数字が表す。9（特別損益、法人税等）は、科目の体系が決まってから足す。
+ * 勘定科目コードの先頭の数字が表す。9 で始まるコードは、2 桁（91 特別利益、92 特別損失、93 法人税等）で決まる。
  */
 @ValueObject
 public enum 大分類 {
@@ -37,6 +37,11 @@ public enum 大分類 {
                 .findFirst()
                 .orElseThrow(() -> new 業務ルール違反(
                         "9 で始まる科目は、91（特別利益）、92（特別損失）、93（法人税等）だけです。"));
+    }
+
+    /** コードの先頭の数字。1〜8 は 1 桁、9 は 2 桁。 */
+    public String 先頭の数字() {
+        return String.valueOf(番号);
     }
 
     public 取引要素区分 取引要素() {

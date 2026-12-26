@@ -11,6 +11,7 @@ import com.example.accounting.shared.監査の対象;
 import com.example.accounting.shared.監査の記録;
 import com.example.accounting.shared.監査ログ;
 import com.example.accounting.shared.監査操作;
+import java.util.Optional;
 import java.util.function.UnaryOperator;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,7 +32,9 @@ public class 勘定科目の変更 {
 
     @Transactional(readOnly = true)
     public 版のある勘定科目 読む(勘定科目コード コード) {
-        return new 版のある勘定科目(探す(コード), 科目の記録.版を読む(コード).orElseThrow());
+        // 版を先に読む。間にほかの人が更新した場合に、古い版で競合になるようにする（上書きしない）。
+        Optional<Integer> 版 = 科目の記録.版を読む(コード);
+        return new 版のある勘定科目(探す(コード), 版.orElse(0));
     }
 
     @Transactional

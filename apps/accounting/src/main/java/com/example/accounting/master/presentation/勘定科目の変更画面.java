@@ -33,6 +33,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class 勘定科目の変更画面 {
 
     private static final String 一覧へ = "redirect:/accounts";
+    private static final String 誤りの属性 = "error";
 
     private final 勘定科目の変更 変更;
 
@@ -59,7 +60,8 @@ public class 勘定科目の変更画面 {
         try {
             変更.変更する(番号, 内容(入力), 入力.version(), new 操作者(principal.getName()));
         } catch (更新の競合 e) {
-            return やり直し(画面(番号, 入力, e, principal), HttpStatus.CONFLICT);
+            ModelAndView 今の画面 = 表示する(code, principal).addObject(誤りの属性, e.getMessage());
+            return やり直し(今の画面, HttpStatus.CONFLICT);
         } catch (業務ルール違反 e) {
             return やり直し(画面(番号, 入力, e, principal), HttpStatus.UNPROCESSABLE_CONTENT);
         }
@@ -80,7 +82,7 @@ public class 勘定科目の変更画面 {
     /** 開けない科目や、無効にできない理由は、一覧の画面に示す。 */
     @ExceptionHandler(業務ルール違反.class)
     String 断る(業務ルール違反 違反, RedirectAttributes redirect) {
-        redirect.addFlashAttribute("error", 違反.getMessage());
+        redirect.addFlashAttribute(誤りの属性, 違反.getMessage());
         return 一覧へ;
     }
 
@@ -114,7 +116,7 @@ public class 勘定科目の変更画面 {
                 .addObject("loginId", principal.getName())
                 .addObject("account", 勘定科目の表示.科目から作る(科目))
                 .addObject("form", 入力)
-                .addObject("error", Optional.of(理由).filter(文 -> !文.isEmpty()).orElse(null))
+                .addObject(誤りの属性, Optional.of(理由).filter(文 -> !文.isEmpty()).orElse(null))
                 .addObject("costCategories", 費用区分.values());
     }
 }

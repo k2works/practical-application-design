@@ -33,6 +33,15 @@ class 勘定科目Test {
     }
 
     @Test
+    void 九で始まるコードは_2桁の大分類を理由に示す() {
+        var 特別利益のコード = new 勘定科目コード("91001");
+        var 順 = new 表示順(1);
+        assertThatThrownBy(() -> 勘定科目.新しく作る(特別利益のコード, 広告宣伝費, 固定費, 順))
+                .isInstanceOf(業務ルール違反.class)
+                .hasMessage("91 で始まるコードは「収益」の科目です。コードか区分を直してください。");
+    }
+
+    @Test
     void 表示順は1以上で_決めなければコードと同じ値にする() {
         assertThat(表示順.コードと同じ(new 勘定科目コード("62100"))).isEqualTo(new 表示順(62100));
         assertThatThrownBy(() -> new 表示順(0))

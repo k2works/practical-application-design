@@ -68,8 +68,11 @@ class 勘定科目の変更画面Test {
     void 誤りと古い版は_理由を示して残さない() throws Exception {
         更新する("", "固定費", "1").andExpect(status().isUnprocessableContent())
                 .andExpect(content().string(containsString("名称を入力")));
+        // 競合のときは、今の内容と版を出し直す。そのまま操作し直せるようにする。
         更新する("販売促進費", "固定費", "9").andExpect(status().isConflict())
-                .andExpect(content().string(containsString("先に更新")));
+                .andExpect(content().string(containsString("先に更新")))
+                .andExpect(content().string(containsString("value=\"広告宣伝費\"")))
+                .andExpect(content().string(containsString("name=\"version\" value=\"1\"")));
     }
 
     @Test
