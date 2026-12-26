@@ -28,7 +28,9 @@ class 納品実績Test {
     void 出荷を指示した分を_今日までの日付で納品できる() {
         納品実績 実績 = new 納品実績(今日.minusDays(1), 今日, 要求);
 
-        assertThat(出荷(出荷状態.出荷指示).納品する(実績, 今日)).isEqualTo(new 納品(番号, 実績));
+        出荷 対象 = 出荷(出荷状態.出荷指示);
+
+        assertThat(対象.納品する(実績, 今日)).isEqualTo(new 納品(番号, 対象.そろえる(実績)));
     }
 
     @ParameterizedTest
@@ -63,7 +65,7 @@ class 納品実績Test {
         出荷待ち 対象 = new 出荷待ち(受注明細, new 製品コード("PROD-0001"), 100, LocalDate.of(2027, 2, 26),
                 new 届け先("C001", 1, "卸売 A 社", "倉庫", 納品リードタイム.読む(null)));
 
-        出荷の状況 状況 = new 出荷の状況(番号, new 出荷待ち一覧(List.of(対象)), 今日, 納品日, 納品日, 出荷状態.出荷指示);
+        出荷の状況 状況 = new 出荷の状況(番号, new 出荷待ち一覧(List.of(対象)), 今日, 納品日, 納品日, 出荷状態.出荷指示, new 納品数量一覧(List.of()), "");
 
         assertThat(状況.納期に遅れた()).isEqualTo(遅延);
         assertThat(状況.納品した()).isEqualTo(納品日 != null);

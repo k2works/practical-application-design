@@ -1,5 +1,9 @@
 package com.example.productionmanagement.shipping.datasource;
 
+import com.example.productionmanagement.shipping.domain.出荷明細の実績一覧;
+import com.example.productionmanagement.shipping.domain.納品数量一覧;
+import com.example.productionmanagement.shipping.domain.納品数量;
+import java.util.Objects;
 import com.example.productionmanagement.shipping.domain.出荷する受注明細;
 import java.util.stream.Collectors;
 import java.util.LinkedHashMap;
@@ -94,20 +98,33 @@ public class 出荷データソース implements 出荷リポジトリ {
     }
 
     @Override
-    public void 納品を記録する(納品 納品) {
+    public void 納品を記録する(納品 納品, 出荷明細の実績一覧 明細) {
         String 登録者 = 操作者.ログインID();
         try {
             mapper.出荷を納品済にする(納品, 登録者);
         } catch (DuplicateKeyException 例外) {
             throw (登録済み) 登録済み.違う内容().initCause(例外);
         }
-        mapper.明細を納品済にする(納品.出荷().値(), 登録者);
+        明細.値().forEach(一つ -> mapper.明細の実績を記録する(
+                納品.出荷().値(), 一つ.明細().行番号(), 一つ.数(), 登録者));
     }
 
     @Override
     public Optional<納品> 要求の納品(確定要求ID 要求) {
         return mapper.要求の納品(要求.値()).map(行 -> new 納品(new 出荷番号(行.出荷番号()),
-                new 納品実績(行.出荷日(), 行.納品日(), 要求)));
+                new 納品実績(行.出荷日(), 行.納品日(), 要求, 納品した数(mapper.状況(行.出荷番号())))));
+    }
+
+    @Override
+    public void 遅れの理由を記録する(出荷番号 番号, String 理由) {
+        mapper.遅れの理由を記録する(番号.値(), 理由, 操作者.ログインID());
+    }
+
+    private static 納品数量一覧 納品した数(List<出荷の状況の行> 行) {
+        return new 納品数量一覧(行.stream()
+                .filter(一行 -> 一行.実績数量() != null)
+                .map(一行 -> new 納品数量(new 受注明細番号(new 受注番号(一行.受注番号()), 一行.受注行番号()), 一行.実績数量()))
+                .toList());
     }
 
     @Override
@@ -133,7 +150,7 @@ public class 出荷データソース implements 出荷リポジトリ {
         出荷の状況の行 先頭 = 行.get(0);
         出荷待ち一覧 対象 = new 出荷待ち一覧(行.stream().map(一行 -> 出荷待ちにする(一行.対象())).toList());
         return new 出荷の状況(new 出荷番号(先頭.出荷番号()), 対象, 先頭.出荷予定日(), 先頭.出荷日(), 先頭.納品日(),
-                出荷状態.valueOf(先頭.ステータス()));
+                出荷状態.valueOf(先頭.ステータス()), 納品した数(行), Objects.toString(先頭.遅延理由(), ""));
     }
 
     private 出荷 出荷にする(出荷の行 行) {
@@ -151,7 +168,8 @@ public class 出荷データソース implements 出荷リポジトリ {
 
     private static 出荷明細 明細にする(出荷明細の行 行) {
         在庫の鍵 鍵 = new 在庫の鍵(new 製品コード(行.品目コード()), new 在庫のロット(行.作業指示番号()));
-        return new 出荷明細(行.出荷行番号(), new 引当の残り(UUID.fromString(行.引当要求ID()), 鍵, 行.指示数量()));
+        return new 出荷明細(行.出荷行番号(), new 受注明細番号(new 受注番号(行.受注番号()), 行.受注行番号()),
+                new 引当の残り(UUID.fromString(行.引当要求ID()), 鍵, 行.指示数量()));
     }
 
     private static 出荷待ち 出荷待ちにする(出荷待ちの行 行) {

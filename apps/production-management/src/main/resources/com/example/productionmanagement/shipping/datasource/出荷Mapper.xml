@@ -3,7 +3,8 @@
 <mapper namespace="com.example.productionmanagement.shipping.datasource.出荷Mapper">
 
   <sql id="出荷待ち">
-    SELECT m."受注番号", m."受注行番号", m."品目コード", CAST(m."受注数量" AS INTEGER) AS "受注数量", m."納期",
+    SELECT m."受注番号", m."受注行番号", m."品目コード", CAST(m."受注数量" - (SELECT COALESCE(SUM(d."実績数量"), 0) FROM "出荷明細データ" d
+                                   WHERE d."受注明細ID" = m."ID") AS INTEGER) AS "受注数量", m."納期",
            m."取引先コード", m."納品先番号", t."取引先名", n."納品先名", n."納品リードタイム日数"
     FROM "受注明細データ" m
     JOIN "取引先マスタ" t ON t."取引先コード" = m."取引先コード"
@@ -81,10 +82,16 @@
     WHERE "出荷番号" = #{納品.出荷.値}
   </update>
 
-  <!-- いまは、指示した数をすべて納品する。一部だけの納品は Bolt 17 で作る。 -->
-  <update id="明細を納品済にする">
+  <update id="明細の実績を記録する">
     UPDATE "出荷明細データ"
-    SET "実績数量" = "指示数量", "更新日時" = CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo', "更新者" = #{操作者}
+    SET "実績数量" = #{数}, "更新日時" = CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo', "更新者" = #{操作者}
+    WHERE "出荷番号" = #{番号} AND "出荷行番号" = #{行番号}
+  </update>
+
+  <update id="遅れの理由を記録する">
+    UPDATE "出荷データ"
+    SET "遅延理由" = #{理由}, "バージョン" = "バージョン" + 1,
+        "更新日時" = CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo', "更新者" = #{操作者}
     WHERE "出荷番号" = #{番号}
   </update>
 
@@ -103,10 +110,10 @@
 
   <sql id="状況の列">
     SELECT s."出荷番号", s."出荷予定日", s."出荷日", s."納品日", j."受注番号", j."受注行番号", j."品目コード",
-           CAST(m."指示数量" AS INTEGER) AS "出荷数量", j."納期", CAST(s."ステータス" AS VARCHAR) AS "ステータス",
+           CAST(m."指示数量" AS INTEGER) AS "出荷数量", CAST(m."実績数量" AS INTEGER) AS "実績数量", s."遅延理由", j."納期", CAST(s."ステータス" AS VARCHAR) AS "ステータス",
            s."取引先コード", s."納品先番号", t."取引先名", n."納品先名", n."納品リードタイム日数"
     FROM "出荷データ" s
-    JOIN (SELECT "出荷番号", "受注明細ID", SUM("指示数量") AS "指示数量"
+    JOIN (SELECT "出荷番号", "受注明細ID", SUM("指示数量") AS "指示数量", SUM("実績数量") AS "実績数量"
           FROM "出荷明細データ" GROUP BY "出荷番号", "受注明細ID") m ON m."出荷番号" = s."出荷番号"
     JOIN "受注明細データ" j ON j."ID" = m."受注明細ID"
     JOIN "取引先マスタ" t ON t."取引先コード" = s."取引先コード"
@@ -127,8 +134,9 @@
 
   <select id="明細" resultType="com.example.productionmanagement.shipping.datasource.出荷明細の行">
     SELECT m."出荷行番号", CAST(h."引当要求ID" AS VARCHAR) AS "引当要求ID", m."品目コード", z."作業指示番号",
-           CAST(m."指示数量" AS INTEGER) AS "指示数量"
+           CAST(m."指示数量" AS INTEGER) AS "指示数量", j."受注番号", j."受注行番号"
     FROM "出荷明細データ" m
+    JOIN "受注明細データ" j ON j."ID" = m."受注明細ID"
     JOIN "受注引当データ" h ON h."ID" = m."受注引当ID"
     JOIN "在庫情報" z ON z."ID" = h."在庫ID"
     WHERE m."出荷番号" = #{番号}

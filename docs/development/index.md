@@ -25,6 +25,7 @@
 * [IT3 Bolt 計画 - 出荷から進捗まで](iteration_plan-3.md) - IT3 の Bolt の順とデモ項目を定める
 * [Bolt 15 ステップ計画](bolt_15_plan.md) - 製品在庫の絞り込みと在庫一覧表
 * [Bolt 16 ステップ計画](bolt_16_plan.md) - 出荷のまとめ、取消、納品書
+* [Bolt 17 ステップ計画](bolt_17_plan.md) - 一部出荷と遅れの理由
 
 ## 補足
 

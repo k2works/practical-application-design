@@ -32,7 +32,10 @@ public interface 出荷Mapper {
 
     void 出荷を納品済にする(@Param("納品") 納品 納品, @Param("操作者") String 操作者);
 
-    void 明細を納品済にする(@Param("番号") String 番号, @Param("操作者") String 操作者);
+    void 明細の実績を記録する(@Param("番号") String 番号, @Param("行番号") int 行番号, @Param("数") int 数,
+            @Param("操作者") String 操作者);
+
+    void 遅れの理由を記録する(@Param("番号") String 番号, @Param("理由") String 理由, @Param("操作者") String 操作者);
 
     Optional<納品の行> 要求の納品(@Param("要求") UUID 要求);
 

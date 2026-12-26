@@ -43,9 +43,9 @@ class 受注Test {
         assertThat(登録した受注.受注日()).isEqualTo(今日);
         assertThat(登録した受注.発注方式()).isEqualTo(発注方式.月次依頼);
         assertThat(登録した受注.明細().値()).containsExactly(new 受注明細(new 受注明細番号(番号, 1), new 製品コード("PROD-0001"),
-                new 受注数量(100), LocalDate.of(2027, 2, 26), 2, 受注明細状態.受注済),
+                new 受注数量(100), LocalDate.of(2027, 2, 26), 2, 受注明細状態.受注済, 0),
                 new 受注明細(new 受注明細番号(番号, 2), new 製品コード("PROD-0002"),
-                        new 受注数量(30), LocalDate.of(2027, 3, 5), 2, 受注明細状態.受注済));
+                        new 受注数量(30), LocalDate.of(2027, 3, 5), 2, 受注明細状態.受注済, 0));
     }
 
     @Test

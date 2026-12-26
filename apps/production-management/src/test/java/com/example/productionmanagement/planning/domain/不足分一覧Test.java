@@ -83,6 +83,6 @@ class 不足分一覧Test {
 
     private static 受注明細 明細(int 行, 製品コード 製品, int 数量, LocalDate 納期) {
         return new 受注明細(new 受注明細番号(new 受注番号("SO-202701-0001"), 行), 製品, new 受注数量(数量), 納期, 1,
-                受注明細状態.受注済);
+                受注明細状態.受注済, 0);
     }
 }

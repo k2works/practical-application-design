@@ -18,7 +18,9 @@
 
   <sql id="明細の列">
     "受注番号", "受注行番号", "品目コード", CAST("受注数量" AS INTEGER) AS "受注数量", "納期", "納品先番号",
-    CAST("ステータス" AS VARCHAR) AS "ステータス"
+    CAST("ステータス" AS VARCHAR) AS "ステータス",
+    (SELECT CAST(COALESCE(SUM(d."実績数量"), 0) AS INTEGER) FROM "出荷明細データ" d
+     WHERE d."受注明細ID" = "受注明細データ"."ID") AS "出荷済数"
   </sql>
 
   <select id="似た受注明細" resultType="com.example.productionmanagement.sales.datasource.受注明細の行">

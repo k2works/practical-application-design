@@ -5,7 +5,8 @@ import org.jmolecules.ddd.annotation.ValueObject;
 
 /** 指示した出荷の、いまの状況。出荷日と納品日は、納品実績を登録するまで null。 */
 @ValueObject
-public record 出荷の状況(出荷番号 番号, 出荷待ち一覧 対象, LocalDate 出荷予定日, LocalDate 出荷日, LocalDate 納品日, 出荷状態 状態) {
+public record 出荷の状況(出荷番号 番号, 出荷待ち一覧 対象, LocalDate 出荷予定日, LocalDate 出荷日, LocalDate 納品日, 出荷状態 状態, 
+        納品数量一覧 納品した数, String 遅れの理由) {
 
     public boolean 納品した() {
         return 納品日 != null;

@@ -41,6 +41,12 @@
       <input id="shippedOn" type="date" name="shippedOn" th:value="${input.shippedOn}">
       <label for="deliveredOn">納品日</label>
       <input id="deliveredOn" type="date" name="deliveredOn" th:value="${input.deliveredOn}">
+      <th:block th:each="line, it : ${shipment.lines}">
+        <input type="hidden" name="lines" th:value="|${line.order}/${line.line}|">
+        <label th:for="|quantity${it.index}|" th:text="|納品した数（${line.order} の ${line.line} 行目、指示 ${line.quantity} 個）|"></label>
+        <input th:id="|quantity${it.index}|" type="number" name="quantities" min="0" th:max="${line.quantity}"
+               th:value="${#lists.size(input.quantities) > it.index ? input.quantities[it.index] : line.quantity}">
+      </th:block>
       <button type="submit">納品を登録する</button>
     </form>
 
@@ -51,7 +57,18 @@
         <dd th:text="${shipment.shippedOn}"></dd>
         <dt>納品日</dt>
         <dd><span th:text="${shipment.deliveredOn}"></span><strong th:if="${shipment.late}"> 納期遅延</strong></dd>
+        <dt>納品した数</dt>
+        <dd><span th:each="quantity : ${shipment.deliveredQuantities}" th:text="|${quantity} 個|" class="row"></span></dd>
+        <dt th:if="${!shipment.reason.isEmpty()}">遅れた理由</dt>
+        <dd th:if="${!shipment.reason.isEmpty()}" th:text="${shipment.reason}"></dd>
       </dl>
+      <form th:if="${shipment.late}" class="narrow" method="post"
+            th:action="@{/deliveries/{number}/delay-reason(number=${shipment.number})}">
+        <p th:if="${shipment.reason.isEmpty()}">納期に遅れています。遅れた理由を入力してください。</p>
+        <label for="reason">遅れた理由</label>
+        <input id="reason" type="text" name="reason" maxlength="200" th:value="${shipment.reason}">
+        <button type="submit">理由を登録する</button>
+      </form>
     </th:block>
     <p><a th:href="@{/deliveries}">納品を待っている出荷へ戻る</a></p>
   </main>

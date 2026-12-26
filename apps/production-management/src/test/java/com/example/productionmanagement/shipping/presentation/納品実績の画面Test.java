@@ -199,6 +199,47 @@ class 納品実績の画面Test {
     }
 
     @Test
+    void 一部だけ納品すると_残りは引当済のまま_次の出荷指示に回る() throws Exception {
+        一部を納品する("60").andExpect(flash().attribute("message",
+                番号 + " の納品実績を登録しました。製品在庫から 60 個を出荷しました。"));
+
+        assertThat(在庫()).containsExactly("40 40");
+        assertThat(受注明細()).isEqualTo("引当済 2 admin");
+        assertThat(画面("/shipping-instructions")).contains(受注, "<td>40</td>");
+        assertThat(画面("/shipping-instructions/" + 受注 + "/1")).contains("40 個");
+        assertThat(画面(一覧 + "/" + 番号)).contains("納品した数", "60 個");
+    }
+
+    @Test
+    void 指示した数を超える数や_零は_納品できない() throws Exception {
+        一部を納品する("101").andExpect(status().isUnprocessableContent())
+                .andExpect(content().string(containsString("納品した数は、指示した数までにしてください")));
+        一部を納品する("0").andExpect(status().isUnprocessableContent())
+                .andExpect(content().string(containsString("納品した数を入力してください")));
+        何も残っていない();
+    }
+
+    @Test
+    void 納期に遅れた納品には_遅れた理由を登録できる() throws Exception {
+        jdbcTemplate.update("""
+                UPDATE "受注明細データ" SET "納期" = CAST(? AS DATE) WHERE "受注番号" = ?""", 今日.minusDays(1).toString(), 受注);
+        登録する(今日, 今日);
+        assertThat(画面(一覧 + "/" + 番号)).contains("納期遅延", "遅れた理由を入力してください", "name=\"reason\"");
+
+        mvc.perform(post(一覧 + "/" + 番号 + "/delay-reason").with(csrf()).param("reason", "トラックの手配が遅れた"))
+                .andExpect(redirectedUrl(一覧 + "/" + 番号));
+
+        assertThat(画面(一覧 + "/" + 番号)).contains("トラックの手配が遅れた").doesNotContain("遅れた理由を入力してください");
+        assertThat(監査ログ()).hasSize(2);
+    }
+
+    private ResultActions 一部を納品する(String 数) throws Exception {
+        return mvc.perform(post(一覧 + "/" + 番号).with(csrf()).param("request", UUID.randomUUID().toString())
+                .param("shippedOn", 今日.toString()).param("deliveredOn", 今日.toString())
+                .param("lines", 受注 + "/1").param("quantities", 数));
+    }
+
+    @Test
     @WithAnonymousUser
     void 未ログインでは開けない() throws Exception {
         mvc.perform(get(一覧)).andExpect(redirectedUrl("/login"));

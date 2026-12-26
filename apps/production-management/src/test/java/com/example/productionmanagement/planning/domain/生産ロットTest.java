@@ -25,7 +25,7 @@ class 生産ロットTest {
     private static final LocalDate 今日 = LocalDate.of(2027, 1, 5);
     private static final ロット番号 番号 = new ロット番号("LT-20270105-001");
     private static final 受注明細 明細 = new 受注明細(new 受注明細番号(new 受注番号("SO-202701-0001"), 2),
-            new 製品コード("PROD-0001"), new 受注数量(100), LocalDate.of(2027, 2, 26), 1, 受注明細状態.受注済);
+            new 製品コード("PROD-0001"), new 受注数量(100), LocalDate.of(2027, 2, 26), 1, 受注明細状態.受注済, 0);
 
     private static final ロットの計画 計画 = new ロットの計画(明細.製品コード(),
             new 対応受注明細一覧(List.of(new 対応受注明細(明細.番号(), 100))), 0);

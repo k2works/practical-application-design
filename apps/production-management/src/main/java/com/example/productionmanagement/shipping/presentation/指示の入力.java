@@ -1,7 +1,5 @@
 package com.example.productionmanagement.shipping.presentation;
 
-import com.example.productionmanagement.shared.業務ルール違反;
-import com.example.productionmanagement.sales.domain.受注番号;
 import com.example.productionmanagement.sales.domain.受注明細番号;
 import java.util.List;
 import com.example.productionmanagement.shared.入力の文字列;
@@ -36,14 +34,6 @@ public record 指示の入力(String request, String shipDate, String late, List
 
     /** 一緒に出荷する明細。「受注番号/行」で届く。 */
     List<受注明細番号> 一緒の明細() {
-        return others.stream().map(指示の入力::番号にする).toList();
-    }
-
-    private static 受注明細番号 番号にする(String 値) {
-        String[] 部分 = 値.split("/", 2);
-        if (部分.length != 2 || !部分[1].matches("\\d{1,9}")) {
-            throw new 業務ルール違反("受注明細を選び直してください");
-        }
-        return new 受注明細番号(new 受注番号(部分[0]), Integer.parseInt(部分[1]));
+        return others.stream().map(受注明細の入力::読む).toList();
     }
 }

@@ -79,7 +79,7 @@ class 出荷の指示Test {
 
         出荷待ち一覧 一つ = まとめる(待ち);
 
-        assertThatThrownBy(() -> 一つ.指示する(内容, なし, 証)).isInstanceOf(業務ルール違反.class)
+        assertThatThrownBy(() -> 一つ.指示する(内容, 引当先 -> なし, 証)).isInstanceOf(業務ルール違反.class)
                 .hasMessage("出荷できる在庫が、引き当てられていません");
     }
 
@@ -101,7 +101,7 @@ class 出荷の指示Test {
         指示の内容 内容 = new 指示の内容(今日, false, 要求);
         出荷の証 証 = new 出荷の証(new 出荷番号("SH-1"), 今日);
 
-        assertThatThrownBy(() -> 二つ.指示する(内容, 二つのロット, 証)).isInstanceOf(業務ルール違反.class)
+        assertThatThrownBy(() -> 二つ.指示する(内容, 引当先 -> 二つのロット, 証)).isInstanceOf(業務ルール違反.class)
                 .hasMessage("一つの出荷にまとめられるのは、同じ納品先の明細だけです");
     }
 
@@ -120,7 +120,7 @@ class 出荷の指示Test {
 
     private static 出荷 指示する(LocalDate 出荷日, boolean 遅れを承知) {
         return まとめる(出荷待ち(LocalDate.of(2027, 2, 26), 1)).指示する(
-                new 指示の内容(出荷日, 遅れを承知, 要求), 二つのロット, new 出荷の証(new 出荷番号("SH-202702-0001"), 今日));
+                new 指示の内容(出荷日, 遅れを承知, 要求), 引当先 -> 二つのロット, new 出荷の証(new 出荷番号("SH-202702-0001"), 今日));
     }
 
     private static 出荷待ち 出荷待ち(LocalDate 納期, Integer 日数) {
