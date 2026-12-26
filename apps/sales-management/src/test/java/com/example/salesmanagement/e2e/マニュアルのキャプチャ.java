@@ -530,6 +530,13 @@ class マニュアルのキャプチャ {
         撮れている("20-ec-customers.png", "20-ec-customer-detail.png");
     }
 
+    @Test
+    void EC出荷の画面を撮る() throws Exception {
+        統合の見本を仕込む();
+        撮る("senmu", page -> 撮影(page, "/ec-shipments", "21-ec-shipments.png"));
+        撮れている("21-ec-shipments.png");
+    }
+
     /** 候補のある注文と、統合済みの注文を 1 件ずつ。氏名・電話・メールはダミー。候補のある注文の番号を返す。 */
     private String 統合の見本を仕込む() {
         SecurityContextHolder.getContext().setAuthentication(

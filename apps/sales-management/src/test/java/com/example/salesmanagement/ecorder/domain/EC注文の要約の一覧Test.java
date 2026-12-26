@@ -23,6 +23,16 @@ class EC注文の要約の一覧Test {
     }
 
     @Test
+    void 引当の対象は_顧客を結んだ取込済か引当待ちの注文だけ() {
+        EC注文の要約の一覧 一覧 = new EC注文の要約の一覧(List.of(
+                要約("A", EC注文の状態.取込済, false), 要約("B", EC注文の状態.取込済, true),
+                要約("C", EC注文の状態.引当待ち, true), 要約("D", EC注文の状態.引当待ち, false),
+                要約("E", EC注文の状態.引当済, true), 要約("F", EC注文の状態.保留, true)));
+
+        assertThat(一覧.引当の対象().要約().map(要 -> 要.番号().値())).containsExactly("B", "C");
+    }
+
+    @Test
     void 状態で絞ると_その状態の注文だけが_元の並びで残る() {
         EC注文の要約の一覧 一覧 = new EC注文の要約の一覧(List.of(
                 要約("A", EC注文の状態.保留, false), 要約("B", EC注文の状態.取込済, false),

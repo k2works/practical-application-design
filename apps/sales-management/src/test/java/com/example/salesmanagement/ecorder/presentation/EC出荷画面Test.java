@@ -1,0 +1,164 @@
+package com.example.salesmanagement.ecorder.presentation;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.example.salesmanagement.customer.application.顧客の登録;
+import com.example.salesmanagement.customer.domain.電話番号;
+import com.example.salesmanagement.customer.domain.顧客名;
+import com.example.salesmanagement.customer.domain.顧客識別;
+import com.example.salesmanagement.ecorder.application.EC商品対応の登録;
+import com.example.salesmanagement.ecorder.application.EC顧客の統合;
+import com.example.salesmanagement.ecorder.application.EC注文の取込;
+import com.example.salesmanagement.ecorder.domain.EC商品コード;
+import com.example.salesmanagement.ecorder.domain.EC注文の内容;
+import com.example.salesmanagement.ecorder.domain.EC注文番号;
+import com.example.salesmanagement.ecorder.domain.EC注文明細;
+import com.example.salesmanagement.ecorder.domain.EC顧客;
+import com.example.salesmanagement.shared.商品コード;
+import com.example.salesmanagement.shared.在庫の引当の窓口;
+import com.example.salesmanagement.shared.引当番号の一覧;
+import com.example.salesmanagement.shared.必要な商品の一覧;
+import com.example.salesmanagement.shared.顧客番号;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+/** S-25 EC 出荷（US-38）。顧客を結んだ注文を選んで一括引当し、引当済の注文に出荷を指示する。在庫の窓口は差し替える。 */
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("dev")
+@WithMockUser("senmu")
+class EC出荷画面Test {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private EC注文の取込 取込;
+
+    @Autowired
+    private EC商品対応の登録 対応の登録;
+
+    @Autowired
+    private EC顧客の統合 統合;
+
+    @Autowired
+    private 顧客の登録 顧客登録;
+
+    @MockitoBean
+    private 在庫の引当の窓口 窓口;
+
+    private EC注文番号 取込済の注文() {
+        String 商品 = "SKU-" + UUID.randomUUID();
+        対応の登録.登録する(new EC商品コード(商品), new 商品コード("PD000001"));
+        EC注文番号 番号 = new EC注文番号("EC-" + UUID.randomUUID());
+        String 電話 = "090" + String.format("%08d", ThreadLocalRandom.current().nextInt(100_000_000));
+        取込.取り込む(番号, EC注文の内容.作る(LocalDateTime.parse("2030-04-01T09:00:00"), "東京都千代田区1-1",
+                EC顧客.作る("出荷 太郎", "s-" + UUID.randomUUID() + "@example.com", 電話, true),
+                List.of(EC注文明細.作る(商品, 1, 500))));
+        return 番号;
+    }
+
+    private EC注文番号 結んだ注文() {
+        EC注文番号 番号 = 取込済の注文();
+        String 電話 = "080" + String.format("%08d", ThreadLocalRandom.current().nextInt(100_000_000));
+        顧客番号 相手 = 顧客登録.登録する(new 顧客名("既存 顧客"), new 顧客識別(new 電話番号(電話), null)).顧客番号();
+        統合.統合する(番号, 相手);
+        return 番号;
+    }
+
+    private void 在庫は足りる() {
+        when(窓口.足りる(any(必要な商品の一覧.class))).thenReturn(true);
+        when(窓口.引き当てる(any(商品コード.class), anyInt(), anyString()))
+                .thenAnswer(呼び出し -> new 引当番号の一覧(List.of("AL-" + Integer.toHexString(呼び出し.getArgument(2).hashCode()))));
+    }
+
+    @Test
+    void 引当の対象と_顧客を結んでいない注文が分かれて出る() throws Exception {
+        EC注文番号 結んだ = 結んだ注文();
+        EC注文番号 未統合 = 取込済の注文();
+
+        String 本文 = mockMvc.perform(get("/ec-shipments")).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+
+        assertThat(本文).contains("<h1>EC 出荷</h1>")
+                .contains("value=\"" + 結んだ.値() + "\"")
+                .doesNotContain("value=\"" + 未統合.値() + "\"")
+                .contains("顧客を結んでいない注文");
+    }
+
+    @Test
+    void 選んだ注文を一括で引き当てると_引当済になり_結果が出る() throws Exception {
+        在庫は足りる();
+        EC注文番号 番号 = 結んだ注文();
+
+        mockMvc.perform(post("/ec-shipments/allocate").with(csrf()).param("orders", 番号.値()))
+                .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/ec-shipments"));
+
+        mockMvc.perform(get("/ec-shipments").flashAttr("results", List.of(番号.値() + "：引当済")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(番号.値() + "：引当済")))
+                .andExpect(content().string(
+                        org.hamcrest.Matchers.containsString("action=\"/ec-shipments/" + 番号.値() + "/instruct\"")));
+    }
+
+    @Test
+    void 在庫が足りなければ_引当待ちになり_結果に出る() throws Exception {
+        when(窓口.足りる(any(必要な商品の一覧.class))).thenReturn(false);
+        EC注文番号 番号 = 結んだ注文();
+
+        mockMvc.perform(post("/ec-shipments/allocate").with(csrf()).param("orders", 番号.値()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash()
+                        .attribute("results", List.of(番号.値() + "：引当待ち")));
+    }
+
+    @Test
+    void 注文を選ばずに引き当てると_誤りを出す() throws Exception {
+        mockMvc.perform(post("/ec-shipments/allocate").with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash()
+                        .attribute("error", "引き当てる注文を選んでください"));
+    }
+
+    @Test
+    void 引当済の注文に出荷を指示すると_梱包一覧に出る() throws Exception {
+        在庫は足りる();
+        EC注文番号 番号 = 結んだ注文();
+        mockMvc.perform(post("/ec-shipments/allocate").with(csrf()).param("orders", 番号.値()));
+
+        mockMvc.perform(post("/ec-shipments/" + 番号.値() + "/instruct").with(csrf()))
+                .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/ec-shipments"));
+
+        String 本文 = mockMvc.perform(get("/ec-shipments")).andReturn().getResponse().getContentAsString();
+        assertThat(本文).contains("<table id=\"packing\"").contains(番号.値());
+    }
+
+    @Test
+    void 引き当てていない注文への出荷指示は_誤りを出す() throws Exception {
+        EC注文番号 番号 = 結んだ注文();
+
+        mockMvc.perform(post("/ec-shipments/" + 番号.値() + "/instruct").with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash()
+                        .attributeExists("error"));
+    }
+}
