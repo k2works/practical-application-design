@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-26
+* **Update**: [Bolt 12-1](/development/bolt_12-1_plan.md)・[Bolt 12-2](/development/bolt_12-2_plan.md)・[Bolt 12-3](/development/bolt_12-3_plan.md) の結果を記録（claude-code）
 * **Creation**: [ADR-013](/adr/013-authorize-at-declared-entry-points.md) を作成し、[Bolt 10-1](/development/bolt_10-1_plan.md)・[Bolt 10-2](/development/bolt_10-2_plan.md)・[Bolt 11-1](/development/bolt_11-1_plan.md) の結果を記録。認可の置き場と、登録のない ID の失敗の残し方を設計書に反映。[Bolt 12-1](/development/bolt_12-1_plan.md)・[Bolt 12-2](/development/bolt_12-2_plan.md)・[Bolt 12-3](/development/bolt_12-3_plan.md) の計画の案を作成（claude-code）
 * **Creation**: [ADR-012](/adr/012-explicit-audit-recording.md) を作成し、[Bolt 8-3](/development/bolt_8-3_plan.md)・[Bolt 9-1](/development/bolt_9-1_plan.md)・[Bolt 9-2](/development/bolt_9-2_plan.md) の結果を記録。税区分と監査の記録方式を設計書に反映し、[Bolt 10-1](/development/bolt_10-1_plan.md)・[Bolt 10-2](/development/bolt_10-2_plan.md)・[Bolt 11-1](/development/bolt_11-1_plan.md) の計画の案を作成（claude-code）
 * **Creation**: [会計アプリ IT1 のコードレビュー](/review/accounting_it1_review_20261226.md)と、[Bolt 8-1](/development/bolt_8-1_plan.md)・[Bolt 8-2](/development/bolt_8-2_plan.md) の計画と結果、[Bolt 8-3](/development/bolt_8-3_plan.md)・[Bolt 9-1](/development/bolt_9-1_plan.md)・[Bolt 9-2](/development/bolt_9-2_plan.md) の計画の案を作成。[IT2 の計画](/development/iteration_plan-2.md)の承認を記録（claude-code）
