@@ -3,7 +3,7 @@ package com.example.productionmanagement.sales.domain;
 import java.util.List;
 import org.jmolecules.ddd.annotation.ValueObject;
 
-/** まだ納品していない受注明細。納期の早い順に並ぶ。引当と出荷を差し引くのは、それらを作る Bolt で足す。 */
+/** まだ納品していない受注明細。納期の早い順に並ぶ。引き当てた数は、不足数を求めるときに差し引く。 */
 @ValueObject
 public record 受注残(List<受注明細> 値) {
 

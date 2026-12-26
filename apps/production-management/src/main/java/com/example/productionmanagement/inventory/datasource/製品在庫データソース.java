@@ -1,7 +1,10 @@
 package com.example.productionmanagement.inventory.datasource;
 
 import com.example.productionmanagement.inventory.domain.在庫の鍵;
+import com.example.productionmanagement.inventory.domain.引当先;
+import com.example.productionmanagement.inventory.domain.引当数一覧;
 import com.example.productionmanagement.inventory.domain.検査入庫;
+import com.example.productionmanagement.inventory.domain.検査時引当;
 import com.example.productionmanagement.inventory.domain.製品別在庫;
 import com.example.productionmanagement.inventory.domain.製品別在庫一覧;
 import com.example.productionmanagement.inventory.domain.製品在庫;
@@ -9,6 +12,7 @@ import com.example.productionmanagement.inventory.domain.製品在庫リポジ�
 import com.example.productionmanagement.master.domain.製品コード;
 import com.example.productionmanagement.shared.操作者の提供;
 import java.time.LocalDate;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Repository;
 
 /** 製品在庫のデータソース。 */
@@ -34,6 +38,24 @@ public class 製品在庫データソース implements 製品在庫リポジト�
     @Override
     public void 入庫を記録する(検査入庫 入庫) {
         mapper.入庫を記録する(入庫, 操作者.ログインID());
+    }
+
+    @Override
+    public void 引当を記録する(検査時引当 引当) {
+        String 登録者 = 操作者.ログインID();
+        mapper.引当を登録する(引当, 登録者);
+        mapper.引当を受払に記録する(引当, 登録者);
+    }
+
+    @Override
+    public int 引当数(引当先 先) {
+        return mapper.引当数(先);
+    }
+
+    @Override
+    public 引当数一覧 受注明細ごとの引当数() {
+        return new 引当数一覧(mapper.受注明細ごとの引当数().stream()
+                .collect(Collectors.toMap(行 -> new 引当先(行.受注番号(), 行.受注行番号()), 引当数の行::引当数)));
     }
 
     @Override

@@ -13,7 +13,7 @@
     ON CONFLICT DO NOTHING
   </insert>
 
-  <select id="押さえる" resultType="int">
+  <select id="押さえる" resultType="int" flushCache="true" useCache="false">
     SELECT "ID" FROM "在庫情報" WHERE <include refid="鍵の条件"/> FOR UPDATE
   </select>
 
@@ -32,6 +32,41 @@
     WHERE z."場所コード" = 'WH-PRODUCT' AND z."品目コード" = #{入庫.鍵.製品.値}
       AND z."作業指示番号" = #{入庫.鍵.ロット.値}
   </insert>
+
+  <insert id="引当を登録する">
+    INSERT INTO "受注引当データ" ("受注明細ID", "在庫ID", "引当数量", "引当契機", "引当要求ID", "作成者", "更新者")
+    SELECT m."ID", z."ID", #{引当.数}, '検査時自動', #{引当.要求,jdbcType=OTHER}, #{操作者}, #{操作者}
+    FROM "受注明細データ" m, "在庫情報" z
+    WHERE m."受注番号" = #{引当.先.受注番号} AND m."受注行番号" = #{引当.先.行番号}
+      AND z."場所コード" = 'WH-PRODUCT' AND z."品目コード" = #{引当.鍵.製品.値}
+      AND z."作業指示番号" = #{引当.鍵.ロット.値}
+  </insert>
+
+  <insert id="引当を受払に記録する">
+    INSERT INTO "在庫受払データ" (
+      "在庫ID", "受払連番", "受払区分", "在庫増減数", "引当増減数", "受払日時", "受注引当ID", "作成者", "更新者")
+    SELECT h."在庫ID", (SELECT COALESCE(MAX(u."受払連番"), 0) + 1 FROM "在庫受払データ" u WHERE u."在庫ID" = h."在庫ID"),
+           '引当', 0, h."引当数量", #{引当.日時}, h."ID", #{操作者}, #{操作者}
+    FROM "受注引当データ" h
+    WHERE h."引当要求ID" = #{引当.要求,jdbcType=OTHER}
+  </insert>
+
+  <select id="引当数" resultType="int" flushCache="true" useCache="false">
+    SELECT CAST(COALESCE(SUM(u."引当増減数"), 0) AS INTEGER)
+    FROM "受注引当データ" h
+    JOIN "受注明細データ" m ON m."ID" = h."受注明細ID"
+    JOIN "在庫受払データ" u ON u."受注引当ID" = h."ID"
+    WHERE m."受注番号" = #{先.受注番号} AND m."受注行番号" = #{先.行番号}
+  </select>
+
+  <select id="受注明細ごとの引当数" resultType="com.example.productionmanagement.inventory.datasource.引当数の行">
+    SELECT m."受注番号", m."受注行番号", CAST(SUM(u."引当増減数") AS INTEGER) AS "引当数"
+    FROM "受注引当データ" h
+    JOIN "受注明細データ" m ON m."ID" = h."受注明細ID"
+    JOIN "在庫受払データ" u ON u."受注引当ID" = h."ID"
+    GROUP BY m."ID"
+    HAVING SUM(u."引当増減数") &gt; 0
+  </select>
 
   <select id="製品別の在庫" resultType="com.example.productionmanagement.inventory.datasource.製品別在庫の行">
     SELECT "品目コード", CAST(SUM("在庫数量") AS INTEGER) AS "在庫数", CAST(SUM("引当済数") AS INTEGER) AS "引当済数",

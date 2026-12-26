@@ -8,9 +8,6 @@ import org.jmolecules.ddd.annotation.ValueObject;
 @ValueObject
 public record 製品ごとの数量(Map<製品コード, Long> 値) {
 
-    /** 在庫の表ができるまで（Bolt 1-5）、未引当在庫に使う。 */
-    public static final 製品ごとの数量 なし = new 製品ごとの数量(Map.of());
-
     public 製品ごとの数量 {
         値 = Map.copyOf(値);
     }

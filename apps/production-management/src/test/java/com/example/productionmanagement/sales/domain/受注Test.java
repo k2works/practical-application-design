@@ -75,6 +75,15 @@ class 受注Test {
                 .isInstanceOf(業務ルール違反.class).hasMessage("納品指定日を入力してください");
     }
 
+    @ParameterizedTest
+    @CsvSource({"0, 100, 計画済", "60, 40, 計画済", "100, 0, 引当済"})
+    void 全量に引当がそろうと_引当済になる(int 引当数, int 残り, 受注明細状態 状態) {
+        受注明細 明細 = 登録する(顧客(new 納品先(1, "倉庫")), "2027-02-26").明細().値().getFirst().計画済にする();
+
+        assertThat(明細.引当の残り(引当数)).isEqualTo(残り);
+        assertThat(明細.引当を反映する(引当数).状態()).isEqualTo(状態);
+    }
+
     private static 顧客 顧客(納品先 既定の納品先) {
         return new 顧客(new 顧客コード("CUS-001"), "卸売 A 社", 発注方式.月次依頼, 納期条件区分.納品指定日, 既定の納品先);
     }

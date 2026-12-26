@@ -1,6 +1,8 @@
 package com.example.productionmanagement.quality.presentation;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.awaitility.Awaitility.await;
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -12,10 +14,25 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.example.productionmanagement.database.ProductionDatabase;
 import com.example.productionmanagement.database.確定したロットの用意;
+import com.example.productionmanagement.master.domain.担当者コード;
+import com.example.productionmanagement.planning.domain.ロット番号;
+import com.example.productionmanagement.production.domain.確定要求ID;
+import com.example.productionmanagement.quality.application.検査の登録;
+import com.example.productionmanagement.quality.domain.検査;
+import com.example.productionmanagement.quality.domain.検査の内容;
+import com.example.productionmanagement.quality.domain.検査数;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -24,6 +41,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.concurrent.DelegatingSecurityContextExecutor;
+import org.springframework.security.test.context.TestSecurityContextHolder;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -50,6 +69,9 @@ class 検査と製品在庫Test {
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
+    @Autowired
+    private 検査の登録 登録;
+
     @DynamicPropertySource
     static void database(DynamicPropertyRegistry registry) {
         ProductionDatabase.register(registry);
@@ -72,15 +94,16 @@ class 検査と製品在庫Test {
     }
 
     @Test
-    void 全数を合格にすると_検査済になり_合格した数が在庫に載る() throws Exception {
+    void 全数を合格にすると_検査済になり_合格した数が在庫に載って引き当てられる() throws Exception {
         登録する("100", "0").andExpect(redirectedUrl("/inspections"))
                 .andExpect(flash().attribute("message", ロット + " の検査を登録し、合格した 100 個を製品在庫に計上しました。"));
 
         assertThat(状態()).isEqualTo("検査済 2 admin");
         assertThat(検査()).containsExactly("1 FINISH " + 目印 + " " + 今日 + " WK-" + 目印 + " 100 100 0 合格 admin");
-        assertThat(受払()).containsExactly("1 検査入庫 100 0 admin");
+        assertThat(受払()).containsExactly("1 検査入庫 100 0 admin", "2 引当 0 100 admin");
+        assertThat(監査ログ()).containsExactly("admin 確定 成功 " + ロット + " 合格 100 個、不合格 0 個");
         assertThat(画面("/inspections")).doesNotContain(ロット);
-        assertThat(在庫の行()).containsPattern("(?s)<td>100</td>.*<td>0</td>.*<td>100</td>.*<td>" + 今日 + "</td>");
+        assertThat(在庫の行()).containsPattern("(?s)<td>100</td>.*<td>100</td>.*<td>0</td>.*<td>" + 今日 + "</td>");
         assertThat(jdbcTemplate.queryForObject("""
                 SELECT "工程検査番号" FROM "工程検査データ" WHERE "作業指示番号" = ?""", String.class, ロット))
                 .matches("IN-\\d{6}-\\d{4}");
@@ -94,7 +117,7 @@ class 検査と製品在庫Test {
         登録する("100", "0").andExpect(status().isConflict())
                 .andExpect(content().string(containsString("このロットの検査は、すでに登録されています")));
         assertThat(検査()).hasSize(1);
-        assertThat(受払()).hasSize(1);
+        assertThat(受払()).hasSize(2);
     }
 
     @Test
@@ -108,7 +131,8 @@ class 検査と製品在庫Test {
         登録する("99", "1", 要求).andExpect(status().isConflict())
                 .andExpect(content().string(containsString("すでに別の内容で受け付けています")));
         assertThat(検査()).hasSize(1);
-        assertThat(受払()).hasSize(1);
+        assertThat(監査ログ()).hasSize(1);
+        assertThat(受払()).hasSize(2);
     }
 
     @ParameterizedTest
@@ -150,8 +174,84 @@ class 検査と製品在庫Test {
         }
     }
 
+    @Test
+    void 全量を引き当てた受注明細は_引当済になり_不足数から消える() throws Exception {
+        assertThat(画面("/order-balance")).contains("<td>" + 目印 + " 製品 " + 目印 + "</td>");
+        登録する("100", "0");
+
+        assertThat(受注明細()).isEqualTo("引当済 2 admin");
+        assertThat(jdbcTemplate.queryForList("""
+                SELECT concat_ws(' ', h."引当数量"::int, h."引当契機", h."作成者") FROM "受注引当データ" h
+                JOIN "在庫情報" z ON z."ID" = h."在庫ID" WHERE z."作業指示番号" = ?""", String.class, ロット))
+                .containsExactly("100 検査時自動 admin");
+        assertThat(画面("/order-balance")).doesNotContain("製品 " + 目印);
+    }
+
+    @Test
+    void ロットの対応数量までしか引き当てず_足りない受注明細は状態を変えない() throws Exception {
+        jdbcTemplate.update("""
+                UPDATE "作業指示受注対応データ" SET "対応数量" = 60 WHERE "作業指示番号" = ?""", ロット);
+
+        登録する("100", "0");
+
+        assertThat(受払()).containsExactly("1 検査入庫 100 0 admin", "2 引当 0 60 admin");
+        assertThat(受注明細()).isEqualTo("受注済 1 test");
+        assertThat(不足数の列()).startsWith("40", "40", "0", "0");
+    }
+
+    /** ロットは別でも、同じ受注明細を押さえるので、合わせて受注の数までしか引き当てない。 */
+    @Test
+    void 同じ受注明細に応える二つのロットを同時に検査しても_受注の数を超えて引き当てない() throws SQLException {
+        String 別のロット = ロット + "-B";
+        確定したロットの用意.ロットを足す(jdbcTemplate, 目印, 別のロット, "仕掛", 初日.plusDays(7));
+        確定したロットの用意.仕上まで完了する(jdbcTemplate, 目印, 別のロット);
+
+        try (ExecutorService 並行 = Executors.newFixedThreadPool(2);
+                Connection 先客 = ProductionDatabase.connectAsApp();
+                PreparedStatement 文 = 先客.prepareStatement("""
+                        SELECT 1 FROM "受注明細データ" WHERE "受注番号" = ? FOR UPDATE""")) {
+            先客.setAutoCommit(false);
+            文.setString(1, "SO-" + 目印);
+            文.execute();
+            Executor ログインしたまま = new DelegatingSecurityContextExecutor(並行, TestSecurityContextHolder.getContext());
+            List<CompletableFuture<検査>> 作業 = Stream.of(ロット, 別のロット).map(番号 -> CompletableFuture
+                    .supplyAsync(() -> 登録.登録する(new ロット番号(番号), 全数合格()), ログインしたまま)).toList();
+            await().untilAsserted(() -> assertThat(jdbcTemplate.queryForObject("""
+                    SELECT count(*) FROM pg_stat_activity
+                    WHERE wait_event_type = 'Lock' AND datname = current_database()""", Integer.class)).isEqualTo(2));
+            先客.rollback();
+            assertThat(作業.stream().map(CompletableFuture::join).toList()).hasSize(2);
+        }
+
+        assertThat(jdbcTemplate.queryForList("""
+                SELECT concat_ws(' ', "在庫数量"::int, "引当済数"::int) FROM "在庫残高" WHERE "品目コード" = ?""",
+                String.class, 目印)).containsExactlyInAnyOrder("100 100", "100 0");
+        assertThat(受注明細()).isEqualTo("引当済 2 admin");
+    }
+
+    @Test
+    void 引当の途中で失敗したら_検査も在庫も残らない() {
+        String 要求 = UUID.randomUUID().toString();
+        jdbcTemplate.update("""
+                INSERT INTO "在庫情報" ("場所コード", "品目コード", "在庫開始日", "作成者", "更新者")
+                VALUES ('WH-PRODUCT', ?, now(), 'test', 'test')""", 目印);
+        jdbcTemplate.update("""
+                INSERT INTO "受注引当データ" ("受注明細ID", "在庫ID", "引当数量", "引当契機", "引当要求ID", "作成者", "更新者")
+                SELECT m."ID", z."ID", 1, '手動', CAST(? AS UUID), 'test', 'test' FROM "受注明細データ" m
+                JOIN "在庫情報" z ON z."品目コード" = m."品目コード" WHERE m."受注番号" = ?""", 要求, "SO-" + 目印);
+
+        assertThatThrownBy(() -> 登録する("100", "0", 要求)).hasRootCauseInstanceOf(SQLException.class);
+        何も残っていない();
+        assertThat(受注明細()).isEqualTo("受注済 1 test");
+    }
+
+    private 検査の内容 全数合格() {
+        return new 検査の内容(new 検査数(100, 0), new 担当者コード("WK-" + 目印), new 確定要求ID(UUID.randomUUID()));
+    }
+
     private void 何も残っていない() {
         assertThat(検査()).isEmpty();
+        assertThat(監査ログ()).isEmpty();
         assertThat(受払()).isEmpty();
         assertThat(状態()).isEqualTo("仕上完了 1 test");
     }
@@ -173,6 +273,17 @@ class 検査と製品在庫Test {
         return 画面("/stocks").split("<td>" + 目印 + " 製品 " + 目印 + "</td>")[1].split("</tr>")[0];
     }
 
+    private List<String> 不足数の列() throws Exception {
+        String 行 = 画面("/order-balance").split("<td>" + 目印 + " 製品 " + 目印 + "</td>")[1].split("</tr>")[0];
+        return Stream.of(行.split("<[^>]+>")).map(String::strip).filter(列 -> !列.isEmpty()).toList();
+    }
+
+    private String 受注明細() {
+        return jdbcTemplate.queryForObject("""
+                SELECT concat_ws(' ', "ステータス", "バージョン", "更新者") FROM "受注明細データ" WHERE "受注番号" = ?""",
+                String.class, "SO-" + 目印);
+    }
+
     private String 状態() {
         return jdbcTemplate.queryForObject("""
                 SELECT concat_ws(' ', "ステータス", "バージョン", "更新者") FROM "作業指示データ" WHERE "作業指示番号" = ?""",
@@ -184,6 +295,13 @@ class 検査と製品在庫Test {
                 SELECT concat_ws(' ', "検査回", "工程コード", "品目コード", "検査日", "検査担当者コード", "検査数量"::int,
                                  "合格数"::int, "不合格数"::int, "判定", "作成者")
                 FROM "工程検査データ" WHERE "作業指示番号" = ?""", String.class, ロット);
+    }
+
+    private List<String> 監査ログ() {
+        return jdbcTemplate.queryForList("""
+                SELECT concat_ws(' ', "ログインID", "操作", "結果", "備考") FROM "監査ログデータ"
+                WHERE "テーブル名" = '工程検査データ' AND "レコードID" LIKE 'IN-%' AND "備考" LIKE ?""",
+                String.class, ロット + " %");
     }
 
     private List<String> 受払() {

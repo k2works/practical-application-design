@@ -6,5 +6,6 @@ import org.jmolecules.ddd.annotation.ValueObject;
 @ValueObject
 public enum 受注明細状態 {
     受注済,
-    計画済
+    計画済,
+    引当済
 }

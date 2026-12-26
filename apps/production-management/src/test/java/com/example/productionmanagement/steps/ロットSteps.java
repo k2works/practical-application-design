@@ -23,9 +23,9 @@ public class ロットSteps {
     @ならば("「{}」の不足数は {int} 個である")
     public void 不足数を確かめる(String 製品名, int 不足数) throws IOException, InterruptedException {
         String 数の列 = "\\s*<td>(\\d+)</td>";
-        Matcher 行 = 探す("<td>\\S+ " + Pattern.quote(製品名) + "</td>" + 数の列.repeat(3), 画面.開く(不足数の画面).body());
+        Matcher 行 = 探す("<td>\\S+ " + Pattern.quote(製品名) + "</td>" + 数の列.repeat(4), 画面.開く(不足数の画面).body());
 
-        assertThat(行.group(3)).isEqualTo(String.valueOf(不足数));
+        assertThat(行.group(4)).isEqualTo(String.valueOf(不足数));
     }
 
     @もし("「{}」の不足分からロットを作る")
