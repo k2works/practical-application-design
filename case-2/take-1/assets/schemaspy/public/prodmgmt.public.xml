@@ -6,10 +6,14 @@
       <sequence increment="1" name="作業指示明細データ_ID_seq" startValue="1"/>
       <sequence increment="1" name="利用者マスタ_利用者ID_seq" startValue="1"/>
       <sequence increment="1" name="受注データ_ID_seq" startValue="1"/>
+      <sequence increment="1" name="受注引当データ_ID_seq" startValue="1"/>
       <sequence increment="1" name="受注明細データ_ID_seq" startValue="1"/>
       <sequence increment="1" name="品目マスタ_ID_seq" startValue="1"/>
+      <sequence increment="1" name="在庫受払データ_ID_seq" startValue="1"/>
+      <sequence increment="1" name="在庫情報_ID_seq" startValue="1"/>
       <sequence increment="1" name="変更履歴データ_ID_seq" startValue="1"/>
       <sequence increment="1" name="工程実績データ_ID_seq" startValue="1"/>
+      <sequence increment="1" name="工程検査データ_ID_seq" startValue="1"/>
       <sequence increment="1" name="工程表_ID_seq" startValue="1"/>
       <sequence increment="1" name="採番履歴データ_ID_seq" startValue="1"/>
       <sequence increment="1" name="生産計画データ_ID_seq" startValue="1"/>
@@ -42,6 +46,8 @@
             <child column="持越元作業指示番号" foreignKey="FK_作業指示_持越元" implied="false" onDeleteCascade="false" schema="public" table="作業指示データ"/>
             <child column="作業指示番号" foreignKey="FK_作業指示受注対応_作業指示" implied="false" onDeleteCascade="false" schema="public" table="作業指示受注対応データ"/>
             <child column="作業指示番号" foreignKey="FK_作業指示明細_作業指示" implied="false" onDeleteCascade="false" schema="public" table="作業指示明細データ"/>
+            <child column="作業指示番号" foreignKey="FK_在庫_作業指示" implied="false" onDeleteCascade="false" schema="public" table="在庫情報"/>
+            <child column="作業指示番号" foreignKey="FK_工程検査_作業指示" implied="false" onDeleteCascade="false" schema="public" table="工程検査データ"/>
             <child column="作業指示番号" foreignKey="FK_計画版明細_作業指示" implied="false" onDeleteCascade="false" schema="public" table="計画版明細データ"/>
          </column>
          <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="作業指示日" nullable="false" remarks="ロットを作成した日" size="13" type="date" typeCode="91"/>
@@ -264,17 +270,47 @@
          </index>
          <checkConstraint constraint="((&quot;発注方式&quot; = '週次発注'::&quot;発注方式&quot;) = (&quot;発注日&quot; IS NOT NULL))" name="CK_受注_発注日"/>
       </table>
+      <table name="受注引当データ" remarks="在庫を受注明細に割り当てた記録。残りの数は受払から導く [append-only]" schema="public" type="TABLE">
+         <column autoUpdated="true" defaultValue="nextval('&quot;受注引当データ_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4">
+            <child column="受注引当ID" foreignKey="FK_在庫受払_受注引当" implied="false" onDeleteCascade="false" schema="public" table="在庫受払データ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="受注明細ID" nullable="false" remarks="割り当てた先の受注明細" size="10" type="int4" typeCode="4">
+            <parent column="ID" foreignKey="FK_受注引当_受注明細" implied="false" onDeleteCascade="false" schema="public" table="受注明細データ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="在庫ID" nullable="false" remarks="割り当てた在庫" size="10" type="int4" typeCode="4">
+            <parent column="ID" foreignKey="FK_受注引当_在庫" implied="false" onDeleteCascade="false" schema="public" table="在庫情報"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="2" id="3" name="引当数量" nullable="false" remarks="割り当てた数" size="15" type="numeric" typeCode="2"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="引当契機" nullable="false" remarks="人が割り当てたか、検査の登録で割り当てたか" size="2147483647" type="引当契機" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="引当要求ID" nullable="false" remarks="同じ引当を 2 度受け付けないための番号" size="2147483647" type="uuid" typeCode="1111"/>
+         <column autoUpdated="false" defaultValue="(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo'::text)" digits="6" id="6" name="作成日時" nullable="false" remarks="作成日時（日本時間）" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo'::text)" digits="6" id="8" name="更新日時" nullable="false" remarks="最終更新日時（日本時間）。追記だけなので、作成日時と同じ" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="9" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <primaryKey column="ID" sequenceNumberInPK="1"/>
+         <index name="受注引当データ_pkey" unique="true">
+            <column ascending="true" name="ID"/>
+         </index>
+         <index name="IDX_受注引当_受注明細ID" unique="false">
+            <column ascending="true" name="受注明細ID"/>
+         </index>
+         <index name="UK_受注引当_引当要求ID" unique="true">
+            <column ascending="true" name="引当要求ID"/>
+         </index>
+         <checkConstraint constraint="(&quot;引当数量&quot; &gt; (0)::numeric)" name="CK_受注引当_引当数量"/>
+      </table>
       <table name="受注明細データ" remarks="受注の明細 [no-delete]" schema="public" type="TABLE">
          <column autoUpdated="true" defaultValue="nextval('&quot;受注明細データ_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4">
             <child column="受注明細ID" foreignKey="FK_作業指示受注対応_受注明細" implied="false" onDeleteCascade="false" schema="public" table="作業指示受注対応データ"/>
+            <child column="受注明細ID" foreignKey="FK_受注引当_受注明細" implied="false" onDeleteCascade="false" schema="public" table="受注引当データ"/>
          </column>
          <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="受注番号" nullable="false" remarks="受注" size="20" type="varchar" typeCode="12">
             <parent column="受注番号" foreignKey="FK_受注明細_受注" implied="false" onDeleteCascade="false" schema="public" table="受注データ"/>
          </column>
          <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="受注行番号" nullable="false" remarks="受注の中で 1 から数える" size="10" type="int4" typeCode="4"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="取引先コード" nullable="false" remarks="受注と同じ顧客" size="20" type="varchar" typeCode="12">
-            <parent column="取引先コード" foreignKey="FK_受注明細_受注" implied="false" onDeleteCascade="false" schema="public" table="受注データ"/>
             <parent column="取引先コード" foreignKey="FK_受注明細_納品先" implied="false" onDeleteCascade="false" schema="public" table="納品先マスタ"/>
+            <parent column="取引先コード" foreignKey="FK_受注明細_受注" implied="false" onDeleteCascade="false" schema="public" table="受注データ"/>
          </column>
          <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="品目コード" nullable="false" remarks="製品" size="20" type="varchar" typeCode="12">
             <parent column="品目コード" foreignKey="FK_受注明細_品目" implied="false" onDeleteCascade="false" schema="public" table="品目マスタ"/>
@@ -312,6 +348,8 @@
          <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="品目コード" nullable="false" remarks="製品は PROD- と 4 桁の連番" size="20" type="varchar" typeCode="12">
             <child column="品目コード" foreignKey="FK_作業指示_品目" implied="false" onDeleteCascade="false" schema="public" table="作業指示データ"/>
             <child column="品目コード" foreignKey="FK_受注明細_品目" implied="false" onDeleteCascade="false" schema="public" table="受注明細データ"/>
+            <child column="品目コード" foreignKey="FK_在庫_品目" implied="false" onDeleteCascade="false" schema="public" table="在庫情報"/>
+            <child column="品目コード" foreignKey="FK_工程検査_品目" implied="false" onDeleteCascade="false" schema="public" table="工程検査データ"/>
             <child column="品目コード" foreignKey="FK_工程表_品目" implied="false" onDeleteCascade="false" schema="public" table="工程表"/>
          </column>
          <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="品名" nullable="false" remarks="製品名" size="100" type="varchar" typeCode="12"/>
@@ -343,9 +381,93 @@
          <checkConstraint constraint="((&quot;品目区分&quot; &lt;&gt; '製品'::&quot;品目区分&quot;) OR (&quot;材質&quot; IS NOT NULL))" name="CK_品目_製品の材質"/>
          <checkConstraint constraint="((&quot;品目区分&quot; = '製品'::&quot;品目区分&quot;) = (&quot;製品区分&quot; IS NOT NULL))" name="CK_品目_製品区分"/>
       </table>
+      <table name="在庫受払データ" remarks="在庫と引当の増減の記録 [append-only]" schema="public" type="TABLE">
+         <column autoUpdated="true" defaultValue="nextval('&quot;在庫受払データ_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="在庫ID" nullable="false" remarks="増減した在庫" size="10" type="int4" typeCode="4">
+            <parent column="ID" foreignKey="FK_在庫受払_在庫" implied="false" onDeleteCascade="false" schema="public" table="在庫情報"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="受払連番" nullable="false" remarks="同じ在庫の中の連番" size="10" type="int4" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="受払区分" nullable="false" remarks="増減の理由" size="2147483647" type="受払区分" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="2" id="4" name="在庫増減数" nullable="false" remarks="在庫の数の増減。引当と引当解除では 0" size="15" type="numeric" typeCode="2"/>
+         <column autoUpdated="false" defaultValue="null" digits="2" id="5" name="引当増減数" nullable="false" remarks="引当済の数の増減。検査入庫と棚卸調整では 0" size="15" type="numeric" typeCode="2"/>
+         <column autoUpdated="false" defaultValue="null" digits="6" id="6" name="受払日時" nullable="false" remarks="増減した日時（日本時間）" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="受注引当ID" nullable="true" remarks="引当、引当解除、出荷のもとになった引当" size="10" type="int4" typeCode="4">
+            <parent column="ID" foreignKey="FK_在庫受払_受注引当" implied="false" onDeleteCascade="false" schema="public" table="受注引当データ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="8" name="工程検査番号" nullable="true" remarks="入庫のもとになった検査" size="20" type="varchar" typeCode="12">
+            <parent column="工程検査番号" foreignKey="FK_在庫受払_工程検査" implied="false" onDeleteCascade="false" schema="public" table="工程検査データ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo'::text)" digits="6" id="9" name="作成日時" nullable="false" remarks="作成日時（日本時間）" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="10" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo'::text)" digits="6" id="11" name="更新日時" nullable="false" remarks="最終更新日時（日本時間）。追記だけなので、作成日時と同じ" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="12" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <primaryKey column="ID" sequenceNumberInPK="1"/>
+         <index name="在庫受払データ_pkey" unique="true">
+            <column ascending="true" name="ID"/>
+         </index>
+         <index name="IDX_在庫受払_受払日時" unique="false">
+            <column ascending="true" name="受払日時"/>
+         </index>
+         <index name="IDX_在庫受払_受注引当ID" unique="false">
+            <column ascending="true" name="受注引当ID"/>
+         </index>
+         <index name="UK_在庫受払_在庫ID_受払連番" unique="true">
+            <column ascending="true" name="在庫ID"/>
+            <column ascending="true" name="受払連番"/>
+         </index>
+         <index name="UK_在庫受払_工程検査番号" unique="true">
+            <column ascending="true" name="工程検査番号"/>
+         </index>
+         <checkConstraint constraint="(((&quot;受払区分&quot; = '検査入庫'::&quot;受払区分&quot;) = (&quot;工程検査番号&quot; IS NOT NULL)) AND ((&quot;受払区分&quot; = ANY (ARRAY['引当'::&quot;受払区分&quot;, '引当解除'::&quot;受払区分&quot;, '出荷'::&quot;受払区分&quot;])) = (&quot;受注引当ID&quot; IS NOT NULL)))" name="CK_在庫受払_参照"/>
+         <checkConstraint constraint="(&quot;受払連番&quot; &gt;= 1)" name="CK_在庫受払_受払連番"/>
+         <checkConstraint constraint="&#10;CASE &quot;受払区分&quot;&#10;    WHEN '検査入庫'::&quot;受払区分&quot; THEN ((&quot;在庫増減数&quot; &gt; (0)::numeric) AND (&quot;引当増減数&quot; = (0)::numeric))&#10;    WHEN '引当'::&quot;受払区分&quot; THEN ((&quot;在庫増減数&quot; = (0)::numeric) AND (&quot;引当増減数&quot; &gt; (0)::numeric))&#10;    WHEN '引当解除'::&quot;受払区分&quot; THEN ((&quot;在庫増減数&quot; = (0)::numeric) AND (&quot;引当増減数&quot; &lt; (0)::numeric))&#10;    WHEN '出荷'::&quot;受払区分&quot; THEN ((&quot;在庫増減数&quot; &lt; (0)::numeric) AND (&quot;引当増減数&quot; = &quot;在庫増減数&quot;))&#10;    WHEN '棚卸調整'::&quot;受払区分&quot; THEN ((&quot;在庫増減数&quot; &lt;&gt; (0)::numeric) AND (&quot;引当増減数&quot; = (0)::numeric))&#10;    ELSE NULL::boolean&#10;END" name="CK_在庫受払_増減"/>
+      </table>
+      <table name="在庫情報" remarks="在庫を数える単位。場所と製品とロットの組 [no-delete]" schema="public" type="TABLE">
+         <column autoUpdated="true" defaultValue="nextval('&quot;在庫情報_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4">
+            <child column="在庫ID" foreignKey="FK_受注引当_在庫" implied="false" onDeleteCascade="false" schema="public" table="受注引当データ"/>
+            <child column="在庫ID" foreignKey="FK_在庫受払_在庫" implied="false" onDeleteCascade="false" schema="public" table="在庫受払データ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="場所コード" nullable="false" remarks="在庫を置く場所" size="20" type="varchar" typeCode="12">
+            <parent column="場所コード" foreignKey="FK_在庫_場所" implied="false" onDeleteCascade="false" schema="public" table="場所マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="品目コード" nullable="false" remarks="在庫の製品" size="20" type="varchar" typeCode="12">
+            <parent column="品目コード" foreignKey="FK_在庫_品目" implied="false" onDeleteCascade="false" schema="public" table="品目マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="作業指示番号" nullable="true" remarks="在庫のロット。ロットを持たない製品では空" size="20" type="varchar" typeCode="12">
+            <parent column="作業指示番号" foreignKey="FK_在庫_作業指示" implied="false" onDeleteCascade="false" schema="public" table="作業指示データ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="在庫開始日" nullable="false" remarks="最初に入庫した日" size="13" type="date" typeCode="91"/>
+         <column autoUpdated="false" defaultValue="(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo'::text)" digits="6" id="5" name="作成日時" nullable="false" remarks="作成日時（日本時間）" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo'::text)" digits="6" id="7" name="更新日時" nullable="false" remarks="最終更新日時（日本時間）" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="8" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <primaryKey column="ID" sequenceNumberInPK="1"/>
+         <index name="在庫情報_pkey" unique="true">
+            <column ascending="true" name="ID"/>
+         </index>
+         <index name="UK_在庫_場所_品目_作業指示" unique="true">
+            <column ascending="true" name="場所コード"/>
+            <column ascending="true" name="品目コード"/>
+            <column ascending="true" name="作業指示番号"/>
+         </index>
+      </table>
+      <table name="在庫残高" numRows="0" remarks="在庫の単位ごとの、受払の合計" schema="public" type="VIEW" viewSql=" SELECT z.&quot;ID&quot; AS &quot;在庫ID&quot;,&#10;    z.&quot;場所コード&quot;,&#10;    z.&quot;品目コード&quot;,&#10;    z.&quot;作業指示番号&quot;,&#10;    COALESCE(sum(u.&quot;在庫増減数&quot;), (0)::numeric) AS &quot;在庫数量&quot;,&#10;    COALESCE(sum(u.&quot;引当増減数&quot;), (0)::numeric) AS &quot;引当済数&quot;,&#10;    COALESCE(sum((u.&quot;在庫増減数&quot; - u.&quot;引当増減数&quot;)), (0)::numeric) AS &quot;未引当数&quot;,&#10;    (max(u.&quot;受払日時&quot;) FILTER (WHERE (u.&quot;在庫増減数&quot; &lt;&gt; (0)::numeric)))::date AS &quot;最終入出庫日&quot;&#10;   FROM (&quot;在庫情報&quot; z&#10;     LEFT JOIN &quot;在庫受払データ&quot; u ON ((u.&quot;在庫ID&quot; = z.&quot;ID&quot;)))&#10;  GROUP BY z.&quot;ID&quot;;">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="在庫ID" nullable="true" remarks="在庫の連番" size="10" type="int4" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="場所コード" nullable="true" remarks="在庫を置く場所" size="20" type="varchar" typeCode="12">
+            <parent column="場所コード" foreignKey="Implied Constraint" implied="true" onDeleteCascade="false" schema="public" table="場所マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="品目コード" nullable="true" remarks="在庫の製品" size="20" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="作業指示番号" nullable="true" remarks="在庫のロット。ロットを持たない製品では空" size="20" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="在庫数量" nullable="true" remarks="検査に合格して、まだ出荷していない数" size="0" type="numeric" typeCode="2"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="引当済数" nullable="true" remarks="在庫数量のうち、受注明細に割り当てた数" size="0" type="numeric" typeCode="2"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="未引当数" nullable="true" remarks="在庫数量から引当済数を引いた数" size="0" type="numeric" typeCode="2"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="最終入出庫日" nullable="true" remarks="在庫の数が最後に増減した日。引当は含めない" size="13" type="date" typeCode="91"/>
+      </table>
       <table name="場所マスタ" remarks="倉庫と製造の場所 [no-delete]" schema="public" type="TABLE">
          <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="場所コード" nullable="false" remarks="場所の識別子" size="20" type="varchar" typeCode="12">
             <child column="場所コード" foreignKey="FK_作業指示_場所" implied="false" onDeleteCascade="false" schema="public" table="作業指示データ"/>
+            <child column="場所コード" foreignKey="FK_在庫_場所" implied="false" onDeleteCascade="false" schema="public" table="在庫情報"/>
+            <child column="場所コード" foreignKey="Implied Constraint" implied="true" onDeleteCascade="false" schema="public" table="在庫残高"/>
             <child column="親場所コード" foreignKey="FK_場所_親場所" implied="false" onDeleteCascade="false" schema="public" table="場所マスタ"/>
             <child column="場所コード" foreignKey="FK_工程_場所" implied="false" onDeleteCascade="false" schema="public" table="工程マスタ"/>
          </column>
@@ -393,6 +515,7 @@
       <table name="工程マスタ" remarks="工程 [no-delete]" schema="public" type="TABLE">
          <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="工程コード" nullable="false" remarks="工程の識別子" size="20" type="varchar" typeCode="12">
             <child column="工程コード" foreignKey="FK_作業指示明細_工程" implied="false" onDeleteCascade="false" schema="public" table="作業指示明細データ"/>
+            <child column="工程コード" foreignKey="FK_工程検査_工程" implied="false" onDeleteCascade="false" schema="public" table="工程検査データ"/>
             <child column="工程コード" foreignKey="FK_工程表_工程" implied="false" onDeleteCascade="false" schema="public" table="工程表"/>
             <child column="工程コード" foreignKey="FK_設備_工程" implied="false" onDeleteCascade="false" schema="public" table="設備マスタ"/>
          </column>
@@ -454,6 +577,53 @@
          <checkConstraint constraint="((&quot;段取時間&quot; IS NULL) OR ((&quot;段取時間&quot; &gt;= 0) AND (&quot;実績区分&quot; = '完了'::&quot;実績区分&quot;)))" name="CK_工程実績_段取時間"/>
          <checkConstraint constraint="(&quot;発生日時&quot; &lt;= &quot;入力日時&quot;)" name="CK_工程実績_発生日時"/>
       </table>
+      <table name="工程検査データ" remarks="仕上が済んだロットの検査の記録 [append-only]" schema="public" type="TABLE">
+         <column autoUpdated="true" defaultValue="nextval('&quot;工程検査データ_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="工程検査番号" nullable="false" remarks="IN- と年月と 4 桁の連番" size="20" type="varchar" typeCode="12">
+            <child column="工程検査番号" foreignKey="FK_在庫受払_工程検査" implied="false" onDeleteCascade="false" schema="public" table="在庫受払データ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="作業指示番号" nullable="false" remarks="検査したロット" size="20" type="varchar" typeCode="12">
+            <parent column="作業指示番号" foreignKey="FK_工程検査_作業指示" implied="false" onDeleteCascade="false" schema="public" table="作業指示データ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="検査回" nullable="false" remarks="同じロットの何回目の検査か" size="10" type="int4" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="工程コード" nullable="false" remarks="検査の前に済ませた最後の工程" size="20" type="varchar" typeCode="12">
+            <parent column="工程コード" foreignKey="FK_工程検査_工程" implied="false" onDeleteCascade="false" schema="public" table="工程マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="品目コード" nullable="false" remarks="検査した製品" size="20" type="varchar" typeCode="12">
+            <parent column="品目コード" foreignKey="FK_工程検査_品目" implied="false" onDeleteCascade="false" schema="public" table="品目マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="検査日" nullable="false" remarks="検査した日" size="13" type="date" typeCode="91"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="検査担当者コード" nullable="false" remarks="検査した担当者" size="20" type="varchar" typeCode="12">
+            <parent column="担当者コード" foreignKey="FK_工程検査_担当者" implied="false" onDeleteCascade="false" schema="public" table="担当者マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="2" id="8" name="検査数量" nullable="false" remarks="検査した数。合格数と不合格数の合計" size="15" type="numeric" typeCode="2"/>
+         <column autoUpdated="false" defaultValue="null" digits="2" id="9" name="合格数" nullable="false" remarks="合格した数。在庫に計上する" size="15" type="numeric" typeCode="2"/>
+         <column autoUpdated="false" defaultValue="null" digits="2" id="10" name="不合格数" nullable="false" remarks="不合格だった数。在庫に計上しない" size="15" type="numeric" typeCode="2"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="11" name="判定" nullable="false" remarks="不合格数がなければ合格" size="2147483647" type="検査判定" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="12" name="確定要求ID" nullable="false" remarks="同じ登録を 2 度受け付けないための番号" size="2147483647" type="uuid" typeCode="1111"/>
+         <column autoUpdated="false" defaultValue="(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo'::text)" digits="6" id="13" name="作成日時" nullable="false" remarks="作成日時（日本時間）" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="14" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo'::text)" digits="6" id="15" name="更新日時" nullable="false" remarks="最終更新日時（日本時間）。追記だけなので、作成日時と同じ" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="16" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <primaryKey column="ID" sequenceNumberInPK="1"/>
+         <index name="工程検査データ_pkey" unique="true">
+            <column ascending="true" name="ID"/>
+         </index>
+         <index name="UK_工程検査_作業指示番号_検査回" unique="true">
+            <column ascending="true" name="作業指示番号"/>
+            <column ascending="true" name="検査回"/>
+         </index>
+         <index name="UK_工程検査_工程検査番号" unique="true">
+            <column ascending="true" name="工程検査番号"/>
+         </index>
+         <index name="UK_工程検査_確定要求ID" unique="true">
+            <column ascending="true" name="確定要求ID"/>
+         </index>
+         <checkConstraint constraint="((&quot;不合格数&quot; = (0)::numeric) = (&quot;判定&quot; = '合格'::&quot;検査判定&quot;))" name="CK_工程検査_判定"/>
+         <checkConstraint constraint="((&quot;合格数&quot; &gt;= (0)::numeric) AND (&quot;不合格数&quot; &gt;= (0)::numeric) AND ((&quot;合格数&quot; + &quot;不合格数&quot;) = &quot;検査数量&quot;))" name="CK_工程検査_数量の合計"/>
+         <checkConstraint constraint="(&quot;検査回&quot; &gt;= 1)" name="CK_工程検査_検査回"/>
+         <checkConstraint constraint="(&quot;検査数量&quot; &gt; (0)::numeric)" name="CK_工程検査_検査数量"/>
+      </table>
       <table name="工程表" remarks="製品の標準工程" schema="public" type="TABLE">
          <column autoUpdated="true" defaultValue="nextval('&quot;工程表_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="品目コード" nullable="false" remarks="製品" size="20" type="varchar" typeCode="12">
@@ -494,6 +664,7 @@
          <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="担当者コード" nullable="false" remarks="WK- と 3 桁の連番" size="20" type="varchar" typeCode="12">
             <child column="担当者コード" foreignKey="FK_利用者_担当者" implied="false" onDeleteCascade="false" schema="public" table="利用者マスタ"/>
             <child column="担当者コード" foreignKey="FK_工程実績_担当者" implied="false" onDeleteCascade="false" schema="public" table="工程実績データ"/>
+            <child column="検査担当者コード" foreignKey="FK_工程検査_担当者" implied="false" onDeleteCascade="false" schema="public" table="工程検査データ"/>
          </column>
          <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="担当者名" nullable="false" remarks="氏名" size="100" type="varchar" typeCode="12"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="部門コード" nullable="false" remarks="所属の部門" size="20" type="varchar" typeCode="12">
