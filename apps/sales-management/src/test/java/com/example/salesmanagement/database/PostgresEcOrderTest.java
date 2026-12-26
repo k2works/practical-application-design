@@ -102,6 +102,18 @@ class PostgresEcOrderTest {
     }
 
     @Test
+    void 別々の注文を_30_件同時に受けても_全部取り込まれる() throws InterruptedException {
+        String 接頭 = "EC-" + UUID.randomUUID() + "-";
+        java.util.concurrent.atomic.AtomicInteger 連番 = new java.util.concurrent.atomic.AtomicInteger();
+        ConcurrentLinkedQueue<Boolean> 結果 = new ConcurrentLinkedQueue<>();
+
+        long 成功 = 同時に実行する.成功した数(30,
+                () -> 結果.add(取引で(() -> 注文.取り込む(作る(接頭 + 連番.incrementAndGet(), EC注文の状態.取込済)))));
+
+        assertThat(成功).isEqualTo(30);
+        assertThat(結果).hasSize(30).doesNotContain(false);
+    }
+    @Test
     void 状態は_履歴の最後の行から導く() {
         EC注文番号 番号 = new EC注文番号("EC-" + UUID.randomUUID());
         取引で(() -> 注文.取り込む(作る(番号.値(), EC注文の状態.取込済)));
