@@ -4,7 +4,7 @@ title: "技術スタック選定 - C 社 生産管理システム"
 description: "C 社 生産管理システム Phase 1 の技術スタック。Java・Spring Boot・PostgreSQL・MyBatis・Flyway を第一候補とし、選定理由、バージョンとサポート期限、不採用の選択肢、未決事項を示す。画面はサーバー側描画（Thymeleaf）と小さな島、インフラは AWS 東京の単一構成。"
 tags: [design, tech-stack, java, spring-boot, postgresql]
 status: draft
-generated: { by: claude-code/2.1.352, at: 2026-12-26T00:07:59Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-26T00:46:08Z }
 sources:
   - id: architecture-backend
     resource: /design/architecture_backend.md
@@ -120,7 +120,7 @@ sources:
 
 **選定理由**：オブジェクトとテーブルを別々に設計し、リポジトリの実装が結ぶ（[データモデル設計](data-model.md)）。追記のみの表（[データモデル設計](data-model.md)の 9.5 の一覧）、ロット追跡のための集計、一意制約、日本語の列名の結果対応は、SQL を明示できる MyBatis が素直。JPA は、オブジェクトと表の 1 対 1 の対応を前提にしやすく、本設計の「別々に設計」と相性が悪い。
 
-**マスタ変更の履歴**：参照資料の方式（MyBatis のインターセプターで、変更前後を JSONB に記録）を使う（データモデル設計に従う）。
+**変更の履歴**：PostgreSQL のトリガーで、変更前後を JSONB に記録する（[データモデル設計](data-model.md) 9.3）。更新前の値を確実に取れ、どの経路の更新でも漏れないため、MyBatis のインターセプターは使わない。
 
 ### 4.3 API と外部連携
 

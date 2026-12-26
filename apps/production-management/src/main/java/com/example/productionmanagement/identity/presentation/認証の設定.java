@@ -44,6 +44,8 @@ public class 認証の設定 {
                         .requestMatchers(HttpMethod.POST, "/masters/products").authenticated()
                         .requestMatchers(HttpMethod.GET, "/orders/new").authenticated()
                         .requestMatchers(HttpMethod.POST, "/orders").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/order-balance").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/production-lots").authenticated()
                         .anyRequest().denyAll())
                 .formLogin(form -> form.loginPage(ログインのパス).permitAll())
                 // ログアウトの後の画面は、ログインせずに開く。

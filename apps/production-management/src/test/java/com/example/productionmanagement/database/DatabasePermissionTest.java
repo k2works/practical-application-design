@@ -65,6 +65,13 @@ class DatabasePermissionTest {
         "DELETE FROM \"取引先マスタ\"",
         "DELETE FROM \"受注データ\"",
         "DELETE FROM \"受注明細データ\"",
+        "DELETE FROM \"場所マスタ\"",
+        "DELETE FROM \"工程マスタ\"",
+        "DELETE FROM \"設備マスタ\"",
+        "DELETE FROM \"金型マスタ\"",
+        "DELETE FROM \"作業指示データ\"",
+        "DELETE FROM \"作業指示明細データ\"",
+        "ALTER TABLE \"受注明細データ\" DISABLE TRIGGER ALL",
         "CREATE TABLE \"勝手な表\" (\"ID\" integer)",
         "ALTER TABLE \"採番マスタ\" ADD COLUMN \"勝手な列\" integer",
         "DELETE FROM flyway_schema_history"
@@ -117,7 +124,15 @@ class DatabasePermissionTest {
                 Map.entry("納品先マスタ", ""),
                 Map.entry("顧客マスタ", ""),
                 Map.entry("受注データ", "[no-delete]"),
-                Map.entry("受注明細データ", "[no-delete]")));
+                Map.entry("受注明細データ", "[no-delete]"),
+                Map.entry("場所マスタ", "[no-delete]"),
+                Map.entry("工程マスタ", "[no-delete]"),
+                Map.entry("設備マスタ", "[no-delete]"),
+                Map.entry("金型マスタ", "[no-delete]"),
+                Map.entry("工程表", ""),
+                Map.entry("作業指示データ", "[no-delete]"),
+                Map.entry("作業指示明細データ", "[no-delete]"),
+                Map.entry("作業指示受注対応データ", "")));
     }
 
     private Map<String, String> 表ごとの印() throws SQLException {

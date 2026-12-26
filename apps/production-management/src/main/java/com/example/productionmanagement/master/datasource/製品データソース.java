@@ -1,7 +1,9 @@
 package com.example.productionmanagement.master.datasource;
 
 import com.example.productionmanagement.master.domain.価格帯;
+import com.example.productionmanagement.master.domain.工程コード;
 import com.example.productionmanagement.master.domain.材質;
+import com.example.productionmanagement.master.domain.標準工程;
 import com.example.productionmanagement.master.domain.製品;
 import com.example.productionmanagement.master.domain.製品の内容;
 import com.example.productionmanagement.master.domain.製品コード;
@@ -11,7 +13,9 @@ import com.example.productionmanagement.master.domain.製品区分;
 import com.example.productionmanagement.master.domain.製品名;
 import com.example.productionmanagement.shared.採番;
 import com.example.productionmanagement.shared.操作者の提供;
+import java.util.List;
 import java.util.Objects;
+import java.util.stream.IntStream;
 import org.springframework.stereotype.Repository;
 
 /** 製品のデータソース。 */
@@ -37,12 +41,21 @@ public class 製品データソース implements 製品リポジトリ {
 
     @Override
     public void 登録する(製品 製品) {
-        mapper.登録する(製品, 操作者.ログインID());
+        String 登録者 = 操作者.ログインID();
+        mapper.登録する(製品, 登録者);
+        List<工程コード> 工程 = 製品.内容().区分().標準工程().値();
+        IntStream.range(0, 工程.size())
+                .forEach(位置 -> mapper.標準工程を登録する(製品.コード(), 位置 + 1, 工程.get(位置), 登録者));
     }
 
     @Override
     public 製品一覧 すべての製品() {
         return new 製品一覧(mapper.すべての製品().stream().map(製品データソース::製品にする).toList());
+    }
+
+    @Override
+    public 標準工程 標準工程(製品コード コード) {
+        return new 標準工程(mapper.標準工程(コード).stream().map(工程コード::new).toList());
     }
 
     private static 製品 製品にする(製品の行 行) {

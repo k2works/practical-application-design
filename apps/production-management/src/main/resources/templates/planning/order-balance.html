@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>受注残・不足数 - C 社 生産管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <header>
+    <a th:href="@{/}">ホーム</a>
+    <form th:action="@{/logout}" method="post">
+      <button type="submit">ログアウト</button>
+    </form>
+  </header>
+  <main>
+    <h1>受注残・不足数</h1>
+    <div th:if="${created}" role="status">
+      <p th:text="|${created.number} を作りました。|"></p>
+      <dl>
+        <dt>受注番号</dt><dd th:text="${created.order}"></dd>
+        <dt>製品</dt><dd th:text="${created.product}"></dd>
+        <dt>数量</dt><dd th:text="|${created.quantity} 個|"></dd>
+        <dt>工程</dt><dd th:text="${created.processes}"></dd>
+      </dl>
+    </div>
+    <p th:if="${error}" role="alert" th:text="${error}"></p>
+    <h2 id="shortages">製品ごとの不足数</h2>
+    <p th:if="${#lists.isEmpty(shortages)}">受注残は、ありません。</p>
+    <table th:unless="${#lists.isEmpty(shortages)}" aria-labelledby="shortages">
+      <thead>
+        <tr>
+          <th scope="col">製品</th>
+          <th scope="col">受注残（個）</th>
+          <th scope="col">計画中（個）</th>
+          <th scope="col">不足数（個）</th>
+          <th scope="col">最も早い納期</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="shortage : ${shortages}">
+          <td th:text="|${shortage.code} ${shortage.name}|"></td>
+          <td th:text="${shortage.backlog}"></td>
+          <td th:text="${shortage.planned}"></td>
+          <td th:text="${shortage.shortage}"></td>
+          <td th:text="${shortage.deliveryDate}"></td>
+        </tr>
+      </tbody>
+    </table>
+    <h2 id="lines">ロットを作っていない受注明細</h2>
+    <p th:if="${#lists.isEmpty(lines)}">ロットを作っていない受注明細は、ありません。</p>
+    <table th:unless="${#lists.isEmpty(lines)}" aria-labelledby="lines">
+      <thead>
+        <tr>
+          <th scope="col">受注番号</th>
+          <th scope="col">行</th>
+          <th scope="col">製品</th>
+          <th scope="col">数量（個）</th>
+          <th scope="col">納期</th>
+          <th scope="col">ロット</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="line : ${lines}">
+          <td th:text="${line.order}"></td>
+          <td th:text="${line.line}"></td>
+          <td th:text="|${line.code} ${line.name}|"></td>
+          <td th:text="${line.quantity}"></td>
+          <td th:text="${line.deliveryDate}"></td>
+          <td>
+            <form th:if="${line.plannable}" th:action="@{/production-lots}" method="post">
+              <input type="hidden" name="order" th:value="${line.order}">
+              <input type="hidden" name="line" th:value="${line.line}">
+              <button type="submit" th:attr="aria-label=|${line.order} の ${line.line} 行目からロットを作る|">ロットを作る</button>
+            </form>
+            <span th:unless="${line.plannable}">作りません（板金加工製品）</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </main>
+</body>
+</html>

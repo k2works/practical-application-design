@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.productionmanagement.planning.datasource.生産ロットMapper">
+
+  <!-- 完成品は、すべて製品倉庫に入れる。 -->
+  <insert id="ロットを登録する">
+    INSERT INTO "作業指示データ" (
+      "作業指示番号", "作業指示日", "品目コード", "作業指示数", "場所コード", "ステータス", "作成者", "更新者")
+    VALUES (
+      #{ロット.番号.値}, #{ロット.作成日}, #{ロット.製品コード.値}, #{ロット.数量}, 'WH-PRODUCT',
+      CAST(#{ロット.状態} AS "作業指示ステータス"), #{操作者}, #{操作者})
+  </insert>
+
+  <insert id="工程を登録する">
+    INSERT INTO "作業指示明細データ" ("作業指示番号", "工順", "工程コード", "作成者", "更新者")
+    VALUES (#{番号.値}, #{工程.工順}, #{工程.工程コード.値}, #{操作者}, #{操作者})
+  </insert>
+
+  <insert id="対応を登録する">
+    INSERT INTO "作業指示受注対応データ" ("作業指示番号", "受注明細ID", "対応数量", "作成者", "更新者")
+    SELECT #{ロット.番号.値}, "ID", #{ロット.対応.対応数量}, #{操作者}, #{操作者}
+    FROM "受注明細データ"
+    WHERE "受注番号" = #{ロット.対応.番号.受注番号.値} AND "受注行番号" = #{ロット.対応.番号.行番号}
+  </insert>
+
+  <!-- 処置待ちの合格分は在庫に入り、不合格分は不足に戻るので、含めない（データモデル 10.2）。 -->
+  <select id="未完成ロットの対応数量" resultType="com.example.productionmanagement.planning.datasource.対応数量の行">
+    SELECT w."品目コード", CAST(SUM(c."対応数量") AS BIGINT) AS "数量"
+    FROM "作業指示データ" w
+    JOIN "作業指示受注対応データ" c ON c."作業指示番号" = w."作業指示番号"
+    JOIN "受注明細データ" m ON m."ID" = c."受注明細ID"
+    WHERE w."ステータス" IN ('計画', '指示済', '仕掛', '仕上完了') AND m."ステータス" &lt;&gt; '取消'
+    GROUP BY w."品目コード"
+  </select>
+</mapper>

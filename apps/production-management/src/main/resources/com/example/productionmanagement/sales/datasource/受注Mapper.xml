@@ -15,4 +15,31 @@
       #{受注.番号.値}, #{明細.番号.行番号}, #{受注.顧客コード.値}, #{明細.製品コード.値}, #{明細.数量.値}, #{明細.納期},
       #{明細.納品先番号}, CAST(#{明細.状態} AS "受注明細ステータス"), #{操作者}, #{操作者})
   </insert>
+
+  <sql id="明細の列">
+    "受注番号", "受注行番号", "品目コード", CAST("受注数量" AS INTEGER) AS "受注数量", "納期", "納品先番号",
+    CAST("ステータス" AS VARCHAR) AS "ステータス"
+  </sql>
+
+  <select id="受注残" resultType="com.example.productionmanagement.sales.datasource.受注明細の行">
+    SELECT <include refid="明細の列"/>
+    FROM "受注明細データ"
+    WHERE "ステータス" NOT IN ('納品済', '取消')
+    ORDER BY "納期", "受注番号", "受注行番号"
+  </select>
+
+  <!-- 行を押さえるので、同じ処理の中でも結果を使い回さない。 -->
+  <select id="押さえて読む" resultType="com.example.productionmanagement.sales.datasource.受注明細の行" flushCache="true" useCache="false">
+    SELECT <include refid="明細の列"/>
+    FROM "受注明細データ"
+    WHERE "受注番号" = #{番号.受注番号.値} AND "受注行番号" = #{番号.行番号}
+    FOR UPDATE
+  </select>
+
+  <update id="状態を保存する">
+    UPDATE "受注明細データ"
+    SET "ステータス" = CAST(#{明細.状態} AS "受注明細ステータス"), "バージョン" = "バージョン" + 1,
+        "更新者" = #{操作者}, "更新日時" = CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo'
+    WHERE "受注番号" = #{明細.番号.受注番号.値} AND "受注行番号" = #{明細.番号.行番号}
+  </update>
 </mapper>
