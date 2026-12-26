@@ -30,7 +30,9 @@ class 利用者Test {
     }
 
     private static 利用者 利用者(パスワードハッシュ ハッシュ, 利用者状態 状態) {
-        return new 利用者(new ログインID("sato"), "佐藤", ハッシュ, 状態, new 役割の集まり(Set.of(役割.営業)),
-                ログインの失敗.なし, false, false);
+        利用者の内容 内容 = new 利用者の内容(
+                new 利用者名("佐藤"), new 部門コード("500"), new 役割の集まり(Set.of(役割.営業)), false);
+        return new 利用者(new ログインID("sato"), 内容, new 保存したパスワード(ハッシュ, false), 状態,
+                ログインの失敗.なし, new 利用者の版(1, 1));
     }
 }

@@ -1,8 +1,7 @@
 package com.example.productionmanagement.identity.presentation;
 
 import com.example.productionmanagement.identity.application.利用者の照会;
-import com.example.productionmanagement.identity.domain.利用者;
-import java.security.Principal;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,8 +17,10 @@ public class ホーム画面 {
     }
 
     @GetMapping("/")
-    String 表示する(Principal ログイン中, Model model) {
-        model.addAttribute("userName", 照会.利用者を探す(ログイン中.getName()).map(利用者::利用者名).orElseThrow());
+    String 表示する(Authentication ログイン中, Model model) {
+        model.addAttribute("userName", 照会.利用者を探す(ログイン中.getName())
+                .map(利用者 -> 利用者.内容().名前().値()).orElseThrow());
+        model.addAttribute("administrator", 認証の情報.管理者である(ログイン中));
         return "identity/home";
     }
 }

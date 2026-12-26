@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>利用者の登録 - C 社 生産管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <header>
+    <a th:href="@{/}">ホーム</a>
+    <form th:action="@{/logout}" method="post">
+      <button type="submit">ログアウト</button>
+    </form>
+  </header>
+  <main class="narrow">
+    <h1>利用者の登録</h1>
+    <p th:if="${error}" role="alert" th:text="${error}"></p>
+    <form th:action="@{/users}" method="post">
+      <label for="name">氏名</label>
+      <input id="name" name="name" th:value="${input.name}" maxlength="100" required>
+      <label for="department">所属</label>
+      <select id="department" name="department" required>
+        <option value="">選んでください</option>
+        <option th:each="department : ${departments}" th:value="${department.コード().値()}"
+            th:selected="${department.コード().値() == input.department}" th:text="${department.部門名()}"></option>
+      </select>
+      <label for="loginId">ログイン ID</label>
+      <input id="loginId" name="loginId" th:value="${input.loginId}" maxlength="50" autocomplete="off"
+          autocapitalize="none" aria-describedby="login-id-rule" required>
+      <p id="login-id-rule">英小文字、数字、. _ - が使えます。登録した後は変えられません。</p>
+      <fieldset>
+        <legend>役割（兼ねるときは、いくつでも選ぶ）</legend>
+        <label class="check" th:each="role : ${allRoles}">
+          <input type="checkbox" name="roles" th:value="${role.name()}"
+              th:checked="${#lists.contains(input.roles, role.name())}">
+          <span th:text="${role.name()}"></span>
+        </label>
+      </fieldset>
+      <label class="check">
+        <input type="checkbox" name="shared" value="true" th:checked="${input.shared}">
+        <span>現場の共用端末で使う（役割は、製造課か品質管理課のどちらか 1 つ）</span>
+      </label>
+      <button type="submit">登録</button>
+    </form>
+    <p><a th:href="@{/users}">一覧へ戻る</a></p>
+  </main>
+</body>
+</html>

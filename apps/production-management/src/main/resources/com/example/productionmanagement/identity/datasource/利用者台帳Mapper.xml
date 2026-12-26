@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.productionmanagement.identity.datasource.利用者台帳Mapper">
+
+  <sql id="変更した印">
+        "更新日時" = CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo',
+        "更新者" = #{operator},
+        "バージョン" = "バージョン" + 1
+    WHERE "ログインID" = #{loginId}
+  </sql>
+
+  <select id="すべての利用者" resultType="com.example.productionmanagement.identity.datasource.利用者の行">
+    <include refid="com.example.productionmanagement.identity.datasource.利用者Mapper.利用者"/>
+    ORDER BY u."ログインID"
+  </select>
+
+  <select id="すべての部門" resultType="com.example.productionmanagement.identity.datasource.部門の行">
+    SELECT "部門コード", "部門名" FROM "部門マスタ" ORDER BY "部門コード"
+  </select>
+
+  <!-- 番号は、利用者の変更だけが使う。取引の終わりに外れる。 -->
+  <select id="順番を待つ" resultType="int" flushCache="true">
+    SELECT 1 FROM pg_advisory_xact_lock(370001)
+  </select>
+
+  <select id="有効な管理者の数" resultType="int">
+    SELECT count(*)
+    FROM "利用者マスタ" u
+    JOIN "利用者役割" r ON r."利用者ID" = u."利用者ID" AND r."役割" = '管理者'
+    WHERE u."利用者状態" = '有効'
+  </select>
+
+  <insert id="登録する">
+    INSERT INTO "利用者マスタ" (
+        "ログインID", "利用者名", "部門コード", "共用端末", "パスワードハッシュ", "仮パスワード", "作成者", "更新者")
+    VALUES (
+        #{row.loginId}, #{row.name}, #{row.department}, #{row.shared}, #{row.hash}, TRUE,
+        #{row.operator}, #{row.operator})
+    ON CONFLICT ("ログインID") DO NOTHING
+  </insert>
+
+  <update id="内容を残す">
+    UPDATE "利用者マスタ"
+    SET "利用者名" = #{row.name},
+        "部門コード" = #{row.department},
+        "更新日時" = CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo',
+        "更新者" = #{row.operator},
+        "バージョン" = "バージョン" + 1
+    WHERE "ログインID" = #{row.loginId}
+  </update>
+
+  <select id="操作者を渡す" resultType="string" flushCache="true">
+    SELECT set_config('prodmgmt.operator', #{operator}, TRUE)
+  </select>
+
+  <delete id="役割を外す">
+    DELETE FROM "利用者役割"
+    WHERE "利用者ID" = (SELECT "利用者ID" FROM "利用者マスタ" WHERE "ログインID" = #{loginId})
+      AND CAST("役割" AS VARCHAR) NOT IN
+          <foreach collection="roles" item="role" open="(" separator=", " close=")">#{role}</foreach>
+  </delete>
+
+  <insert id="役割を割り当てる">
+    INSERT INTO "利用者役割" ("利用者ID", "役割", "作成者", "更新者")
+    SELECT "利用者ID", CAST(#{role} AS "役割"), #{operator}, #{operator}
+    FROM "利用者マスタ" WHERE "ログインID" = #{loginId}
+    ON CONFLICT DO NOTHING
+  </insert>
+
+  <update id="状態を残す">
+    UPDATE "利用者マスタ"
+    SET "利用者状態" = CAST(#{status} AS "利用者状態"),
+        "停止日時" = CASE WHEN #{status} = '停止' THEN CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo' END,
+        <include refid="変更した印"/>
+  </update>
+
+  <update id="ロックを解く">
+    UPDATE "利用者マスタ"
+    SET "連続失敗回数" = 0,
+        "ロック日時" = NULL,
+        <include refid="変更した印"/>
+  </update>
+
+  <update id="パスワードを渡し直す">
+    UPDATE "利用者マスタ"
+    SET "パスワードハッシュ" = #{hash},
+        "仮パスワード" = TRUE,
+        "連続失敗回数" = 0,
+        "ロック日時" = NULL,
+        <include refid="変更した印"/>
+  </update>
+
+  <update id="ログインを切る">
+    UPDATE "利用者マスタ"
+    SET "ログインの版" = "ログインの版" + 1,
+        <include refid="変更した印"/>
+  </update>
+</mapper>

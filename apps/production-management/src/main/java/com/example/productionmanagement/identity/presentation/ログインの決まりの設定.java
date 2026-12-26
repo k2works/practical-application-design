@@ -1,9 +1,12 @@
 package com.example.productionmanagement.identity.presentation;
 
+import com.example.productionmanagement.identity.domain.ログインID;
 import com.example.productionmanagement.identity.domain.ロックの決まり;
 import com.example.productionmanagement.identity.domain.共用端末の決まり;
+import com.example.productionmanagement.identity.domain.変えられない利用者;
 import java.time.Duration;
 import java.time.LocalTime;
+import java.util.Set;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -23,5 +26,10 @@ public class ログインの決まりの設定 {
             @Value("${prodmgmt.session.shared.closing-time}") String 終業,
             @Value("${prodmgmt.session.shared.max}") Duration 上限) {
         return new 共用端末の決まり(LocalTime.parse(終業), 上限);
+    }
+
+    @Bean
+    変えられない利用者 protectedUsers(@Value("${prodmgmt.login.prefill:false}") boolean 画面に入力しておく) {
+        return new 変えられない利用者(画面に入力しておく ? Set.of(ログインID.最初の管理者) : Set.of());
     }
 }

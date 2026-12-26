@@ -15,7 +15,6 @@ import org.springframework.stereotype.Component;
 public class 初期パスワードの起動時設定 implements ApplicationRunner {
 
     private static final Logger LOG = LoggerFactory.getLogger(初期パスワードの起動時設定.class);
-    private static final ログインID 最初の管理者 = new ログインID("admin");
 
     private final 初期パスワードの設定 設定;
     private final String 渡された値;
@@ -32,13 +31,13 @@ public class 初期パスワードの起動時設定 implements ApplicationRunne
 
     @Override
     public void run(ApplicationArguments args) {
-        if (!設定.未設定である(最初の管理者)) {
+        if (!設定.未設定である(ログインID.最初の管理者)) {
             return;
         }
         if (渡された値.isBlank()) {
             LOG.warn("管理者のパスワードが未設定で、ログインできません。環境変数 PRODMGMT_INITIAL_PASSWORD_ADMIN で渡してください。");
             return;
         }
-        設定.設定する(最初の管理者, new パスワード(最初の管理者, 渡された値), 仮である);
+        設定.設定する(ログインID.最初の管理者, new パスワード(ログインID.最初の管理者, 渡された値), 仮である);
     }
 }

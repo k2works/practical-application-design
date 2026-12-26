@@ -13,6 +13,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.example.productionmanagement.database.ProductionDatabase;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -52,5 +54,13 @@ class ログインの入力済みTest {
                 .andExpect(content().string(containsString("変えられません")));
 
         mvc.perform(formLogin().user("admin").password(ProductionDatabase.ADMIN_PASSWORD)).andExpect(authenticated());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"stop", "password-reset"})
+    void 許した環境では_画面に入力してある管理者を止められない(String 操作) throws Exception {
+        mvc.perform(post("/users/admin/{action}", 操作).with(user("admin").roles("管理者")).with(csrf()))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(content().string(containsString("変えられません")));
     }
 }

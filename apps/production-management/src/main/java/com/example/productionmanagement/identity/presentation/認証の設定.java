@@ -1,7 +1,9 @@
 package com.example.productionmanagement.identity.presentation;
 
 import com.example.productionmanagement.identity.application.ログインの制限;
+import com.example.productionmanagement.identity.application.利用者の照会;
 import com.example.productionmanagement.identity.domain.共用端末の決まり;
+import com.example.productionmanagement.identity.domain.役割;
 import jakarta.servlet.DispatcherType;
 import java.time.Clock;
 import org.springframework.context.annotation.Bean;
@@ -34,13 +36,15 @@ public class 認証の設定 {
             + "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
 
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http, 共用端末の決まり 決まり, Clock 時計) {
+    SecurityFilterChain securityFilterChain(
+            HttpSecurity http, 共用端末の決まり 決まり, Clock 時計, 利用者の照会 照会) {
         共用端末の期限 期限 = new 共用端末の期限(決まり, 時計);
         return http
                 .authorizeHttpRequests(認証の設定::開ける画面)
                 .formLogin(form -> form
                         .loginPage(ログインのパス).successHandler(new ログインの後の処理(期限)).permitAll())
                 .addFilterBefore(期限, SecurityContextHolderFilter.class)
+                .addFilterBefore(new 古いログインの遮断(照会), AuthorizationFilter.class)
                 .addFilterBefore(new 仮のパスワードの案内(), AuthorizationFilter.class)
                 // ログアウトの後の画面は、ログインせずに開く。
                 .logout(LogoutConfigurer::permitAll)
@@ -78,6 +82,8 @@ public class 認証の設定 {
                 .requestMatchers(ログインのパス, "/css/**", "/actuator/health").permitAll()
                 // 画面を足すときは、ここに 1 行ずつ足す。
                 .requestMatchers("/", 仮のパスワードの案内.パスワードのパス).authenticated()
+                .requestMatchers(HttpMethod.GET, "/users", "/users/new", "/users/*/edit").hasRole(役割.管理者.name())
+                .requestMatchers(HttpMethod.POST, "/users", "/users/*", "/users/*/*").hasRole(役割.管理者.name())
                 .requestMatchers(HttpMethod.GET, "/masters/products", "/masters/products/new").authenticated()
                 .requestMatchers(HttpMethod.POST, "/masters/products").authenticated()
                 .requestMatchers(HttpMethod.GET, "/orders/new").authenticated()

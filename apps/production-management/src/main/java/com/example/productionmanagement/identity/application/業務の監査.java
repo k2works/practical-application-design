@@ -2,6 +2,7 @@ package com.example.productionmanagement.identity.application;
 
 import com.example.productionmanagement.identity.domain.ログインID;
 import com.example.productionmanagement.identity.domain.入力されたログインID;
+import com.example.productionmanagement.identity.domain.監査操作;
 import com.example.productionmanagement.identity.domain.監査記録;
 import com.example.productionmanagement.identity.domain.監査記録リポジトリ;
 import com.example.productionmanagement.shared.操作者の提供;
@@ -37,8 +38,9 @@ public class 業務の監査 implements 監査の記録 {
                 new 入力されたログインID(操作者.ログインID()), 対象, LocalDateTime.now(時計), 備考));
     }
 
-    void パスワードを設定した(ログインID 本人) {
-        保存の後に書く(監査記録.パスワードを設定(new 入力されたログインID(本人.値()), LocalDateTime.now(時計)));
+    void 利用者を操作した(ログインID 対象, 監査操作 操作, String 備考) {
+        保存の後に書く(監査記録.利用者を操作(
+                new 入力されたログインID(操作者.ログインID()), LocalDateTime.now(時計), 対象, 操作).備考を付ける(備考));
     }
 
     private void 保存の後に書く(監査記録 記録) {

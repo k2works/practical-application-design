@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>利用者 - C 社 生産管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <header>
+    <a th:href="@{/}">ホーム</a>
+    <form th:action="@{/logout}" method="post">
+      <button type="submit">ログアウト</button>
+    </form>
+  </header>
+  <main>
+    <h1>利用者</h1>
+    <div th:if="${message}" role="status">
+      <p th:text="${message}"></p>
+      <th:block th:if="${password}">
+        <p>最初のパスワード：<strong class="password" th:text="${password}"></strong></p>
+        <p>本人に伝えてください。この画面を離れると、もう表示できません。本人は、最初のログインで自分のパスワードに変えます。</p>
+      </th:block>
+    </div>
+    <p><a th:href="@{/users/new}">利用者を登録する</a></p>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">ログイン ID</th>
+          <th scope="col">氏名</th>
+          <th scope="col">所属</th>
+          <th scope="col">役割</th>
+          <th scope="col">端末</th>
+          <th scope="col">状態</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="user : ${users}">
+          <td><a th:href="@{/users/{id}/edit(id=${user.loginId})}" th:text="${user.loginId}"></a></td>
+          <td th:text="${user.name}"></td>
+          <td th:text="${user.department}"></td>
+          <td th:text="${user.roles}"></td>
+          <td th:text="${user.shared} ? '共用' : '個人'"></td>
+          <td th:text="${user.status}"></td>
+        </tr>
+      </tbody>
+    </table>
+  </main>
+</body>
+</html>

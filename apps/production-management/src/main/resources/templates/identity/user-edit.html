@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>利用者の変更 - C 社 生産管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <header>
+    <a th:href="@{/}">ホーム</a>
+    <form th:action="@{/logout}" method="post">
+      <button type="submit">ログアウト</button>
+    </form>
+  </header>
+  <main class="narrow">
+    <h1>利用者の変更</h1>
+    <p th:if="${error}" role="alert" th:text="${error}"></p>
+    <dl>
+      <dt>ログイン ID</dt>
+      <dd th:text="${user.loginId}"></dd>
+      <dt>端末</dt>
+      <dd th:text="${user.shared} ? '共用' : '個人'"></dd>
+      <dt>状態</dt>
+      <dd th:text="${locked} ? |${user.status}（ロック中）| : ${user.status}"></dd>
+    </dl>
+    <form th:action="@{/users/{id}(id=${user.loginId})}" method="post">
+      <input type="hidden" name="version" th:value="${input.version}">
+      <label for="name">氏名</label>
+      <input id="name" name="name" th:value="${input.name}" maxlength="100" required>
+      <label for="department">所属</label>
+      <select id="department" name="department" required>
+        <option value="">選んでください</option>
+        <option th:each="department : ${departments}" th:value="${department.コード().値()}"
+            th:selected="${department.コード().値() == input.department}" th:text="${department.部門名()}"></option>
+      </select>
+      <fieldset>
+        <legend>役割（兼ねるときは、いくつでも選ぶ）</legend>
+        <label class="check" th:each="role : ${allRoles}">
+          <input type="checkbox" name="roles" th:value="${role.name()}"
+              th:checked="${#lists.contains(input.roles, role.name())}">
+          <span th:text="${role.name()}"></span>
+        </label>
+      </fieldset>
+      <p>役割を変えると、この利用者は、使っている端末でログインし直しになります。</p>
+      <button type="submit">変更を保存する</button>
+    </form>
+    <form th:if="${locked}" th:action="@{/users/{id}/unlock(id=${user.loginId})}" method="post">
+      <button type="submit">ロックを解く</button>
+    </form>
+    <details>
+      <summary>パスワードを作り直す</summary>
+      <p>いまのパスワードは使えなくなり、使っている端末もログインし直しになります。新しいパスワードを、次の画面で 1 回だけ表示します。</p>
+      <form th:action="@{/users/{id}/password-reset(id=${user.loginId})}" method="post">
+        <button type="submit">パスワードを作り直す</button>
+      </form>
+    </details>
+    <details th:unless="${user.stopped}">
+      <summary>この利用者を停止する</summary>
+      <p>ログインできなくなり、使っている端末もすぐに使えなくなります。これまでの記録は残ります。</p>
+      <form th:action="@{/users/{id}/stop(id=${user.loginId})}" method="post">
+        <button type="submit">停止する</button>
+      </form>
+    </details>
+    <form th:if="${user.stopped}" th:action="@{/users/{id}/resume(id=${user.loginId})}" method="post">
+      <button type="submit">利用を再開する</button>
+    </form>
+    <p><a th:href="@{/users}">一覧へ戻る</a></p>
+  </main>
+</body>
+</html>

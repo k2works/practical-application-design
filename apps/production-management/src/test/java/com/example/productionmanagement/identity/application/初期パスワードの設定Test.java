@@ -65,9 +65,9 @@ class 初期パスワードの設定Test {
         利用者 設定後 = 読み直す();
         assertThat(設定.未設定である(対象)).isFalse();
         assertThat(設定後.パスワードが未設定である()).isFalse();
-        assertThat(設定後.仮パスワード()).isTrue();
-        assertThat(設定後.ハッシュ().値()).startsWith("{bcrypt}").doesNotContain(最初.値());
-        assertThat(暗号化.一致する(最初.値(), 設定後.ハッシュ())).isTrue();
+        assertThat(設定後.パスワード().仮である()).isTrue();
+        assertThat(設定後.パスワード().ハッシュ().値()).startsWith("{bcrypt}").doesNotContain(最初.値());
+        assertThat(暗号化.一致する(最初.値(), 設定後.パスワード().ハッシュ())).isTrue();
         assertThat(jdbcTemplate.queryForObject(
                 "SELECT \"バージョン\" FROM \"利用者マスタ\" WHERE \"ログインID\" = ?", Integer.class, 対象.値())).isEqualTo(2);
     }
@@ -78,13 +78,13 @@ class 初期パスワードの設定Test {
 
         設定.設定する(対象, new パスワード(対象, "another-horse"), true);
 
-        assertThat(暗号化.一致する(最初.値(), 読み直す().ハッシュ())).isTrue();
+        assertThat(暗号化.一致する(最初.値(), 読み直す().パスワード().ハッシュ())).isTrue();
     }
 
     @Test
     void 利用者の氏名と兼務の役割を読める() {
-        assertThat(読み直す().利用者名()).isEqualTo("初期設定");
-        assertThat(読み直す().役割()).isEqualTo(new 役割の集まり(Set.of(役割.営業, 役割.社長)));
+        assertThat(読み直す().内容().名前().値()).isEqualTo("初期設定");
+        assertThat(読み直す().内容().役割()).isEqualTo(new 役割の集まり(Set.of(役割.営業, 役割.社長)));
     }
 
     @Test

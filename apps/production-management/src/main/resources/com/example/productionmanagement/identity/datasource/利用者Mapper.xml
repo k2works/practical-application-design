@@ -2,39 +2,37 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.example.productionmanagement.identity.datasource.利用者Mapper">
 
+  <!-- 役割は「,」でつなぐ。行を押さえる読み方とも合わせて使えるように、集計は副問い合わせで行う。 -->
   <sql id="利用者">
-    SELECT "ログインID", "利用者名", "パスワードハッシュ", CAST("利用者状態" AS VARCHAR) AS "利用者状態",
-           "連続失敗回数", "ロック日時", "仮パスワード", "共用端末"
-    FROM "利用者マスタ"
-    WHERE "ログインID" = #{loginId}
+    SELECT u."ログインID", u."利用者名", u."部門コード", u."パスワードハッシュ",
+           CAST(u."利用者状態" AS VARCHAR) AS "利用者状態", u."連続失敗回数", u."ロック日時",
+           u."仮パスワード", u."共用端末", u."バージョン", u."ログインの版",
+           coalesce((SELECT string_agg(CAST(r."役割" AS VARCHAR), ',')
+                     FROM "利用者役割" r WHERE r."利用者ID" = u."利用者ID"), '') AS "役割"
+    FROM "利用者マスタ" u
   </sql>
 
   <select id="利用者を探す" resultType="com.example.productionmanagement.identity.datasource.利用者の行">
     <include refid="利用者"/>
+    WHERE u."ログインID" = #{loginId}
   </select>
 
   <!-- 監査ログは別の接続で、この行を外部キーで参照する。待たせないように、キーを変えない更新の強さで押さえる。 -->
   <select id="押さえて探す" resultType="com.example.productionmanagement.identity.datasource.利用者の行">
     <include refid="利用者"/>
-    FOR NO KEY UPDATE
+    WHERE u."ログインID" = #{loginId}
+    FOR NO KEY UPDATE OF u
   </select>
 
+  <!-- 内容は変わらないので、バージョンを進めない。進めると、管理者の変更とぶつかる。 -->
   <update id="失敗を残す">
     UPDATE "利用者マスタ"
     SET "連続失敗回数" = #{failures},
         "ロック日時" = #{lockedAt,jdbcType=TIMESTAMP},
         "更新日時" = CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo',
-        "更新者" = 'system',
-        "バージョン" = "バージョン" + 1
+        "更新者" = 'system'
     WHERE "ログインID" = #{loginId}
   </update>
-
-  <select id="役割を探す" resultType="string">
-    SELECT CAST(r."役割" AS VARCHAR)
-    FROM "利用者役割" r
-    JOIN "利用者マスタ" u ON u."利用者ID" = r."利用者ID"
-    WHERE u."ログインID" = #{loginId}
-  </select>
 
   <!-- ! は未設定を表す（移行の初期データ）。 -->
   <update id="初期パスワードを残す">
@@ -51,6 +49,7 @@
     UPDATE "利用者マスタ"
     SET "パスワードハッシュ" = #{hash},
         "仮パスワード" = FALSE,
+        "ログインの版" = "ログインの版" + 1,
         "更新日時" = CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo',
         "更新者" = #{loginId},
         "バージョン" = "バージョン" + 1
