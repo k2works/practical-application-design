@@ -11,7 +11,7 @@ sources:
   - id: architecture-infrastructure
     resource: /design/architecture_infrastructure.md
     title: "インフラストラクチャアーキテクチャ"
-generated: { by: claude-code/2.1.352, at: 2026-12-26T11:12:40Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-26T11:57:40Z }
 ---
 
 # Bolt 19-3 ステップ計画 - ステージングの準備と構築
@@ -61,7 +61,7 @@ generated: { by: claude-code/2.1.352, at: 2026-12-26T11:12:40Z }
 | `infra:staging:check` | 成功。構文と、模擬の検査 11 件（ネットワーク 5、DB 2、実行環境 4） |
 | 値がないときの動き | `preflight`、`plan`、`apply`、`secrets`、`status` は、AWS に接続する前に理由を出して止まった |
 | イメージ | `/tmp` だけに書ける形にした。読み取り専用で、root でない利用者で起動し、移行とアプリケーションの起動の通しの確認も成功 |
-| CI | push の後に記録する |
+| CI | Infrastructure CI、Production Management CI（5 ジョブ）、文書サイトの公開がすべて成功 |
 | AWS | 接続していない。作ったものはなく、費用もかかっていない |
 
 構築のタスクのうち、AWS に接続した後の動きは確かめていません。19-3-2 で初めて動かします。
