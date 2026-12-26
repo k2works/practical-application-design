@@ -4,7 +4,7 @@ title: "IT28 Bolt 計画 - EC 注文の引当・出荷と、顧客統合の見�
 description: "IT28（US-38 EC 注文の引当と出荷指示、US-39 配送依頼と出荷の記録。10SP）と、H21 の決定（S-24 の見せ方、出荷前後の解除の権限、購買履歴）と IT27 の持ち越しを Bolt に分ける。承認待ちの draft。表と認可の変更は承認ゲート。"
 tags: [plan, iteration, it28, ecorder, draft]
 status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-26T11:45:25Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-26T12:36:32Z }
 sources:
   - id: release-plan-phase2
     resource: /development/release_plan_phase2.md
@@ -187,7 +187,7 @@ title 引当・出荷の状態（IT28 で足す。顧客の結びとは独立）
 
 ```plantuml
 @startuml
-title IT28 の追加（追記のみ。既存の表は変えない。未承認）
+title IT28 の追加（追記のみ。既存の表のうち、EC 注文状態履歴データだけを作り直す。承認 2026-12-26）
 entity "EC注文引当データ" as A {
   注文番号
   明細番号
@@ -311,3 +311,4 @@ S24 --> CUST : 購買履歴（新規）
 - [IT27 ふりかえり](retrospective-27.md)
 - [IT27 コードレビュー](../review/sales-management_it27_review_20261226.md)
 - [IT27 計画](iteration_plan-27.md)
+| 2026-12-26 | 既存の表「EC注文状態履歴データ」の作り直し（状態の CHECK に、引当待ち・引当済・出荷指示済・出荷済を足すため。V20270714090000）が承認された（プロジェクトで「作り直してよいですか。認める場合は、配備の前に件数が変わらないことを確かめます」と尋ね、k2works が「認める」と返信、12:04 UTC。別セッション経由）。この承認は、この表の作り直しだけ。移行の前後で、履歴の件数と、注文ごとの最後の状態が変わらないことを、PostgreSQL のテスト（PostgresEcOrderStateMigrationTest）で確かめ、配備の前にも確かめる |

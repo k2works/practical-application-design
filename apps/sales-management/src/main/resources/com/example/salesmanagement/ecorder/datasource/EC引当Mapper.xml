@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.salesmanagement.ecorder.datasource.EC引当Mapper">
+
+  <insert id="追記する">
+    INSERT INTO "EC注文引当データ" ("EC注文ID", "引当番号", "種類", "作成者", "更新者")
+    SELECT o."ID", #{引当番号}, #{種類}, #{操作者}, #{操作者}
+    FROM "EC注文データ" o WHERE o."EC注文番号" = #{番号}
+  </insert>
+
+  <!-- 引当番号ごとの最後の行が「引当」のものが、いま持っている引当 -->
+  <select id="持っている引当" resultType="string">
+    SELECT a."引当番号"
+    FROM "EC注文引当データ" a
+    JOIN "EC注文データ" o ON o."ID" = a."EC注文ID"
+    WHERE o."EC注文番号" = #{番号}
+      AND a."種類" = '引当'
+      AND NOT EXISTS (SELECT 1 FROM "EC注文引当データ" b
+                      WHERE b."EC注文ID" = a."EC注文ID" AND b."引当番号" = a."引当番号" AND b."種類" = '取消')
+    ORDER BY a."ID"
+  </select>
+</mapper>

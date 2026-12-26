@@ -6,12 +6,19 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.example.salesmanagement.product.domain.ギフトセット構成;
+import com.example.salesmanagement.product.domain.商品リポジトリ;
+import com.example.salesmanagement.product.domain.構成明細;
+import com.example.salesmanagement.product.domain.構成明細の一覧;
 import com.example.salesmanagement.shared.商品コード;
+import com.example.salesmanagement.shared.必要な商品;
+import com.example.salesmanagement.shared.必要な商品の一覧;
 import com.example.salesmanagement.shared.在庫の引当の窓口;
 import com.example.salesmanagement.shared.引当番号の一覧;
 import com.example.salesmanagement.stock.domain.引当;
 import com.example.salesmanagement.stock.domain.引当番号;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
@@ -19,7 +26,8 @@ import org.mockito.ArgumentCaptor;
 class 在庫の引当の受け口Test {
 
     private final 引当の記録 記録 = mock(引当の記録.class);
-    private final 在庫の引当の窓口 窓口 = new 在庫の引当の受け口(記録);
+    private final 商品リポジトリ 商品一覧 = mock(商品リポジトリ.class);
+    private final 在庫の引当の窓口 窓口 = new 在庫の引当の受け口(記録, 商品一覧);
     private final 商品コード 商品 = new 商品コード("PD000001");
 
     @Test
@@ -37,6 +45,25 @@ class 在庫の引当の受け口Test {
         assertThat(依頼.getValue().呼び出し元().番号()).isEqualTo("EC-1001");
         assertThat(依頼.getValue().数量()).isEqualTo(3);
         assertThat(依頼.getValue().商品コード()).isEqualTo(商品);
+    }
+
+    @Test
+    void 足りるかは_ギフトセットを構成商品に展開し_同じ構成商品の行は合計で見る() {
+        商品コード ギフト = new 商品コード("GIFT01");
+        when(商品一覧.今の構成を探す(ギフト)).thenReturn(Optional.of(
+                new ギフトセット構成(1, new 構成明細の一覧(List.of(new 構成明細(商品, 1))))));
+        引当の見込み 足りない = mock(引当の見込み.class);
+        when(足りない.確定できる()).thenReturn(false);
+        when(記録.見込む(商品, 2)).thenReturn(足りない);
+        引当の見込み 足りる = mock(引当の見込み.class);
+        when(足りる.確定できる()).thenReturn(true);
+        when(記録.見込む(商品, 1)).thenReturn(足りる);
+
+        boolean 結果 = 窓口.足りる(new 必要な商品の一覧(List.of(new 必要な商品(ギフト, 1), new 必要な商品(商品, 1))));
+
+        assertThat(結果).isFalse();
+        verify(記録).見込む(商品, 2);
+        assertThat(窓口.足りる(new 必要な商品の一覧(List.of(new 必要な商品(商品, 1))))).isTrue();
     }
 
     @Test
