@@ -1,0 +1,63 @@
+---
+type: ADR
+title: "ADR-023: EC 注文は、新しいコンテキスト ecorder に置く"
+description: "EC 注文の取込と EC 顧客の統合（US-36・37）の置き場を、product や sales ではなく新しいコンテキスト ecorder にする理由と、依存の向き、受信の方式（仮）を書く。承認待ち（draft）。"
+tags: [adr, architecture, context, ecorder]
+status: draft
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-26T03:43:30Z }
+sources:
+  - id: iteration-plan-27
+    resource: /development/iteration_plan-27.md
+    title: "IT27 計画（決定 F1、F2）"
+  - id: adr-003
+    resource: /adr/003-own-brand-ec-with-internal-allocation.md
+    title: "ADR-003 EC は自社ブランド EC とし、在庫引当は本システム側で行う"
+  - id: adr-015
+    resource: /adr/index.md
+    title: "ADR-015（コンテキストの依存の向き）"
+  - id: adr-022
+    resource: /adr/022-product-planning-is-a-separate-context.md
+    title: "ADR-022（新しいコンテキストを足す前例）"
+---
+
+# ADR-023: EC 注文は、新しいコンテキスト ecorder に置く
+
+日付: 2026-12-26
+
+## ステータス
+
+承認待ち（draft）。IT27 の終わりにまとめて承認を求める。実装は Bolt 106-1 から始める。
+
+## 文脈
+
+IT27 で、EC の注文を取り込み（US-36）、EC 顧客を既存の顧客に統合する（US-37）。EC 注文は、外部の EC 基盤から来る。注文番号は EC が持つ。商品は EC の商品コードで来るので、対応表で本システムの商品に結ぶ。顧客は、メール・電話で既存の顧客と照合する。EC 基盤の製品は、まだ決まっていない（IT27 の計画 H19）。
+
+依存の向きは、ADR-015 の表で決めたものだけを許している。
+
+## 決定
+
+**新しいコンテキスト `ecorder`（EC 注文）を作る。**
+
+- 置く：EC 注文、明細、EC 顧客、EC 商品対応、名寄せ（顧客の統合）、受信の内容の検査。
+- 依存の向き：`ecorder → customer`（電話番号の値、統合先の顧客）。商品コードと金額は `shared` の値を使うので、`product` には依存しない（商品が実在するかの確認が要るときは、`shared` の窓口で尋ねる）。外から `ecorder` へは依存させない。IT28 の引当（`ecorder → stock`）は、IT28 でこの ADR に追記する。
+- 受信の方式（仮）：製品に依存しない共通の注文の形を、署名つきの HTTP で受ける。製品が決まったら、その製品の形を共通の形に変えるアダプターだけを足す（計画 F2）。この方式は、製品の決定で見直す。
+
+## 検討した代替案
+
+| 案 | 却下した理由 |
+| :--- | :--- |
+| `product` に置く | EC 注文が、顧客と商品の両方を知る必要があり、`product` が `customer` に依存して循環する |
+| `sales` に置く | 売上は販路をまたぐ共通のモデル（ADR-016）として保つ。EC の受信の事情（署名・保留・名寄せ）を持ち込まない |
+| `customer` に置く | 顧客のコンテキストが、注文と商品対応を持つことになり、責務が広がる |
+
+## 影響
+
+- ArchUnit の許可表に、`ecorder` の行を足す。
+- 表の持ち主の検査（`表の持ち主Test`）に、EC 注文の表を `ecorder` のものとして足す（Bolt 106-2）。
+- EC 基盤の製品が決まったら、受信の方式を追記する。
+
+## 関連
+
+- [IT27 計画](../development/iteration_plan-27.md)
+- [ADR-003](003-own-brand-ec-with-internal-allocation.md)
+- [ADR-022](022-product-planning-is-a-separate-context.md)

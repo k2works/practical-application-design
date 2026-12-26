@@ -1,6 +1,8 @@
 # Docs Update Log
 
 ## 2026-12-26
+* **Update**: [bolt_106-1_plan](/development/bolt_106-1_plan.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [023-ec-order-is-a-separate-context](/adr/023-ec-order-is-a-separate-context.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [bolt_105-2_plan](/development/bolt_105-2_plan.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [付録B-トラブルシューティング](/manual/付録B-トラブルシューティング.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [ui_design](/design/ui_design.md) を更新（claude-code/claude-sonnet-5-5）
