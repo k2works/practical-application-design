@@ -10,6 +10,7 @@ import com.example.accounting.ledger.application.残高の更新;
 import com.example.accounting.shared.操作者;
 import com.example.accounting.testsupport.仕訳の例;
 import com.example.accounting.testsupport.仕訳の準備;
+import com.example.accounting.testsupport.監査の読み取り;
 import com.example.accounting.testsupport.記録の初期化;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -71,6 +72,7 @@ class 仕訳の確定の取り消しTest {
 
         assertThat(件数("月次勘定科目残高")).isZero();
         assertThat(件数("採番履歴データ")).isZero();
+        assertThat(監査の読み取り.すべて(jdbcTemplate)).noneMatch(行 -> 行.contains("/確定/"));
         assertThat(jdbcTemplate.queryForObject("SELECT \"仕訳状態\" FROM \"仕訳\"", String.class)).isEqualTo("下書き");
     }
 

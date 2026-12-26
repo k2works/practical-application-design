@@ -13,6 +13,7 @@ import com.example.accounting.master.domain.表示順;
 import com.example.accounting.master.domain.費用区分;
 import com.example.accounting.shared.勘定科目コード;
 import com.example.accounting.shared.操作者;
+import com.example.accounting.testsupport.監査の読み取り;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.Callable;
@@ -48,6 +49,15 @@ interface 勘定科目の登録の契約 {
     }
 
     @Test
+    default void 登録した人と内容が監査に残る() {
+        登録().登録する(科目("62100", "広告宣伝費", 取引要素区分.費用, Optional.of(費用区分.固定費)), 経理);
+
+        assertThat(監査の読み取り.すべて(jdbcTemplate())).containsExactly("keiri/登録/成功/勘定科目マスタ/62100/INSERT");
+        assertThat(jdbcTemplate().queryForObject("SELECT CAST(\"操作後データ\" AS VARCHAR) FROM \"変更ログ\"", String.class))
+                .contains("広告宣伝費", "費用", "固定費", "計上科目", "62100");
+    }
+
+    @Test
     default void 登録した科目を表示順に読み出せる() {
         勘定科目 資本金 = 科目("31110", "資本金", 取引要素区分.純資産, Optional.empty());
         勘定科目 材料費 = 科目("51100", "材料費", 取引要素区分.費用, Optional.of(費用区分.変動費));
@@ -71,6 +81,7 @@ interface 勘定科目の登録の契約 {
                 .isInstanceOf(勘定科目コードの重複.class)
                 .hasMessage("コード 11410 は、すでに登録されています。別のコードを入力してください。");
         assertThat(科目の記録().すべての科目().値()).contains(売掛金);
+        assertThat(監査の読み取り.すべて(jdbcTemplate())).hasSize(1);
     }
 
     @Test

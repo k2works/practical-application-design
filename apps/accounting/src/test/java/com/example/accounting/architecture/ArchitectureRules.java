@@ -1,5 +1,6 @@
 package com.example.accounting.architecture;
 
+import static com.tngtech.archunit.base.DescribedPredicate.describe;
 import static com.tngtech.archunit.core.domain.JavaCall.Predicates.target;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.type;
 import static com.tngtech.archunit.core.domain.properties.HasName.Predicates.nameMatching;
@@ -32,6 +33,8 @@ import org.jmolecules.ddd.annotation.Entity;
 import org.jmolecules.ddd.annotation.Repository;
 import org.jmolecules.ddd.annotation.Service;
 import org.jmolecules.ddd.annotation.ValueObject;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 /** 設計書が決めた依存の向きと禁止事項（テスト戦略 9、バックエンドアーキテクチャ 5.2・6）。 */
 final class ArchitectureRules {
@@ -76,7 +79,8 @@ final class ArchitectureRules {
                 層のパッケージは輪を宣言する(base),
                 輪の依存は内側へ向く(),
                 集約は識別子で参照する(),
-                金額の計算は金額の値だけが行う(base));
+                金額の計算は金額の値だけが行う(base),
+                記録を変える処理は監査に残す(base));
     }
 
     static ArchRule ドメインは他の層とフレームワークを参照しない(String base) {
@@ -210,6 +214,29 @@ final class ArchitectureRules {
                         .and(target(nameMatching(金額の計算の操作))))
                 .as("金額の計算は、金額の値だけが行う")
                 .allowEmptyShould(true);
+    }
+
+    /**
+     * 監査に残さない処理（ADR-012）。下書きは残高に影響せず、確定で残る。初期パスワードは起動時にシステムが設定する。
+     */
+    private static final Set<String> 監査に残さない処理 = Set.of("下書きの登録", "初期パスワードの設定");
+
+    /** 残し忘れを見つける。トランザクションを始める処理が、直接か、呼び出す先で、監査の窓口を使うこと。 */
+    static ArchRule 記録を変える処理は監査に残す(String base) {
+        return classes()
+                .that().resideInAPackage(base + ".*.application..")
+                .and(describe("記録を変える", ArchitectureRules::記録を変える))
+                .and(describe("監査の対象の", type -> !監査に残さない処理.contains(type.getSimpleName())))
+                .should().transitivelyDependOnClassesThat().haveFullyQualifiedName(base + ".shared.監査ログ")
+                .allowEmptyShould(true);
+    }
+
+    /** 呼び出す側のトランザクションに加わるだけの処理（MANDATORY）は、呼び出す側で確かめる。 */
+    private static boolean 記録を変える(JavaClass type) {
+        return type.getMethods().stream()
+                .flatMap(method -> method.tryGetAnnotationOfType(Transactional.class).stream())
+                .anyMatch(transaction -> !transaction.readOnly()
+                        && transaction.propagation() == Propagation.REQUIRED);
     }
 
     static ArchRule 輪の依存は内側へ向く() {

@@ -2,6 +2,9 @@ package com.example.accounting.master.domain;
 
 import com.example.accounting.shared.勘定科目コード;
 import com.example.accounting.shared.業務ルール違反;
+import com.example.accounting.shared.記録の内容;
+import java.util.HashMap;
+import java.util.Map;
 import org.jmolecules.ddd.annotation.AggregateRoot;
 import org.jmolecules.ddd.annotation.Identity;
 
@@ -27,6 +30,17 @@ public record 勘定科目(@Identity 勘定科目コード コード, 勘定科�
 
     public boolean 仕訳に使える() {
         return 集計 == 集計区分.計上科目;
+    }
+
+    /** 監査に残す、今の値。費用の科目でなければ、費用の区分は含めない。 */
+    public 記録の内容 記録の内容() {
+        Map<String, String> 項目 = new HashMap<>(Map.of(
+                "勘定科目名", 名称.値(),
+                "取引要素区分", 分類.要素().name(),
+                "集計区分", 集計.name(),
+                "表示順", String.valueOf(表示順.値())));
+        分類.費用の区分().ifPresent(区分 -> 項目.put("費用区分", 区分.name()));
+        return new 記録の内容(項目);
     }
 
     /** 見出しから自分までのコードの並び。中分類と小計を作るまでは、大分類のすぐ下に置く。 */

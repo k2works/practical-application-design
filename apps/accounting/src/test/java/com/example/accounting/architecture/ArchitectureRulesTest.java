@@ -89,6 +89,11 @@ class ArchitectureRulesTest {
     }
 
     @Test
+    void 記録を変える処理が監査に残さないと違反になる() {
+        違反を検出する("unaudited", ArchitectureRules::記録を変える処理は監査に残す);
+    }
+
+    @Test
     void 設計どおりの依存は違反にならない() {
         String base = SAMPLE + "valid";
         JavaClasses classes = new ClassFileImporter().importPackages(base);

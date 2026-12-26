@@ -21,6 +21,7 @@ import com.example.accounting.journal.domain.起票日の誤り;
 import com.example.accounting.master.domain.貸借区分;
 import com.example.accounting.shared.操作者;
 import com.example.accounting.shared.業務ルール違反;
+import com.example.accounting.testsupport.監査の読み取り;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -61,6 +62,17 @@ interface 仕訳の確定の契約 {
                 WHERE j."確定日時" IS NOT NULL AND j."ID" = ?""", String.class, 番号.値()))
                 .isEqualTo("確定/J-2027-000001/sekinin/keiri/sekinin/2");
         assertThat(残高()).containsExactly("2027/1/11410/110000/0", "2027/1/21510/0/10000", "2027/1/41110/0/100000");
+    }
+
+    @Test
+    default void 確定した人と仕訳番号が_再送しても1件だけ監査に残る() {
+        仕訳ID 番号 = 下書き(税込の売上("2027-04-10", 1_000));
+        確定要求ID 要求 = 新しい要求();
+        確定().確定する(番号, 要求, 責任者);
+        確定().確定する(番号, 要求, 責任者);
+
+        assertThat(監査の読み取り.すべて(jdbcTemplate())).filteredOn(行 -> 行.contains("/確定/"))
+                .containsExactly("sekinin/確定/成功/仕訳/J-2027-000001");
     }
 
     @Test

@@ -7,6 +7,7 @@ import com.example.accounting.period.domain.会計年度;
 import com.example.accounting.period.domain.会計年度の重複;
 import com.example.accounting.shared.操作者;
 import com.example.accounting.shared.業務ルール違反;
+import com.example.accounting.testsupport.監査の読み取り;
 import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -34,6 +35,13 @@ interface 会計年度の作成の契約 {
                 .hasSize(12)
                 .startsWith("1/2027-04-01/2027-04-30/記帳可/keiri")
                 .endsWith("11/2028-02-01/2028-02-29/記帳可/keiri", "12/2028-03-01/2028-03-31/記帳可/keiri");
+    }
+
+    @Test
+    default void 作った人と年度が監査に残る() {
+        作成().作る(期首, 経理);
+
+        assertThat(監査の読み取り.すべて(jdbcTemplate())).containsExactly("keiri/登録/成功/会計年度マスタ/2027");
     }
 
     @Test
