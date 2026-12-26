@@ -66,7 +66,7 @@ class EC注文Test {
     }
 
     @Test
-    void 顧客を結べるのは_取込済の注文だけ_結んでも状態は変わらない() {
+    void 顧客を結べないのは_保留とキャンセルだけ_結んでも状態は変わらない() {
         EC注文 取込済 = 取り込む(対応("SKU-A", "P-001", "SKU-B", "P-002"));
         EC注文 保留 = 取り込む(対応("SKU-A", "P-001"));
         EC注文 キャンセル済 = 取込済.キャンセルする();
@@ -75,9 +75,9 @@ class EC注文Test {
 
         assertThat(取込済.状態()).isEqualTo(EC注文の状態.取込済);
         assertThatThrownBy(保留::顧客を結べるか確かめる)
-                .isInstanceOf(業務ルール違反.class).hasMessageContaining("顧客を結べるのは、取込済");
+                .isInstanceOf(業務ルール違反.class).hasMessageContaining("保留とキャンセルを除く");
         assertThatThrownBy(キャンセル済::顧客を結べるか確かめる)
-                .isInstanceOf(業務ルール違反.class).hasMessageContaining("顧客を結べるのは、取込済");
+                .isInstanceOf(業務ルール違反.class).hasMessageContaining("保留とキャンセルを除く");
     }
 
     @Test
