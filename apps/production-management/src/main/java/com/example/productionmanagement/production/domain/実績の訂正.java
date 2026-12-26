@@ -1,0 +1,69 @@
+package com.example.productionmanagement.production.domain;
+
+import com.example.productionmanagement.planning.domain.生産ロット;
+import com.example.productionmanagement.planning.domain.生産ロット状態;
+import com.example.productionmanagement.shared.業務ルール違反;
+import com.example.productionmanagement.shared.登録済み;
+import java.time.LocalDateTime;
+import org.jmolecules.ddd.annotation.Service;
+
+/** 完了の記録を直せるかを確かめて、直した行を作る（US-25）。元の行は変えない。検査した後の実績は直せない。 */
+@Service
+public class 実績の訂正 {
+
+    private final 工程実績一覧 記録;
+
+    public 実績の訂正(工程実績一覧 記録) {
+        this.記録 = 記録;
+    }
+
+    public 工程実績 訂正する(生産ロット ロット, 訂正の依頼 依頼, 実績番号 新しい番号, LocalDateTime 今) {
+        工程実績 元 = 元の実績(ロット, 依頼);
+        直せることを確かめる(ロット, 元);
+        if (!依頼.前の日も直せる() && !元.日時().toLocalDate().equals(今.toLocalDate())) {
+            throw new 業務ルール違反("前の日の実績は、生産管理課だけが訂正できます");
+        }
+        数を確かめる(ロット, 元, 依頼);
+        return new 工程実績(新しい番号, ロット.番号(), 元.工順(), 元.日時(), 依頼.内容(), 元.手直し());
+    }
+
+    private 工程実績 元の実績(生産ロット ロット, 訂正の依頼 依頼) {
+        return 記録.完了の行(ロット.番号(), 依頼.工順())
+                .filter(実績 -> 実績.番号().equals(依頼.元().番号()))
+                .findFirst()
+                .orElseThrow(() -> new 登録済み("この実績は、すでに訂正されています。画面を開き直してください"));
+    }
+
+    private void 直せることを確かめる(生産ロット ロット, 工程実績 元) {
+        boolean 検査の前 = ロット.状態() == 生産ロット状態.仕掛 || ロット.状態() == 生産ロット状態.仕上完了;
+        if (!検査の前 || ロット.工程().手直しがある() && !最後の手直しである(ロット, 元)) {
+            throw new 業務ルール違反("検査した後の実績は、訂正できません");
+        }
+    }
+
+    private boolean 最後の手直しである(生産ロット ロット, 工程実績 元) {
+        return ロット.状態() == 生産ロット状態.仕上完了
+                && 記録.手直しの完了(ロット.番号(), 元.工順()).filter(元::equals).isPresent();
+    }
+
+    private void 数を確かめる(生産ロット ロット, 工程実績 元, 訂正の依頼 依頼) {
+        int 期待 = 期待数量(ロット, 元);
+        int 数 = 依頼.内容().加工数().値();
+        工程実績一覧.加工数を確かめる(期待, 依頼.内容());
+        if (数 > 期待 && 元.手直し()) {
+            throw new 業務ルール違反("手直しの数より多くは、登録できません");
+        }
+        if (数 > 期待 && !依頼.超過を承知()) {
+            throw new 超過の確認待ち(期待, 数 - 期待);
+        }
+    }
+
+    /** この行が受け持つ数。続行で行が分かれていれば、ほかの行の分を引く。 */
+    public int 期待数量(生産ロット ロット, 工程実績 元) {
+        if (元.手直し()) {
+            return ロット.手直しの数(元.工順());
+        }
+        int ほかの行 = 記録.完了(ロット.番号(), 元.工順()).orElseThrow().内容().加工数().値() - 元.内容().加工数().値();
+        return Math.max(0, 記録.期待数量(ロット, 元.工順()) - ほかの行);
+    }
+}

@@ -1,5 +1,6 @@
 package com.example.productionmanagement.production.application;
 
+import com.example.productionmanagement.production.domain.実績の履歴一覧;
 import com.example.productionmanagement.planning.domain.ロット一覧;
 import com.example.productionmanagement.planning.domain.ロット番号;
 import com.example.productionmanagement.planning.domain.対象週;
@@ -59,6 +60,11 @@ public class 生産指示の照会 {
     @Transactional(readOnly = true)
     public String 使用金型(生産指示 指示) {
         return 付帯の照会.使用金型(指示.製品(), 指示.工程());
+    }
+
+    @Transactional(readOnly = true)
+    public 実績の履歴一覧 実績の履歴(ロット番号 番号, int 工順) {
+        return 実績の保管庫.履歴(番号, 工順);
     }
 
     @Transactional(readOnly = true)

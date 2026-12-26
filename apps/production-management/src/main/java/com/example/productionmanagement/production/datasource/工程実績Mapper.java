@@ -1,5 +1,7 @@
 package com.example.productionmanagement.production.datasource;
 
+import java.time.LocalDateTime;
+import com.example.productionmanagement.production.domain.訂正の元;
 import com.example.productionmanagement.production.domain.工程の着手;
 import com.example.productionmanagement.production.domain.工程実績;
 import java.util.List;
@@ -13,6 +15,11 @@ import org.apache.ibatis.annotations.Param;
 public interface 工程実績Mapper {
 
     void 完了を登録する(@Param("実績") 工程実績 実績, @Param("操作者") String 操作者);
+
+    void 訂正を登録する(@Param("実績") 工程実績 実績, @Param("元") 訂正の元 元,
+            @Param("入力日時") LocalDateTime 入力日時, @Param("操作者") String 操作者);
+
+    List<履歴の行> 履歴(@Param("番号") String 番号, @Param("工順") int 工順);
 
     void 着手を登録する(@Param("着手") 工程の着手 着手, @Param("操作者") String 操作者);
 

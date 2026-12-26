@@ -1,5 +1,10 @@
 package com.example.productionmanagement.production.datasource;
 
+import java.util.Objects;
+import java.time.LocalDateTime;
+import com.example.productionmanagement.production.domain.実績の履歴一覧;
+import com.example.productionmanagement.production.domain.実績の履歴;
+import com.example.productionmanagement.production.domain.訂正の元;
 import java.util.stream.Stream;
 import com.example.productionmanagement.production.domain.工程の記録;
 import com.example.productionmanagement.production.domain.不足理由;
@@ -52,6 +57,25 @@ public class 工程実績データソース implements 工程実績リポジト�
         } catch (DuplicateKeyException 例外) {
             throw (登録済み) 登録済み.違う内容().initCause(例外);
         }
+    }
+
+    /** 同じ行の訂正が同時に届くと、表の制約で後の人が断られる。 */
+    @Override
+    public void 訂正を登録する(工程実績 実績, 訂正の元 元, LocalDateTime 入力日時) {
+        try {
+            mapper.訂正を登録する(実績, 元, 入力日時, 操作者.ログインID());
+        } catch (DuplicateKeyException 例外) {
+            throw (登録済み) new 登録済み("この実績は、すでに訂正されています。画面を開き直してください").initCause(例外);
+        }
+    }
+
+    @Override
+    public 実績の履歴一覧 履歴(ロット番号 ロット, int 工順) {
+        return new 実績の履歴一覧(mapper.履歴(ロット.値(), 工順).stream()
+                .map(行 -> new 実績の履歴(new 実績番号(行.実績番号()), 行.加工数(), new 担当者コード(行.担当者コード()),
+                        Objects.toString(行.不足理由(), ""), 行.入力日時(), 行.作成者(), Objects.toString(行.訂正理由(), ""),
+                        行.訂正済()))
+                .toList());
     }
 
     @Override

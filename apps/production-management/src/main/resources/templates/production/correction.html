@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>実績の訂正 - C 社 生産管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <header>
+    <a th:href="@{/}">ホーム</a>
+    <th:block th:replace="~{fragments/field :: menu}"></th:block>
+    <form th:action="@{/logout}" method="post">
+      <button type="submit">ログアウト</button>
+    </form>
+  </header>
+  <main>
+    <h1>実績の訂正</h1>
+    <p th:if="${error}" role="alert" th:text="${error}"></p>
+    <p th:text="|${lot}、実績番号 ${result}、訂正する前の加工数 ${before} 個|"></p>
+    <form class="narrow" method="post"
+          th:action="@{/production-lots/{lot}/results/{sequence}/corrections/{result}(lot=${lot},sequence=${sequence},result=${result})}">
+      <input type="hidden" name="request" th:value="${input.request}">
+      <label for="quantity">正しい加工数（個）</label>
+      <input id="quantity" type="text" name="quantity" inputmode="numeric" th:value="${input.quantity}">
+      <label for="setup">段取時間（分。段取のある設備だけ）</label>
+      <input id="setup" type="text" name="setup" inputmode="numeric" th:value="${input.setup}">
+      <th:block th:if="${shortage}">
+        <label for="reason">不足の理由</label>
+        <select id="reason" name="reason">
+          <option value="">選んでください</option>
+          <option th:each="one : ${reasons}" th:value="${one.name()}" th:text="${one.name()}"
+                  th:selected="${one.name() == input.reason}"></option>
+        </select>
+      </th:block>
+      <th:block th:replace="~{fragments/field :: worker('worker', '担当者', ${workers})}"></th:block>
+      <label for="correction">訂正の理由</label>
+      <input id="correction" type="text" name="correction" maxlength="200" th:value="${correction}">
+      <label th:if="${over}" class="check">
+        <input type="checkbox" name="acceptOver" value="true"> 超えた分を見込在庫にして登録する
+      </label>
+      <button type="submit">訂正を登録する</button>
+    </form>
+    <p><a th:href="@{/production-lots/{lot}/results/{sequence}(lot=${lot},sequence=${sequence})}">実績の画面へ戻る</a></p>
+  </main>
+</body>
+</html>

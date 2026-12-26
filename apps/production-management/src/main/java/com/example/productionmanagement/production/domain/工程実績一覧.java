@@ -25,15 +25,15 @@ public record 工程実績一覧(List<工程の記録> 値) {
     }
 
     public Optional<工程実績> 完了(ロット番号 ロット, int 工順) {
-        return 完了の記録(ロット, 工順).filter(実績 -> !実績.手直し()).reduce((前, 後) -> 後.合わせる(前));
+        return 完了の行(ロット, 工順).filter(実績 -> !実績.手直し()).reduce((前, 後) -> 後.合わせる(前));
     }
 
     /** いちばん後の手直しの完了。工程の加工数には足さない。 */
     public Optional<工程実績> 手直しの完了(ロット番号 ロット, int 工順) {
-        return 完了の記録(ロット, 工順).filter(工程実績::手直し).reduce((前, 後) -> 後);
+        return 完了の行(ロット, 工順).filter(工程実績::手直し).reduce((前, 後) -> 後);
     }
 
-    private Stream<工程実績> 完了の記録(ロット番号 ロット, int 工順) {
+    Stream<工程実績> 完了の行(ロット番号 ロット, int 工順) {
         return 記録(ロット, 工順).filter(工程実績.class::isInstance).map(工程実績.class::cast);
     }
 
@@ -181,7 +181,7 @@ public record 工程実績一覧(List<工程の記録> 値) {
     }
 
     /** 予定より少ないときは理由が要り、少なくないときは理由を付けない。 */
-    private static void 加工数を確かめる(int 期待数量, 完了の内容 内容) {
+    static void 加工数を確かめる(int 期待数量, 完了の内容 内容) {
         int 数 = 内容.加工数().値();
         if (数 == 0) {
             throw new 業務ルール違反("0 個の完了は、まだ登録できません");

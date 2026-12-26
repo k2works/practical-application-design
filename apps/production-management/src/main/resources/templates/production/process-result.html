@@ -63,6 +63,40 @@
       </button>
     </form>
 
+    <th:block th:if="${!#lists.isEmpty(history)}">
+      <h2>完了の記録</h2>
+      <p th:if="${message}" role="status" th:text="${message}"></p>
+      <div class="scroll">
+      <table aria-label="完了の記録">
+        <thead>
+          <tr>
+            <th scope="col">実績番号</th>
+            <th scope="col">加工数</th>
+            <th scope="col">入力した日時</th>
+            <th scope="col">入力した人</th>
+            <th scope="col">訂正の理由</th>
+            <th scope="col">訂正</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="one : ${history}">
+            <td th:text="${one.number}"></td>
+            <td th:text="${one.quantity}"></td>
+            <td th:text="${one.at}"></td>
+            <td th:text="${one.by}"></td>
+            <td th:text="${one.correction}"></td>
+            <td>
+              <span th:if="${one.superseded}">訂正済</span>
+              <a th:unless="${one.superseded}"
+                 th:href="@{/production-lots/{lot}/results/{sequence}/corrections/{result}(lot=${work.lot},sequence=${work.sequence},result=${one.number})}"
+                 th:attr="aria-label=|${one.number} を訂正する|">訂正する</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+    </th:block>
+
     <th:block th:if="${result}">
       <h2>登録した実績</h2>
       <dl>

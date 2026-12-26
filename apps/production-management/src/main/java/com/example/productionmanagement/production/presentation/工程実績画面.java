@@ -1,5 +1,6 @@
 package com.example.productionmanagement.production.presentation;
 
+import java.time.format.DateTimeFormatter;
 import com.example.productionmanagement.master.domain.担当者コード;
 import com.example.productionmanagement.shared.確定要求ID;
 import com.example.productionmanagement.production.domain.不足理由の確認待ち;
@@ -28,6 +29,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 /** 工程実績の入力の画面（S-08）。1 つの工程の完了を登録する。 */
 @Controller
 public class 工程実績画面 {
+
+    private static final DateTimeFormatter 日時の形 = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
     private final 生産指示の照会 照会;
     private final 現場の選択肢の照会 選択肢の照会;
@@ -102,6 +105,10 @@ public class 工程実績画面 {
                 .addObject("reasons", 不足理由.values())
                 .addObject("workers", 端末.担当者の欄(選択肢.担当者().選べる人(), 入力.worker()))
                 .addObject("input", 入力)
+                .addObject("history", 照会.実績の履歴(指示.ロット(), 指示.工順()).値().stream()
+                        .map(行 -> new 履歴の表示(行.番号().値(), 行.加工数() + " 個", 行.担当者().値(), 行.不足理由(),
+                                行.入力日時().format(日時の形), 行.実行者(), 行.訂正理由(), 行.訂正済()))
+                        .toList())
                 .addObject("result", 照会.完了の実績(指示.ロット(), 指示.工順())
                         .map(実績 -> 実績の表示.作る(実績, 担当者の名前(実績, 選択肢))).orElse(null));
     }

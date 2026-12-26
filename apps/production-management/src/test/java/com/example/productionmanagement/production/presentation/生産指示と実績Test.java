@@ -525,6 +525,65 @@ class 生産指示と実績Test {
         return mvc.perform(段取 == null ? 送信 : 送信.param("setup", 段取));
     }
 
+    @Test
+    void 当日の実績は製造課が訂正でき_前の値が残り_出来高が変わる() throws Exception {
+        登録する(1, "100", "0");
+        String 元 = 実績番号(1);
+
+        訂正する(元, "90", "", "数え違い", "製造課").andExpect(status().isUnprocessableContent())
+                .andExpect(content().string(containsString("name=\"reason\"")));
+        訂正する(元, "90", "材料不足", "数え違い", "製造課").andExpect(redirectedUrl(実績の画面(1)));
+
+        assertThat(jdbcTemplate.queryForList("""
+                SELECT concat_ws(' ', "加工数"::int, COALESCE("訂正理由", '-'), "作成者") FROM "工程実績データ"
+                WHERE "作業指示番号" = ? AND "工順" = 1 AND "実績区分" = '完了' ORDER BY "ID\"""", String.class, ロット))
+                .containsExactly("100 - admin", "90 数え違い admin");
+        assertThat(jdbcTemplate.queryForList("""
+                SELECT "加工数"::int FROM "現行工程実績" WHERE "作業指示番号" = ? AND "工順" = 1""", Integer.class, ロット))
+                .containsExactly(90);
+        assertThat(mvc.perform(get(実績の画面(1))).andReturn().getResponse().getContentAsString())
+                .contains("訂正済", "数え違い", "90 個");
+        訂正する(元, "80", "材料不足", "二度目", "製造課").andExpect(status().isConflict())
+                .andExpect(content().string(containsString("この実績は、すでに訂正されています")));
+        // 画面はテストで共有するので、一部完了を残さない。
+        訂正する(実績番号(1), "100", "", "元に戻す", "製造課").andExpect(redirectedUrl(実績の画面(1)));
+    }
+
+    @Test
+    void 前の日の実績は生産管理課だけが訂正でき_理由がないと断る() throws Exception {
+        jdbcTemplate.update("""
+                INSERT INTO "工程実績データ" ("実績番号", "作業指示番号", "工順", "実績連番", "実績区分", "加工数", "段取時間",
+                                              "発生日時", "入力日時", "担当者コード", "確定要求ID", "作成者", "更新者")
+                VALUES (?, ?, 1, 1, '完了', 100, 0, now() - INTERVAL '2 day', now() - INTERVAL '2 day', ?,
+                        gen_random_uuid(), 'test', 'test')""", "OLD-" + 目印, ロット, "WK-" + 目印);
+        jdbcTemplate.update("""
+                UPDATE "作業指示データ" SET "ステータス" = '仕掛' WHERE "作業指示番号" = ?""", ロット);
+        String 元 = 実績番号(1);
+
+        訂正する(元, "100", "", "担当の入力違い", "製造課").andExpect(status().isUnprocessableContent())
+                .andExpect(content().string(containsString("前の日の実績は、生産管理課だけが訂正できます")));
+        訂正する(元, "100", "", " ", "生産管理課").andExpect(status().isUnprocessableContent())
+                .andExpect(content().string(containsString("訂正の理由を、200 文字までで入力してください")));
+        訂正する(元, "101", "", "数え直し", "生産管理課").andExpect(status().isUnprocessableContent())
+                .andExpect(content().string(containsString("name=\"acceptOver\"")));
+        訂正する(元, "100", "", "担当の入力違い", "生産管理課").andExpect(redirectedUrl(実績の画面(1)));
+    }
+
+    private String 実績番号(int 工順) {
+        return jdbcTemplate.queryForObject("""
+                SELECT "実績番号" FROM "現行工程実績" WHERE "作業指示番号" = ? AND "工順" = ? AND "実績区分" = '完了'""",
+                String.class, ロット, 工順);
+    }
+
+    private ResultActions 訂正する(String 元, String 数, String 不足理由, String 理由, String 役割)
+            throws Exception {
+        String 先 = 実績の画面(1) + "/corrections/" + 元;
+        mvc.perform(get(先).with(user("admin").roles(役割))).andExpect(status().isOk());
+        return mvc.perform(post(先).with(csrf()).with(user("admin").roles(役割))
+                .param("request", UUID.randomUUID().toString()).param("quantity", 数).param("setup", "0")
+                .param("worker", "WK-" + 目印).param("reason", 不足理由).param("correction", 理由));
+    }
+
     private String 実績の画面(int 工順) {
         return "/production-lots/" + ロット + "/results/" + 工順;
     }

@@ -16,6 +16,29 @@
       CAST(#{実績.内容.理由,jdbcType=VARCHAR} AS "不足理由"), #{実績.手直し}, #{操作者}, #{操作者})
   </insert>
 
+  <insert id="訂正を登録する">
+    INSERT INTO "工程実績データ" (
+      "実績番号", "作業指示番号", "工順", "実績連番", "実績区分", "加工数", "段取時間", "発生日時", "入力日時",
+      "担当者コード", "確定要求ID", "不足理由", "手直し", "訂正元実績ID", "訂正理由", "作成者", "更新者")
+    VALUES (
+      #{実績.番号.値}, #{実績.ロット.値}, #{実績.工順},
+      (SELECT COALESCE(MAX("実績連番"), 0) + 1 FROM "工程実績データ"
+       WHERE "作業指示番号" = #{実績.ロット.値} AND "工順" = #{実績.工順}),
+      '完了', #{実績.内容.加工数.値}, #{実績.内容.段取時間.分,jdbcType=INTEGER}, #{実績.日時}, #{入力日時},
+      #{実績.内容.担当者.値}, #{実績.内容.要求.値,jdbcType=OTHER},
+      CAST(#{実績.内容.理由,jdbcType=VARCHAR} AS "不足理由"), #{実績.手直し},
+      (SELECT "ID" FROM "工程実績データ" WHERE "実績番号" = #{元.番号.値}), #{元.理由}, #{操作者}, #{操作者})
+  </insert>
+
+  <select id="履歴" resultType="com.example.productionmanagement.production.datasource.履歴の行">
+    SELECT r."実績番号", CAST(r."加工数" AS INTEGER) AS "加工数", r."担当者コード",
+           CAST(r."不足理由" AS VARCHAR) AS "不足理由", r."入力日時", r."作成者", r."訂正理由",
+           EXISTS (SELECT 1 FROM "工程実績データ" c WHERE c."訂正元実績ID" = r."ID") AS "訂正済"
+    FROM "工程実績データ" r
+    WHERE r."実績区分" = '完了' AND r."作業指示番号" = #{番号} AND r."工順" = #{工順}
+    ORDER BY r."ID"
+  </select>
+
   <insert id="着手を登録する">
     INSERT INTO "工程実績データ" (
       "実績番号", "作業指示番号", "工順", "実績連番", "実績区分", "発生日時", "入力日時",
@@ -40,7 +63,7 @@
 
   <select id="完了の実績" resultType="com.example.productionmanagement.production.datasource.実績の行">
     SELECT <include refid="実績の列"/>
-    FROM "工程実績データ"
+    FROM "現行工程実績"
     WHERE "実績区分" = '完了' AND "作業指示番号" IN
       <foreach collection="番号" item="値" open="(" separator="," close=")">#{値}</foreach>
     ORDER BY "ID"
@@ -55,7 +78,7 @@
   </select>
 
   <select id="終わった工順" resultType="int">
-    SELECT DISTINCT r."工順" FROM "工程実績データ" r
+    SELECT DISTINCT r."工順" FROM "現行工程実績" r
     JOIN "作業指示明細データ" d ON d."作業指示番号" = r."作業指示番号" AND d."工順" = r."工順"
     WHERE r."実績区分" = '完了' AND r."作業指示番号" = #{番号} AND NOT d."残数続行"
   </select>
@@ -65,7 +88,7 @@
     SELECT s."作業指示番号", CAST(MIN(s."加工数") AS INTEGER) AS "できた数"
     FROM (
       SELECT "作業指示番号", "工順", SUM("加工数") AS "加工数"
-      FROM "工程実績データ"
+      FROM "現行工程実績"
       WHERE "実績区分" = '完了' AND NOT "手直し" AND "作業指示番号" IN
         <foreach collection="番号" item="値" open="(" separator="," close=")">#{値}</foreach>
       GROUP BY "作業指示番号", "工順") s
