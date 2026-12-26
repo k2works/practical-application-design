@@ -82,7 +82,7 @@ interface 下書きの保存の契約 {
     }
 
     @ParameterizedTest
-    @CsvSource({"2027-03-31", "2028-04-01"})
+    @CsvSource({"2027-03-31", "2029-04-01"})
     default void 会計期間のない日付は保存しない(String 日付) {
         var 保存器 = 保存();
         var 新規要求 = 新しい要求();

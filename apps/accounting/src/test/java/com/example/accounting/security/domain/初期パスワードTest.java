@@ -30,6 +30,11 @@ class 初期パスワードTest {
     }
 
     @Test
+    void ハッシュにできる長さの上限までは使える() {
+        assertThat(new 初期パスワード(経理, "a".repeat(72)).値()).hasSize(72);
+    }
+
+    @Test
     void 文字列にしても値は出ない() {
         assertThat(new 初期パスワード(経理, "correct-horse").toString()).doesNotContain("correct-horse");
     }

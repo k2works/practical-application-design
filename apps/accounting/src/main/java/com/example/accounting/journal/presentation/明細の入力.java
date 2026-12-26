@@ -50,7 +50,7 @@ public record 明細の入力(String side, String accountCode, BigDecimal amount
 
     private 仕訳金額 金額を読む() {
         if (amount == null) {
-            throw new 業務ルール違反("金額を入力してください。");
+            throw new 業務ルール違反("金額を、数字だけで入力してください（円単位の整数）。");
         }
         if (Math.abs((long) amount.scale()) > 読み取る桁の上限) {
             throw new 業務ルール違反("金額は円単位の整数で入力してください。");

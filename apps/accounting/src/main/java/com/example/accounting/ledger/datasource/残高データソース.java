@@ -5,7 +5,11 @@ import com.example.accounting.ledger.domain.残高リポジトリ;
 import com.example.accounting.ledger.domain.照会する期間;
 import com.example.accounting.ledger.domain.科目の増減の一覧;
 import com.example.accounting.shared.操作者;
+import com.example.accounting.shared.業務ルール違反;
 import com.example.accounting.shared.決算期;
+import java.sql.SQLException;
+import java.util.Set;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Repository;
 
 /**
@@ -13,6 +17,9 @@ import org.springframework.stereotype.Repository;
  */
 @Repository
 public class 残高データソース implements 残高リポジトリ {
+
+    /** 桁を超えたときの SQLSTATE。PostgreSQL は 22003、H2 は 22001 を返す。 */
+    private static final Set<String> 桁あふれ = Set.of("22003", "22001");
 
     private final 残高Mapper mapper;
 
@@ -32,7 +39,18 @@ public class 残高データソース implements 残高リポジトリ {
 
     @Override
     public void 増減を足す(残高の増減 増減, 操作者 操作者) {
-        増減の行.増減から作る(増減).forEach(行 -> mapper.足す(行, 操作者.ログインID()));
+        try {
+            増減の行.増減から作る(増減).forEach(行 -> mapper.足す(行, 操作者.ログインID()));
+        } catch (DataIntegrityViolationException e) {
+            if (桁を超えた(e)) {
+                throw new 業務ルール違反("残高が、記録できる大きさ（15 桁）を超えます。金額を確かめてください。", e);
+            }
+            throw e;
+        }
+    }
+
+    private static boolean 桁を超えた(DataIntegrityViolationException e) {
+        return e.getMostSpecificCause() instanceof SQLException 原因 && 桁あふれ.contains(原因.getSQLState());
     }
 
     private 科目の増減の一覧 合計する(決算期 年度, int 最初の月度, int 最後の月度) {

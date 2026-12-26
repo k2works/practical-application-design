@@ -13,8 +13,11 @@ import com.microsoft.playwright.BrowserType;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
+import com.microsoft.playwright.Route;
 import com.microsoft.playwright.options.AriaRole;
 import com.microsoft.playwright.options.ViewportSize;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -27,6 +30,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
@@ -121,7 +125,46 @@ class 仕訳入力E2eTest {
 
             assertThat(page.getByText("貸借が一致していません。貸方が 100,000 円多くなっています。")).isVisible();
             assertThat(page.getByText("借方と貸方の明細を、合わせて 2 件以上入力してください。")).isVisible();
+            assertThat(page.getByText("保存した下書きは、まだ画面から直せません。")).isVisible();
             assertThat(件数("仕訳")).isEqualTo(1);
+        });
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"110.000", "110.0", "1000円", "△500"})
+    void 数字だけでない金額は_別の額に読み替えずに断る(String 金額) {
+        PCで開いて(page -> {
+            見出しを入れる(page, "2027-04-10");
+            行を入れる(page, 1, "借方", "11410", 金額, "99");
+            行を足して入れる(page, 2, "貸方", "41110", 金額, "10");
+            ボタン(page, "保存して確定").click();
+
+            assertThat(page.getByRole(AriaRole.ALERT)).containsText("1 行目：金額を、数字だけで入力してください");
+            assertThat(page.getByLabel("1 行目の金額")).hasValue(金額);
+            assertThat(件数("仕訳")).isZero();
+        });
+    }
+
+    @Test
+    void 保存していない入力があるときだけ_画面を離れる前に確かめる() {
+        PCで開いて(page -> {
+            List<String> 確認 = new ArrayList<>();
+            page.onDialog(dialog -> {
+                確認.add(dialog.type());
+                dialog.dismiss();
+            });
+            見出しを入れる(page, "2027-04-10");
+            行を入れる(page, 1, "借方", "11410", "100", "99");
+            page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("勘定科目")).click();
+            page.waitForCondition(() -> !確認.isEmpty());
+            assertThat(確認).containsExactly("beforeunload");
+            assertThat(page.getByLabel("摘要")).hasValue("見本の売上");
+
+            ボタン(page, 保存).click();
+            次の仕訳へ進む(page);
+            page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("勘定科目")).click();
+            page.waitForURL("**/accounts");
+            assertThat(確認).hasSize(1);
         });
     }
 
@@ -172,6 +215,45 @@ class 仕訳入力E2eTest {
     }
 
     @Test
+    void サーバーの誤りで結果が分からなければ_入力を変えさせず_送り直させる() {
+        PCで開いて(page -> {
+            page.route(API, route -> route.fulfill(new Route.FulfillOptions().setStatus(500)),
+                    new Page.RouteOptions().setTimes(2));
+            見出しを入れる(page, "2027-04-10");
+            行を入れる(page, 1, "借方", "11410", "100", "99");
+            ボタン(page, 保存).click();
+
+            assertThat(page.getByRole(AriaRole.ALERT)).containsText("保存できたか確認できません。");
+            assertThat(page.getByLabel("摘要")).isDisabled();
+            assertThat(ボタン(page, 保存)).isHidden();
+            assertThat(件数("仕訳")).isZero();
+            assertThat(ボタン(page, "次の仕訳を入力する")).isHidden();
+            ボタン(page, 送り直す).click();
+            assertThat(page.getByRole(AriaRole.ALERT)).containsText("続くときは、システムの管理者に連絡してください。");
+            assertThat(ボタン(page, "次の仕訳を入力する")).isVisible();
+            ボタン(page, 送り直す).click();
+            assertThat(page.getByText("下書きを保存しました")).isVisible();
+            assertThat(件数("仕訳")).isEqualTo(1);
+        });
+    }
+
+    @Test
+    void 送り直した要求が前の保存と食い違えば_次の仕訳へ進ませる() {
+        PCで開いて(page -> {
+            page.route(API, route -> route.fulfill(new Route.FulfillOptions().setStatus(409)
+                    .setContentType("application/problem+json")
+                    .setBody("{\"code\":\"REQUEST_ID_CONFLICT\",\"detail\":\"前の保存と内容が違います。\"}")));
+            見出しを入れる(page, "2027-04-10");
+            行を入れる(page, 1, "借方", "11410", "100", "99");
+            ボタン(page, 保存).click();
+
+            assertThat(page.getByRole(AriaRole.ALERT)).containsText("前の保存と内容が違います。");
+            assertThat(ボタン(page, 保存)).isHidden();
+            assertThat(ボタン(page, "次の仕訳を入力する")).isVisible();
+        });
+    }
+
+    @Test
     void ログインの期限が切れても入力は残り_別のタブでログインすれば保存できる() {
         PCで開いて(page -> {
             見出しを入れる(page, "2027-04-10");
@@ -195,6 +277,8 @@ class 仕訳入力E2eTest {
     void キーボードだけで明細を入れて保存できる() {
         PCで開いて(page -> {
             見出しを入れる(page, "2027-04-10");
+            // キーは欄を待たずに届くので、行の用意が済んでから始める。
+            assertThat(page.getByLabel("1 行目の貸借")).isVisible();
             page.getByLabel("摘要").focus();
             キーで行を入れる(page, "ArrowDown", 1, "100", 1);
             page.keyboard().press("Shift+Tab");

@@ -10,6 +10,7 @@ import com.example.accounting.journal.domain.仕訳ID;
 import com.example.accounting.journal.domain.仕訳の不在;
 import com.example.accounting.journal.domain.仕訳の内容;
 import com.example.accounting.journal.domain.仕訳の確定済み;
+import com.example.accounting.journal.domain.仕訳明細;
 import com.example.accounting.journal.domain.保存要求ID;
 import com.example.accounting.journal.domain.明細の誤り;
 import com.example.accounting.journal.domain.確定できない仕訳;
@@ -19,6 +20,7 @@ import com.example.accounting.journal.domain.確定要求の重複;
 import com.example.accounting.journal.domain.起票日の誤り;
 import com.example.accounting.master.domain.貸借区分;
 import com.example.accounting.shared.操作者;
+import com.example.accounting.shared.業務ルール違反;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -58,17 +60,18 @@ interface 仕訳の確定の契約 {
                 JOIN "利用者マスタ" i ON i."利用者ID" = j."入力者ID"
                 WHERE j."確定日時" IS NOT NULL AND j."ID" = ?""", String.class, 番号.値()))
                 .isEqualTo("確定/J-2027-000001/sekinin/keiri/sekinin/2");
-        assertThat(残高()).containsExactly("1/11410/110000/0", "1/21510/0/10000", "1/41110/0/100000");
+        assertThat(残高()).containsExactly("2027/1/11410/110000/0", "2027/1/21510/0/10000", "2027/1/41110/0/100000");
     }
 
     @Test
     default void 番号は年度ごとの連番になり_残高は期間ごとに積み上がる() {
-        List<String> 番号 = Stream.of("2027-05-10", "2027-04-10", "2027-04-20")
+        List<String> 番号 = Stream.of("2027-05-10", "2027-04-10", "2028-04-10", "2028-02-10", "2028-04-20")
                 .map(日付 -> 確定().確定する(下書き(税込の売上(日付, 1_000)), 新しい要求(), 経理).通し番号().値()).toList();
 
-        assertThat(番号).containsExactly("J-2027-000001", "J-2027-000002", "J-2027-000003");
-        assertThat(残高()).containsExactly("1/11410/2200/0", "1/21510/0/200", "1/41110/0/2000",
-                "2/11410/1100/0", "2/21510/0/100", "2/41110/0/1000");
+        assertThat(番号).containsExactly(
+                "J-2027-000001", "J-2027-000002", "J-2028-000001", "J-2027-000003", "J-2028-000002");
+        assertThat(残高()).filteredOn(行 -> 行.contains("11410")).containsExactly(
+                "2027/1/11410/1100/0", "2027/2/11410/1100/0", "2027/11/11410/1100/0", "2028/1/11410/2200/0");
         残高が仕訳と一致する();
     }
 
@@ -147,6 +150,21 @@ interface 仕訳の確定の契約 {
     }
 
     @Test
+    default void 残高の桁を超える仕訳は_理由を示して断る() {
+        long 上限額 = 99_999_999_999_999L;
+        仕訳ID 番号 = 下書き(仕訳("2027-04-10", IntStream.rangeClosed(1, 11).boxed()
+                .flatMap(番 -> Stream.of(行(番, 貸借区分.借方, "11410", 上限額, "99"),
+                        行(番 + 11, 貸借区分.貸方, "41110", 上限額, "99"))).toArray(仕訳明細[]::new)));
+
+        var 確定器 = 確定();
+        var 新規要求 = 新しい要求();
+        assertThatThrownBy(() -> 確定器.確定する(番号, 新規要求, 経理)).isInstanceOf(業務ルール違反.class)
+                .hasMessage("残高が、記録できる大きさ（15 桁）を超えます。金額を確かめてください。");
+
+        何も確定していない();
+    }
+
+    @Test
     default void ない仕訳は確定できない() {
         var 確定器 = 確定();
         var 新規要求 = 新しい要求();
@@ -168,7 +186,7 @@ interface 仕訳の確定の契約 {
                             .mapToObj("J-2027-%06d"::formatted).toArray(String[]::new));
         }
         assertThat(件数("仕訳", "\"仕訳状態\" = '確定'")).isEqualTo(8);
-        assertThat(残高()).contains("1/11410/4400/0", "2/11410/4400/0");
+        assertThat(残高()).contains("2027/1/11410/4400/0", "2027/2/11410/4400/0");
         残高が仕訳と一致する();
     }
 
@@ -200,19 +218,20 @@ interface 仕訳の確定の契約 {
 
     private List<String> 残高() {
         return jdbcTemplate().queryForList("""
-                SELECT CONCAT_WS('/', "月度", "勘定科目コード", "借方金額", "貸方金額")
-                FROM "月次勘定科目残高" ORDER BY "月度", "勘定科目コード\"""", String.class);
+                SELECT CONCAT_WS('/', "決算期", "月度", "勘定科目コード", "借方金額", "貸方金額")
+                FROM "月次勘定科目残高" ORDER BY "決算期", "月度", "勘定科目コード\"""", String.class);
     }
 
     /** 確定した仕訳だけから計算し直した残高と比べる。 */
     private void 残高が仕訳と一致する() {
         assertThat(残高()).isNotEmpty().isEqualTo(jdbcTemplate().queryForList("""
-                SELECT CONCAT_WS('/', j."月度", d."勘定科目コード",
+                SELECT CONCAT_WS('/', j."決算期", j."月度", d."勘定科目コード",
                        SUM(CASE WHEN d."仕訳行貸借区分" = '借方' THEN d."仕訳金額" ELSE 0 END),
                        SUM(CASE WHEN d."仕訳行貸借区分" = '貸方' THEN d."仕訳金額" ELSE 0 END))
                 FROM "仕訳" j JOIN "仕訳貸借明細" d ON d."仕訳ID" = j."ID"
                 WHERE j."仕訳状態" = '確定'
-                GROUP BY j."月度", d."勘定科目コード" ORDER BY j."月度", d."勘定科目コード\"""", String.class));
+                GROUP BY j."決算期", j."月度", d."勘定科目コード"
+                ORDER BY j."決算期", j."月度", d."勘定科目コード\"""", String.class));
     }
 
     private static 確定要求ID 新しい要求() {

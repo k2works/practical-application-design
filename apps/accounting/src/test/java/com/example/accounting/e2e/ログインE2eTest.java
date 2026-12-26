@@ -64,6 +64,8 @@ class ログインE2eTest {
             page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("ログアウト")).click();
 
             assertThat(page).hasURL(Pattern.compile("/login\\?logout$"));
+            page.navigate("http://localhost:" + port + "/journals/new");
+            assertThat(page).hasURL(Pattern.compile("/login$"));
         }
     }
 }

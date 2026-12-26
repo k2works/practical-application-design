@@ -15,6 +15,10 @@ const requestId = crypto.randomUUID();
 const confirmRequestId = crypto.randomUUID();
 /** 前に送った結果が分からない間は、もう一度送る処理が入る。内容を変えずに送り直す。 */
 let resend = null;
+/** 結果が分からないことが続いた回数。 */
+let unknownCount = 0;
+/** 保存したと分かったら true。画面を離れても、入力は失われない。 */
+let saved = false;
 
 const fieldOf = (row, name) => row.querySelector(`[data-field=${name}]`);
 const readLine = (row) => Object.fromEntries(
@@ -68,6 +72,9 @@ const readDraft = () => ({
   description: byId('description').value,
   lines: [...lines.rows].map(readLine).map((line) => ({ ...line, amount: amountToSend(line.amount) })),
 });
+
+const hasUnsavedInput = () => !saved && (entryDate.value !== '' || byId('description').value.trim() !== ''
+  || [...lines.rows].some((row) => !isBlank(readLine(row))));
 
 const clearError = () => {
   byId('entry-error')?.remove();
@@ -137,8 +144,16 @@ const stopWhileSending = () => {
 
 const askToResend = (action, target) => {
   resend = action;
-  offer('retry');
-  showError([`${target}できたか確認できません。入力は残っています。「もう一度送る」を押して確かめてください。同じ仕訳が 2 件になることはありません。`], result);
+  unknownCount += 1;
+  const reason = `${target}できたか確認できません。入力は残っています。「もう一度送る」を押して確かめてください。同じ仕訳が 2 件になることはありません。`;
+  if (unknownCount === 1) {
+    offer('retry');
+    showError([reason], result);
+  } else {
+    // 何度送っても直らない障害のとき、この画面から抜けられるようにする。
+    offer('retry', 'next');
+    showError([reason, '続くときは、システムの管理者に連絡してください。'], result);
+  }
 };
 
 const showConfirmed = ({ journalNumber }) => {
@@ -169,6 +184,8 @@ const showNotConfirmable = ({ reasons }, wantsConfirm) => {
     item.append(reason);
     result.append(item);
   }
+  // 下書きの修正（IT3）ができたら、この案内を外す。
+  result.append(paragraph('保存した下書きは、まだ画面から直せません。「次の仕訳を入力する」を押して、正しい内容で入力し直してください。この下書きは残りますが、残高には入りません。'));
   buttons.confirm.disabled = true;
   buttons.confirm.setAttribute('aria-describedby', reason.id);
 };
@@ -213,6 +230,8 @@ const save = async (wantsConfirm) => {
   stopWhileSending();
   const answer = await saveDraft(draft);
   if (answer.kind === 'done') {
+    saved = true;
+    unknownCount = 0;
     await afterSave(answer.journal, wantsConfirm);
     return;
   }
@@ -229,7 +248,14 @@ const save = async (wantsConfirm) => {
     showError(loginMessage(), result);
     return;
   }
+  if (answer.problem?.code === 'REQUEST_ID_CONFLICT') {
+    // 番号を作り直して送ると、同じ仕訳が 2 件になりうる。この画面からは送らせない。
+    offer('next');
+    showError([answer.problem.detail], result);
+    return;
+  }
   resend = null;
+  unknownCount = 0;
   inputs.disabled = false;
   offer('save', 'save-confirm');
   if (answer.kind === 'login') {
@@ -260,5 +286,11 @@ buttons.save.addEventListener('click', () => save(false));
 buttons['save-confirm'].addEventListener('click', () => save(true));
 buttons.retry.addEventListener('click', () => resend());
 buttons.next.addEventListener('click', () => location.assign('/journals/new'));
+
+window.addEventListener('beforeunload', (event) => {
+  if (hasUnsavedInput()) {
+    event.preventDefault();
+  }
+});
 
 addLine();

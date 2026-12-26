@@ -1,5 +1,6 @@
 package com.example.accounting.ledger.presentation;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.allOf;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
@@ -11,8 +12,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.example.accounting.journal.application.下書きの保存;
 import com.example.accounting.journal.application.仕訳の確定;
 import com.example.accounting.journal.domain.仕訳ID;
+import com.example.accounting.journal.domain.仕訳の内容;
 import com.example.accounting.journal.domain.保存要求ID;
 import com.example.accounting.journal.domain.確定要求ID;
+import com.example.accounting.master.domain.貸借区分;
 import com.example.accounting.shared.操作者;
 import com.example.accounting.testsupport.仕訳の例;
 import com.example.accounting.testsupport.仕訳の準備;
@@ -78,6 +81,19 @@ class 試算表画面Test {
     }
 
     @Test
+    void 開始残高_借方_貸方_終了残高を_見出しの順に示す() throws Exception {
+        準備.用意する();
+        確定.確定する(下書き("1", 100_000), new 確定要求ID("confirm-1"), 経理);
+        確定.確定する(下書き("2", 仕訳の例.税込の売上("2027-05-10", 23_000)), new 確定要求ID("confirm-2"), 経理);
+        確定.確定する(下書き("3", 仕訳の例.仕訳("2027-05-11", 仕訳の例.行(1, 貸借区分.借方, "41110", 500, "10"),
+                仕訳の例.行(2, 貸借区分.貸方, "11410", 500, "99"))), new 確定要求ID("confirm-3"), 経理);
+
+        assertThat(文字だけにする(開く("/trial-balance?from=2027-05-01&to=2027-05-31"))).contains(
+                "開始残高 借方合計 貸方合計 終了残高", "11410 売掛金 借方 110,000 25,300 500 134,800",
+                "41110 売上高 貸方 100,000 500 23,000 122,500", "合計 25,800 25,800 一致しています");
+    }
+
+    @Test
     void 期間を指定しなければ_会計期間から選んで示す() throws Exception {
         準備.用意する();
 
@@ -92,9 +108,10 @@ class 試算表画面Test {
         確定.確定する(下書き("1", 100_000), new 確定要求ID("confirm-1"), 経理);
         jdbcTemplate.update("UPDATE \"月次勘定科目残高\" SET \"借方金額\" = 1 WHERE \"勘定科目コード\" = '11410'");
 
-        開く("/trial-balance?from=2027-04-01&to=2027-04-30")
+        ResultActions 画面 = 開く("/trial-balance?from=2027-04-01&to=2027-04-30")
                 .andExpect(content().string(allOf(containsString("role=\"alert\""),
                         containsString("借方と貸方が一致していません。"), not(containsString("一致しています")))));
+        assertThat(文字だけにする(画面)).contains("合計 1 110,000 一致していません");
     }
 
     @ParameterizedTest
@@ -113,7 +130,16 @@ class 試算表画面Test {
         return 画面の呼び出し.用意する(context).perform(get(宛先).with(user("keiri")));
     }
 
+    private static String 文字だけにする(ResultActions 画面) throws Exception {
+        return 画面.andReturn().getResponse().getContentAsString()
+                .replaceAll("<[^>]*>", " ").replaceAll("\\s+", " ");
+    }
+
     private 仕訳ID 下書き(String 要求, long 税抜) {
-        return 保存.保存する(new 保存要求ID(要求), 仕訳の例.税込の売上("2027-04-10", 税抜), 経理).下書き().番号();
+        return 下書き(要求, 仕訳の例.税込の売上("2027-04-10", 税抜));
+    }
+
+    private 仕訳ID 下書き(String 要求, 仕訳の内容 内容) {
+        return 保存.保存する(new 保存要求ID(要求), 内容, 経理).下書き().番号();
     }
 }

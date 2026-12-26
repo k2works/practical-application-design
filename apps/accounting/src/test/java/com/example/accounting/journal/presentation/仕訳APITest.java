@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.example.accounting.testsupport.仕訳の準備;
 import com.example.accounting.testsupport.画面の呼び出し;
 import com.example.accounting.testsupport.記録の初期化;
+import java.util.Collections;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -95,7 +96,7 @@ class 仕訳APITest {
             借方 | 11410 | 1.5    | 99 | 1 行目：金額は円単位の整数で入力してください。
             借方 | 11410 | 1e-999999999 | 99 | 1 行目：金額は円単位の整数で入力してください。
             借方 | 11410 | 1e999999999  | 99 | 1 行目：金額は円単位の整数で入力してください。
-            借方 | 11410 | null   | 99 | 1 行目：金額を入力してください。
+            借方 | 11410 | null   | 99 | 1 行目：金額を、数字だけで入力してください（円単位の整数）。
             左   | 11410 | 1      | 99 | 1 行目：貸借を選んでください。
             借方 | ''    | 1      | 99 | 1 行目：勘定科目を選んでください。
             借方 | 11410 | 1      | '' | 1 行目：税区分を選んでください。
@@ -113,7 +114,7 @@ class 仕訳APITest {
 
     @ParameterizedTest
     @CsvSource(delimiter = '|', textBlock = """
-            2027-03-31   | 2027-03-31 の会計期間がありません。起票日を直すか、会計期間を作ってください。
+            2027-03-31   | 2027-03-31 の会計期間がありません。起票日を直すか、会計年度を作成してください。
             ''           | 起票日を入力してください。
             2027-02-30   | 起票日を入力してください。
             +12027-04-10 | 起票日を入力してください。
@@ -134,6 +135,19 @@ class 仕訳APITest {
         誤りになる(仕訳(新しい要求(), "2027-04-10"), "明細を 1 行以上入力してください。");
         誤りになる(正しい.replace("通常", "年次"), "仕訳の区分は「通常」だけを選べます。");
         誤りになる("{}", "保存要求 ID は、半角の英数字とハイフンの 36 文字以内にしてください。");
+    }
+
+    @Test
+    void 明細が200行を超えれば422にする() throws Exception {
+        誤りになる(仕訳(新しい要求(), "2027-04-10", Collections.nCopies(201, 借方の行).toArray(String[]::new)),
+                "明細は 200 行以内にしてください。");
+        assertThat(仕訳の件数()).isZero();
+    }
+
+    @Test
+    void 大きすぎる要求は_読み切らずに400にする() throws Exception {
+        送る(仕訳(新しい要求(), "2027-04-10", " ".repeat(300_000) + 借方の行)).andExpect(status().isBadRequest());
+        assertThat(仕訳の件数()).isZero();
     }
 
     @Test

@@ -12,7 +12,7 @@ import com.example.accounting.shared.操作者;
 import java.time.LocalDate;
 import java.util.Optional;
 
-/** 仕訳を保存できる状態にする。売掛金・売上高・仮受消費税の科目と、2027-04-01 からの会計年度を作る。 */
+/** 仕訳を保存できる状態にする。売掛金・売上高・仮受消費税の科目と、2027 年度と 2028 年度の会計年度を作る。 */
 public class 仕訳の準備 {
 
     private static final 操作者 経理 = new 操作者("keiri");
@@ -30,6 +30,7 @@ public class 仕訳の準備 {
         科目を作る("21510", "仮受消費税", 取引要素区分.負債);
         科目を作る("41110", "売上高", 取引要素区分.収益);
         年度の作成.作る(LocalDate.of(2027, 4, 1), 経理);
+        年度の作成.作る(LocalDate.of(2028, 4, 1), 経理);
     }
 
     private void 科目を作る(String コード, String 名称, 取引要素区分 区分) {

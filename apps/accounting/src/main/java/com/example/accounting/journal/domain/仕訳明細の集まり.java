@@ -13,8 +13,13 @@ import org.jmolecules.ddd.annotation.ValueObject;
 @ValueObject
 public record 仕訳明細の集まり(List<仕訳明細> 値) {
 
+    private static final int 行数の上限 = 200;
+
     public 仕訳明細の集まり {
         値 = List.copyOf(値);
+        if (値.size() > 行数の上限) {
+            throw new 業務ルール違反("明細は %d 行以内にしてください。".formatted(行数の上限));
+        }
         if (値.stream().map(仕訳明細::番号).distinct().count() != 値.size()) {
             throw new 業務ルール違反("行番号が重なっています。");
         }

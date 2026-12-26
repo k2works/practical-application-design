@@ -32,7 +32,7 @@ class 起票日Test {
         var 期間なし = Optional.<会計期間>empty();
         assertThatThrownBy(() -> 日付.属する期間(期間なし))
                 .isInstanceOf(起票日の誤り.class)
-                .hasMessage("2027-04-10 の会計期間がありません。起票日を直すか、会計期間を作ってください。");
+                .hasMessage("2027-04-10 の会計期間がありません。起票日を直すか、会計年度を作成してください。");
     }
 
     @ParameterizedTest

@@ -16,6 +16,8 @@
 | ソフトウェア | バージョン | 備考 |
 | :----------- | :--------- | :--- |
 | nodejs       | 22.x       |      |
+| JDK          | 25         | 会計アプリ（`apps/accounting`） |
+| Docker       | —          | 会計アプリの PostgreSQL の検証 |
 
 ## 構成
 
@@ -32,6 +34,16 @@
 npm install
 npm start
 ```
+
+会計アプリ（`apps/accounting`）は、次の順に始めます。
+
+```bash
+cd apps/accounting
+./gradlew installBrowsers   # 初回だけ。画面のテストに使うブラウザを入れる
+./gradlew check             # テストと静的解析
+./gradlew bootRun           # http://localhost:8080 で起動する
+```
+
 
 ### 構築
 
