@@ -11,7 +11,7 @@ sources:
   - id: operation
     resource: /design/operation.md
     title: "運用要件"
-generated: { by: claude-code/2.1.352, at: 2026-12-26T23:39:15Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-26T23:46:20Z }
 ---
 
 # Bolt 20 ステップ計画 - 本番環境の準備と構築
@@ -29,7 +29,7 @@ generated: { by: claude-code/2.1.352, at: 2026-12-26T23:39:15Z }
 - [x] 2. 監視と通知、月次バックアップ、操作の履歴
 - [x] 3. 運用タスクを 2 つの環境で共通にし、時点復旧のタスクを足す
 - [x] 4. 手順書
-- [-] 5. 検査と CI
+- [x] 5. 検査と CI
 
 ## 仮定
 
@@ -49,4 +49,4 @@ generated: { by: claude-code/2.1.352, at: 2026-12-26T23:39:15Z }
 | 項目 | 結果 |
 | :--- | :--- |
 | 検査 | 模擬の検査（ネットワーク 5、DB 3、実行環境 4、監視 1）が成功。AWS には接続していない |
-| CI | push の後に記録する |
+| CI | Terraform の検査と文書の公開が成功した |
