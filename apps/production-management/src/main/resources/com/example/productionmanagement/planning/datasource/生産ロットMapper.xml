@@ -26,7 +26,10 @@
 
   <!-- 処置待ちの合格分は在庫に入り、不合格分は不足に戻るので、含めない（データモデル 10.2）。 -->
   <select id="未完成ロットの対応数量" resultType="com.example.productionmanagement.planning.datasource.対応数量の行">
-    SELECT w."品目コード", CAST(SUM(c."対応数量") AS BIGINT) AS "数量"
+    SELECT w."品目コード", CAST(SUM(GREATEST(c."対応数量" - COALESCE((
+             SELECT SUM(h."引当数量") FROM "受注引当データ" h
+             JOIN "在庫情報" z ON z."ID" = h."在庫ID"
+             WHERE h."受注明細ID" = m."ID" AND z."作業指示番号" = c."作業指示番号"), 0), 0)) AS BIGINT) AS "数量"
     FROM "作業指示データ" w
     JOIN "作業指示受注対応データ" c ON c."作業指示番号" = w."作業指示番号"
     JOIN "受注明細データ" m ON m."ID" = c."受注明細ID"
@@ -49,6 +52,8 @@
       LEFT JOIN "作業指示受注対応データ" c ON c."作業指示番号" = w."作業指示番号"
       LEFT JOIN "受注明細データ" m ON m."ID" = c."受注明細ID"
       WHERE w."品目コード" = #{製品} AND w."ステータス" IN ('計画', '指示済', '仕掛', '仕上完了')
+        AND NOT EXISTS (SELECT 1 FROM "作業指示明細データ" d
+                        WHERE d."作業指示番号" = w."作業指示番号" AND d."手直し数" &gt; 0)
       GROUP BY w."ID", w."作業指示数") l
   </select>
 
@@ -89,7 +94,7 @@
   <sql id="ロットと工程">
     SELECT w."作業指示番号", w."作業指示日", w."品目コード", CAST(w."作業指示数" AS INTEGER) AS "作業指示数",
            w."ステータス", w."バージョン",
-           d."工順", d."工程コード", d."予定日", d."設備コード", d."段取順", d."残数続行"
+           d."工順", d."工程コード", d."予定日", d."設備コード", d."段取順", d."残数続行", d."手直し数"
     FROM "作業指示データ" w
     JOIN "作業指示明細データ" d ON d."作業指示番号" = w."作業指示番号"
   </sql>
@@ -116,6 +121,13 @@
   <select id="処置待ちのロット" resultType="com.example.productionmanagement.planning.datasource.ロットの行">
     <include refid="ロットと工程"/>
     WHERE w."ステータス" = '処置待ち'
+    <include refid="並び"/>
+  </select>
+
+  <select id="手直し中のロット" resultType="com.example.productionmanagement.planning.datasource.ロットの行">
+    <include refid="ロットと工程"/>
+    WHERE w."ステータス" = '仕掛' AND EXISTS (SELECT 1 FROM "作業指示明細データ" x
+      WHERE x."作業指示番号" = w."作業指示番号" AND x."手直し数" &gt; 0)
     <include refid="並び"/>
   </select>
 
@@ -188,9 +200,9 @@
 
   <update id="続行を保存する">
     UPDATE "作業指示明細データ"
-    SET "残数続行" = #{工程.続行}, "バージョン" = "バージョン" + 1,
+    SET "残数続行" = #{工程.続行}, "手直し数" = #{工程.手直し数}, "バージョン" = "バージョン" + 1,
         "更新日時" = CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo', "更新者" = #{操作者}
-    WHERE "作業指示番号" = #{番号.値} AND "工順" = #{工程.工順} AND "残数続行" &lt;&gt; #{工程.続行}
+    WHERE "作業指示番号" = #{番号.値} AND "工順" = #{工程.工順} AND ("残数続行" &lt;&gt; #{工程.続行} OR "手直し数" &lt;&gt; #{工程.手直し数})
   </update>
 
   <update id="持越元を記録する">

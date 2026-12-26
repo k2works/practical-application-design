@@ -10,7 +10,7 @@ import org.jmolecules.ddd.annotation.Identity;
 public record 不合格の処置(
         @Identity 検査番号 検査, 処置区分 区分, int 数量, LocalDateTime 日時, String 理由, 確定要求ID 要求) {
 
-    public static 不合格の処置 廃棄(検査 対象, LocalDateTime 日時, String 理由, 確定要求ID 要求) {
-        return new 不合格の処置(対象.番号(), 処置区分.廃棄, 対象.内容().数().不合格(), 日時, 理由.strip(), 要求);
+    public static 不合格の処置 作る(検査 対象, 処置区分 区分, LocalDateTime 日時, 処置の依頼 依頼) {
+        return new 不合格の処置(対象.番号(), 区分, 対象.内容().数().不合格(), 日時, 依頼.理由().strip(), 依頼.要求());
     }
 }

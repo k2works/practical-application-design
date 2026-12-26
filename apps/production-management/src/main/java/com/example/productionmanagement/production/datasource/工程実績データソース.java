@@ -89,6 +89,6 @@ public class 工程実績データソース implements 工程実績リポジト�
         return new 工程実績(new 実績番号(行.実績番号()), new ロット番号(行.作業指示番号()), 行.工順(), 行.発生日時(),
                 new 完了の内容(new 加工数(行.加工数()), 段取, new 担当者コード(行.担当者コード()),
                         new 確定要求ID(UUID.fromString(行.確定要求ID())),
-                        Optional.ofNullable(行.不足理由()).map(不足理由::valueOf).orElse(null)));
+                        Optional.ofNullable(行.不足理由()).map(不足理由::valueOf).orElse(null)), 行.手直し());
     }
 }

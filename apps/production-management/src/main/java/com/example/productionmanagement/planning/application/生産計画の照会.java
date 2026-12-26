@@ -83,7 +83,7 @@ public class 生産計画の照会 {
     public ロット一覧 一部完了のロット() {
         ロット一覧 未完成 = ロットの保管庫.未完成のロット();
         出来高一覧 一覧 = 出来高.出来高(未完成.値().stream().map(生産ロット::番号).toList());
-        return new ロット一覧(未完成.値().stream().filter(ロット -> 一覧.残数(ロット) > 0).toList());
+        return new ロット一覧(未完成.値().stream().filter(ロット -> 一覧.残数(ロット) > 0 && !ロット.工程().手直しがある()).toList());
     }
 
     @Transactional(readOnly = true)

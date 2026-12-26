@@ -1,5 +1,6 @@
 package com.example.productionmanagement.planning.domain;
 
+import java.util.stream.Stream;
 import com.example.productionmanagement.master.domain.設備コード;
 import com.example.productionmanagement.sales.domain.受注明細番号;
 import com.example.productionmanagement.shared.業務ルール違反;
@@ -25,6 +26,13 @@ public record ロット一覧(List<生産ロット> 値) {
     /** まだ確定していないロット。 */
     public ロット一覧 計画中() {
         return new ロット一覧(値.stream().filter(ロット -> ロット.状態() == 生産ロット状態.計画).toList());
+    }
+
+    /** まだ含まれていないロットを足す。 */
+    public ロット一覧 合わせる(ロット一覧 足す) {
+        return new ロット一覧(Stream.concat(
+                値.stream(), 足す.値.stream().filter(一つ -> 値.stream().noneMatch(済 -> 済.番号().equals(一つ.番号()))))
+                .toList());
     }
 
     /** 計画を確定し、現場に出したロット。 */

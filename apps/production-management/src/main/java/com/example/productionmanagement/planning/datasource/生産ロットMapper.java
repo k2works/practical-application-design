@@ -40,6 +40,8 @@ public interface 生産ロットMapper {
 
     List<ロットの行> 仕上完了のロット();
 
+    List<ロットの行> 手直し中のロット();
+
     List<ロットの行> 処置待ちのロット();
 
     List<ロットの行> 番号のロット(@Param("番号") List<String> 番号);

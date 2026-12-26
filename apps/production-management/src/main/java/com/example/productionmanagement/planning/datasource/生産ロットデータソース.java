@@ -144,6 +144,11 @@ public class 生産ロットデータソース implements 生産ロットリポ�
     }
 
     @Override
+    public ロット一覧 手直し中のロット() {
+        return ロットにまとめる(mapper.手直し中のロット());
+    }
+
+    @Override
     public ロット一覧 仕上完了のロット() {
         return ロットにまとめる(mapper.仕上完了のロット());
     }
@@ -206,6 +211,6 @@ public class 生産ロットデータソース implements 生産ロットリポ�
     private static ロット工程 工程にする(ロットの行 行) {
         設備コード 設備 = Optional.ofNullable(行.設備コード()).map(設備コード::new).orElse(null);
         return new ロット工程(行.工順(), new 工程コード(行.工程コード()),
-                new 工程の予定(行.予定日(), 設備, 行.段取順()), 行.残数続行());
+                new 工程の予定(行.予定日(), 設備, 行.段取順()), 行.残数続行(), 行.手直し数());
     }
 }

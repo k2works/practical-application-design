@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.awaitility.Awaitility.await;
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -270,6 +271,47 @@ class 検査と製品在庫Test {
         廃棄する("");
         assertThat(処置()).containsExactly("廃棄 100 admin");
         assertThat(受注明細()).startsWith("受注済 ");
+    }
+
+    @Test
+    void 手直しに戻すと_仕上の完了を受け直し_戻した分だけを再検査する() throws Exception {
+        登録する("90", "10");
+
+        手直しする().andExpect(flash().attribute("message",
+                ロット + " の不合格の 10 個を手直しに戻しました。現場の生産指示に出ます。"));
+
+        assertThat(状態()).isEqualTo("仕掛 3 admin");
+        assertThat(受注明細()).startsWith("計画済 ");
+        assertThat(不足数の列()).startsWith("10", "0", "10", "0");
+        assertThat(現場の画面("/work-instructions/" + 今日)).contains(ロット, "手直し中（10 個）");
+        手直しを完了する("11").andExpect(status().isUnprocessableContent())
+                .andExpect(content().string(containsString("手直しの数より多くは、登録できません")));
+        手直しを完了する("10").andExpect(status().is3xxRedirection());
+
+        assertThat(状態()).startsWith("仕上完了 ");
+        assertThat(画面(検査の画面)).contains("10 個", "name=\"passed\"");
+        登録する("10", "0").andExpect(redirectedUrl("/inspections"));
+        assertThat(状態()).startsWith("検査済 ");
+        assertThat(受注明細()).startsWith("引当済 ");
+        assertThat(処置()).containsExactly("手直し 10 admin");
+        assertThat(受払()).containsExactly("1 検査入庫 90 0 admin", "2 引当 0 90 admin",
+                "3 検査入庫 10 0 admin", "4 引当 0 10 admin");
+    }
+
+    private ResultActions 手直しする() throws Exception {
+        return mvc.perform(post("/production-lots/" + ロット + "/rework").with(csrf())
+                .param("request", UUID.randomUUID().toString()).param("reason", ""));
+    }
+
+    private ResultActions 手直しを完了する(String 数) throws Exception {
+        return mvc.perform(post("/production-lots/" + ロット + "/results/3").with(csrf())
+                .with(user("admin").roles("製造課"))
+                .param("request", UUID.randomUUID().toString()).param("quantity", 数).param("worker", "WK-" + 目印));
+    }
+
+    private String 現場の画面(String パス) throws Exception {
+        return mvc.perform(get(パス).with(user("admin").roles("製造課"))).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
     }
 
     private ResultActions 廃棄する(String 理由) throws Exception {

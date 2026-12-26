@@ -55,6 +55,9 @@ public class 検査の照会 {
 
     @Transactional(readOnly = true)
     public Optional<検査> 済んだ検査(ロット番号 番号) {
-        return 検査の保管庫.ロットの検査(番号);
+        boolean 再検査待ち = ロットの保管庫.読む(番号)
+                .map(ロット -> ロット.状態() == 生産ロット状態.仕上完了)
+                .orElse(false);
+        return 再検査待ち ? Optional.empty() : 検査の保管庫.ロットの検査(番号);
     }
 }

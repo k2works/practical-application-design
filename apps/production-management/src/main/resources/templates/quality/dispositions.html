@@ -22,11 +22,13 @@
     <section th:each="lot : ${lots}" class="lot" th:attr="aria-label=${lot.lot}">
       <h2 th:text="${lot.lot}"></h2>
       <p th:text="|${lot.product}、合格 ${lot.passed} 個、不合格 ${lot.failed} 個|"></p>
-      <p>廃棄すると、ロットは検査済になります。足りなくなる数は、受注の不足に戻ります。</p>
+      <p>手直しは、仕上の工程に戻して再検査します。廃棄は、ロットを検査済にし、足りなくなる数を受注の不足に戻します。</p>
       <form class="narrow" method="post" th:action="@{/production-lots/{lot}/discard(lot=${lot.lot})}">
         <input type="hidden" name="request" th:value="${lot.request}">
         <label th:for="|reason-${lot.lot}|">理由（任意）</label>
         <input th:id="|reason-${lot.lot}|" type="text" name="reason" maxlength="200">
+        <button type="submit" th:formaction="@{/production-lots/{lot}/rework(lot=${lot.lot})}"
+                th:attr="aria-label=|${lot.lot} の不合格を手直しする|">手直しに戻す</button>
         <button type="submit" th:attr="aria-label=|${lot.lot} の不合格を廃棄する|">不合格の分を廃棄する</button>
       </form>
     </section>
