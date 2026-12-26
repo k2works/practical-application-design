@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.productionmanagement.inventory.datasource.製品在庫Mapper">
+
+  <!-- 完成品は、すべて製品倉庫に入れる。 -->
+  <sql id="鍵の条件">
+    "場所コード" = 'WH-PRODUCT' AND "品目コード" = #{鍵.製品.値} AND "作業指示番号" = #{鍵.ロット.値}
+  </sql>
+
+  <insert id="なければ作る">
+    INSERT INTO "在庫情報" ("場所コード", "品目コード", "作業指示番号", "在庫開始日", "作成者", "更新者")
+    VALUES ('WH-PRODUCT', #{鍵.製品.値}, #{鍵.ロット.値}, #{開始日}, #{操作者}, #{操作者})
+    ON CONFLICT DO NOTHING
+  </insert>
+
+  <select id="押さえる" resultType="int">
+    SELECT "ID" FROM "在庫情報" WHERE <include refid="鍵の条件"/> FOR UPDATE
+  </select>
+
+  <select id="数を読む" resultType="com.example.productionmanagement.inventory.datasource.在庫の数">
+    SELECT CAST("在庫数量" AS INTEGER) AS "在庫数", CAST("引当済数" AS INTEGER) AS "引当済数"
+    FROM "在庫残高" WHERE "在庫ID" = #{在庫ID}
+  </select>
+
+  <!-- 在庫の行を押さえてから呼ぶので、連番は重ならない。 -->
+  <insert id="入庫を記録する">
+    INSERT INTO "在庫受払データ" (
+      "在庫ID", "受払連番", "受払区分", "在庫増減数", "引当増減数", "受払日時", "工程検査番号", "作成者", "更新者")
+    SELECT z."ID", (SELECT COALESCE(MAX(u."受払連番"), 0) + 1 FROM "在庫受払データ" u WHERE u."在庫ID" = z."ID"),
+           '検査入庫', #{入庫.数}, 0, #{入庫.日時}, #{入庫.検査番号}, #{操作者}, #{操作者}
+    FROM "在庫情報" z
+    WHERE z."場所コード" = 'WH-PRODUCT' AND z."品目コード" = #{入庫.鍵.製品.値}
+      AND z."作業指示番号" = #{入庫.鍵.ロット.値}
+  </insert>
+
+  <select id="製品別の在庫" resultType="com.example.productionmanagement.inventory.datasource.製品別在庫の行">
+    SELECT "品目コード", CAST(SUM("在庫数量") AS INTEGER) AS "在庫数", CAST(SUM("引当済数") AS INTEGER) AS "引当済数",
+           MAX("最終入出庫日") AS "最終入出庫日"
+    FROM "在庫残高"
+    WHERE "最終入出庫日" IS NOT NULL
+    GROUP BY "品目コード"
+    ORDER BY "品目コード"
+  </select>
+</mapper>

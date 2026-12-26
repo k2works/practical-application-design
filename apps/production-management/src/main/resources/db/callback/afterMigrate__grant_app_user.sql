@@ -26,5 +26,13 @@ BEGIN
             END IF;
         END IF;
     END LOOP;
+
+    -- ビューは読むだけにする。
+    FOR target IN
+        SELECT c.relname AS name FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+        WHERE n.nspname = 'public' AND c.relkind = 'v'
+    LOOP
+        EXECUTE format('GRANT SELECT ON public.%I TO %I', target.name, app_user);
+    END LOOP;
 END
 $$;

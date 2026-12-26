@@ -25,6 +25,8 @@ public interface 生産ロットMapper {
 
     List<ロットの行> 予定のないロット();
 
+    List<ロットの行> 仕上完了のロット();
+
     List<ロットの行> 番号のロット(@Param("番号") List<String> 番号);
 
     List<String> 週のロットを押さえる(@Param("週") 対象週 週);

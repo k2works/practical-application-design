@@ -1,0 +1,36 @@
+package com.example.productionmanagement.inventory.domain;
+
+import com.example.productionmanagement.shared.業務ルール違反;
+import org.jmolecules.ddd.annotation.AggregateRoot;
+import org.jmolecules.ddd.annotation.Identity;
+
+/** 1 つのロットの製品の在庫。引き当てた数は、在庫の数を超えない。 */
+@AggregateRoot
+public record 製品在庫(@Identity 在庫の鍵 鍵, int 在庫数, int 引当済数) {
+
+    public 製品在庫 {
+        if (引当済数 < 0 || 引当済数 > 在庫数) {
+            throw new IllegalArgumentException("引当済数は、0 から在庫数までの間です");
+        }
+    }
+
+    /** まだどの受注にも割り当てていない数。 */
+    public int 未引当数() {
+        return 在庫数 - 引当済数;
+    }
+
+    /** 検査に合格した数を加える。 */
+    public 製品在庫 計上する(int 数) {
+        if (数 <= 0) {
+            throw new 業務ルール違反("在庫に計上できる数は、1 個以上です");
+        }
+        return new 製品在庫(鍵, 在庫数 + 数, 引当済数);
+    }
+
+    public 製品在庫 引き当てる(int 数) {
+        if (数 <= 0 || 数 > 未引当数()) {
+            throw new 業務ルール違反("引き当てられる数は、1〜" + 未引当数() + " 個です");
+        }
+        return new 製品在庫(鍵, 在庫数, 引当済数 + 数);
+    }
+}

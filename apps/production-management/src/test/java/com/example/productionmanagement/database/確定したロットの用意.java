@@ -40,4 +40,17 @@ public final class 確定したロットの用意 {
                     番号, 位置 + 1, 工程[位置], 初日.plusDays(位置), 設備, 設備, 初日.plusDays(位置));
         }
     }
+
+    /** 3 つの工程を 100 個ずつ完了し、検査を待つ状態にする。 */
+    public static void 仕上まで完了する(JdbcTemplate jdbcTemplate, String 目印, String 番号) {
+        for (int 工順 = 1; 工順 <= 3; 工順++) {
+            jdbcTemplate.update("""
+                    INSERT INTO "工程実績データ" ("実績番号", "作業指示番号", "工順", "実績連番", "実績区分", "加工数", "段取時間",
+                                                  "発生日時", "入力日時", "担当者コード", "確定要求ID", "作成者", "更新者")
+                    VALUES (?, ?, ?, 1, '完了', 100, 0, now(), now(), ?, gen_random_uuid(), 'test', 'test')""",
+                    番号 + "-" + 工順, 番号, 工順, "WK-" + 目印);
+        }
+        jdbcTemplate.update("""
+                UPDATE "作業指示データ" SET "ステータス" = '仕上完了' WHERE "作業指示番号" = ?""", 番号);
+    }
 }

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>検査の登録 - C 社 生産管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <header>
+    <a th:href="@{/}">ホーム</a>
+    <form th:action="@{/logout}" method="post">
+      <button type="submit">ログアウト</button>
+    </form>
+  </header>
+  <main>
+    <h1>検査の登録</h1>
+    <p th:if="${error}" role="alert" th:text="${error}"></p>
+    <dl>
+      <dt>ロット</dt>
+      <dd th:text="${lot.lot}"></dd>
+      <dt>製品</dt>
+      <dd th:text="${lot.product}"></dd>
+      <dt>検査する数</dt>
+      <dd th:text="|${lot.quantity} 個|"></dd>
+    </dl>
+
+    <form th:unless="${result}" class="narrow" method="post"
+          th:action="@{/production-lots/{lot}/inspection(lot=${lot.lot})}">
+      <input type="hidden" name="request" th:value="${input.request}">
+      <label for="passed">合格数（個）</label>
+      <input id="passed" type="text" name="passed" inputmode="numeric" th:value="${input.passed}">
+      <label for="failed">不合格数（個）</label>
+      <input id="failed" type="text" name="failed" inputmode="numeric" placeholder="なければ 0"
+             th:value="${input.failed}">
+      <label for="inspector">検査者</label>
+      <select id="inspector" name="inspector">
+        <option value="">選んでください</option>
+        <option th:each="inspector : ${inspectors}" th:value="${inspector.code}" th:text="${inspector.name}"
+                th:selected="${inspector.code == input.inspector}"></option>
+      </select>
+      <button type="submit">検査を登録する</button>
+    </form>
+
+    <th:block th:if="${result}">
+      <h2>登録した検査</h2>
+      <dl>
+        <dt>検査番号</dt>
+        <dd th:text="${result.number}"></dd>
+        <dt>検査日</dt>
+        <dd th:text="${result.date}"></dd>
+        <dt>合格数</dt>
+        <dd th:text="|${result.passed} 個|"></dd>
+        <dt>不合格数</dt>
+        <dd th:text="|${result.failed} 個|"></dd>
+        <dt>検査者</dt>
+        <dd th:text="${result.inspector}"></dd>
+      </dl>
+    </th:block>
+    <p><a th:href="@{/inspections}">検査待ちのロットへ戻る</a></p>
+  </main>
+</body>
+</html>

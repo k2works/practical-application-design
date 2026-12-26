@@ -1,0 +1,45 @@
+package com.example.productionmanagement.inventory.datasource;
+
+import com.example.productionmanagement.inventory.domain.在庫の鍵;
+import com.example.productionmanagement.inventory.domain.検査入庫;
+import com.example.productionmanagement.inventory.domain.製品別在庫;
+import com.example.productionmanagement.inventory.domain.製品別在庫一覧;
+import com.example.productionmanagement.inventory.domain.製品在庫;
+import com.example.productionmanagement.inventory.domain.製品在庫リポジトリ;
+import com.example.productionmanagement.master.domain.製品コード;
+import com.example.productionmanagement.shared.操作者の提供;
+import java.time.LocalDate;
+import org.springframework.stereotype.Repository;
+
+/** 製品在庫のデータソース。 */
+@Repository
+public class 製品在庫データソース implements 製品在庫リポジトリ {
+
+    private final 製品在庫Mapper mapper;
+    private final 操作者の提供 操作者;
+
+    public 製品在庫データソース(製品在庫Mapper mapper, 操作者の提供 操作者) {
+        this.mapper = mapper;
+        this.操作者 = 操作者;
+    }
+
+    /** 押さえた後に合計を読むので、待っている間に他の人が足した増減も入る。 */
+    @Override
+    public 製品在庫 押さえて読む(在庫の鍵 鍵, LocalDate 開始日) {
+        mapper.なければ作る(鍵, 開始日, 操作者.ログインID());
+        在庫の数 数 = mapper.数を読む(mapper.押さえる(鍵));
+        return new 製品在庫(鍵, 数.在庫数(), 数.引当済数());
+    }
+
+    @Override
+    public void 入庫を記録する(検査入庫 入庫) {
+        mapper.入庫を記録する(入庫, 操作者.ログインID());
+    }
+
+    @Override
+    public 製品別在庫一覧 製品別の在庫() {
+        return new 製品別在庫一覧(mapper.製品別の在庫().stream()
+                .map(行 -> new 製品別在庫(new 製品コード(行.品目コード()), 行.在庫数(), 行.引当済数(), 行.最終入出庫日()))
+                .toList());
+    }
+}

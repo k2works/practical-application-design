@@ -78,6 +78,11 @@ public class 生産ロットデータソース implements 生産ロットリポ�
         return ロットにまとめる(mapper.予定のないロット());
     }
 
+    @Override
+    public ロット一覧 仕上完了のロット() {
+        return ロットにまとめる(mapper.仕上完了のロット());
+    }
+
     /** 押さえた後に読み直すので、待っている間に他の人が変えた内容も読める。 */
     @Override
     public ロット一覧 週のロットを押さえて読む(対象週 週) {

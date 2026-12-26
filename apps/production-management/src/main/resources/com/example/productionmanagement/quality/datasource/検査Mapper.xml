@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.productionmanagement.quality.datasource.検査Mapper">
+
+  <!-- ロットの行を押さえてから呼ぶので、検査回は重ならない。 -->
+  <insert id="登録する">
+    INSERT INTO "工程検査データ" (
+      "工程検査番号", "作業指示番号", "検査回", "工程コード", "品目コード", "検査日", "検査担当者コード",
+      "検査数量", "合格数", "不合格数", "判定", "確定要求ID", "作成者", "更新者")
+    VALUES (
+      #{検査.番号.値}, #{検査.ロット.値},
+      (SELECT COALESCE(MAX("検査回"), 0) + 1 FROM "工程検査データ" WHERE "作業指示番号" = #{検査.ロット.値}),
+      #{検査.工程.値}, #{検査.製品.値}, #{検査.検査日}, #{検査.内容.検査者.値},
+      #{検査.内容.数.合格} + #{検査.内容.数.不合格}, #{検査.内容.数.合格}, #{検査.内容.数.不合格},
+      CASE WHEN #{検査.内容.数.不合格} = 0 THEN CAST('合格' AS "検査判定") ELSE CAST('不合格' AS "検査判定") END,
+      #{検査.内容.要求.値,jdbcType=OTHER}, #{操作者}, #{操作者})
+  </insert>
+
+  <sql id="検査の列">
+    SELECT "工程検査番号", "作業指示番号", "品目コード", "工程コード", "検査日", "検査担当者コード",
+           CAST("合格数" AS INTEGER) AS "合格数", CAST("不合格数" AS INTEGER) AS "不合格数",
+           CAST("確定要求ID" AS VARCHAR) AS "確定要求ID"
+    FROM "工程検査データ"
+  </sql>
+
+  <select id="要求の検査" resultType="com.example.productionmanagement.quality.datasource.検査の行">
+    <include refid="検査の列"/> WHERE "確定要求ID" = #{要求,jdbcType=OTHER}
+  </select>
+
+  <select id="ロットの検査" resultType="com.example.productionmanagement.quality.datasource.検査の行">
+    <include refid="検査の列"/> WHERE "作業指示番号" = #{ロット} ORDER BY "検査回" DESC LIMIT 1
+  </select>
+</mapper>

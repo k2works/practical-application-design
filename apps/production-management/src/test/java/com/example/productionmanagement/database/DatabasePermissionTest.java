@@ -16,6 +16,39 @@ import org.junit.jupiter.params.provider.ValueSource;
 /** アプリケーション用の利用者の権限（データモデル 9.5、インフラ 8.2）。 */
 class DatabasePermissionTest {
 
+    /** 表を足したら、設計の一覧（データモデル 9.5）に合わせてここに足す。 */
+    private static final Map<String, String> 設計の印 = Map.ofEntries(
+            Map.entry("単位マスタ", "[no-delete]"),
+            Map.entry("品目マスタ", "[no-delete]"),
+            Map.entry("変更履歴データ", "[append-only]"),
+            Map.entry("採番マスタ", "[no-delete]"),
+            Map.entry("採番履歴データ", "[no-delete]"),
+            Map.entry("部門マスタ", ""),
+            Map.entry("担当者マスタ", "[no-delete]"),
+            Map.entry("利用者マスタ", "[no-delete]"),
+            Map.entry("利用者役割", ""),
+            Map.entry("監査ログデータ", "[append-only]"),
+            Map.entry("取引先マスタ", "[no-delete]"),
+            Map.entry("納品先マスタ", ""),
+            Map.entry("顧客マスタ", ""),
+            Map.entry("受注データ", "[no-delete]"),
+            Map.entry("受注明細データ", "[no-delete]"),
+            Map.entry("場所マスタ", "[no-delete]"),
+            Map.entry("工程マスタ", "[no-delete]"),
+            Map.entry("設備マスタ", "[no-delete]"),
+            Map.entry("金型マスタ", "[no-delete]"),
+            Map.entry("工程表", ""),
+            Map.entry("作業指示データ", "[no-delete]"),
+            Map.entry("作業指示明細データ", "[no-delete]"),
+            Map.entry("生産計画データ", "[append-only]"),
+            Map.entry("計画版明細データ", "[append-only]"),
+            Map.entry("工程実績データ", "[append-only]"),
+            Map.entry("工程検査データ", "[append-only]"),
+            Map.entry("在庫情報", "[no-delete]"),
+            Map.entry("在庫受払データ", "[append-only]"),
+            Map.entry("受注引当データ", "[append-only]"),
+            Map.entry("作業指示受注対応データ", ""));
+
     private static final String INSUFFICIENT_PRIVILEGE = "42501";
 
     private static final String INSERT_HISTORY = """
@@ -86,6 +119,20 @@ class DatabasePermissionTest {
         権限がない(sql);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {
+        "UPDATE \"工程検査データ\" SET \"合格数\" = 0",
+        "DELETE FROM \"工程検査データ\"",
+        "UPDATE \"在庫受払データ\" SET \"在庫増減数\" = 0",
+        "DELETE FROM \"在庫受払データ\"",
+        "UPDATE \"受注引当データ\" SET \"引当数量\" = 1",
+        "DELETE FROM \"受注引当データ\"",
+        "DELETE FROM \"在庫情報\""
+    })
+    void 検査と在庫の記録は書き換えも削除もできない(String sql) {
+        権限がない(sql);
+    }
+
     @Test
     void 採番マスタは更新できる() throws SQLException {
         assertThat(アプリで実行する("UPDATE \"採番マスタ\" SET \"桁数\" = 5 WHERE \"採番コード\" = 'なし'")).isZero();
@@ -112,36 +159,9 @@ class DatabasePermissionTest {
         権限がない("DELETE FROM \"変更履歴データ\"");
     }
 
-    /** 表を足したら、設計の一覧（データモデル 9.5）に合わせてここに足す。 */
     @Test
     void 表の権限の印が設計の一覧と一致する() throws SQLException {
-        assertThat(表ごとの印()).containsExactlyInAnyOrderEntriesOf(Map.ofEntries(
-                Map.entry("単位マスタ", "[no-delete]"),
-                Map.entry("品目マスタ", "[no-delete]"),
-                Map.entry("変更履歴データ", "[append-only]"),
-                Map.entry("採番マスタ", "[no-delete]"),
-                Map.entry("採番履歴データ", "[no-delete]"),
-                Map.entry("部門マスタ", ""),
-                Map.entry("担当者マスタ", "[no-delete]"),
-                Map.entry("利用者マスタ", "[no-delete]"),
-                Map.entry("利用者役割", ""),
-                Map.entry("監査ログデータ", "[append-only]"),
-                Map.entry("取引先マスタ", "[no-delete]"),
-                Map.entry("納品先マスタ", ""),
-                Map.entry("顧客マスタ", ""),
-                Map.entry("受注データ", "[no-delete]"),
-                Map.entry("受注明細データ", "[no-delete]"),
-                Map.entry("場所マスタ", "[no-delete]"),
-                Map.entry("工程マスタ", "[no-delete]"),
-                Map.entry("設備マスタ", "[no-delete]"),
-                Map.entry("金型マスタ", "[no-delete]"),
-                Map.entry("工程表", ""),
-                Map.entry("作業指示データ", "[no-delete]"),
-                Map.entry("作業指示明細データ", "[no-delete]"),
-                Map.entry("生産計画データ", "[append-only]"),
-                Map.entry("計画版明細データ", "[append-only]"),
-                Map.entry("工程実績データ", "[append-only]"),
-                Map.entry("作業指示受注対応データ", "")));
+        assertThat(表ごとの印()).containsExactlyInAnyOrderEntriesOf(設計の印);
     }
 
     private Map<String, String> 表ごとの印() throws SQLException {

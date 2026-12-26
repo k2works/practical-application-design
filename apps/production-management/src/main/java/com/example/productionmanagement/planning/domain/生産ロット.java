@@ -6,6 +6,7 @@ import com.example.productionmanagement.master.domain.製品コード;
 import com.example.productionmanagement.master.domain.設備一覧;
 import com.example.productionmanagement.sales.domain.受注明細;
 import com.example.productionmanagement.shared.業務ルール違反;
+import com.example.productionmanagement.shared.登録済み;
 import java.time.LocalDate;
 import org.jmolecules.ddd.annotation.AggregateRoot;
 import org.jmolecules.ddd.annotation.Identity;
@@ -48,6 +49,17 @@ public record 生産ロット(
             throw new 業務ルール違反("このロットには、いま実績を登録できません");
         }
         return 状態を変える(工程.最後である(工順) ? 生産ロット状態.仕上完了 : 生産ロット状態.仕掛);
+    }
+
+    /** 検査の結果をすべて受け付けた。不合格を残す処置待ちは Bolt 14 で足す。 */
+    public 生産ロット 検査を終える() {
+        if (状態 == 生産ロット状態.検査済) {
+            throw new 登録済み("このロットの検査は、すでに登録されています");
+        }
+        if (状態 != 生産ロット状態.仕上完了) {
+            throw new 業務ルール違反("検査待ちのロットではありません");
+        }
+        return 状態を変える(生産ロット状態.検査済);
     }
 
     private 生産ロット 状態を変える(生産ロット状態 次の状態) {
