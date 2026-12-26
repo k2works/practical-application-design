@@ -4,7 +4,7 @@ title: "ADR-012: 監査の記録は、業務の処理が窓口を呼んで残す
 description: "監査ログと変更ログを、SQL への割り込みではなく、アプリケーション層が同じトランザクションの中で明示的に記録する決定。"
 tags: [adr, architecture, security, audit]
 status: draft
-generated: { by: process:claude-code, at: 2026-12-26T10:50:00Z }
+generated: { by: process:claude-code, at: 2026-12-26T23:49:17Z }
 sources:
   - id: data-model
     resource: /design/data-model.md
@@ -41,7 +41,8 @@ sources:
 
 - 監査に残せなければ、業務の操作も成立しません。
 - 業務のコンテキストは `security` に依存しません。
-- 新しい処理で記録を忘れると、ビルドが失敗します。ただし、1 つの処理の中の一部の分岐だけで忘れた場合は見つけられないので、操作ごとのテストで確かめます。
+- 記録を変える公開の操作で記録を忘れると、ビルドが失敗します。操作ごとに、アプリケーション層の呼び出しをたどって監査の窓口に届くことを確かめます。
+- 次の場合は見つけられないので、操作ごとのテストで確かめます。1 つの操作の中の一部の分岐だけで忘れた場合と、`@Transactional` を付け忘れた場合です。
 
 ## 採らなかった案
 

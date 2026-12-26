@@ -37,6 +37,10 @@ public enum 役割 {
         return 業務での呼び名;
     }
 
+    public boolean 使える操作がある() {
+        return !使える操作.isEmpty();
+    }
+
     public boolean 許す(操作 操作) {
         return 使える操作.contains(操作);
     }

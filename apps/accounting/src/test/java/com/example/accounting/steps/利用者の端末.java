@@ -67,7 +67,7 @@ final class 利用者の端末 implements AutoCloseable {
         assertThat(開く("/users")).as("利用者と権限の画面").isEqualTo("/users");
         page.getByLabel("利用者 ID").fill(ログインID);
         page.getByLabel("氏名").fill(氏名);
-        page.getByLabel("役割").selectOption(役割);
+        page.getByLabel("役割", new Page.GetByLabelOptions().setExact(true)).selectOption(役割);
         ボタン("登録").click();
         return page.getByLabel("仮のパスワード").innerText().strip();
     }

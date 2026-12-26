@@ -2,12 +2,12 @@
 <html lang="ja" xmlns:th="http://www.thymeleaf.org">
 <head>
   <th:block th:replace="~{fragments/layout :: head}"></th:block>
-  <title>利用者と権限 - D 社 会計システム</title>
+  <title>利用者・権限 - D 社 会計システム</title>
 </head>
 <body>
   <header th:replace="~{fragments/layout :: header(${loginId})}"></header>
   <main>
-    <h1>利用者と権限</h1>
+    <h1>利用者・権限</h1>
     <p th:if="${message}" role="status" th:text="${message}"></p>
     <p th:if="${error}" class="error" role="alert" th:text="${error}"></p>
     <div th:if="${temporary}" role="status">
@@ -34,7 +34,7 @@
       <div class="field">
         <label for="role">役割</label>
         <select id="role" name="role" required>
-          <option th:each="option : ${roles}" th:value="${option.名称()}" th:text="${option.名称()}"
+          <option th:each="option : ${roles}" th:value="${option.名称()}" th:text="${option.使える操作がある()} ? ${option.名称()} : |${option.名称()}（今は使える画面がありません）|"
                   th:selected="${option.名称() == form.role()}"></option>
         </select>
       </div>
@@ -44,7 +44,7 @@
     <h2>利用者の一覧</h2>
     <table>
       <thead>
-        <tr><th>ID</th><th>名前</th><th>連絡先</th><th>権限</th><th>状態</th><th>操作</th></tr>
+        <tr><th>ID</th><th>氏名</th><th>連絡先</th><th>役割</th><th>状態</th><th>操作</th></tr>
       </thead>
       <tbody>
         <tr th:each="row : ${users}">
@@ -56,11 +56,11 @@
           <td>
             <th:block th:if="${row.active()}">
               <form th:action="@{/users/{id}/role(id=${row.loginId()})}" method="post">
-                <select name="role" th:attr="aria-label=|${row.loginId()} の新しい権限|">
-                  <option th:each="option : ${roles}" th:value="${option.名称()}" th:text="${option.名称()}"
+                <select name="role" th:attr="aria-label=|${row.loginId()} の新しい役割|">
+                  <option th:each="option : ${roles}" th:value="${option.名称()}" th:text="${option.使える操作がある()} ? ${option.名称()} : |${option.名称()}（今は使える画面がありません）|"
                           th:selected="${option.名称() == row.role()}"></option>
                 </select>
-                <button type="submit">権限を変える</button>
+                <button type="submit">役割を変える</button>
               </form>
               <form th:if="${row.loginId() != loginId}"
                     th:action="@{/users/{id}/password(id=${row.loginId()})}" method="post">

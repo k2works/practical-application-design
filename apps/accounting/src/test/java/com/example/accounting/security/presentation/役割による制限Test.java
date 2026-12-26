@@ -18,7 +18,11 @@ import com.example.accounting.shared.操作を問わない;
 import com.example.accounting.testsupport.役割の見本;
 import com.example.accounting.testsupport.監査の読み取り;
 import com.example.accounting.testsupport.画面の呼び出し;
+import java.lang.reflect.Method;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -32,11 +36,13 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.web.context.WebApplicationContext;
 import org.springframework.web.method.HandlerMethod;
+import org.springframework.web.util.ServletRequestPathUtils;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 
 /** 許していない操作は、画面からも API の直接の呼び出しからも拒否し、監査に残す（US-25、NFR-S-10）。 */
@@ -104,11 +110,46 @@ class 役割による制限Test {
     /** 宣言を忘れた入口は、実行すると拒否になる。忘れたことを、ここで先に見つける。 */
     @Test
     void すべての入口が_必要な操作を宣言している() {
-        Stream<HandlerMethod> 自分の入口 = 入口の一覧.getHandlerMethods().values().stream()
-                .filter(入口 -> 入口.getBeanType().getPackageName().startsWith("com.example.accounting"));
-
-        assertThat(自分の入口).hasSizeGreaterThan(8).allMatch(入口 ->
+        assertThat(自分の入口()).hasSizeGreaterThan(8).allMatch(入口 ->
                 入口.hasMethodAnnotation(必要な操作.class) != 入口.hasMethodAnnotation(操作を問わない.class));
+    }
+
+    /** 宣言した操作が合っているかは、上の表で確かめる。表に足し忘れた入口を、ここで見つける。 */
+    @Test
+    void 操作を宣言した入口は_すべて役割ごとの表に載っている() throws Exception {
+        Set<Method> 表の入口 = new HashSet<>();
+        for (String 行 : 役割ごとの表()) {
+            String[] 列 = 行.split(",");
+            表の入口.add(呼ばれる入口(列[0].trim(), 列[1].trim()));
+        }
+
+        assertThat(自分の入口().filter(入口 -> 入口.hasMethodAnnotation(必要な操作.class)).map(HandlerMethod::getMethod))
+                .isNotEmpty().allSatisfy(入口 -> assertThat(表の入口).contains(入口));
+    }
+
+    /** 操作を問わない入口は、誰でも使えるので、増やすときはここに足して見直す。 */
+    @Test
+    void 操作を問わない入口は_決めたものだけ() {
+        assertThat(自分の入口().filter(入口 -> 入口.hasMethodAnnotation(操作を問わない.class))
+                        .map(入口 -> 入口.getBeanType().getSimpleName()).distinct())
+                .containsExactlyInAnyOrder("ログイン画面", "パスワード設定画面", "最初の画面");
+    }
+
+    private static String[] 役割ごとの表() throws NoSuchMethodException {
+        return 役割による制限Test.class
+                .getDeclaredMethod("許した役割だけが使える", String.class, String.class, String.class)
+                .getAnnotation(CsvSource.class).value();
+    }
+
+    private Method 呼ばれる入口(String method, String path) throws Exception {
+        MockHttpServletRequest request = new MockHttpServletRequest(method, path);
+        ServletRequestPathUtils.parseAndCache(request);
+        return ((HandlerMethod) Objects.requireNonNull(入口の一覧.getHandler(request)).getHandler()).getMethod();
+    }
+
+    private Stream<HandlerMethod> 自分の入口() {
+        return 入口の一覧.getHandlerMethods().values().stream()
+                .filter(入口 -> 入口.getBeanType().getPackageName().startsWith("com.example.accounting"));
     }
 
     /** ログインが切れたときの 403 には本文がない。端末は、本文で見分ける。 */
@@ -141,8 +182,10 @@ class 役割による制限Test {
     }
 
     @Test
-    void 使える画面のない役割は_先頭の住所で断る() {
-        assertThat(呼び出す("GET", "/", "企画・開発担当者")).isEqualTo(403);
+    void 使える画面のない役割は_先頭の住所で理由を示して断る() throws Exception {
+        mvc.perform(get("/").with(user("企画・開発担当者")))
+                .andExpect(status().isForbidden())
+                .andExpect(content().string(containsString("今の役割で使える画面は、まだありません")));
     }
 
     @Test

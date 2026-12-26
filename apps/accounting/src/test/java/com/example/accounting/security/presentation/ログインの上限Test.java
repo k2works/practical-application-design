@@ -93,6 +93,6 @@ class ログインの上限Test {
         時計.進める(Duration.ofHours(12));
 
         mvc.perform(post("/accounts").session(セッション)).andExpect(redirectedUrl("/login?expired"));
-        mvc.perform(get("/login?expired")).andExpect(content().string(containsString("時間がたったため")));
+        mvc.perform(get("/login?expired")).andExpect(content().string(containsString("ログインが切れたため")));
     }
 }

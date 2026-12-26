@@ -94,6 +94,18 @@ class ArchitectureRulesTest {
     }
 
     @Test
+    void 監査の漏れは_操作ごとに見つける() {
+        String base = SAMPLE + "unaudited";
+        JavaClasses classes = new ClassFileImporter().importPackages(base);
+
+        String 違反 = String.join("\n", ArchitectureRules.記録を変える処理は監査に残す(base)
+                .evaluate(classes).getFailureReport().getDetails());
+
+        assertThat(違反).contains("取引先の登録.登録する", "取引先の変更.無効にする", "取引先の締め.締める", "失敗の記録.数える")
+                .doesNotContain("取引先の変更.変更する");
+    }
+
+    @Test
     void 設計どおりの依存は違反にならない() {
         String base = SAMPLE + "valid";
         JavaClasses classes = new ClassFileImporter().importPackages(base);

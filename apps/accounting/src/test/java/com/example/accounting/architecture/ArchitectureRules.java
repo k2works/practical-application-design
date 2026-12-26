@@ -1,6 +1,5 @@
 package com.example.accounting.architecture;
 
-import static com.tngtech.archunit.base.DescribedPredicate.describe;
 import static com.tngtech.archunit.core.domain.JavaCall.Predicates.target;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.type;
 import static com.tngtech.archunit.core.domain.properties.HasName.Predicates.nameMatching;
@@ -11,7 +10,12 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.library.Architectures.layeredArchitecture;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
 
+import com.tngtech.archunit.core.domain.JavaCall;
 import com.tngtech.archunit.core.domain.JavaClass;
+import com.tngtech.archunit.core.domain.JavaCodeUnit;
+import com.tngtech.archunit.core.domain.JavaMethod;
+import com.tngtech.archunit.core.domain.JavaMethodReference;
+import com.tngtech.archunit.core.domain.JavaModifier;
 import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ArchRule;
 import com.tngtech.archunit.lang.CompositeArchRule;
@@ -19,6 +23,7 @@ import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
 import java.lang.annotation.Annotation;
 import java.math.BigDecimal;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -217,26 +222,61 @@ final class ArchitectureRules {
     }
 
     /**
-     * 監査に残さない処理（ADR-012）。下書きは残高に影響せず、確定で残る。初期パスワードは起動時にシステムが設定する。
+     * 監査に残さない操作（ADR-012）。下書きは残高に影響せず、確定で残る。初期パスワードは起動時にシステムが設定する。
      */
-    private static final Set<String> 監査に残さない処理 = Set.of("下書きの登録", "初期パスワードの設定");
+    private static final Set<String> 監査に残さない操作 = Set.of("下書きの登録.登録する", "初期パスワードの設定.設定する");
 
-    /** 残し忘れを見つける。トランザクションを始める処理が、直接か、呼び出す先で、監査の窓口を使うこと。 */
+    /** 残し忘れを見つける。記録を変える公開の操作ごとに、直接か、アプリケーション層の呼び出す先で、監査の窓口を使うこと。 */
     static ArchRule 記録を変える処理は監査に残す(String base) {
         return classes()
                 .that().resideInAPackage(base + ".*.application..")
-                .and(describe("記録を変える", ArchitectureRules::記録を変える))
-                .and(describe("監査の対象の", type -> !監査に残さない処理.contains(type.getSimpleName())))
-                .should().transitivelyDependOnClassesThat().haveFullyQualifiedName(base + ".shared.監査ログ")
+                .should(new ArchCondition<JavaClass>("記録を変える操作ごとに、監査の窓口に届く") {
+                    @Override
+                    public void check(JavaClass type, ConditionEvents events) {
+                        type.getMethods().stream()
+                                .filter(ArchitectureRules::記録を変える)
+                                .filter(method -> !監査に残さない操作.contains(呼び名(method)))
+                                .filter(method -> !監査に届く(method, base, new HashSet<>()))
+                                .forEach(method -> events.add(SimpleConditionEvent.violated(
+                                        method, 呼び名(method) + " が監査に残しません")));
+                    }
+                })
                 .allowEmptyShould(true);
     }
 
-    /** 呼び出す側のトランザクションに加わるだけの処理（MANDATORY）は、呼び出す側で確かめる。 */
-    private static boolean 記録を変える(JavaClass type) {
-        return type.getMethods().stream()
-                .flatMap(method -> method.tryGetAnnotationOfType(Transactional.class).stream())
-                .anyMatch(transaction -> !transaction.readOnly()
-                        && transaction.propagation() == Propagation.REQUIRED);
+    private static String 呼び名(JavaMethod method) {
+        return method.getOwner().getSimpleName() + "." + method.getName();
+    }
+
+    /**
+     * 読み取り専用でない公開の操作。クラスに付けたトランザクションも対象にする。
+     * 呼び出す側のトランザクションに加わるだけの操作（MANDATORY）は、呼び出す側で確かめる。
+     */
+    private static boolean 記録を変える(JavaMethod method) {
+        if (!method.getModifiers().contains(JavaModifier.PUBLIC)) {
+            return false;
+        }
+        return method.tryGetAnnotationOfType(Transactional.class)
+                .or(() -> method.getOwner().tryGetAnnotationOfType(Transactional.class))
+                .filter(transaction -> !transaction.readOnly()
+                        && transaction.propagation() != Propagation.MANDATORY)
+                .isPresent();
+    }
+
+    private static boolean 監査に届く(JavaCodeUnit unit, String base, Set<JavaCodeUnit> 調べた) {
+        if (!調べた.add(unit)) {
+            return false;
+        }
+        return Stream.concat(
+                        unit.getCallsFromSelf().stream().map(JavaCall::getTarget),
+                        unit.getMethodReferencesFromSelf().stream().map(JavaMethodReference::getTarget))
+                .anyMatch(呼び先 -> 呼び先.getOwner().getName().equals(base + ".shared.監査ログ")
+                        || 呼び先.getOwner().getPackageName().startsWith(base + ".")
+                                && 呼び先.getOwner().getPackageName().contains(".application")
+                                && 呼び先.resolveMember()
+                                        .filter(member -> member instanceof JavaCodeUnit next
+                                                && 監査に届く(next, base, 調べた))
+                                        .isPresent());
     }
 
     static ArchRule 輪の依存は内側へ向く() {

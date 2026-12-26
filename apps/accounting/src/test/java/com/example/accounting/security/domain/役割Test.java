@@ -27,6 +27,7 @@ class 役割Test {
 
         assertThat(String.join(" ", 許した操作)).isEqualTo(許す操作);
         assertThat(対象.名称()).isEqualTo(名称);
+        assertThat(対象.使える操作がある()).isEqualTo(!許した操作.isEmpty());
     }
 
     @Test

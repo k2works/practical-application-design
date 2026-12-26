@@ -64,7 +64,7 @@ class 遮断Test {
     @ValueSource(strings = {"/login", "/logout", "/accounts"})
     void トークンのない画面の操作は_ログインの画面へ移り理由を示す(String path) throws Exception {
         mvc.perform(post(path)).andExpect(status().isFound()).andExpect(redirectedUrl("/login?expired"));
-        mvc.perform(get("/login?expired")).andExpect(content().string(containsString("時間がたったため")));
+        mvc.perform(get("/login?expired")).andExpect(content().string(containsString("ログインが切れたため")));
     }
 
     @Test

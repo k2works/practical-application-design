@@ -1,5 +1,9 @@
 # Docs Update Log
 
+## 2026-12-27
+* **Update**: [Bolt 15-1](/development/bolt_15-1_plan.md) の結果を記録し、[ADR-012](/adr/012-explicit-audit-recording.md) の監査の漏れの検査の範囲を更新（claude-code）
+* **Update**: [IT3 の Bolt 計画](/development/iteration_plan-3.md)の承認を記録し、US-24・UC-18 の案内の記述を仮のパスワードの手渡しに修正。[Bolt 15-1](/development/bolt_15-1_plan.md) のステップ計画を作成（claude-code）
+
 ## 2026-12-26
 * **Creation**: IT2 の[ふりかえり](/development/retrospective-2.md)と[完了報告書](/development/iteration_report-2.md)、[IT3 の Bolt 計画の案](/development/iteration_plan-3.md)を作成し、IT2 の完了条件とリリース計画の進捗、最後の責任者の規則を更新（claude-code）
 * **Creation**: [会計アプリ IT2 のコードレビュー](/review/accounting_it2_review_20261226.md)と [Bolt 14-1](/development/bolt_14-1_plan.md)・[Bolt 14-2](/development/bolt_14-2_plan.md) の計画の案を作成し、設計書と手順書の古い記述を直した（claude-code）

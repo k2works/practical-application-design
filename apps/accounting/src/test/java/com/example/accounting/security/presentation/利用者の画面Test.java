@@ -62,6 +62,25 @@ class 利用者の画面Test {
     }
 
     @Test
+    void 画面の用語は_氏名と役割にそろえ_使える画面のない役割を示す() throws Exception {
+        使い始めた人("zeirishi");
+
+        mvc.perform(get("/users").with(user("sekinin")))
+                .andExpect(content().string(containsString("<h1>利用者・権限</h1>")))
+                .andExpect(content().string(containsString(">利用者・権限</a>")))
+                .andExpect(content().string(containsString("<th>氏名</th>")))
+                .andExpect(content().string(containsString("<th>役割</th>")))
+                .andExpect(content().string(containsString("役割を変える")))
+                .andExpect(content().string(containsString("販売担当者（今は使える画面がありません）")));
+    }
+
+    @Test
+    void 切れた理由は_時間切れにも無効化にも合う文で示す() throws Exception {
+        mvc.perform(get("/login?expired"))
+                .andExpect(content().string(containsString("入れないときは、管理部門の責任者に確かめてください。")));
+    }
+
+    @Test
     void 誤った入力は_入力を残して理由を示す() throws Exception {
         mvc.perform(post("/users").with(user("sekinin")).with(csrf())
                         .param("loginId", "Z").param("name", "山田").param("contact", "").param("role", "税理士"))
