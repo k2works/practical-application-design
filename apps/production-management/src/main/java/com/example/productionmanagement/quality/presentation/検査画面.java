@@ -9,6 +9,7 @@ import com.example.productionmanagement.quality.application.検査の選択肢�
 import com.example.productionmanagement.quality.domain.検査;
 import com.example.productionmanagement.quality.domain.検査待ち;
 import com.example.productionmanagement.shared.業務ルール違反;
+import com.example.productionmanagement.shared.現場の端末;
 import com.example.productionmanagement.shared.登録済み;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
@@ -26,11 +27,13 @@ public class 検査画面 {
     private final 検査の照会 照会;
     private final 検査の登録 登録;
     private final 検査の選択肢の照会 選択肢の照会;
+    private final 現場の端末 端末;
 
-    public 検査画面(検査の照会 照会, 検査の登録 登録, 検査の選択肢の照会 選択肢の照会) {
+    public 検査画面(検査の照会 照会, 検査の登録 登録, 検査の選択肢の照会 選択肢の照会, 現場の端末 端末) {
         this.照会 = 照会;
         this.登録 = 登録;
         this.選択肢の照会 = 選択肢の照会;
+        this.端末 = 端末;
     }
 
     @GetMapping("/inspections")
@@ -50,6 +53,7 @@ public class 検査画面 {
         検査待ち 待ち = ロットを探す(number);
         try {
             検査 検査 = 登録.登録する(待ち.ロット(), 入力.内容());
+            端末.担当者を覚える(検査.内容().検査者().値());
             次の画面.addFlashAttribute("message", number + " の検査を登録し、合格した "
                     + 検査.内容().数().合格() + " 個を製品在庫に計上しました。");
         } catch (登録済み 違反) {
@@ -70,7 +74,7 @@ public class 検査画面 {
         検査の選択肢 選択肢 = 選択肢の照会.選択肢();
         return new ModelAndView("quality/inspection")
                 .addObject("lot", 検査待ちの表示.作る(待ち, 選択肢.製品()))
-                .addObject("inspectors", 選択肢.担当者().値().stream().map(検査者の表示::作る).toList())
+                .addObject("inspectors", 端末.担当者の欄(選択肢.担当者().選べる人(), 入力.inspector()))
                 .addObject("input", 入力)
                 .addObject("result", 照会.済んだ検査(待ち.ロット()).map(検査 -> 検査の表示.作る(検査, 選択肢.担当者())).orElse(null));
     }

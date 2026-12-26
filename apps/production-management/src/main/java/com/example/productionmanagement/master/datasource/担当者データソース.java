@@ -20,7 +20,7 @@ public class 担当者データソース implements 担当者リポジトリ {
     @Override
     public 担当者一覧 有効な担当者(LocalDate 基準日) {
         return new 担当者一覧(mapper.有効な担当者(基準日).stream()
-                .map(行 -> new 担当者(new 担当者コード(行.担当者コード()), 行.担当者名()))
+                .map(行 -> new 担当者(new 担当者コード(行.担当者コード()), 行.担当者名(), 行.部門コード()))
                 .toList());
     }
 }

@@ -6,7 +6,6 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.example.productionmanagement.database.ProductionDatabase;
 import java.time.Clock;
@@ -65,13 +64,13 @@ class 共用端末の期限Test {
         MockHttpSession 端末 = ログインする(共用, 時刻(8, 30));
 
         assertThat(端末.getMaxInactiveInterval()).isEqualTo((int) Duration.ofHours(12).toSeconds());
-        開ける(端末, 時刻(20, 29));
+        ログインが続いている(端末, 時刻(20, 29));
     }
 
     @Test
     void 共用端末は使っている途中でも_終業の時刻に切れる() throws Exception {
         MockHttpSession 端末 = ログインする(共用, 時刻(8, 30));
-        開ける(端末, 時刻(20, 29));
+        ログインが続いている(端末, 時刻(20, 29));
 
         時刻にする(時刻(20, 30));
         mvc.perform(get("/").session(端末)).andExpect(redirectedUrl("/login"));
@@ -86,8 +85,8 @@ class 共用端末の期限Test {
 
         assertThat(残業.getMaxInactiveInterval()).isNotEqualTo((int) Duration.ofHours(12).toSeconds());
         assertThat(事務.getMaxInactiveInterval()).isEqualTo(残業.getMaxInactiveInterval());
-        開ける(残業, 時刻(21, 10));
-        開ける(事務, 時刻(20, 40));
+        ログインが続いている(残業, 時刻(21, 10));
+        ログインが続いている(事務, 時刻(20, 40));
     }
 
     private MockHttpSession ログインする(String 利用者, LocalDateTime 日時) throws Exception {
@@ -97,9 +96,9 @@ class 共用端末の期限Test {
                 .andReturn().getRequest().getSession();
     }
 
-    private void 開ける(MockHttpSession 端末, LocalDateTime 日時) throws Exception {
+    private void ログインが続いている(MockHttpSession 端末, LocalDateTime 日時) throws Exception {
         時刻にする(日時);
-        mvc.perform(get("/").session(端末)).andExpect(status().isOk());
+        mvc.perform(get("/").session(端末)).andExpect(authenticated());
     }
 
     private void 時刻にする(LocalDateTime 日時) {

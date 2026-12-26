@@ -54,7 +54,7 @@ class 実績の登録E2eTest {
                 Page page = browser.newPage(new Browser.NewPageOptions()
                         .setViewportSize(1280, 800).setDeviceScaleFactor(2))) {
             page.onPageError(画面の誤り::add);
-            ログインする(page);
+            ログインする(page, ProductionDatabase.業務の利用者);
             リンクを開く(page, "生産指示");
             三つの工程を終える(page);
         }
@@ -62,6 +62,35 @@ class 実績の登録E2eTest {
         Assertions.assertThat(jdbcTemplate.queryForObject("""
                 SELECT "ステータス"::text FROM "作業指示データ" WHERE "作業指示番号" = ?""", String.class, ロット))
                 .isEqualTo("仕上完了");
+    }
+
+    @Test
+    void 共用端末では_ログインすると生産指示が開き_担当者をボタンで選ぶ() {
+        String 端末 = "e2e-terminal";
+        確定したロットの用意.三つの工程のロット(jdbcTemplate, 端末, 今日);
+        jdbcTemplate.update("""
+                WITH u AS (
+                  INSERT INTO "利用者マスタ" ("ログインID", "利用者名", "部門コード", "パスワードハッシュ", "共用端末", "仮パスワード",
+                                              "作成者", "更新者")
+                  SELECT ?, 'プレス加工課の端末', '200', "パスワードハッシュ", TRUE, FALSE, 'test', 'test'
+                  FROM "利用者マスタ" WHERE "ログインID" = ? RETURNING "利用者ID")
+                INSERT INTO "利用者役割" ("利用者ID", "役割", "作成者", "更新者") SELECT "利用者ID", '製造課', 'test', 'test' FROM u""",
+                端末, ProductionDatabase.業務の利用者);
+        try (Playwright playwright = Playwright.create();
+                Browser browser = playwright.chromium().launch();
+                Page page = browser.newPage(new Browser.NewPageOptions()
+                        .setViewportSize(1280, 800).setDeviceScaleFactor(2))) {
+            ログインする(page, 端末);
+            リンクを開く(page, "LT-" + 端末 + " プレス加工の実績を入力する");
+            page.getByLabel("加工数（個）").fill("100");
+            page.getByLabel("段取時間（分）").fill("30");
+            page.getByLabel("担当 " + 端末).check();
+            画面を残す(page, "process-result-shared");
+            ボタンを押す(page, "完了を登録する");
+            リンクを開く(page, "次の日");
+            リンクを開く(page, "LT-" + 端末 + " 製品部品組付の実績を入力する");
+            assertThat(page.getByLabel("担当 " + 端末)).isChecked();
+        }
     }
 
     private void 三つの工程を終える(Page page) {
@@ -95,9 +124,9 @@ class 実績の登録E2eTest {
         page.getByLabel("担当者").selectOption("WK-" + 目印);
     }
 
-    private void ログインする(Page page) {
+    private void ログインする(Page page, String 利用者) {
         page.navigate("http://localhost:" + port + "/");
-        page.getByLabel("ログイン ID").fill(ProductionDatabase.業務の利用者);
+        page.getByLabel("ログイン ID").fill(利用者);
         page.getByLabel("パスワード").fill(ProductionDatabase.ADMIN_PASSWORD);
         ボタンを押す(page, "ログイン");
     }

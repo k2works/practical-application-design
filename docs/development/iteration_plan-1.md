@@ -14,7 +14,7 @@ sources:
   - id: user-story
     resource: /requirements/user_story.md
     title: "ユーザーストーリー - C 社 生産管理システム"
-generated: { by: claude-code/2.1.352, at: 2026-12-26T09:54:43Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-26T10:15:56Z }
 ---
 
 # IT1 Bolt 計画 - ウォーキングスケルトン
@@ -105,7 +105,7 @@ generated: { by: claude-code/2.1.352, at: 2026-12-26T09:54:43Z }
 | [4](bolt_4_plan.md) | 1/13 | A | 顧客・納品先・顧客別製品コード（US-03） | スキーマ |
 | [5-1](bolt_5-1_plan.md)、[5-2](bolt_5-2_plan.md) | 1/14 | A | 受注登録の残り、受注一覧（US-06、10） | — |
 | 19-3、19-4 | 1/12〜1/13 | B | ステージングの構築、自動デプロイと切り戻し | **AWS の操作と費用** |
-| 21 | 1/14 | B | 共用ログインと担当者選択（US-39） | 認証 |
+| [21](bolt_21_plan.md) | 1/14 | B | 共用ログインと担当者選択（US-39） | 認証 |
 
 1/15 は、イテレーションのレビューとふりかえりに使います。
 

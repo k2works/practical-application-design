@@ -9,6 +9,7 @@ import com.example.productionmanagement.production.application.生産指示の�
 import com.example.productionmanagement.production.domain.工程実績;
 import com.example.productionmanagement.production.domain.生産指示;
 import com.example.productionmanagement.shared.業務ルール違反;
+import com.example.productionmanagement.shared.現場の端末;
 import com.example.productionmanagement.shared.登録済み;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
@@ -26,11 +27,14 @@ public class 工程実績画面 {
     private final 生産指示の照会 照会;
     private final 現場の選択肢の照会 選択肢の照会;
     private final 完了の登録 登録;
+    private final 現場の端末 端末;
 
-    public 工程実績画面(生産指示の照会 照会, 現場の選択肢の照会 選択肢の照会, 完了の登録 登録) {
+    public 工程実績画面(生産指示の照会 照会, 現場の選択肢の照会 選択肢の照会, 完了の登録 登録,
+            現場の端末 端末) {
         this.照会 = 照会;
         this.選択肢の照会 = 選択肢の照会;
         this.登録 = 登録;
+        this.端末 = 端末;
     }
 
     @GetMapping("/production-lots/{number}/results/{sequence}")
@@ -44,6 +48,7 @@ public class 工程実績画面 {
         生産指示 指示 = 指示を探す(number, sequence);
         try {
             工程実績 実績 = 登録.完了する(指示.ロット(), 指示.工順(), 入力.内容());
+            端末.担当者を覚える(実績.内容().担当者().値());
             次の画面.addFlashAttribute("message", number + " の" + 選択肢の照会.選択肢(照会.今日()).工程().名称(指示.工程()) + "を、"
                     + 実績.内容().加工数().値() + " 個で完了しました。");
         } catch (登録済み 違反) {
@@ -64,7 +69,7 @@ public class 工程実績画面 {
         現場の選択肢 選択肢 = 選択肢の照会.選択肢(照会.今日());
         return new ModelAndView("production/process-result")
                 .addObject("work", 指示の表示.作る(指示, 選択肢))
-                .addObject("workers", 選択肢.担当者().値().stream().map(担当者の表示::作る).toList())
+                .addObject("workers", 端末.担当者の欄(選択肢.担当者().選べる人(), 入力.worker()))
                 .addObject("input", 入力)
                 .addObject("result", 照会.完了の実績(指示.ロット(), 指示.工順())
                         .map(実績 -> 実績の表示.作る(実績, 担当者の名前(実績, 選択肢))).orElse(null));

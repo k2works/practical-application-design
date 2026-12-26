@@ -70,7 +70,8 @@ class デモの操作Test {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"sales", "planner", "factory", "inspector", "president"})
+    @ValueSource(strings = {
+        "sales", "planner", "factory", "inspector", "president", "press-terminal", "inspection-terminal"})
     void ログインの画面に載せた利用者は_同じパスワードで入れて_変えられない(String ログインID) throws Exception {
         mvc.perform(get("/login")).andExpect(content().string(containsString("<code>" + ログインID + "</code>")));
         mvc.perform(formLogin().user(ログインID).password(ProductionDatabase.ADMIN_PASSWORD))
