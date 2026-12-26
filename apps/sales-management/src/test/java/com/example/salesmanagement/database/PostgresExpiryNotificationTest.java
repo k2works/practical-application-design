@@ -18,6 +18,7 @@ import com.example.salesmanagement.shared.販売単位;
 import com.example.salesmanagement.shared.金額;
 import com.example.salesmanagement.stock.application.入荷の入力;
 import com.example.salesmanagement.stock.application.入荷の記録;
+import com.example.salesmanagement.shared.排他の空間;
 import com.example.salesmanagement.stock.application.引当の依頼;
 import com.example.salesmanagement.stock.application.引当の記録;
 import com.example.salesmanagement.stock.application.期限の確認;
@@ -257,6 +258,29 @@ class PostgresExpiryNotificationTest {
         Boolean 取り直せた = 取引.execute(状態 -> 通知履歴.日次ジョブの排他を取る());
         assertThat(取り直せた).as("先の取引が終われば、取り直せる").isTrue();
     }
+    @Test
+    void 企画の操作が同じ鍵の番号を持っていても_日次ジョブの排他は取れる() throws Exception {
+        SecurityContext 認証 = SecurityContextHolder.getContext();
+        CountDownLatch 取った = new CountDownLatch(1);
+        CountDownLatch 手放す = new CountDownLatch(1);
+        try (ExecutorService 実行 = Executors.newFixedThreadPool(2)) {
+            Future<Boolean> 企画 = 実行.submit(() -> {
+                SecurityContextHolder.setContext(認証);
+                return 取引.execute(状態 -> {
+                    jdbc.queryForList("SELECT pg_advisory_xact_lock(?, ?)", 排他の空間.企画の操作, 排他の空間.期限の確認の鍵);
+                    取った.countDown();
+                    待つ(手放す);
+                    return true;
+                });
+            });
+            assertThat(取った.await(30, TimeUnit.SECONDS)).isTrue();
+            Future<Boolean> 日次 = 実行.submit(() -> 取引.execute(状態 -> 通知履歴.日次ジョブの排他を取る()));
+            assertThat(日次.get(30, TimeUnit.SECONDS)).as("空間が違えば、同じ鍵の番号でも止まらない").isTrue();
+            手放す.countDown();
+            assertThat(企画.get(30, TimeUnit.SECONDS)).isTrue();
+        }
+    }
+
     /**
      * 先の取引が書いてコミットする前に、後の取引が同じ組を書く（一意制約の待ちになる）。先がコミットしたあと、
      * 後の取引は、同じ取引の中で続けて書く。後の取引の結果を返す。

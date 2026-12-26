@@ -4,7 +4,7 @@ title: "UI 設計 - B 社 販売管理システム"
 description: "B 社 販売管理システム Phase 1 の画面一覧、画面遷移、画面イメージ、インタラクション設計。店頭販売のタブレット画面を中心に、タスク単位の画面にし、画面項目をドメインモデルの構成と用語に合わせる。"
 tags: [design, ui, object-oriented]
 status: stable
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-26T01:08:12Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-26T03:21:09Z }
 sources:
   - id: requirements
     resource: /requirements/requirements_definition.md
@@ -1076,6 +1076,9 @@ stop
 | US-33 棚卸 | S-17 |
 | US-34 期限・冷凍在庫の照会 | S-18 |
 | US-35 期限の通知 | S-19、S-19b |
+| US-27 企画・試作・評価 | S-20、S-21、S-21b、S-21c |
+| US-28 企画から商品への登録 | S-21（取扱い・課税・単価の登録は S-08、ギフトセットの構成は S-09） |
+| US-29 販売反応 | S-22（改良の企画は S-20 を開く） |
 | US-15 POS 取込 | 画面なし（取込の結果は S-12 または運用で確認。未決事項 4） |
 | US-16 提案記録 | S-06 |
 | US-17 案内対象の抽出 | S-07 |

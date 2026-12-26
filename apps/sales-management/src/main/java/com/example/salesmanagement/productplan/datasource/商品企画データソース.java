@@ -9,6 +9,7 @@ import com.example.salesmanagement.productplan.domain.試作の記録;
 import com.example.salesmanagement.productplan.domain.評価の種別;
 import com.example.salesmanagement.productplan.domain.試作の記録の一覧;
 import com.example.salesmanagement.shared.採番;
+import com.example.salesmanagement.shared.排他の空間;
 import com.example.salesmanagement.shared.操作者の提供;
 import com.example.salesmanagement.shared.金額;
 import java.time.LocalDate;
@@ -47,7 +48,7 @@ public class 商品企画データソース implements 商品企画リポジト�
 
     @Override
     public Optional<商品企画> 押さえて探す(企画番号 番号) {
-        mapper.企画を押さえる(番号.値());
+        mapper.企画を押さえる(排他の空間.企画の操作, 番号.値());
         return 探す(番号);
     }
 

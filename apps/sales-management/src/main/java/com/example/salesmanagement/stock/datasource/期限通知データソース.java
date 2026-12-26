@@ -1,6 +1,7 @@
 package com.example.salesmanagement.stock.datasource;
 
 import com.example.salesmanagement.product.domain.温度帯;
+import com.example.salesmanagement.shared.排他の空間;
 import com.example.salesmanagement.shared.操作者の提供;
 import com.example.salesmanagement.shared.商品コード;
 import com.example.salesmanagement.stock.domain.ロットの鍵;
@@ -24,9 +25,6 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class 期限通知データソース implements 期限通知リポジトリ {
 
-    /** 期限の確認のジョブの鍵。advisory lock は、DB 全体で共有する数値なので、ジョブごとに別の値にする。 */
-    private static final long 期限の確認の鍵 = 26_000_001L;
-
     private final 期限通知Mapper mapper;
     private final 操作者の提供 操作者;
 
@@ -38,7 +36,7 @@ public class 期限通知データソース implements 期限通知リポジト�
     /** PostgreSQL の取引つきの advisory lock。取引が終わるか、タスクが落ちて接続が切れると、自動で手放される（H2 は常に取れる）。 */
     @Override
     public boolean 日次ジョブの排他を取る() {
-        return mapper.日次ジョブの排他を取る(期限の確認の鍵);
+        return mapper.日次ジョブの排他を取る(排他の空間.日次ジョブ, 排他の空間.期限の確認の鍵);
     }
 
     @Override

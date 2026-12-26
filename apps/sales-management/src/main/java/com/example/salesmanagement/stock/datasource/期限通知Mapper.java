@@ -24,7 +24,7 @@ public interface 期限通知Mapper {
     int 通知を追記する(@Param("行") 通知の追記行 行, @Param("操作者") String 操作者);
 
     /** 取引つきの advisory lock を、待たずに取る。取れたら true。 */
-    boolean 日次ジョブの排他を取る(@Param("鍵") long 鍵);
+    boolean 日次ジョブの排他を取る(@Param("空間") int 空間, @Param("鍵") int 鍵);
 
     /** 閾値を、行を押さえて読む（取引が終わるまで、ほかの取引は、同じ行を押さえられない）。 */
     List<閾値の行> 閾値を押さえて読む();
