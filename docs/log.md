@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-26
+* **Creation**: [Bolt 9 ステップ計画](/development/bolt_9_plan.md) を作成した（claude-code/2.1.352）
 * **Creation**: [Bolt 11 ステップ計画](/development/bolt_11_plan.md) を作成した（claude-code/2.1.352）
 * **Creation**: [Bolt 8-2 ステップ計画](/development/bolt_8-2_plan.md) を作成した（claude-code/2.1.352）
 * **Creation**: [Bolt 8-1 ステップ計画](/development/bolt_8-1_plan.md) を作成し、受注明細の数の分け方を [ドメインモデル](/design/domain-model.md) に、作成要求の番号を [データモデル](/design/data-model.md) に反映した（claude-code/2.1.352）

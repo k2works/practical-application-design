@@ -366,6 +366,62 @@ class 生産計画Test {
         assertThat(状態(ロット)).startsWith("指示済");
     }
 
+    @Test
+    void 同じ設備と日の段取順を入れ替え_使用金型の続きが分かる() throws Exception {
+        String 後のロット = "LT-" + 目印 + "-2";
+        ロットを足す(後のロット, 2);
+        金型を決める();
+        予定する(ロット, 1, 0, 1, 2);
+        予定する(後のロット, 1, 0, 1, 2);
+        String 段取画面 = "/setup-orders/" + 月曜 + "?machine=" + 目印 + "-PRESS";
+        String 見た並び = ロット + ":1:1," + 後のロット + ":1:2";
+
+        mvc.perform(get(段取画面)).andExpect(content().string(allOf(
+                containsString("value=\"" + 見た並び + "\""), containsString("金型 " + 目印 + "（前と同じ）"))));
+
+        動かす(後のロット, true, 見た並び).andExpect(redirectedUrl("/setup-orders/" + 月曜 + "?machine=" + 目印 + "-PRESS"));
+
+        assertThat(予定(後のロット).getFirst()).startsWith(月曜 + " " + 目印 + "-PRESS 1 ");
+        assertThat(予定(ロット).getFirst()).startsWith(月曜 + " " + 目印 + "-PRESS 2 ");
+        assertThat(状態(ロット)).isEqualTo("計画 3 admin");
+        動かす(ロット, true, 見た並び).andExpect(status().isConflict())
+                .andExpect(content().string(containsString("他の人が先に並びを変えました")));
+        String 今の並び = 後のロット + ":1:1," + ロット + ":1:2";
+        動かす(後のロット, true, 今の並び).andExpect(status().isUnprocessableContent())
+                .andExpect(content().string(containsString("これより前には動かせません")));
+        動かす("なし", false, 今の並び).andExpect(status().isUnprocessableContent())
+                .andExpect(content().string(containsString("並べ替える作業を選び直してください")));
+        確定する();
+        mvc.perform(get(段取画面)).andExpect(content().string(containsString("確定済")));
+        動かす(後のロット, false, 今の並び).andExpect(status().isUnprocessableContent())
+                .andExpect(content().string(containsString("確定した計画に載ったロットの段取順は、変えられません")));
+    }
+
+    @Test
+    void 設備を選ぶ前と_作業のない日は_表を出さない() throws Exception {
+        mvc.perform(get("/setup-orders/" + 月曜)).andExpect(status().isOk())
+                .andExpect(content().string(not(containsString("aria-label=\"段取順\""))));
+        mvc.perform(get("/setup-orders/" + 月曜 + "?machine=" + 目印 + "-PRESS"))
+                .andExpect(content().string(containsString("この日のこの設備の作業は、ありません")));
+        mvc.perform(get("/setup-orders/x")).andExpect(status().isNotFound());
+        mvc.perform(get("/setup-orders/1999-12-31")).andExpect(status().isNotFound());
+    }
+
+    private ResultActions 動かす(String 番号, boolean 前へ, String 見た並び) throws Exception {
+        return mvc.perform(post("/setup-orders/{日}", 月曜).with(csrf()).param("machine", 目印 + "-PRESS")
+                .param("lot", 番号).param("sequence", "1").param("earlier", String.valueOf(前へ))
+                .param("seen", 見た並び));
+    }
+
+    private void 金型を決める() {
+        jdbcTemplate.update("""
+                INSERT INTO "金型マスタ" ("金型コード", "金型名", "作成者", "更新者") VALUES (?, ?, 'test', 'test')""",
+                "D-" + 目印, "金型 " + 目印);
+        jdbcTemplate.update("""
+                INSERT INTO "工程表" ("品目コード", "工順", "工程コード", "金型コード", "作成者", "更新者")
+                VALUES (?, 1, 'PRESS', ?, 'test', 'test')""", "P-" + 目印, "D-" + 目印);
+    }
+
     private ResultActions 予定する(String 番号, int バージョン, int プレス, int 組付, int 仕上) throws Exception {
         return mvc.perform(post("/production-lots/{番号}/schedule", 番号).with(csrf())
                 .param("week", 月曜.toString()).param("version", String.valueOf(バージョン))

@@ -13,6 +13,8 @@ import com.example.productionmanagement.planning.domain.対応受注明細;
 import com.example.productionmanagement.planning.domain.対応受注明細一覧;
 import com.example.productionmanagement.planning.domain.対象週;
 import com.example.productionmanagement.planning.domain.工程の予定;
+import com.example.productionmanagement.planning.domain.段取の入れ替え;
+import com.example.productionmanagement.planning.domain.段取の行;
 import com.example.productionmanagement.planning.domain.生産ロット;
 import com.example.productionmanagement.planning.domain.生産ロットリポジトリ;
 import com.example.productionmanagement.planning.domain.生産ロット状態;
@@ -84,6 +86,15 @@ public class 生産ロットデータソース implements 生産ロットリポ�
     @Override
     public ロット一覧 未完成のロット() {
         return ロットにまとめる(mapper.未完成のロット());
+    }
+
+    @Override
+    public void 段取順を入れ替える(段取の入れ替え 入れ替え) {
+        String 更新者 = 操作者.ログインID();
+        List<段取の行> 行 = List.of(入れ替え.先(), 入れ替え.後());
+        行.forEach(一つ -> mapper.段取順を空ける(一つ.ロット(), 一つ.工順()));
+        行.forEach(一つ -> mapper.段取順を付ける(一つ.ロット(), 一つ.工順(), 一つ.予定().段取順(), 更新者));
+        行.stream().map(段取の行::ロット).distinct().forEach(番号 -> mapper.バージョンを進める(番号, 更新者));
     }
 
     @Override

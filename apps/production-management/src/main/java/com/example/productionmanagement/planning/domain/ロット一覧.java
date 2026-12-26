@@ -1,7 +1,10 @@
 package com.example.productionmanagement.planning.domain;
 
+import com.example.productionmanagement.master.domain.設備コード;
 import com.example.productionmanagement.sales.domain.受注明細番号;
 import com.example.productionmanagement.shared.業務ルール違反;
+import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 import org.jmolecules.ddd.annotation.ValueObject;
@@ -44,6 +47,17 @@ public record ロット一覧(List<生産ロット> 値) {
             throw new 業務ルール違反(超過.番号の並び() + " は、予定が出荷日を超えます。予定を直すか、"
                     + "営業に納期の調整を依頼して「納期超過を承知して確定する」を選んでください");
         }
+    }
+
+    /** その日にその設備で行う作業を、段取順に並べる。 */
+    public 段取の並び 段取の並び(LocalDate 日, 設備コード 設備) {
+        return new 段取の並び(値.stream()
+                .flatMap(ロット -> ロット.工程().値().stream()
+                        .filter(一工程 -> 日.equals(一工程.予定().予定日()) && 設備.equals(一工程.予定().設備())
+                                && 一工程.予定().段取順() != null)
+                        .map(一工程 -> 段取の行.作る(ロット, 一工程)))
+                .sorted(Comparator.comparing((段取の行 行) -> 行.予定().段取順()))
+                .toList());
     }
 
     public boolean 空() {

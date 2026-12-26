@@ -143,6 +143,24 @@
   </update>
 
   <!-- 予定だけを変えたときも、ロットのバージョンを進めて、他の人の更新を見つけられるようにする。 -->
+  <update id="段取順を空ける">
+    UPDATE "作業指示明細データ" SET "段取順" = NULL WHERE "作業指示番号" = #{番号.値} AND "工順" = #{工順}
+  </update>
+
+  <update id="段取順を付ける">
+    UPDATE "作業指示明細データ"
+    SET "段取順" = #{段取順}, "バージョン" = "バージョン" + 1,
+        "更新日時" = CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo', "更新者" = #{操作者}
+    WHERE "作業指示番号" = #{番号.値} AND "工順" = #{工順}
+  </update>
+
+  <update id="バージョンを進める">
+    UPDATE "作業指示データ"
+    SET "バージョン" = "バージョン" + 1,
+        "更新日時" = CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo', "更新者" = #{操作者}
+    WHERE "作業指示番号" = #{番号.値}
+  </update>
+
   <update id="状態を保存する">
     UPDATE "作業指示データ"
     SET "ステータス" = CAST(#{ロット.状態} AS "作業指示ステータス"), "バージョン" = "バージョン" + 1,

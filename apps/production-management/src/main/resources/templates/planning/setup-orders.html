@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>段取順 - C 社 生産管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <header>
+    <a th:href="@{/}">ホーム</a>
+    <form th:action="@{/logout}" method="post">
+      <button type="submit">ログアウト</button>
+    </form>
+  </header>
+  <main>
+    <h1 th:text="|段取順 ${date}|"></h1>
+    <nav aria-label="日付">
+      <a th:href="@{/setup-orders/{date}(date=${previous},machine=${selected})}">前の日</a>
+      <a th:href="@{/setup-orders/{date}(date=${next},machine=${selected})}">次の日</a>
+      <a th:href="@{/production-plans/{week}(week=${week})}">この週の生産計画</a>
+    </nav>
+    <p th:if="${message}" role="status" th:text="${message}"></p>
+    <p th:if="${error}" role="alert" th:text="${error}"></p>
+
+    <form th:action="@{/setup-orders/{date}(date=${date})}" method="get" class="filter">
+      <label for="machine">設備</label>
+      <select id="machine" name="machine">
+        <option value="">選んでください</option>
+        <option th:each="machine : ${machines}" th:value="${machine.code}" th:text="|${machine.code} ${machine.name}|"
+                th:selected="${machine.code == selected}"></option>
+      </select>
+      <button type="submit">表示する</button>
+    </form>
+
+    <p th:if="${!selected.isEmpty() and #lists.isEmpty(lines)}">この日のこの設備の作業は、ありません。</p>
+    <div class="wide" th:unless="${#lists.isEmpty(lines)}">
+      <table aria-label="段取順">
+        <thead>
+          <tr>
+            <th scope="col">段取順</th>
+            <th scope="col">ロット</th>
+            <th scope="col">製品</th>
+            <th scope="col">数量（個）</th>
+            <th scope="col">内訳</th>
+            <th scope="col">工程</th>
+            <th scope="col">使用金型</th>
+            <th scope="col">並べ替え</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="line : ${lines}">
+            <td th:text="${line.order}"></td>
+            <td th:text="${line.lot}"></td>
+            <td th:text="${line.product}"></td>
+            <td th:text="${line.quantity}"></td>
+            <td th:text="${line.breakdown}"></td>
+            <td th:text="${line.step}"></td>
+            <td th:text="${line.sameMold} ? |${line.mold}（前と同じ）| : ${line.mold}"></td>
+            <td>
+              <form th:if="${line.movable}" th:action="@{/setup-orders/{date}(date=${date})}" method="post">
+                <input type="hidden" name="machine" th:value="${selected}">
+                <input type="hidden" name="lot" th:value="${line.lot}">
+                <input type="hidden" name="sequence" th:value="${line.sequence}">
+                <input type="hidden" name="seen" th:value="${seen}">
+                <button type="submit" name="earlier" value="true" th:attr="aria-label=|${line.lot} を前へ|">↑</button>
+                <button type="submit" name="earlier" value="false" th:attr="aria-label=|${line.lot} を後ろへ|">↓</button>
+              </form>
+              <span th:unless="${line.movable}">確定済</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</body>
+</html>

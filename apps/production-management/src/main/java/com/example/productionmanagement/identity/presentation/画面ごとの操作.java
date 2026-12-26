@@ -18,6 +18,8 @@ record 画面ごとの操作(HttpMethod 方式, 操作 許す操作, List<String
             開く(操作.計画の作成, "/production-plans", "/production-plans/*"),
             送る(操作.計画の作成, "/production-lots", "/production-lots/*/schedule"),
             送る(操作.計画の確定, "/production-plans/*/confirm"),
+            開く(操作.計画の作成, "/setup-orders/*"),
+            送る(操作.計画の作成, "/setup-orders/*"),
             開く(操作.生産指示の参照, "/work-instructions", "/work-instructions/*"),
             開く(操作.実績の入力, "/production-lots/*/results/*"),
             送る(操作.実績の入力, "/production-lots/*/results/*"),

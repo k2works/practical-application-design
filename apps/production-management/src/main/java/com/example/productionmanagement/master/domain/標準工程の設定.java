@@ -17,6 +17,11 @@ public record 標準工程の設定(List<工程の基準> 値) {
         return 値.stream().filter(基準 -> 基準.工程().equals(工程)).findFirst();
     }
 
+    /** その工程に決めてある使用金型の名称。決めていなければ空。 */
+    public String 使用金型の名称(工程コード 工程, 金型一覧 金型) {
+        return 探す(工程).map(基準 -> 金型.名称(基準.段取().使用金型())).orElse("");
+    }
+
     /** 工程の順番。1 から数え、使わない工程では 0。 */
     public int 順番(工程コード 工程) {
         return 値.stream().map(工程の基準::工程).toList().indexOf(工程) + 1;

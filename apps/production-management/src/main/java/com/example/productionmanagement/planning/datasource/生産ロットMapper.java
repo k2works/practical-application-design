@@ -50,5 +50,12 @@ public interface 生産ロットMapper {
 
     void 工程の予定を保存する(@Param("番号") ロット番号 番号, @Param("工程") ロット工程 工程, @Param("操作者") String 操作者);
 
+    void 段取順を空ける(@Param("番号") ロット番号 番号, @Param("工順") int 工順);
+
+    void 段取順を付ける(@Param("番号") ロット番号 番号, @Param("工順") int 工順, @Param("段取順") int 段取順,
+            @Param("操作者") String 操作者);
+
+    void バージョンを進める(@Param("番号") ロット番号 番号, @Param("操作者") String 操作者);
+
     void 状態を保存する(@Param("ロット") 生産ロット ロット, @Param("操作者") String 操作者);
 }

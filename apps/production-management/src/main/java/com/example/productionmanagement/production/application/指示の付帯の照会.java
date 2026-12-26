@@ -3,7 +3,6 @@ package com.example.productionmanagement.production.application;
 import com.example.productionmanagement.master.domain.工程コード;
 import com.example.productionmanagement.master.domain.標準工程リポジトリ;
 import com.example.productionmanagement.master.domain.製品コード;
-import com.example.productionmanagement.master.domain.金型一覧;
 import com.example.productionmanagement.planning.domain.対象週;
 import com.example.productionmanagement.planning.domain.版一覧;
 import com.example.productionmanagement.planning.domain.生産計画リポジトリ;
@@ -32,9 +31,6 @@ public class 指示の付帯の照会 {
     /** いまの標準工程に決めてある使用金型の名称。決めていなければ空。 */
     @Transactional(readOnly = true)
     public String 使用金型(製品コード 製品, 工程コード 工程) {
-        金型一覧 金型 = 標準工程の保管庫.すべての金型();
-        return 標準工程の保管庫.読む(製品).探す(工程)
-                .map(基準 -> 金型.名称(基準.段取().使用金型()))
-                .orElse("");
+        return 標準工程の保管庫.読む(製品).使用金型の名称(工程, 標準工程の保管庫.すべての金型());
     }
 }

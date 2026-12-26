@@ -22,7 +22,7 @@ public record 対象週(LocalDate 開始日) {
     }
 
     /** 桁の打ち間違いを防ぐため、計画で扱う日付の範囲を決める。 */
-    static boolean 扱える(LocalDate 日) {
+    public static boolean 扱える(LocalDate 日) {
         return 日.getYear() >= 最初の年 && 日.getYear() <= 最後の年;
     }
 
