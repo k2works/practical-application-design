@@ -1,5 +1,8 @@
 package com.example.productionmanagement.production.application;
 
+import com.example.productionmanagement.master.domain.担当者コード;
+import com.example.productionmanagement.shared.確定要求ID;
+import com.example.productionmanagement.production.domain.工程の着手;
 import com.example.productionmanagement.production.domain.工程実績一覧;
 import com.example.productionmanagement.planning.domain.ロット番号;
 import com.example.productionmanagement.planning.domain.生産ロット;
@@ -47,6 +50,23 @@ public class 完了の登録 {
             return 一度目.filter(実績 -> 実績.同じ登録である(番号, 工順, 内容)).orElseThrow(登録済み::違う内容);
         }
         return 新しく登録する(ロット, 工順, 内容, 超過を承知);
+    }
+
+    /** 作業の開始を記録する。同じ要求の送り直しは、何もしない。 */
+    @Transactional
+    public void 着手する(ロット番号 番号, int 工順, 担当者コード 担当者, 確定要求ID 要求) {
+        LocalDateTime 今 = LocalDateTime.now(時計);
+        生産ロット ロット = ロットの保管庫.押さえて読む(番号)
+                .orElseThrow(() -> new 業務ルール違反("ロットを選び直してください"));
+        工程実績一覧 記録 = 実績の保管庫.完了の実績(List.of(番号));
+        if (記録.着手した要求である(番号, 工順, 要求)) {
+            return;
+        }
+        選択肢の照会.選択肢(今.toLocalDate()).担当者().選ぶ(担当者);
+        工程の着手 着手 = 記録.着手する(ロット,
+                new 工程の着手(実績の保管庫.実績番号を採番する(今.toLocalDate()), 番号, 工順, 今, 担当者, 要求));
+        実績の保管庫.着手を登録する(着手);
+        ロットの保管庫.状態を保存する(ロット.着手する());
     }
 
     private 工程実績 新しく登録する(生産ロット ロット, int 工順, 完了の内容 内容, boolean 超過を承知) {

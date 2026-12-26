@@ -1,5 +1,9 @@
 package com.example.productionmanagement.production.presentation;
 
+import com.example.productionmanagement.master.domain.担当者コード;
+import com.example.productionmanagement.shared.確定要求ID;
+import com.example.productionmanagement.production.domain.不足理由の確認待ち;
+import com.example.productionmanagement.production.domain.不足理由;
 import com.example.productionmanagement.production.domain.超過の確認待ち;
 import com.example.productionmanagement.master.domain.担当者;
 import com.example.productionmanagement.planning.domain.ロット番号;
@@ -52,9 +56,28 @@ public class 工程実績画面 {
             端末.担当者を覚える(実績.内容().担当者().値());
             次の画面.addFlashAttribute("message", number + " の" + 選択肢の照会.選択肢(照会.今日()).工程().名称(指示.工程()) + "を、"
                     + 実績.内容().加工数().値() + " 個で完了しました。");
+        } catch (不足理由の確認待ち 違反) {
+            return 断る(指示を探す(number, sequence), 入力, 違反, HttpStatus.UNPROCESSABLE_CONTENT)
+                    .addObject("shortage", true);
         } catch (超過の確認待ち 違反) {
             return 断る(指示を探す(number, sequence), 入力, 違反, HttpStatus.UNPROCESSABLE_CONTENT)
                     .addObject("over", true);
+        } catch (登録済み 違反) {
+            return 断る(指示を探す(number, sequence), 入力, 違反, HttpStatus.CONFLICT);
+        } catch (業務ルール違反 違反) {
+            return 断る(指示を探す(number, sequence), 入力, 違反, HttpStatus.UNPROCESSABLE_CONTENT);
+        }
+        return new ModelAndView("redirect:/work-instructions/" + 指示.予定().予定日());
+    }
+
+    @PostMapping("/production-lots/{number}/results/{sequence}/start")
+    ModelAndView 着手する(@PathVariable String number, @PathVariable String sequence, 実績の入力 入力,
+            RedirectAttributes 次の画面) {
+        生産指示 指示 = 指示を探す(number, sequence);
+        try {
+            登録.着手する(指示.ロット(), 指示.工順(), new 担当者コード(入力.worker()), 確定要求ID.読む(入力.request()));
+            端末.担当者を覚える(入力.worker());
+            次の画面.addFlashAttribute("message", number + " の着手を記録しました。");
         } catch (登録済み 違反) {
             return 断る(指示を探す(number, sequence), 入力, 違反, HttpStatus.CONFLICT);
         } catch (業務ルール違反 違反) {
@@ -75,6 +98,8 @@ public class 工程実績画面 {
                 .addObject("work", 指示の表示.作る(指示, 選択肢, 照会.使用金型(指示), false))
                 .addObject("expected", 照会.期待数量(指示.ロット(), 指示.工順()))
                 .addObject("over", false)
+                .addObject("shortage", !入力.reason().isEmpty())
+                .addObject("reasons", 不足理由.values())
                 .addObject("workers", 端末.担当者の欄(選択肢.担当者().選べる人(), 入力.worker()))
                 .addObject("input", 入力)
                 .addObject("result", 照会.完了の実績(指示.ロット(), 指示.工順())

@@ -1,5 +1,6 @@
 package com.example.productionmanagement.production.domain;
 
+import com.example.productionmanagement.shared.確定要求ID;
 import com.example.productionmanagement.planning.domain.ロット一覧;
 import com.example.productionmanagement.planning.domain.ロット番号;
 import com.example.productionmanagement.planning.domain.生産ロット;
@@ -9,11 +10,12 @@ import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 import org.jmolecules.ddd.annotation.ValueObject;
 
 /** 登録済みの完了の実績。工程が終わったかどうかは、状態として持たず、ここから導く。 */
 @ValueObject
-public record 工程実績一覧(List<工程実績> 値) {
+public record 工程実績一覧(List<工程の記録> 値) {
 
     private static final int 最初の工順 = 1;
 
@@ -22,14 +24,55 @@ public record 工程実績一覧(List<工程実績> 値) {
     }
 
     public Optional<工程実績> 完了(ロット番号 ロット, int 工順) {
-        return 値.stream().filter(実績 -> 実績.ロット().equals(ロット) && 実績.工順() == 工順).findFirst();
+        return 記録(ロット, 工順).filter(工程実績.class::isInstance).map(工程実績.class::cast).findFirst();
     }
 
     public 工程の進み 進み(生産ロット ロット, int 工順) {
         if (完了(ロット.番号(), 工順).isPresent()) {
-            return 工程の進み.完了;
+            return 残数(ロット, 工順) > 0 ? 工程の進み.一部完了 : 工程の進み.完了;
+        }
+        if (着手済(ロット.番号(), 工順)) {
+            return 工程の進み.仕掛;
         }
         return 工順 == 最初の工順 || 完了(ロット.番号(), 工順 - 1).isPresent() ? 工程の進み.着手できる : 工程の進み.前工程未完了;
+    }
+
+    /** 完了した工程で、予定に届かなかった数。 */
+    public int 残数(生産ロット ロット, int 工順) {
+        return 完了(ロット.番号(), 工順)
+                .map(実績 -> Math.max(0, 期待数量(ロット, 工順) - 実績.内容().加工数().値()))
+                .orElse(0);
+    }
+
+    private Stream<工程の記録> 記録(ロット番号 ロット, int 工順) {
+        return 値.stream().filter(一つ -> 一つ.ロット().equals(ロット) && 一つ.工順() == 工順);
+    }
+
+    private boolean 着手済(ロット番号 ロット, int 工順) {
+        return 記録(ロット, 工順).anyMatch(工程の着手.class::isInstance);
+    }
+
+    /** 同じ要求で記録した着手。送り直しを見分ける。 */
+    public boolean 着手した要求である(ロット番号 ロット, int 工順, 確定要求ID 要求) {
+        return 記録(ロット, 工順)
+                .anyMatch(一つ -> 一つ instanceof 工程の着手 着手 && 着手.要求().equals(要求));
+    }
+
+    /** 着手を受け付ける。始められないときは、理由を示して断る。 */
+    public 工程の着手 着手する(生産ロット ロット, 工程の着手 着手) {
+        int 工順 = 着手.工順();
+        工程を確かめる(ロット, 工順);
+        順番どおりであることを確かめる(進み(ロット, 工順));
+        if (着手済(ロット.番号(), 工順)) {
+            throw new 登録済み("この工程の着手は、すでに記録されています");
+        }
+        return 着手;
+    }
+
+    private static void 工程を確かめる(生産ロット ロット, int 工順) {
+        if (ロット.工程().選ぶ(工順).isEmpty()) {
+            throw new 業務ルール違反("工程を選び直してください");
+        }
     }
 
     /** その日に予定のある、確定済みのロットの工程。 */
@@ -37,7 +80,7 @@ public record 工程実績一覧(List<工程実績> 値) {
         return new 生産指示一覧(ロット.確定済().値().stream()
                 .flatMap(一つ -> 一つ.工程().値().stream()
                         .filter(工程 -> 日.equals(工程.予定().予定日()))
-                        .map(工程 -> 生産指示.作る(一つ, 工程, 進み(一つ, 工程.工順()))))
+                        .map(工程 -> 生産指示.作る(一つ, 工程, 進み(一つ, 工程.工順()), 残数(一つ, 工程.工順()))))
                 .sorted(Comparator.comparing((生産指示 指示) -> 指示.予定().設備().値())
                         .thenComparing(指示 -> 指示.予定().段取順()))
                 .toList());
@@ -47,15 +90,13 @@ public record 工程実績一覧(List<工程実績> 値) {
     public Optional<生産指示> 工程の指示(生産ロット ロット, int 工順) {
         return new ロット一覧(List.of(ロット)).確定済().値().stream()
                 .flatMap(一つ -> 一つ.工程().選ぶ(工順).stream())
-                .map(工程 -> 生産指示.作る(ロット, 工程, 進み(ロット, 工順)))
+                .map(工程 -> 生産指示.作る(ロット, 工程, 進み(ロット, 工順), 残数(ロット, 工順)))
                 .findFirst();
     }
 
     /** 工程の完了を受け付ける。受け付けられないときは、理由を示して断る。 */
     public 工程実績 完了する(生産ロット ロット, int 工順, 完了の内容 内容, 実績の証 証) {
-        if (ロット.工程().選ぶ(工順).isEmpty()) {
-            throw new 業務ルール違反("工程を選び直してください");
-        }
+        工程を確かめる(ロット, 工順);
         順番どおりであることを確かめる(進み(ロット, 工順));
         加工数を確かめる(期待数量(ロット, 工順), 内容);
         return new 工程実績(証.番号(), ロット.番号(), 工順, 証.日時(), 内容);
@@ -75,7 +116,7 @@ public record 工程実績一覧(List<工程実績> 値) {
     }
 
     private static void 順番どおりであることを確かめる(工程の進み 進み) {
-        if (進み == 工程の進み.完了) {
+        if (進み.終わった()) {
             throw new 登録済み("この工程の完了は、すでに登録されています");
         }
         if (進み == 工程の進み.前工程未完了) {
@@ -83,10 +124,17 @@ public record 工程実績一覧(List<工程実績> 値) {
         }
     }
 
-    /** 少ないときは理由を聞く。理由を残せるようになるまで、受け付けない。 */
+    /** 予定より少ないときは理由が要り、少なくないときは理由を付けない。 */
     private static void 加工数を確かめる(int 期待数量, 完了の内容 内容) {
-        if (内容.加工数().値() < 期待数量) {
-            throw new 業務ルール違反("加工数が予定の " + 期待数量 + " 個より少ない登録は、まだできません");
+        int 数 = 内容.加工数().値();
+        if (数 == 0) {
+            throw new 業務ルール違反("0 個の完了は、まだ登録できません");
+        }
+        if (数 < 期待数量 && 内容.理由() == null) {
+            throw new 不足理由の確認待ち(期待数量, 期待数量 - 数);
+        }
+        if (数 >= 期待数量 && 内容.理由() != null) {
+            throw new 業務ルール違反("不足の理由は、加工数が予定より少ないときだけ選びます");
         }
     }
 }

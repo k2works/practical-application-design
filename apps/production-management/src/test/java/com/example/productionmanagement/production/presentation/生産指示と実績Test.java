@@ -230,7 +230,7 @@ class 生産指示と実績Test {
     @ParameterizedTest
     @CsvSource(textBlock = """
             '', 30, 加工数は、0〜999,999 の整数で入力してください
-            99, 30, 加工数が予定の 100 個より少ない登録は、まだできません
+            99, 30, 不足の理由を選んで登録してください
             100, '', 段取時間を入力してください
             100, 2000, 段取時間は、0〜1,440 分の整数で入力してください
             """)
@@ -424,6 +424,38 @@ class 生産指示と実績Test {
 
         assertThat(実績()).hasSize(1);
         assertThat(画面(実績の画面(2))).contains("<dd>101 個</dd>").doesNotContain("acceptOver");
+    }
+
+    @Test
+    void 着手を記録すると仕掛になり_二度目は断り_同じ要求の送り直しは受け流す() throws Exception {
+        String 要求 = UUID.randomUUID().toString();
+
+        着手する(要求).andExpect(redirectedUrl(指示の画面 + 初日));
+        着手する(要求).andExpect(redirectedUrl(指示の画面 + 初日));
+        着手する(UUID.randomUUID().toString()).andExpect(status().isConflict())
+                .andExpect(content().string(containsString("この工程の着手は、すでに記録されています")));
+
+        assertThat(画面(指示の画面 + 初日)).contains("仕掛");
+        assertThat(画面(実績の画面(1))).contains("name=\"quantity\"").doesNotContain("着手だけ記録する");
+        登録する(1, "100", "30").andExpect(status().is3xxRedirection());
+    }
+
+    @Test
+    void 理由を選んで少ない数を登録すると_一部完了と残りの数を示し_次の工程はその数を予定にする() throws Exception {
+        登録する(1, "90", "30").andExpect(status().isUnprocessableContent()).andExpect(content().string(allOf(
+                containsString("10 個少なくなっています"), containsString("name=\"reason\""))));
+
+        mvc.perform(post(実績の画面(1)).with(csrf()).param("request", UUID.randomUUID().toString())
+                .param("quantity", "90").param("setup", "30").param("worker", "WK-" + 目印)
+                .param("reason", "材料不足")).andExpect(status().is3xxRedirection());
+
+        assertThat(画面(指示の画面 + 初日)).contains("一部完了（残り 10 個）");
+        assertThat(画面(実績の画面(2))).contains("<dd>90 個</dd>");
+    }
+
+    private ResultActions 着手する(String 要求) throws Exception {
+        return mvc.perform(post(実績の画面(1) + "/start").with(csrf())
+                .param("request", 要求).param("worker", "WK-" + 目印));
     }
 
     private ResultActions 登録する(int 工順, String 数, String 段取) throws Exception {

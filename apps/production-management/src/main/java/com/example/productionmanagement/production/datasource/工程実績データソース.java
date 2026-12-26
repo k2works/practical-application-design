@@ -1,5 +1,9 @@
 package com.example.productionmanagement.production.datasource;
 
+import java.util.stream.Stream;
+import com.example.productionmanagement.production.domain.工程の記録;
+import com.example.productionmanagement.production.domain.不足理由;
+import com.example.productionmanagement.production.domain.工程の着手;
 import com.example.productionmanagement.master.domain.担当者コード;
 import com.example.productionmanagement.planning.domain.ロット番号;
 import com.example.productionmanagement.production.domain.加工数;
@@ -51,6 +55,15 @@ public class 工程実績データソース implements 工程実績リポジト�
     }
 
     @Override
+    public void 着手を登録する(工程の着手 着手) {
+        try {
+            mapper.着手を登録する(着手, 操作者.ログインID());
+        } catch (DuplicateKeyException 例外) {
+            throw (登録済み) 登録済み.違う内容().initCause(例外);
+        }
+    }
+
+    @Override
     public Optional<工程実績> 要求の実績(確定要求ID 要求) {
         return mapper.要求の実績(要求.値()).map(工程実績データソース::実績にする);
     }
@@ -60,14 +73,22 @@ public class 工程実績データソース implements 工程実績リポジト�
         if (ロット.isEmpty()) {
             return new 工程実績一覧(List.of());
         }
-        return new 工程実績一覧(mapper.完了の実績(ロット.stream().map(ロット番号::値).toList()).stream()
-                .map(工程実績データソース::実績にする).toList());
+        List<String> 番号 = ロット.stream().map(ロット番号::値).toList();
+        return new 工程実績一覧(Stream.<工程の記録>concat(
+                mapper.完了の実績(番号).stream().map(工程実績データソース::実績にする),
+                mapper.着手の実績(番号).stream().map(工程実績データソース::着手にする)).toList());
+    }
+
+    private static 工程の着手 着手にする(着手の行 行) {
+        return new 工程の着手(new 実績番号(行.実績番号()), new ロット番号(行.作業指示番号()), 行.工順(), 行.発生日時(),
+                new 担当者コード(行.担当者コード()), new 確定要求ID(UUID.fromString(行.確定要求ID())));
     }
 
     private static 工程実績 実績にする(実績の行 行) {
         段取時間 段取 = Optional.ofNullable(行.段取時間()).map(段取時間::new).orElse(null);
         return new 工程実績(new 実績番号(行.実績番号()), new ロット番号(行.作業指示番号()), 行.工順(), 行.発生日時(),
                 new 完了の内容(new 加工数(行.加工数()), 段取, new 担当者コード(行.担当者コード()),
-                        new 確定要求ID(UUID.fromString(行.確定要求ID()))));
+                        new 確定要求ID(UUID.fromString(行.確定要求ID())),
+                        Optional.ofNullable(行.不足理由()).map(不足理由::valueOf).orElse(null)));
     }
 }

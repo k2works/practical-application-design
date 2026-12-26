@@ -44,11 +44,23 @@
         <input id="setup" type="text" name="setup" inputmode="numeric" placeholder="段取がなければ 0"
                th:value="${input.setup}">
       </th:block>
+      <th:block th:if="${shortage}">
+        <label for="reason">不足の理由</label>
+        <select id="reason" name="reason">
+          <option value="">選んでください</option>
+          <option th:each="one : ${reasons}" th:value="${one.name()}" th:text="${one.name()}"
+                  th:selected="${one.name() == input.reason}"></option>
+        </select>
+      </th:block>
       <th:block th:replace="~{fragments/field :: worker('worker', '担当者', ${workers})}"></th:block>
       <label th:if="${over}" class="check">
         <input type="checkbox" name="acceptOver" value="true"> 超えた分を見込在庫にして登録する
       </label>
       <button type="submit">完了を登録する</button>
+      <button th:if="${work.status == '着手できる'}" type="submit" class="sub"
+              th:formaction="@{/production-lots/{lot}/results/{sequence}/start(lot=${work.lot},sequence=${work.sequence})}">
+        着手だけ記録する
+      </button>
     </form>
 
     <th:block th:if="${result}">

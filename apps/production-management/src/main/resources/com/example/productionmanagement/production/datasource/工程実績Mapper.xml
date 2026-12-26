@@ -6,31 +6,50 @@
   <insert id="完了を登録する">
     INSERT INTO "工程実績データ" (
       "実績番号", "作業指示番号", "工順", "実績連番", "実績区分", "加工数", "段取時間", "発生日時", "入力日時",
-      "担当者コード", "確定要求ID", "作成者", "更新者")
+      "担当者コード", "確定要求ID", "不足理由", "作成者", "更新者")
     VALUES (
       #{実績.番号.値}, #{実績.ロット.値}, #{実績.工順},
       (SELECT COALESCE(MAX("実績連番"), 0) + 1 FROM "工程実績データ"
        WHERE "作業指示番号" = #{実績.ロット.値} AND "工順" = #{実績.工順}),
       '完了', #{実績.内容.加工数.値}, #{実績.内容.段取時間.分,jdbcType=INTEGER}, #{実績.日時}, #{実績.日時},
       #{実績.内容.担当者.値}, #{実績.内容.要求.値,jdbcType=OTHER},
-      #{操作者}, #{操作者})
+      CAST(#{実績.内容.理由,jdbcType=VARCHAR} AS "不足理由"), #{操作者}, #{操作者})
+  </insert>
+
+  <insert id="着手を登録する">
+    INSERT INTO "工程実績データ" (
+      "実績番号", "作業指示番号", "工順", "実績連番", "実績区分", "発生日時", "入力日時",
+      "担当者コード", "確定要求ID", "作成者", "更新者")
+    VALUES (
+      #{着手.番号.値}, #{着手.ロット.値}, #{着手.工順},
+      (SELECT COALESCE(MAX("実績連番"), 0) + 1 FROM "工程実績データ"
+       WHERE "作業指示番号" = #{着手.ロット.値} AND "工順" = #{着手.工順}),
+      '着手', #{着手.日時}, #{着手.日時}, #{着手.担当者.値}, #{着手.要求.値,jdbcType=OTHER}, #{操作者}, #{操作者})
   </insert>
 
   <sql id="実績の列">
     "実績番号", "作業指示番号", "工順", "発生日時", CAST("加工数" AS INTEGER) AS "加工数", "段取時間",
-    "担当者コード", CAST("確定要求ID" AS VARCHAR) AS "確定要求ID"
+    "担当者コード", CAST("確定要求ID" AS VARCHAR) AS "確定要求ID", CAST("不足理由" AS VARCHAR) AS "不足理由"
   </sql>
 
   <select id="要求の実績" resultType="com.example.productionmanagement.production.datasource.実績の行">
     SELECT <include refid="実績の列"/>
     FROM "工程実績データ"
-    WHERE "確定要求ID" = #{要求,jdbcType=OTHER}
+    WHERE "実績区分" = '完了' AND "確定要求ID" = #{要求,jdbcType=OTHER}
   </select>
 
   <select id="完了の実績" resultType="com.example.productionmanagement.production.datasource.実績の行">
     SELECT <include refid="実績の列"/>
     FROM "工程実績データ"
     WHERE "実績区分" = '完了' AND "作業指示番号" IN
+      <foreach collection="番号" item="値" open="(" separator="," close=")">#{値}</foreach>
+    ORDER BY "ID"
+  </select>
+
+  <select id="着手の実績" resultType="com.example.productionmanagement.production.datasource.着手の行">
+    SELECT "実績番号", "作業指示番号", "工順", "発生日時", "担当者コード", CAST("確定要求ID" AS VARCHAR) AS "確定要求ID"
+    FROM "工程実績データ"
+    WHERE "実績区分" = '着手' AND "作業指示番号" IN
       <foreach collection="番号" item="値" open="(" separator="," close=")">#{値}</foreach>
     ORDER BY "ID"
   </select>

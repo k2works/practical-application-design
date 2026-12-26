@@ -1,5 +1,6 @@
 package com.example.productionmanagement.production.datasource;
 
+import com.example.productionmanagement.production.domain.工程の着手;
 import com.example.productionmanagement.production.domain.工程実績;
 import java.util.List;
 import java.util.Optional;
@@ -13,7 +14,11 @@ public interface 工程実績Mapper {
 
     void 完了を登録する(@Param("実績") 工程実績 実績, @Param("操作者") String 操作者);
 
+    void 着手を登録する(@Param("着手") 工程の着手 着手, @Param("操作者") String 操作者);
+
     Optional<実績の行> 要求の実績(@Param("要求") UUID 要求);
 
     List<実績の行> 完了の実績(@Param("番号") List<String> 番号);
+
+    List<着手の行> 着手の実績(@Param("番号") List<String> 番号);
 }

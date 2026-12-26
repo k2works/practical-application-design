@@ -7,5 +7,17 @@ import org.jmolecules.ddd.annotation.ValueObject;
 public enum 工程の進み {
     前工程未完了,
     着手できる,
-    完了
+    仕掛,
+    完了,
+    一部完了;
+
+    /** 完了の登録を受け付けられる。 */
+    public boolean 完了を登録できる() {
+        return this == 着手できる || this == 仕掛;
+    }
+
+    /** 完了が登録されている。 */
+    public boolean 終わった() {
+        return this == 完了 || this == 一部完了;
+    }
 }
