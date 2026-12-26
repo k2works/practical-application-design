@@ -43,3 +43,16 @@ run "暗号化していない接続を断る" {
     error_message = "DB への接続は TLS を必須にします"
   }
 }
+
+run "復元したDBに接続先を向けられる" {
+  command = apply
+
+  variables {
+    host_override = "restored.example.internal"
+  }
+
+  assert {
+    condition     = contains(aws_route53_record.database.records, "restored.example.internal")
+    error_message = "接続先の名前を、復元した DB に向けます"
+  }
+}

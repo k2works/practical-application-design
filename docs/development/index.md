@@ -34,6 +34,7 @@
 * [Bolt 27 ステップ計画](bolt_27_plan.md) - 遅れが影響する受注
 * [Bolt 28 ステップ計画](bolt_28_plan.md) - 棚卸
 * [Bolt 29 ステップ計画](bolt_29_plan.md) - 在庫と段取時間の推移
+* [Bolt 20 ステップ計画](bolt_20_plan.md) - 本番環境の準備（AWS には未作成）
 
 ## 補足
 

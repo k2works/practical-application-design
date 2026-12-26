@@ -52,3 +52,9 @@ variable "private_zone_name" {
   type        = string
   default     = "prodmgmt.internal"
 }
+
+variable "host_override" {
+  description = "接続先を、復元した DB に向けるときの接続先。空なら、このモジュールの DB"
+  type        = string
+  default     = null
+}

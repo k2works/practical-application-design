@@ -15,6 +15,18 @@ output "secret_names" {
   value       = { for key, secret in aws_secretsmanager_secret.this : key => secret.name }
 }
 
+output "load_balancer_arn_suffix" {
+  value = aws_lb.this.arn_suffix
+}
+
+output "target_group_arn_suffix" {
+  value = aws_lb_target_group.app.arn_suffix
+}
+
+output "certificate_arn" {
+  value = aws_acm_certificate.this.arn
+}
+
 output "task_families" {
   value = { for key, task in aws_ecs_task_definition.this : key => task.family }
 }

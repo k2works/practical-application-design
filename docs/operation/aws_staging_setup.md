@@ -8,7 +8,7 @@ sources:
   - id: architecture-infrastructure
     resource: /design/architecture_infrastructure.md
     title: "インフラストラクチャアーキテクチャ"
-generated: { by: claude-code/2.1.352, at: 2026-12-26T11:12:40Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-26T23:39:15Z }
 ---
 
 # AWS ステージング環境セットアップ手順書
@@ -47,7 +47,7 @@ generated: { by: claude-code/2.1.352, at: 2026-12-26T11:12:40Z }
 コードの検査は、AWS に接続せずにできます。
 
 ```powershell
-npx gulp infra:staging:check
+npx gulp infra:check
 ```
 
 決めた値を、2 つのファイルに書きます。どちらもコミットしません。

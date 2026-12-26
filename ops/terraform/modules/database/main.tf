@@ -69,5 +69,6 @@ resource "aws_route53_record" "database" {
   name    = "db.${var.private_zone_name}"
   type    = "CNAME"
   ttl     = 30
-  records = [aws_db_instance.this.address]
+  # 復元した DB へ切り替えるときは、その接続先を渡す（インフラ設計 8.6）
+  records = [coalesce(var.host_override, aws_db_instance.this.address)]
 }
