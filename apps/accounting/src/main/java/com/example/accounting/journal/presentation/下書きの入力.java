@@ -23,7 +23,7 @@ import java.util.stream.Stream;
 public record 下書きの入力(String requestId, String entryDate, String type, String description, List<明細の入力> lines) {
 
     private static final String 選べる区分 = "通常";
-    private static final Pattern 日付の形式 = Pattern.compile("[0-9]{4}-[0-9]{2}-[0-9]{2}");
+    private static final Pattern 日付の形式 = Pattern.compile("\\d{4}-\\d{2}-\\d{2}");
 
     public 下書きの入力 {
         lines = List.copyOf(Stream.ofNullable(lines).flatMap(List::stream)

@@ -19,7 +19,7 @@ class 税区分コードTest {
 
     @ParameterizedTest
     @NullAndEmptySource
-    @ValueSource(strings = {"8", "100", "1a"})
+    @ValueSource(strings = {"8", "100", "1a", "１２"})
     void ほかの形は断る(String 値) {
         assertThatThrownBy(() -> new 税区分コード(値))
                 .isInstanceOf(業務ルール違反.class).hasMessage("税区分を選んでください。");

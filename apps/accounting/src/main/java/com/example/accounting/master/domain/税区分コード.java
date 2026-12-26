@@ -11,7 +11,7 @@ import org.jmolecules.ddd.annotation.ValueObject;
 @ValueObject
 public record 税区分コード(String 値) {
 
-    private static final Pattern 形式 = Pattern.compile("[0-9]{2}");
+    private static final Pattern 形式 = Pattern.compile("\\d{2}");
 
     public 税区分コード {
         if (値 == null || !形式.matcher(値).matches()) {

@@ -10,7 +10,7 @@ import org.jmolecules.ddd.annotation.ValueObject;
 @ValueObject
 public record 勘定科目コード(String 値) {
 
-    private static final Pattern 形式 = Pattern.compile("[1-9][0-9]{4}");
+    private static final Pattern 形式 = Pattern.compile("[1-9]\\d{4}");
 
     public 勘定科目コード {
         if (値 == null || !形式.matcher(値).matches()) {
