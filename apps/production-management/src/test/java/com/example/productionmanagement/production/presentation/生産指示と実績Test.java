@@ -463,14 +463,25 @@ class 生産指示と実績Test {
         String 版 = jdbcTemplate.queryForObject("""
                 SELECT CAST("バージョン" AS VARCHAR) FROM "作業指示データ" WHERE "作業指示番号" = ?""", String.class, ロット);
 
-        mvc.perform(post("/production-lots/{番号}/remainder-cancel", ロット).with(csrf()).with(生産管理課)
-                .param("week", 初日.toString()).param("version", 版))
-                .andExpect(flash().attribute("message", ロット + " の残りを取り消しました。"));
+        残りを別のロットに分ける(版);
 
         assertThat(jdbcTemplate.queryForObject("""
                 SELECT CAST(CAST("作業指示数" AS INTEGER) AS VARCHAR) FROM "作業指示データ" WHERE "作業指示番号" = ?""",
                 String.class, ロット)).isEqualTo("90");
         assertThat(画面(指示の画面 + 初日)).doesNotContain("一部完了（残り");
+    }
+
+    private void 残りを別のロットに分ける(String 版) throws Exception {
+        var 生産管理課 = user("planner").roles("生産管理課");
+        mvc.perform(post("/production-lots/{番号}/remainder-split", ロット).with(csrf()).with(生産管理課)
+                .param("week", 初日.toString()).param("version", 版))
+                .andExpect(flash().attribute("message", containsString(ロット + " の残りを ")));
+        mvc.perform(post("/production-lots/{番号}/remainder-split", ロット).with(csrf()).with(生産管理課)
+                .param("week", 初日.toString()).param("version", 版))
+                .andExpect(flash().attribute("error", containsString("他の人が先に更新しました")));
+        assertThat(jdbcTemplate.queryForList("""
+                SELECT concat_ws(' ', CAST("作業指示数" AS INTEGER), "ステータス") FROM "作業指示データ"
+                WHERE "持越元作業指示番号" = ?""", String.class, ロット)).containsExactly("10 計画");
     }
 
     private ResultActions 着手する(String 要求) throws Exception {

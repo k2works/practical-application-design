@@ -112,6 +112,11 @@ public class 生産ロットデータソース implements 生産ロットリポ�
     }
 
     @Override
+    public void 持越元を記録する(ロット番号 分けた先, ロット番号 元) {
+        mapper.持越元を記録する(分けた先, 元);
+    }
+
+    @Override
     public 計画中の数一覧 受注明細ごとの計画中の数() {
         return new 計画中の数一覧(mapper.未完成ロットの対応().stream()
                 .collect(Collectors.toMap(対応の行::番号, 対応の行::対応数量, Integer::sum)));

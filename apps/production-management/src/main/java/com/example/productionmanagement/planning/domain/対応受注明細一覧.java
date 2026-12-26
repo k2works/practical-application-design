@@ -30,6 +30,22 @@ public record 対応受注明細一覧(List<対応受注明細> 値) {
     private record 収まる分(対応受注明細 元, int 数) {
     }
 
+    /** 別のロットに残した数を除く。残らない受注明細は外す。 */
+    public 対応受注明細一覧 差し引く(対応受注明細一覧 残した分) {
+        return new 対応受注明細一覧(値.stream()
+                .map(一つ -> new 残り(一つ.番号(), 一つ.対応数量() - 残した分.数(一つ.番号())))
+                .filter(残り -> 残り.数() > 0)
+                .map(残り -> new 対応受注明細(残り.番号(), 残り.数()))
+                .toList());
+    }
+
+    private int 数(受注明細番号 番号) {
+        return 値.stream().filter(一つ -> 一つ.番号().equals(番号)).mapToInt(対応受注明細::対応数量).sum();
+    }
+
+    private record 残り(受注明細番号 番号, int 数) {
+    }
+
     public int 合計() {
         return 値.stream().mapToInt(対応受注明細::対応数量).sum();
     }
