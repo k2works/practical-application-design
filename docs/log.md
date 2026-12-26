@@ -3,6 +3,7 @@
 ## 2026-12-26
 * **Update**: [iteration_plan-28](/development/iteration_plan-28.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [iteration_plan-28](/development/iteration_plan-28.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [iteration_plan-28](/development/iteration_plan-28.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [bolt_108-1-1_plan](/development/bolt_108-1-1_plan.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [release_plan_phase2](/development/release_plan_phase2.md) を更新（claude-code/claude-sonnet-5-5）
 * **Verification**: [iteration_plan-27](/development/iteration_plan-27.md) を human:k2works が検証
