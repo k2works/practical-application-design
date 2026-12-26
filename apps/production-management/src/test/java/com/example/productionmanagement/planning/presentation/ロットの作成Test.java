@@ -118,6 +118,17 @@ class ロットの作成Test {
     }
 
     @Test
+    void 標準工程で決めた順番の工程になり_後から変えても変わらない() throws Exception {
+        標準工程を設定する("1", "2", "1");
+        ロットを作る(受注, "1");
+        標準工程を設定する("2", "1", "2");
+
+        assertThat(jdbcTemplate.queryForList("""
+                SELECT "工程コード" FROM "作業指示明細データ" WHERE "作業指示番号" = ? ORDER BY "工順\"""",
+                String.class, ロット番号().getFirst())).containsExactly("FINISH", "PRESS");
+    }
+
+    @Test
     void 作ったロットは計画の状態で_三つの工程と受注明細への対応を持つ() throws Exception {
         ロットを作る(受注, "1");
 
@@ -240,6 +251,12 @@ class ロットの作成Test {
 
     private ResultActions ロットを作る(String 番号, String 行) throws Exception {
         return mvc.perform(post("/production-lots").with(csrf()).param("order", 番号).param("line", 行));
+    }
+
+    private void 標準工程を設定する(String 版, String プレスの順番, String 仕上の順番) throws Exception {
+        mvc.perform(post("/masters/products/{code}/routing", 製品).with(csrf()).param("version", 版)
+                        .param("process", "PRESS", "FINISH").param("order", プレスの順番, 仕上の順番))
+                .andExpect(redirectedUrl("/masters/products"));
     }
 
     private String 製品を登録する(製品区分 区分) {

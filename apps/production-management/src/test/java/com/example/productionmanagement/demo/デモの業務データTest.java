@@ -45,7 +45,7 @@ class デモの業務データTest {
             assertThat(件数(表, "\"ステータス\"", "作業指示データ")).isEqualTo(Map.of(
                     "計画", 2L, "指示済", 3L, "仕掛", 2L, "仕上完了", 2L, "検査済", 6L));
             assertThat(件数(表, "\"ステータス\"", "受注明細データ")).isEqualTo(Map.of(
-                    "受注済", 5L, "計画済", 9L, "引当済", 2L, "出荷指示済", 1L, "納品済", 3L));
+                    "受注済", 6L, "計画済", 9L, "引当済", 2L, "出荷指示済", 1L, "納品済", 3L));
             assertThat(今日の未完了の工程(表, 今日)).containsExactlyInAnyOrder("PRESS", "PRESS", "ASM", "FINISH");
             assertThat(矛盾(表, 今日)).isEmpty();
         }

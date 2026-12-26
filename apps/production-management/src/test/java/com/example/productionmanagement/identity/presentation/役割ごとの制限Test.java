@@ -75,6 +75,8 @@ class 役割ごとの制限Test {
             Map.entry("GET /masters/products/new", "生産管理課 管理者"),
             Map.entry("POST /masters/products", "生産管理課 管理者"),
             Map.entry("GET /masters/products/{code}/edit", "生産管理課 管理者"),
+            Map.entry("GET /masters/products/{code}/routing", "生産管理課 管理者"),
+            Map.entry("POST /masters/products/{code}/routing", "生産管理課 管理者"),
             Map.entry("POST /masters/products/{code}", "生産管理課 管理者"),
             Map.entry("POST /masters/products/{code}/stop", "生産管理課 管理者"),
             Map.entry("POST /masters/products/{code}/resume", "生産管理課 管理者"),

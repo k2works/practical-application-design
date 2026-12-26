@@ -25,7 +25,8 @@ record 画面ごとの操作(HttpMethod 方式, 操作 許す操作, List<String
             開く(操作.納品実績の登録, "/deliveries", "/deliveries/*"),
             送る(操作.納品実績の登録, "/deliveries/*"),
             開く(操作.製品の参照, "/masters/products"),
-            開く(操作.製品の登録, "/masters/products/new", "/masters/products/*/edit"),
+            開く(操作.製品の登録, "/masters/products/new", "/masters/products/*/edit",
+                    "/masters/products/*/routing"),
             送る(操作.製品の登録, "/masters/products", "/masters/products/*", "/masters/products/*/*"),
             開く(操作.利用者の管理, "/users", "/users/new", "/users/*/edit"),
             送る(操作.利用者の管理, "/users", "/users/*", "/users/*/*"));

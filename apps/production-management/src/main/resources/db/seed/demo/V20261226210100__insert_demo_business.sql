@@ -70,6 +70,9 @@ INSERT INTO scenario VALUES
     (19, 9, 2, 'CUS-001', 'PROD-0003', 450, pg_temp.day(-2), pg_temp.week_day(30), '受注済',
         NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
     (20, 10, 1, 'CUS-002', 'PROD-0002', 90, pg_temp.day(-1), pg_temp.week_day(31), '受注済',
+        NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+    -- 板金加工製品。受注だけを扱い、ロットは作らない。
+    (21, 10, 2, 'CUS-002', 'PROD-0008', 4, pg_temp.day(-1), pg_temp.week_day(35), '受注済',
         NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
 
 -- 番号は、画面から登録したときと同じ形にする。

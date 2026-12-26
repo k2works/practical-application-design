@@ -38,6 +38,7 @@ class DatabasePermissionTest {
             Map.entry("設備マスタ", "[no-delete]"),
             Map.entry("金型マスタ", "[no-delete]"),
             Map.entry("工程表", ""),
+            Map.entry("工程表設備", ""),
             Map.entry("作業指示データ", "[no-delete]"),
             Map.entry("作業指示明細データ", "[no-delete]"),
             Map.entry("生産計画データ", "[append-only]"),

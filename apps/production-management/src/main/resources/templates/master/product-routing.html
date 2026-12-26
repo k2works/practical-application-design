@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>標準工程の設定 - C 社 生産管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <header>
+    <a th:href="@{/}">ホーム</a>
+    <form th:action="@{/logout}" method="post">
+      <button type="submit">ログアウト</button>
+    </form>
+  </header>
+  <main>
+    <h1>標準工程の設定</h1>
+    <p th:if="${error}" role="alert" th:text="${error}"></p>
+    <p th:text="|${product.code} ${product.name}（${product.category}）|"></p>
+    <p th:if="${#lists.isEmpty(steps)}">この製品区分には、標準工程を設定できません。受注、在庫、出荷だけを扱います。</p>
+    <form th:unless="${#lists.isEmpty(steps)}" th:action="@{/masters/products/{code}/routing(code=${product.code})}" method="post">
+      <input type="hidden" name="version" th:value="${version}">
+      <p>順番を空にした工程は使いません。変えた内容は、これから作るロットに使います。作ってあるロットの工程は変わりません。</p>
+      <table aria-label="標準工程">
+        <thead>
+          <tr>
+            <th scope="col">工程</th>
+            <th scope="col">順番</th>
+            <th scope="col">設備の候補</th>
+            <th scope="col">1 日の加工数</th>
+            <th scope="col">使用金型</th>
+            <th scope="col">標準段取時間（分）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="step : ${steps}">
+            <th scope="row"><span th:text="${step.name}"></span><input type="hidden" name="process" th:value="${step.code}"></th>
+            <td><input type="text" name="order" inputmode="numeric" size="3" th:value="${step.order}"
+                       th:attr="aria-label=|${step.name}の順番|"></td>
+            <td>
+              <span th:if="${#lists.isEmpty(step.machines)}">設備が未登録です</span>
+              <label class="check" th:each="machine : ${step.machines}">
+                <input type="checkbox" name="machine" th:value="${machine.code}" th:checked="${machine.selected}">
+                <span th:text="|${machine.code} ${machine.name}|"></span>
+              </label>
+            </td>
+            <td><input type="text" name="capacity" inputmode="numeric" size="7" th:value="${step.capacity}"
+                       th:attr="aria-label=|${step.name}の 1 日の加工数|"></td>
+            <td>
+              <select th:if="${step.hasSetup}" name="mold" th:attr="aria-label=|${step.name}の使用金型|">
+                <option value="">未設定</option>
+                <option th:each="mold : ${molds}" th:value="${mold.コード().値()}"
+                        th:text="|${mold.コード().値()} ${mold.名称()}|"
+                        th:selected="${mold.コード().値() == step.mold}"></option>
+              </select>
+              <input th:unless="${step.hasSetup}" type="hidden" name="mold" value="">
+            </td>
+            <td>
+              <input th:if="${step.hasSetup}" type="text" name="setup" inputmode="numeric" size="5" th:value="${step.setup}"
+                     th:attr="aria-label=|${step.name}の標準段取時間|">
+              <input th:unless="${step.hasSetup}" type="hidden" name="setup" value="">
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <button type="submit">標準工程を保存する</button>
+    </form>
+    <p><a th:href="@{/masters/products/{code}/edit(code=${product.code})}">製品の変更へ戻る</a></p>
+  </main>
+</body>
+</html>

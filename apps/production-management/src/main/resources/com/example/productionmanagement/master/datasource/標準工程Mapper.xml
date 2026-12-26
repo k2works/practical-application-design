@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.productionmanagement.master.datasource.標準工程Mapper">
+
+  <select id="工程" resultType="com.example.productionmanagement.master.datasource.工程表の行">
+    SELECT "工程コード", CAST("基準加工数" AS INTEGER) AS "基準加工数", CAST("段取時間" AS INTEGER) AS "段取時間", "金型コード"
+    FROM "工程表" WHERE "品目コード" = #{製品コード.値} ORDER BY "工順"
+  </select>
+
+  <select id="設備候補" resultType="com.example.productionmanagement.master.datasource.設備候補の行">
+    SELECT p."工程コード", m."設備コード"
+    FROM "工程表設備" m JOIN "工程表" p ON p."品目コード" = m."品目コード" AND p."工順" = m."工順"
+    WHERE m."品目コード" = #{製品コード.値} ORDER BY m."設備コード"
+  </select>
+
+  <select id="すべての金型" resultType="com.example.productionmanagement.master.datasource.金型の行">
+    SELECT "金型コード", "金型名" FROM "金型マスタ" ORDER BY "金型コード"
+  </select>
+
+  <update id="製品の版を進める">
+    UPDATE "品目マスタ"
+    SET "バージョン" = "バージョン" + 1,
+        "更新日時" = CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo', "更新者" = #{操作者}
+    WHERE "品目コード" = #{製品コード.値} AND "バージョン" = #{版}
+  </update>
+
+  <select id="操作者を渡す" resultType="string" flushCache="true">
+    SELECT set_config('prodmgmt.operator', #{操作者}, TRUE)
+  </select>
+
+  <delete id="設備候補を除く">
+    DELETE FROM "工程表設備" WHERE "品目コード" = #{製品コード.値}
+  </delete>
+
+  <delete id="工程を除く">
+    DELETE FROM "工程表" WHERE "品目コード" = #{製品コード.値}
+  </delete>
+
+  <insert id="工程を登録する">
+    INSERT INTO "工程表" ("品目コード", "工順", "工程コード", "基準加工数", "段取時間", "金型コード", "作成者", "更新者")
+    VALUES (#{工程.製品コード.値}, #{工程.工順}, #{工程.基準.工程.値}, #{工程.基準.基準日程.加工数,jdbcType=INTEGER},
+            #{工程.基準.段取.標準時間.分,jdbcType=INTEGER}, #{工程.基準.段取.使用金型.値,jdbcType=VARCHAR},
+            #{工程.操作者}, #{工程.操作者})
+  </insert>
+
+  <insert id="設備候補を登録する">
+    INSERT INTO "工程表設備" ("品目コード", "工順", "設備コード", "作成者", "更新者")
+    VALUES (#{工程.製品コード.値}, #{工程.工順}, #{設備コード.値}, #{工程.操作者}, #{工程.操作者})
+  </insert>
+</mapper>

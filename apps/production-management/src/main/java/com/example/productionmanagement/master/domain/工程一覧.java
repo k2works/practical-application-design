@@ -12,10 +12,13 @@ public record 工程一覧(List<工程> 値) {
     }
 
     public String 名称(工程コード コード) {
+        return 選ぶ(コード).名称();
+    }
+
+    public 工程 選ぶ(工程コード コード) {
         return 値.stream()
                 .filter(工程 -> 工程.コード().equals(コード))
                 .findFirst()
-                .orElseThrow(() -> new IllegalStateException("工程マスタにない工程です: " + コード.値()))
-                .名称();
+                .orElseThrow(() -> new IllegalStateException("工程マスタにない工程です: " + コード.値()));
     }
 }

@@ -58,6 +58,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 class デモの操作Test {
 
+    private static final String 板金加工製品 = "PROD-0008";
+
     @Autowired
     private MockMvc mvc;
 
@@ -80,11 +82,13 @@ class デモの操作Test {
     @Test
     @WithMockUser(username = "admin")
     void 不足している受注から_続きの番号でロットを作れる(@Autowired 受注残の照会 照会, @Autowired ロットの作成 作成) {
-        assertThat(不足数(照会)).containsExactlyInAnyOrder(280L, 90L, 450L, 80L, 50L);
+        assertThat(不足数(照会)).containsExactlyInAnyOrder(280L, 90L, 450L, 80L, 50L, 4L);
 
-        照会.受注残().計画していない明細().値().forEach(明細 -> assertThat(作成.作る(明細.番号())).isNotNull());
+        照会.受注残().計画していない明細().値().stream()
+                .filter(明細 -> !板金加工製品.equals(明細.製品コード().値()))
+                .forEach(明細 -> assertThat(作成.作る(明細.番号())).isNotNull());
 
-        assertThat(不足数(照会)).isEmpty();
+        assertThat(不足数(照会)).as("板金加工製品は、ロットを作らない").containsExactly(4L);
     }
 
     @Test

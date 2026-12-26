@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-26
+* **Creation**: [Bolt 3-2 ステップ計画](/development/bolt_3-2_plan.md)（標準工程、使用金型、基準日程）を作成した（claude-code/2.1.352）
 * **Creation**: [Bolt 3-1 ステップ計画](/development/bolt_3-1_plan.md)（製品の変更と無効化）を作成した（claude-code/2.1.352）
 * **Creation**: [Bolt 19-2 ステップ計画](/development/bolt_19-2_plan.md)（コンテナと移行用タスク）を作成した（claude-code/2.1.352）
 * **Creation**: [Bolt 19-1 ステップ計画](/development/bolt_19-1_plan.md)（ステージングの Terraform）を作成した（claude-code/2.1.352）
