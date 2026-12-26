@@ -1689,3 +1689,12 @@ SELECT r.品目コード,
 - 参照資料：『実践データベース設計』第 4 部（[第 22 章](../article/practical-database-design/part4/chapter22.md)、[第 23 章](../article/practical-database-design/part4/chapter23.md)、[第 24 章](../article/practical-database-design/part4/chapter24.md)、[第 27 章](../article/practical-database-design/part4/chapter27.md)、[第 28 章](../article/practical-database-design/part4/chapter28.md)、[第 29 章](../article/practical-database-design/part4/chapter29.md)、[第 31 章](../article/practical-database-design/part4/chapter31.md)）。共通処理は[第 2 部第 11 章](../article/practical-database-design/part2/chapter11.md)
 - [データモデル設計ガイド](../reference/データモデル設計ガイド.md)
 - [オブジェクト指向開発ガイド](../reference/オブジェクト指向開発ガイド.md)
+
+## IT3 の実装で変えた点
+
+| 項目 | 実装 | 理由 | Bolt |
+| :--- | :--- | :--- | :--- |
+| 計画差分データ | 表を作らず、版どうしを比べて求める。数量だけの変更は「数量変更」として示す | 確定した版は書き換えないので、毎回同じ結果になる | [24](../development/bolt_24_plan.md) |
+| 棚卸データの場所コード、在庫調整データの場所コード・調整担当者コード・理由コード | 持たない。担当者は作成者（ログイン ID）、理由は文字列 | 倉庫は 1 か所 | [28](../development/bolt_28_plan.md) |
+| 棚卸差異の割り付け（未決事項 10） | 増える分は最も新しいロット。減る分は古いロットの未引当から引き、足りなければ引当済みから引く | 引当をできるだけ残すため | [28](../development/bolt_28_plan.md) |
+| 棚卸明細データの権限 | 削除しない表（`[no-delete]`） | 数えた記録を消さないため | [28](../development/bolt_28_plan.md) |
