@@ -34,7 +34,7 @@ public final class 受信の署名検査 {
             Instant 送信時刻 = Instant.ofEpochSecond(Long.parseLong(時刻));
             return Duration.between(送信時刻, 今).abs().compareTo(許すずれ) <= 0
                     && MessageDigest.isEqual(署名を作る(時刻, 本文), HexFormat.of().parseHex(署名));
-        } catch (IllegalArgumentException | DateTimeException 壊れたヘッダ) {
+        } catch (IllegalArgumentException | DateTimeException _) {
             return false;
         }
     }

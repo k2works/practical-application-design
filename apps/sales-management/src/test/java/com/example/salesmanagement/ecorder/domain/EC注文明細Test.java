@@ -13,7 +13,8 @@ class EC注文明細Test {
     void 注文番号と商品コードは_空を断り_上限を超えたら断る() {
         assertThatThrownBy(() -> new EC注文番号(" "))
                 .isInstanceOf(業務ルール違反.class).hasMessageContaining("EC 注文番号がありません");
-        assertThatThrownBy(() -> new EC注文番号("N".repeat(65)))
+        String 長すぎる = "N".repeat(65);
+        assertThatThrownBy(() -> new EC注文番号(長すぎる))
                 .isInstanceOf(業務ルール違反.class).hasMessageContaining("64 文字まで");
         assertThat(new EC注文番号("N".repeat(64)).値()).hasSize(64);
         assertThatThrownBy(() -> new EC商品コード(""))

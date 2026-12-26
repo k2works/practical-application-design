@@ -3,7 +3,6 @@ package com.example.salesmanagement.ecorder.domain;
 import com.example.salesmanagement.customer.domain.電話番号;
 import com.example.salesmanagement.shared.業務ルール違反;
 import java.util.Optional;
-import java.util.regex.Pattern;
 import org.jmolecules.ddd.annotation.ValueObject;
 
 /**
@@ -13,7 +12,6 @@ import org.jmolecules.ddd.annotation.ValueObject;
 @ValueObject
 public record EC顧客(String 氏名, String メール, 電話番号 電話, boolean 案内の同意) {
 
-    private static final Pattern メールの形 = Pattern.compile("[^@\\s]+@[^@\\s]+\\.[^@\\s]+");
     private static final int 氏名の上限 = 100;
     private static final int メールの上限 = 254;
 
@@ -26,9 +24,19 @@ public record EC顧客(String 氏名, String メール, 電話番号 電話, boo
             throw new 業務ルール違反("氏名は、" + 氏名の上限 + " 文字までです");
         }
         メール = メール == null ? "" : メール.strip();
-        if (メール.length() > メールの上限 || !メールの形.matcher(メール).matches()) {
+        if (メール.length() > メールの上限 || !メールの形か(メール)) {
             throw new 業務ルール違反("メールアドレスの形で入力してください");
         }
+    }
+
+    /** 空白の無い「名前@ドメイン」で、ドメインは、空でない部分を「.」でつないだもの（正規表現は使わない）。 */
+    private static boolean メールの形か(String メール) {
+        int 位置 = メール.indexOf('@');
+        if (位置 <= 0 || 位置 != メール.lastIndexOf('@') || メール.chars().anyMatch(Character::isWhitespace)) {
+            return false;
+        }
+        String[] 部分 = メール.substring(位置 + 1).split("\\.", -1);
+        return 部分.length >= 2 && java.util.Arrays.stream(部分).noneMatch(String::isEmpty);
     }
 
     public static EC顧客 作る(String 氏名, String メール, String 電話, boolean 案内の同意) {

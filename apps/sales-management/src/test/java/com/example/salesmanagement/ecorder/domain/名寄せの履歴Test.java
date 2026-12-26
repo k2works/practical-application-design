@@ -47,7 +47,9 @@ class 名寄せの履歴Test {
 
     @Test
     void 統合していない注文は_解除できない() {
-        assertThatThrownBy(() -> new 名寄せの履歴(List.of()).解除する(注文))
+        名寄せの履歴 空 = new 名寄せの履歴(List.of());
+
+        assertThatThrownBy(() -> 空.解除する(注文))
                 .isInstanceOf(業務ルール違反.class).hasMessageContaining("統合していません");
     }
 

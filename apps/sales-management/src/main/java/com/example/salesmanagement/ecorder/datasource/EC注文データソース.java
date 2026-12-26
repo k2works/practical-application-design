@@ -10,6 +10,7 @@ import com.example.salesmanagement.ecorder.domain.EC注文の要約の一覧;
 import com.example.salesmanagement.ecorder.domain.EC注文リポジトリ;
 import com.example.salesmanagement.ecorder.domain.EC注文明細;
 import com.example.salesmanagement.ecorder.domain.EC注文番号;
+import com.example.salesmanagement.customer.domain.電話番号;
 import com.example.salesmanagement.ecorder.domain.EC顧客;
 import com.example.salesmanagement.ecorder.domain.保留の注文の番号;
 import com.example.salesmanagement.shared.排他の空間;
@@ -51,7 +52,7 @@ public class EC注文データソース implements EC注文リポジトリ {
         }
         EC顧客 顧客 = 内容.顧客();
         mapper.顧客を追記する(番号, new EC注文の行(番号, 内容.注文日時(), 内容.配送先(), 顧客.氏名(), 顧客.メール(),
-                顧客.電話番号().map(電話 -> 電話.値()).orElse(null), 顧客.案内の同意(), 注文.状態().name()), 操作者.ログインID());
+                顧客.電話番号().map(電話番号::値).orElse(null), 顧客.案内の同意(), 注文.状態().name()), 操作者.ログインID());
         List<EC注文明細> 明細 = 内容.明細().明細().toList();
         IntStream.range(0, 明細.size()).forEach(i -> mapper.明細を追記する(番号, i + 1,
                 new EC明細の行(明細.get(i).商品().値(), 明細.get(i).数量(), 明細.get(i).金額().円()), 操作者.ログインID()));

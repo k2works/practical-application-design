@@ -57,7 +57,9 @@ class EC注文Test {
         EC注文 保留 = 取り込む(対応("SKU-A", "P-001"));
         EC商品対応の一覧 まだ足りない = 対応("SKU-A", "P-001");
 
-        assertThatThrownBy(() -> assertThat(保留.対応を適用する(まだ足りない)).isNotNull())
+        assertThatThrownBy(() -> {
+            var _ = 保留.対応を適用する(まだ足りない);
+        })
                 .isInstanceOf(業務ルール違反.class).hasMessageContaining("対応表に無い商品");
         assertThat(保留.状態()).isEqualTo(EC注文の状態.保留);
         assertThat(保留.対応を適用する(対応("SKU-A", "P-001", "SKU-B", "P-002")).状態()).isEqualTo(EC注文の状態.取込済);

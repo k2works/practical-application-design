@@ -52,7 +52,7 @@ public class EC受信口 {
     }
 
     @PostMapping(value = "/orders", consumes = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> 注文を受ける(
+    public ResponseEntity<Object> 注文を受ける(
             @RequestBody String 本文,
             @RequestHeader(name = "X-EC-Timestamp", required = false) String 時刻,
             @RequestHeader(name = "X-EC-Signature", required = false) String 署名) {
@@ -60,21 +60,21 @@ public class EC受信口 {
     }
 
     @PostMapping(value = "/order-cancellations", consumes = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> キャンセルを受ける(
+    public ResponseEntity<Object> キャンセルを受ける(
             @RequestBody String 本文,
             @RequestHeader(name = "X-EC-Timestamp", required = false) String 時刻,
             @RequestHeader(name = "X-EC-Signature", required = false) String 署名) {
         return 署名を確かめて(本文, 時刻, 署名, () -> キャンセルする(本文));
     }
 
-    private ResponseEntity<?> 署名を確かめて(String 本文, String 時刻, String 署名, Supplier<ResponseEntity<?>> 処理) {
+    private ResponseEntity<Object> 署名を確かめて(String 本文, String 時刻, String 署名, Supplier<ResponseEntity<Object>> 処理) {
         if (!署名検査.正しいか(本文, 時刻, 署名, 時計.instant())) {
             LOG.warn("EC の受信を断った: 署名が正しくない");
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
         try {
             return 処理.get();
-        } catch (JacksonException 形の誤り) {
+        } catch (JacksonException _) {
             LOG.warn("EC の受信を断った: 本文の形が正しくない");
             return 誤り("注文の形が正しくありません");
         } catch (業務ルール違反 内容の誤り) {
@@ -90,7 +90,7 @@ public class EC受信口 {
         return 受信の操作者として(() -> 取込.取り込む(番号, 内容));
     }
 
-    private ResponseEntity<?> キャンセルする(String 本文) {
+    private ResponseEntity<Object> キャンセルする(String 本文) {
         受信したキャンセル 受信 = JsonMapper.shared().readValue(本文, 受信したキャンセル.class);
         EC注文番号 番号 = new EC注文番号(受信.orderNumber());
         キャンセルの結果 結果 = 受信の操作者として(() -> キャンセル.取り消す(番号));
@@ -111,7 +111,7 @@ public class EC受信口 {
         }
     }
 
-    private static ResponseEntity<ProblemDetail> 誤り(String 理由) {
+    private static ResponseEntity<Object> 誤り(String 理由) {
         return ResponseEntity.badRequest().body(ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, 理由));
     }
 }
