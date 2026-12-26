@@ -1,7 +1,10 @@
 package com.example.productionmanagement.planning.domain;
 
 import com.example.productionmanagement.master.domain.工程コード;
+import com.example.productionmanagement.master.domain.工程一覧;
 import com.example.productionmanagement.master.domain.標準工程;
+import com.example.productionmanagement.master.domain.設備一覧;
+import com.example.productionmanagement.shared.業務ルール違反;
 import java.util.List;
 import java.util.stream.IntStream;
 import org.jmolecules.ddd.annotation.ValueObject;
@@ -18,7 +21,46 @@ public record ロット工程一覧(List<ロット工程> 値) {
     static ロット工程一覧 作る(標準工程 標準工程) {
         List<工程コード> 並び = 標準工程.値();
         return new ロット工程一覧(IntStream.range(0, 並び.size())
-                .mapToObj(位置 -> new ロット工程(位置 + 1, 並び.get(位置)))
+                .mapToObj(位置 -> new ロット工程(位置 + 1, 並び.get(位置), 工程の予定.未定))
                 .toList());
+    }
+
+    ロット工程一覧 予定する(ロットの予定 予定, 工程一覧 工程, 設備一覧 設備) {
+        ロット工程一覧 予定した工程 = new ロット工程一覧(値.stream()
+                .map(一工程 -> new ロット工程(一工程.工順(), 一工程.工程コード(), 予定.工順の(一工程.工順())))
+                .toList());
+        予定した工程.設備が工程に合うことを確かめる(工程, 設備);
+        予定した工程.順番どおりであることを確かめる(工程);
+        return 予定した工程;
+    }
+
+    public boolean 予定がそろっている() {
+        return 値.stream().allMatch(一工程 -> 一工程.予定().そろっている());
+    }
+
+    boolean 週に入る(対象週 週) {
+        return 値.stream().anyMatch(一工程 -> 一工程.予定().週に入る(週));
+    }
+
+    private void 設備が工程に合うことを確かめる(工程一覧 工程, 設備一覧 設備) {
+        値.stream()
+                .filter(一工程 -> 一工程.予定().設備() != null)
+                .filter(一工程 -> !設備.工程の設備(一工程.工程コード()).含む(一工程.予定().設備()))
+                .findFirst()
+                .ifPresent(一工程 -> {
+                    throw new 業務ルール違反(工程.名称(一工程.工程コード()) + "の設備を選び直してください");
+                });
+    }
+
+    /** 予定日の決まった工程を隣どうしで比べる。間に未定の工程があっても、前後の順番は守る。 */
+    private void 順番どおりであることを確かめる(工程一覧 工程) {
+        List<ロット工程> 決まった工程 = 値.stream().filter(一工程 -> 一工程.予定().予定日() != null).toList();
+        IntStream.range(1, 決まった工程.size())
+                .filter(位置 -> 決まった工程.get(位置).予定().予定日().isBefore(決まった工程.get(位置 - 1).予定().予定日()))
+                .findFirst()
+                .ifPresent(位置 -> {
+                    throw new 業務ルール違反(工程.名称(決まった工程.get(位置).工程コード()) + "の予定日は、"
+                            + 工程.名称(決まった工程.get(位置 - 1).工程コード()) + "の予定日より前にできません");
+                });
     }
 }

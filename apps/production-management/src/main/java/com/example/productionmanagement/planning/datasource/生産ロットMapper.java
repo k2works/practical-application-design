@@ -1,8 +1,9 @@
 package com.example.productionmanagement.planning.datasource;
 
-import com.example.productionmanagement.master.domain.工程;
 import com.example.productionmanagement.planning.domain.ロット工程;
 import com.example.productionmanagement.planning.domain.ロット番号;
+import com.example.productionmanagement.planning.domain.対象週;
+import com.example.productionmanagement.planning.domain.工程の予定;
 import com.example.productionmanagement.planning.domain.生産ロット;
 import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
@@ -19,4 +20,20 @@ public interface 生産ロットMapper {
     void 対応を登録する(@Param("ロット") 生産ロット ロット, @Param("操作者") String 操作者);
 
     List<対応数量の行> 未完成ロットの対応数量();
+
+    List<ロットの行> 週のロット(@Param("週") 対象週 週);
+
+    List<ロットの行> 予定のないロット();
+
+    List<ロットの行> 番号のロット(@Param("番号") List<String> 番号);
+
+    List<String> 週のロットを押さえる(@Param("週") 対象週 週);
+
+    List<String> ロットを押さえる(@Param("番号") String 番号);
+
+    int 最後の段取順(@Param("番号") String 番号, @Param("予定") 工程の予定 予定);
+
+    void 工程の予定を保存する(@Param("番号") ロット番号 番号, @Param("工程") ロット工程 工程, @Param("操作者") String 操作者);
+
+    void 状態を保存する(@Param("ロット") 生産ロット ロット, @Param("操作者") String 操作者);
 }

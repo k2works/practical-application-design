@@ -25,6 +25,8 @@ public class 受注Steps {
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
+    private String 受注番号;
+
     /** 顧客の登録の画面は Bolt 4 で作る。それまでは、DB に直接用意する。 */
     @前提("「{}」{int} 個の月次依頼を受注として登録している")
     public void 月次依頼を受注として登録している(String 製品名, int 数量) throws IOException, InterruptedException {
@@ -38,7 +40,15 @@ public class 受注Steps {
                 "quantity", String.valueOf(数量),
                 "deliveryDate", 納品指定日));
 
-        assertThat(応答.body()).containsPattern("SO-\\d{6}-\\d{4,} を登録しました").contains(製品名, 数量 + " 個");
+        Matcher 登録 = Pattern.compile("(SO-\\d{6}-\\d{4,}) を登録しました").matcher(応答.body());
+        assertThat(登録.find()).as("受注番号が付く").isTrue();
+        assertThat(応答.body()).contains(製品名, 数量 + " 個");
+        受注番号 = 登録.group(1);
+    }
+
+    /** このシナリオで登録した受注。ほかのステップから使う。 */
+    String 登録した受注番号() {
+        return 受注番号;
     }
 
     private static String 選択肢のコード(String 本文, String 名前) {

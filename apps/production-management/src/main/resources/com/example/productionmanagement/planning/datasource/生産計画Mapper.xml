@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.productionmanagement.planning.datasource.生産計画Mapper">
+
+  <select id="週の版" resultType="com.example.productionmanagement.planning.datasource.版の行">
+    SELECT p."版番号", p."確定日時", p."作成者", v."作業指示番号", d."工順",
+           CAST(v."作業指示数" AS INTEGER) AS "作業指示数", v."予定日", v."設備コード", v."段取順"
+    FROM "生産計画データ" p
+    JOIN "計画版明細データ" v ON v."計画ID" = p."ID"
+    JOIN "作業指示明細データ" d ON d."ID" = v."作業指示明細ID"
+    WHERE p."対象週開始日" = #{開始日}
+    ORDER BY p."版番号", v."作業指示番号", d."工順"
+  </select>
+
+  <insert id="版を登録する">
+    INSERT INTO "生産計画データ" ("対象週開始日", "版番号", "確定日時", "作成者", "更新者")
+    VALUES (#{版.番号.週.開始日}, #{版.番号.番号}, #{版.確定日時}, #{版.確定者}, #{版.確定者})
+  </insert>
+
+  <insert id="行を登録する">
+    INSERT INTO "計画版明細データ" (
+      "計画ID", "作業指示明細ID", "作業指示番号", "作業指示数", "予定日", "設備コード", "段取順", "作成者", "更新者")
+    SELECT p."ID", d."ID", d."作業指示番号", #{行.数量}, #{行.予定.予定日}, #{行.予定.設備.値}, #{行.予定.段取順},
+           #{操作者}, #{操作者}
+    FROM "生産計画データ" p, "作業指示明細データ" d
+    WHERE p."対象週開始日" = #{番号.週.開始日} AND p."版番号" = #{番号.番号}
+      AND d."作業指示番号" = #{行.ロット番号.値} AND d."工順" = #{行.工順}
+  </insert>
+</mapper>

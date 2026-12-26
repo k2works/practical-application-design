@@ -3,7 +3,7 @@ package com.example.productionmanagement.e2e;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 
 import com.example.productionmanagement.database.ProductionDatabase;
-import com.example.productionmanagement.database.顧客の用意;
+import com.example.productionmanagement.database.受注の用意;
 import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
@@ -44,7 +44,8 @@ class ロットの作成E2eTest {
 
     @Test
     void 不足している受注明細から_ロットを作る() {
-        String 製品 = 製品と受注を用意する();
+        String 製品 = "E2E-LOT";
+        受注の用意.製品と受注(jdbcTemplate, 製品, "ブラケット E", 納期);
         List<String> 画面の誤り = new ArrayList<>();
         try (Playwright playwright = Playwright.create();
                 Browser browser = playwright.chromium().launch();
@@ -67,27 +68,6 @@ class ロットの作成E2eTest {
             画面を残す(page, "production-lot");
         }
         Assertions.assertThat(画面の誤り).isEmpty();
-    }
-
-    private String 製品と受注を用意する() {
-        String 製品 = "E2E-LOT";
-        顧客の用意.月次依頼の顧客(jdbcTemplate, "E2E-LOT", "卸売企業", "卸売企業の倉庫");
-        jdbcTemplate.update("""
-                INSERT INTO "品目マスタ" ("品目コード", "品名", "品目区分", "製品区分", "材質", "単位コード", "作成者", "更新者")
-                VALUES (?, 'ブラケット E', '製品', 'プレス加工製品', 'アルミ', 'PCS', 'test', 'test')""", 製品);
-        jdbcTemplate.update("""
-                INSERT INTO "工程表" ("品目コード", "工順", "工程コード", "作成者", "更新者")
-                VALUES (?, 1, 'PRESS', 'test', 'test'), (?, 2, 'ASM', 'test', 'test'),
-                       (?, 3, 'FINISH', 'test', 'test')""",
-                製品, 製品, 製品);
-        jdbcTemplate.update("""
-                INSERT INTO "受注データ" ("受注番号", "取引先コード", "受注日", "発注方式", "作成者", "更新者")
-                VALUES ('SO-E2E-LOT', 'E2E-LOT', '2027-01-04', '月次依頼', 'test', 'test')""");
-        jdbcTemplate.update("""
-                INSERT INTO "受注明細データ" ("受注番号", "受注行番号", "取引先コード", "品目コード", "受注数量", "納期",
-                                              "納品先番号", "作成者", "更新者")
-                VALUES ('SO-E2E-LOT', 1, 'E2E-LOT', ?, 100, CAST(? AS DATE), 1, 'test', 'test')""", 製品, 納期);
-        return 製品;
     }
 
     private void ログインする(Page page) {

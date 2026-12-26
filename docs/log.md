@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-26
+* **Update**: Bolt 1-3-2（予定日と設備の入力、計画の確定）の結果を [計画](/development/bolt_1-3-2_plan.md) に記録し、版の制約と監査ログの接続を [データモデル設計](/design/data-model.md) に、ロットの作成をデモ環境で確かめた結果を [手順書](/operation/heroku_demo_setup.md) に反映した（claude-code/2.1.352）
 * **Update**: [Bolt 1-3-2 のステップ計画](/development/bolt_1-3-2_plan.md)（予定日と設備の入力、計画の確定）を追加した。承認待ち（claude-code/2.1.352）
 * **Update**: Bolt 1-3-1（不足数とロットの作成）の結果を [計画](/development/bolt_1-3-1_plan.md) に記録し、変更履歴をトリガーで残すことを [データモデル設計](/design/data-model.md) と [技術スタック](/design/tech_stack.md) に反映した（claude-code/2.1.352）
 * **Creation**: [Bolt 1-3-1 ステップ計画](/development/bolt_1-3-1_plan.md) を作成（承認待ち）し、[手順書](/operation/heroku_demo_setup.md) に受注の登録をデモ環境で確かめた結果を記録した（claude-code/2.1.352）

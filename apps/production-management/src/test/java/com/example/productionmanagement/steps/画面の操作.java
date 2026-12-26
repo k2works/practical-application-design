@@ -11,6 +11,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -36,14 +37,22 @@ public class 画面の操作 {
     /** フォームのある画面を開き、その画面のトークンを付けて送る。 */
     public HttpResponse<String> 送信する(String 画面, String 送り先, Map<String, String> 入力)
             throws IOException, InterruptedException {
+        return 並べて送信する(画面, 送り先, 入力.entrySet().stream()
+                .collect(Collectors.toMap(Map.Entry::getKey, 項目 -> List.of(項目.getValue()))));
+    }
+
+    /** 同じ名前の項目が並ぶフォームを送る。 */
+    public HttpResponse<String> 並べて送信する(String 画面, String 送り先, Map<String, List<String>> 入力)
+            throws IOException, InterruptedException {
         Matcher 見つけた値 = トークン.matcher(開く(画面).body());
         if (!見つけた値.find()) {
             throw new IllegalStateException(画面 + " に、送信用のトークンがありません");
         }
-        Map<String, String> 値 = new HashMap<>(入力);
-        値.put("_csrf", 見つけた値.group(1));
+        Map<String, List<String>> 値 = new HashMap<>(入力);
+        値.put("_csrf", List.of(見つけた値.group(1)));
         String 本文 = 値.entrySet().stream()
-                .map(項目 -> 項目.getKey() + "=" + URLEncoder.encode(項目.getValue(), StandardCharsets.UTF_8))
+                .flatMap(項目 -> 項目.getValue().stream()
+                        .map(一つ -> 項目.getKey() + "=" + URLEncoder.encode(一つ, StandardCharsets.UTF_8)))
                 .collect(Collectors.joining("&"));
         return 送る(HttpRequest.newBuilder(場所(送り先))
                 .header("Content-Type", "application/x-www-form-urlencoded")

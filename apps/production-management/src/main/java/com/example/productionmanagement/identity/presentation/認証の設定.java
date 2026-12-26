@@ -8,6 +8,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer;
 import org.springframework.security.config.annotation.web.configurers.LogoutConfigurer;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -34,19 +35,7 @@ public class 認証の設定 {
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http) {
         return http
-                .authorizeHttpRequests(requests -> requests
-                        // エラーの画面への内部の転送は、元の要求で判定済み。
-                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                        .requestMatchers(ログインのパス, "/css/**", "/actuator/health").permitAll()
-                        // 画面を足すときは、ここに 1 行ずつ足す。
-                        .requestMatchers("/").authenticated()
-                        .requestMatchers(HttpMethod.GET, "/masters/products", "/masters/products/new").authenticated()
-                        .requestMatchers(HttpMethod.POST, "/masters/products").authenticated()
-                        .requestMatchers(HttpMethod.GET, "/orders/new").authenticated()
-                        .requestMatchers(HttpMethod.POST, "/orders").authenticated()
-                        .requestMatchers(HttpMethod.GET, "/order-balance").authenticated()
-                        .requestMatchers(HttpMethod.POST, "/production-lots").authenticated()
-                        .anyRequest().denyAll())
+                .authorizeHttpRequests(認証の設定::開ける画面)
                 .formLogin(form -> form.loginPage(ログインのパス).permitAll())
                 // ログアウトの後の画面は、ログインせずに開く。
                 .logout(LogoutConfigurer::permitAll)
@@ -74,6 +63,27 @@ public class 認証の設定 {
     @Bean
     PasswordEncoder passwordEncoder() {
         return PasswordEncoderFactories.createDelegatingPasswordEncoder();
+    }
+
+    /** 書いていない画面は、ログインしていても開けない。 */
+    private static void 開ける画面(
+            AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry 要求) {
+        要求
+                // エラーの画面への内部の転送は、元の要求で判定済み。
+                .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+                .requestMatchers(ログインのパス, "/css/**", "/actuator/health").permitAll()
+                // 画面を足すときは、ここに 1 行ずつ足す。
+                .requestMatchers("/").authenticated()
+                .requestMatchers(HttpMethod.GET, "/masters/products", "/masters/products/new").authenticated()
+                .requestMatchers(HttpMethod.POST, "/masters/products").authenticated()
+                .requestMatchers(HttpMethod.GET, "/orders/new").authenticated()
+                .requestMatchers(HttpMethod.POST, "/orders").authenticated()
+                .requestMatchers(HttpMethod.GET, "/order-balance").authenticated()
+                .requestMatchers(HttpMethod.POST, "/production-lots").authenticated()
+                .requestMatchers(HttpMethod.POST, "/production-lots/*/schedule").authenticated()
+                .requestMatchers(HttpMethod.GET, "/production-plans", "/production-plans/*").authenticated()
+                .requestMatchers(HttpMethod.POST, "/production-plans/*/confirm").authenticated()
+                .anyRequest().denyAll();
     }
 
     private static UserDetails 認証の情報(利用者 利用者) {
