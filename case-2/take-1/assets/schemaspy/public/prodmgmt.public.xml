@@ -627,10 +627,14 @@
          <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
          <column autoUpdated="false" defaultValue="(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo'::text)" digits="6" id="7" name="更新日時" nullable="false" remarks="最終更新日時（日本時間）" size="29" type="timestamp" typeCode="93"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="8" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="9" name="順序" nullable="false" remarks="画面に並べる順番。同じ値は工程コードの順" size="10" type="int4" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="1" digits="0" id="10" name="バージョン" nullable="false" remarks="楽観ロック" size="10" type="int4" typeCode="4"/>
          <primaryKey column="工程コード" sequenceNumberInPK="1"/>
          <index name="工程マスタ_pkey" unique="true">
             <column ascending="true" name="工程コード"/>
          </index>
+         <checkConstraint constraint="(btrim((&quot;工程名&quot;)::text) &lt;&gt; ''::text)" name="CK_工程_工程名"/>
+         <checkConstraint constraint="((&quot;順序&quot; &gt;= 1) AND (&quot;順序&quot; &lt;= 999))" name="CK_工程_順序"/>
       </table>
       <table name="工程実績データ" remarks="工程の着手と完了の記録 [append-only]" schema="public" type="TABLE">
          <column autoUpdated="true" defaultValue="nextval('&quot;工程実績データ_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4"/>
@@ -644,7 +648,7 @@
          <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="実績連番" nullable="false" remarks="同じ工程の中の連番" size="10" type="int4" typeCode="4"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="実績区分" nullable="false" remarks="着手か完了" size="2147483647" type="実績区分" typeCode="12"/>
          <column autoUpdated="false" defaultValue="null" digits="2" id="6" name="加工数" nullable="true" remarks="完了した数。着手では空" size="15" type="numeric" typeCode="2"/>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="段取時間" nullable="true" remarks="段取にかかった分。プレス加工だけ" size="10" type="int4" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="段取時間" nullable="true" remarks="段取にかかった分。段取のある設備だけ" size="10" type="int4" typeCode="4"/>
          <column autoUpdated="false" defaultValue="null" digits="6" id="8" name="発生日時" nullable="false" remarks="作業した日時（日本時間）" size="29" type="timestamp" typeCode="93"/>
          <column autoUpdated="false" defaultValue="null" digits="6" id="9" name="入力日時" nullable="false" remarks="入力した日時（日本時間）" size="29" type="timestamp" typeCode="93"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="10" name="担当者コード" nullable="false" remarks="作業した担当者" size="20" type="varchar" typeCode="12">
