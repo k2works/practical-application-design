@@ -53,7 +53,7 @@ public class 生産指示の照会 {
     /** その工程で予定している数。前の工程があれば、その加工数。 */
     @Transactional(readOnly = true)
     public int 期待数量(ロット番号 番号, int 工順) {
-        return 実績の保管庫.完了の実績(List.of(番号)).期待数量(ロットの保管庫.読む(番号).orElseThrow(), 工順);
+        return 実績の保管庫.完了の実績(List.of(番号)).登録する予定の数(ロットの保管庫.読む(番号).orElseThrow(), 工順);
     }
 
     @Transactional(readOnly = true)

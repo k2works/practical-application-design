@@ -1,5 +1,6 @@
 package com.example.productionmanagement.production.domain;
 
+import com.example.productionmanagement.planning.domain.ロット工程;
 import com.example.productionmanagement.shared.確定要求ID;
 import com.example.productionmanagement.planning.domain.ロット一覧;
 import com.example.productionmanagement.planning.domain.ロット番号;
@@ -24,24 +25,57 @@ public record 工程実績一覧(List<工程の記録> 値) {
     }
 
     public Optional<工程実績> 完了(ロット番号 ロット, int 工順) {
-        return 記録(ロット, 工順).filter(工程実績.class::isInstance).map(工程実績.class::cast).findFirst();
+        return 記録(ロット, 工順).filter(工程実績.class::isInstance).map(工程実績.class::cast)
+                .reduce((前, 後) -> 後.合わせる(前));
     }
 
     public 工程の進み 進み(生産ロット ロット, int 工順) {
+        if (続行中(ロット, 工順)) {
+            return 工程の進み.続行中;
+        }
         if (完了(ロット.番号(), 工順).isPresent()) {
-            return 残数(ロット, 工順) > 0 ? 工程の進み.一部完了 : 工程の進み.完了;
+            return 終わった工程の進み(ロット, 工順);
         }
         if (着手済(ロット.番号(), 工順)) {
             return 工程の進み.仕掛;
         }
-        return 工順 == 最初の工順 || 完了(ロット.番号(), 工順 - 1).isPresent() ? 工程の進み.着手できる : 工程の進み.前工程未完了;
+        return 前が終わった(ロット, 工順) ? 工程の進み.着手できる : 工程の進み.前工程未完了;
     }
 
-    /** 完了した工程で、予定に届かなかった数。 */
+    private 工程の進み 終わった工程の進み(生産ロット ロット, int 工順) {
+        return 残数(ロット, 工順) > 0 ? 工程の進み.一部完了 : 工程の進み.完了;
+    }
+
+    private boolean 前が終わった(生産ロット ロット, int 工順) {
+        return 工順 == 最初の工順 || 完了(ロット.番号(), 工順 - 1).isPresent() && !続行中(ロット, 工順 - 1);
+    }
+
     public int 残数(生産ロット ロット, int 工順) {
         return 完了(ロット.番号(), 工順)
                 .map(実績 -> Math.max(0, 期待数量(ロット, 工順) - 実績.内容().加工数().値()))
                 .orElse(0);
+    }
+
+    /** 残りを続行できるのは、いちばん後に完了した一部完了の工程で、後の工程が始まっていないときだけ。 */
+    public Optional<Integer> 続行できる工順(生産ロット ロット) {
+        return ロット.工程().値().stream()
+                .map(ロット工程::工順)
+                .filter(工順 -> 完了(ロット.番号(), 工順).isPresent())
+                .reduce((前, 後) -> 後)
+                .filter(工順 -> !続行中(ロット, 工順) && 残数(ロット, 工順) > 0 && !始まっている(ロット.番号(), 工順 + 1));
+    }
+
+    /** いま登録する予定の数。続行している工程では、残りの数。 */
+    public int 登録する予定の数(生産ロット ロット, int 工順) {
+        return 続行中(ロット, 工順) ? 残数(ロット, 工順) : 期待数量(ロット, 工順);
+    }
+
+    private static boolean 続行中(生産ロット ロット, int 工順) {
+        return ロット.工程().選ぶ(工順).map(ロット工程::続行).orElse(false);
+    }
+
+    private boolean 始まっている(ロット番号 ロット, int 工順) {
+        return 記録(ロット, 工順).findAny().isPresent();
     }
 
     private Stream<工程の記録> 記録(ロット番号 ロット, int 工順) {
@@ -98,13 +132,13 @@ public record 工程実績一覧(List<工程の記録> 値) {
     public 工程実績 完了する(生産ロット ロット, int 工順, 完了の内容 内容, 実績の証 証) {
         工程を確かめる(ロット, 工順);
         順番どおりであることを確かめる(進み(ロット, 工順));
-        加工数を確かめる(期待数量(ロット, 工順), 内容);
+        加工数を確かめる(登録する予定の数(ロット, 工順), 内容);
         return new 工程実績(証.番号(), ロット.番号(), 工順, 証.日時(), 内容);
     }
 
     /** 予定より多い数は、超えた分が見込在庫になることを確かめてから登録する。 */
     public void 超過を確かめる(生産ロット ロット, int 工順, 完了の内容 内容, boolean 超過を承知) {
-        int 期待 = 期待数量(ロット, 工順);
+        int 期待 = 登録する予定の数(ロット, 工順);
         if (内容.加工数().値() > 期待 && !超過を承知) {
             throw new 超過の確認待ち(期待, 内容.加工数().値() - 期待);
         }

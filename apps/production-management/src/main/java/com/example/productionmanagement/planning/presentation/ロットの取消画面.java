@@ -1,5 +1,6 @@
 package com.example.productionmanagement.planning.presentation;
 
+import com.example.productionmanagement.planning.application.残数の続行;
 import com.example.productionmanagement.planning.application.ロットの分割;
 import com.example.productionmanagement.planning.application.ロットの取消;
 import com.example.productionmanagement.planning.domain.ロット番号;
@@ -21,10 +22,12 @@ public class ロットの取消画面 {
 
     private final ロットの取消 取消;
     private final ロットの分割 分割;
+    private final 残数の続行 続行;
 
-    public ロットの取消画面(ロットの取消 取消, ロットの分割 分割) {
+    public ロットの取消画面(ロットの取消 取消, ロットの分割 分割, 残数の続行 続行) {
         this.取消 = 取消;
         this.分割 = 分割;
+        this.続行 = 続行;
     }
 
     @PostMapping("/production-lots/{number}/cancel")
@@ -58,6 +61,18 @@ public class ロットの取消画面 {
             ロット番号 分けた先 = 分割.残りを分ける(new ロット番号(number), version);
             次の画面.addFlashAttribute(知らせ,
                     number + " の残りを " + 分けた先.値() + " に分けました。予定を登録してください。");
+        } catch (業務ルール違反 違反) {
+            次の画面.addFlashAttribute(誤り, 違反.getMessage());
+        }
+        return 戻り先(week);
+    }
+
+    @PostMapping("/production-lots/{number}/remainder-continue")
+    String 残りを続行する(@PathVariable String number, @RequestParam int version, @RequestParam String week,
+            RedirectAttributes 次の画面) {
+        try {
+            続行.続行する(new ロット番号(number), version);
+            次の画面.addFlashAttribute(知らせ, number + " の残りを続行します。現場で追加の完了を登録できます。");
         } catch (業務ルール違反 違反) {
             次の画面.addFlashAttribute(誤り, 違反.getMessage());
         }

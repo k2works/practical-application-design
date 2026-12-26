@@ -25,9 +25,15 @@
 
     <section th:unless="${#lists.isEmpty(partials)}" aria-labelledby="partials">
       <h2 id="partials">一部完了のロット</h2>
-      <p>予定に届かなかったロットです。残りは、別のロットに分けて作り直すか、取り消します。取り消すと、足りない分は受注の不足に戻ります。</p>
+      <p>予定に届かなかったロットです。残りは、同じロットで続行するか、別のロットに分けて作り直すか、取り消します。取り消すと、足りない分は受注の不足に戻ります。</p>
       <div th:each="partial : ${partials}">
         <p th:text="|${partial.number} ${partial.product} ${partial.quantity} 個の予定|"></p>
+        <p th:if="${partial.continuing}">続行中です。追加の完了を待っています。</p>
+        <form th:if="${partial.continuable}" th:action="@{/production-lots/{number}/remainder-continue(number=${partial.number})}" method="post">
+          <input type="hidden" name="week" th:value="${week}">
+          <input type="hidden" name="version" th:value="${partial.version}">
+          <button type="submit" class="sub" th:attr="aria-label=|${partial.number} の残りを同じロットで続行する|">残りを同じロットで続行する</button>
+        </form>
         <form th:action="@{/production-lots/{number}/remainder-split(number=${partial.number})}" method="post">
           <input type="hidden" name="week" th:value="${week}">
           <input type="hidden" name="version" th:value="${partial.version}">

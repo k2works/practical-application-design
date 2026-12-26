@@ -109,6 +109,7 @@ public class 生産ロットデータソース implements 生産ロットリポ�
         mapper.数量を更新する(ロット, 更新者);
         mapper.対応を消す(ロット.番号());
         ロット.対応().値().forEach(対応 -> mapper.対応を登録する(ロット.番号(), 対応, 更新者));
+        状態を保存する(ロット);
     }
 
     @Override
@@ -173,6 +174,7 @@ public class 生産ロットデータソース implements 生産ロットリポ�
     @Override
     public void 状態を保存する(生産ロット ロット) {
         mapper.状態を保存する(ロット, 操作者.ログインID());
+        ロット.工程().値().forEach(工程 -> mapper.続行を保存する(ロット.番号(), 工程, 操作者.ログインID()));
     }
 
     private ロット一覧 番号で読む(List<String> 番号) {
@@ -199,6 +201,6 @@ public class 生産ロットデータソース implements 生産ロットリポ�
     private static ロット工程 工程にする(ロットの行 行) {
         設備コード 設備 = Optional.ofNullable(行.設備コード()).map(設備コード::new).orElse(null);
         return new ロット工程(行.工順(), new 工程コード(行.工程コード()),
-                new 工程の予定(行.予定日(), 設備, 行.段取順()));
+                new 工程の予定(行.予定日(), 設備, 行.段取順()), 行.残数続行());
     }
 }

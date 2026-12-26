@@ -1,5 +1,6 @@
 package com.example.productionmanagement.planning.domain;
 
+import java.util.Optional;
 import java.util.List;
 import org.jmolecules.ddd.annotation.Repository;
 
@@ -9,6 +10,9 @@ public interface 出来高の照会 {
 
     出来高一覧 出来高(List<ロット番号> ロット);
 
-    /** 完了を登録した工順。 */
+    /** 残りを続行できる工順。後の工程が始まっていると、ない。 */
+    Optional<Integer> 続行できる工順(生産ロット ロット);
+
+    /** 完了を登録して、残りを続行していない工順。 */
     完了工順 終わった工順(ロット番号 ロット);
 }

@@ -131,7 +131,7 @@ public class 生産計画画面 {
                 .addObject("partials", 照会.一部完了のロット().値().stream()
                         .map(ロット -> new 一部完了の表示(ロット.番号().値(),
                                 選択肢.製品().選ぶ(ロット.製品コード()).内容().名称().値(), ロット.数量(),
-                                String.valueOf(ロット.バージョン())))
+                                String.valueOf(ロット.バージョン()), 照会.続行できる(ロット), ロット.工程().続行中()))
                         .toList())
                 .addObject("versions", 照会.版(週).値().stream().map(版の表示::作る).toList());
     }

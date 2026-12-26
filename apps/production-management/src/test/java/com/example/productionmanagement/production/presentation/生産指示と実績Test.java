@@ -471,6 +471,32 @@ class 生産指示と実績Test {
         assertThat(画面(指示の画面 + 初日)).doesNotContain("一部完了（残り");
     }
 
+    @Test
+    void 残りを同じロットで続行すると_追加の完了を受け_次の工程の予定は合計になる() throws Exception {
+        mvc.perform(post(実績の画面(1)).with(csrf()).param("request", UUID.randomUUID().toString())
+                .param("quantity", "90").param("setup", "30").param("worker", "WK-" + 目印)
+                .param("reason", "材料不足")).andExpect(status().is3xxRedirection());
+
+        残りを続行する().andExpect(flash().attribute("message", containsString(ロット + " の残りを続行します")));
+
+        assertThat(画面(指示の画面 + 初日)).contains("続行中（残り 10 個）");
+        assertThat(画面(実績の画面(2))).contains("前の工程が完了していないので、登録できません");
+        残りを続行する().andExpect(flash().attribute("error", containsString("続行できません")));
+
+        登録する(1, "10", "5").andExpect(status().is3xxRedirection());
+
+        assertThat(画面(実績の画面(2))).contains("<dd>100 個</dd>");
+        assertThat(画面(指示の画面 + 初日)).doesNotContain("続行中", "一部完了（残り");
+        assertThat(状態()).startsWith("仕掛");
+    }
+
+    private ResultActions 残りを続行する() throws Exception {
+        String 版 = jdbcTemplate.queryForObject("""
+                SELECT CAST("バージョン" AS VARCHAR) FROM "作業指示データ" WHERE "作業指示番号" = ?""", String.class, ロット);
+        return mvc.perform(post("/production-lots/{番号}/remainder-continue", ロット).with(csrf())
+                .with(user("planner").roles("生産管理課")).param("week", 初日.toString()).param("version", 版));
+    }
+
     private void 残りを別のロットに分ける(String 版) throws Exception {
         var 生産管理課 = user("planner").roles("生産管理課");
         mvc.perform(post("/production-lots/{番号}/remainder-split", ロット).with(csrf()).with(生産管理課)

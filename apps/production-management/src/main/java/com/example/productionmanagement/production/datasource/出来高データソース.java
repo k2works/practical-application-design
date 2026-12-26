@@ -1,5 +1,8 @@
 package com.example.productionmanagement.production.datasource;
 
+import com.example.productionmanagement.production.domain.工程実績リポジトリ;
+import com.example.productionmanagement.planning.domain.生産ロット;
+import java.util.Optional;
 import com.example.productionmanagement.planning.domain.完了工順;
 import java.util.Set;
 import com.example.productionmanagement.planning.domain.ロット番号;
@@ -15,9 +18,16 @@ import org.springframework.stereotype.Repository;
 public class 出来高データソース implements 出来高の照会 {
 
     private final 工程実績Mapper mapper;
+    private final 工程実績リポジトリ 実績の保管庫;
 
-    public 出来高データソース(工程実績Mapper mapper) {
+    public 出来高データソース(工程実績Mapper mapper, 工程実績リポジトリ 実績の保管庫) {
         this.mapper = mapper;
+        this.実績の保管庫 = 実績の保管庫;
+    }
+
+    @Override
+    public Optional<Integer> 続行できる工順(生産ロット ロット) {
+        return 実績の保管庫.完了の実績(List.of(ロット.番号())).続行できる工順(ロット);
     }
 
     @Override

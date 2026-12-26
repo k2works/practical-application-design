@@ -87,6 +87,11 @@ public class 生産計画の照会 {
     }
 
     @Transactional(readOnly = true)
+    public boolean 続行できる(生産ロット ロット) {
+        return 出来高.続行できる工順(ロット).isPresent();
+    }
+
+    @Transactional(readOnly = true)
     public 版一覧 版(対象週 週) {
         return 計画の保管庫.すべての版(週);
     }
