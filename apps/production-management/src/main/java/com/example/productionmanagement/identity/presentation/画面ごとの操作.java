@@ -32,6 +32,12 @@ record 画面ごとの操作(HttpMethod 方式, 操作 許す操作, List<String
                     "/masters/machines", "/masters/machines/new", "/masters/machines/*/edit"),
             送る(操作.工程と設備の登録, "/masters/processes", "/masters/processes/*",
                     "/masters/machines", "/masters/machines/*", "/masters/machines/*/*"),
+            開く(操作.顧客の登録, "/masters/customers", "/masters/customers/new", "/masters/customers/*/edit",
+                    "/masters/customers/*/destinations/new", "/masters/customers/*/destinations/*/edit",
+                    "/masters/customers/*/products"),
+            送る(操作.顧客の登録, "/masters/customers", "/masters/customers/*", "/masters/customers/*/destinations",
+                    "/masters/customers/*/destinations/*", "/masters/customers/*/products",
+                    "/masters/customers/*/products/remove"),
             開く(操作.利用者の管理, "/users", "/users/new", "/users/*/edit"),
             送る(操作.利用者の管理, "/users", "/users/*", "/users/*/*"));
 

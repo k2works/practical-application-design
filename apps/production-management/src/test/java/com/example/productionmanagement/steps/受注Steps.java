@@ -30,7 +30,6 @@ public class 受注Steps {
 
     private String 受注番号;
 
-    /** 顧客の登録の画面は Bolt 4 で作る。それまでは、DB に直接用意する。 */
     @前提("「{}」{int} 個の月次依頼を受注として登録している")
     public void 月次依頼を受注として登録している(String 製品名, int 数量) throws IOException, InterruptedException {
         顧客の用意.月次依頼の顧客(jdbcTemplate, 顧客, "卸売企業", "卸売企業の倉庫");

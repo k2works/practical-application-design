@@ -2,7 +2,7 @@ package com.example.productionmanagement.database;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 
-/** テストで使う顧客を用意する。顧客を登録する画面は Bolt 4 で作る。 */
+/** テストで使う顧客を、画面を通さずに用意する。 */
 public final class 顧客の用意 {
 
     private 顧客の用意() {

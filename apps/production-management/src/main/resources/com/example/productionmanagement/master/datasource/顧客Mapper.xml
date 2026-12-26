@@ -2,13 +2,65 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.example.productionmanagement.master.datasource.顧客Mapper">
 
-  <select id="顧客の一覧" resultType="com.example.productionmanagement.master.datasource.顧客の行">
-    SELECT t."取引先コード", t."取引先名", CAST(k."発注方式" AS VARCHAR) AS "発注方式",
-           CAST(k."納期条件区分" AS VARCHAR) AS "納期条件区分", n."納品先番号", n."納品先名"
+  <select id="すべての顧客" resultType="com.example.productionmanagement.master.datasource.顧客の行">
+    SELECT t."取引先コード", t."取引先名", CAST(k."顧客区分" AS VARCHAR) AS "顧客区分",
+           CAST(k."発注方式" AS VARCHAR) AS "発注方式", CAST(k."納期条件区分" AS VARCHAR) AS "納期条件区分",
+           k."納期日数", k."既定納品先番号", t."バージョン" AS "版"
     FROM "顧客マスタ" k
     JOIN "取引先マスタ" t ON t."取引先コード" = k."取引先コード"
-    LEFT JOIN "納品先マスタ" n ON n."取引先コード" = k."取引先コード" AND n."納品先番号" = k."既定納品先番号"
-    WHERE k."発注方式" = CAST(#{方式} AS "発注方式")
     ORDER BY t."取引先コード"
   </select>
+
+  <select id="すべての納品先" resultType="com.example.productionmanagement.master.datasource.納品先の行">
+    SELECT "取引先コード", "納品先番号", "納品先名", "納品リードタイム日数"
+    FROM "納品先マスタ" ORDER BY "取引先コード", "納品先番号"
+  </select>
+
+  <insert id="取引先を登録する">
+    INSERT INTO "取引先マスタ" ("取引先コード", "取引先名", "取引先区分", "作成者", "更新者")
+    VALUES (#{顧客.コード.値}, #{顧客.内容.名称}, '得意先', #{操作者}, #{操作者})
+  </insert>
+
+  <insert id="顧客を登録する">
+    INSERT INTO "顧客マスタ" ("取引先コード", "顧客区分", "発注方式", "納期条件区分", "納期日数", "既定納品先番号",
+                              "作成者", "更新者")
+    VALUES (#{顧客.コード.値}, CAST(#{顧客.内容.区分} AS "顧客区分"), CAST(#{顧客.内容.方式} AS "発注方式"),
+            CAST(#{顧客.内容.納期.区分} AS "納期条件区分"), #{顧客.内容.納期.納期日数.値,jdbcType=INTEGER},
+            #{顧客.既定の番号}, #{操作者}, #{操作者})
+  </insert>
+
+  <update id="名称を変える">
+    UPDATE "取引先マスタ"
+    SET "取引先名" = #{名称}, "バージョン" = "バージョン" + 1,
+        "更新日時" = CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo', "更新者" = #{操作者}
+    WHERE "取引先コード" = #{顧客コード.値} AND "バージョン" = #{版}
+  </update>
+
+  <update id="発注条件を変える">
+    UPDATE "顧客マスタ"
+    SET "顧客区分" = CAST(#{内容.区分} AS "顧客区分"), "発注方式" = CAST(#{内容.方式} AS "発注方式"),
+        "納期条件区分" = CAST(#{内容.納期.区分} AS "納期条件区分"),
+        "納期日数" = #{内容.納期.納期日数.値,jdbcType=INTEGER}, "既定納品先番号" = #{既定の番号},
+        "更新日時" = CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo', "更新者" = #{操作者}
+    WHERE "取引先コード" = #{顧客コード.値}
+  </update>
+
+  <update id="版を進める">
+    UPDATE "取引先マスタ"
+    SET "バージョン" = "バージョン" + 1, "更新日時" = CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo', "更新者" = #{操作者}
+    WHERE "取引先コード" = #{顧客コード.値} AND "バージョン" = #{版}
+  </update>
+
+  <insert id="納品先を足す">
+    INSERT INTO "納品先マスタ" ("取引先コード", "納品先番号", "納品先名", "納品リードタイム日数", "作成者", "更新者")
+    VALUES (#{顧客コード.値}, #{納品先.番号}, #{納品先.内容.名称},
+            #{納品先.内容.リードタイム.値,jdbcType=INTEGER}, #{操作者}, #{操作者})
+  </insert>
+
+  <update id="納品先を変える">
+    UPDATE "納品先マスタ"
+    SET "納品先名" = #{納品先.内容.名称}, "納品リードタイム日数" = #{納品先.内容.リードタイム.値,jdbcType=INTEGER},
+        "更新日時" = CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo', "更新者" = #{操作者}
+    WHERE "取引先コード" = #{顧客コード.値} AND "納品先番号" = #{納品先.番号}
+  </update>
 </mapper>

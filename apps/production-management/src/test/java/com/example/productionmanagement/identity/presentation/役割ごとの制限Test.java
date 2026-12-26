@@ -92,6 +92,18 @@ class 役割ごとの制限Test {
             Map.entry("POST /masters/machines/{code}", "生産管理課 管理者"),
             Map.entry("POST /masters/machines/{code}/stop", "生産管理課 管理者"),
             Map.entry("POST /masters/machines/{code}/resume", "生産管理課 管理者"),
+            Map.entry("GET /masters/customers", "営業 管理者"),
+            Map.entry("GET /masters/customers/new", "営業 管理者"),
+            Map.entry("POST /masters/customers", "営業 管理者"),
+            Map.entry("GET /masters/customers/{code}/edit", "営業 管理者"),
+            Map.entry("POST /masters/customers/{code}", "営業 管理者"),
+            Map.entry("GET /masters/customers/{code}/destinations/new", "営業 管理者"),
+            Map.entry("POST /masters/customers/{code}/destinations", "営業 管理者"),
+            Map.entry("GET /masters/customers/{code}/destinations/{number}/edit", "営業 管理者"),
+            Map.entry("POST /masters/customers/{code}/destinations/{number}", "営業 管理者"),
+            Map.entry("GET /masters/customers/{code}/products", "営業 管理者"),
+            Map.entry("POST /masters/customers/{code}/products", "営業 管理者"),
+            Map.entry("POST /masters/customers/{code}/products/remove", "営業 管理者"),
             Map.entry("GET /users", "管理者"),
             Map.entry("GET /users/new", "管理者"),
             Map.entry("POST /users", "管理者"),
@@ -165,11 +177,11 @@ class 役割ごとの制限Test {
 
     @ParameterizedTest
     @CsvSource({
-        "営業, 受注登録 製品",
+        "営業, 受注登録 製品 顧客",
         "生産管理課, 受注残・不足数 生産計画 生産指示 製品在庫 出荷指示 納品実績 製品 工程 設備",
         "製造課, 生産指示",
         "品質管理課, 生産指示 検査",
-        "管理者, 製品 工程 設備 利用者"
+        "管理者, 製品 顧客 工程 設備 利用者"
     })
     void メニューには_使える画面だけが並ぶ(String 役割, String 項目) throws Exception {
         assertThat(メニュー(役割)).containsExactly(項目.split(" "));

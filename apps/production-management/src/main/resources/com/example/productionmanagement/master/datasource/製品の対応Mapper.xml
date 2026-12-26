@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.productionmanagement.master.datasource.製品の対応Mapper">
+
+  <select id="顧客の対応" resultType="com.example.productionmanagement.master.datasource.製品の対応の行">
+    SELECT "顧客側製品コード", "品目コード" FROM "顧客別製品コード"
+    WHERE "取引先コード" = #{顧客コード.値} ORDER BY "顧客側製品コード"
+  </select>
+
+  <insert id="対応づける">
+    INSERT INTO "顧客別製品コード" ("取引先コード", "顧客側製品コード", "品目コード", "作成者", "更新者")
+    VALUES (#{顧客コード.値}, #{対応.顧客側.値}, #{対応.製品.値}, #{操作者}, #{操作者})
+    ON CONFLICT ("取引先コード", "顧客側製品コード") DO NOTHING
+  </insert>
+
+  <delete id="外す">
+    DELETE FROM "顧客別製品コード"
+    WHERE "取引先コード" = #{顧客コード.値} AND "顧客側製品コード" = #{顧客側.値}
+  </delete>
+</mapper>

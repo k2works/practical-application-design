@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>顧客の変更 - C 社 生産管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <header>
+    <a th:href="@{/}">ホーム</a>
+    <form th:action="@{/logout}" method="post">
+      <button type="submit">ログアウト</button>
+    </form>
+  </header>
+  <main>
+    <h1>顧客の変更</h1>
+    <p th:if="${message}" role="status" th:text="${message}"></p>
+    <p th:if="${error}" role="alert" th:text="${error}"></p>
+    <p th:text="|${customer.code} ${customer.name}|"></p>
+    <h2>納品先</h2>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">番号</th>
+          <th scope="col">納品先名</th>
+          <th scope="col">納品リードタイム</th>
+          <th scope="col">既定</th>
+          <th scope="col">変更</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="destination : ${destinations}">
+          <td th:text="${destination.number}"></td>
+          <td th:text="${destination.name}"></td>
+          <td th:text="${destination.leadTime}"></td>
+          <td th:text="${destination.usual} ? '既定' : ''"></td>
+          <td><a th:href="@{/masters/customers/{code}/destinations/{number}/edit(code=${customer.code},number=${destination.number})}"
+                 th:attr="aria-label=|納品先${destination.number}を変更する|">変更する</a></td>
+        </tr>
+      </tbody>
+    </table>
+    <p><a th:href="@{/masters/customers/{code}/destinations/new(code=${customer.code})}">納品先を足す</a></p>
+    <h2>顧客別製品コード</h2>
+    <p><a th:href="@{/masters/customers/{code}/products(code=${customer.code})}">顧客側の製品コードと、自社の製品を対応づける</a></p>
+    <h2>発注条件</h2>
+    <form class="narrow" th:action="@{/masters/customers/{code}(code=${customer.code})}" method="post">
+      <input type="hidden" name="version" th:value="${input.version}">
+      <label for="name">顧客名</label>
+      <input id="name" name="name" th:value="${input.name}" maxlength="100" required>
+      <label for="category">顧客区分</label>
+      <select id="category" name="category" required>
+        <option value="">選んでください</option>
+        <option th:each="item : ${categories}" th:value="${item.name()}" th:selected="${item.name() == input.category}"
+            th:text="${item.name()}"></option>
+      </select>
+      <label for="orderMethod">発注方式</label>
+      <select id="orderMethod" name="orderMethod" required>
+        <option value="">選んでください</option>
+        <option th:each="item : ${orderMethods}" th:value="${item.name()}" th:selected="${item.name() == input.orderMethod}"
+            th:text="${item.name()}"></option>
+      </select>
+      <label for="deliveryTerm">納期の決め方</label>
+      <select id="deliveryTerm" name="deliveryTerm" required>
+        <option value="">選んでください</option>
+        <option th:each="item : ${deliveryTerms}" th:value="${item.name()}" th:selected="${item.name() == input.deliveryTerm}"
+            th:text="${item.name()}"></option>
+      </select>
+      <label for="days">納期日数（発注日起算のとき）</label>
+      <input id="days" type="text" name="days" inputmode="numeric" th:value="${input.days}">
+      <p>卸売企業は月次依頼と納品指定日、X社PB は週次発注と発注日起算の組合せで登録します。</p>
+      <label for="destination">既定の納品先</label>
+      <select id="destination" name="destination" required>
+        <option value="">選んでください</option>
+        <option th:each="destination : ${destinations}" th:value="${destination.number}"
+            th:selected="${destination.number == input.destination}" th:text="${destination.name}"></option>
+      </select>
+      <p>変えた内容は、これからの受注に使います。登録済みの受注の納期と納品先は変わりません。</p>
+      <button type="submit">変更を保存する</button>
+    </form>
+    <p><a th:href="@{/masters/customers}">一覧へ戻る</a></p>
+  </main>
+</body>
+</html>

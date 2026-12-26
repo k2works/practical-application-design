@@ -9,6 +9,7 @@ import static org.springframework.security.test.web.servlet.response.SecurityMoc
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.example.productionmanagement.database.ProductionDatabase;
@@ -132,6 +133,17 @@ class デモの操作Test {
         assertThat(照会.納品待ち().値()).hasSize(3).allSatisfy(出荷 -> assertThat(
                 納品.登録する(出荷.番号(), new 納品実績(照会.今日(), 照会.今日(), 要求()))).isNotNull());
         assertThat(照会.納品待ち().値()).isEmpty();
+    }
+
+    @Test
+    void 架空の顧客の続きの番号で_顧客を登録できる() throws Exception {
+        mvc.perform(post("/masters/customers").with(user("sales").roles("営業")).with(csrf())
+                        .param("name", "卸売 D 社").param("category", "卸売企業").param("orderMethod", "月次依頼")
+                        .param("deliveryTerm", "納品指定日").param("destinationName", "倉庫"))
+                .andExpect(redirectedUrl("/masters/customers"));
+
+        mvc.perform(get("/masters/customers").with(user("sales").roles("営業")))
+                .andExpect(content().string(containsString("CUS-004")));
     }
 
     private static List<Long> 不足数(受注残の照会 照会) {

@@ -5,13 +5,19 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.example.productionmanagement.master.domain.発注方式;
 import com.example.productionmanagement.master.domain.納品先;
+import com.example.productionmanagement.master.domain.納品先の内容;
+import com.example.productionmanagement.master.domain.納品先一覧;
+import com.example.productionmanagement.master.domain.納期条件;
 import com.example.productionmanagement.master.domain.納期条件区分;
 import com.example.productionmanagement.master.domain.製品コード;
 import com.example.productionmanagement.master.domain.顧客;
+import com.example.productionmanagement.master.domain.顧客の内容;
 import com.example.productionmanagement.master.domain.顧客コード;
+import com.example.productionmanagement.master.domain.顧客区分;
 import com.example.productionmanagement.shared.業務ルール違反;
 import com.example.productionmanagement.shared.登録済み;
 import java.time.LocalDate;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -21,11 +27,12 @@ import org.junit.jupiter.params.provider.ValueSource;
 class 受注Test {
 
     private static final LocalDate 今日 = LocalDate.of(2027, 1, 4);
+    private static final 納品先 倉庫 = new 納品先(1, new 納品先の内容("倉庫", null));
     private static final 受注番号 番号 = new 受注番号("SO-202701-0001");
 
     @Test
     void 既定の納品先に届ける_受注済の明細が一行できる() {
-        受注 受注 = 登録する(顧客(new 納品先(2, "倉庫")), "2027-02-26");
+        受注 受注 = 登録する(顧客(new 納品先(2, new 納品先の内容("倉庫", null))), "2027-02-26");
 
         assertThat(受注.番号()).isEqualTo(番号);
         assertThat(受注.顧客コード()).isEqualTo(new 顧客コード("CUS-001"));
@@ -37,12 +44,12 @@ class 受注Test {
 
     @Test
     void 納品指定日は今日から受け付ける() {
-        assertThat(登録する(顧客(new 納品先(1, "倉庫")), "2027-01-04").明細().値()).hasSize(1);
+        assertThat(登録する(顧客(倉庫), "2027-01-04").明細().値()).hasSize(1);
     }
 
     @Test
     void 過去の納品指定日では登録できない() {
-        顧客 顧客 = 顧客(new 納品先(1, "倉庫"));
+        顧客 顧客 = 顧客(倉庫);
 
         assertThatThrownBy(() -> 登録する(顧客, "2027-01-03"))
                 .isInstanceOf(業務ルール違反.class).hasMessage("納品指定日には、今日以降の日付を入力してください");
@@ -79,7 +86,7 @@ class 受注Test {
     @ParameterizedTest
     @CsvSource({"0, 100, 計画済", "60, 40, 計画済", "100, 0, 引当済"})
     void 全量に引当がそろうと_引当済になる(int 引当数, int 残り, 受注明細状態 状態) {
-        受注明細 明細 = 登録する(顧客(new 納品先(1, "倉庫")), "2027-02-26").明細().値().getFirst().計画済にする();
+        受注明細 明細 = 登録する(顧客(倉庫), "2027-02-26").明細().値().getFirst().計画済にする();
 
         assertThat(明細.引当の残り(引当数)).isEqualTo(残り);
         assertThat(明細.引当を反映する(引当数).状態()).isEqualTo(状態);
@@ -87,7 +94,7 @@ class 受注Test {
 
     @Test
     void 引当済の明細だけが_一度だけ出荷指示済になる() {
-        受注明細 計画済 = 登録する(顧客(new 納品先(1, "倉庫")), "2027-02-26").明細().値().getFirst().計画済にする();
+        受注明細 計画済 = 登録する(顧客(倉庫), "2027-02-26").明細().値().getFirst().計画済にする();
         受注明細 指示済 = 計画済.引当を反映する(100).出荷指示済にする();
 
         assertThat(指示済.状態()).isEqualTo(受注明細状態.出荷指示済);
@@ -99,7 +106,7 @@ class 受注Test {
 
     @Test
     void 出荷指示済の明細だけが_一度だけ納品済になり_もう引き当てない() {
-        受注明細 引当済 = 登録する(顧客(new 納品先(1, "倉庫")), "2027-02-26").明細().値().getFirst().計画済にする()
+        受注明細 引当済 = 登録する(顧客(倉庫), "2027-02-26").明細().値().getFirst().計画済にする()
                 .引当を反映する(100);
         受注明細 納品済 = 引当済.出荷指示済にする().納品済にする();
 
@@ -112,7 +119,8 @@ class 受注Test {
     }
 
     private static 顧客 顧客(納品先 既定の納品先) {
-        return new 顧客(new 顧客コード("CUS-001"), "卸売 A 社", 発注方式.月次依頼, 納期条件区分.納品指定日, 既定の納品先);
+        return new 顧客(new 顧客コード("CUS-001"), new 顧客の内容("卸売 A 社", 顧客区分.卸売企業,
+                発注方式.月次依頼, new 納期条件(納期条件区分.納品指定日, null)), new 納品先一覧(List.of(既定の納品先)), 既定の納品先.番号(), 1);
     }
 
     private static 受注 登録する(顧客 顧客, String 希望の日) {

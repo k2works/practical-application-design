@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>納品先の登録と変更 - C 社 生産管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <header>
+    <a th:href="@{/}">ホーム</a>
+    <form th:action="@{/logout}" method="post">
+      <button type="submit">ログアウト</button>
+    </form>
+  </header>
+  <main class="narrow">
+    <h1 th:text="${#strings.isEmpty(number)} ? '納品先の登録' : '納品先の変更'"></h1>
+    <p th:if="${error}" role="alert" th:text="${error}"></p>
+    <p th:text="|${customer.code} ${customer.name}|"></p>
+    <form th:action="${#strings.isEmpty(number)} ? @{/masters/customers/{code}/destinations(code=${customer.code})}
+        : @{/masters/customers/{code}/destinations/{number}(code=${customer.code},number=${number})}" method="post">
+      <input type="hidden" name="version" th:value="${destination.version}">
+      <label for="destinationName">納品先名</label>
+      <input id="destinationName" name="destinationName" th:value="${destination.destinationName}" maxlength="100" required>
+      <label for="leadTime">納品リードタイム（日、未定なら空）</label>
+      <input id="leadTime" type="text" name="leadTime" inputmode="numeric" th:value="${destination.leadTime}">
+      <button type="submit" th:text="${#strings.isEmpty(number)} ? '登録' : '変更を保存する'"></button>
+    </form>
+    <p><a th:href="@{/masters/customers/{code}/edit(code=${customer.code})}">顧客の変更へ戻る</a></p>
+  </main>
+</body>
+</html>
