@@ -14,7 +14,7 @@ sources:
   - id: domain-model
     resource: /design/domain-model.md
     title: "ドメインモデル設計"
-generated: { by: claude-code/2.1.352, at: 2026-12-26T14:19:35Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-26T14:25:18Z }
 ---
 
 # Bolt 13 ステップ計画 - 着手と一部完了
@@ -54,8 +54,8 @@ generated: { by: claude-code/2.1.352, at: 2026-12-26T14:19:35Z }
 | :--- | :--- |
 | `./gradlew check`、`e2eTest` | 全テスト 968 件、E2E 12 件が成功 |
 | SonarQube | Quality Gate 合格。カバレッジ 98.8%、重複 0%、指摘 0 |
-| CI | push の後に記録する |
-| デモ環境 | 配備の後に記録する |
+| CI | 5 ジョブと文書サイトの公開がすべて成功 |
+| デモ環境 | 表の列の追加が適用され、実績入力の画面に「着手だけ記録する」が出ることを確認した。データは変えていない |
 
 ## AI の仮定
 
