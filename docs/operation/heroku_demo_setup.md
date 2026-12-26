@@ -4,7 +4,7 @@ title: "Heroku デモ環境セットアップ手順書"
 description: "販売管理システムを demo プロファイル（H2）のまま Heroku へ手元から配備し、関係者が触るデモ環境を作る・更新する・止める手順。"
 tags: [operation, playbook, setup, heroku]
 status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-15T10:37:06Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-26T04:51:39Z }
 sources:
   - id: adr-011
     resource: /adr/011-heroku-demo-environment.md
@@ -25,6 +25,16 @@ sources:
 | 費用 | Eco の定額、月 5 USD（アカウントの全 Eco dyno に共通） |
 
 `demo` プロファイルは、架空のサンプル商品を起動のたびに用意します（手元で起動した開発環境も同じです）。安全な設定（初期パスワードをログに出さない、Cookie を HTTPS だけで送る）はプロファイルが持ちます。IT1 で `dev` のまま作った環境は、`deploy:demo:setup` をもう一度実行して `demo` に切り替えます（古い Config Vars は残っても害はありません）。商品を登録しなくても、検索と販売を試せます。定義は `apps/sales-management/src/main/resources/db/seed/dev/` にあります。
+
+`demo` プロファイルだけは、業務を再現した架空のマスタも用意します（`db/seed/demo/`。手元の開発環境の `dev` には入りません）。実在の氏名・電話番号・メールは使っていません（電話は `090-0000-xxxx`、メールは `example.com`）。
+
+| 種類 | 入るもの |
+| :--- | :--- |
+| 顧客 | 最終消費者 12 人（会員番号つきと電話だけの人。工藤さんと小林さんは同じ電話番号で、重複の候補のデモに使えます）、事業者 2 社 |
+| 仕入先 | 3 社 |
+| 商品 | 14 品（サンプルの 6 品に、焼き豚・ポークソーセージ・生ハム・詰め合わせ・ミートローフ・ポテトサラダ・豚の角煮・ハンバーグを足したもの）。直営小売の単価つき |
+
+デモ中に新しく登録する商品と顧客の番号は、入れたものの続きから採番します。
 
 | 商品 | 単価（税抜） |
 | :--- | :--- |
