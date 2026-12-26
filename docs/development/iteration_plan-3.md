@@ -11,7 +11,7 @@ sources:
   - id: user-story
     resource: /requirements/user_story.md
     title: "ユーザーストーリー"
-generated: { by: claude-code/2.1.352, at: 2026-12-26T18:48:59Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-26T19:08:57Z }
 ---
 
 # IT3 Bolt 計画 - 出荷から進捗まで
@@ -52,7 +52,7 @@ Must を先に作り、Should は削る順（リリース計画 第 6 節）の�
 | 3 | [17](bolt_17_plan.md) | 一部出荷、遅れの理由 | US-31 | Must | 2 |
 | 4 | [18](bolt_18_plan.md) | 進捗ボード、納期遵守率 | US-32、34 | Must | 2 |
 | 5 | [6](bolt_6_plan.md) | X 社の発注ファイル取込 | US-07、08 | Must | 3 |
-| 6 | 26 | 製品の CSV 一括登録 | US-05 | Should | 1 |
+| 6 | [26](bolt_26_plan.md) | 製品の CSV 一括登録 | US-05 | Should | 1 |
 | 7 | 25 | 受注の変更・取消 | US-09 | Should | 1 |
 | 8 | 24 | 週内の計画変更の差分 | US-19 | Should | 1 |
 | 9 | 27 | 遅れが影響する受注 | US-33 | Should | 1 |

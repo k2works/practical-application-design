@@ -1,10 +1,8 @@
 package com.example.productionmanagement.sales.domain;
 
+import com.example.productionmanagement.shared.CSVの列;
+import com.example.productionmanagement.shared.CSVの文;
 import com.example.productionmanagement.shared.業務ルール違反;
-import java.nio.ByteBuffer;
-import java.nio.charset.CharacterCodingException;
-import java.nio.charset.Charset;
-import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
@@ -25,10 +23,11 @@ public record 発注ファイル(String 名前, String ハッシュ, 取込の�
     private static final int 列の数 = 3;
 
     public static 発注ファイル 読む(String 名前, byte[] 内容) {
-        List<String> 文 = 文字にする(内容).replace("\uFEFF", "").stripTrailing().lines().toList();
-        if (文.isEmpty() || !見出し.equals(文.getFirst().replace("\"", "").strip())) {
+        CSVの文 読んだ文 = CSVの文.読む(内容);
+        if (!読んだ文.見出しが(見出し)) {
             throw new 業務ルール違反("1 行目には、見出し「" + 見出し + "」が必要です");
         }
+        List<String> 文 = 読んだ文.行();
         if (文.size() == 1 || 文.size() > 行数の上限 + 1) {
             throw new 業務ルール違反("明細は、1〜" + 行数の上限 + " 行にしてください");
         }
@@ -37,23 +36,11 @@ public record 発注ファイル(String 名前, String ハッシュ, 取込の�
     }
 
     private static 取込の行 行にする(int 行番号, String 文) {
-        String[] 列 = 文.split(",", -1);
-        if (列.length != 列の数) {
+        CSVの列 列 = CSVの文.列(文);
+        if (列.数が違う(列の数)) {
             return new 取込の行(行番号, 文.strip(), "", "");
         }
-        return new 取込の行(行番号, 値(列[0]), 値(列[1]), 値(列[2]));
-    }
-
-    private static String 値(String 列) {
-        return 列.replace("\"", "").strip();
-    }
-
-    private static String 文字にする(byte[] 内容) {
-        try {
-            return StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(内容)).toString();
-        } catch (CharacterCodingException _) {
-            return new String(内容, Charset.forName("windows-31j"));
-        }
+        return new 取込の行(行番号, 列.番目(0), 列.番目(1), 列.番目(2));
     }
 
     private static String ハッシュを求める(byte[] 内容) {

@@ -43,7 +43,7 @@ record 画面ごとの操作(HttpMethod 方式, 操作 許す操作, List<String
             開く(操作.進捗の参照, "/progress", "/progress/daily-report"),
             開く(操作.指標の参照, "/indicators"),
             開く(操作.製品の参照, "/masters/products"),
-            開く(操作.製品の登録, "/masters/products/new", "/masters/products/*/edit",
+            開く(操作.製品の登録, "/masters/products/new", "/masters/products/import", "/masters/products/*/edit",
                     "/masters/products/*/routing"),
             送る(操作.製品の登録, "/masters/products", "/masters/products/*", "/masters/products/*/*"),
             開く(操作.工程と設備の登録, "/masters/processes", "/masters/processes/new", "/masters/processes/*/edit",
