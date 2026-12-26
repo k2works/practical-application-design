@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.productionmanagement.sales.datasource.取込Mapper">
+
+  <select id="要求の取込" resultType="com.example.productionmanagement.sales.domain.取込の結果">
+    SELECT h."取込番号", h."ファイルハッシュ" AS "ハッシュ", o."受注番号", h."取込行数" AS "明細数"
+    FROM "発注ファイル取込履歴データ" h JOIN "受注データ" o ON o."取込履歴ID" = h."ID"
+    WHERE h."取込要求ID" = #{要求,jdbcType=OTHER}
+  </select>
+
+  <select id="取込済み" resultType="boolean">
+    SELECT EXISTS (SELECT 1 FROM "発注ファイル取込履歴データ"
+                   WHERE "取引先コード" = #{顧客} AND "ファイルハッシュ" = #{ハッシュ})
+  </select>
+
+  <select id="発注日の取込がある" resultType="boolean">
+    SELECT EXISTS (SELECT 1 FROM "受注データ"
+                   WHERE "取引先コード" = #{顧客} AND "発注日" = #{発注日} AND "取込履歴ID" IS NOT NULL)
+  </select>
+
+  <select id="取込済みの行" resultType="com.example.productionmanagement.sales.datasource.取込済みの行の値">
+    SELECT m."顧客側製品コード" AS "コード", CAST(SUM(m."受注数量") AS INTEGER) AS "数量"
+    FROM "受注データ" o JOIN "受注明細データ" m ON m."受注番号" = o."受注番号"
+    WHERE o."取引先コード" = #{顧客} AND o."発注日" = #{発注日} AND o."取込履歴ID" IS NOT NULL
+    GROUP BY m."顧客側製品コード"
+  </select>
+
+  <insert id="取込を登録する">
+    INSERT INTO "発注ファイル取込履歴データ" (
+      "取込番号", "取引先コード", "ファイル名", "ファイルハッシュ", "取込方式", "総行数", "取込行数", "取込要求ID",
+      "作成者", "更新者")
+    VALUES (
+      #{取込.番号.値}, #{取込.顧客.値}, #{取込.ファイル名}, #{取込.ハッシュ}, CAST(#{取込.方式} AS "取込方式"),
+      #{取込.総行数}, #{取込.取込行数}, #{取込.要求.値,jdbcType=OTHER}, #{操作者}, #{操作者})
+    ON CONFLICT DO NOTHING
+  </insert>
+
+  <insert id="受注を登録する">
+    INSERT INTO "受注データ" (
+      "受注番号", "取引先コード", "受注日", "発注方式", "発注日", "取込履歴ID", "作成者", "更新者")
+    SELECT #{受注.番号.値}, #{受注.顧客コード.値}, #{受注.受注日}, CAST(#{受注.発注方式} AS "発注方式"), #{取込.発注日},
+           "ID", #{操作者}, #{操作者}
+    FROM "発注ファイル取込履歴データ" WHERE "取込番号" = #{取込.番号.値}
+  </insert>
+
+  <insert id="明細を登録する">
+    INSERT INTO "受注明細データ" (
+      "受注番号", "受注行番号", "取引先コード", "品目コード", "顧客側製品コード", "受注数量", "納期", "納品先番号",
+      "ステータス", "作成者", "更新者")
+    VALUES (
+      #{受注.番号.値}, #{明細.番号.行番号}, #{受注.顧客コード.値}, #{明細.製品コード.値}, #{行.コード.値},
+      #{明細.数量.値}, #{明細.納期}, #{明細.納品先番号}, CAST(#{明細.状態} AS "受注明細ステータス"),
+      #{操作者}, #{操作者})
+  </insert>
+
+  <select id="履歴" resultType="com.example.productionmanagement.sales.domain.取込の履歴">
+    SELECT h."取込番号", to_char(h."作成日時", 'YYYY-MM-DD HH24:MI') AS "取込日時", h."ファイル名", h."取込行数",
+           o."受注番号", h."作成者" AS "実行者"
+    FROM "発注ファイル取込履歴データ" h JOIN "受注データ" o ON o."取込履歴ID" = h."ID"
+    WHERE h."取引先コード" = #{顧客}
+    ORDER BY h."ID" DESC
+    LIMIT 20
+  </select>
+</mapper>

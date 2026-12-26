@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>発注ファイル取込 - C 社 生産管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <header>
+    <a th:href="@{/}">ホーム</a>
+    <form th:action="@{/logout}" method="post">
+      <button type="submit">ログアウト</button>
+    </form>
+  </header>
+  <main>
+    <h1>発注ファイル取込</h1>
+    <p th:if="${message}" role="status" th:text="${message}"></p>
+    <p th:if="${error}" role="alert" th:text="${error}"></p>
+    <p th:if="${customers.isEmpty()}">週次発注の顧客は、登録されていません。</p>
+    <p th:text="|ファイルは、1 行目に「${header}」の見出しを持つ CSV です（仮の形式）。|"></p>
+
+    <form class="narrow" method="post" enctype="multipart/form-data" th:action="@{/imports/check}">
+      <input type="hidden" name="requestId" th:value="${requestId}">
+      <label for="customer">顧客</label>
+      <select id="customer" name="customer">
+        <option th:each="one : ${customers}" th:value="${one.code}" th:text="${one.name}"
+                th:selected="${one.code == customer}"></option>
+      </select>
+      <label for="file">発注ファイル</label>
+      <input id="file" type="file" name="file" accept=".csv" required>
+      <button type="submit">確かめる</button>
+    </form>
+
+    <section th:if="${check}">
+      <h2 th:text="|確かめた結果: ${fileName}|"></h2>
+      <p th:if="${check.取込済み}" role="alert">このファイルは、すでに取り込んでいます。</p>
+      <div th:unless="${check.検証.取り込める()}">
+        <p role="alert" th:text="|誤りが ${check.検証.誤り.値.size()} 行あります。直すか、製品の対応を登録してから、もう一度確かめてください。|"></p>
+        <table aria-label="誤りのある行">
+          <thead><tr><th scope="col">行</th><th scope="col">内容</th><th scope="col">理由</th></tr></thead>
+          <tbody>
+            <tr th:each="row : ${check.検証.誤り.値}">
+              <td th:text="${row.行番号}"></td><td th:text="${row.内容}"></td><td th:text="${row.理由}"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p th:text="|読めた行 ${check.検証.明細.値.size()} 行|"></p>
+      <table th:unless="${check.検証.明細.値.isEmpty()}" aria-label="取り込む行">
+        <thead>
+          <tr><th scope="col">行</th><th scope="col">顧客側製品コード</th><th scope="col">製品</th>
+              <th scope="col">数量</th><th scope="col">発注日</th></tr>
+        </thead>
+        <tbody>
+          <tr th:each="row : ${check.検証.明細.値}">
+            <td th:text="${row.行番号}"></td><td th:text="${row.コード.値}"></td><td th:text="${row.品名}"></td>
+            <td th:text="|${row.数量.値} 個|"></td><td th:text="${row.発注日}"></td>
+          </tr>
+        </tbody>
+      </table>
+      <div th:if="${check.同じ発注日がある}">
+        <p role="alert" th:text="|同じ発注日の取込があります。まだ登録していない行は ${check.新しい行.値.size()} 行です。|"></p>
+        <p th:each="row : ${check.数量の違う行.値}"
+           th:text="|${row.行番号} 行目の ${row.コード.値} は、登録済みの数量と違います。取り込まないので、受注の変更で直してください。|"></p>
+      </div>
+      <form class="narrow" method="post" enctype="multipart/form-data" th:action="@{/imports}"
+            th:if="${check.検証.取り込める() and !check.取込済み}">
+        <input type="hidden" name="requestId" th:value="${requestId}">
+        <input type="hidden" name="customer" th:value="${customer}">
+        <label th:if="${check.同じ発注日がある}"><input type="checkbox" name="diffOnly" value="true"> 差分のみ取り込む</label>
+        <p th:text="|取り込むには、同じファイル（${fileName}）をもう一度選んでください。納期は、発注日と顧客の納期の日数から決まります。|"></p>
+        <label for="confirmFile">取り込むファイル</label>
+        <input id="confirmFile" type="file" name="file" accept=".csv" required>
+        <button type="submit">取込を確定する</button>
+      </form>
+    </section>
+
+    <h2>取込の履歴</h2>
+    <p th:if="${history.isEmpty()}">取込は、まだありません。</p>
+    <table th:unless="${history.isEmpty()}" aria-label="取込の履歴">
+      <thead>
+        <tr><th scope="col">取込番号</th><th scope="col">日時</th><th scope="col">ファイル</th>
+            <th scope="col">件数</th><th scope="col">受注番号</th><th scope="col">実行者</th></tr>
+      </thead>
+      <tbody>
+        <tr th:each="row : ${history}">
+          <td th:text="${row.取込番号}"></td><td th:text="${row.取込日時}"></td><td th:text="${row.ファイル名}"></td>
+          <td th:text="|${row.取込行数} 行|"></td><td th:text="${row.受注番号}"></td><td th:text="${row.実行者}"></td>
+        </tr>
+      </tbody>
+    </table>
+  </main>
+</body>
+</html>

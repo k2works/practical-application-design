@@ -33,6 +33,7 @@ class DatabasePermissionTest {
             Map.entry("顧客マスタ", ""),
             Map.entry("顧客別製品コード", ""),
             Map.entry("受注データ", "[no-delete]"),
+            Map.entry("発注ファイル取込履歴データ", "[append-only]"),
             Map.entry("受注明細データ", "[no-delete]"),
             Map.entry("場所マスタ", "[no-delete]"),
             Map.entry("工程マスタ", "[no-delete]"),
