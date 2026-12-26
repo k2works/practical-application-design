@@ -139,6 +139,11 @@ public class 生産ロットデータソース implements 生産ロットリポ�
     }
 
     @Override
+    public ロット一覧 処置待ちのロット() {
+        return ロットにまとめる(mapper.処置待ちのロット());
+    }
+
+    @Override
     public ロット一覧 仕上完了のロット() {
         return ロットにまとめる(mapper.仕上完了のロット());
     }

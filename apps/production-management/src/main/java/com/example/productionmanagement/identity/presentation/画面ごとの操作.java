@@ -29,6 +29,8 @@ record 画面ごとの操作(HttpMethod 方式, 操作 許す操作, List<String
             送る(操作.実績の入力, "/production-lots/*/results/*", "/production-lots/*/results/*/start"),
             開く(操作.検査の登録, "/inspections", "/production-lots/*/inspection"),
             送る(操作.検査の登録, "/production-lots/*/inspection"),
+            開く(操作.不合格の処置, "/dispositions"),
+            送る(操作.不合格の処置, "/production-lots/*/discard"),
             開く(操作.製品在庫の参照, "/stocks"),
             開く(操作.出荷の指示, "/shipping-instructions", "/shipping-instructions/*/*"),
             送る(操作.出荷の指示, "/shipping-instructions/*/*"),

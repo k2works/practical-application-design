@@ -67,6 +67,8 @@ class 役割ごとの制限Test {
             Map.entry("POST /production-lots/{number}/remainder-cancel", "生産管理課"),
             Map.entry("POST /production-lots/{number}/remainder-split", "生産管理課"),
             Map.entry("POST /production-lots/{number}/remainder-continue", "生産管理課"),
+            Map.entry("GET /dispositions", "生産管理課"),
+            Map.entry("POST /production-lots/{number}/discard", "生産管理課"),
             Map.entry("POST /production-plans/{week}/confirm", "生産管理課"),
             Map.entry("GET /setup-orders/{date}", "生産管理課"),
             Map.entry("POST /setup-orders/{date}", "生産管理課"),

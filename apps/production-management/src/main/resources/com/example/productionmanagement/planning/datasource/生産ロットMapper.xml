@@ -67,9 +67,17 @@
     <include refid="並び"/>
   </select>
 
+  <!-- 受注明細の状態は、廃棄を決めるまで変えないので、処置待ちも数える。そのロットから引き当てた数は除く。 -->
   <select id="未完成ロットの対応" resultType="com.example.productionmanagement.planning.datasource.対応の行">
-    <include refid="対応の行"/>
-    WHERE w."ステータス" IN ('計画', '指示済', '仕掛', '仕上完了')
+    SELECT c."作業指示番号", m."受注番号", m."受注行番号",
+           CAST(GREATEST(c."対応数量" - COALESCE((
+             SELECT SUM(h."引当数量") FROM "受注引当データ" h
+             JOIN "在庫情報" z ON z."ID" = h."在庫ID"
+             WHERE h."受注明細ID" = m."ID" AND z."作業指示番号" = c."作業指示番号"), 0), 0) AS INTEGER) AS "対応数量"
+    FROM "作業指示受注対応データ" c
+    JOIN "作業指示データ" w ON w."作業指示番号" = c."作業指示番号"
+    JOIN "受注明細データ" m ON m."ID" = c."受注明細ID" AND m."ステータス" &lt;&gt; '取消'
+    WHERE w."ステータス" IN ('計画', '指示済', '仕掛', '仕上完了', '処置待ち')
   </select>
 
   <!-- 取り消した受注明細に充てていた数は、見込になる。 -->
@@ -102,6 +110,12 @@
     <include refid="ロットと工程"/>
     WHERE w."ステータス" = '計画' AND NOT EXISTS (
       SELECT 1 FROM "作業指示明細データ" s WHERE s."作業指示番号" = w."作業指示番号" AND s."予定日" IS NOT NULL)
+    <include refid="並び"/>
+  </select>
+
+  <select id="処置待ちのロット" resultType="com.example.productionmanagement.planning.datasource.ロットの行">
+    <include refid="ロットと工程"/>
+    WHERE w."ステータス" = '処置待ち'
     <include refid="並び"/>
   </select>
 

@@ -40,8 +40,17 @@ public class 検査の照会 {
     @Transactional(readOnly = true)
     public Optional<検査待ち> 検査するロット(ロット番号 番号) {
         return ロットの保管庫.読む(番号)
-                .filter(ロット -> ロット.状態() == 生産ロット状態.仕上完了 || ロット.状態() == 生産ロット状態.検査済)
+                .filter(ロット -> ロット.状態() == 生産ロット状態.仕上完了 || ロット.状態() == 生産ロット状態.処置待ち
+                        || ロット.状態() == 生産ロット状態.検査済)
                 .map(ロット -> 検査待ち.作る(ロット, 実績の保管庫.完了の実績(List.of(番号))));
+    }
+
+    /** 不合格があって、処置が決まっていないロットの検査。 */
+    @Transactional(readOnly = true)
+    public List<検査> 処置待ちの検査() {
+        return ロットの保管庫.処置待ちのロット().値().stream()
+                .flatMap(ロット -> 検査の保管庫.ロットの検査(ロット.番号()).stream())
+                .toList();
     }
 
     @Transactional(readOnly = true)

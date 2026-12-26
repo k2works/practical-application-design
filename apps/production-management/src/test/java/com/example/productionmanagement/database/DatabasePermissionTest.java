@@ -46,6 +46,7 @@ class DatabasePermissionTest {
             Map.entry("計画版明細データ", "[append-only]"),
             Map.entry("工程実績データ", "[append-only]"),
             Map.entry("工程検査データ", "[append-only]"),
+            Map.entry("検査処置データ", "[append-only]"),
             Map.entry("在庫情報", "[no-delete]"),
             Map.entry("在庫受払データ", "[append-only]"),
             Map.entry("受注引当データ", "[append-only]"),
@@ -127,6 +128,7 @@ class DatabasePermissionTest {
     @ValueSource(strings = {
         "UPDATE \"工程検査データ\" SET \"合格数\" = 0",
         "DELETE FROM \"工程検査データ\"",
+        "DELETE FROM \"検査処置データ\"",
         "UPDATE \"在庫受払データ\" SET \"在庫増減数\" = 0",
         "DELETE FROM \"在庫受払データ\"",
         "UPDATE \"受注引当データ\" SET \"引当数量\" = 1",

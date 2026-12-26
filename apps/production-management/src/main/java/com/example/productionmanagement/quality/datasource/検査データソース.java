@@ -1,5 +1,6 @@
 package com.example.productionmanagement.quality.datasource;
 
+import com.example.productionmanagement.quality.domain.不合格の処置;
 import com.example.productionmanagement.master.domain.工程コード;
 import com.example.productionmanagement.master.domain.担当者コード;
 import com.example.productionmanagement.master.domain.製品コード;
@@ -48,6 +49,11 @@ public class 検査データソース implements 検査リポジトリ {
         } catch (DuplicateKeyException 例外) {
             throw (登録済み) 登録済み.違う内容().initCause(例外);
         }
+    }
+
+    @Override
+    public void 処置を登録する(不合格の処置 処置) {
+        mapper.処置を登録する(処置, 操作者.ログインID());
     }
 
     @Override

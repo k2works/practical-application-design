@@ -54,14 +54,21 @@ public class 検査画面 {
         try {
             検査 検査 = 登録.登録する(待ち.ロット(), 入力.内容());
             端末.担当者を覚える(検査.内容().検査者().値());
-            次の画面.addFlashAttribute("message", number + " の検査を登録し、合格した "
-                    + 検査.内容().数().合格() + " 個を製品在庫に計上しました。");
+            次の画面.addFlashAttribute("message", 知らせ(number, 検査));
         } catch (登録済み 違反) {
             return 断る(待ち, 入力, 違反, HttpStatus.CONFLICT);
         } catch (業務ルール違反 違反) {
             return 断る(待ち, 入力, 違反, HttpStatus.UNPROCESSABLE_CONTENT);
         }
         return new ModelAndView("redirect:/inspections");
+    }
+
+    private static String 知らせ(String 番号, 検査 検査) {
+        String 合格 = 番号 + " の検査を登録し、合格した " + 検査.内容().数().合格() + " 個を製品在庫に計上しました。";
+        if (検査.内容().数().不合格() == 0) {
+            return 合格;
+        }
+        return 合格 + "不合格の " + 検査.内容().数().不合格() + " 個は、生産管理課の処置を待ちます。";
     }
 
     private ModelAndView 断る(検査待ち 待ち, 検査の入力 入力, 業務ルール違反 違反, HttpStatus 応答) {

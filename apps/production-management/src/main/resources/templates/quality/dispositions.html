@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>処置待ちのロット - C 社 生産管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <header>
+    <a th:href="@{/}">ホーム</a>
+    <th:block th:replace="~{fragments/field :: menu}"></th:block>
+    <form th:action="@{/logout}" method="post">
+      <button type="submit">ログアウト</button>
+    </form>
+  </header>
+  <main>
+    <h1>処置待ちのロット</h1>
+    <p th:if="${message}" role="status" th:text="${message}"></p>
+    <p th:if="${error}" role="alert" th:text="${error}"></p>
+    <p th:if="${#lists.isEmpty(lots)}">処置待ちのロットは、ありません。</p>
+    <section th:each="lot : ${lots}" class="lot" th:attr="aria-label=${lot.lot}">
+      <h2 th:text="${lot.lot}"></h2>
+      <p th:text="|${lot.product}、合格 ${lot.passed} 個、不合格 ${lot.failed} 個|"></p>
+      <p>廃棄すると、ロットは検査済になります。足りなくなる数は、受注の不足に戻ります。</p>
+      <form class="narrow" method="post" th:action="@{/production-lots/{lot}/discard(lot=${lot.lot})}">
+        <input type="hidden" name="request" th:value="${lot.request}">
+        <label th:for="|reason-${lot.lot}|">理由（任意）</label>
+        <input th:id="|reason-${lot.lot}|" type="text" name="reason" maxlength="200">
+        <button type="submit" th:attr="aria-label=|${lot.lot} の不合格を廃棄する|">不合格の分を廃棄する</button>
+      </form>
+    </section>
+    <p><a th:href="@{/stocks}">製品在庫を見る</a></p>
+  </main>
+</body>
+</html>

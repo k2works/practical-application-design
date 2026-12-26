@@ -1,5 +1,6 @@
 package com.example.productionmanagement.planning.application;
 
+import com.example.productionmanagement.planning.domain.受注明細の数え直し;
 import com.example.productionmanagement.inventory.domain.引当先;
 import com.example.productionmanagement.inventory.domain.製品在庫リポジトリ;
 import com.example.productionmanagement.planning.domain.ロットの計画;
@@ -17,7 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /** ロットで作る数を受注明細に充て、全量に足りれば計画済に進める。ロットの作成と同じ処理の中で行う。 */
 @Service
-public class 受注明細の計画 {
+public class 受注明細の計画 implements 受注明細の数え直し {
 
     private final 受注リポジトリ 受注の保管庫;
     private final 製品在庫リポジトリ 在庫の保管庫;
@@ -53,6 +54,7 @@ public class 受注明細の計画 {
     }
 
     /** ロットを取り消したり縮めたりした後に、受注明細の状態を数え直す。番号の順に押さえる。 */
+    @Override
     @Transactional
     public void 数え直す(対応受注明細一覧 対応) {
         List<受注明細> 明細 = 対応.値().stream().map(一つ -> 押さえて読む(一つ.番号())).toList();

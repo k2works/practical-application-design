@@ -139,7 +139,6 @@ class 検査と製品在庫Test {
     @CsvSource(delimiter = '|', textBlock = """
             ''  | 0 | 合格数は、0〜999,999 の整数で入力してください
             99  | 0 | 合格数と不合格数の合計を、検査待ちの 100 個に合わせてください
-            99  | 1 | 不合格の登録は、まだできません
             """)
     void 誤った入力は_理由を出して断り_何も残さない(String 合格, String 不合格, String 理由) throws Exception {
         登録する(合格, 不合格).andExpect(status().isUnprocessableContent())
@@ -227,6 +226,61 @@ class 検査と製品在庫Test {
                 SELECT concat_ws(' ', "在庫数量"::int, "引当済数"::int) FROM "在庫残高" WHERE "品目コード" = ?""",
                 String.class, 目印)).containsExactlyInAnyOrder("100 100", "100 0");
         assertThat(受注明細()).isEqualTo("引当済 2 admin");
+    }
+
+    @Test
+    void 不合格があると処置待ちになり_合格分を引き当てて_受注明細は計画済のまま() throws Exception {
+        登録する("90", "10").andExpect(flash().attribute("message",
+                ロット + " の検査を登録し、合格した 90 個を製品在庫に計上しました。不合格の 10 個は、生産管理課の処置を待ちます。"));
+
+        assertThat(状態()).isEqualTo("処置待ち 2 admin");
+        assertThat(受払()).containsExactly("1 検査入庫 90 0 admin", "2 引当 0 90 admin");
+        assertThat(受注明細()).startsWith("計画済 ");
+        assertThat(不足数の列()).startsWith("10", "0", "0", "10");
+        assertThat(画面("/stocks")).contains("href=\"/dispositions\"");
+        assertThat(画面("/dispositions")).contains(ロット, "合格 90 個、不合格 10 個");
+        assertThat(画面(検査の画面)).contains("IN-").doesNotContain("name=\"passed\"");
+        登録する("90", "10").andExpect(status().isConflict());
+    }
+
+    @Test
+    void 不合格の分を廃棄すると_検査済になり_足りない受注明細は不足に戻る() throws Exception {
+        登録する("90", "10");
+
+        廃棄する(" 傷 ").andExpect(redirectedUrl("/dispositions"))
+                .andExpect(flash().attribute("message", ロット + " の不合格の 10 個を廃棄しました。"));
+
+        assertThat(状態()).isEqualTo("検査済 3 admin");
+        assertThat(受注明細()).startsWith("受注済 ");
+        assertThat(不足数の列()).startsWith("10", "0", "0", "10");
+        assertThat(処置()).containsExactly("廃棄 10 傷 admin");
+        assertThat(画面("/dispositions")).doesNotContain(ロット);
+        廃棄する("").andExpect(flash().attribute("error", "このロットの処置は、すでに登録されています"));
+        assertThat(処置()).hasSize(1);
+    }
+
+    @Test
+    void 全数が不合格なら_在庫には何も載せず_検査の前のロットは廃棄できない() throws Exception {
+        廃棄する("").andExpect(flash().attribute("error", "処置を待つロットではありません"));
+
+        登録する("0", "100");
+
+        assertThat(状態()).isEqualTo("処置待ち 2 admin");
+        assertThat(受払()).isEmpty();
+        廃棄する("");
+        assertThat(処置()).containsExactly("廃棄 100 admin");
+        assertThat(受注明細()).startsWith("受注済 ");
+    }
+
+    private ResultActions 廃棄する(String 理由) throws Exception {
+        return mvc.perform(post("/production-lots/" + ロット + "/discard").with(csrf())
+                .param("request", UUID.randomUUID().toString()).param("reason", 理由));
+    }
+
+    private List<String> 処置() {
+        return jdbcTemplate.queryForList("""
+                SELECT concat_ws(' ', d."処置区分", d."処置数量"::int, d."理由", d."作成者") FROM "検査処置データ" d
+                JOIN "工程検査データ" i ON i."工程検査番号" = d."工程検査番号" WHERE i."作業指示番号" = ?""", String.class, ロット);
     }
 
     @Test

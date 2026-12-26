@@ -46,11 +46,10 @@ class 検査Test {
 
     @ParameterizedTest
     @CsvSource({"99, 1", "0, 100"})
-    void 不合格のある検査は_まだ登録できない(String 合格, String 不合格) {
+    void 不合格のある検査も_合計が合えば受け付ける(String 合格, String 不合格) {
         検査の内容 内容 = 内容(合格, 不合格);
 
-        assertThatThrownBy(() -> 待ち.検査する(内容, 証)).isInstanceOf(業務ルール違反.class)
-                .hasMessage("不合格の登録は、まだできません");
+        assertThat(待ち.検査する(内容, 証).内容()).isEqualTo(内容);
     }
 
     @ParameterizedTest
