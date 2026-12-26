@@ -14,7 +14,7 @@ sources:
   - id: domain-model
     resource: /design/domain-model.md
     title: "ドメインモデル設計"
-generated: { by: claude-code/2.1.352, at: 2026-12-26T11:03:16Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-26T11:12:40Z }
 ---
 
 # Bolt 7 ステップ計画 - 突合と引当
@@ -51,7 +51,7 @@ generated: { by: claude-code/2.1.352, at: 2026-12-26T11:03:16Z }
 
 - [x] 1. 割り当て方、数の上限、送り直し、取消のテスト
 - [x] 2. ドメイン、保存、画面
-- [-] 3. 検査、CI、デモ環境での確認、結果の記録
+- [x] 3. 検査、CI、デモ環境での確認、結果の記録
 
 ## 完了の判定
 
@@ -69,8 +69,8 @@ generated: { by: claude-code/2.1.352, at: 2026-12-26T11:03:16Z }
 | :--- | :--- |
 | `./gradlew check`、`e2eTest` | 全テスト 927 件、E2E 12 件が成功。E2E は、一覧に列を足した分の期待値を 1 件直した |
 | SonarQube | Quality Gate 合格。カバレッジ 99.2%、重複 0%、指摘 0 |
-| CI | push の後に記録する |
-| デモ環境 | 配備の後に記録する |
+| CI | [5 つのジョブがすべて成功](https://github.com/k2works/practical-application-design/actions/runs/51938467506)。文書サイトの公開も成功 |
+| デモ環境 | 引当を取り消すと、未引当の在庫が 0 から 150 個になり、候補のロットが出た。引き当てると「引当済」に戻った。不足の絞り込みで、不足のない 2 つの製品が消えた |
 
 ## AI の仮定
 

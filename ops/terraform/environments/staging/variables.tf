@@ -1,0 +1,30 @@
+variable "account_id" {
+  description = "作る先の AWS アカウント。違うアカウントの認証では何もしない"
+  type        = string
+}
+
+variable "domain_name" {
+  description = "ステージングを開く名前"
+  type        = string
+}
+
+variable "hosted_zone_id" {
+  description = "domain_name を管理する Route 53 の公開ゾーン"
+  type        = string
+}
+
+variable "budget_email" {
+  description = "費用の通知を受けるメールアドレス"
+  type        = string
+}
+
+variable "image_tag" {
+  description = "使うイメージの版（コミットの SHA）"
+  type        = string
+}
+
+variable "desired_count" {
+  description = "アプリケーションのタスクの数。DB の用意が済むまでは 0"
+  type        = number
+  default     = 0
+}

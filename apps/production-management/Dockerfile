@@ -36,6 +36,8 @@ WORKDIR /app
 COPY --from=build /workspace/extracted/ ./
 COPY --from=build /workspace/build/migration-lib/ migration-lib/
 COPY --chmod=755 container/migrate.sh ./
+# 書けるのは /tmp だけ。ECS で一時領域を重ねても、誰でも書ける権限を保つために VOLUME にする。
+VOLUME ["/tmp"]
 # root で動かさない。ファイルは書き換えられない。
 USER 10001:10001
 EXPOSE 8080

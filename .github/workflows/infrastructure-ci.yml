@@ -37,6 +37,10 @@ jobs:
         run: |
           terraform -chdir=environments/staging init -backend=false -lockfile=readonly -input=false
           terraform -chdir=environments/staging validate
+      - name: 状態の保存先の構文
+        run: |
+          terraform -chdir=environments/global init -backend=false -lockfile=readonly -input=false
+          terraform -chdir=environments/global validate
       - name: ネットワークの検査
         run: |
           terraform -chdir=modules/network init -backend=false -input=false
@@ -45,3 +49,7 @@ jobs:
         run: |
           terraform -chdir=modules/database init -backend=false -input=false
           terraform -chdir=modules/database test
+      - name: 実行環境の検査
+        run: |
+          terraform -chdir=modules/app init -backend=false -input=false
+          terraform -chdir=modules/app test
