@@ -14,7 +14,7 @@ sources:
   - id: ui-design
     resource: /design/ui_design.md
     title: "UI 設計"
-generated: { by: claude-code/2.1.352, at: 2026-12-26T04:59:08Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-26T05:10:16Z }
 ---
 
 # Bolt 1-7 ステップ計画 - デモ環境の業務データ
@@ -64,7 +64,7 @@ generated: { by: claude-code/2.1.352, at: 2026-12-26T04:59:08Z }
 - [x] 1-7-1 どの日に起動しても同じ進み具合で、矛盾がないことのテストと、業務データ
 - [x] 1-7-2 役割ごとの利用者と、ログインの画面の案内
 - [x] 1-7-3 各業務の操作を続けられることのテスト
-- [ ] 検査、CI、デモ環境への配備、画面での確認、手順書
+- [x] 検査、CI、デモ環境への配備、画面での確認、手順書
 
 ## 結果（2026-12-26 実施）
 
@@ -76,8 +76,8 @@ generated: { by: claude-code/2.1.352, at: 2026-12-26T04:59:08Z }
 | `./gradlew check` | 成功（732 件。除いているシナリオはない） |
 | `./gradlew e2eTest` | 成功（11 件） |
 | SonarQube | Bug、Vulnerability、Code Smell は 0 件。カバレッジは 99.2%、重複は 0%、Quality Gate は合格 |
-| CI | push の後に記録する |
-| デモ環境 | 配備の後に記録する |
+| CI | [4 つのジョブがすべて成功](https://github.com/k2works/practical-application-design/actions/runs/51900583970) |
+| デモ環境 | 入力済みのままログインし、7 つの業務の画面にデータが出ること、来週の計画を第 2 版として確定できること、製造課の利用者に替えられることを確かめた。ほかの登録の操作は、自動テストで確かめた |
 
 ## AI の仮定
 
