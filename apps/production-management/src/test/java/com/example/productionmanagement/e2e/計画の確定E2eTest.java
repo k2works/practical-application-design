@@ -86,7 +86,7 @@ class 計画の確定E2eTest {
         ボタンを押す(page, "この週の計画を確定する");
         assertThat(page.getByRole(AriaRole.STATUS)).hasText(Pattern.compile("^第 \\d+ 版を確定しました。$"));
         assertThat(ロット).containsText("指示済");
-        assertThat(page.getByLabel(番号 + " プレス加工の予定日")).hasCount(0);
+        assertThat(page.getByLabel(番号 + " プレス加工の予定日")).hasValue(月曜.toString());
         画面を残す(page, "production-plan-confirmed");
     }
 

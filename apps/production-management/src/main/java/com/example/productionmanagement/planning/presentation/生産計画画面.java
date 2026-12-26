@@ -118,7 +118,9 @@ public class 生産計画画面 {
         出荷期限一覧 期限 = 照会.出荷期限();
         List<ロットの予定の表示> 週のロット = 表示にする(照会.週のロット(週), 期限, 選択肢, 直し方);
         List<ロットの予定の表示> 予定のないロット = 表示にする(照会.予定のないロット(), 期限, 選択肢, 直し方);
+        List<ロットの予定の表示> 持ち越し = 表示にする(照会.持ち越しロット(週), 期限, 選択肢, 直し方);
         return new ModelAndView("planning/production-plan")
+                .addObject("carried", 持ち越し)
                 .addObject("week", 週.開始日())
                 .addObject("weekEnd", 週.終了日())
                 .addObject("previous", 週.開始日().minusWeeks(1))
@@ -134,9 +136,10 @@ public class 生産計画画面 {
                 .addObject("versions", 照会.版(週).値().stream().map(版の表示::作る).toList());
     }
 
-    private static List<ロットの予定の表示> 表示にする(
+    private List<ロットの予定の表示> 表示にする(
             ロット一覧 ロット, 出荷期限一覧 期限, 予定の選択肢 選択肢, UnaryOperator<ロットの予定の表示> 直し方) {
-        return ロット.値().stream().map(一つ -> 直し方.apply(ロットの予定の表示.作る(一つ, 期限, 選択肢))).toList();
+        return ロット.値().stream().map(一つ -> 直し方.apply(
+                ロットの予定の表示.作る(一つ, 期限, 選択肢, 照会.終わった工順(一つ.番号())))).toList();
     }
 
     private static ModelAndView 断る(ModelAndView 画面, 業務ルール違反 違反) {

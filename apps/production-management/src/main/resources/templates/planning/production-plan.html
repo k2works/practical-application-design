@@ -64,7 +64,7 @@
       </ul>
     </section>
     <form th:action="@{/production-plans/{week}/confirm(week=${week})}" method="post">
-      <p>保存した予定だけを確定します。確定したロットの予定は、変えられません。</p>
+      <p>保存した予定だけを確定します。確定した後に変えた予定は、すぐに生産指示に出ます。確定し直すと、次の版に残ります。</p>
       <p th:unless="${#lists.isEmpty(warnings)}">
         <label class="check"><input type="checkbox" name="acceptLate" value="true"> 納期超過を承知して確定する</label>
       </p>
@@ -74,6 +74,12 @@
     <h2>この週のロット</h2>
     <p th:if="${#lists.isEmpty(lots)}">この週に予定のあるロットは、ありません。</p>
     <th:block th:each="lot : ${lots}"><th:block th:insert="~{:: lot(${lot}, ${lot.status})}"></th:block></th:block>
+
+    <section th:unless="${#lists.isEmpty(carried)}" aria-labelledby="carried">
+      <h2 id="carried">持ち越しロット</h2>
+      <p>この週より前の予定のまま、作り終えていないロットです。完了していない工程の予定を組み直してください。</p>
+      <th:block th:each="lot : ${carried}"><th:block th:insert="~{:: lot(${lot}, ${lot.status})}"></th:block></th:block>
+    </section>
 
     <h2>予定のないロット</h2>
     <p th:if="${#lists.isEmpty(unscheduled)}">予定のないロットは、ありません。</p>
@@ -105,7 +111,8 @@
             </tr>
           </thead>
           <tbody>
-            <tr th:each="step : ${lot.steps}">
+            <th:block th:each="step : ${lot.steps}">
+            <tr th:unless="${step.done}">
               <th scope="row" th:text="${step.name}"></th>
                 <td th:text="${step.limit}"></td>
                 <td><input type="date" name="date" th:value="${step.date}"
@@ -122,6 +129,19 @@
                            th:value="${step.order}"
                            th:attr="aria-label=|${lot.number} ${step.name}の段取順|"></td>
             </tr>
+            <tr th:if="${step.done}">
+              <th scope="row" th:text="${step.name}"></th>
+              <td th:text="${step.limit}"></td>
+              <td>
+                <span th:text="|${step.date}（完了）|"></span>
+                <input type="hidden" name="date" th:value="${step.date}">
+                <input type="hidden" name="machine" th:value="${step.machine}">
+                <input type="hidden" name="order" th:value="${step.order}">
+              </td>
+              <td th:text="${step.machine}"></td>
+              <td th:text="${step.order}"></td>
+            </tr>
+            </th:block>
           </tbody>
         </table>
         <button type="submit" th:attr="aria-label=|${lot.number} の予定を保存する|">予定を保存する</button>

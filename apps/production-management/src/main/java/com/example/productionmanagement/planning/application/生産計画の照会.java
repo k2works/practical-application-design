@@ -1,5 +1,7 @@
 package com.example.productionmanagement.planning.application;
 
+import com.example.productionmanagement.planning.domain.完了工順;
+import com.example.productionmanagement.planning.domain.ロット番号;
 import com.example.productionmanagement.planning.domain.生産ロット;
 import com.example.productionmanagement.planning.domain.出来高一覧;
 import com.example.productionmanagement.planning.domain.出来高の照会;
@@ -45,6 +47,19 @@ public class 生産計画の照会 {
     @Transactional(readOnly = true)
     public ロット一覧 予定のないロット() {
         return ロットの保管庫.予定のないロット();
+    }
+
+    /** この週より前の予定のまま、作り終えていないロット。 */
+    @Transactional(readOnly = true)
+    public ロット一覧 持ち越しロット(対象週 週) {
+        return new ロット一覧(ロットの保管庫.未完成のロット().値().stream()
+                .filter(ロット -> ロット.持ち越している(週, 出来高.終わった工順(ロット.番号())))
+                .toList());
+    }
+
+    @Transactional(readOnly = true)
+    public 完了工順 終わった工順(ロット番号 番号) {
+        return 出来高.終わった工順(番号);
     }
 
     @Transactional(readOnly = true)

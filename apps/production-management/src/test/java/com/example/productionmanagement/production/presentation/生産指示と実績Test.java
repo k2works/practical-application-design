@@ -455,7 +455,11 @@ class 生産指示と実績Test {
 
         var 生産管理課 = user("planner").roles("生産管理課");
         assertThat(mvc.perform(get("/production-plans/" + 初日).with(生産管理課)).andReturn().getResponse()
-                .getContentAsString()).contains("一部完了のロット", ロット + " の残りを取り消す");
+                .getContentAsString()).contains("一部完了のロット", ロット + " の残りを取り消す", "（完了）");
+        mvc.perform(post("/production-lots/{番号}/schedule", ロット).with(csrf()).with(生産管理課)
+                .param("week", 初日.toString()).param("version", "1")
+                .param("date", "", "", "").param("machine", "", "", "").param("order", "", "", ""))
+                .andExpect(content().string(containsString("完了した工程の予定は、変えられません")));
         String 版 = jdbcTemplate.queryForObject("""
                 SELECT CAST("バージョン" AS VARCHAR) FROM "作業指示データ" WHERE "作業指示番号" = ?""", String.class, ロット);
 

@@ -147,7 +147,7 @@ class 生産計画Test {
         assertThat(状態(ロット)).isEqualTo("計画 2 admin");
         assertThat(ロットの欄(ロット)).contains("value=\"" + 月曜 + "\"").doesNotContain("予定なし");
         mvc.perform(get("/production-plans/" + 月曜.plusWeeks(1)))
-                .andExpect(content().string(not(containsString(ロット))));
+                .andExpect(content().string(containsString("持ち越しロット")));
     }
 
     @Test
@@ -212,9 +212,29 @@ class 生産計画Test {
                 "1 " + ロット + " 100 " + 月曜.plusDays(6) + " " + 目印 + "-ASM 1 admin");
         String 本文 = mvc.perform(get(画面).flashAttrs(結果.getFlashMap())).andReturn().getResponse().getContentAsString();
         assertThat(本文).contains("第 1 版を確定しました", "第 1 版</a></td>", "<td>admin</td>");
-        assertThat(欄を切り出す(本文, ロット)).contains("指示済", "を取り消す").doesNotContain("name=\"date\"", "<select");
-        予定する(ロット, 3, 0, 1, 2).andExpect(status().isUnprocessableContent()).andExpect(content().string(
-                containsString("確定した計画に載ったロットの予定は、変えられません")));
+        assertThat(欄を切り出す(本文, ロット)).contains("指示済", "を取り消す", "name=\"date\"");
+    }
+
+    @Test
+    void 前の週から持ち越したロットは_次の週の画面に出て_組み直して確定し直せる() throws Exception {
+        予定する(ロット, 1, 0, 1, 2);
+        確定する();
+        String 次の週 = "/production-plans/" + 月曜.plusWeeks(1);
+        assertThat(持ち越しの欄(次の週)).contains("<h3>" + ロット + "</h3>");
+
+        予定する(ロット, 3, 7, 8, 9).andExpect(status().is3xxRedirection());
+
+        assertThat(持ち越しの欄(次の週)).doesNotContain("<h3>" + ロット + "</h3>");
+        assertThat(状態(ロット)).isEqualTo("指示済 4 admin");
+        // 次の週はほかのテストが使うので、動かしたロットは取り消しておく。
+        mvc.perform(post("/production-lots/{番号}/cancel", ロット).with(csrf())
+                .param("week", 月曜.toString()).param("version", "4"));
+    }
+
+    private String 持ち越しの欄(String 週の画面) throws Exception {
+        String 本文 = mvc.perform(get(週の画面)).andReturn().getResponse().getContentAsString();
+        int 始め = 本文.indexOf("持ち越しロット</h2>");
+        return 始め < 0 ? "" : 本文.substring(始め, 本文.indexOf("予定のないロット", 始め));
     }
 
     @Test
@@ -431,7 +451,7 @@ class 生産計画Test {
         mvc.perform(get("/production-plans/" + 月曜))
                 .andExpect(content().string(containsString("href=\"" + 版の画面 + "\"")));
         jdbcTemplate.update("""
-                UPDATE "作業指示明細データ" SET "予定日" = "予定日" + 14 WHERE "作業指示番号" = ?""", ロット);
+                UPDATE "作業指示明細データ" SET "予定日" = "予定日" + 3500 WHERE "作業指示番号" = ?""", ロット);
 
         mvc.perform(get(版の画面)).andExpect(status().isOk())
                 .andExpect(content().string(allOf(containsString(ロット), containsString(月曜.toString()),
