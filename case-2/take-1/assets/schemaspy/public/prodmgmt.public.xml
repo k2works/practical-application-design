@@ -1,11 +1,15 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <database name="prodmgmt" schema="public" type="PostgreSQL - 18.7 (Debian 18.7-1.pgdg13+5)">
    <sequences>
+      <sequence increment="1" name="作業指示データ_ID_seq" startValue="1"/>
+      <sequence increment="1" name="作業指示受注対応データ_ID_seq" startValue="1"/>
+      <sequence increment="1" name="作業指示明細データ_ID_seq" startValue="1"/>
       <sequence increment="1" name="利用者マスタ_利用者ID_seq" startValue="1"/>
       <sequence increment="1" name="受注データ_ID_seq" startValue="1"/>
       <sequence increment="1" name="受注明細データ_ID_seq" startValue="1"/>
       <sequence increment="1" name="品目マスタ_ID_seq" startValue="1"/>
       <sequence increment="1" name="変更履歴データ_ID_seq" startValue="1"/>
+      <sequence increment="1" name="工程表_ID_seq" startValue="1"/>
       <sequence increment="1" name="採番履歴データ_ID_seq" startValue="1"/>
       <sequence increment="1" name="監査ログデータ_ID_seq" startValue="1"/>
    </sequences>
@@ -28,6 +32,105 @@
          <index name="flyway_schema_history_s_idx" unique="false">
             <column ascending="true" name="success"/>
          </index>
+      </table>
+      <table name="作業指示データ" remarks="生産ロット [no-delete]" schema="public" type="TABLE">
+         <column autoUpdated="true" defaultValue="nextval('&quot;作業指示データ_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="作業指示番号" nullable="false" remarks="ロット番号。LT-、作成した年月日、3 桁の連番" size="20" type="varchar" typeCode="12">
+            <child column="持越元作業指示番号" foreignKey="FK_作業指示_持越元" implied="false" onDeleteCascade="false" schema="public" table="作業指示データ"/>
+            <child column="作業指示番号" foreignKey="FK_作業指示受注対応_作業指示" implied="false" onDeleteCascade="false" schema="public" table="作業指示受注対応データ"/>
+            <child column="作業指示番号" foreignKey="FK_作業指示明細_作業指示" implied="false" onDeleteCascade="false" schema="public" table="作業指示明細データ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="作業指示日" nullable="false" remarks="ロットを作成した日" size="13" type="date" typeCode="91"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="品目コード" nullable="false" remarks="作る製品" size="20" type="varchar" typeCode="12">
+            <parent column="品目コード" foreignKey="FK_作業指示_品目" implied="false" onDeleteCascade="false" schema="public" table="品目マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="2" id="4" name="作業指示数" nullable="false" remarks="ロット数量" size="15" type="numeric" typeCode="2"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="場所コード" nullable="false" remarks="完成品を入れる場所" size="20" type="varchar" typeCode="12">
+            <parent column="場所コード" foreignKey="FK_作業指示_場所" implied="false" onDeleteCascade="false" schema="public" table="場所マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="持越元作業指示番号" nullable="true" remarks="残数を分けたときの、元のロット" size="20" type="varchar" typeCode="12">
+            <parent column="作業指示番号" foreignKey="FK_作業指示_持越元" implied="false" onDeleteCascade="false" schema="public" table="作業指示データ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="'計画'::&quot;作業指示ステータス&quot;" digits="0" id="7" name="ステータス" nullable="false" remarks="ロットの状態" size="2147483647" type="作業指示ステータス" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="8" name="備考" nullable="true" remarks="任意のメモ" size="2147483647" type="text" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="1" digits="0" id="9" name="バージョン" nullable="false" remarks="楽観ロック" size="10" type="int4" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo'::text)" digits="6" id="10" name="作成日時" nullable="false" remarks="作成日時（日本時間）" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="11" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo'::text)" digits="6" id="12" name="更新日時" nullable="false" remarks="最終更新日時（日本時間）" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="13" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <primaryKey column="ID" sequenceNumberInPK="1"/>
+         <index name="作業指示データ_pkey" unique="true">
+            <column ascending="true" name="ID"/>
+         </index>
+         <index name="IDX_作業指示_品目コード" unique="false">
+            <column ascending="true" name="品目コード"/>
+         </index>
+         <index name="UK_作業指示_作業指示番号" unique="true">
+            <column ascending="true" name="作業指示番号"/>
+         </index>
+         <checkConstraint constraint="(&quot;作業指示数&quot; &gt; (0)::numeric)" name="CK_作業指示_作業指示数"/>
+         <checkConstraint constraint="((&quot;持越元作業指示番号&quot;)::text &lt;&gt; (&quot;作業指示番号&quot;)::text)" name="CK_作業指示_持越元"/>
+      </table>
+      <table name="作業指示受注対応データ" remarks="生産ロットが応える受注明細" schema="public" type="TABLE">
+         <column autoUpdated="true" defaultValue="nextval('&quot;作業指示受注対応データ_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="作業指示番号" nullable="false" remarks="ロット番号" size="20" type="varchar" typeCode="12">
+            <parent column="作業指示番号" foreignKey="FK_作業指示受注対応_作業指示" implied="false" onDeleteCascade="false" schema="public" table="作業指示データ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="受注明細ID" nullable="false" remarks="ロットが応える受注明細" size="10" type="int4" typeCode="4">
+            <parent column="ID" foreignKey="FK_作業指示受注対応_受注明細" implied="false" onDeleteCascade="false" schema="public" table="受注明細データ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="2" id="3" name="対応数量" nullable="false" remarks="ロットのうち、この受注明細に充てる数" size="15" type="numeric" typeCode="2"/>
+         <column autoUpdated="false" defaultValue="(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo'::text)" digits="6" id="4" name="作成日時" nullable="false" remarks="作成日時（日本時間）" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo'::text)" digits="6" id="6" name="更新日時" nullable="false" remarks="最終更新日時（日本時間）" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <primaryKey column="ID" sequenceNumberInPK="1"/>
+         <index name="作業指示受注対応データ_pkey" unique="true">
+            <column ascending="true" name="ID"/>
+         </index>
+         <index name="IDX_作業指示受注対応_受注明細ID" unique="false">
+            <column ascending="true" name="受注明細ID"/>
+         </index>
+         <index name="UK_作業指示受注対応_作業指示番号_受注明細ID" unique="true">
+            <column ascending="true" name="作業指示番号"/>
+            <column ascending="true" name="受注明細ID"/>
+         </index>
+         <checkConstraint constraint="(&quot;対応数量&quot; &gt; (0)::numeric)" name="CK_作業指示受注対応_対応数量"/>
+      </table>
+      <table name="作業指示明細データ" remarks="生産ロットの工程 [no-delete]" schema="public" type="TABLE">
+         <column autoUpdated="true" defaultValue="nextval('&quot;作業指示明細データ_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="作業指示番号" nullable="false" remarks="ロット番号" size="20" type="varchar" typeCode="12">
+            <parent column="作業指示番号" foreignKey="FK_作業指示明細_作業指示" implied="false" onDeleteCascade="false" schema="public" table="作業指示データ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="工順" nullable="false" remarks="工程の順番。標準工程から写す" size="10" type="int4" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="工程コード" nullable="false" remarks="工程" size="20" type="varchar" typeCode="12">
+            <parent column="工程コード" foreignKey="FK_作業指示明細_工程" implied="false" onDeleteCascade="false" schema="public" table="工程マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="設備コード" nullable="true" remarks="使う設備。計画の作成中は空" size="20" type="varchar" typeCode="12">
+            <parent column="設備コード" foreignKey="FK_作業指示明細_設備" implied="false" onDeleteCascade="false" schema="public" table="設備マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="予定日" nullable="true" remarks="工程を行う日。計画の作成中は空" size="13" type="date" typeCode="91"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="段取順" nullable="true" remarks="同じ設備、同じ日の中の順番" size="10" type="int4" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="1" digits="0" id="7" name="バージョン" nullable="false" remarks="楽観ロック" size="10" type="int4" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo'::text)" digits="6" id="8" name="作成日時" nullable="false" remarks="作成日時（日本時間）" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="9" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo'::text)" digits="6" id="10" name="更新日時" nullable="false" remarks="最終更新日時（日本時間）" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="11" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <primaryKey column="ID" sequenceNumberInPK="1"/>
+         <index name="作業指示明細データ_pkey" unique="true">
+            <column ascending="true" name="ID"/>
+         </index>
+         <index name="UK_作業指示明細_作業指示番号_工順" unique="true">
+            <column ascending="true" name="作業指示番号"/>
+            <column ascending="true" name="工順"/>
+         </index>
+         <index name="UK_作業指示明細_設備コード_予定日_段取順" unique="true">
+            <column ascending="true" name="設備コード"/>
+            <column ascending="true" name="予定日"/>
+            <column ascending="true" name="段取順"/>
+         </index>
+         <checkConstraint constraint="(&quot;工順&quot; &gt;= 1)" name="CK_作業指示明細_工順"/>
+         <checkConstraint constraint="(&quot;段取順&quot; &gt;= 1)" name="CK_作業指示明細_段取順"/>
       </table>
       <table name="利用者マスタ" remarks="ログインする利用者 [no-delete]" schema="public" type="TABLE">
          <column autoUpdated="true" defaultValue="nextval('&quot;利用者マスタ_利用者ID_seq&quot;'::regclass)" digits="0" id="0" name="利用者ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4">
@@ -153,14 +256,16 @@
          <checkConstraint constraint="((&quot;発注方式&quot; = '週次発注'::&quot;発注方式&quot;) = (&quot;発注日&quot; IS NOT NULL))" name="CK_受注_発注日"/>
       </table>
       <table name="受注明細データ" remarks="受注の明細 [no-delete]" schema="public" type="TABLE">
-         <column autoUpdated="true" defaultValue="nextval('&quot;受注明細データ_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4"/>
+         <column autoUpdated="true" defaultValue="nextval('&quot;受注明細データ_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4">
+            <child column="受注明細ID" foreignKey="FK_作業指示受注対応_受注明細" implied="false" onDeleteCascade="false" schema="public" table="作業指示受注対応データ"/>
+         </column>
          <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="受注番号" nullable="false" remarks="受注" size="20" type="varchar" typeCode="12">
             <parent column="受注番号" foreignKey="FK_受注明細_受注" implied="false" onDeleteCascade="false" schema="public" table="受注データ"/>
          </column>
          <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="受注行番号" nullable="false" remarks="受注の中で 1 から数える" size="10" type="int4" typeCode="4"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="取引先コード" nullable="false" remarks="受注と同じ顧客" size="20" type="varchar" typeCode="12">
-            <parent column="取引先コード" foreignKey="FK_受注明細_受注" implied="false" onDeleteCascade="false" schema="public" table="受注データ"/>
             <parent column="取引先コード" foreignKey="FK_受注明細_納品先" implied="false" onDeleteCascade="false" schema="public" table="納品先マスタ"/>
+            <parent column="取引先コード" foreignKey="FK_受注明細_受注" implied="false" onDeleteCascade="false" schema="public" table="受注データ"/>
          </column>
          <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="品目コード" nullable="false" remarks="製品" size="20" type="varchar" typeCode="12">
             <parent column="品目コード" foreignKey="FK_受注明細_品目" implied="false" onDeleteCascade="false" schema="public" table="品目マスタ"/>
@@ -196,7 +301,9 @@
       <table name="品目マスタ" remarks="品目。Phase 1 は製品だけ [no-delete]" schema="public" type="TABLE">
          <column autoUpdated="true" defaultValue="nextval('&quot;品目マスタ_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="品目コード" nullable="false" remarks="製品は PROD- と 4 桁の連番" size="20" type="varchar" typeCode="12">
+            <child column="品目コード" foreignKey="FK_作業指示_品目" implied="false" onDeleteCascade="false" schema="public" table="作業指示データ"/>
             <child column="品目コード" foreignKey="FK_受注明細_品目" implied="false" onDeleteCascade="false" schema="public" table="受注明細データ"/>
+            <child column="品目コード" foreignKey="FK_工程表_品目" implied="false" onDeleteCascade="false" schema="public" table="工程表"/>
          </column>
          <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="品名" nullable="false" remarks="製品名" size="100" type="varchar" typeCode="12"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="品名カナ" nullable="true" remarks="製品名の読み" size="100" type="varchar" typeCode="12"/>
@@ -227,6 +334,26 @@
          <checkConstraint constraint="((&quot;品目区分&quot; &lt;&gt; '製品'::&quot;品目区分&quot;) OR (&quot;材質&quot; IS NOT NULL))" name="CK_品目_製品の材質"/>
          <checkConstraint constraint="((&quot;品目区分&quot; = '製品'::&quot;品目区分&quot;) = (&quot;製品区分&quot; IS NOT NULL))" name="CK_品目_製品区分"/>
       </table>
+      <table name="場所マスタ" remarks="倉庫と製造の場所 [no-delete]" schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="場所コード" nullable="false" remarks="場所の識別子" size="20" type="varchar" typeCode="12">
+            <child column="場所コード" foreignKey="FK_作業指示_場所" implied="false" onDeleteCascade="false" schema="public" table="作業指示データ"/>
+            <child column="親場所コード" foreignKey="FK_場所_親場所" implied="false" onDeleteCascade="false" schema="public" table="場所マスタ"/>
+            <child column="場所コード" foreignKey="FK_工程_場所" implied="false" onDeleteCascade="false" schema="public" table="工程マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="場所名" nullable="false" remarks="名称" size="100" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="場所区分" nullable="false" remarks="倉庫、製造、検査、出荷、外注" size="2147483647" type="場所区分" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="親場所コード" nullable="true" remarks="この場所を含む場所" size="20" type="varchar" typeCode="12">
+            <parent column="場所コード" foreignKey="FK_場所_親場所" implied="false" onDeleteCascade="false" schema="public" table="場所マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo'::text)" digits="6" id="4" name="作成日時" nullable="false" remarks="作成日時（日本時間）" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo'::text)" digits="6" id="6" name="更新日時" nullable="false" remarks="最終更新日時（日本時間）" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <primaryKey column="場所コード" sequenceNumberInPK="1"/>
+         <index name="場所マスタ_pkey" unique="true">
+            <column ascending="true" name="場所コード"/>
+         </index>
+      </table>
       <table name="変更履歴データ" remarks="マスタと更新を許す表の、変更前後の値の記録 [append-only]" schema="public" type="TABLE">
          <column autoUpdated="true" defaultValue="nextval('&quot;変更履歴データ_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="テーブル名" nullable="false" remarks="変更した表" size="100" type="varchar" typeCode="12"/>
@@ -253,6 +380,63 @@
             <column ascending="true" name="レコードID"/>
          </index>
          <checkConstraint constraint="((&quot;操作種別&quot;)::text = ANY ((ARRAY['INSERT'::character varying, 'UPDATE'::character varying, 'DELETE'::character varying])::text[]))" name="CK_変更履歴_操作種別"/>
+      </table>
+      <table name="工程マスタ" remarks="工程 [no-delete]" schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="工程コード" nullable="false" remarks="工程の識別子" size="20" type="varchar" typeCode="12">
+            <child column="工程コード" foreignKey="FK_作業指示明細_工程" implied="false" onDeleteCascade="false" schema="public" table="作業指示明細データ"/>
+            <child column="工程コード" foreignKey="FK_工程表_工程" implied="false" onDeleteCascade="false" schema="public" table="工程表"/>
+            <child column="工程コード" foreignKey="FK_設備_工程" implied="false" onDeleteCascade="false" schema="public" table="設備マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="工程名" nullable="false" remarks="名称" size="100" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="工程区分" nullable="false" remarks="社内か外注" size="2147483647" type="工程区分" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="場所コード" nullable="false" remarks="工程を行う場所" size="20" type="varchar" typeCode="12">
+            <parent column="場所コード" foreignKey="FK_工程_場所" implied="false" onDeleteCascade="false" schema="public" table="場所マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="適用停止日" nullable="true" remarks="新しく使えなくなる日" size="13" type="date" typeCode="91"/>
+         <column autoUpdated="false" defaultValue="(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo'::text)" digits="6" id="5" name="作成日時" nullable="false" remarks="作成日時（日本時間）" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo'::text)" digits="6" id="7" name="更新日時" nullable="false" remarks="最終更新日時（日本時間）" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="8" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <primaryKey column="工程コード" sequenceNumberInPK="1"/>
+         <index name="工程マスタ_pkey" unique="true">
+            <column ascending="true" name="工程コード"/>
+         </index>
+      </table>
+      <table name="工程表" remarks="製品の標準工程" schema="public" type="TABLE">
+         <column autoUpdated="true" defaultValue="nextval('&quot;工程表_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="品目コード" nullable="false" remarks="製品" size="20" type="varchar" typeCode="12">
+            <parent column="品目コード" foreignKey="FK_工程表_品目" implied="false" onDeleteCascade="false" schema="public" table="品目マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="工順" nullable="false" remarks="工程の順番。1 から数える" size="10" type="int4" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="工程コード" nullable="false" remarks="工程" size="20" type="varchar" typeCode="12">
+            <parent column="工程コード" foreignKey="FK_工程表_工程" implied="false" onDeleteCascade="false" schema="public" table="工程マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="2" id="4" name="標準作業時間" nullable="true" remarks="分。Phase 1 では使わない" size="10" type="numeric" typeCode="2"/>
+         <column autoUpdated="false" defaultValue="null" digits="2" id="5" name="段取時間" nullable="true" remarks="標準の段取時間（分）" size="10" type="numeric" typeCode="2"/>
+         <column autoUpdated="false" defaultValue="null" digits="2" id="6" name="基準加工数" nullable="true" remarks="1 日あたりの加工数" size="15" type="numeric" typeCode="2"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="金型コード" nullable="true" remarks="使用金型。プレス加工だけが持つ" size="20" type="varchar" typeCode="12">
+            <parent column="金型コード" foreignKey="FK_工程表_金型" implied="false" onDeleteCascade="false" schema="public" table="金型マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo'::text)" digits="6" id="8" name="作成日時" nullable="false" remarks="作成日時（日本時間）" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="9" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo'::text)" digits="6" id="10" name="更新日時" nullable="false" remarks="最終更新日時（日本時間）" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="11" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <primaryKey column="ID" sequenceNumberInPK="1"/>
+         <index name="工程表_pkey" unique="true">
+            <column ascending="true" name="ID"/>
+         </index>
+         <index name="UK_工程表_品目コード_工程コード" unique="true">
+            <column ascending="true" name="品目コード"/>
+            <column ascending="true" name="工程コード"/>
+         </index>
+         <index name="UK_工程表_品目コード_工順" unique="true">
+            <column ascending="true" name="品目コード"/>
+            <column ascending="true" name="工順"/>
+         </index>
+         <checkConstraint constraint="(&quot;基準加工数&quot; &gt; (0)::numeric)" name="CK_工程表_基準加工数"/>
+         <checkConstraint constraint="(&quot;工順&quot; &gt;= 1)" name="CK_工程表_工順"/>
+         <checkConstraint constraint="(&quot;標準作業時間&quot; &gt;= (0)::numeric)" name="CK_工程表_標準作業時間"/>
+         <checkConstraint constraint="(&quot;段取時間&quot; &gt;= (0)::numeric)" name="CK_工程表_段取時間"/>
       </table>
       <table name="担当者マスタ" remarks="実績の担当者 [no-delete]" schema="public" type="TABLE">
          <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="担当者コード" nullable="false" remarks="WK- と 3 桁の連番" size="20" type="varchar" typeCode="12">
@@ -377,6 +561,27 @@
          <checkConstraint constraint="(btrim((&quot;納品先名&quot;)::text) &lt;&gt; ''::text)" name="CK_納品先_納品先名"/>
          <checkConstraint constraint="(&quot;納品先番号&quot; &gt;= 1)" name="CK_納品先_納品先番号"/>
       </table>
+      <table name="設備マスタ" remarks="工程に属する設備 [no-delete]" schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="設備コード" nullable="false" remarks="設備の識別子" size="20" type="varchar" typeCode="12">
+            <child column="設備コード" foreignKey="FK_作業指示明細_設備" implied="false" onDeleteCascade="false" schema="public" table="作業指示明細データ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="設備名" nullable="false" remarks="名称" size="100" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="工程コード" nullable="false" remarks="設備が属する工程" size="20" type="varchar" typeCode="12">
+            <parent column="工程コード" foreignKey="FK_設備_工程" implied="false" onDeleteCascade="false" schema="public" table="工程マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="段取あり" nullable="false" remarks="段取時間を入力する設備か" size="1" type="bool" typeCode="-7"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="適用停止日" nullable="true" remarks="新しく割り当てられなくなる日" size="13" type="date" typeCode="91"/>
+         <column autoUpdated="false" defaultValue="1" digits="0" id="5" name="バージョン" nullable="false" remarks="楽観ロック" size="10" type="int4" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo'::text)" digits="6" id="6" name="作成日時" nullable="false" remarks="作成日時（日本時間）" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo'::text)" digits="6" id="8" name="更新日時" nullable="false" remarks="最終更新日時（日本時間）" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="9" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <primaryKey column="設備コード" sequenceNumberInPK="1"/>
+         <index name="設備マスタ_pkey" unique="true">
+            <column ascending="true" name="設備コード"/>
+         </index>
+         <checkConstraint constraint="(btrim((&quot;設備名&quot;)::text) &lt;&gt; ''::text)" name="CK_設備_設備名"/>
+      </table>
       <table name="部門マスタ" remarks="部門" schema="public" type="TABLE">
          <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="部門コード" nullable="false" remarks="3 桁の数字" size="20" type="varchar" typeCode="12">
             <child column="部門コード" foreignKey="FK_利用者_部門" implied="false" onDeleteCascade="false" schema="public" table="利用者マスタ"/>
@@ -396,6 +601,24 @@
             <column ascending="true" name="部門コード"/>
          </index>
          <checkConstraint constraint="((&quot;有効終了日&quot; IS NULL) OR (&quot;有効終了日&quot; &gt;= &quot;有効開始日&quot;))" name="CK_部門_有効期間"/>
+      </table>
+      <table name="金型マスタ" remarks="プレス加工で使う金型 [no-delete]" schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="金型コード" nullable="false" remarks="金型の識別子" size="20" type="varchar" typeCode="12">
+            <child column="金型コード" foreignKey="FK_工程表_金型" implied="false" onDeleteCascade="false" schema="public" table="工程表"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="金型名" nullable="false" remarks="名称" size="100" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="製作日" nullable="true" remarks="金型を作った日" size="13" type="date" typeCode="91"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="保管場所" nullable="true" remarks="保管している場所" size="100" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="適用停止日" nullable="true" remarks="新しく使えなくなる日" size="13" type="date" typeCode="91"/>
+         <column autoUpdated="false" defaultValue="(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo'::text)" digits="6" id="5" name="作成日時" nullable="false" remarks="作成日時（日本時間）" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo'::text)" digits="6" id="7" name="更新日時" nullable="false" remarks="最終更新日時（日本時間）" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="8" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <primaryKey column="金型コード" sequenceNumberInPK="1"/>
+         <index name="金型マスタ_pkey" unique="true">
+            <column ascending="true" name="金型コード"/>
+         </index>
+         <checkConstraint constraint="(btrim((&quot;金型名&quot;)::text) &lt;&gt; ''::text)" name="CK_金型_金型名"/>
       </table>
       <table name="顧客マスタ" remarks="顧客の発注条件。取引先と 1 対 1" schema="public" type="TABLE">
          <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="取引先コード" nullable="false" remarks="取引先" size="20" type="varchar" typeCode="12">
@@ -421,4 +644,13 @@
          <checkConstraint constraint="(&quot;納期日数&quot; &gt;= 0)" name="CK_顧客_納期日数の範囲"/>
       </table>
    </tables>
+   <routines>
+      <routine dataAccess="MODIFIES" deterministic="false" name="変更履歴を残す()" returnType="trigger" securityType="INVOKER" type="FUNCTION">
+         <comment/>
+         <definition language="plpgsql"><![CDATA[Redacted, use --include-routine-definition]]></definition>
+         <parameters>
+            <parameter mode="IN"/>
+         </parameters>
+      </routine>
+   </routines>
 </database>
