@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.productionmanagement.inventory.datasource.棚卸Mapper">
+
+  <insert id="棚卸を登録する">
+    INSERT INTO "棚卸データ" ("棚卸番号", "棚卸日", "ステータス", "作成者", "更新者")
+    VALUES (#{番号}, #{棚卸日}, '発行済', #{操作者}, #{操作者})
+  </insert>
+
+  <!-- 在庫の単位がある製品を、ロットを合わせて写す。 -->
+  <insert id="明細を写す">
+    INSERT INTO "棚卸明細データ" ("棚卸番号", "棚卸行番号", "品目コード", "帳簿数量", "作成者", "更新者")
+    SELECT #{番号}, ROW_NUMBER() OVER (ORDER BY b."品目コード"), b."品目コード", SUM(b."在庫数量"),
+           #{操作者}, #{操作者}
+    FROM "在庫残高" b
+    WHERE b."場所コード" = 'WH-PRODUCT'
+    GROUP BY b."品目コード"
+  </insert>
+
+  <sql id="棚卸の列">
+    SELECT "棚卸番号" AS "番号", "棚卸日", CAST("ステータス" AS VARCHAR) AS "状態", "バージョン" AS "版"
+    FROM "棚卸データ"
+  </sql>
+
+  <select id="棚卸" resultType="com.example.productionmanagement.inventory.datasource.棚卸の行">
+    <include refid="棚卸の列"/>
+    WHERE "棚卸番号" = #{番号}
+  </select>
+
+  <select id="すべての棚卸" resultType="com.example.productionmanagement.inventory.datasource.棚卸の行">
+    <include refid="棚卸の列"/>
+    ORDER BY "ID" DESC
+  </select>
+
+  <select id="明細" resultType="com.example.productionmanagement.inventory.datasource.棚卸明細の行">
+    SELECT "品目コード", CAST("帳簿数量" AS INTEGER) AS "帳簿数", CAST("実棚数量" AS INTEGER) AS "実数",
+           "差異理由" AS "理由"
+    FROM "棚卸明細データ" WHERE "棚卸番号" = #{番号} ORDER BY "棚卸行番号"
+  </select>
+
+  <update id="棚卸を更新する">
+    UPDATE "棚卸データ"
+    SET "ステータス" = CAST(#{棚卸.状態} AS "棚卸ステータス"), "バージョン" = "バージョン" + 1,
+        "更新日時" = CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo', "更新者" = #{操作者}
+    WHERE "棚卸番号" = #{棚卸.番号} AND "バージョン" = #{棚卸.版}
+  </update>
+
+  <update id="明細を更新する">
+    UPDATE "棚卸明細データ"
+    SET "実棚数量" = #{明細.実数,jdbcType=INTEGER}, "差異理由" = #{明細.理由},
+        "更新日時" = CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo', "更新者" = #{操作者}
+    WHERE "棚卸番号" = #{番号} AND "品目コード" = #{明細.製品.値}
+  </update>
+
+  <select id="製品の在庫を押さえる" resultType="int" flushCache="true" useCache="false">
+    SELECT "ID" FROM "在庫情報"
+    WHERE "場所コード" = 'WH-PRODUCT' AND "品目コード" = #{製品.値}
+    ORDER BY "ID"
+    FOR UPDATE
+  </select>
+
+  <select id="製品の在庫" resultType="com.example.productionmanagement.inventory.datasource.調整する在庫の行" flushCache="true" useCache="false">
+    SELECT b."品目コード", b."作業指示番号", CAST(b."在庫数量" AS INTEGER) AS "在庫数",
+           CAST(b."引当済数" AS INTEGER) AS "引当済数"
+    FROM "在庫残高" b
+    JOIN "在庫情報" z ON z."ID" = b."在庫ID"
+    WHERE b."場所コード" = 'WH-PRODUCT' AND b."品目コード" = #{製品.値}
+    ORDER BY z."在庫開始日", z."ID"
+  </select>
+
+  <insert id="調整を登録する">
+    INSERT INTO "在庫調整データ" (
+      "在庫調整番号", "棚卸番号", "品目コード", "調整日", "調整数", "理由", "作成者", "更新者")
+    VALUES (#{記録.調整番号}, #{記録.棚卸番号}, #{明細.製品.値}, #{記録.日}, #{明細.実数} - #{明細.帳簿数}, #{明細.理由},
+            #{操作者}, #{操作者})
+  </insert>
+
+  <insert id="調整を受払に記録する">
+    INSERT INTO "在庫受払データ" (
+      "在庫ID", "受払連番", "受払区分", "在庫増減数", "引当増減数", "受払日時", "在庫調整ID", "作成者", "更新者")
+    SELECT z."ID", (SELECT COALESCE(MAX(u."受払連番"), 0) + 1 FROM "在庫受払データ" u WHERE u."在庫ID" = z."ID"),
+           '棚卸調整', #{調整.数}, 0, #{日時}, a."ID", #{操作者}, #{操作者}
+    FROM "在庫情報" z, "在庫調整データ" a
+    WHERE a."在庫調整番号" = #{調整番号} AND z."場所コード" = 'WH-PRODUCT'
+      AND z."品目コード" = #{調整.鍵.製品.値} AND z."作業指示番号" = #{調整.鍵.ロット.値}
+  </insert>
+
+  <select id="引当済数" resultType="int" flushCache="true" useCache="false">
+    SELECT CAST(COALESCE(SUM("引当済数"), 0) AS INTEGER) FROM "在庫残高" WHERE "品目コード" = #{製品.値}
+  </select>
+</mapper>

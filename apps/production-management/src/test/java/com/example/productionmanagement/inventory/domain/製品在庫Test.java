@@ -49,8 +49,9 @@ class 製品在庫Test {
     }
 
     @Test
-    void 引当済の数は_在庫の数を超えない() {
-        assertThatThrownBy(() -> 在庫("LT-1", 10, 11)).isInstanceOf(IllegalArgumentException.class);
+    void 棚卸で在庫が引当済を下回ったら_在庫を超える出荷を断る() {
+        製品在庫 不足 = 在庫("LT-1", 9, 10);
+        assertThatThrownBy(() -> assertThat(不足.出荷する(10)).isNull()).hasMessageContaining("引当を見直してください");
         assertThatThrownBy(() -> 在庫("LT-1", -1, -1)).isInstanceOf(IllegalArgumentException.class);
     }
 

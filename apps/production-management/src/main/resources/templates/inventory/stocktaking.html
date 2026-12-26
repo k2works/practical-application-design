@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>棚卸の入力 - C 社 生産管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <header>
+    <a th:href="@{/}">ホーム</a>
+    <form th:action="@{/logout}" method="post">
+      <button type="submit">ログアウト</button>
+    </form>
+  </header>
+  <main>
+    <h1 th:text="|棚卸 ${stocktaking.番号()}|"></h1>
+    <p><a th:href="@{/stocktakings}">棚卸の一覧へ戻る</a></p>
+    <p th:if="${message}" role="status" th:text="${message}"></p>
+    <p th:if="${error}" role="alert" th:text="${error}"></p>
+    <p th:text="|棚卸日 ${stocktaking.棚卸日()}、状態 ${stocktaking.状態()}|"></p>
+    <p th:if="${#lists.isEmpty(rows)}">数える製品は、ありません。</p>
+    <form th:action="@{/stocktakings/{number}(number=${stocktaking.番号()})}" method="post">
+      <input type="hidden" name="version" th:value="${stocktaking.版()}">
+      <div class="wide">
+        <table aria-label="製品ごとの実在庫">
+          <thead>
+            <tr><th scope="col">製品</th><th scope="col">帳簿数</th><th scope="col">実在庫数</th><th scope="col">差異</th>
+                <th scope="col">差異の理由</th><th scope="col">引当</th></tr>
+          </thead>
+          <tbody>
+            <tr th:each="row : ${rows}">
+              <td><span th:text="|${row.code} ${row.name}|"></span>
+                  <input type="hidden" name="product" th:value="${row.code}"></td>
+              <td th:text="${row.book}"></td>
+              <td><input type="number" name="counted" min="0" inputmode="numeric" th:value="${row.counted}"
+                         th:disabled="${!open}" th:attr="aria-label=|${row.name} の実在庫数|"></td>
+              <td th:text="${row.difference}"></td>
+              <td><input type="text" name="reason" maxlength="200" th:value="${row.reason}" th:disabled="${!open}"
+                         th:attr="aria-label=|${row.name} の差異の理由|"></td>
+              <td><span th:text="|引当済 ${row.allocated} 個|"></span>
+                  <strong th:if="${row.overAllocated}">引当が実在庫を超えています。
+                    <a th:href="@{/order-balance/{code}(code=${row.code})}">引当を見直す</a></strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p th:if="${open}">
+        <button type="submit" name="action" value="save">差異を確かめる（保存）</button>
+        <button type="submit" name="action" value="confirm">確定して在庫を更新する</button>
+      </p>
+    </form>
+  </main>
+</body>
+</html>
