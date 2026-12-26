@@ -25,6 +25,9 @@ import com.example.salesmanagement.shared.販売単位;
 import com.example.salesmanagement.shared.金額;
 import com.example.salesmanagement.stock.application.入荷の入力;
 import com.example.salesmanagement.stock.application.入荷の記録;
+import com.example.salesmanagement.stock.application.引当の依頼;
+import com.example.salesmanagement.stock.application.引当の記録;
+import com.example.salesmanagement.stock.domain.呼び出し元;
 import java.time.LocalDate;
 import java.util.UUID;
 import org.hamcrest.Matchers;
@@ -58,6 +61,9 @@ class 引当画面Test {
     private 入荷の記録 入荷記録;
 
     @Autowired
+    private 引当の記録 引当記録;
+
+    @Autowired
     private JdbcTemplate jdbc;
 
     @Test
@@ -70,6 +76,22 @@ class 引当画面Test {
                 .andExpect(content().string(Matchers.containsString("value=\"" + 肉 + "\"")))
                 .andExpect(content().string(Matchers.not(Matchers.containsString("value=\"" + 総菜 + "\""))))
                 .andExpect(content().string(Matchers.containsString("allocation-submit.js")));
+    }
+
+    @Test
+    void EC注文の引当は_在庫の画面から出庫も取消もできず_EC出荷の画面を案内する() throws Exception {
+        String 肉 = 商品(商品区分.食肉);
+        入荷する(肉, "LOT-EC1", 10, 3);
+        String 番号 = 引当記録.引当を求める(new 引当の依頼(new 商品コード(肉), 2,
+                new 呼び出し元("EC注文", "EC-" + UUID.randomUUID().toString().substring(0, 8)))).引当().get(0).番号().値();
+
+        for (String 操作 : new String[] {"ship", "cancel"}) {
+            mockMvc.perform(post("/stock/allocations/" + 番号 + "/" + 操作).with(csrf()))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(Matchers.containsString("EC 注文の引当は、EC 出荷の画面から操作してください")));
+        }
+        mockMvc.perform(get("/stock/allocations/" + 番号))
+                .andExpect(content().string(Matchers.containsString("引当済み")));
     }
 
     @Test

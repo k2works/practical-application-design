@@ -1,6 +1,7 @@
 package com.example.salesmanagement.stock.presentation;
 
 import com.example.salesmanagement.shared.商品コード;
+import com.example.salesmanagement.shared.在庫の引当の窓口;
 import com.example.salesmanagement.shared.業務ルール違反;
 import com.example.salesmanagement.stock.application.引当の依頼;
 import com.example.salesmanagement.stock.application.引当の準備;
@@ -101,6 +102,7 @@ public class 引当画面 {
     private String 続きの操作(String 番号, Model model, Function<引当番号, 引当> 操作) {
         引当番号 対象 = new 引当番号(番号);
         try {
+            EC注文の引当でないこと(対象);
             操作.apply(対象);
             return "redirect:/stock/allocations/" + 番号;
         } catch (業務ルール違反 違反) {
@@ -110,6 +112,13 @@ public class 引当画面 {
             } catch (業務ルール違反 _) {
                 return 入力の画面(引当のフォーム.空(), model);
             }
+        }
+    }
+
+    /** EC 注文の引当の取消・出庫は、EC 出荷の側が行う（在庫の画面から触ると、EC 注文の状態とずれる）。 */
+    private void EC注文の引当でないこと(引当番号 対象) {
+        if (在庫の引当の窓口.呼び出し元の種別.equals(記録.引当を探す(対象).呼び出し元().種別())) {
+            throw new 業務ルール違反("EC 注文の引当は、EC 出荷の画面から操作してください");
         }
     }
 

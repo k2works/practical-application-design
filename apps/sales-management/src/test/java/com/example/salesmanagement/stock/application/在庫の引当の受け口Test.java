@@ -3,6 +3,7 @@ package com.example.salesmanagement.stock.application;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -16,6 +17,7 @@ import com.example.salesmanagement.shared.必要な商品の一覧;
 import com.example.salesmanagement.shared.在庫の引当の窓口;
 import com.example.salesmanagement.shared.引当番号の一覧;
 import com.example.salesmanagement.stock.domain.引当;
+import com.example.salesmanagement.stock.domain.引当の状態;
 import com.example.salesmanagement.stock.domain.引当番号;
 import java.util.List;
 import java.util.Optional;
@@ -48,6 +50,28 @@ class 在庫の引当の受け口Test {
     }
 
     @Test
+    void 取り消す時に_引当がすでに取消済なら_何もしない() {
+        引当 取消済 = mock(引当.class);
+        when(取消済.状態()).thenReturn(引当の状態.取消);
+        when(記録.引当を探す(new 引当番号("AL-9"))).thenReturn(取消済);
+
+        窓口.取り消す("AL-9");
+
+        verify(記録, never()).取り消す(any(引当番号.class));
+    }
+
+    @Test
+    void 取り消す時に_引当済みなら_取り消す() {
+        引当 引当済み = mock(引当.class);
+        when(引当済み.状態()).thenReturn(引当の状態.引当済み);
+        when(記録.引当を探す(new 引当番号("AL-8"))).thenReturn(引当済み);
+
+        窓口.取り消す("AL-8");
+
+        verify(記録).取り消す(new 引当番号("AL-8"));
+    }
+
+    @Test
     void 足りるかは_ギフトセットを構成商品に展開し_同じ構成商品の行は合計で見る() {
         商品コード ギフト = new 商品コード("GIFT01");
         when(商品一覧.今の構成を探す(ギフト)).thenReturn(Optional.of(
@@ -68,6 +92,10 @@ class 在庫の引当の受け口Test {
 
     @Test
     void 取り消すと_引当番号で取り消す() {
+        引当 引当済み = mock(引当.class);
+        when(引当済み.状態()).thenReturn(引当の状態.引当済み);
+        when(記録.引当を探す(new 引当番号("AL-1"))).thenReturn(引当済み);
+
         窓口.取り消す("AL-1");
 
         verify(記録).取り消す(new 引当番号("AL-1"));

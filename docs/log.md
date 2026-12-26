@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-26
+* **Update**: [13-引当と出庫](/manual/13-引当と出庫.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [21-EC出荷](/manual/21-EC出荷.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [bolt_110-4_plan](/development/bolt_110-4_plan.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [ui_design](/design/ui_design.md) を更新（claude-code/claude-sonnet-5-5）

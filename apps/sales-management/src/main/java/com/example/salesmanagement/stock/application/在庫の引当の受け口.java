@@ -7,6 +7,7 @@ import com.example.salesmanagement.shared.必要な商品の一覧;
 import com.example.salesmanagement.shared.引当番号の一覧;
 import com.example.salesmanagement.shared.在庫の引当の窓口;
 import com.example.salesmanagement.stock.domain.引当;
+import com.example.salesmanagement.stock.domain.引当の状態;
 import com.example.salesmanagement.stock.domain.引当番号;
 import com.example.salesmanagement.stock.domain.呼び出し元;
 import java.util.LinkedHashMap;
@@ -52,6 +53,11 @@ public class 在庫の引当の受け口 implements 在庫の引当の窓口 {
     @Override
     @Transactional
     public void 取り消す(String 引当番号) {
-        記録.取り消す(new 引当番号(引当番号));
+        引当番号 番号 = new 引当番号(引当番号);
+        // 在庫の側で、すでに取り消されていれば、何もしない（取り消しの重ね掛けで、EC のキャンセルを止めない）。
+        if (記録.引当を探す(番号).状態() == 引当の状態.取消) {
+            return;
+        }
+        記録.取り消す(番号);
     }
 }
