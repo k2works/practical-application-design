@@ -18,5 +18,6 @@
 | [ADR-010](010-jmolecules-role-annotations.md) | ドメインの型と層の役割は jMolecules の注釈で表す | 承認済み |
 | [ADR-011](011-heroku-demo-environment.md) | 関係者が触るデモ環境は Heroku に作る | 承認済み |
 | [ADR-012](012-explicit-audit-recording.md) | 監査の記録は、業務の処理が窓口を呼んで残す | 承認済み |
+| [ADR-013](013-authorize-at-declared-entry-points.md) | 認可は、画面と API の入口が宣言した操作で確かめる | 承認済み |
 
 ADR の作成には `creating-adr` スキルを使用してください。
