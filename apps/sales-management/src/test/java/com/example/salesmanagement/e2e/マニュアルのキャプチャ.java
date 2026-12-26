@@ -130,6 +130,9 @@ class マニュアルのキャプチャ {
     private com.example.salesmanagement.ecorder.application.EC商品対応の登録 ECの商品対応;
 
     @Autowired
+    private com.example.salesmanagement.ecorder.application.EC顧客の統合 EC統合;
+
+    @Autowired
     private com.example.salesmanagement.productplan.application.商品企画の記録 企画記録;
 
     @Autowired
@@ -517,6 +520,46 @@ class マニュアルのキャプチャ {
             SecurityContextHolder.clearContext();
         }
     }
+    @Test
+    void 顧客統合の画面を撮る() throws Exception {
+        String 候補の注文 = 統合の見本を仕込む();
+        撮る("senmu", page -> {
+            撮影(page, "/ec-customers", "20-ec-customers.png");
+            撮影(page, "/ec-customers/" + 候補の注文, "20-ec-customer-detail.png");
+        });
+        撮れている("20-ec-customers.png", "20-ec-customer-detail.png");
+    }
+
+    /** 候補のある注文と、統合済みの注文を 1 件ずつ。氏名・電話・メールはダミー。候補のある注文の番号を返す。 */
+    private String 統合の見本を仕込む() {
+        SecurityContextHolder.getContext().setAuthentication(
+                UsernamePasswordAuthenticationToken.authenticated("senmu", "n/a", List.of()));
+        try {
+            String 商品 = "SKU-見本-統合";
+            ECの商品対応.登録する(new com.example.salesmanagement.ecorder.domain.EC商品コード(商品), new 商品コード("PD000001"));
+            顧客番号 候補 = 顧客登録.登録する(new 顧客名("見本 太郎"),
+                    new 顧客識別(new 電話番号("09000007777"), null)).顧客番号();
+            顧客番号 済み = 顧客登録.登録する(new 顧客名("見本 花子"),
+                    new 顧客識別(new 電話番号("09000008888"), null)).顧客番号();
+            EC取込.取り込む(new com.example.salesmanagement.ecorder.domain.EC注文番号("EC-MANUAL-3"),
+                    EC注文の見本(商品, "見本 太郎", "09000007777"));
+            EC取込.取り込む(new com.example.salesmanagement.ecorder.domain.EC注文番号("EC-MANUAL-4"),
+                    EC注文の見本(商品, "見本 花子", "09000008888"));
+            EC統合.統合する(new com.example.salesmanagement.ecorder.domain.EC注文番号("EC-MANUAL-4"), 済み);
+            assertThat(候補.値()).isNotBlank();
+            return "EC-MANUAL-3";
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+    }
+
+    private com.example.salesmanagement.ecorder.domain.EC注文の内容 EC注文の見本(String EC商品, String 氏名, String 電話) {
+        return com.example.salesmanagement.ecorder.domain.EC注文の内容.作る(LocalDateTime.parse("2030-04-01T09:00:00"),
+                "東京都千代田区（見本）1-1",
+                com.example.salesmanagement.ecorder.domain.EC顧客.作る(氏名, "sample@example.com", 電話, true),
+                List.of(com.example.salesmanagement.ecorder.domain.EC注文明細.作る(EC商品, 1, 500)));
+    }
+
     /** 見本の EC 注文。氏名・連絡先はダミーで、実在の人の情報は使わない。 */
     private void EC注文を受ける(String 番号, String EC商品) {
         EC取込.取り込む(new com.example.salesmanagement.ecorder.domain.EC注文番号(番号),

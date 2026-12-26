@@ -4,7 +4,7 @@ title: "Bolt 107-3 計画 - 顧客統合の画面（S-24）・権限・メニュ
 description: "IT27 の US-37。EC 注文の顧客を既存の顧客に結ぶ画面 S-24 を作る。統合待ちと統合済みの注文の一覧、注文ごとの詳細（候補の提示、統合、新規の顧客として登録、解除）、操作「顧客統合」の権限（EC 担当・管理者）、メニュー。個人情報を見せるので、見たことを監査に残す。E2E とマニュアルは同じ Bolt の後半。"
 tags: [plan, bolt, it27, us-37, ecorder, ui]
 status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-26T06:17:29Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-26T06:20:44Z }
 sources:
   - id: it27-plan
     resource: /development/iteration_plan-27.md
@@ -29,7 +29,7 @@ sources:
 - [x] 失敗するテスト：認可（EC 担当・管理者だけ）、メニュー、権限の網羅
 - [x] 実装（窓口の改名と表示の追加、照会、画面、テンプレート、操作・権限・メニュー、移行 SQL）
 - [x] `check` が緑。コミット（前半）
-- [ ] E2E、マニュアル、設計書の反映。コミット（後半）
+- [x] E2E、マニュアル、設計書の反映。コミット（後半）
 
 ## 承認ゲート（IT27 の最後にまとめて）
 
