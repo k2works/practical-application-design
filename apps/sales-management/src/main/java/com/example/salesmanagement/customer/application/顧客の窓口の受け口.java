@@ -43,6 +43,7 @@ public class 顧客の窓口の受け口 implements 顧客の窓口 {
     @Transactional(readOnly = true)
     public Optional<顧客の表示> 表示(顧客番号 顧客) {
         return 顧客一覧.顧客番号で探す(顧客).map(見つけた -> new 顧客の表示(顧客, 見つけた.顧客名().値(),
+                顧客一覧.読みを探す(顧客).orElse(""),
                 Optional.ofNullable(見つけた.識別().電話番号()).map(電話番号::伏せた表示).orElse("")));
     }
 

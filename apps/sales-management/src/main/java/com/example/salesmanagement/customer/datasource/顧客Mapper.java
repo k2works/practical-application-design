@@ -18,6 +18,8 @@ public interface 顧客Mapper {
 
     List<顧客の行> 顧客番号で探す(@Param("顧客番号") String 顧客番号);
 
+    List<String> 読みを探す(@Param("顧客番号") String 顧客番号);
+
     List<顧客の行> 探す(@Param("種類") String 種類, @Param("値") String 値);
 
     List<顧客の行> 案内可の顧客を探す(@Param("顧客番号") List<String> 顧客番号);

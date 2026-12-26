@@ -102,6 +102,7 @@ class 認可Test {
             new 要求("GET", "/ec-customers", "顧客統合"),
             new 要求("GET", "/ec-customers/EC-1", "顧客統合"),
             new 要求("POST", "/ec-customers/EC-1/match", "顧客統合"),
+            new 要求("POST", "/ec-customers/EC-1/preview", "顧客統合"),
             new 要求("POST", "/ec-customers/EC-1/new", "顧客統合"),
             new 要求("POST", "/ec-customers/EC-1/unmatch", "顧客統合"),
             new 要求("GET", "/prototypes", "試作の記録"),

@@ -170,4 +170,55 @@ class EC顧客統合画面Test {
 
         assertThat(状態(番号)).isEqualTo(EC注文の状態.取込済);
     }
+
+    @Test
+    void 詳細に_注文の中身と候補の見分けが出て_伏せていない連絡先と配送先は出ない() throws Exception {
+        String 電話 = 新しい電話();
+        顧客番号 既存 = 顧客を登録する(電話);
+        jdbc.update("UPDATE \"顧客マスタ\" SET \"顧客名カナ\" = 'きぞん たろう' WHERE \"取引先コード\" = ? AND \"顧客枝番\" = '00'",
+                既存.値());
+        EC注文番号 番号 = 取込済の注文(電話);
+
+        mockMvc.perform(get("/ec-customers/" + 番号.値()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("注文の中身")))
+                .andExpect(content().string(Matchers.containsString("合計")))
+                .andExpect(content().string(Matchers.containsString("500")))
+                .andExpect(content().string(Matchers.containsString("きぞん たろう")))
+                .andExpect(content().string(Matchers.containsString("最終来店日")))
+                .andExpect(content().string(Matchers.containsString("来店なし")))
+                .andExpect(content().string(Matchers.not(Matchers.containsString("東京都"))))
+                .andExpect(content().string(Matchers.not(Matchers.containsString("千代田区"))))
+                .andExpect(content().string(Matchers.not(Matchers.containsString(電話))))
+                .andExpect(content().string(Matchers.not(Matchers.containsString(メール))));
+    }
+
+    @Test
+    void 顧客番号の手入力は_相手を見せる確認を挟み_確定するまで統合されない() throws Exception {
+        顧客番号 既存 = 顧客を登録する(新しい電話());
+        EC注文番号 番号 = 取込済の注文(新しい電話());
+
+        mockMvc.perform(post("/ec-customers/" + 番号.値() + "/preview").with(csrf()).param("customer", 既存.値()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("統合する相手の確認")))
+                .andExpect(content().string(Matchers.containsString("既存 太郎")))
+                .andExpect(content().string(Matchers.containsString("最終来店日")))
+                .andExpect(content().string(Matchers.containsString("この顧客に統合を確定する")));
+        assertThat(状態(番号)).isEqualTo(EC注文の状態.取込済);
+
+        mockMvc.perform(post("/ec-customers/" + 番号.値() + "/match").with(csrf()).param("customer", 既存.値()))
+                .andExpect(status().is3xxRedirection());
+        assertThat(状態(番号)).isEqualTo(EC注文の状態.顧客確定);
+    }
+
+    @Test
+    void 見つからない顧客番号は_確認の前に断り_統合されない() throws Exception {
+        EC注文番号 番号 = 取込済の注文(新しい電話());
+
+        mockMvc.perform(post("/ec-customers/" + 番号.値() + "/preview").with(csrf()).param("customer", "CST999999"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("顧客が見つかりません")))
+                .andExpect(content().string(Matchers.not(Matchers.containsString("統合する相手の確認"))));
+        assertThat(状態(番号)).isEqualTo(EC注文の状態.取込済);
+    }
 }

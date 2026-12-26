@@ -70,6 +70,11 @@ public class 顧客データソース implements 顧客リポジトリ {
     }
 
     @Override
+    public Optional<String> 読みを探す(顧客番号 顧客番号) {
+        return mapper.読みを探す(顧客番号.値()).stream().filter(読み -> !読み.isBlank()).findFirst();
+    }
+
+    @Override
     public 顧客の一覧 探す(顧客の検索語 検索語) {
         return new 顧客の一覧(mapper.探す(検索語.種類().name(), 検索語.値()).stream().map(顧客データソース::顧客にする).toList());
     }

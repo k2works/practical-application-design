@@ -54,6 +54,16 @@ public class EC顧客統合画面 {
         return 載せる(番号, model);
     }
 
+    @PostMapping("/{number}/preview")
+    public String 相手を確かめる(@PathVariable("number") String 番号, @RequestParam("customer") String 顧客, Model model) {
+        try {
+            model.addAttribute("preview", 照会.相手を確かめる(顧客));
+        } catch (業務ルール違反 違反) {
+            model.addAttribute("error", 違反.getMessage());
+        }
+        return 載せる(番号, model);
+    }
+
     @PostMapping("/{number}/match")
     public String 統合する(@PathVariable("number") String 番号, @RequestParam("customer") String 顧客, Model model) {
         return 実行する(番号, "matched", model, () -> 統合.統合する(new EC注文番号(番号), new 顧客番号(顧客.strip())));

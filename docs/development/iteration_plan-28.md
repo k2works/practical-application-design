@@ -4,7 +4,7 @@ title: "IT28 Bolt 計画 - EC 注文の引当・出荷と、顧客統合の見�
 description: "IT28（US-38 EC 注文の引当と出荷指示、US-39 配送依頼と出荷の記録。10SP）と、H21 の決定（S-24 の見せ方、出荷前後の解除の権限、購買履歴）と IT27 の持ち越しを Bolt に分ける。承認待ちの draft。表と認可の変更は承認ゲート。"
 tags: [plan, iteration, it28, ecorder, draft]
 status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-26T09:12:10Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-26T09:18:51Z }
 sources:
   - id: release-plan-phase2
     resource: /development/release_plan_phase2.md
@@ -218,12 +218,18 @@ N }o--|| "EC注文データ（IT27）"
 ```plantuml
 @startuml
 title IT28 の画面
-[*] --> "S-23 EC 注文" : /ec-orders
-"S-23 EC 注文" --> "S-25 EC 引当・出荷指示" : 引当・出荷指示（新規）
-"S-25 EC 引当・出荷指示" --> "S-26 配送依頼・出荷の記録" : 出荷指示済を選ぶ（新規）
-"S-23 EC 注文" --> "S-24 顧客統合" : 取込済を選ぶ
-"S-24 顧客統合" --> "S-24 顧客統合" : 候補の確認・手入力の確認（変更）
-"S-24 顧客統合" --> "顧客の画面" : 購買履歴（新規）
+state "S-23 EC 注文\n/ec-orders" as S23
+state "S-24 顧客統合\n/ec-customers" as S24
+state "S-25 EC 引当・出荷指示" as S25
+state "S-26 配送依頼・出荷の記録" as S26
+state "顧客の画面" as CUST
+
+[*] --> S23 : メニュー「EC 注文」
+S23 --> S25 : 引当・出荷指示（新規）
+S25 --> S26 : 出荷指示済を選ぶ（新規）
+S23 --> S24 : 取込済を選ぶ
+S24 --> S24 : 候補の確認・手入力の確認（変更）
+S24 --> CUST : 購買履歴（新規）
 @enduml
 ```
 

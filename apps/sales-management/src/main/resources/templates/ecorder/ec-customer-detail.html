@@ -28,6 +28,21 @@
       </tbody>
     </table>
 
+    <section id="items">
+      <h2>注文の中身</h2>
+      <table>
+        <thead><tr><th>EC の商品コード</th><th>数量</th><th>金額（円）</th></tr></thead>
+        <tbody>
+          <tr th:each="l : ${detail.明細()}">
+            <td th:text="${l.商品().値()}"></td>
+            <td class="num" th:text="${l.数量()}"></td>
+            <td class="num" th:text="${#numbers.formatInteger(l.金額().円(), 1, 'COMMA')}"></td>
+          </tr>
+        </tbody>
+        <tfoot><tr><th colspan="2">合計</th><td class="num" th:text="${#numbers.formatInteger(detail.合計の円(), 1, 'COMMA')}"></td></tr></tfoot>
+      </table>
+    </section>
+
     <section th:if="${detail.統合先() != null}">
       <h2>統合先の顧客</h2>
       <table id="matched">
@@ -46,12 +61,14 @@
       <h2>統合の候補</h2>
       <p th:if="${#lists.isEmpty(detail.候補())}">候補はありません。新規の顧客として登録できます</p>
       <table id="candidates" th:unless="${#lists.isEmpty(detail.候補())}">
-        <thead><tr><th>顧客番号</th><th>氏名</th><th>電話番号</th><th>一致</th><th></th></tr></thead>
+        <thead><tr><th>顧客番号</th><th>氏名</th><th>フリガナ</th><th>電話番号</th><th>最終来店日</th><th>一致</th><th></th></tr></thead>
         <tbody>
           <tr th:each="c : ${detail.候補()}">
             <td th:text="${c.顧客().顧客().値()}"></td>
             <td th:text="${c.顧客().氏名()}"></td>
+            <td th:text="${#strings.isEmpty(c.顧客().フリガナ())} ? '（未登録）' : ${c.顧客().フリガナ()}"></td>
             <td th:text="${c.顧客().電話の伏せた表示()}"></td>
+            <td th:text="${c.最終来店日().isPresent()} ? ${c.最終来店日().get()} : '来店なし'"></td>
             <td><span th:if="${c.電話の一致()}">電話番号</span> <span th:if="${c.メールの一致()}">メール</span></td>
             <td>
               <form th:action="@{/ec-customers/{n}/match(n=${detail.番号().値()})}" method="post">
@@ -62,11 +79,27 @@
           </tr>
         </tbody>
       </table>
-      <form th:action="@{/ec-customers/{n}/match(n=${detail.番号().値()})}" method="post">
-        <label>顧客番号を入れて統合する
+      <section id="preview" th:if="${preview != null}">
+        <h3>統合する相手の確認</h3>
+        <table>
+          <tbody>
+            <tr><th>顧客番号</th><td th:text="${preview.顧客().顧客().値()}"></td></tr>
+            <tr><th>氏名</th><td th:text="${preview.顧客().氏名()}"></td></tr>
+            <tr><th>フリガナ</th><td th:text="${#strings.isEmpty(preview.顧客().フリガナ())} ? '（未登録）' : ${preview.顧客().フリガナ()}"></td></tr>
+            <tr><th>電話番号</th><td th:text="${preview.顧客().電話の伏せた表示()}"></td></tr>
+            <tr><th>最終来店日</th><td th:text="${preview.最終来店日().isPresent()} ? ${preview.最終来店日().get()} : '来店なし'"></td></tr>
+          </tbody>
+        </table>
+        <form th:action="@{/ec-customers/{n}/match(n=${detail.番号().値()})}" method="post">
+          <input type="hidden" name="customer" th:value="${preview.顧客().顧客().値()}">
+          <button type="submit">この顧客に統合を確定する</button>
+        </form>
+      </section>
+      <form th:action="@{/ec-customers/{n}/preview(n=${detail.番号().値()})}" method="post">
+        <label>顧客番号を入れて相手を確かめる
           <input type="text" name="customer" maxlength="20" required>
         </label>
-        <button type="submit">統合する</button>
+        <button type="submit">相手を確かめる</button>
       </form>
       <form th:action="@{/ec-customers/{n}/new(n=${detail.番号().値()})}" method="post">
         <button type="submit">新規の顧客として登録する</button>
