@@ -47,6 +47,30 @@ class ログインE2eTest {
 
     @ParameterizedTest
     @MethodSource("端末")
+    void ログインが切れた後に操作すると_理由を見てログインし直せる(
+            Function<Playwright, BrowserType> browserType, int width, int height) {
+        try (Playwright playwright = Playwright.create();
+                Browser browser = browserType.apply(playwright).launch();
+                Page page = browser.newPage(new Browser.NewPageOptions().setViewportSize(width, height))) {
+            page.navigate("http://localhost:" + port + "/login");
+            page.context().clearCookies();
+            ログインする(page);
+
+            assertThat(page).hasURL(Pattern.compile("/login\\?expired$"));
+            assertThat(page.getByRole(AriaRole.ALERT)).containsText("もう一度ログインしてください");
+            ログインする(page);
+            assertThat(page).hasURL(Pattern.compile("/journals/new"));
+        }
+    }
+
+    private static void ログインする(Page page) {
+        page.getByLabel("利用者 ID").fill("keiri");
+        page.getByLabel("パスワード").fill(PASSWORD);
+        page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("ログイン")).click();
+    }
+
+    @ParameterizedTest
+    @MethodSource("端末")
     void ログインしてログアウトする(Function<Playwright, BrowserType> browserType, int width, int height) {
         try (Playwright playwright = Playwright.create();
                 Browser browser = browserType.apply(playwright).launch();
@@ -54,9 +78,7 @@ class ログインE2eTest {
             page.navigate("http://localhost:" + port + "/journals/new");
             assertThat(page).hasURL(Pattern.compile("/login$"));
 
-            page.getByLabel("利用者 ID").fill("keiri");
-            page.getByLabel("パスワード").fill(PASSWORD);
-            page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("ログイン")).click();
+            ログインする(page);
 
             assertThat(page).hasURL(Pattern.compile("/journals/new"));
             assertThat(page.getByRole(AriaRole.HEADING)).hasText("仕訳入力");

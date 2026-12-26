@@ -59,6 +59,14 @@ class 遮断Test {
         mvc.perform(post("/api/v1/journals").with(user("keiri"))).andExpect(status().isForbidden());
     }
 
+    /** ログインが切れた後にボタンを押すと、トークンが合わなくなる。 */
+    @ParameterizedTest
+    @ValueSource(strings = {"/login", "/logout", "/accounts"})
+    void トークンのない画面の操作は_ログインの画面へ移り理由を示す(String path) throws Exception {
+        mvc.perform(post(path)).andExpect(status().isFound()).andExpect(redirectedUrl("/login?expired"));
+        mvc.perform(get("/login?expired")).andExpect(content().string(containsString("時間がたったため")));
+    }
+
     @Test
     void 仕訳入力の画面はAPIのためのトークンを持つ() throws Exception {
         mvc.perform(get("/journals/new").with(user("keiri")))

@@ -5,6 +5,7 @@ import com.example.accounting.security.domain.ログインID;
 import com.example.accounting.security.domain.利用者;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.LogoutConfigurer;
@@ -26,13 +27,17 @@ import org.springframework.security.web.util.matcher.AnyRequestMatcher;
 @Configuration
 public class 認証の設定 {
 
+    private static final String ログインの住所 = "/login";
+
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http) {
         return http
                 .authorizeHttpRequests(requests -> requests
                         .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
+                        // 理由を付けたログインの画面（/login?expired）も、ログインせずに開く。
+                        .requestMatchers(HttpMethod.GET, ログインの住所).permitAll()
                         .anyRequest().authenticated())
-                .formLogin(form -> form.loginPage("/login").defaultSuccessUrl("/journals/new").permitAll())
+                .formLogin(form -> form.loginPage(ログインの住所).defaultSuccessUrl("/journals/new").permitAll())
                 // ログアウトの後の画面は、ログインせずに開く。
                 .logout(LogoutConfigurer::permitAll)
                 // 画面はログインの画面へ移し、API は移さずに 401 か 403 を返す（端末が理由を見分けられるように）。
@@ -41,10 +46,15 @@ public class 認証の設定 {
                                 new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED),
                                 PathPatternRequestMatcher.withDefaults().matcher("/api/**"))
                         .defaultAuthenticationEntryPointFor(
-                                new LoginUrlAuthenticationEntryPoint("/login"), AnyRequestMatcher.INSTANCE)
+                                new LoginUrlAuthenticationEntryPoint(ログインの住所), AnyRequestMatcher.INSTANCE)
                         .defaultAccessDeniedHandlerFor(
                                 (request, response, denied) -> response.setStatus(HttpStatus.FORBIDDEN.value()),
-                                PathPatternRequestMatcher.withDefaults().matcher("/api/**")))
+                                PathPatternRequestMatcher.withDefaults().matcher("/api/**"))
+                        // ログインが切れた後の操作は、トークンが合わず拒否になる。理由を示し、ログインからやり直す。
+                        .defaultAccessDeniedHandlerFor(
+                                (request, response, denied) ->
+                                        response.sendRedirect(request.getContextPath() + ログインの住所 + "?expired"),
+                                AnyRequestMatcher.INSTANCE))
                 .build();
     }
 
