@@ -249,6 +249,10 @@ class 生産計画Test {
         確定する().andExpect(redirectedUrl(画面));
 
         assertThat(版の行()).hasSize(9).filteredOn(行 -> 行.startsWith("2 ")).hasSize(6);
+        mvc.perform(get("/production-plans/" + 月曜 + "/versions/2")).andExpect(status().isOk())
+                .andExpect(content().string(containsString("前の版との違い")))
+                .andExpect(content().string(containsString("<td>追加</td>")));
+        mvc.perform(get("/production-plans/" + 月曜)).andExpect(content().string(containsString("3 件</td>")));
         assertThat(状態(ロット)).isEqualTo("指示済 3 admin");
         assertThat(監査ログ()).containsExactly("admin 確定 成功 1 2030 ロット 1 件", "admin 確定 成功 2 2030 ロット 2 件");
     }

@@ -1,5 +1,8 @@
 package com.example.productionmanagement.planning.presentation;
 
+import com.example.productionmanagement.planning.domain.計画行;
+import com.example.productionmanagement.planning.domain.版一覧;
+import java.util.Objects;
 import java.util.Comparator;
 import com.example.productionmanagement.planning.domain.生産ロット;
 import com.example.productionmanagement.planning.application.版の中身;
@@ -89,15 +92,44 @@ public class 生産計画画面 {
         予定の選択肢 選択肢 = 選択肢の照会.選択肢();
         return new ModelAndView("planning/plan-version")
                 .addObject("week", 週.開始日())
-                .addObject("version", 版の表示.作る(中身.版()))
+                .addObject("version", 版の表示.作る(中身.版(), 中身.差分().値().size()))
+                .addObject("changes", 違いにする(中身, 選択肢))
                 .addObject("rows", 版の行にする(中身, 選択肢));
+    }
+
+    private static List<版の表示> 版の一覧(版一覧 版) {
+        return 版.値().stream()
+                .map(一つ -> 版の表示.作る(一つ, 版.差分(一つ.番号().番号()).値().size()))
+                .toList();
+    }
+
+    private static List<版の違いの表示> 違いにする(版の中身 中身, 予定の選択肢 選択肢) {
+        return 中身.差分().値().stream().map(違い -> {
+            計画行 行 = 違い.対象();
+            生産ロット ロット = 中身のロット(中身, 行);
+            return new 版の違いの表示(違い.区分().name(), 行.ロット番号().値(),
+                    選択肢.製品().選ぶ(ロット.製品コード()).内容().名称().値(), 工程名(ロット, 行.工順(), 選択肢),
+                    予定の文(違い.前()), 予定の文(違い.後()));
+        }).toList();
+    }
+
+    private static String 予定の文(計画行 行) {
+        if (行 == null) {
+            return "なし";
+        }
+        return "%s %s %s番目 %d 個".formatted(行.予定().予定日(), 行.予定().設備().値(),
+                Objects.toString(行.予定().段取順(), "-"), 行.数量());
+    }
+
+    private static 生産ロット 中身のロット(版の中身 中身, 計画行 行) {
+        return 中身.ロット().値().stream()
+                .filter(一つ -> 一つ.番号().equals(行.ロット番号())).findFirst().orElseThrow();
     }
 
     /** 設備、予定日、段取順の順に並べる。 */
     private static List<版の行の表示> 版の行にする(版の中身 中身, 予定の選択肢 選択肢) {
         return 中身.版().行().値().stream().map(行 -> {
-            生産ロット ロット = 中身.ロット().値().stream()
-                    .filter(一つ -> 一つ.番号().equals(行.ロット番号())).findFirst().orElseThrow();
+            生産ロット ロット = 中身のロット(中身, 行);
             return new 版の行の表示(行.予定().設備().値(), 行.予定().予定日().toString(), 行.予定().段取順(),
                     行.ロット番号().値(), 選択肢.製品().選ぶ(ロット.製品コード()).内容().名称().値(),
                     工程名(ロット, 行.工順(), 選択肢), 行.数量());
@@ -133,7 +165,7 @@ public class 生産計画画面 {
                                 選択肢.製品().選ぶ(ロット.製品コード()).内容().名称().値(), ロット.数量(),
                                 String.valueOf(ロット.バージョン()), 照会.続行できる(ロット), ロット.工程().続行中()))
                         .toList())
-                .addObject("versions", 照会.版(週).値().stream().map(版の表示::作る).toList());
+                .addObject("versions", 版の一覧(照会.版(週)));
     }
 
     private List<ロットの予定の表示> 表示にする(

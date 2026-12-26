@@ -30,6 +30,7 @@
 * [Bolt 6 ステップ計画](bolt_6_plan.md) - X 社の発注ファイル取込
 * [Bolt 26 ステップ計画](bolt_26_plan.md) - 製品の CSV 一括登録
 * [Bolt 25 ステップ計画](bolt_25_plan.md) - 受注の変更と取消
+* [Bolt 24 ステップ計画](bolt_24_plan.md) - 週内の計画変更の差分
 
 ## 補足
 

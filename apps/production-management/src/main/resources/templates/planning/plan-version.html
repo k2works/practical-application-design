@@ -17,6 +17,25 @@
     <h1 th:text="|対象週 ${week} の第 ${version.number} 版|"></h1>
     <p th:text="|${version.confirmedAt} に ${version.confirmedBy} が確定しました。確定した時点の内容です。|"></p>
     <p><a th:href="@{/production-plans/{week}(week=${week})}">この週の生産計画に戻る</a></p>
+    <section th:if="${version.number > 1}">
+      <h2>前の版との違い</h2>
+      <p th:if="${#lists.isEmpty(changes)}">前の版との違いはありません。</p>
+      <div class="wide">
+        <table th:unless="${#lists.isEmpty(changes)}" aria-label="前の版との違い">
+          <thead>
+            <tr><th scope="col">区分</th><th scope="col">ロット</th><th scope="col">製品</th><th scope="col">工程</th>
+                <th scope="col">前の版</th><th scope="col">この版</th></tr>
+          </thead>
+          <tbody>
+            <tr th:each="row : ${changes}">
+              <td th:text="${row.kind}"></td><td th:text="${row.lot}"></td><td th:text="${row.product}"></td>
+              <td th:text="${row.step}"></td><td th:text="${row.before}"></td><td th:text="${row.after}"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <h2>この版の内容</h2>
     <div class="wide">
       <table aria-label="版の内容">
         <thead>

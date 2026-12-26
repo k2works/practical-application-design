@@ -1,5 +1,8 @@
 package com.example.productionmanagement.planning.application;
 
+import com.example.productionmanagement.planning.domain.計画の版;
+import java.util.stream.Stream;
+import com.example.productionmanagement.planning.domain.計画差分;
 import com.example.productionmanagement.planning.domain.完了工順;
 import com.example.productionmanagement.planning.domain.ロット番号;
 import com.example.productionmanagement.planning.domain.生産ロット;
@@ -70,12 +73,17 @@ public class 生産計画の照会 {
     /** 版の行は確定した時点の写し。製品と工程は、後から変わらないのでロットから引く。 */
     @Transactional(readOnly = true)
     public Optional<版の中身> 版の中身(対象週 週, int 番号) {
-        return 計画の保管庫.すべての版(週).版(番号)
-                .map(版 -> new 版の中身(版, new ロット一覧(版.行().値().stream()
-                        .map(計画行::ロット番号)
-                        .distinct()
-                        .map(ロット番号 -> ロットの保管庫.読む(ロット番号).orElseThrow())
-                        .toList())));
+        版一覧 版 = 計画の保管庫.すべての版(週);
+        return 版.版(番号).map(一つ -> 中身(一つ, 版.差分(番号)));
+    }
+
+    private 版の中身 中身(計画の版 版, 計画差分 差分) {
+        Stream<ロット番号> 載っている = 版.行().値().stream().map(計画行::ロット番号);
+        Stream<ロット番号> 違う = 差分.値().stream().map(行 -> 行.対象().ロット番号());
+        return new 版の中身(版, 差分, new ロット一覧(Stream.concat(載っている, 違う)
+                .distinct()
+                .map(ロット番号 -> ロットの保管庫.読む(ロット番号).orElseThrow())
+                .toList()));
     }
 
     /** 予定に届かずに終わった工程のある、作りかけのロット。週を問わない。 */
