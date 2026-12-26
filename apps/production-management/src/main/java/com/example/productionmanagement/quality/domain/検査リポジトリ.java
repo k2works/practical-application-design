@@ -1,7 +1,7 @@
 package com.example.productionmanagement.quality.domain;
 
 import com.example.productionmanagement.planning.domain.ロット番号;
-import com.example.productionmanagement.production.domain.確定要求ID;
+import com.example.productionmanagement.shared.確定要求ID;
 import java.time.LocalDate;
 import java.util.Optional;
 import org.jmolecules.ddd.annotation.Repository;

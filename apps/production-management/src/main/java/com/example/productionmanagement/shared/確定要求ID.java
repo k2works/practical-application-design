@@ -1,4 +1,4 @@
-package com.example.productionmanagement.production.domain;
+package com.example.productionmanagement.shared;
 
 import java.util.UUID;
 import org.jmolecules.ddd.annotation.ValueObject;

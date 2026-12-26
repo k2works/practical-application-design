@@ -18,6 +18,7 @@ import com.example.productionmanagement.planning.domain.生産ロット状態;
 import com.example.productionmanagement.sales.domain.受注明細番号;
 import com.example.productionmanagement.sales.domain.受注番号;
 import com.example.productionmanagement.shared.業務ルール違反;
+import com.example.productionmanagement.shared.確定要求ID;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;

@@ -4,8 +4,8 @@ import com.example.productionmanagement.master.domain.担当者コード;
 import com.example.productionmanagement.production.domain.加工数;
 import com.example.productionmanagement.production.domain.完了の内容;
 import com.example.productionmanagement.production.domain.段取時間;
-import com.example.productionmanagement.production.domain.確定要求ID;
 import com.example.productionmanagement.shared.業務ルール違反;
+import com.example.productionmanagement.shared.確定要求ID;
 import java.util.Objects;
 import java.util.UUID;
 

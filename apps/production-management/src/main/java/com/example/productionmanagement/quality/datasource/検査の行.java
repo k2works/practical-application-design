@@ -1,7 +1,6 @@
 package com.example.productionmanagement.quality.datasource;
 
 import com.example.productionmanagement.master.domain.工程コード;
-import com.example.productionmanagement.production.domain.確定要求ID;
 import java.time.LocalDate;
 
 /** 工程検査データの行。 */

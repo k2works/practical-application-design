@@ -47,6 +47,8 @@ class DatabasePermissionTest {
             Map.entry("在庫情報", "[no-delete]"),
             Map.entry("在庫受払データ", "[append-only]"),
             Map.entry("受注引当データ", "[append-only]"),
+            Map.entry("出荷データ", "[no-delete]"),
+            Map.entry("出荷明細データ", "[no-delete]"),
             Map.entry("作業指示受注対応データ", ""));
 
     private static final String INSUFFICIENT_PRIVILEGE = "42501";
