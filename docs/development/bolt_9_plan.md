@@ -14,7 +14,7 @@ sources:
   - id: domain-model
     resource: /design/domain-model.md
     title: "ドメインモデル設計"
-generated: { by: claude-code/2.1.352, at: 2026-12-26T12:55:11Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-26T12:59:23Z }
 ---
 
 # Bolt 9 ステップ計画 - 段取順の並べ替え
@@ -56,8 +56,8 @@ generated: { by: claude-code/2.1.352, at: 2026-12-26T12:55:11Z }
 | :--- | :--- |
 | `./gradlew check`、`e2eTest` | 全テスト 962 件、E2E 12 件が成功 |
 | SonarQube | Quality Gate 合格。カバレッジ 99.0%、重複 0%、指摘 0 |
-| CI | push の後に記録する |
-| デモ環境 | 配備の後に記録する |
+| CI | 5 ジョブと文書サイトの公開がすべて成功 |
+| デモ環境 | 段取順の画面が開き、確定した作業は動かせないことを確認した。デモのデータは確定済みの作業が中心なので、並べ替えはテストで確認した。データは変えていない |
 
 ## AI の仮定
 
