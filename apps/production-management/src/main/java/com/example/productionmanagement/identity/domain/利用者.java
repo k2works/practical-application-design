@@ -6,7 +6,9 @@ import org.jmolecules.ddd.annotation.Identity;
 
 /** 利用者。ログインするアカウント。 */
 @AggregateRoot
-public record 利用者(@Identity ログインID ログインID, String 利用者名, パスワードハッシュ ハッシュ, 利用者状態 状態, 役割の集まり 役割, ログインの失敗 失敗) {
+public record 利用者(
+        @Identity ログインID ログインID, String 利用者名, パスワードハッシュ ハッシュ, 利用者状態 状態, 役割の集まり 役割, ログインの失敗 失敗,
+        boolean 仮パスワード, boolean 共用端末) {
 
     /** 停止された利用者、パスワードが未設定の利用者、ロック中の利用者はログインできない（ログイン許可ポリシー）。 */
     public boolean ログインできる(ロックの決まり 決まり, LocalDateTime 今) {

@@ -1,5 +1,6 @@
 package com.example.productionmanagement.identity.application;
 
+import com.example.productionmanagement.identity.domain.ログインID;
 import com.example.productionmanagement.identity.domain.入力されたログインID;
 import com.example.productionmanagement.identity.domain.監査記録;
 import com.example.productionmanagement.identity.domain.監査記録リポジトリ;
@@ -32,8 +33,15 @@ public class 業務の監査 implements 監査の記録 {
 
     @Override
     public void 確定した(監査の対象 対象, String 備考) {
-        監査記録 記録 = 監査記録.確定に成功(
-                new 入力されたログインID(操作者.ログインID()), 対象, LocalDateTime.now(時計), 備考);
+        保存の後に書く(監査記録.確定に成功(
+                new 入力されたログインID(操作者.ログインID()), 対象, LocalDateTime.now(時計), 備考));
+    }
+
+    void パスワードを設定した(ログインID 本人) {
+        保存の後に書く(監査記録.パスワードを設定(new 入力されたログインID(本人.値()), LocalDateTime.now(時計)));
+    }
+
+    private void 保存の後に書く(監査記録 記録) {
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
             @Override
             public void afterCommit() {

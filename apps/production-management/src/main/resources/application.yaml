@@ -8,7 +8,7 @@ spring:
 server:
   servlet:
     session:
-      # 事務の利用者に合わせる（NFR-S-05）。現場の共用端末の長さは、Bolt 2 で分ける。
+      # 事務の利用者に合わせる（NFR-S-05）。現場の共用端末は、prodmgmt.session.shared で決める。
       timeout: 30m
       tracking-modes: cookie
       cookie:
@@ -17,6 +17,11 @@ server:
         secure: true
 
 prodmgmt:
+  session:
+    shared:
+      # 現場の共用端末は、無操作では切らず、終業の時刻と、ログインからの上限の早い方で切る（NFR-S-05）。
+      closing-time: "20:30"
+      max: 12h
   login:
     lock:
       # 続けて失敗した利用者を、しばらくログインさせない（NFR-S-04）。
@@ -25,6 +30,8 @@ prodmgmt:
   initial-password:
     # 最初の管理者（admin）のパスワードが未設定のときだけ使う。
     admin: ${PRODMGMT_INITIAL_PASSWORD_ADMIN:}
+    # 本人が変えるまでの仮のパスワードとして渡す（NFR-S-03）。
+    temporary: true
 
 management:
   endpoints:

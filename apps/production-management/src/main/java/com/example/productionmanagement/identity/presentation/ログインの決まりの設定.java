@@ -1,7 +1,9 @@
 package com.example.productionmanagement.identity.presentation;
 
 import com.example.productionmanagement.identity.domain.ロックの決まり;
+import com.example.productionmanagement.identity.domain.共用端末の決まり;
 import java.time.Duration;
+import java.time.LocalTime;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -14,5 +16,12 @@ public class ログインの決まりの設定 {
     ロックの決まり lockRule(
             @Value("${prodmgmt.login.lock.failures}") int 回数, @Value("${prodmgmt.login.lock.duration}") Duration 期間) {
         return new ロックの決まり(回数, 期間);
+    }
+
+    @Bean
+    共用端末の決まり sharedTerminalRule(
+            @Value("${prodmgmt.session.shared.closing-time}") String 終業,
+            @Value("${prodmgmt.session.shared.max}") Duration 上限) {
+        return new 共用端末の決まり(LocalTime.parse(終業), 上限);
     }
 }

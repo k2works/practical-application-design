@@ -28,8 +28,9 @@ public class 製品Steps {
     @前提("生産管理課の利用者がログインしている")
     public void 生産管理課の利用者がログインしている() throws IOException, InterruptedException {
         jdbcTemplate.update("""
-                INSERT INTO "利用者マスタ" ("ログインID", "利用者名", "部門コード", "パスワードハッシュ", "作成者", "更新者")
-                VALUES (?, '生産管理課の利用者', '100', ?, 'test', 'test') ON CONFLICT ("ログインID") DO NOTHING""",
+                INSERT INTO "利用者マスタ" ("ログインID", "利用者名", "部門コード", "パスワードハッシュ", "仮パスワード",
+                    "作成者", "更新者")
+                VALUES (?, '生産管理課の利用者', '100', ?, FALSE, 'test', 'test') ON CONFLICT ("ログインID") DO NOTHING""",
                 利用者, encoder.encode(パスワード));
         jdbcTemplate.update("""
                 INSERT INTO "利用者役割" ("利用者ID", "役割", "作成者", "更新者")

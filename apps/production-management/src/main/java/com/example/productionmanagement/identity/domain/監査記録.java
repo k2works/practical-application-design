@@ -21,6 +21,11 @@ public record 監査記録(
                 new 監査の対象(利用者の表, ログインID.値()), 日時, 理由);
     }
 
+    public static 監査記録 パスワードを設定(入力されたログインID ログインID, LocalDateTime 日時) {
+        return new 監査記録(ログインID, 監査操作.更新, 記録の結果.成功,
+                new 監査の対象(利用者の表, ログインID.値()), 日時, "パスワードを設定");
+    }
+
     public static 監査記録 確定に成功(入力されたログインID ログインID, 監査の対象 対象, LocalDateTime 日時, String 備考) {
         return new 監査記録(ログインID, 監査操作.確定, 記録の結果.成功, 対象, 日時, 備考);
     }

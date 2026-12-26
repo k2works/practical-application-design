@@ -14,9 +14,13 @@ public interface 利用者Mapper {
     利用者の行 押さえて探す(@Param("loginId") String loginId);
 
     void 失敗を残す(
-            @Param("loginId") String loginId, @Param("failures") int failures, @Param("lockedAt") LocalDateTime lockedAt);
+            @Param("loginId") String loginId, @Param("failures") int failures,
+            @Param("lockedAt") LocalDateTime lockedAt);
 
     List<String> 役割を探す(@Param("loginId") String loginId);
 
-    void 初期パスワードを残す(@Param("loginId") String loginId, @Param("hash") String hash);
+    void 初期パスワードを残す(
+            @Param("loginId") String loginId, @Param("hash") String hash, @Param("temporary") boolean temporary);
+
+    void パスワードを残す(@Param("loginId") String loginId, @Param("hash") String hash);
 }

@@ -60,24 +60,25 @@ class 初期パスワードの設定Test {
     void 未設定の利用者に設定すると_ハッシュを残してログインできるようになる() {
         assertThat(設定.未設定である(対象)).isTrue();
 
-        設定.設定する(対象, 最初);
+        設定.設定する(対象, 最初, true);
 
         利用者 設定後 = 読み直す();
         assertThat(設定.未設定である(対象)).isFalse();
         assertThat(設定後.パスワードが未設定である()).isFalse();
+        assertThat(設定後.仮パスワード()).isTrue();
         assertThat(設定後.ハッシュ().値()).startsWith("{bcrypt}").doesNotContain(最初.値());
-        assertThat(暗号化.一致する(最初, 設定後.ハッシュ())).isTrue();
+        assertThat(暗号化.一致する(最初.値(), 設定後.ハッシュ())).isTrue();
         assertThat(jdbcTemplate.queryForObject(
                 "SELECT \"バージョン\" FROM \"利用者マスタ\" WHERE \"ログインID\" = ?", Integer.class, 対象.値())).isEqualTo(2);
     }
 
     @Test
     void 設定済みの利用者のパスワードは変えない() {
-        設定.設定する(対象, 最初);
+        設定.設定する(対象, 最初, true);
 
-        設定.設定する(対象, new パスワード(対象, "another-horse"));
+        設定.設定する(対象, new パスワード(対象, "another-horse"), true);
 
-        assertThat(暗号化.一致する(最初, 読み直す().ハッシュ())).isTrue();
+        assertThat(暗号化.一致する(最初.値(), 読み直す().ハッシュ())).isTrue();
     }
 
     @Test

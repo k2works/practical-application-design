@@ -22,7 +22,7 @@ public class パスワードの暗号化の実装 implements パスワードの�
     }
 
     @Override
-    public boolean 一致する(パスワード パスワード, パスワードハッシュ ハッシュ) {
-        return 方式.matches(パスワード.値(), ハッシュ.値());
+    public boolean 一致する(String 入力, パスワードハッシュ ハッシュ) {
+        return 方式.matches(入力, ハッシュ.値());
     }
 }

@@ -57,7 +57,9 @@ public final class ProductionDatabase {
                 "spring.datasource.hikari.maximum-pool-size", "4",
                 "spring.datasource.hikari.minimum-idle", "0",
                 "spring.datasource.hikari.idle-timeout", "10000",
-                "prodmgmt.initial-password.admin", ADMIN_PASSWORD);
+                "prodmgmt.initial-password.admin", ADMIN_PASSWORD,
+                // 管理者は、どのテストでも最初から画面を使えるようにする。
+                "prodmgmt.initial-password.temporary", "false");
     }
 
     public static Connection connectAsApp() throws SQLException {

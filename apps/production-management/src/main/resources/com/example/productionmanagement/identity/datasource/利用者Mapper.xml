@@ -4,7 +4,7 @@
 
   <sql id="利用者">
     SELECT "ログインID", "利用者名", "パスワードハッシュ", CAST("利用者状態" AS VARCHAR) AS "利用者状態",
-           "連続失敗回数", "ロック日時"
+           "連続失敗回数", "ロック日時", "仮パスワード", "共用端末"
     FROM "利用者マスタ"
     WHERE "ログインID" = #{loginId}
   </sql>
@@ -40,9 +40,20 @@
   <update id="初期パスワードを残す">
     UPDATE "利用者マスタ"
     SET "パスワードハッシュ" = #{hash},
+        "仮パスワード" = #{temporary},
         "更新日時" = CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo',
         "更新者" = 'system',
         "バージョン" = "バージョン" + 1
     WHERE "ログインID" = #{loginId} AND "パスワードハッシュ" = '!'
+  </update>
+
+  <update id="パスワードを残す">
+    UPDATE "利用者マスタ"
+    SET "パスワードハッシュ" = #{hash},
+        "仮パスワード" = FALSE,
+        "更新日時" = CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo',
+        "更新者" = #{loginId},
+        "バージョン" = "バージョン" + 1
+    WHERE "ログインID" = #{loginId}
   </update>
 </mapper>

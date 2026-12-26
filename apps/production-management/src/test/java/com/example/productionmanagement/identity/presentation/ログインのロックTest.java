@@ -135,7 +135,7 @@ class ログインのロックTest {
                 .andExpect(redirectedUrl("/login?error"));
     }
 
-    private int 回数() {
+    private Integer 回数() {
         return jdbcTemplate.queryForObject(
                 "SELECT \"連続失敗回数\" FROM \"利用者マスタ\" WHERE \"ログインID\" = ?", Integer.class, 利用者);
     }

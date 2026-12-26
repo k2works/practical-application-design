@@ -3,6 +3,7 @@ package com.example.productionmanagement.identity.presentation;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -11,6 +12,7 @@ import static org.mockito.Mockito.when;
 import com.example.productionmanagement.identity.application.初期パスワードの設定;
 import com.example.productionmanagement.identity.domain.パスワード;
 import com.example.productionmanagement.identity.domain.ログインID;
+import com.example.productionmanagement.shared.業務ルール違反;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.boot.DefaultApplicationArguments;
@@ -30,7 +32,7 @@ class 初期パスワードの起動時設定Test {
 
         起動する("correct-horse");
 
-        verify(設定).設定する(管理者, new パスワード(管理者, "correct-horse"));
+        verify(設定).設定する(管理者, new パスワード(管理者, "correct-horse"), true);
         assertThat(出力).doesNotContain("correct-horse");
     }
 
@@ -38,7 +40,7 @@ class 初期パスワードの起動時設定Test {
     void 設定済みなら渡された値を使わない() {
         起動する("short");
 
-        verify(設定, never()).設定する(any(), any());
+        verify(設定, never()).設定する(any(), any(), anyBoolean());
     }
 
     @Test
@@ -47,7 +49,7 @@ class 初期パスワードの起動時設定Test {
 
         起動する("");
 
-        verify(設定, never()).設定する(any(), any());
+        verify(設定, never()).設定する(any(), any(), anyBoolean());
         assertThat(出力).contains("WARN", "PRODMGMT_INITIAL_PASSWORD_ADMIN");
     }
 
@@ -56,11 +58,11 @@ class 初期パスワードの起動時設定Test {
         when(設定.未設定である(管理者)).thenReturn(true);
 
         assertThatThrownBy(() -> 起動する("short"))
-                .isInstanceOf(IllegalArgumentException.class)
+                .isInstanceOf(業務ルール違反.class)
                 .hasMessageNotContaining("short");
     }
 
     private void 起動する(String 値) {
-        new 初期パスワードの起動時設定(設定, 値).run(new DefaultApplicationArguments());
+        new 初期パスワードの起動時設定(設定, 値, true).run(new DefaultApplicationArguments());
     }
 }

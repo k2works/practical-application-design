@@ -1,8 +1,9 @@
 package com.example.productionmanagement.identity.presentation;
 
 import com.example.productionmanagement.identity.application.ログインの制限;
-import com.example.productionmanagement.identity.domain.利用者;
+import com.example.productionmanagement.identity.domain.共用端末の決まり;
 import jakarta.servlet.DispatcherType;
+import java.time.Clock;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -10,15 +11,15 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer;
 import org.springframework.security.config.annotation.web.configurers.LogoutConfigurer;
-import org.springframework.security.core.userdetails.User;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
+import org.springframework.security.web.context.SecurityContextHolderFilter;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.security.web.util.matcher.AnyRequestMatcher;
 
@@ -33,10 +34,14 @@ public class 認証の設定 {
             + "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
 
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http) {
+    SecurityFilterChain securityFilterChain(HttpSecurity http, 共用端末の決まり 決まり, Clock 時計) {
+        共用端末の期限 期限 = new 共用端末の期限(決まり, 時計);
         return http
                 .authorizeHttpRequests(認証の設定::開ける画面)
-                .formLogin(form -> form.loginPage(ログインのパス).permitAll())
+                .formLogin(form -> form
+                        .loginPage(ログインのパス).successHandler(new ログインの後の処理(期限)).permitAll())
+                .addFilterBefore(期限, SecurityContextHolderFilter.class)
+                .addFilterBefore(new 仮のパスワードの案内(), AuthorizationFilter.class)
                 // ログアウトの後の画面は、ログインせずに開く。
                 .logout(LogoutConfigurer::permitAll)
                 .headers(headers -> headers.contentSecurityPolicy(csp -> csp.policyDirectives(読み込みの制限)))
@@ -54,7 +59,7 @@ public class 認証の設定 {
     @Bean
     UserDetailsService userDetailsService(ログインの制限 制限) {
         return 入力 -> 制限.ログインできる利用者(入力)
-                .map(認証の設定::認証の情報)
+                .map(認証の情報::作る)
                 .orElseThrow(() -> new UsernameNotFoundException("ログインできる利用者がいません"));
     }
 
@@ -72,7 +77,7 @@ public class 認証の設定 {
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 .requestMatchers(ログインのパス, "/css/**", "/actuator/health").permitAll()
                 // 画面を足すときは、ここに 1 行ずつ足す。
-                .requestMatchers("/").authenticated()
+                .requestMatchers("/", 仮のパスワードの案内.パスワードのパス).authenticated()
                 .requestMatchers(HttpMethod.GET, "/masters/products", "/masters/products/new").authenticated()
                 .requestMatchers(HttpMethod.POST, "/masters/products").authenticated()
                 .requestMatchers(HttpMethod.GET, "/orders/new").authenticated()
@@ -93,11 +98,5 @@ public class 認証の設定 {
                 .requestMatchers(HttpMethod.GET, "/deliveries", "/deliveries/*").authenticated()
                 .requestMatchers(HttpMethod.POST, "/deliveries/*").authenticated()
                 .anyRequest().denyAll();
-    }
-
-    private static UserDetails 認証の情報(利用者 利用者) {
-        return User.withUsername(利用者.ログインID().値())
-                .password(利用者.ハッシュ().値())
-                .build();
     }
 }

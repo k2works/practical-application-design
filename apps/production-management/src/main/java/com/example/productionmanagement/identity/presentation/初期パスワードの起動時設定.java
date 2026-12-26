@@ -19,11 +19,15 @@ public class 初期パスワードの起動時設定 implements ApplicationRunne
 
     private final 初期パスワードの設定 設定;
     private final String 渡された値;
+    private final boolean 仮である;
 
     public 初期パスワードの起動時設定(
-            初期パスワードの設定 設定, @Value("${prodmgmt.initial-password.admin:}") String 渡された値) {
+            初期パスワードの設定 設定,
+            @Value("${prodmgmt.initial-password.admin:}") String 渡された値,
+            @Value("${prodmgmt.initial-password.temporary:true}") boolean 仮である) {
         this.設定 = 設定;
         this.渡された値 = 渡された値;
+        this.仮である = 仮である;
     }
 
     @Override
@@ -35,6 +39,6 @@ public class 初期パスワードの起動時設定 implements ApplicationRunne
             LOG.warn("管理者のパスワードが未設定で、ログインできません。環境変数 PRODMGMT_INITIAL_PASSWORD_ADMIN で渡してください。");
             return;
         }
-        設定.設定する(最初の管理者, new パスワード(最初の管理者, 渡された値));
+        設定.設定する(最初の管理者, new パスワード(最初の管理者, 渡された値), 仮である);
     }
 }

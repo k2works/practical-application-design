@@ -1,5 +1,6 @@
 package com.example.productionmanagement.identity.domain;
 
+import com.example.productionmanagement.shared.業務ルール違反;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 import java.util.Set;
@@ -22,20 +23,20 @@ public record パスワード(String 値) {
 
     public パスワード(ログインID ログインID, String 値) {
         if (値.equalsIgnoreCase(ログインID.値())) {
-            throw new IllegalArgumentException("ログイン ID と同じパスワードは使えません");
+            throw new 業務ルール違反("ログイン ID と同じパスワードは使えません");
         }
         this(値);
     }
 
     public パスワード {
         if (値.isBlank() || 値.codePointCount(0, 値.length()) < 最小の文字数) {
-            throw new IllegalArgumentException("パスワードは 8 文字以上にしてください");
+            throw new 業務ルール違反("パスワードは 8 文字以上にしてください");
         }
         if (弱いパスワード.contains(値.toLowerCase(Locale.ROOT))) {
-            throw new IllegalArgumentException("推測されやすいパスワードは使えません");
+            throw new 業務ルール違反("推測されやすいパスワードは使えません");
         }
         if (値.getBytes(StandardCharsets.UTF_8).length > 最大のバイト数) {
-            throw new IllegalArgumentException("パスワードが長すぎます");
+            throw new 業務ルール違反("パスワードが長すぎます");
         }
     }
 
