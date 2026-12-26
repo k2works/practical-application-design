@@ -4,7 +4,7 @@ title: "IT1 完了報告書 - ウォーキングスケルトン"
 description: "IT1 の達成状況、品質の指標、行っていない確認、残っている課題。"
 tags: [report, iteration]
 status: draft
-generated: { by: claude-code, at: 2026-12-25T23:58:26Z }
+generated: { by: process:claude-code, at: 2026-12-25T23:58:26Z }
 sources:
   - id: iteration-plan-1
     resource: /development/iteration_plan-1.md

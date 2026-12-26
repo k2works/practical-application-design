@@ -4,7 +4,7 @@ title: "IT1 ふりかえり"
 description: "IT1（ウォーキングスケルトン）の KPT、見直し点 1（ゲートの密度と分担）の結果、IT2 への引き継ぎ。"
 tags: [retrospective, iteration]
 status: draft
-generated: { by: claude-code, at: 2026-12-25T23:58:26Z }
+generated: { by: process:claude-code, at: 2026-12-25T23:58:26Z }
 sources:
   - id: iteration-plan-1
     resource: /development/iteration_plan-1.md

@@ -4,7 +4,7 @@ title: "IT2 Bolt 計画 - 利用者・権限・監査と勘定科目"
 description: "IT2（2027-03-15〜03-26）で、役割ごとの操作の制限、ログインの保護、監査ログ、利用者の管理、勘定科目の変更と無効化を作るための Bolt の分割、日程、デモ項目、対象範囲の設計、先に決めること、完了条件。"
 tags: [plan, iteration, bolt]
 status: draft
-generated: { by: claude-code, at: 2026-12-25T23:59:31Z }
+generated: { by: process:claude-code, at: 2026-12-25T23:59:31Z }
 sources:
   - id: release-plan
     resource: /development/release_plan.md
