@@ -3,7 +3,7 @@ type: Report
 title: "IT26 完了報告書"
 description: "IT26（IT25 の返済、商品企画 US-27、企画から商品への登録 US-28、販売反応 US-29、Bolt 100-1〜104-1）の実績と品質。"
 tags: [report, iteration, it26]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-26T01:08:12Z }
 sources:
   - id: iteration-plan-26
@@ -15,6 +15,8 @@ sources:
   - id: it26-review
     resource: /review/sales-management_it26_review_20261225.md
     title: "IT26 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-26T02:12:16Z }
 ---
 
 # IT26 完了報告書

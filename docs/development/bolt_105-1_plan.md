@@ -3,12 +3,14 @@ type: Plan
 title: "Bolt 105-1 計画 - IT26 レビューの「高」4 件への対応"
 description: "IT26 レビューで持ち越した重要度「高」4 件（企画から総菜・ギフトセットを商品にする、期間の指定、原価と粗利の見込み、採用後の見送りと改良の企画）を実装する。"
 tags: [plan, bolt, it26, review]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-26T01:08:12Z }
 sources:
   - id: it26-review
     resource: /review/sales-management_it26_review_20261225.md
     title: "IT26 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-26T02:12:16Z }
 ---
 
 # Bolt 105-1 計画 - IT26 レビューの「高」4 件への対応

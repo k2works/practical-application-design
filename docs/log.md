@@ -1,6 +1,11 @@
 # Docs Update Log
 
 ## 2026-12-26
+* **Verification**: [retrospective-26](/development/retrospective-26.md) を human:k2works が検証
+* **Verification**: [iteration_report-26](/development/iteration_report-26.md) を human:k2works が検証
+* **Verification**: [bolt_105-1_plan](/development/bolt_105-1_plan.md) を human:k2works が検証
+* **Verification**: [022-product-planning-is-a-separate-context](/adr/022-product-planning-is-a-separate-context.md) を human:k2works が検証
+* **Update**: [022-product-planning-is-a-separate-context](/adr/022-product-planning-is-a-separate-context.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [bolt_105-1_plan](/development/bolt_105-1_plan.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [sales-management_it26_review_20261225](/review/sales-management_it26_review_20261225.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [18-販売反応](/manual/18-販売反応.md) を更新（claude-code/claude-sonnet-5-5）

@@ -1,10 +1,10 @@
 ---
 type: ADR
 title: "ADR-022: 商品企画は、新しいコンテキスト productplan に置く"
-description: "商品企画（US-27〜29）の置き場を、product ではなく新しいコンテキスト productplan にする理由と、依存の向きを書く。product に置く案と、stock に置く案を却下した理由も残す。承認待ち（draft）。"
+description: "商品企画（US-27〜29）の置き場を、product ではなく新しいコンテキスト productplan にする理由と、依存の向きを書く。product に置く案と、stock に置く案を却下した理由も残す。承認済み。"
 tags: [adr, architecture, context, productplan]
-status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-26T01:08:12Z }
+status: stable
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-26T02:12:15Z }
 sources:
   - id: iteration-plan-26
     resource: /development/iteration_plan-26.md
@@ -15,6 +15,8 @@ sources:
   - id: adr-015
     resource: /adr/index.md
     title: "ADR-015（コンテキストの依存の向き）"
+verified:
+  - { by: human:k2works, at: 2026-12-26T02:12:16Z }
 ---
 
 # ADR-022: 商品企画は、新しいコンテキスト productplan に置く
@@ -23,7 +25,7 @@ sources:
 
 ## ステータス
 
-提案（draft）。IT26 の終わりに、まとめて承認を求める。実装は Bolt 101-1 から始めてある。
+承認済み（2026-12-26）。IT26 の終わりにまとめて承認した。実装は Bolt 101-1 から始めた。
 
 ## 文脈
 
@@ -53,7 +55,7 @@ IT26 で、商品開発支援（US-27 商品企画、US-28 企画から商品へ
 - 悪い点：コンテキストが 1 つ増え、パッケージと表が増える。向きを足すときは、ADR で決めてから表に足す（今回がその手続き）。
 - 守る仕組み：`ArchitectureRules` の「許す向き」の表（`productplan` の行）と、層の規則（`productplan.domain` など）。
 
-## 追記（IT26 Bolt 105-1。レビューの「高」への対応。IT26 の承認ゲートでまとめて承認する）
+## 追記（IT26 Bolt 105-1。レビューの「高」への対応。IT26 の承認ゲートでまとめて承認した）
 
 専務への確認（H18）が済む前に、いまの案を仮の仕様として実装した。仕様を変えるときは、Bolt 105-1 のテストを直す。表と列は変えない。
 

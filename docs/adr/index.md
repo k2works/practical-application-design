@@ -27,6 +27,6 @@
 | [ADR-019](019-concurrent-allocation-uses-lot-sequence-unique-constraint.md) | 同時の引当は、ロット内連番の一意制約で守る | 承認済み（2026-12-24） |
 | [ADR-020](020-resubmission-guard-uses-request-token.md) | 確定の二重送信は、画面を開くたびに作る識別子の一意制約で防ぐ | 承認済み（2026-12-25） |
 | [ADR-021](021-audit-write-uses-dedicated-connection-pool.md) | 監査の書き込みは、業務とは別の専用の小さな接続プールで行う | 承認済み（2026-12-25） |
-| [ADR-022](022-product-planning-is-a-separate-context.md) | 商品企画は、新しいコンテキスト productplan に置く | 提案（draft。IT26 の終わりに承認） |
+| [ADR-022](022-product-planning-is-a-separate-context.md) | 商品企画は、新しいコンテキスト productplan に置く | 承認済み（2026-12-26） |
 
 ADR の作成には `creating-adr` スキルを使用してください。
