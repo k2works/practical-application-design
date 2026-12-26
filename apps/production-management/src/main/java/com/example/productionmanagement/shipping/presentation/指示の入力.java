@@ -1,0 +1,31 @@
+package com.example.productionmanagement.shipping.presentation;
+
+import com.example.productionmanagement.shared.入力の文字列;
+import com.example.productionmanagement.shared.確定要求ID;
+import com.example.productionmanagement.shipping.domain.指示の内容;
+import java.time.LocalDate;
+import java.util.Objects;
+import java.util.UUID;
+
+/** 出荷の指示として、画面から送られた値。 */
+public record 指示の入力(String request, String shipDate, String late) {
+
+    public 指示の入力 {
+        request = Objects.requireNonNullElse(request, "");
+        shipDate = Objects.requireNonNullElse(shipDate, "");
+        late = Objects.requireNonNullElse(late, "");
+    }
+
+    static 指示の入力 既定(LocalDate 出荷日) {
+        return new 指示の入力(UUID.randomUUID().toString(), 出荷日.toString(), "");
+    }
+
+    /** 断ったときは何も記録していないので、要求の番号を新しくする。遅れの承知は、日を直すかもしれないので外す。 */
+    指示の入力 入れ直す() {
+        return new 指示の入力(UUID.randomUUID().toString(), shipDate, "");
+    }
+
+    指示の内容 内容() {
+        return new 指示の内容(new 入力の文字列("出荷日", shipDate).日付(), !late.isEmpty(), 確定要求ID.読む(request));
+    }
+}

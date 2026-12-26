@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>出荷指示 - C 社 生産管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <header>
+    <a th:href="@{/}">ホーム</a>
+    <form th:action="@{/logout}" method="post">
+      <button type="submit">ログアウト</button>
+    </form>
+  </header>
+  <main>
+    <h1>出荷指示</h1>
+    <p th:if="${message}" role="status" th:text="${message}"></p>
+    <p th:if="${error}" role="alert" th:text="${error}"></p>
+    <p th:if="${#lists.isEmpty(lines)}">出荷を指示できる受注明細は、ありません。</p>
+    <table th:unless="${#lists.isEmpty(lines)}" aria-label="出荷を指示できる受注明細">
+      <thead>
+        <tr>
+          <th scope="col">受注番号</th>
+          <th scope="col">行</th>
+          <th scope="col">顧客</th>
+          <th scope="col">納品先</th>
+          <th scope="col">製品</th>
+          <th scope="col">数量（個）</th>
+          <th scope="col">納期</th>
+          <th scope="col">出荷の期限</th>
+          <th scope="col">出荷</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="line : ${lines}">
+          <td th:text="${line.order}"></td>
+          <td th:text="${line.line}"></td>
+          <td th:text="${line.customer}"></td>
+          <td th:text="${line.destination}"></td>
+          <td th:text="${line.product}"></td>
+          <td th:text="${line.quantity}"></td>
+          <td th:text="${line.deliveryDate}"></td>
+          <td th:text="${line.shipBy}"></td>
+          <td><a th:href="@{/shipping-instructions/{order}/{line}(order=${line.order},line=${line.line})}"
+                 th:attr="aria-label=|${line.order} の ${line.line} 行目の出荷を指示する|">指示する</a></td>
+        </tr>
+      </tbody>
+    </table>
+  </main>
+</body>
+</html>

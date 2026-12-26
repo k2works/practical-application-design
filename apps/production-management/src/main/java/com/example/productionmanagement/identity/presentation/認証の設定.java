@@ -89,6 +89,8 @@ public class 認証の設定 {
                 .requestMatchers(HttpMethod.GET, "/inspections", "/production-lots/*/inspection").authenticated()
                 .requestMatchers(HttpMethod.POST, "/production-lots/*/inspection").authenticated()
                 .requestMatchers(HttpMethod.GET, "/stocks").authenticated()
+                .requestMatchers(HttpMethod.GET, "/shipping-instructions", "/shipping-instructions/*/*").authenticated()
+                .requestMatchers(HttpMethod.POST, "/shipping-instructions/*/*").authenticated()
                 .anyRequest().denyAll();
     }
 

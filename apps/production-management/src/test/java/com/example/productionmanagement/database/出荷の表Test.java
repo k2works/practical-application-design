@@ -7,6 +7,8 @@ import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.List;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -101,8 +103,11 @@ class 出荷の表Test {
                 ResultSet 行 = statement.executeQuery("""
                         SELECT concat_ws(' ', "プレフィックス", "採番形式", "桁数") FROM "採番マスタ"
                         WHERE "採番コード" = 'SHIPMENT'""")) {
-            assertThat(行.next()).isTrue();
-            assertThat(行.getString(1)).isEqualTo("SH MONTHLY 4");
+            List<String> 決まり = new ArrayList<>();
+            while (行.next()) {
+                決まり.add(行.getString(1));
+            }
+            assertThat(決まり).containsExactly("SH MONTHLY 4");
         }
     }
 

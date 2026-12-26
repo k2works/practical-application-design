@@ -27,6 +27,8 @@ public interface 製品在庫Mapper {
 
     int 引当数(@Param("先") 引当先 先);
 
+    List<引当の残りの行> 引当の内訳(@Param("先") 引当先 先);
+
     List<引当数の行> 受注明細ごとの引当数();
 
     List<製品別在庫の行> 製品別の在庫();

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>出荷の指示 - C 社 生産管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <header>
+    <a th:href="@{/}">ホーム</a>
+    <form th:action="@{/logout}" method="post">
+      <button type="submit">ログアウト</button>
+    </form>
+  </header>
+  <main>
+    <h1>出荷の指示</h1>
+    <p th:if="${error}" role="alert" th:text="${error}"></p>
+    <dl>
+      <dt>受注番号</dt>
+      <dd th:text="|${line.order} の ${line.line} 行目|"></dd>
+      <dt>顧客</dt>
+      <dd th:text="${line.customer}"></dd>
+      <dt>納品先</dt>
+      <dd th:text="${line.destination}"></dd>
+      <dt>製品</dt>
+      <dd th:text="|${line.product} ${line.quantity} 個|"></dd>
+      <dt>納期</dt>
+      <dd th:text="${line.deliveryDate}"></dd>
+      <dt>納品までの日数</dt>
+      <dd th:text="${line.leadTime}"></dd>
+    </dl>
+    <form class="narrow" method="post"
+          th:action="@{/shipping-instructions/{order}/{line}(order=${line.order},line=${line.line})}">
+      <input type="hidden" name="request" th:value="${input.request}">
+      <label for="shipDate">出荷日</label>
+      <input id="shipDate" type="date" name="shipDate" th:value="${input.shipDate}">
+      <label th:if="${late}"><input type="checkbox" name="late" value="accepted"> 納期に遅れることを承知して指示する</label>
+      <button type="submit">出荷を指示する</button>
+    </form>
+    <p><a th:href="@{/shipping-instructions}">出荷指示の一覧へ戻る</a></p>
+  </main>
+</body>
+</html>

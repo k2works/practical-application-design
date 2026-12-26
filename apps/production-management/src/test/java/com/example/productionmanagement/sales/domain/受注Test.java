@@ -10,6 +10,7 @@ import com.example.productionmanagement.master.domain.製品コード;
 import com.example.productionmanagement.master.domain.顧客;
 import com.example.productionmanagement.master.domain.顧客コード;
 import com.example.productionmanagement.shared.業務ルール違反;
+import com.example.productionmanagement.shared.登録済み;
 import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -82,6 +83,18 @@ class 受注Test {
 
         assertThat(明細.引当の残り(引当数)).isEqualTo(残り);
         assertThat(明細.引当を反映する(引当数).状態()).isEqualTo(状態);
+    }
+
+    @Test
+    void 引当済の明細だけが_一度だけ出荷指示済になる() {
+        受注明細 計画済 = 登録する(顧客(new 納品先(1, "倉庫")), "2027-02-26").明細().値().getFirst().計画済にする();
+        受注明細 指示済 = 計画済.引当を反映する(100).出荷指示済にする();
+
+        assertThat(指示済.状態()).isEqualTo(受注明細状態.出荷指示済);
+        assertThatThrownBy(計画済::出荷指示済にする).isInstanceOf(業務ルール違反.class).isNotInstanceOf(登録済み.class)
+                .hasMessage("引当済でない受注明細は、出荷を指示できません");
+        assertThatThrownBy(指示済::出荷指示済にする).isInstanceOf(登録済み.class)
+                .hasMessage("この受注明細は、すでに出荷を指示しています");
     }
 
     private static 顧客 顧客(納品先 既定の納品先) {

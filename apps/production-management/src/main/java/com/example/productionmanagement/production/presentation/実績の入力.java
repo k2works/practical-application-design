@@ -4,7 +4,6 @@ import com.example.productionmanagement.master.domain.担当者コード;
 import com.example.productionmanagement.production.domain.加工数;
 import com.example.productionmanagement.production.domain.完了の内容;
 import com.example.productionmanagement.production.domain.段取時間;
-import com.example.productionmanagement.shared.業務ルール違反;
 import com.example.productionmanagement.shared.確定要求ID;
 import java.util.Objects;
 import java.util.UUID;
@@ -29,16 +28,8 @@ public record 実績の入力(String request, String quantity, String setup, Str
     }
 
     完了の内容 内容() {
-        確定要求ID 要求 = new 確定要求ID(番号にする(request));
+        確定要求ID 要求 = 確定要求ID.読む(request);
         return new 完了の内容(加工数.読む(quantity), setup.isBlank() ? null : 段取時間.読む(setup),
                 new 担当者コード(worker), 要求);
-    }
-
-    private static UUID 番号にする(String 入力) {
-        try {
-            return UUID.fromString(入力);
-        } catch (IllegalArgumentException 例外) {
-            throw (業務ルール違反) new 業務ルール違反("画面を開き直して、もう一度入力してください").initCause(例外);
-        }
     }
 }

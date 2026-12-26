@@ -59,6 +59,19 @@
     WHERE m."受注番号" = #{先.受注番号} AND m."受注行番号" = #{先.行番号}
   </select>
 
+  <select id="引当の内訳" resultType="com.example.productionmanagement.inventory.datasource.引当の残りの行" flushCache="true" useCache="false">
+    SELECT CAST(h."引当要求ID" AS VARCHAR) AS "引当要求ID", z."品目コード", z."作業指示番号",
+           CAST(SUM(u."引当増減数") AS INTEGER) AS "残り"
+    FROM "受注引当データ" h
+    JOIN "受注明細データ" m ON m."ID" = h."受注明細ID"
+    JOIN "在庫情報" z ON z."ID" = h."在庫ID"
+    JOIN "在庫受払データ" u ON u."受注引当ID" = h."ID"
+    WHERE m."受注番号" = #{先.受注番号} AND m."受注行番号" = #{先.行番号}
+    GROUP BY h."ID", z."ID"
+    HAVING SUM(u."引当増減数") &gt; 0
+    ORDER BY h."ID"
+  </select>
+
   <select id="受注明細ごとの引当数" resultType="com.example.productionmanagement.inventory.datasource.引当数の行">
     SELECT m."受注番号", m."受注行番号", CAST(SUM(u."引当増減数") AS INTEGER) AS "引当数"
     FROM "受注引当データ" h

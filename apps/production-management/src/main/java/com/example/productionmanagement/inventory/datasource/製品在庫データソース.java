@@ -1,6 +1,9 @@
 package com.example.productionmanagement.inventory.datasource;
 
+import com.example.productionmanagement.inventory.domain.在庫のロット;
 import com.example.productionmanagement.inventory.domain.在庫の鍵;
+import com.example.productionmanagement.inventory.domain.引当の残り;
+import com.example.productionmanagement.inventory.domain.引当の残り一覧;
 import com.example.productionmanagement.inventory.domain.引当先;
 import com.example.productionmanagement.inventory.domain.引当数一覧;
 import com.example.productionmanagement.inventory.domain.検査入庫;
@@ -12,6 +15,7 @@ import com.example.productionmanagement.inventory.domain.製品在庫リポジ�
 import com.example.productionmanagement.master.domain.製品コード;
 import com.example.productionmanagement.shared.操作者の提供;
 import java.time.LocalDate;
+import java.util.UUID;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Repository;
 
@@ -50,6 +54,14 @@ public class 製品在庫データソース implements 製品在庫リポジト�
     @Override
     public int 引当数(引当先 先) {
         return mapper.引当数(先);
+    }
+
+    @Override
+    public 引当の残り一覧 引当の内訳(引当先 先) {
+        return new 引当の残り一覧(mapper.引当の内訳(先).stream()
+                .map(行 -> new 引当の残り(UUID.fromString(行.引当要求ID()),
+                        new 在庫の鍵(new 製品コード(行.品目コード()), new 在庫のロット(行.作業指示番号())), 行.残り()))
+                .toList());
     }
 
     @Override

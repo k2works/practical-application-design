@@ -1,0 +1,94 @@
+package com.example.productionmanagement.shipping.datasource;
+
+import com.example.productionmanagement.inventory.domain.在庫のロット;
+import com.example.productionmanagement.inventory.domain.在庫の鍵;
+import com.example.productionmanagement.inventory.domain.引当の残り;
+import com.example.productionmanagement.master.domain.製品コード;
+import com.example.productionmanagement.sales.domain.受注明細番号;
+import com.example.productionmanagement.sales.domain.受注番号;
+import com.example.productionmanagement.shared.採番;
+import com.example.productionmanagement.shared.操作者の提供;
+import com.example.productionmanagement.shared.登録済み;
+import com.example.productionmanagement.shared.確定要求ID;
+import com.example.productionmanagement.shipping.domain.出荷;
+import com.example.productionmanagement.shipping.domain.出荷リポジトリ;
+import com.example.productionmanagement.shipping.domain.出荷待ち;
+import com.example.productionmanagement.shipping.domain.出荷待ち一覧;
+import com.example.productionmanagement.shipping.domain.出荷明細;
+import com.example.productionmanagement.shipping.domain.出荷明細一覧;
+import com.example.productionmanagement.shipping.domain.出荷状態;
+import com.example.productionmanagement.shipping.domain.出荷番号;
+import com.example.productionmanagement.shipping.domain.届け先;
+import com.example.productionmanagement.shipping.domain.納品リードタイム;
+import java.time.LocalDate;
+import java.util.Optional;
+import java.util.UUID;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.stereotype.Repository;
+
+/** 出荷のデータソース。 */
+@Repository
+public class 出荷データソース implements 出荷リポジトリ {
+
+    private static final String 出荷の採番コード = "SHIPMENT";
+
+    private final 出荷Mapper mapper;
+    private final 採番 発番;
+    private final 操作者の提供 操作者;
+
+    public 出荷データソース(出荷Mapper mapper, 採番 発番, 操作者の提供 操作者) {
+        this.mapper = mapper;
+        this.発番 = 発番;
+        this.操作者 = 操作者;
+    }
+
+    @Override
+    public 出荷番号 出荷番号を採番する(LocalDate 指示日) {
+        return new 出荷番号(発番.発番する(出荷の採番コード, 指示日));
+    }
+
+    @Override
+    public 出荷待ち一覧 出荷待ちの一覧() {
+        return new 出荷待ち一覧(mapper.出荷待ちの一覧().stream().map(出荷データソース::出荷待ちにする).toList());
+    }
+
+    @Override
+    public Optional<出荷待ち> 出荷待ちを読む(受注明細番号 番号) {
+        return mapper.出荷待ちを読む(番号).map(出荷データソース::出荷待ちにする);
+    }
+
+    /** 同じ要求が別の受注明細に同時に届くと、受注明細を押さえても重なるので、表の制約で見つける。 */
+    @Override
+    public void 登録する(出荷 出荷) {
+        String 登録者 = 操作者.ログインID();
+        try {
+            mapper.出荷を登録する(出荷, 登録者);
+        } catch (DuplicateKeyException 例外) {
+            throw (登録済み) 登録済み.違う内容().initCause(例外);
+        }
+        出荷.明細().値().forEach(明細 -> mapper.明細を登録する(出荷.番号().値(), 明細, 登録者));
+    }
+
+    @Override
+    public Optional<出荷> 指示の出荷(確定要求ID 要求) {
+        return mapper.指示の出荷(要求.値()).map(this::出荷にする);
+    }
+
+    private 出荷 出荷にする(出荷の行 行) {
+        return new 出荷(new 出荷番号(行.出荷番号()), new 受注明細番号(new 受注番号(行.受注番号()), 行.受注行番号()),
+                行.出荷予定日(), new 確定要求ID(UUID.fromString(行.指示要求ID())),
+                new 出荷明細一覧(mapper.明細(行.出荷番号()).stream().map(出荷データソース::明細にする).toList()),
+                出荷状態.valueOf(行.ステータス()));
+    }
+
+    private static 出荷明細 明細にする(出荷明細の行 行) {
+        在庫の鍵 鍵 = new 在庫の鍵(new 製品コード(行.品目コード()), new 在庫のロット(行.作業指示番号()));
+        return new 出荷明細(行.出荷行番号(), new 引当の残り(UUID.fromString(行.引当要求ID()), 鍵, 行.指示数量()));
+    }
+
+    private static 出荷待ち 出荷待ちにする(出荷待ちの行 行) {
+        return new 出荷待ち(new 受注明細番号(new 受注番号(行.受注番号()), 行.受注行番号()), new 製品コード(行.品目コード()),
+                行.受注数量(), 行.納期(),
+                new 届け先(行.取引先名(), 行.納品先名(), 納品リードタイム.読む(行.納品リードタイム日数())));
+    }
+}
