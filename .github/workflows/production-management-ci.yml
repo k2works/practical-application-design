@@ -85,6 +85,15 @@ jobs:
             apps/production-management/build/schemaspy/
           if-no-files-found: error
 
+  image:
+    name: 本番のイメージと移行用タスク
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: docker build --target app -t production-management:verify .
+      - run: container/verify.sh production-management:verify
+
   vulnerabilities:
     name: 依存の脆弱性の検査
     runs-on: ubuntu-latest

@@ -193,7 +193,8 @@ final class ArchitectureRules {
 
     static ArchRule クラスは決めたコンテキストと層に置く(String base) {
         String[] allowed = Stream.concat(
-                        Stream.of(base, base + ".shared.."),
+                        // 移行用タスクは、業務のコンテキストに属さない別の起動口。
+                        Stream.of(base, base + ".shared..", base + ".migration"),
                         CONTEXTS.stream().flatMap(context ->
                                 LAYERS.stream().map(layer -> base + "." + context + "." + layer + "..")))
                 .toArray(String[]::new);

@@ -11,7 +11,7 @@ sources:
   - id: architecture-infrastructure
     resource: /design/architecture_infrastructure.md
     title: "インフラストラクチャアーキテクチャ"
-generated: { by: claude-code/2.1.352, at: 2026-12-26T05:14:59Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-26T05:33:39Z }
 ---
 
 # Bolt 19-1 ステップ計画 - ステージングの Terraform
@@ -46,13 +46,13 @@ generated: { by: claude-code/2.1.352, at: 2026-12-26T05:14:59Z }
 - [x] 1. ネットワークと通信の許可、その検査
 - [x] 2. DB とその検査
 - [x] 3. ステージングの組み立てと構文の検査
-- [-] 4. CI の検査と結果の記録
+- [x] 4. CI の検査と結果の記録
 
 ## 完了の判定
 
 - [x] 形式、構文、模擬の検査がすべて成功する
 - [x] 許可を緩めると検査が失敗する
-- [-] CI で同じ検査が成功する
+- [x] CI で同じ検査が成功する
 
 ## 結果（2026-12-26 実施）
 
@@ -61,7 +61,7 @@ generated: { by: claude-code/2.1.352, at: 2026-12-26T05:14:59Z }
 | 形式と構文 | 成功 |
 | 模擬の検査 | 成功（ネットワーク 5 件、DB 2 件） |
 | 検査が効いていること | ALB に 8080 を足す、データ用サブネットにインターネットの経路を足す、DB を公開する、TLS を必須にしない、の 4 通りに変えると、それぞれ失敗した |
-| CI | push の後に記録する |
+| CI | [成功](https://github.com/k2works/practical-application-design/actions/runs/51901639664) |
 
 ## AI の仮定
 

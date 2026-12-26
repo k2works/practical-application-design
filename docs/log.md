@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-26
+* **Creation**: [Bolt 19-2 ステップ計画](/development/bolt_19-2_plan.md)（コンテナと移行用タスク）を作成した（claude-code/2.1.352）
 * **Creation**: [Bolt 19-1 ステップ計画](/development/bolt_19-1_plan.md)（ステージングの Terraform）を作成した（claude-code/2.1.352）
 * **Creation**: [Bolt 1-7 ステップ計画](/development/bolt_1-7_plan.md)（デモ環境の業務データ）を作成して結果を記録し、[デモ環境の手順](/operation/heroku_demo_setup.md) に操作の例を足した（claude-code/2.1.352）
 * **Creation**: [Bolt 2-3 ステップ計画](/development/bolt_2-3_plan.md) を作成して結果を記録し、許可表をコードに置く決定を [データモデル設計](/design/data-model.md) と [ドメインモデル設計](/design/domain-model.md) に反映した（claude-code/2.1.352）

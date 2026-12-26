@@ -28,6 +28,9 @@ repositories {
 // デモ環境のイメージだけに足す依存。本番の jar には入れない（ADR-009）。
 val demoOnly: Configuration by configurations.creating
 
+// 移行用タスクだけに足す依存。同じイメージの別の場所に置き、アプリケーションは読み込まない（インフラ設計 10.4）。
+val migrationOnly: Configuration by configurations.creating
+
 dependencies {
     implementation(platform(SpringBootPlugin.BOM_COORDINATES))
     implementation(libs.spring.boot.starter.webmvc)
@@ -39,6 +42,12 @@ dependencies {
     implementation(libs.jmolecules.onion)
     implementation(libs.mybatis.spring.boot.starter)
     runtimeOnly(libs.postgresql)
+    // 移行用タスクの組み立てにだけ使う。本番の jar には入れない。
+    compileOnly(libs.flyway.core)
+    compileOnly(libs.postgresql)
+    migrationOnly(platform(SpringBootPlugin.BOM_COORDINATES))
+    migrationOnly(libs.flyway.core)
+    migrationOnly(libs.flyway.postgresql)
 
     testImplementation(libs.spring.boot.starter.test)
     testImplementation(libs.spring.boot.starter.security.test)
@@ -67,15 +76,17 @@ configurations.runtimeClasspath {
     resolutionStrategy.activateDependencyLocking()
 }
 
-// デモ環境では、起動のときに移行も行う。その分の依存を写す。
-tasks.register<Sync>("copyDemoLibs") {
+// jar に入らない依存を、イメージに足す分だけ写す。デモ環境では起動のときに移行も行い、本番では移行用タスクだけが使う。
+fun copyExtraLibs(name: String, extra: Configuration, directory: String) = tasks.register<Sync>(name) {
     group = "build"
-    description = "デモ環境のイメージに足す依存を写す"
+    description = "イメージの $directory に足す依存を写す"
     val production = configurations.named("productionRuntimeClasspath")
-    from(demoOnly)
+    from(extra)
     exclude { element -> production.get().files.any { it.name == element.name } }
-    into(layout.buildDirectory.dir("demo-lib"))
+    into(layout.buildDirectory.dir(directory))
 }
+copyExtraLibs("copyDemoLibs", demoOnly, "demo-lib")
+copyExtraLibs("copyMigrationLibs", migrationOnly, "migration-lib")
 
 tasks.withType<JavaCompile>().configureEach {
     options.encoding = "UTF-8"

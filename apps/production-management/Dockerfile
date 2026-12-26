@@ -1,5 +1,5 @@
-# デモ環境（Heroku）のイメージ（ADR-009）。テストは CI と手元の check で行い、ここでは作るだけにする。
-# 本番のイメージは 19-2 で、このファイルに段を足して作る。
+# 段は 2 つ。app は本番とステージング、demo はデモ環境（Heroku、ADR-009）。
+# テストは CI と手元の check で行い、ここでは作るだけにする。
 
 FROM eclipse-temurin:25-jdk AS build
 WORKDIR /workspace
@@ -9,7 +9,7 @@ COPY gradle gradle
 RUN ./gradlew --no-daemon dependencies --configuration productionRuntimeClasspath > /dev/null
 COPY config config
 COPY src src
-RUN ./gradlew --no-daemon bootJar copyDemoLibs \
+RUN ./gradlew --no-daemon bootJar copyDemoLibs copyMigrationLibs \
     && cp build/libs/*.jar app.jar \
     && java -Djarmode=tools -jar app.jar extract --destination extracted
 
@@ -28,3 +28,15 @@ USER postgres
 EXPOSE 8080
 ENTRYPOINT []
 CMD ["/app/start.sh"]
+
+# 本番とステージング。通常はアプリケーションを起動し、移行のときだけ命令を /app/migrate.sh に替える（インフラ設計 10.4）。
+FROM eclipse-temurin:25-jre AS app
+ENV LANG=C.UTF-8
+WORKDIR /app
+COPY --from=build /workspace/extracted/ ./
+COPY --from=build /workspace/build/migration-lib/ migration-lib/
+COPY --chmod=755 container/migrate.sh ./
+# root で動かさない。ファイルは書き換えられない。
+USER 10001:10001
+EXPOSE 8080
+CMD ["java", "-XX:MaxRAMPercentage=75", "-jar", "app.jar"]
