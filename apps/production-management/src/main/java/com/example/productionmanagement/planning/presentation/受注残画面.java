@@ -8,6 +8,7 @@ import com.example.productionmanagement.planning.application.予定の選択肢;
 import com.example.productionmanagement.planning.application.予定の選択肢の照会;
 import com.example.productionmanagement.planning.application.受注残の照会;
 import com.example.productionmanagement.planning.domain.不足分一覧;
+import com.example.productionmanagement.planning.domain.計画中の数一覧;
 import com.example.productionmanagement.sales.domain.受注残;
 import com.example.productionmanagement.shared.業務ルール違反;
 import org.springframework.http.HttpStatus;
@@ -36,6 +37,7 @@ public class 受注残画面 {
     ModelAndView 表示する(@RequestParam(defaultValue = "false") boolean shortage) {
         受注残 残り = 照会.受注残();
         引当数一覧 引当 = 照会.引当数();
+        計画中の数一覧 計画中 = 照会.計画中の数();
         不足分一覧 不足分 = 照会.不足分(残り);
         製品一覧 製品 = 選択肢の照会.選択肢().製品();
         return new ModelAndView("planning/order-balance")
@@ -43,7 +45,7 @@ public class 受注残画面 {
                         .stream().map(不足 -> 不足分の表示.作る(不足, 製品)).toList())
                 .addObject("onlyShortage", shortage)
                 .addObject("lines", 残り.計画していない明細().値().stream()
-                        .map(明細 -> 明細の表示.作る(明細, 引当, 製品)).toList());
+                        .map(明細 -> 明細の表示.作る(明細, 引当, 計画中, 製品)).toList());
     }
 
     @PostMapping("/production-lots")

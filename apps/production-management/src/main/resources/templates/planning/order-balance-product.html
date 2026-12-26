@@ -26,6 +26,8 @@
       <dt>不足数</dt><dd th:text="|${shortage.shortage} 個|"></dd>
     </dl>
 
+    <p th:if="${forecast > 0}" th:text="|ほかに、見込で ${forecast} 個を計画しています。完成すると在庫になるので、不足数からは引いていません。|"></p>
+
     <h2 id="lines">受注明細（納期の早い順）</h2>
     <p th:if="${#lists.isEmpty(lines)}">納品していない受注明細は、ありません。</p>
     <th:block th:unless="${#lists.isEmpty(lines)}">
@@ -41,14 +43,17 @@
             <th scope="col">納期</th>
             <th scope="col">受注数（個）</th>
             <th scope="col">引当済（個）</th>
+            <th scope="col">計画中（個）</th>
+            <th scope="col">割り当て待ち（個）</th>
             <th scope="col">状態</th>
             <th scope="col">引き当てる在庫の候補</th>
             <th scope="col">引当の取消</th>
+            <th th:if="${plannable}" scope="col">ロットで作る数（個）</th>
           </tr>
         </thead>
         <tbody>
           <tr th:each="line : ${lines}">
-            <td><input th:if="${line.allocatable}" type="checkbox" name="lines" form="allocation" th:value="${line.number}"
+            <td><input th:if="${line.waiting > 0}" type="checkbox" name="lines" form="allocation" th:value="${line.number}"
                        th:checked="${#lists.contains(input.lines, line.number)}"
                        th:attr="aria-label=|${line.order} の ${line.line} 行目に引き当てる|"></td>
             <td th:text="${line.order}"></td>
@@ -56,19 +61,35 @@
             <td th:text="${line.deliveryDate}"></td>
             <td th:text="${line.quantity}"></td>
             <td th:text="${line.allocated}"></td>
+            <td th:text="${line.planned}"></td>
+            <td th:text="${line.waiting}"></td>
             <td th:text="${line.state}"></td>
-            <td th:text="${line.allocatable and line.candidate.isEmpty()} ? '在庫不足' : ${line.candidate}"></td>
+            <td th:text="${line.waiting > 0 and line.candidate.isEmpty()} ? '在庫不足' : ${line.candidate}"></td>
             <td>
               <form th:if="${line.releasable}" th:action="@{/order-balance/{code}/releases(code=${code})}" method="post">
                 <input type="hidden" name="line" th:value="${line.number}">
                 <button type="submit" th:attr="aria-label=|${line.order} の ${line.line} 行目の引当を取り消す|">取り消す</button>
               </form>
             </td>
+            <td th:if="${plannable}"><input th:if="${line.waiting > 0}" type="text" inputmode="numeric" size="7" form="lot"
+                       th:name="|quantity:${line.number}|" th:value="${lot.quantities.get(line.number)}"
+                       th:attr="aria-label=|${line.order} の ${line.line} 行目のために作る数|"></td>
           </tr>
         </tbody>
       </table>
       <p>在庫は、選んだ受注明細に、納期の早い順に割り当てます。足りない分は、不足として残ります。</p>
       <button type="submit" form="allocation">引当を実行する</button>
+    </th:block>
+
+    <th:block th:if="${plannable}">
+      <h2 id="new-lot">ロットを作る</h2>
+      <p>表の「ロットで作る数」に入れた数と、見込の数を合わせて、1 つのロットにします。1 つの受注明細を分けるときは、分けた数で 1 つずつ作ります。</p>
+      <form id="lot" th:action="@{/order-balance/{code}/lots(code=${code})}" method="post" aria-labelledby="new-lot">
+        <input type="hidden" name="request" th:value="${lot.request}">
+        <label for="forecast">見込の数（個。受注に充てず、在庫にする分）</label>
+        <input id="forecast" type="text" name="forecast" inputmode="numeric" size="7" th:value="${lot.forecast}">
+        <button type="submit">ロットを作る</button>
+      </form>
     </th:block>
     <p><a th:href="@{/order-balance}">受注残・不足数へ戻る</a></p>
   </main>

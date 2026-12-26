@@ -232,13 +232,14 @@ class 検査と製品在庫Test {
     @Test
     void 引当の途中で失敗したら_検査も在庫も残らない() {
         String 要求 = UUID.randomUUID().toString();
+        UUID 引当の要求 = 確定要求ID.読む(要求).分ける("SO-" + 目印 + "-1");
         jdbcTemplate.update("""
                 INSERT INTO "在庫情報" ("場所コード", "品目コード", "在庫開始日", "作成者", "更新者")
                 VALUES ('WH-PRODUCT', ?, now(), 'test', 'test')""", 目印);
         jdbcTemplate.update("""
                 INSERT INTO "受注引当データ" ("受注明細ID", "在庫ID", "引当数量", "引当契機", "引当要求ID", "作成者", "更新者")
                 SELECT m."ID", z."ID", 1, '手動', CAST(? AS UUID), 'test', 'test' FROM "受注明細データ" m
-                JOIN "在庫情報" z ON z."品目コード" = m."品目コード" WHERE m."受注番号" = ?""", 要求, "SO-" + 目印);
+                JOIN "在庫情報" z ON z."品目コード" = m."品目コード" WHERE m."受注番号" = ?""", 引当の要求.toString(), "SO-" + 目印);
 
         assertThatThrownBy(() -> 登録する("100", "0", 要求)).hasRootCauseInstanceOf(SQLException.class);
         何も残っていない();

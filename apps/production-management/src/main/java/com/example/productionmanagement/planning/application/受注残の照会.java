@@ -6,6 +6,7 @@ import com.example.productionmanagement.master.domain.製品コード;
 import com.example.productionmanagement.planning.domain.不足分一覧;
 import com.example.productionmanagement.planning.domain.生産ロットリポジトリ;
 import com.example.productionmanagement.planning.domain.突合の明細一覧;
+import com.example.productionmanagement.planning.domain.計画中の数一覧;
 import com.example.productionmanagement.sales.domain.受注リポジトリ;
 import com.example.productionmanagement.sales.domain.受注残;
 import org.springframework.stereotype.Service;
@@ -36,10 +37,22 @@ public class 受注残の照会 {
         return 在庫の保管庫.受注明細ごとの引当数();
     }
 
+    /** 完成していないロットで作っている数。 */
+    @Transactional(readOnly = true)
+    public 計画中の数一覧 計画中の数() {
+        return ロットの保管庫.受注明細ごとの計画中の数();
+    }
+
+    @Transactional(readOnly = true)
+    public int 見込で計画中の数(製品コード 製品) {
+        return ロットの保管庫.見込で計画中の数(製品);
+    }
+
     /** 1 つの製品の受注明細を、引当の状況と候補を添えて並べる。 */
     @Transactional(readOnly = true)
     public 突合の明細一覧 突合(受注残 残り, 製品コード 製品) {
-        return 突合の明細一覧.作る(残り.製品の明細(製品), 在庫の保管庫.受注明細ごとの引当数(), 在庫の保管庫.引き当てられる在庫(製品));
+        return 突合の明細一覧.作る(残り.製品の明細(製品), 在庫の保管庫.受注明細ごとの引当数(),
+                ロットの保管庫.受注明細ごとの計画中の数(), 在庫の保管庫.引き当てられる在庫(製品));
     }
 
     @Transactional(readOnly = true)

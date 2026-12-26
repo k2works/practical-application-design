@@ -2,10 +2,12 @@ package com.example.productionmanagement.planning.datasource;
 
 import com.example.productionmanagement.planning.domain.ロット工程;
 import com.example.productionmanagement.planning.domain.ロット番号;
+import com.example.productionmanagement.planning.domain.対応受注明細;
 import com.example.productionmanagement.planning.domain.対象週;
 import com.example.productionmanagement.planning.domain.工程の予定;
 import com.example.productionmanagement.planning.domain.生産ロット;
 import java.util.List;
+import java.util.UUID;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -13,13 +15,20 @@ import org.apache.ibatis.annotations.Param;
 @Mapper
 public interface 生産ロットMapper {
 
-    void ロットを登録する(@Param("ロット") 生産ロット ロット, @Param("操作者") String 操作者);
+    void ロットを登録する(@Param("ロット") 生産ロット ロット, @Param("要求") UUID 要求,
+            @Param("操作者") String 操作者);
 
     void 工程を登録する(@Param("番号") ロット番号 番号, @Param("工程") ロット工程 工程, @Param("操作者") String 操作者);
 
-    void 対応を登録する(@Param("ロット") 生産ロット ロット, @Param("操作者") String 操作者);
+    void 対応を登録する(@Param("番号") ロット番号 番号, @Param("対応") 対応受注明細 対応, @Param("操作者") String 操作者);
 
     List<対応数量の行> 未完成ロットの対応数量();
+
+    int 未完成ロットの見込の数(@Param("製品") String 製品);
+
+    List<対応の行> 未完成ロットの対応();
+
+    List<対応の行> 対応(@Param("番号") List<String> 番号);
 
     List<ロットの行> 週のロット(@Param("週") 対象週 週);
 

@@ -1,5 +1,6 @@
 package com.example.productionmanagement.shared;
 
+import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 import org.jmolecules.ddd.annotation.ValueObject;
 
@@ -14,5 +15,10 @@ public record 確定要求ID(UUID 値) {
         } catch (IllegalArgumentException 例外) {
             throw (業務ルール違反) new 業務ルール違反("画面を開き直して、もう一度入力してください").initCause(例外);
         }
+    }
+
+    /** 1 回の要求から、いくつもの記録を作るときの番号。送り直しでも、同じ区分なら同じ番号になる。 */
+    public UUID 分ける(String 区分) {
+        return UUID.nameUUIDFromBytes((値 + "/" + 区分).getBytes(StandardCharsets.UTF_8));
     }
 }

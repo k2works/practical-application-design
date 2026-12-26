@@ -1,6 +1,5 @@
 package com.example.productionmanagement.sales.domain;
 
-import com.example.productionmanagement.inventory.domain.引当の残り;
 import com.example.productionmanagement.master.domain.製品コード;
 import com.example.productionmanagement.shared.業務ルール違反;
 import com.example.productionmanagement.shared.登録済み;
@@ -18,12 +17,20 @@ public record 受注明細(
         return 状態 == 受注明細状態.受注済;
     }
 
-    /** ロットを作ったときに進める。 */
-    public 受注明細 計画済にする() {
-        if (!計画していない()) {
-            throw new 業務ルール違反("この受注明細は、すでに計画されています");
+    /** 在庫もロットも、まだ割り当てていない数。 */
+    public int 割り当て待ちの数(int 引当数, int 計画中の数) {
+        return 計画していない() ? Math.max(0, 数量.値() - 引当数 - 計画中の数) : 0;
+    }
+
+    /** 引当とロットで全量に足りれば計画済、引当だけで足りれば引当済にし、足りなければ受注済に戻す。出荷の指示より後は変えない。 */
+    public 受注明細 割り当てを反映する(int 引当数, int 計画中の数) {
+        if (出荷を指示した()) {
+            return this;
         }
-        return 状態を変える(受注明細状態.計画済);
+        if (引当数 >= 数量.値()) {
+            return 状態を変える(受注明細状態.引当済);
+        }
+        return 状態を変える(引当数 + 計画中の数 >= 数量.値() ? 受注明細状態.計画済 : 受注明細状態.受注済);
     }
 
     /** まだ在庫を割り当てていない数。納品すると引当数は 0 に戻るが、もう割り当てない。 */
@@ -41,20 +48,10 @@ public record 受注明細(
         }
     }
 
-    /** 出荷を指示する前の引当を、すべて取り消す。 */
-    public 受注明細 引当を取り消す() {
-        if (状態 == 受注明細状態.計画済) {
-            throw new 業務ルール違反("残りをロットで作っている受注明細の引当は、取り消せません");
-        }
-        if (状態 == 受注明細状態.出荷指示済 || 状態 == 受注明細状態.納品済) {
+    public void 引当を取り消せることを確かめる() {
+        if (出荷を指示した()) {
             throw new 業務ルール違反("出荷を指示した受注明細の引当は、取り消せません");
         }
-        return 状態を変える(受注明細状態.受注済);
-    }
-
-    /** 全量に在庫が割り当たったら進める。一部だけのときは、状態を変えない。 */
-    public 受注明細 引当を反映する(int 引当数) {
-        return 引当の残り(引当数) > 0 ? this : 状態を変える(受注明細状態.引当済);
     }
 
     public 受注明細 出荷指示済にする() {
@@ -75,6 +72,10 @@ public record 受注明細(
             throw new 業務ルール違反("出荷を指示していない受注明細は、納品を登録できません");
         }
         return 状態を変える(受注明細状態.納品済);
+    }
+
+    private boolean 出荷を指示した() {
+        return 状態 == 受注明細状態.出荷指示済 || 状態 == 受注明細状態.納品済;
     }
 
     private 受注明細 状態を変える(受注明細状態 次の状態) {

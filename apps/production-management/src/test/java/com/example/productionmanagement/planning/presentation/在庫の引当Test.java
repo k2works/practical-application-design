@@ -130,9 +130,14 @@ class 在庫の引当Test {
         assertThat(jdbcTemplate.queryForObject("""
                 SELECT "作業指示数"::int FROM "作業指示データ" WHERE "品目コード" = ? AND "ステータス" = '計画'""",
                 Integer.class, 目印)).isEqualTo(30);
-        取り消す(3).andExpect(status().isUnprocessableContent())
-                .andExpect(content().string(containsString("残りをロットで作っている")));
+        assertThat(状態(3)).isEqualTo("計画済 40");
         引き当てる(UUID.randomUUID(), 明細(3)).andExpect(status().isUnprocessableContent());
+
+        取り消す(3).andExpect(redirectedUrl(場所()));
+        assertThat(状態(3)).isEqualTo("受注済 0");
+        assertThat(行(画面(), 3)).contains("<td>70</td>", "<td>0</td>", "<td>30</td>", "<td>40</td>", " から 40 個");
+        引き当てる(UUID.randomUUID(), 明細(3)).andExpect(redirectedUrl(場所()));
+        assertThat(状態(3)).isEqualTo("計画済 40");
     }
 
     @Test

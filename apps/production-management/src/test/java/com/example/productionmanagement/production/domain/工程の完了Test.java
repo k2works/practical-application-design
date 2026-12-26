@@ -13,6 +13,7 @@ import com.example.productionmanagement.planning.domain.ロット工程;
 import com.example.productionmanagement.planning.domain.ロット工程一覧;
 import com.example.productionmanagement.planning.domain.ロット番号;
 import com.example.productionmanagement.planning.domain.対応受注明細;
+import com.example.productionmanagement.planning.domain.対応受注明細一覧;
 import com.example.productionmanagement.planning.domain.工程の予定;
 import com.example.productionmanagement.planning.domain.生産ロット;
 import com.example.productionmanagement.planning.domain.生産ロット状態;
@@ -24,8 +25,8 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.IntStream;
 import java.util.function.Supplier;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -212,7 +213,8 @@ class 工程の完了Test {
     /** 月曜から 1 日ずつ、3 つの工程を予定したロット。 */
     private static 生産ロット ロット(String 番号, 生産ロット状態 状態, int 段取順) {
         return new 生産ロット(new ロット番号(番号), 月曜, new 製品コード("PROD-0001"), 100, 状態,
-                new 対応受注明細(new 受注明細番号(new 受注番号("SO-1"), 1), 100),
+                new 対応受注明細一覧(List.of(
+                        new 対応受注明細(new 受注明細番号(new 受注番号("SO-1"), 1), 100))),
                 new ロット工程一覧(IntStream.range(0, 工程の並び.size()).mapToObj(位置 -> new ロット工程(位置 + 1,
                         new 工程コード(工程の並び.get(位置)),
                         new 工程の予定(月曜.plusDays(位置), new 設備コード(工程の並び.get(位置) + "-1"), 段取順))).toList()), 1);

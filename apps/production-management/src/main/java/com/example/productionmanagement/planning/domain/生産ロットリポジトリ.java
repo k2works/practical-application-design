@@ -1,5 +1,7 @@
 package com.example.productionmanagement.planning.domain;
 
+import com.example.productionmanagement.master.domain.製品コード;
+import com.example.productionmanagement.shared.確定要求ID;
 import java.time.LocalDate;
 import java.util.Optional;
 import org.jmolecules.ddd.annotation.Repository;
@@ -10,10 +12,16 @@ public interface 生産ロットリポジトリ {
 
     ロット番号 ロット番号を採番する(LocalDate 作成日);
 
-    void 登録する(生産ロット ロット);
+    /** 同じ要求で 2 度は登録できない。 */
+    void 登録する(生産ロット ロット, 確定要求ID 要求);
 
     /** 完成していないロットが、受注に充てている数。 */
     製品ごとの数量 未完成ロットの対応数量();
+
+    /** 完成していないロットの、どの受注にも充てていない数。不足数からは引かない。 */
+    int 見込で計画中の数(製品コード 製品);
+
+    計画中の数一覧 受注明細ごとの計画中の数();
 
     Optional<生産ロット> 読む(ロット番号 番号);
 

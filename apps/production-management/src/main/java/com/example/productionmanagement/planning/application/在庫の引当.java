@@ -12,6 +12,8 @@ import com.example.productionmanagement.inventory.domain.製品在庫;
 import com.example.productionmanagement.inventory.domain.製品在庫リポジトリ;
 import com.example.productionmanagement.master.domain.製品コード;
 import com.example.productionmanagement.planning.domain.引当の選択;
+import com.example.productionmanagement.planning.domain.生産ロットリポジトリ;
+import com.example.productionmanagement.planning.domain.計画中の数一覧;
 import com.example.productionmanagement.sales.domain.受注リポジトリ;
 import com.example.productionmanagement.sales.domain.受注明細;
 import com.example.productionmanagement.sales.domain.受注明細番号;
@@ -25,17 +27,20 @@ import java.util.stream.IntStream;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** 製品在庫を、まだロットを作っていない受注明細に引き当てる。どこかで断ると、すべて元に戻る。 */
+/** 製品在庫を、受注明細の割り当て待ちの数に引き当てる。どこかで断ると、すべて元に戻る。 */
 @Service
 public class 在庫の引当 {
 
     private final 受注リポジトリ 受注の保管庫;
     private final 製品在庫リポジトリ 在庫の保管庫;
+    private final 生産ロットリポジトリ ロットの保管庫;
     private final Clock 時計;
 
-    public 在庫の引当(受注リポジトリ 受注の保管庫, 製品在庫リポジトリ 在庫の保管庫, Clock 時計) {
+    public 在庫の引当(受注リポジトリ 受注の保管庫, 製品在庫リポジトリ 在庫の保管庫, 生産ロットリポジトリ ロットの保管庫,
+            Clock 時計) {
         this.受注の保管庫 = 受注の保管庫;
         this.在庫の保管庫 = 在庫の保管庫;
+        this.ロットの保管庫 = ロットの保管庫;
         this.時計 = 時計;
     }
 
@@ -54,7 +59,8 @@ public class 在庫の引当 {
 
     @Transactional
     public void 取り消す(製品コード 製品, 受注明細番号 番号) {
-        受注明細 取消後 = 押さえて読む(番号, 製品).引当を取り消す();
+        受注明細 明細 = 押さえて読む(番号, 製品);
+        明細.引当を取り消せることを確かめる();
         引当の残り一覧 引当 = 在庫の保管庫.引当の内訳(引当先(番号));
         if (引当.値().isEmpty()) {
             throw new 登録済み("この受注明細の引当は、すでに取り消しています");
@@ -64,7 +70,7 @@ public class 在庫の引当 {
             製品在庫 取消後の在庫 = 在庫の保管庫.押さえて読む(残り.鍵(), 今.toLocalDate()).引当を解く(残り.数());
             在庫の保管庫.引当の取消を記録する(new 引当の残り(残り.引当(), 取消後の在庫.鍵(), 残り.数()), 今);
         });
-        受注の保管庫.状態を保存する(取消後);
+        割り当てを反映する(明細);
     }
 
     private 受注明細 押さえて読む(受注明細番号 番号, 製品コード 製品) {
@@ -83,19 +89,25 @@ public class 在庫の引当 {
     }
 
     private 引当の希望一覧 希望(受注残 選んだ明細) {
+        計画中の数一覧 計画中 = ロットの保管庫.受注明細ごとの計画中の数();
         return new 引当の希望一覧(選んだ明細.値().stream().sorted(Comparator.comparing(受注明細::納期))
                 .map(明細 -> new 引当の希望(引当先(明細.番号()),
-                        明細.引当の残り(在庫の保管庫.引当数(引当先(明細.番号())))))
+                        明細.割り当て待ちの数(
+                        在庫の保管庫.引当数(引当先(明細.番号())), 計画中.数(明細.番号()))))
                 .toList());
     }
 
     private void 記録する(引当の選択 選択, 受注明細 明細, 引当の割り当て一覧 割り当て, LocalDateTime 今) {
-        int 引当済の数 = 在庫の保管庫.引当数(引当先(明細.番号()));
         IntStream.range(0, 割り当て.値().size()).forEach(順番 -> 在庫の保管庫.引当を記録する(new 在庫引当(
                 割り当て.値().get(順番), 引当契機.手動, 選択.引当の要求(明細.番号(), 順番), 今)));
-        受注明細 引当後 = 明細.引当を反映する(引当済の数 + 割り当て.合計());
-        if (!引当後.equals(明細)) {
-            受注の保管庫.状態を保存する(引当後);
+        割り当てを反映する(明細);
+    }
+
+    private void 割り当てを反映する(受注明細 明細) {
+        受注明細 反映後 = 明細.割り当てを反映する(在庫の保管庫.引当数(引当先(明細.番号())),
+                ロットの保管庫.受注明細ごとの計画中の数().数(明細.番号()));
+        if (!反映後.equals(明細)) {
+            受注の保管庫.状態を保存する(反映後);
         }
     }
 

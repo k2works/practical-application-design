@@ -5,10 +5,11 @@
   <!-- 完成品は、すべて製品倉庫に入れる。 -->
   <insert id="ロットを登録する">
     INSERT INTO "作業指示データ" (
-      "作業指示番号", "作業指示日", "品目コード", "作業指示数", "場所コード", "ステータス", "作成者", "更新者")
+      "作業指示番号", "作業指示日", "品目コード", "作業指示数", "場所コード", "ステータス", "作成要求ID",
+      "作成者", "更新者")
     VALUES (
       #{ロット.番号.値}, #{ロット.作成日}, #{ロット.製品コード.値}, #{ロット.数量}, 'WH-PRODUCT',
-      CAST(#{ロット.状態} AS "作業指示ステータス"), #{操作者}, #{操作者})
+      CAST(#{ロット.状態} AS "作業指示ステータス"), #{要求}, #{操作者}, #{操作者})
   </insert>
 
   <insert id="工程を登録する">
@@ -18,9 +19,9 @@
 
   <insert id="対応を登録する">
     INSERT INTO "作業指示受注対応データ" ("作業指示番号", "受注明細ID", "対応数量", "作成者", "更新者")
-    SELECT #{ロット.番号.値}, "ID", #{ロット.対応.対応数量}, #{操作者}, #{操作者}
+    SELECT #{番号.値}, "ID", #{対応.対応数量}, #{操作者}, #{操作者}
     FROM "受注明細データ"
-    WHERE "受注番号" = #{ロット.対応.番号.受注番号.値} AND "受注行番号" = #{ロット.対応.番号.行番号}
+    WHERE "受注番号" = #{対応.番号.受注番号.値} AND "受注行番号" = #{対応.番号.行番号}
   </insert>
 
   <!-- 処置待ちの合格分は在庫に入り、不合格分は不足に戻るので、含めない（データモデル 10.2）。 -->
@@ -33,15 +34,41 @@
     GROUP BY w."品目コード"
   </select>
 
-  <!-- 受注との対応は、いまは 1 つのロットに 1 行だけ。分割と合算は Bolt 8 で足す。 -->
+  <sql id="対応の行">
+    SELECT c."作業指示番号", m."受注番号", m."受注行番号", CAST(c."対応数量" AS INTEGER) AS "対応数量"
+    FROM "作業指示受注対応データ" c
+    JOIN "作業指示データ" w ON w."作業指示番号" = c."作業指示番号"
+    JOIN "受注明細データ" m ON m."ID" = c."受注明細ID" AND m."ステータス" &lt;&gt; '取消'
+  </sql>
+
+  <select id="未完成ロットの見込の数" resultType="int">
+    SELECT CAST(COALESCE(SUM(l."作業指示数" - l."対応数量"), 0) AS INTEGER)
+    FROM (
+      SELECT w."作業指示数", COALESCE(SUM(c."対応数量") FILTER (WHERE m."ステータス" &lt;&gt; '取消'), 0) AS "対応数量"
+      FROM "作業指示データ" w
+      LEFT JOIN "作業指示受注対応データ" c ON c."作業指示番号" = w."作業指示番号"
+      LEFT JOIN "受注明細データ" m ON m."ID" = c."受注明細ID"
+      WHERE w."品目コード" = #{製品} AND w."ステータス" IN ('計画', '指示済', '仕掛', '仕上完了')
+      GROUP BY w."ID", w."作業指示数") l
+  </select>
+
+  <select id="未完成ロットの対応" resultType="com.example.productionmanagement.planning.datasource.対応の行">
+    <include refid="対応の行"/>
+    WHERE w."ステータス" IN ('計画', '指示済', '仕掛', '仕上完了')
+  </select>
+
+  <!-- 取り消した受注明細に充てていた数は、見込になる。 -->
+  <select id="対応" resultType="com.example.productionmanagement.planning.datasource.対応の行">
+    <include refid="対応の行"/>
+    WHERE c."作業指示番号" IN <foreach collection="番号" item="値" open="(" separator="," close=")">#{値}</foreach>
+  </select>
+
   <sql id="ロットと工程">
     SELECT w."作業指示番号", w."作業指示日", w."品目コード", CAST(w."作業指示数" AS INTEGER) AS "作業指示数",
-           w."ステータス", w."バージョン", m."受注番号", m."受注行番号", CAST(c."対応数量" AS INTEGER) AS "対応数量",
+           w."ステータス", w."バージョン",
            d."工順", d."工程コード", d."予定日", d."設備コード", d."段取順"
     FROM "作業指示データ" w
     JOIN "作業指示明細データ" d ON d."作業指示番号" = w."作業指示番号"
-    JOIN "作業指示受注対応データ" c ON c."作業指示番号" = w."作業指示番号"
-    JOIN "受注明細データ" m ON m."ID" = c."受注明細ID"
   </sql>
 
   <sql id="週に入る">
@@ -65,7 +92,10 @@
 
   <select id="仕上完了のロット" resultType="com.example.productionmanagement.planning.datasource.ロットの行">
     <include refid="ロットと工程"/>
-    WHERE w."ステータス" = '仕上完了' ORDER BY m."納期", w."作業指示番号", d."工順"
+    WHERE w."ステータス" = '仕上完了'
+    ORDER BY (
+      SELECT MIN(m."納期") FROM "作業指示受注対応データ" c JOIN "受注明細データ" m ON m."ID" = c."受注明細ID"
+      WHERE c."作業指示番号" = w."作業指示番号") NULLS LAST, w."作業指示番号", d."工順"
   </select>
 
   <select id="番号のロット" resultType="com.example.productionmanagement.planning.datasource.ロットの行">
