@@ -24,8 +24,10 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.web.access.intercept.RequestAuthorizationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer;
 import org.springframework.security.config.annotation.web.configurers.LogoutConfigurer;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -47,23 +49,22 @@ import org.springframework.security.web.util.matcher.AnyRequestMatcher;
 public class 認証の設定 {
 
     private static final String ログインのパス = "/login";
+    private static final String ECの受信口 = "/api/ec/orders";
 
     @Bean
     SecurityFilterChain securityFilterChain(
             HttpSecurity http, 認可の照会 認可, ログイン後の扱い ログイン後, 拒否の扱い 拒否) {
         return http
                 .authorizeHttpRequests(requests -> {
-                    requests.requestMatchers("/actuator/health", "/actuator/health/**").permitAll();
-                    // ロックや失敗を示すログインの画面は、問い合わせの文字列が付く。
-                    requests.requestMatchers(ログインのパス).permitAll();
-                    // エラーの画面への内部の転送は、元の要求で判定済み。
-                    requests.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll();
+                    ログインなしで開く入口(requests);
                     requests.requestMatchers("/", "/password", "/js/**", "/css/**").authenticated();
                     画面の権限.一覧.forEach(権限 -> requests
                             .requestMatchers(権限.方式(), 権限.パス())
                             .access(操作の判定(認可, 権限.操作())));
                     requests.anyRequest().denyAll();
                 })
+                // 受信口は、ブラウザの画面ではなく外部の呼び出しなので、CSRF の対象にしない（署名で守る）。
+                .csrf(csrf -> csrf.ignoringRequestMatchers(ECの受信口))
                 .formLogin(form -> form.loginPage(ログインのパス)
                         .successHandler(ログイン後)
                         .failureHandler(失敗の行き先())
@@ -79,6 +80,17 @@ public class 認証の設定 {
                         .defaultAuthenticationEntryPointFor(
                                 new LoginUrlAuthenticationEntryPoint(ログインのパス), AnyRequestMatcher.INSTANCE))
                 .build();
+    }
+
+    /** ヘルスチェック、ログインの画面、署名で呼び手を確かめる EC の受信口（IT27）は、ログインなしで開く。 */
+    private static void ログインなしで開く入口(
+            AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry requests) {
+        requests.requestMatchers("/actuator/health", "/actuator/health/**").permitAll();
+        requests.requestMatchers(HttpMethod.POST, ECの受信口).permitAll();
+        // ロックや失敗を示すログインの画面は、問い合わせの文字列が付く。
+        requests.requestMatchers(ログインのパス).permitAll();
+        // エラーの画面への内部の転送は、元の要求で判定済み。
+        requests.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll();
     }
 
     private static AuthenticationFailureHandler 失敗の行き先() {
