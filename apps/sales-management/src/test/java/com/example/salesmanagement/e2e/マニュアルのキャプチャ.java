@@ -124,6 +124,12 @@ class マニュアルのキャプチャ {
     private com.example.salesmanagement.stock.application.期限の確認 期限確認;
 
     @Autowired
+    private com.example.salesmanagement.ecorder.application.EC注文の取込 EC取込;
+
+    @Autowired
+    private com.example.salesmanagement.ecorder.application.EC商品対応の登録 ECの商品対応;
+
+    @Autowired
     private com.example.salesmanagement.productplan.application.商品企画の記録 企画記録;
 
     @Autowired
@@ -488,6 +494,39 @@ class マニュアルのキャプチャ {
         page.getByRole(AriaRole.STATUS).first().waitFor();
         撮る(page, "14-stocktake-done.png");
     }
+    @Test
+    void ECの画面を撮る() throws Exception {
+        ECの見本を仕込む();
+        撮る("senmu", page -> {
+            撮影(page, "/ec-orders", "19-ec-orders.png");
+            撮影(page, "/ec-product-mappings", "19-ec-product-mappings.png");
+        });
+        撮れている("19-ec-orders.png", "19-ec-product-mappings.png");
+    }
+
+    /** 保留の注文（SKU-見本-A）と、対応づいた注文（SKU-見本-B）を 1 件ずつ。受信口と同じ操作者で取り込む。 */
+    private void ECの見本を仕込む() {
+        SecurityContextHolder.getContext().setAuthentication(
+                UsernamePasswordAuthenticationToken.authenticated("ec-receiver", "n/a", List.of()));
+        try {
+            EC注文を受ける("EC-MANUAL-1", "SKU-見本-A");
+            EC注文を受ける("EC-MANUAL-2", "SKU-見本-B");
+            ECの商品対応.登録する(new com.example.salesmanagement.ecorder.domain.EC商品コード("SKU-見本-B"),
+                    new 商品コード("PD000001"));
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+    }
+    /** 見本の EC 注文。氏名・連絡先はダミーで、実在の人の情報は使わない。 */
+    private void EC注文を受ける(String 番号, String EC商品) {
+        EC取込.取り込む(new com.example.salesmanagement.ecorder.domain.EC注文番号(番号),
+                com.example.salesmanagement.ecorder.domain.EC注文の内容.作る(LocalDateTime.parse("2030-04-01T09:00:00"),
+                        "東京都千代田区（見本）1-1",
+                        com.example.salesmanagement.ecorder.domain.EC顧客.作る(
+                                "見本 氏名", "sample@example.com", "090-0000-0000", true),
+                        List.of(com.example.salesmanagement.ecorder.domain.EC注文明細.作る(EC商品, 1, 500))));
+    }
+
     @Test
     void 専務の画面を撮る() throws Exception {
         String 商品 = 商品を登録する("ハム（見本）");

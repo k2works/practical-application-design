@@ -4,7 +4,7 @@ title: "Bolt 106-5 計画 - EC 注文の画面（S-23、S-23b）・権限・メ�
 description: "IT27 の US-36。EC 注文の一覧（S-23）と、EC 商品の対応表（S-23b）の画面、操作「EC 注文」の権限（EC 担当・経営・管理者）、メニューを作る。商品コードの実在は、商品区分の窓口で確かめる。E2E とマニュアルは、画面ができてから同じ Bolt の後半で足す。"
 tags: [plan, bolt, it27, us-36, ecorder, ui]
 status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-26T05:17:52Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-26T05:28:06Z }
 sources:
   - id: it27-plan
     resource: /development/iteration_plan-27.md
@@ -27,7 +27,7 @@ sources:
 - [x] 失敗するテスト：認可（EC 担当・経営・管理者だけ。ほかの役割は 403）、メニュー、権限の網羅
 - [x] 実装（保管庫の一覧、照会、画面 2 つ、テンプレート、操作・権限・メニュー、移行 SQL）
 - [x] `check` が緑。コミット（前半）
-- [ ] E2E（画面を通した保留の解消）、マニュアル、設計書の反映。コミット（後半）
+- [x] E2E（画面を通した保留の解消）、マニュアル、設計書の反映。コミット（後半）
 
 ## 承認ゲート（IT27 の最後にまとめて）
 
