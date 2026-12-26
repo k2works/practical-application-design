@@ -2115,6 +2115,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="5. 操作">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 入っているデモデータ
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 デモの操作例
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2147,6 +2175,23 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="8. よくあるつまずき">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#81" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.1 そのほか
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -5341,6 +5386,10 @@ npx<span class="w"> </span>gulp<span class="w"> </span>deploy:demo:logs<span cla
 <td style="text-align: left;"><code>demo</code> だけ</td>
 </tr>
 <tr>
+<td style="text-align: left;">デモデータ</td>
+<td style="text-align: left;">試算表（<code>/trial-balance</code>）で 2026 年 4 月から 12 月までを選ぶと、借方と貸方の合計が一致している。ログに「デモデータを登録しました」が出ている</td>
+</tr>
+<tr>
 <td style="text-align: left;">ログ</td>
 <td style="text-align: left;">R14、R15（メモリ不足）が出ていない</td>
 </tr>
@@ -5369,6 +5418,45 @@ npx<span class="w"> </span>gulp<span class="w"> </span>deploy:demo:logs<span cla
 </tr>
 </tbody>
 </table>
+<h3 id="51">5.1 入っているデモデータ<a class="headerlink" href="#51" title="Permanent link">&para;</a></h3>
+<p>起動のたびに、D 社の業務を再現したデータを登録します。画面と同じ処理（下書きの保存、仕訳の確定）を通すので、仕訳番号も残高も、実際の操作でできるものと同じです。データは再起動で初期状態に戻ります（<a href="../../development/bolt_7-1_plan/">Bolt 7-1</a>）。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">項目</th>
+<th style="text-align: left;">内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">会計年度</td>
+<td style="text-align: left;">2026 年 4 月から 2027 年 3 月（記帳あり）、2027 年 4 月から 2028 年 3 月（記帳なし。今日が翌年度に入っても入力できるようにする）</td>
+</tr>
+<tr>
+<td style="text-align: left;">勘定科目</td>
+<td style="text-align: left;">24 件（現金・預金、売掛金、買掛金、未払金、預り金、仮払・仮受消費税、資本金、売上高、通販売上高、原材料費、外注加工費、給与手当、地代家賃、広告宣伝費、荷造運賃、研究開発費など）。費用には変動費・固定費の区分がある</td>
+</tr>
+<tr>
+<td style="text-align: left;">確定した仕訳</td>
+<td style="text-align: left;">117 件。期首の繰越、卸売上と売掛金の回収、通販の売上、原料の仕入と買掛金の支払い、給与と預り金の納付、家賃、研究開発費、広告宣伝費と荷造運賃（カード払いと引き落とし）、製造設備の購入と支払い</td>
+</tr>
+<tr>
+<td style="text-align: left;">下書き</td>
+<td style="text-align: left;">なし</td>
+</tr>
+<tr>
+<td style="text-align: left;">取引先、製品</td>
+<td style="text-align: left;">なし（IT3 で表を作ってから足す。取引先の名前は摘要に書かず、実在の名前は使わない）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="52">5.2 デモの操作例<a class="headerlink" href="#52" title="Permanent link">&para;</a></h3>
+<ol>
+<li><code>keiri</code> でログインし、試算表で 4 月から 12 月までを選ぶ。借方と貸方の合計が一致している</li>
+<li>仕訳入力で、起票日を 2026-12-28、借方を売掛金、貸方を売上高と仮受消費税にして確定する。仕訳番号が付き、試算表の 12 月に反映される</li>
+<li>貸借をわざと合わせずに確定する。差額が出て、確定できない理由が表示される（試算表は変わらない）</li>
+</ol>
+<p>数字は仮置きです。実在の数字ではなく、税区分は税理士の確認前の仮の値です。</p>
 <h2 id="6">6. ロールバック<a class="headerlink" href="#6" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>heroku<span class="w"> </span>releases<span class="w"> </span>-a<span class="w"> </span>d-accounting-demo
 heroku<span class="w"> </span>rollback<span class="w"> </span>v&lt;番号&gt;<span class="w"> </span>-a<span class="w"> </span>d-accounting-demo
@@ -5378,6 +5466,27 @@ heroku<span class="w"> </span>rollback<span class="w"> </span>v&lt;番号&gt;<sp
 <div class="highlight"><pre><span></span><code>heroku<span class="w"> </span>apps:destroy<span class="w"> </span>-a<span class="w"> </span>d-accounting-demo<span class="w"> </span>--confirm<span class="w"> </span>d-accounting-demo
 </code></pre></div>
 <h2 id="8">8. よくあるつまずき<a class="headerlink" href="#8" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">症状</th>
+<th style="text-align: left;">原因と対処</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">ビルドが <code>Dependency verification failed</code> で止まる</td>
+<td style="text-align: left;">依存を足した・上げたのに、<code>apps/accounting/gradle/verification-metadata.xml</code> を更新していない。下の手順で作り直し、差分を確かめてからコミットする</td>
+</tr>
+</tbody>
+</table>
+<p>依存検証（SHA-256）の更新は、依存の追加・更新のたびに行います。</p>
+<div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>apps/accounting
+./gradlew<span class="w"> </span>--write-verification-metadata<span class="w"> </span>sha256<span class="w"> </span>--continue<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>check<span class="w"> </span>e2eTest<span class="w"> </span>postgresTest<span class="w"> </span>pitest<span class="w"> </span>bootJar<span class="w"> </span>copyDemoLibs<span class="w"> </span>jigReports<span class="w"> </span>schemaSpy
+</code></pre></div>
+<p>差分に、頼んでいない依存の追加や、既存の依存のハッシュの変更が無いか見ます。ハッシュが変わっていたら、配布物が差し替えられた可能性があるので、そのままコミットしません。</p>
+<h3 id="81">8.1 そのほか<a class="headerlink" href="#81" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
