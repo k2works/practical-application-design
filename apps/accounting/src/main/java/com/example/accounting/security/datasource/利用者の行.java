@@ -7,5 +7,5 @@ import java.time.LocalDateTime;
  */
 public record 利用者の行(
         String ログインID, String パスワードハッシュ, String 利用者状態, Integer 連続失敗回数, LocalDateTime ロック日時,
-        String 役割) {
+        String 役割, Boolean 初回設定済) {
 }

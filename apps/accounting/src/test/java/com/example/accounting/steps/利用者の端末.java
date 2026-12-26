@@ -80,6 +80,7 @@ final class 利用者の端末 implements AutoCloseable {
 
     void パスワードを決める(String 新しいパスワード) {
         page.getByLabel("新しいパスワード").fill(新しいパスワード);
+        page.getByLabel("確認のため、もう一度").fill(新しいパスワード);
         ボタン("設定").click();
     }
 

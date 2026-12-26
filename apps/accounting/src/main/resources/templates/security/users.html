@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{fragments/layout :: head}"></th:block>
+  <title>利用者と権限 - D 社 会計システム</title>
+</head>
+<body>
+  <header th:replace="~{fragments/layout :: header(${loginId})}"></header>
+  <main>
+    <h1>利用者と権限</h1>
+    <p th:if="${message}" role="status" th:text="${message}"></p>
+    <p th:if="${error}" class="error" role="alert" th:text="${error}"></p>
+    <div th:if="${temporary}" role="status">
+      <p th:text="|${target} の仮のパスワードです。この画面にだけ表示するので、本人に手渡してください。|"></p>
+      <label for="temporary">仮のパスワード</label>
+      <output id="temporary" th:text="${temporary}"></output>
+    </div>
+
+    <h2>新しい利用者</h2>
+    <p th:unless="${#strings.isEmpty(formError)}" class="error" role="alert" th:text="${formError}"></p>
+    <form th:action="@{/users}" method="post" novalidate>
+      <div class="field">
+        <label for="loginId">利用者 ID</label>
+        <input id="loginId" name="loginId" maxlength="50" autocomplete="off" required th:value="${form.loginId()}">
+      </div>
+      <div class="field">
+        <label for="name">氏名</label>
+        <input id="name" name="name" maxlength="100" autocomplete="off" required th:value="${form.name()}">
+      </div>
+      <div class="field">
+        <label for="contact">連絡先（任意）</label>
+        <input id="contact" name="contact" maxlength="255" autocomplete="off" th:value="${form.contact()}">
+      </div>
+      <div class="field">
+        <label for="role">役割</label>
+        <select id="role" name="role" required>
+          <option th:each="option : ${roles}" th:value="${option.名称()}" th:text="${option.名称()}"
+                  th:selected="${option.名称() == form.role()}"></option>
+        </select>
+      </div>
+      <button type="submit">登録</button>
+    </form>
+
+    <h2>利用者の一覧</h2>
+    <table>
+      <thead>
+        <tr><th>ID</th><th>名前</th><th>連絡先</th><th>権限</th><th>状態</th><th>操作</th></tr>
+      </thead>
+      <tbody>
+        <tr th:each="row : ${users}">
+          <td th:text="${row.loginId()}"></td>
+          <td th:text="${row.name()}"></td>
+          <td th:text="${row.contact()}"></td>
+          <td th:text="${row.role()}"></td>
+          <td th:text="${row.status()}"></td>
+          <td>
+            <th:block th:if="${row.active()}">
+              <form th:action="@{/users/{id}/role(id=${row.loginId()})}" method="post">
+                <select name="role" th:attr="aria-label=|${row.loginId()} の新しい権限|">
+                  <option th:each="option : ${roles}" th:value="${option.名称()}" th:text="${option.名称()}"
+                          th:selected="${option.名称() == row.role()}"></option>
+                </select>
+                <button type="submit">権限を変える</button>
+              </form>
+              <form th:action="@{/users/{id}/password(id=${row.loginId()})}" method="post">
+                <button type="submit">仮のパスワードを作り直す</button>
+              </form>
+              <form th:action="@{/users/{id}/deactivate(id=${row.loginId()})}" method="get">
+                <button type="submit">無効にする</button>
+              </form>
+            </th:block>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </main>
+</body>
+</html>

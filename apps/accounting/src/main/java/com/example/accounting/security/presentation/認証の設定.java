@@ -52,7 +52,7 @@ public class 認証の設定 {
                         // 理由を付けたログインの画面（/login?expired）も、ログインせずに開く。
                         .requestMatchers(HttpMethod.GET, ログインの住所).permitAll()
                         .anyRequest().authenticated())
-                .formLogin(form -> form.loginPage(ログインの住所).successHandler(成功の扱い(上限))
+                .formLogin(form -> form.loginPage(ログインの住所).successHandler(成功の扱い(上限, 受付))
                         .failureHandler(失敗の扱い(受付)).permitAll())
                 // ログアウトの後の画面は、ログインせずに開く。
                 .logout(LogoutConfigurer::permitAll)
@@ -100,11 +100,13 @@ public class 認証の設定 {
         return 登録;
     }
 
-    private static AuthenticationSuccessHandler 成功の扱い(ログインの上限 上限) {
+    private static AuthenticationSuccessHandler 成功の扱い(ログインの上限 上限, ログインの受付 受付) {
         SavedRequestAwareAuthenticationSuccessHandler 画面へ移す = new SavedRequestAwareAuthenticationSuccessHandler();
         画面へ移す.setDefaultTargetUrl("/");
         return (request, response, authentication) -> {
             上限.ログインを覚える(request.getSession());
+            受付.ログインできる利用者(new ログインID(authentication.getName()))
+                    .ifPresent(利用者 -> ログインの覚え.覚える(request.getSession(), 利用者.ハッシュ()));
             画面へ移す.onAuthenticationSuccess(request, response, authentication);
         };
     }

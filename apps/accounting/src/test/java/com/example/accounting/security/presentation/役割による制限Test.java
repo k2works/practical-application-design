@@ -78,7 +78,13 @@ class 役割による制限Test {
         "GET,  /accounts,                 keiri sekinin 社長",
         "POST, /accounts,                 keiri sekinin",
         "GET,  /fiscal-periods,           sekinin 社長",
-        "POST, /fiscal-periods,           sekinin"
+        "POST, /fiscal-periods,           sekinin",
+        "GET,  /users,                    sekinin",
+        "POST, /users,                    sekinin",
+        "POST, /users/nobody/password,    sekinin",
+        "POST, /users/nobody/role,        sekinin",
+        "GET,  /users/nobody/deactivate,  sekinin",
+        "POST, /users/nobody/deactivate,  sekinin"
     })
     void 許した役割だけが使える(String method, String path, String 許した利用者) {
         assertThat(役割の利用者.stream().filter(利用者 -> 呼び出す(method, path, 利用者) != 403))

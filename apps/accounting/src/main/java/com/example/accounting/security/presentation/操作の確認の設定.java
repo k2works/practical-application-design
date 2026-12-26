@@ -13,12 +13,17 @@ public class 操作の確認の設定 implements WebMvcConfigurer {
 
     private final 操作の確認 確認;
 
-    public 操作の確認の設定(操作の確認 確認) {
+    private final ログインの状態の確認 状態の確認;
+
+    public 操作の確認の設定(ログインの状態の確認 状態の確認, 操作の確認 確認) {
+        this.状態の確認 = 状態の確認;
         this.確認 = 確認;
     }
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
+        // ログインが使えるかを先に確かめる。
+        registry.addInterceptor(状態の確認);
         registry.addInterceptor(確認);
     }
 }

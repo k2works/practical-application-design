@@ -9,14 +9,14 @@ import org.jmolecules.ddd.annotation.Identity;
  * 利用者。ログインするアカウント。
  */
 @AggregateRoot
-public record 利用者(@Identity ログインID ログインID, パスワードハッシュ ハッシュ, 利用者状態 状態,
+public record 利用者(@Identity ログインID ログインID, パスワードハッシュ ハッシュ, 利用の状態 状態,
                   ログインの失敗 失敗, 役割 役割) {
 
     private static final String 未設定 = "!";
 
     /** 停止された利用者には、どの操作も許さない。 */
     public boolean 許す(操作 操作) {
-        return 状態 == 利用者状態.有効 && 役割.許す(操作);
+        return 状態.操作できる() && 役割.許す(操作);
     }
 
     /** 停止された利用者、パスワードが未設定の利用者、ロックされている利用者はログインできない。 */
@@ -26,7 +26,7 @@ public record 利用者(@Identity ログインID ログインID, パスワード
 
     /** ログインに失敗したときの理由。ログインできる利用者なら、パスワードの誤りになる。 */
     public ログイン失敗の理由 失敗の理由(LocalDateTime 日時, ロックの規則 規則) {
-        if (状態 != 利用者状態.有効) {
+        if (!状態.有効である()) {
             return ログイン失敗の理由.停止中;
         }
         if (未設定.equals(ハッシュ.値())) {

@@ -6,8 +6,9 @@ import org.jmolecules.ddd.annotation.Service;
  * パスワードの暗号化。
  */
 @Service
-@FunctionalInterface
 public interface パスワードの暗号化 {
 
-    パスワードハッシュ 暗号化する(初期パスワード パスワード);
+    パスワードハッシュ 暗号化する(パスワード パスワード);
+
+    boolean 一致する(String 値, パスワードハッシュ ハッシュ);
 }

@@ -13,7 +13,8 @@ enum メニュー {
     仕訳入力("/journals/new", 操作.仕訳の記帳),
     試算表("/trial-balance", 操作.試算表の照会),
     勘定科目("/accounts", 操作.勘定科目の照会),
-    会計期間("/fiscal-periods", 操作.会計期間の照会);
+    会計期間("/fiscal-periods", 操作.会計期間の照会),
+    利用者("/users", 操作.利用者の管理);
 
     private final String パス;
     private final 操作 必要な操作;

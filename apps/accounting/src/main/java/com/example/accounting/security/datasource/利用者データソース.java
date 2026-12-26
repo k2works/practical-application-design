@@ -4,6 +4,7 @@ import com.example.accounting.security.domain.パスワードハッシュ;
 import com.example.accounting.security.domain.ログインID;
 import com.example.accounting.security.domain.ログインIDの一覧;
 import com.example.accounting.security.domain.ログインの失敗;
+import com.example.accounting.security.domain.利用の状態;
 import com.example.accounting.security.domain.利用者;
 import com.example.accounting.security.domain.利用者リポジトリ;
 import com.example.accounting.security.domain.利用者状態;
@@ -42,7 +43,7 @@ public class 利用者データソース implements 利用者リポジトリ {
         return new 利用者(
                 new ログインID(行.ログインID()),
                 new パスワードハッシュ(行.パスワードハッシュ()),
-                利用者状態.valueOf(行.利用者状態()),
+                new 利用の状態(利用者状態.valueOf(行.利用者状態()), 行.初回設定済()),
                 new ログインの失敗(行.連続失敗回数(), Optional.ofNullable(行.ロック日時())),
                 役割.名称から(行.役割()));
     }

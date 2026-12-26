@@ -21,7 +21,9 @@ public final class 記録の初期化 {
             "DELETE FROM \"勘定科目構成マスタ\" WHERE \"勘定科目コード\" NOT LIKE '%0000'",
             "DELETE FROM \"勘定科目マスタ\" WHERE \"勘定科目コード\" NOT LIKE '%0000'",
             "DELETE FROM \"採番履歴データ\"",
-            "UPDATE \"利用者マスタ\" SET \"連続失敗回数\" = 0, \"ロック日時\" = NULL");
+            "DELETE FROM \"利用者マスタ\" WHERE \"作成者\" NOT IN ('system', 'mihon')",
+            "UPDATE \"利用者マスタ\" SET \"連続失敗回数\" = 0, \"ロック日時\" = NULL, \"停止日時\" = NULL,"
+                    + " \"利用者状態\" = '有効' WHERE \"ログインID\" IN ('keiri', 'sekinin')");
 
     private 記録の初期化() {
     }

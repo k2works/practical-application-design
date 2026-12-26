@@ -2,6 +2,8 @@ package com.example.accounting.security.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.example.accounting.security.domain.パスワード;
+import com.example.accounting.security.domain.パスワードの暗号化;
 import com.example.accounting.security.domain.パスワードハッシュ;
 import com.example.accounting.security.domain.ログインID;
 import com.example.accounting.security.domain.ログインIDの一覧;
@@ -52,7 +54,17 @@ class 初期パスワードの設定Test {
     };
 
     private final 初期パスワードの設定 service =
-            new 初期パスワードの設定(利用者, password -> new パスワードハッシュ("hashed:" + password.値()));
+            new 初期パスワードの設定(利用者, new パスワードの暗号化() {
+                @Override
+                public パスワードハッシュ 暗号化する(パスワード password) {
+                    return new パスワードハッシュ("hashed:" + password.値());
+                }
+
+                @Override
+                public boolean 一致する(String 値, パスワードハッシュ ハッシュ) {
+                    throw new UnsupportedOperationException();
+                }
+            });
 
     @Test
     void 値が渡された利用者にはハッシュを残し_渡されない利用者は未設定のままにする() {

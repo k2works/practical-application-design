@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.accounting.security.datasource.利用者台帳Mapper">
+
+  <sql id="台帳">
+    SELECT "ログインID", "利用者名", "連絡先", CAST("役割" AS VARCHAR) AS "役割",
+           CAST("利用者状態" AS VARCHAR) AS "利用者状態", "初回設定済"
+    FROM "利用者マスタ"
+  </sql>
+
+  <sql id="更新の記録">
+    "更新日時" = CURRENT_TIMESTAMP, "更新者" = #{operator}, "バージョン" = "バージョン" + 1
+  </sql>
+
+  <select id="すべて" resultType="com.example.accounting.security.datasource.台帳の行">
+    <include refid="台帳"/>
+    ORDER BY "利用者ID"
+  </select>
+
+  <select id="変えるために読む" resultType="com.example.accounting.security.datasource.台帳の行">
+    <include refid="台帳"/>
+    WHERE "ログインID" = #{loginId}
+    FOR UPDATE
+  </select>
+
+  <!-- 押さえる順序をそろえて、互いに待ち合わないようにする。 -->
+  <select id="有効な責任者を押さえる" resultType="string">
+    SELECT "ログインID" FROM "利用者マスタ"
+    WHERE "役割" = CAST('管理部門の責任者' AS "役割") AND "利用者状態" = CAST('有効' AS "利用者状態")
+    ORDER BY "利用者ID"
+    FOR UPDATE
+  </select>
+
+  <insert id="足す">
+    INSERT INTO "利用者マスタ" ("ログインID", "利用者名", "連絡先", "役割", "パスワードハッシュ", "利用者状態",
+                              "初回設定済", "作成者", "更新者")
+    VALUES (#{row.ログインID}, #{row.利用者名}, #{row.連絡先,jdbcType=VARCHAR}, CAST(#{row.役割} AS "役割"), #{hash},
+            CAST(#{row.利用者状態} AS "利用者状態"), #{row.初回設定済}, #{operator}, #{operator})
+  </insert>
+
+  <update id="仮のパスワードに戻す">
+    UPDATE "利用者マスタ"
+    SET "パスワードハッシュ" = #{hash}, "初回設定済" = FALSE, "連続失敗回数" = 0, "ロック日時" = NULL,
+        <include refid="更新の記録"/>
+    WHERE "ログインID" = #{loginId}
+  </update>
+
+  <update id="本人のパスワードを残す">
+    UPDATE "利用者マスタ"
+    SET "パスワードハッシュ" = #{hash}, "初回設定済" = TRUE,
+        "更新日時" = CURRENT_TIMESTAMP, "更新者" = #{loginId}, "バージョン" = "バージョン" + 1
+    WHERE "ログインID" = #{loginId}
+  </update>
+
+  <update id="役割を残す">
+    UPDATE "利用者マスタ"
+    SET "役割" = CAST(#{role} AS "役割"), <include refid="更新の記録"/>
+    WHERE "ログインID" = #{loginId}
+  </update>
+
+  <update id="停止を残す">
+    UPDATE "利用者マスタ"
+    SET "利用者状態" = CAST('停止' AS "利用者状態"), "停止日時" = #{at}, <include refid="更新の記録"/>
+    WHERE "ログインID" = #{loginId}
+  </update>
+</mapper>
