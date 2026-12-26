@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-26
+* **Creation**: [Bolt 8-2 ステップ計画](/development/bolt_8-2_plan.md) を作成した（claude-code/2.1.352）
 * **Creation**: [Bolt 8-1 ステップ計画](/development/bolt_8-1_plan.md) を作成し、受注明細の数の分け方を [ドメインモデル](/design/domain-model.md) に、作成要求の番号を [データモデル](/design/data-model.md) に反映した（claude-code/2.1.352）
 * **Creation**: [AWS ステージング環境セットアップ手順書](/operation/aws_staging_setup.md) と [Bolt 19-3 ステップ計画](/development/bolt_19-3_plan.md) を作成した。準備だけで、AWS には何も作っていない（claude-code/2.1.352）
 * **Creation**: [IT2 Bolt 計画](/development/iteration_plan-2.md)（計画から検査まで）と [Bolt 7 ステップ計画](/development/bolt_7_plan.md)（突合と引当）を作成し、引当の画面の決まりを [UI 設計](/design/ui_design.md) と [ドメインモデル設計](/design/domain-model.md) に反映した（claude-code/2.1.352）

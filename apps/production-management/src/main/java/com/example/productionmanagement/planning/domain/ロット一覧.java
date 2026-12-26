@@ -1,5 +1,7 @@
 package com.example.productionmanagement.planning.domain;
 
+import com.example.productionmanagement.sales.domain.受注明細番号;
+import com.example.productionmanagement.shared.業務ルール違反;
 import java.util.List;
 import java.util.stream.Collectors;
 import org.jmolecules.ddd.annotation.ValueObject;
@@ -25,6 +27,23 @@ public record ロット一覧(List<生産ロット> 値) {
     /** 計画を確定し、現場に出したロット。 */
     public ロット一覧 確定済() {
         return new ロット一覧(値.stream().filter(ロット -> ロット.状態() != 生産ロット状態.計画).toList());
+    }
+
+    public ロット一覧 納期超過(出荷期限一覧 期限) {
+        return new ロット一覧(値.stream().filter(ロット -> ロット.納期を超える(期限)).toList());
+    }
+
+    public boolean 対応する(受注明細番号 番号) {
+        return 値.stream().anyMatch(ロット -> ロット.対応().値().stream().anyMatch(一つ -> 一つ.番号().equals(番号)));
+    }
+
+    /** 納期を超える予定は、承知したうえでなければ確定しない。 */
+    public void 納期超過がないことを確かめる(出荷期限一覧 期限) {
+        ロット一覧 超過 = 納期超過(期限);
+        if (!超過.空()) {
+            throw new 業務ルール違反(超過.番号の並び() + " は、予定が出荷日を超えます。予定を直すか、"
+                    + "営業に納期の調整を依頼して「納期超過を承知して確定する」を選んでください");
+        }
     }
 
     public boolean 空() {

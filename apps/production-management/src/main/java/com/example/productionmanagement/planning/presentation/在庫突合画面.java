@@ -7,6 +7,7 @@ import com.example.productionmanagement.planning.application.ロットの作成;
 import com.example.productionmanagement.planning.application.予定の選択肢の照会;
 import com.example.productionmanagement.planning.application.受注残の照会;
 import com.example.productionmanagement.planning.application.在庫の引当;
+import com.example.productionmanagement.planning.domain.ロット一覧;
 import com.example.productionmanagement.planning.domain.生産ロット;
 import com.example.productionmanagement.planning.domain.突合の明細一覧;
 import com.example.productionmanagement.sales.domain.受注残;
@@ -103,13 +104,14 @@ public class 在庫突合画面 {
         受注残 残り = 照会.受注残();
         製品一覧 すべての製品 = 選択肢の照会.選択肢().製品();
         突合の明細一覧 明細 = 照会.突合(残り, 製品.コード());
+        ロット一覧 納期超過 = 照会.納期超過のロット();
         return new ModelAndView("planning/order-balance-product")
                 .addObject("code", 製品.コード().値())
                 .addObject("name", 製品.内容().名称().値())
                 .addObject("shortages", 照会.不足分(残り).製品の分(製品.コード()).値().stream()
                         .map(不足 -> 不足分の表示.作る(不足, すべての製品)).toList())
                 .addObject("forecast", 照会.見込で計画中の数(製品.コード()))
-                .addObject("lines", 明細.値().stream().map(突合の明細の表示::作る).toList())
+                .addObject("lines", 明細.値().stream().map(一つ -> 突合の明細の表示.作る(一つ, 納期超過)).toList())
                 .addObject("input", 引当の入力.初めて(明細))
                 .addObject("plannable", 製品.内容().区分().標準工程().決まっている())
                 .addObject("lot", ロットの入力.初めて());

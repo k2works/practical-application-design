@@ -5,7 +5,9 @@ import com.example.productionmanagement.master.domain.工程一覧;
 import com.example.productionmanagement.master.domain.標準工程;
 import com.example.productionmanagement.master.domain.設備一覧;
 import com.example.productionmanagement.shared.業務ルール違反;
+import java.time.LocalDate;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.IntStream;
 import org.jmolecules.ddd.annotation.ValueObject;
@@ -33,6 +35,22 @@ public record ロット工程一覧(List<ロット工程> 値) {
                 .toList());
         予定した工程.順番どおりであることを確かめる(工程);
         return 予定した工程;
+    }
+
+    /** その工程の予定日の上限。後の工程の予定日が決まっていればその日、なければ出荷期限。 */
+    public LocalDate 予定日の上限(int 工順, LocalDate 期限) {
+        return 値.stream()
+                .filter(一工程 -> 一工程.工順() > 工順)
+                .map(一工程 -> 一工程.予定().予定日())
+                .filter(Objects::nonNull)
+                .findFirst()
+                .orElse(期限);
+    }
+
+    /** 期限より後の予定がある。仕上は最後なので、仕上も間に合わない。 */
+    boolean 超える(LocalDate 期限) {
+        return 値.stream().map(一工程 -> 一工程.予定().予定日()).filter(Objects::nonNull)
+                .anyMatch(日 -> 日.isAfter(期限));
     }
 
     public boolean 予定がそろっている() {

@@ -42,8 +42,17 @@
         </tr>
       </tbody>
     </table>
+    <section th:unless="${#lists.isEmpty(warnings)}" aria-labelledby="warnings">
+      <h2 id="warnings">納期の警告</h2>
+      <ul>
+        <li th:each="lot : ${warnings}" th:text="|⚠ ${lot.number} は、予定が出荷日（${lot.shipBy}）を超えています。|"></li>
+      </ul>
+    </section>
     <form th:action="@{/production-plans/{week}/confirm(week=${week})}" method="post">
       <p>保存した予定だけを確定します。確定したロットの予定は、変えられません。</p>
+      <p th:unless="${#lists.isEmpty(warnings)}">
+        <label class="check"><input type="checkbox" name="acceptLate" value="true"> 納期超過を承知して確定する</label>
+      </p>
       <button type="submit">この週の計画を確定する</button>
     </form>
 
@@ -60,6 +69,8 @@
     <section th:fragment="lot(lot, status)" class="lot" th:attr="aria-label=${lot.number}">
       <h3 th:text="${lot.number}"></h3>
       <p th:text="|${lot.product} ${lot.quantity} 個（${lot.breakdown}）、${status}|"></p>
+      <p th:if="${!lot.shipBy.isEmpty()}" th:text="|出荷日 ${lot.shipBy}（納期から逆算）|"></p>
+      <p th:if="${lot.late}" class="warning">⚠ 納期超過の予定です。予定を直すか、営業に納期の調整を依頼してください（保存はできます）。</p>
       <form th:if="${lot.editable}" th:action="@{/production-lots/{number}/schedule(number=${lot.number})}" method="post">
         <input type="hidden" name="week" th:value="${week}">
         <input type="hidden" name="version" th:value="${lot.version}">
@@ -67,6 +78,7 @@
           <thead>
             <tr>
               <th scope="col">工程</th>
+              <th scope="col">予定日の上限</th>
               <th scope="col">予定日</th>
               <th scope="col">設備</th>
               <th scope="col">段取順</th>
@@ -75,6 +87,7 @@
           <tbody>
             <tr th:each="step : ${lot.steps}">
               <th scope="row" th:text="${step.name}"></th>
+                <td th:text="${step.limit}"></td>
                 <td><input type="date" name="date" th:value="${step.date}"
                            th:attr="aria-label=|${lot.number} ${step.name}の予定日|"></td>
                 <td>

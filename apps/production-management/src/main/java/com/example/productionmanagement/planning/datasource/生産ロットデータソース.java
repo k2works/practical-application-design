@@ -8,6 +8,7 @@ import com.example.productionmanagement.planning.domain.ロット一覧;
 import com.example.productionmanagement.planning.domain.ロット工程;
 import com.example.productionmanagement.planning.domain.ロット工程一覧;
 import com.example.productionmanagement.planning.domain.ロット番号;
+import com.example.productionmanagement.planning.domain.出荷期限一覧;
 import com.example.productionmanagement.planning.domain.対応受注明細;
 import com.example.productionmanagement.planning.domain.対応受注明細一覧;
 import com.example.productionmanagement.planning.domain.対象週;
@@ -73,6 +74,16 @@ public class 生産ロットデータソース implements 生産ロットリポ�
     @Override
     public int 見込で計画中の数(製品コード 製品) {
         return mapper.未完成ロットの見込の数(製品.値());
+    }
+
+    @Override
+    public 出荷期限一覧 未完成ロットの出荷期限() {
+        return new 出荷期限一覧(mapper.未完成ロットの出荷期限().stream().map(出荷期限の行::期限).toList());
+    }
+
+    @Override
+    public ロット一覧 未完成のロット() {
+        return ロットにまとめる(mapper.未完成のロット());
     }
 
     @Override

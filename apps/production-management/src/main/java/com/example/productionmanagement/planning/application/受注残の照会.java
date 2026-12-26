@@ -3,6 +3,7 @@ package com.example.productionmanagement.planning.application;
 import com.example.productionmanagement.inventory.domain.引当数一覧;
 import com.example.productionmanagement.inventory.domain.製品在庫リポジトリ;
 import com.example.productionmanagement.master.domain.製品コード;
+import com.example.productionmanagement.planning.domain.ロット一覧;
 import com.example.productionmanagement.planning.domain.不足分一覧;
 import com.example.productionmanagement.planning.domain.生産ロットリポジトリ;
 import com.example.productionmanagement.planning.domain.突合の明細一覧;
@@ -46,6 +47,12 @@ public class 受注残の照会 {
     @Transactional(readOnly = true)
     public int 見込で計画中の数(製品コード 製品) {
         return ロットの保管庫.見込で計画中の数(製品);
+    }
+
+    /** 出荷期限を超える予定のロット。 */
+    @Transactional(readOnly = true)
+    public ロット一覧 納期超過のロット() {
+        return ロットの保管庫.未完成のロット().納期超過(ロットの保管庫.未完成ロットの出荷期限());
     }
 
     /** 1 つの製品の受注明細を、引当の状況と候補を添えて並べる。 */

@@ -288,7 +288,7 @@ class 生産計画Test {
             文.execute();
             Executor ログインしたまま = new DelegatingSecurityContextExecutor(並行, TestSecurityContextHolder.getContext());
             List<CompletableFuture<String>> 作業 = Stream.generate(() -> CompletableFuture
-                    .supplyAsync(() -> String.valueOf(確定.確定する(new 対象週(月曜)).番号().番号()), ログインしたまま)
+                    .supplyAsync(() -> String.valueOf(確定.確定する(new 対象週(月曜), false).番号().番号()), ログインしたまま)
                     .exceptionally(生産計画Test::断った理由)).limit(人数).toList();
             await().untilAsserted(() -> assertThat(待っている処理の数()).isEqualTo(人数));
             if (先客が決める) {
@@ -331,6 +331,41 @@ class 生産計画Test {
     }
 
     /** 月曜から数えた日に、3 つの工程を予定する。 */
+    @Test
+    void 納期から逆算した出荷日と_工程ごとの予定日の上限を出す() throws Exception {
+        jdbcTemplate.update("""
+                UPDATE "納品先マスタ" SET "納品リードタイム日数" = 2 WHERE "取引先コード" = ?""", "C-" + 目印);
+
+        assertThat(ロットの欄(ロット)).contains("出荷日 " + 月曜.plusDays(28))
+                .contains("<td>" + 月曜.plusDays(28) + "</td>").doesNotContain("納期超過");
+
+        予定する(ロット, 1, 0, 1, 20);
+        assertThat(ロットの欄(ロット)).contains("<td>" + 月曜.plusDays(1) + "</td>", "<td>" + 月曜.plusDays(20) + "</td>",
+                "<td>" + 月曜.plusDays(28) + "</td>");
+    }
+
+    @Test
+    void 出荷日を超える予定は保存でき_承知して確定するまで警告する() throws Exception {
+        jdbcTemplate.update("""
+                UPDATE "受注明細データ" SET "納期" = ? WHERE "受注番号" = ?""", 月曜.plusDays(1), "SO-" + 目印);
+
+        予定する(ロット, 1, 0, 1, 2).andExpect(redirectedUrl(画面));
+
+        assertThat(ロットの欄(ロット)).contains("納期超過の予定です");
+        mvc.perform(get(画面)).andExpect(content().string(allOf(
+                containsString("⚠ " + ロット + " は、予定が出荷日（" + 月曜.plusDays(1) + "）を超えています。"),
+                containsString("納期超過を承知して確定する"))));
+        mvc.perform(get("/order-balance/{product}", "P-" + 目印))
+                .andExpect(content().string(containsString("⚠納期超過の予定")));
+        確定する().andExpect(status().isUnprocessableContent())
+                .andExpect(content().string(containsString(ロット + " は、予定が出荷日を超えます")));
+        assertThat(状態(ロット)).startsWith("計画");
+
+        mvc.perform(post(画面 + "/confirm").with(csrf()).param("acceptLate", "true"))
+                .andExpect(redirectedUrl(画面));
+        assertThat(状態(ロット)).startsWith("指示済");
+    }
+
     private ResultActions 予定する(String 番号, int バージョン, int プレス, int 組付, int 仕上) throws Exception {
         return mvc.perform(post("/production-lots/{番号}/schedule", 番号).with(csrf())
                 .param("week", 月曜.toString()).param("version", String.valueOf(バージョン))

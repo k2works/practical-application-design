@@ -26,6 +26,10 @@ public interface 生産ロットMapper {
 
     int 未完成ロットの見込の数(@Param("製品") String 製品);
 
+    List<出荷期限の行> 未完成ロットの出荷期限();
+
+    List<ロットの行> 未完成のロット();
+
     List<対応の行> 未完成ロットの対応();
 
     List<対応の行> 対応(@Param("番号") List<String> 番号);

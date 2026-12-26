@@ -125,6 +125,30 @@ class 生産ロットの予定Test {
         断られる(() -> ロット.予定する(0, ロットの予定.未定, 工程, 設備), "他の人が先に更新しました。画面を開き直して、最新の内容を確かめてください");
     }
 
+    @Test
+    void 出荷期限は納期から日数を引き_いくつもの明細に対応するロットは最も早い期限にする() {
+        生産ロット ロット = 予定したロット("2027-01-04", "2027-01-05", "2027-01-08");
+        受注明細番号 番号 = ロット.対応().値().getFirst().番号();
+        LocalDate 納期 = LocalDate.of(2027, 1, 9);
+
+        assertThat(出荷期限.逆算する(番号, 納期, null).日()).isEqualTo(納期);
+        出荷期限一覧 間に合う = new 出荷期限一覧(List.of(出荷期限.逆算する(番号, 納期, 1)));
+        出荷期限一覧 遅れる = new 出荷期限一覧(List.of(出荷期限.逆算する(番号, 納期, 1), 出荷期限.逆算する(番号, 納期, 2)));
+        assertThat(ロット.納期を超える(間に合う)).isFalse();
+        assertThat(ロット.納期を超える(遅れる)).isTrue();
+        assertThat(ロット.納期を超える(new 出荷期限一覧(List.of()))).isFalse();
+    }
+
+    @Test
+    void 予定日の上限は_後の工程の予定日_なければ出荷期限() {
+        生産ロット ロット = 予定したロット("2027-01-04", "2027-01-05");
+        LocalDate 期限 = LocalDate.of(2027, 1, 20);
+
+        assertThat(ロット.工程().予定日の上限(1, 期限)).isEqualTo(LocalDate.of(2027, 1, 5));
+        assertThat(ロット.工程().予定日の上限(2, 期限)).isEqualTo(期限);
+        assertThat(ロット.工程().予定日の上限(3, 期限)).isEqualTo(期限);
+    }
+
     private static void 断られる(Supplier<生産ロット> 操作, String 理由) {
         assertThatThrownBy(操作::get).isInstanceOf(業務ルール違反.class).hasMessage(理由);
     }

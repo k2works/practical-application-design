@@ -1,6 +1,7 @@
 package com.example.productionmanagement.planning.application;
 
 import com.example.productionmanagement.planning.domain.ロット一覧;
+import com.example.productionmanagement.planning.domain.出荷期限一覧;
 import com.example.productionmanagement.planning.domain.対象週;
 import com.example.productionmanagement.planning.domain.版一覧;
 import com.example.productionmanagement.planning.domain.生産ロットリポジトリ;
@@ -36,6 +37,11 @@ public class 生産計画の照会 {
     @Transactional(readOnly = true)
     public ロット一覧 予定のないロット() {
         return ロットの保管庫.予定のないロット();
+    }
+
+    @Transactional(readOnly = true)
+    public 出荷期限一覧 出荷期限() {
+        return ロットの保管庫.未完成ロットの出荷期限();
     }
 
     @Transactional(readOnly = true)

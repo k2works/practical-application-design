@@ -52,6 +52,21 @@
       GROUP BY w."ID", w."作業指示数") l
   </select>
 
+  <select id="未完成ロットの出荷期限" resultType="com.example.productionmanagement.planning.datasource.出荷期限の行">
+    SELECT DISTINCT m."受注番号", m."受注行番号", m."納期", n."納品リードタイム日数"
+    FROM "作業指示データ" w
+    JOIN "作業指示受注対応データ" c ON c."作業指示番号" = w."作業指示番号"
+    JOIN "受注明細データ" m ON m."ID" = c."受注明細ID" AND m."ステータス" &lt;&gt; '取消'
+    JOIN "納品先マスタ" n ON n."取引先コード" = m."取引先コード" AND n."納品先番号" = m."納品先番号"
+    WHERE w."ステータス" IN ('計画', '指示済', '仕掛', '仕上完了')
+  </select>
+
+  <select id="未完成のロット" resultType="com.example.productionmanagement.planning.datasource.ロットの行">
+    <include refid="ロットと工程"/>
+    WHERE w."ステータス" IN ('計画', '指示済', '仕掛', '仕上完了')
+    <include refid="並び"/>
+  </select>
+
   <select id="未完成ロットの対応" resultType="com.example.productionmanagement.planning.datasource.対応の行">
     <include refid="対応の行"/>
     WHERE w."ステータス" IN ('計画', '指示済', '仕掛', '仕上完了')
