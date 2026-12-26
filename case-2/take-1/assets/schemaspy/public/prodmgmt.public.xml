@@ -139,6 +139,7 @@
          <column autoUpdated="false" defaultValue="(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo'::text)" digits="6" id="10" name="更新日時" nullable="false" remarks="最終更新日時（日本時間）" size="29" type="timestamp" typeCode="93"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="11" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
          <column autoUpdated="false" defaultValue="false" digits="0" id="12" name="残数続行" nullable="false" remarks="残数を同じロットで続行していて、追加の完了を待つ" size="1" type="bool" typeCode="-7"/>
+         <column autoUpdated="false" defaultValue="0" digits="0" id="13" name="手直し数" nullable="false" remarks="検査の不合格で、この工程に戻した数。戻していなければ 0" size="10" type="int4" typeCode="4"/>
          <primaryKey column="ID" sequenceNumberInPK="1"/>
          <index name="作業指示明細データ_pkey" unique="true">
             <column ascending="true" name="ID"/>
@@ -153,6 +154,7 @@
             <column ascending="true" name="段取順"/>
          </index>
          <checkConstraint constraint="(&quot;工順&quot; &gt;= 1)" name="CK_作業指示明細_工順"/>
+         <checkConstraint constraint="(&quot;手直し数&quot; &gt;= 0)" name="CK_作業指示明細_手直し数"/>
          <checkConstraint constraint="(&quot;段取順&quot; &gt;= 1)" name="CK_作業指示明細_段取順"/>
       </table>
       <table name="出荷データ" remarks="同じ納品先へ同じ日に送る、ひとまとまりの出荷 [no-delete]" schema="public" type="TABLE">
@@ -668,6 +670,7 @@
          <column autoUpdated="false" defaultValue="(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo'::text)" digits="6" id="14" name="更新日時" nullable="false" remarks="最終更新日時（日本時間）。追記だけなので、作成日時と同じ" size="29" type="timestamp" typeCode="93"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="15" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="16" name="不足理由" nullable="true" remarks="加工数が予定より少ないときの理由" size="2147483647" type="不足理由" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="false" digits="0" id="17" name="手直し" nullable="false" remarks="手直しの完了。工程の加工数と出来高には足さない" size="1" type="bool" typeCode="-7"/>
          <primaryKey column="ID" sequenceNumberInPK="1"/>
          <index name="工程実績データ_pkey" unique="true">
             <column ascending="true" name="ID"/>
