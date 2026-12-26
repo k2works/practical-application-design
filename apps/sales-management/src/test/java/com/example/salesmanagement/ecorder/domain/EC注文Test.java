@@ -149,6 +149,20 @@ class EC注文Test {
         assertThat(引当済.出荷を指示する().引当を戻す必要がある()).isTrue();
     }
     @Test
+    void 出荷は_出荷指示済からだけ記録でき_出荷済は自動ではキャンセルしない() {
+        EC注文 出荷指示済 = 取込済().引き当てる().出荷を指示する();
+
+        EC注文 出荷済 = 出荷指示済.出荷を記録する();
+
+        assertThat(出荷済.状態()).isEqualTo(EC注文の状態.出荷済);
+        assertThat(出荷済.引当を戻す必要がある()).isFalse();
+        出荷済.顧客を結べるか確かめる();
+        assertThatThrownBy(出荷済::キャンセルする).isInstanceOf(業務ルール違反.class);
+        assertThatThrownBy(取込済().引き当てる()::出荷を記録する).isInstanceOf(業務ルール違反.class)
+                .hasMessageContaining("出荷指示済");
+    }
+
+    @Test
     void 文字列表現に_個人情報を出さない() {
         EC注文 注文 = 取り込む(対応("SKU-A", "P-001", "SKU-B", "P-002"));
 
