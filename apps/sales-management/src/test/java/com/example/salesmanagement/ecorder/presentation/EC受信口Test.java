@@ -155,4 +155,35 @@ class EC受信口Test {
     void 本文が_JSON_でなければ_400() throws Exception {
         送る("これは JSON ではない", 秘密).andExpect(status().isBadRequest());
     }
+
+    @Test
+    void キャンセルを受けると_注文がキャンセルになり_再送は何もしない() throws Exception {
+        String 商品 = "SKU-" + UUID.randomUUID();
+        対応を登録する(商品, "P-001");
+        String 番号 = "EC-" + UUID.randomUUID();
+        送る(本文(番号, 商品), 秘密).andExpect(status().isOk());
+
+        キャンセルを送る(番号, 秘密).andExpect(status().isOk()).andExpect(jsonPath("$.result").value("cancelled"));
+        キャンセルを送る(番号, 秘密).andExpect(status().isOk()).andExpect(jsonPath("$.result").value("already-cancelled"));
+
+        assertThat(注文.探す(new EC注文番号(番号))).hasValueSatisfying(
+                取り込んだ -> assertThat(取り込んだ.状態()).isEqualTo(EC注文の状態.キャンセル));
+    }
+
+    @Test
+    void 受け取っていない注文のキャンセルは_404() throws Exception {
+        キャンセルを送る("EC-" + UUID.randomUUID(), 秘密).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void キャンセルの署名が違えば_401() throws Exception {
+        キャンセルを送る("EC-" + UUID.randomUUID(), "wrong-secret").andExpect(status().isUnauthorized());
+    }
+
+    private ResultActions キャンセルを送る(String 番号, String 鍵) throws Exception {
+        String 内容 = "{\"orderNumber\":\"" + 番号 + "\"}";
+        String 時刻 = Long.toString(Instant.now(時計).getEpochSecond());
+        return mvc.perform(post("/api/ec/order-cancellations").contentType(MediaType.APPLICATION_JSON).content(内容)
+                .header("X-EC-Timestamp", 時刻).header("X-EC-Signature", 署名(鍵, 時刻, 内容)));
+    }
 }

@@ -23,6 +23,8 @@ public interface EC注文Mapper {
 
     void 状態を追記する(@Param("番号") String 番号, @Param("状態") String 状態, @Param("操作者") String 操作者);
 
+    List<String> 保留の注文番号();
+
     List<EC注文の行> 注文を探す(@Param("番号") String 番号);
 
     List<EC明細の行> 明細を探す(@Param("番号") String 番号);

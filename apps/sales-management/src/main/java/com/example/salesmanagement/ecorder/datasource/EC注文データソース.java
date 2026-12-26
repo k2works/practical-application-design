@@ -8,6 +8,7 @@ import com.example.salesmanagement.ecorder.domain.EC注文リポジトリ;
 import com.example.salesmanagement.ecorder.domain.EC注文明細;
 import com.example.salesmanagement.ecorder.domain.EC注文番号;
 import com.example.salesmanagement.ecorder.domain.EC顧客;
+import com.example.salesmanagement.ecorder.domain.保留の注文の番号;
 import com.example.salesmanagement.shared.排他の空間;
 import com.example.salesmanagement.shared.操作者の提供;
 import com.example.salesmanagement.shared.金額;
@@ -53,6 +54,11 @@ public class EC注文データソース implements EC注文リポジトリ {
     @Override
     public Optional<EC注文> 探す(EC注文番号 番号) {
         return mapper.注文を探す(番号.値()).stream().findFirst().map(行 -> 注文にする(番号, 行));
+    }
+
+    @Override
+    public 保留の注文の番号 保留の注文の番号() {
+        return new 保留の注文の番号(mapper.保留の注文番号().stream().map(EC注文番号::new).toList());
     }
 
     @Override

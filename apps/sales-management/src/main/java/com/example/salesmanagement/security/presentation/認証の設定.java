@@ -49,7 +49,7 @@ import org.springframework.security.web.util.matcher.AnyRequestMatcher;
 public class 認証の設定 {
 
     private static final String ログインのパス = "/login";
-    private static final String ECの受信口 = "/api/ec/orders";
+    private static final String ECの受信口 = "/api/ec/**";
 
     @Bean
     SecurityFilterChain securityFilterChain(

@@ -27,7 +27,8 @@ class 実際のURLの権限Test {
      * 業務の操作の権限の対象にしない URL。ログイン前に開く URL、画面ではない入口、ログインしていれば誰でも開く
      * パスワードの設定（認証の設定で「認証だけ」と決めている）、署名で呼び手を確かめる EC の受信口（ログインを使わない）。
      */
-    private static final Set<String> 権限の対象にしないURL = Set.of("/login", "/", "/error", "/password", "/api/ec/orders");
+    private static final Set<String> 権限の対象にしないURL = Set.of("/login", "/", "/error", "/password", "/api/ec/orders",
+            "/api/ec/order-cancellations");
 
     private static final AntPathMatcher 照合 = new AntPathMatcher();
 

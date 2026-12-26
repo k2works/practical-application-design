@@ -69,6 +69,13 @@
     FROM "EC注文データ" o WHERE o."EC注文番号" = #{番号}
   </insert>
 
+  <select id="保留の注文番号" resultType="string">
+    SELECT o."EC注文番号"
+    FROM "EC注文データ" o
+    WHERE (SELECT s."状態" FROM "EC注文状態履歴データ" s WHERE s."EC注文ID" = o."ID" ORDER BY s."ID" DESC LIMIT 1) = '保留'
+    ORDER BY o."ID"
+  </select>
+
   <select id="注文を探す" resultMap="EC注文の対応">
     SELECT o."EC注文番号" AS 番号, o."注文日時" AS 日時, o."配送先" AS 配送先,
            c."氏名" AS 氏名, c."メール" AS メール, c."電話" AS 電話, c."案内の同意" AS 案内の同意,
