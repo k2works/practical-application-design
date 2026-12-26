@@ -28,7 +28,8 @@ class 勘定科目名Test {
     @Test
     void 百文字まで使える() {
         assertThat(new 勘定科目名("あ".repeat(100)).値()).hasSize(100);
-        assertThatThrownBy(() -> new 勘定科目名("あ".repeat(101)))
+        String 長すぎる名称 = "あ".repeat(101);
+        assertThatThrownBy(() -> new 勘定科目名(長すぎる名称))
                 .isInstanceOf(業務ルール違反.class).hasMessage("名称は 100 文字以内で入力してください。");
     }
 

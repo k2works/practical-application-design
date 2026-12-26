@@ -28,7 +28,8 @@ class 大分類Test {
 
     @Test
     void 九で始まるコードはまだ使えない() {
-        assertThatThrownBy(() -> 大分類.コードから求める(new 勘定科目コード("91100")))
+        var 九で始まるコード = new 勘定科目コード("91100");
+        assertThatThrownBy(() -> 大分類.コードから求める(九で始まるコード))
                 .isInstanceOf(業務ルール違反.class)
                 .hasMessage("9 で始まる科目（特別損益、法人税等）は、まだ登録できません。");
     }

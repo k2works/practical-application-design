@@ -88,7 +88,9 @@ interface 仕訳の確定の契約 {
         仕訳ID 番号 = 下書き(税込の売上("2027-04-10", 1_000));
         確定().確定する(番号, 新しい要求(), 経理);
 
-        assertThatThrownBy(() -> 確定().確定する(番号, 新しい要求(), 経理))
+        var 確定器 = 確定();
+        var 新規要求 = 新しい要求();
+        assertThatThrownBy(() -> 確定器.確定する(番号, 新規要求, 経理))
                 .isInstanceOf(仕訳の確定済み.class).hasMessageContaining("J-2027-000001");
         残高が仕訳と一致する();
     }
@@ -99,7 +101,8 @@ interface 仕訳の確定の契約 {
         確定().確定する(下書き(税込の売上("2027-04-10", 1_000)), 要求, 経理);
         仕訳ID ほか = 下書き(税込の売上("2027-04-10", 2_000));
 
-        assertThatThrownBy(() -> 確定().確定する(ほか, 要求, 経理)).isInstanceOf(確定要求の重複.class);
+        var 確定器 = 確定();
+        assertThatThrownBy(() -> 確定器.確定する(ほか, 要求, 経理)).isInstanceOf(確定要求の重複.class);
 
         assertThat(確定().確定する(ほか, 新しい要求(), 経理).通し番号().値()).isEqualTo("J-2027-000002");
         残高が仕訳と一致する();
@@ -109,7 +112,9 @@ interface 仕訳の確定の契約 {
     default void 貸借が一致しなければ_番号も残高も変わらない() {
         仕訳ID 番号 = 下書き(仕訳("2027-04-10", 行(1, 貸借区分.借方, "11410", 100, "99")));
 
-        assertThatThrownBy(() -> 確定().確定する(番号, 新しい要求(), 経理)).isInstanceOf(確定できない仕訳.class);
+        var 確定器 = 確定();
+        var 新規要求 = 新しい要求();
+        assertThatThrownBy(() -> 確定器.確定する(番号, 新規要求, 経理)).isInstanceOf(確定できない仕訳.class);
 
         何も確定していない();
     }
@@ -120,7 +125,9 @@ interface 仕訳の確定の契約 {
         仕訳ID 番号 = 下書き(税込の売上("2027-04-10", 1_000));
         期間の状態を変える(状態);
 
-        assertThatThrownBy(() -> 確定().確定する(番号, 新しい要求(), 経理))
+        var 確定器 = 確定();
+        var 新規要求 = 新しい要求();
+        assertThatThrownBy(() -> 確定器.確定する(番号, 新規要求, 経理))
                 .isInstanceOf(起票日の誤り.class).hasMessageContaining(状態);
 
         何も確定していない();
@@ -131,7 +138,9 @@ interface 仕訳の確定の契約 {
         仕訳ID 番号 = 下書き(税込の売上("2027-04-10", 1_000));
         jdbcTemplate().update("UPDATE \"勘定科目マスタ\" SET \"集計区分\" = '見出科目' WHERE \"勘定科目コード\" = '41110'");
 
-        assertThatThrownBy(() -> 確定().確定する(番号, 新しい要求(), 経理))
+        var 確定器 = 確定();
+        var 新規要求 = 新しい要求();
+        assertThatThrownBy(() -> 確定器.確定する(番号, 新規要求, 経理))
                 .isInstanceOf(明細の誤り.class).hasMessageContaining("2 行目：科目 41110");
 
         何も確定していない();
@@ -139,7 +148,10 @@ interface 仕訳の確定の契約 {
 
     @Test
     default void ない仕訳は確定できない() {
-        assertThatThrownBy(() -> 確定().確定する(new 仕訳ID(-1), 新しい要求(), 経理)).isInstanceOf(仕訳の不在.class);
+        var 確定器 = 確定();
+        var 新規要求 = 新しい要求();
+        var ない仕訳 = new 仕訳ID(-1);
+        assertThatThrownBy(() -> 確定器.確定する(ない仕訳, 新規要求, 経理)).isInstanceOf(仕訳の不在.class);
     }
 
     /** 8 件を 2 つの期間に分け、それぞれを 2 回ずつ同時に送る。最初の番号の取り合いも含む。 */

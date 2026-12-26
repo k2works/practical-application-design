@@ -7,6 +7,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.LogoutConfigurer;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -33,7 +34,7 @@ public class 認証の設定 {
                         .anyRequest().authenticated())
                 .formLogin(form -> form.loginPage("/login").defaultSuccessUrl("/journals/new").permitAll())
                 // ログアウトの後の画面は、ログインせずに開く。
-                .logout(logout -> logout.permitAll())
+                .logout(LogoutConfigurer::permitAll)
                 // 画面はログインの画面へ移し、API は移さずに 401 か 403 を返す（端末が理由を見分けられるように）。
                 .exceptionHandling(errors -> errors
                         .defaultAuthenticationEntryPointFor(

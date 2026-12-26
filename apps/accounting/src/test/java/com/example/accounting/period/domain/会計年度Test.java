@@ -27,10 +27,11 @@ class 会計年度Test {
     void 閏年の2月末を含む12期間が_記帳可でできる() {
         List<会計期間> 期間 = 会計年度.始める(LocalDate.of(2027, 4, 1)).月ごとの期間().値();
 
-        assertThat(期間).hasSize(12).extracting(会計期間::状態).containsOnly(会計期間状態.記帳可);
-        assertThat(期間).startsWith(期間(1, "2027-04-01", "2027-04-30"), 期間(2, "2027-05-01", "2027-05-31"));
-        assertThat(期間).contains(期間(9, "2027-12-01", "2027-12-31"), 期間(10, "2028-01-01", "2028-01-31"));
-        assertThat(期間).endsWith(期間(11, "2028-02-01", "2028-02-29"), 期間(12, "2028-03-01", "2028-03-31"));
+        assertThat(期間).extracting(会計期間::状態).containsOnly(会計期間状態.記帳可);
+        assertThat(期間).hasSize(12)
+                .startsWith(期間(1, "2027-04-01", "2027-04-30"), 期間(2, "2027-05-01", "2027-05-31"))
+                .contains(期間(9, "2027-12-01", "2027-12-31"), 期間(10, "2028-01-01", "2028-01-31"))
+                .endsWith(期間(11, "2028-02-01", "2028-02-29"), 期間(12, "2028-03-01", "2028-03-31"));
     }
 
     @ParameterizedTest
@@ -41,7 +42,8 @@ class 会計年度Test {
 
     @Test
     void 月の途中からは始められない() {
-        assertThatThrownBy(() -> 会計年度.始める(LocalDate.of(2027, 4, 2)))
+        var 月の途中 = LocalDate.of(2027, 4, 2);
+        assertThatThrownBy(() -> 会計年度.始める(月の途中))
                 .isInstanceOf(業務ルール違反.class).hasMessage("開始日は、月の初日（1 日）にしてください。");
     }
 

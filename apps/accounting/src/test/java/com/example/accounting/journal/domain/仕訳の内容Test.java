@@ -41,7 +41,8 @@ class 仕訳の内容Test {
     void 一行に同じ側を2件は持てない() {
         仕訳貸借明細 借方 = 貸借明細(貸借区分.借方, "11410", 500);
 
-        assertThatThrownBy(() -> 仕訳明細.両側(new 行番号(1), 借方, 借方))
+        var 一行目 = new 行番号(1);
+        assertThatThrownBy(() -> 仕訳明細.両側(一行目, 借方, 借方))
                 .isInstanceOf(業務ルール違反.class).hasMessage("1 つの行には、借方と貸方を 1 件ずつ入力してください。");
     }
 
@@ -49,7 +50,9 @@ class 仕訳の内容Test {
     void 行番号は1以上で_重ならない() {
         assertThatThrownBy(() -> new 行番号(0))
                 .isInstanceOf(業務ルール違反.class).hasMessage("行番号は 1 以上にしてください。");
-        assertThatThrownBy(() -> 仕訳(借方の行(1, 100), 貸方の行(1, 100)))
+        var 一行目の借方 = 借方の行(1, 100);
+        var 一行目の貸方 = 貸方の行(1, 100);
+        assertThatThrownBy(() -> 仕訳(一行目の借方, 一行目の貸方))
                 .isInstanceOf(業務ルール違反.class).hasMessage("行番号が重なっています。");
     }
 
@@ -63,7 +66,8 @@ class 仕訳の内容Test {
         assertThat(new 摘要("　4 月分の売上 ").値()).isEqualTo("4 月分の売上");
         assertThat(new 摘要("あ".repeat(200)).値()).hasSize(200);
         assertThatThrownBy(() -> new 摘要("　")).isInstanceOf(業務ルール違反.class).hasMessage("摘要を入力してください。");
-        assertThatThrownBy(() -> new 摘要("あ".repeat(201)))
+        String 長すぎる摘要 = "あ".repeat(201);
+        assertThatThrownBy(() -> new 摘要(長すぎる摘要))
                 .isInstanceOf(業務ルール違反.class).hasMessage("摘要は 200 文字以内で入力してください。");
     }
 }

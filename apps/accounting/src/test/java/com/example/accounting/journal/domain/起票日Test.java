@@ -29,7 +29,8 @@ class 起票日Test {
 
     @Test
     void 会計期間がなければ理由を示して断る() {
-        assertThatThrownBy(() -> 日付.属する期間(Optional.empty()))
+        var 期間なし = Optional.<会計期間>empty();
+        assertThatThrownBy(() -> 日付.属する期間(期間なし))
                 .isInstanceOf(起票日の誤り.class)
                 .hasMessage("2027-04-10 の会計期間がありません。起票日を直すか、会計期間を作ってください。");
     }
@@ -37,7 +38,8 @@ class 起票日Test {
     @ParameterizedTest
     @EnumSource(value = 会計期間状態.class, names = "記帳可", mode = EnumSource.Mode.EXCLUDE)
     void 記帳可でなければ状態を示して断る(会計期間状態 状態) {
-        assertThatThrownBy(() -> 日付.属する期間(Optional.of(期間(状態))))
+        var 状態の期間 = Optional.of(期間(状態));
+        assertThatThrownBy(() -> 日付.属する期間(状態の期間))
                 .isInstanceOf(起票日の誤り.class)
                 .hasMessage("2027-04-10 の会計期間は「" + 状態 + "」です。記帳できる期間の日付を選んでください。");
     }

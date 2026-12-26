@@ -84,8 +84,10 @@ interface 下書きの保存の契約 {
     @ParameterizedTest
     @CsvSource({"2027-03-31", "2028-04-01"})
     default void 会計期間のない日付は保存しない(String 日付) {
-        assertThatThrownBy(() -> 保存().保存する(
-                新しい要求(), 仕訳(日付, 行(1, 貸借区分.借方, "11410", 1, "99")), 経理))
+        var 保存器 = 保存();
+        var 新規要求 = 新しい要求();
+        var 期間のない仕訳 = 仕訳(日付, 行(1, 貸借区分.借方, "11410", 1, "99"));
+        assertThatThrownBy(() -> 保存器.保存する(新規要求, 期間のない仕訳, 経理))
                 .isInstanceOf(起票日の誤り.class).hasMessageContaining(日付 + " の会計期間がありません。");
         assertThat(件数("仕訳")).isZero();
     }
@@ -96,8 +98,11 @@ interface 下書きの保存の契約 {
             "10000,99,2 行目：科目 10000（資産）は見出しなので、仕訳に使えません。",
             "41110,77,2 行目：税区分 77 は登録されていません。"})
     default void 使えない科目と税区分は行を示して断る(String 科目, String 税区分, String 理由) {
-        assertThatThrownBy(() -> 保存().保存する(新しい要求(), 仕訳("2027-04-10",
-                行(1, 貸借区分.借方, "11410", 1, "99"), 行(2, 貸借区分.貸方, 科目, 1, 税区分)), 経理))
+        var 保存器 = 保存();
+        var 新規要求 = 新しい要求();
+        var 使えない行を含む仕訳 = 仕訳("2027-04-10",
+                行(1, 貸借区分.借方, "11410", 1, "99"), 行(2, 貸借区分.貸方, 科目, 1, 税区分));
+        assertThatThrownBy(() -> 保存器.保存する(新規要求, 使えない行を含む仕訳, 経理))
                 .isInstanceOf(明細の誤り.class).hasMessage(理由);
         assertThat(件数("仕訳")).isZero();
     }
@@ -120,9 +125,12 @@ interface 下書きの保存の契約 {
         保存要求ID 要求 = 新しい要求();
         保存().保存する(要求, 不一致の仕訳(), 経理);
 
-        assertThatThrownBy(() -> 保存().保存する(要求, 仕訳("2027-04-11",
-                行(1, 貸借区分.借方, "11410", 1, "99")), 経理)).isInstanceOf(保存要求の内容違い.class);
-        assertThatThrownBy(() -> 保存().保存する(要求, 不一致の仕訳(), new 操作者("sekinin")))
+        var 保存器 = 保存();
+        var 内容が違う仕訳 = 仕訳("2027-04-11", 行(1, 貸借区分.借方, "11410", 1, "99"));
+        var 元の仕訳 = 不一致の仕訳();
+        var 別の利用者 = new 操作者("sekinin");
+        assertThatThrownBy(() -> 保存器.保存する(要求, 内容が違う仕訳, 経理)).isInstanceOf(保存要求の内容違い.class);
+        assertThatThrownBy(() -> 保存器.保存する(要求, 元の仕訳, 別の利用者))
                 .isInstanceOf(保存要求の内容違い.class);
         assertThat(件数("仕訳")).isEqualTo(1);
         assertThat(件数("仕訳貸借明細")).isEqualTo(2);

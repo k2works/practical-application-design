@@ -29,7 +29,9 @@ class 会計年度の作成の取り消しTest {
     void 途中で失敗すると年度も残らない() {
         doThrow(new IllegalStateException("途中の失敗")).when(期間の記録).新しい期間を残す(any(), any());
 
-        assertThatThrownBy(() -> 作成.作る(LocalDate.of(2027, 4, 1), new 操作者("keiri")))
+        var 開始日 = LocalDate.of(2027, 4, 1);
+        var 作成者 = new 操作者("keiri");
+        assertThatThrownBy(() -> 作成.作る(開始日, 作成者))
                 .isInstanceOf(IllegalStateException.class);
 
         assertThat(作成.年度の一覧を見る().値()).isEmpty();

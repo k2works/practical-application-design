@@ -65,7 +65,9 @@ interface 勘定科目の登録の契約 {
         勘定科目 売掛金 = 科目("11410", "売掛金", 取引要素区分.資産, Optional.empty());
         登録().登録する(売掛金, 経理);
 
-        assertThatThrownBy(() -> 登録().登録する(科目("11410", "別の名前", 取引要素区分.資産, Optional.empty()), 経理))
+        var 登録器 = 登録();
+        var 重複する科目 = 科目("11410", "別の名前", 取引要素区分.資産, Optional.empty());
+        assertThatThrownBy(() -> 登録器.登録する(重複する科目, 経理))
                 .isInstanceOf(勘定科目コードの重複.class)
                 .hasMessage("コード 11410 は、すでに登録されています。別のコードを入力してください。");
         assertThat(科目の記録().すべての科目().値()).contains(売掛金);

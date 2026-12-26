@@ -20,7 +20,8 @@ class 科目の分類Test {
 
     @Test
     void 費用の科目は費用の区分がないと作れない() {
-        assertThatThrownBy(() -> new 科目の分類(取引要素区分.費用, Optional.empty()))
+        var 区分なし = Optional.<費用区分>empty();
+        assertThatThrownBy(() -> new 科目の分類(取引要素区分.費用, 区分なし))
                 .isInstanceOf(業務ルール違反.class)
                 .hasMessage("費用の科目は、費用の区分（変動費・固定費・対象外）を選んでください。");
     }
@@ -29,7 +30,8 @@ class 科目の分類Test {
     @EnumSource(value = 取引要素区分.class, mode = EnumSource.Mode.EXCLUDE, names = "費用")
     void 費用以外の科目は費用の区分を持てない(取引要素区分 要素) {
         assertThat(new 科目の分類(要素, Optional.empty()).費用の区分()).isEmpty();
-        assertThatThrownBy(() -> new 科目の分類(要素, Optional.of(費用区分.対象外)))
+        var 対象外の区分 = Optional.of(費用区分.対象外);
+        assertThatThrownBy(() -> new 科目の分類(要素, 対象外の区分))
                 .isInstanceOf(業務ルール違反.class)
                 .hasMessage("費用の区分は、費用の科目だけで選べます。");
     }

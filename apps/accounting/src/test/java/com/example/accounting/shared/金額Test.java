@@ -16,7 +16,8 @@ class 金額Test {
     @ParameterizedTest
     @ValueSource(strings = {"0.5", "100.01", "-0.1"})
     void 円未満は丸めずに断る(String 値) {
-        assertThatThrownBy(() -> new 金額(new BigDecimal(値)))
+        var 円未満の値 = new BigDecimal(値);
+        assertThatThrownBy(() -> new 金額(円未満の値))
                 .isInstanceOf(業務ルール違反.class)
                 .hasMessage("金額は円単位の整数で入力してください。");
     }
