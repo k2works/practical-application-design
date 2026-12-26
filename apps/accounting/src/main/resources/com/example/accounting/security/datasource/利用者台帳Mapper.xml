@@ -23,10 +23,11 @@
     FOR UPDATE
   </select>
 
-  <!-- 押さえる順序をそろえて、互いに待ち合わないようにする。 -->
+  <!-- 初回の設定が済んでいない人は、入れるとは限らないので数えない。押さえる順序をそろえて、互いに待ち合わないようにする。 -->
   <select id="有効な責任者を押さえる" resultType="string">
     SELECT "ログインID" FROM "利用者マスタ"
     WHERE "役割" = CAST('管理部門の責任者' AS "役割") AND "利用者状態" = CAST('有効' AS "利用者状態")
+      AND "初回設定済"
     ORDER BY "利用者ID"
     FOR UPDATE
   </select>

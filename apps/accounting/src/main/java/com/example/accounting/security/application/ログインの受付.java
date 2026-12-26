@@ -1,6 +1,7 @@
 package com.example.accounting.security.application;
 
 import com.example.accounting.security.domain.ロックの規則;
+import com.example.accounting.security.domain.パスワードハッシュ;
 import com.example.accounting.security.domain.ログインID;
 import com.example.accounting.security.domain.ログインの失敗;
 import com.example.accounting.security.domain.ログイン失敗の理由;
@@ -51,9 +52,12 @@ public class ログインの受付 {
      * @return 受け付けたら true。パスワードを確かめている間にロックや停止になっていたら false
      */
     @Transactional
-    public boolean 成功する(ログインID ログインID) {
+    public boolean 成功する(ログインID ログインID, パスワードハッシュ 照合したハッシュ) {
         LocalDateTime 今 = 今();
-        if (利用者.変えるために探す(ログインID).filter(対象 -> 対象.ログインできる(今, 規則)).isEmpty()) {
+        // 照合している間にパスワードが変わっていたら、前のパスワードでのログインは受け付けない。
+        if (利用者.変えるために探す(ログインID)
+                .filter(対象 -> 対象.ログインできる(今, 規則) && 対象.ハッシュ().equals(照合したハッシュ))
+                .isEmpty()) {
             return false;
         }
         利用者.ログインの失敗を残す(ログインID, ログインの失敗.なし());

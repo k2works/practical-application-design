@@ -76,6 +76,19 @@ class 勘定科目の変更画面Test {
     }
 
     @Test
+    void 無効にする前に_確かめる画面を挟む() throws Exception {
+        mvc.perform(get("/accounts/62100").with(user("keiri")))
+                .andExpect(content().string(containsString("action=\"/accounts/62100/deactivate\" method=\"get\"")));
+        mvc.perform(get("/accounts/62100/deactivate").with(user("keiri")).param("version", "1"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("広告宣伝費")))
+                .andExpect(content().string(containsString("元に戻す操作はありません")))
+                .andExpect(content().string(containsString("method=\"post\"")));
+
+        mvc.perform(get("/accounts").with(user("keiri"))).andExpect(content().string(not(containsString("無効"))));
+    }
+
+    @Test
     void 無効にすると_状態が変わり_仕訳の入力で選べない() throws Exception {
         mvc.perform(post("/accounts/62100/deactivate").with(user("keiri")).with(csrf()).param("version", "1"))
                 .andExpect(redirectedUrl("/accounts"));

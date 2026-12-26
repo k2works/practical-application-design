@@ -1,9 +1,9 @@
 package com.example.accounting.security.presentation;
 
 import com.example.accounting.security.application.ログインの受付;
+import com.example.accounting.security.domain.パスワードハッシュ;
 import com.example.accounting.security.domain.ログインID;
 import com.example.accounting.security.domain.ロックの規則;
-import com.example.accounting.security.domain.利用者;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.Objects;
@@ -19,7 +19,6 @@ import org.springframework.security.authentication.LockedException;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.LogoutConfigurer;
-import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
@@ -52,7 +51,7 @@ public class 認証の設定 {
                         // 理由を付けたログインの画面（/login?expired）も、ログインせずに開く。
                         .requestMatchers(HttpMethod.GET, ログインの住所).permitAll()
                         .anyRequest().authenticated())
-                .formLogin(form -> form.loginPage(ログインの住所).successHandler(成功の扱い(上限, 受付))
+                .formLogin(form -> form.loginPage(ログインの住所).successHandler(成功の扱い(上限))
                         .failureHandler(失敗の扱い(受付)).permitAll())
                 // ログアウトの後の画面は、ログインせずに開く。
                 .logout(LogoutConfigurer::permitAll)
@@ -73,7 +72,7 @@ public class 認証の設定 {
         DaoAuthenticationProvider provider = new DaoAuthenticationProvider(loginId -> 認証の情報を探す(受付, loginId));
         provider.setPasswordEncoder(encoder);
         provider.setPostAuthenticationChecks(user -> {
-            if (!受付.成功する(new ログインID(user.getUsername()))) {
+            if (!受付.成功する(new ログインID(user.getUsername()), new パスワードハッシュ(user.getPassword()))) {
                 throw new LockedException("ログインを受け付けられません");
             }
         });
@@ -100,13 +99,15 @@ public class 認証の設定 {
         return 登録;
     }
 
-    private static AuthenticationSuccessHandler 成功の扱い(ログインの上限 上限, ログインの受付 受付) {
+    private static AuthenticationSuccessHandler 成功の扱い(ログインの上限 上限) {
         SavedRequestAwareAuthenticationSuccessHandler 画面へ移す = new SavedRequestAwareAuthenticationSuccessHandler();
         画面へ移す.setDefaultTargetUrl("/");
         return (request, response, authentication) -> {
             上限.ログインを覚える(request.getSession());
-            受付.ログインできる利用者(new ログインID(authentication.getName()))
-                    .ifPresent(利用者 -> ログインの覚え.覚える(request.getSession(), 利用者.ハッシュ()));
+            // 覚えるのは照合したハッシュ。読み直すと、照合の後に作り直されたものを覚えてしまう。
+            if (authentication.getPrincipal() instanceof 認証された利用者 本人) {
+                ログインの覚え.覚える(request.getSession(), 本人.照合したハッシュ());
+            }
             画面へ移す.onAuthenticationSuccess(request, response, authentication);
         };
     }
@@ -114,7 +115,7 @@ public class 認証の設定 {
     /** 停止、未設定、ロック中も「いない」と同じ扱いにし、応答の内容と時間から区別できないようにする。 */
     private static UserDetails 認証の情報を探す(ログインの受付 受付, String loginId) {
         return 受付.ログインできる利用者(new ログインID(loginId))
-                .map(認証の設定::認証の情報)
+                .map(認証された利用者::new)
                 .orElseThrow(() -> new UsernameNotFoundException("利用者がいません"));
     }
 
@@ -132,11 +133,5 @@ public class 認証の設定 {
     @Bean
     PasswordEncoder passwordEncoder() {
         return PasswordEncoderFactories.createDelegatingPasswordEncoder();
-    }
-
-    private static UserDetails 認証の情報(利用者 利用者) {
-        return User.withUsername(利用者.ログインID().値())
-                .password(利用者.ハッシュ().値())
-                .build();
     }
 }

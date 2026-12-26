@@ -102,6 +102,33 @@ class 利用者の画面Test {
     }
 
     @Test
+    void 作り直した後は_前のログインから新しいパスワードを決められない() throws Exception {
+        MockHttpSession session = 使い始めた人("zeirishi");
+        MockHttpSession もう一つ = ログインする("zeirishi", 自分のパスワード);
+        mvc.perform(post("/users/zeirishi/password").with(user("sekinin")).with(csrf()))
+                .andExpect(redirectedUrl("/users"));
+
+        mvc.perform(get("/password").session(session)).andExpect(redirectedUrl("/login?expired"));
+        パスワードを決める(もう一つ, "another-password-1", "another-password-1")
+                .andExpect(redirectedUrl("/login?expired"));
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT \"初回設定済\" FROM \"利用者マスタ\" WHERE \"ログインID\" = 'zeirishi'", Boolean.class))
+                .isFalse();
+    }
+
+    @Test
+    void 責任者は_自分の仮のパスワードを作り直せない() throws Exception {
+        mvc.perform(get("/users").with(user("sekinin")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(containsString("/users/sekinin/password"))))
+                .andExpect(content().string(containsString("/users/keiri/password")));
+
+        mvc.perform(post("/users/sekinin/password").with(user("sekinin")).with(csrf()))
+                .andExpect(redirectedUrl("/users"))
+                .andExpect(flash().attribute("error", containsString("自分の")))
+                .andExpect(flash().attributeCount(1));
+    }
+
+    @Test
     void 無効にすると_次の操作から使えない() throws Exception {
         MockHttpSession session = 使い始めた人("zeirishi");
         MockHttpSession api = ログインする("zeirishi", 自分のパスワード);

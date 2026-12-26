@@ -70,6 +70,19 @@ public class 勘定科目の変更画面 {
     }
 
     @必要な操作(操作.勘定科目の保守)
+    @GetMapping("/accounts/{code}/deactivate")
+    ModelAndView 無効にする前に確かめる(
+            @PathVariable("code") String code, @RequestParam("version") int version, Principal principal) {
+        勘定科目 科目 = 変更.読む(new 勘定科目コード(code)).科目();
+        // 見出しや無効の科目は、確かめる画面を出さずに、理由を示して断る。
+        科目.変えられることを確かめる();
+        return new ModelAndView("master/deactivate")
+                .addObject("loginId", principal.getName())
+                .addObject("account", 勘定科目の表示.科目から作る(科目))
+                .addObject("version", version);
+    }
+
+    @必要な操作(操作.勘定科目の保守)
     @PostMapping("/accounts/{code}/deactivate")
     String 無効にする(
             @PathVariable("code") String code, @RequestParam("version") int version, Principal principal,

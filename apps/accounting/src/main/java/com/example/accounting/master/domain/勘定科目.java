@@ -46,7 +46,7 @@ public record 勘定科目(@Identity 勘定科目コード コード, 勘定科�
         return new 勘定科目(コード, 名称, 分類, 集計, 表示順, false);
     }
 
-    private void 変えられることを確かめる() {
+    public void 変えられることを確かめる() {
         if (集計 != 集計区分.計上科目) {
             throw new 業務ルール違反("見出しの科目は変えられません。");
         }

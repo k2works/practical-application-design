@@ -25,7 +25,11 @@ public final class 記録の初期化 {
             "DELETE FROM \"採番履歴データ\"",
             "DELETE FROM \"利用者マスタ\" WHERE \"作成者\" NOT IN ('system', 'mihon')",
             "UPDATE \"利用者マスタ\" SET \"連続失敗回数\" = 0, \"ロック日時\" = NULL, \"停止日時\" = NULL,"
-                    + " \"利用者状態\" = '有効' WHERE \"ログインID\" IN ('keiri', 'sekinin')");
+                    + " \"利用者状態\" = '有効' WHERE \"ログインID\" IN ('keiri', 'sekinin')",
+            // テストが役割や初回の設定を変えても、ほかのテストに残さない。
+            "UPDATE \"利用者マスタ\" SET \"役割\" = '経理担当者', \"初回設定済\" = TRUE WHERE \"ログインID\" = 'keiri'",
+            "UPDATE \"利用者マスタ\" SET \"役割\" = '管理部門の責任者', \"初回設定済\" = TRUE"
+                    + " WHERE \"ログインID\" = 'sekinin'");
 
     private 記録の初期化() {
     }

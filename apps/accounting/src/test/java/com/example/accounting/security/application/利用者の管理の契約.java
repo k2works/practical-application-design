@@ -121,8 +121,35 @@ interface 利用者の管理の契約 {
     }
 
     @Test
+    default void 初回の設定が済んでいない責任者は_残りの責任者に数えない() {
+        管理().登録する(情報(二人目, 役割.管理部門の責任者), 責任者);
+        利用者の管理 窓口 = 管理();
+        ログインID 最後 = new ログインID("sekinin");
+
+        assertThatThrownBy(() -> 窓口.無効にする(最後, 責任者)).hasMessageContaining("最後の");
+        assertThatThrownBy(() -> 窓口.役割を変える(最後, 役割.社長, 責任者)).hasMessageContaining("最後の");
+
+        設定().決める(二人目, "correct-horse-battery");
+        窓口.役割を変える(最後, 役割.社長, 責任者);
+        assertThat(列("役割", 最後)).isEqualTo("社長");
+    }
+
+    /** 責任者が互いに作り直すと、誰も入れなくなることがあるので、設定の済んだ最後の 1 人は作り直さない。 */
+    @Test
+    default void 設定の済んだ最後の責任者の仮のパスワードは_作り直せない() {
+        管理().登録する(情報(二人目, 役割.管理部門の責任者), 責任者);
+        利用者の管理 窓口 = 管理();
+        ログインID 最後 = new ログインID("sekinin");
+        操作者 二人目の操作 = new 操作者("yamada");
+
+        assertThatThrownBy(() -> 窓口.仮のパスワードを作り直す(最後, 二人目の操作)).hasMessageContaining("最後の");
+        assertThatThrownBy(() -> 窓口.仮のパスワードを作り直す(最後, 責任者)).hasMessageContaining("自分の");
+    }
+
+    @Test
     default void 二人の責任者が同時に互いを無効にしても_一人は残る() throws InterruptedException {
         管理().登録する(情報(二人目, 役割.管理部門の責任者), 責任者);
+        設定().決める(二人目, "correct-horse-battery");
         List<Callable<Boolean>> 互いに = List.of(
                 () -> 無効にできた(二人目, "sekinin"),
                 () -> 無効にできた(new ログインID("sekinin"), "yamada"));

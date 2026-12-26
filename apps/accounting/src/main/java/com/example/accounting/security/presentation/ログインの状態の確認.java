@@ -35,7 +35,7 @@ public class ログインの状態の確認 implements HandlerInterceptor {
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler)
             throws IOException {
-        if (!(handler instanceof HandlerMethod 入口) || ログインの前後の画面(入口)) {
+        if (!(handler instanceof HandlerMethod 入口) || ログイン画面.class.equals(入口.getBeanType())) {
             return true;
         }
         Optional<利用者> 今 = Optional.ofNullable(request.getUserPrincipal()).map(Principal::getName)
@@ -44,15 +44,13 @@ public class ログインの状態の確認 implements HandlerInterceptor {
             切った後の応答(request, response);
             return false;
         }
-        if (今.filter(利用者 -> !利用者.状態().初回設定済()).isPresent()) {
+        // 設定の画面でも、前のログインは切る。移さないのは、設定を促すことだけ。
+        boolean 設定の画面 = パスワード設定画面.class.equals(入口.getBeanType());
+        if (!設定の画面 && 今.filter(利用者 -> !利用者.状態().初回設定済()).isPresent()) {
             設定を促す(request, response);
             return false;
         }
         return true;
-    }
-
-    private static boolean ログインの前後の画面(HandlerMethod 入口) {
-        return ログイン画面.class.equals(入口.getBeanType()) || パスワード設定画面.class.equals(入口.getBeanType());
     }
 
     private static boolean 切る(HttpServletRequest request, 利用者 利用者) {
