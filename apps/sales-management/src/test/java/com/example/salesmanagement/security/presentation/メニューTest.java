@@ -43,6 +43,7 @@ class メニューTest {
         利用者の準備.用意する(jdbc, "menu-admin", "有効", "管理者");
         利用者の準備.用意する(jdbc, "menu-none", "有効", "経理");
         利用者の準備.用意する(jdbc, "menu-factory", "有効", "工場");
+        利用者の準備.用意する(jdbc, "menu-ec", "有効", "EC 担当");
     }
 
     static Stream<Arguments> 役割ごとのメニュー() {
@@ -51,13 +52,15 @@ class メニューTest {
         List<String> 経営 = List.of(
                 "/products", "/gift-sets", "/stock/arrivals/new", "/stock/allocations/new", "/stock/productions/new",
                 "/stock/stocktakes/new", "/stock/inventory", "/stock/expiry-alerts", "/stock/expiry-thresholds",
-                "/product-plans", "/prototypes", "/sales-responses", "/sales-dashboard");
+                "/product-plans", "/prototypes", "/sales-responses", "/ec-orders", "/ec-product-mappings",
+                "/sales-dashboard");
         List<String> 管理者 = Stream.of(店舗, 経営, List.of("/users", "/audit-logs")).flatMap(List::stream).toList();
         return Stream.of(
                 Arguments.of("menu-staff", 店舗),
                 Arguments.of("menu-factory",
                         List.of("/stock/arrivals/new", "/stock/allocations/new", "/stock/productions/new",
                         "/stock/stocktakes/new", "/stock/inventory", "/stock/expiry-alerts", "/prototypes")),
+                Arguments.of("menu-ec", List.of("/ec-orders", "/ec-product-mappings")),
                 Arguments.of("menu-management", 経営),
                 Arguments.of("menu-admin", 管理者));
     }

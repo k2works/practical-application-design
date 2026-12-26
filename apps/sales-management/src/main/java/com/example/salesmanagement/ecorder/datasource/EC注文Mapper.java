@@ -25,6 +25,10 @@ public interface EC注文Mapper {
 
     List<String> 保留の注文番号();
 
+    List<EC要約の行> 要約を探す();
+
+    List<String> 未対応の商品コード();
+
     List<EC注文の行> 注文を探す(@Param("番号") String 番号);
 
     List<EC明細の行> 明細を探す(@Param("番号") String 番号);

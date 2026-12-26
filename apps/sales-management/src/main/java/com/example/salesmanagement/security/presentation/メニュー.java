@@ -40,6 +40,8 @@ public class メニュー {
             new 画面("商品企画", "/product-plans", 操作.商品企画),
             new 画面("試作の記録", "/prototypes", 操作.試作の記録),
             new 画面("販売反応", "/sales-responses", 操作.販売反応),
+            new 画面("EC 注文", "/ec-orders", 操作.EC注文),
+            new 画面("EC 商品の対応", "/ec-product-mappings", 操作.EC注文),
             new 画面("売上", "/sales-dashboard", 操作.売上の参照),
             new 画面("利用者・権限", "/users", 操作.利用者の管理),
             new 画面("監査ログ", "/audit-logs", 操作.監査ログの参照));

@@ -1,8 +1,10 @@
 package com.example.salesmanagement.ecorder.domain;
 
 import com.example.salesmanagement.shared.商品コード;
+import java.util.Comparator;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Stream;
 import org.jmolecules.ddd.annotation.ValueObject;
 
 /** EC の商品コードから、本システムの商品コードへの対応（現在有効なもの）。 */
@@ -15,6 +17,11 @@ public record EC商品対応の一覧(Map<EC商品コード, 商品コード> �
 
     public Optional<商品コード> 商品(EC商品コード EC商品) {
         return Optional.ofNullable(対応.get(EC商品));
+    }
+
+    /** 対応の組を、EC 商品コードの順に。 */
+    public Stream<Map.Entry<EC商品コード, 商品コード>> 組() {
+        return 対応.entrySet().stream().sorted(Map.Entry.comparingByKey(Comparator.comparing(EC商品コード::値)));
     }
 
     /** 明細の商品が、すべて対応づいているか。 */

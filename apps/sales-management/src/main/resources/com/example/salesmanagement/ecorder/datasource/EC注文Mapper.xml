@@ -69,6 +69,36 @@
     FROM "EC注文データ" o WHERE o."EC注文番号" = #{番号}
   </insert>
 
+  <resultMap id="EC要約の対応" type="com.example.salesmanagement.ecorder.datasource.EC要約の行">
+    <constructor>
+      <arg column="番号" javaType="java.lang.String"/>
+      <arg column="日時" javaType="java.time.LocalDateTime"/>
+      <arg column="状態" javaType="java.lang.String"/>
+      <arg column="明細数" javaType="java.lang.Integer"/>
+    </constructor>
+  </resultMap>
+
+  <select id="要約を探す" resultMap="EC要約の対応">
+    SELECT x.番号 AS 番号, x.日時 AS 日時, x.状態 AS 状態, x.明細数 AS 明細数
+    FROM (
+      SELECT o."ID" AS id, o."EC注文番号" AS 番号, o."注文日時" AS 日時,
+             (SELECT s."状態" FROM "EC注文状態履歴データ" s WHERE s."EC注文ID" = o."ID" ORDER BY s."ID" DESC LIMIT 1) AS 状態,
+             CAST((SELECT COUNT(*) FROM "EC注文明細データ" d WHERE d."EC注文ID" = o."ID") AS INTEGER) AS 明細数
+      FROM "EC注文データ" o
+    ) x
+    ORDER BY CASE WHEN x.状態 = '保留' THEN 0 ELSE 1 END, x.id DESC
+  </select>
+
+  <!-- 対応の行は消さないので、1 行でもあれば対応づいている -->
+  <select id="未対応の商品コード" resultType="string">
+    SELECT DISTINCT d."EC商品コード"
+    FROM "EC注文明細データ" d
+    JOIN "EC注文データ" o ON o."ID" = d."EC注文ID"
+    WHERE (SELECT s."状態" FROM "EC注文状態履歴データ" s WHERE s."EC注文ID" = o."ID" ORDER BY s."ID" DESC LIMIT 1) = '保留'
+      AND NOT EXISTS (SELECT 1 FROM "EC商品対応データ" m WHERE m."EC商品コード" = d."EC商品コード")
+    ORDER BY d."EC商品コード"
+  </select>
+
   <select id="保留の注文番号" resultType="string">
     SELECT o."EC注文番号"
     FROM "EC注文データ" o

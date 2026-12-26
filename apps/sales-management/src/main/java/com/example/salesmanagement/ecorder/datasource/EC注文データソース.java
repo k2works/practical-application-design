@@ -2,8 +2,11 @@ package com.example.salesmanagement.ecorder.datasource;
 
 import com.example.salesmanagement.ecorder.domain.EC商品コード;
 import com.example.salesmanagement.ecorder.domain.EC注文;
+import com.example.salesmanagement.ecorder.domain.EC商品コードの一覧;
 import com.example.salesmanagement.ecorder.domain.EC注文の状態;
 import com.example.salesmanagement.ecorder.domain.EC注文の内容;
+import com.example.salesmanagement.ecorder.domain.EC注文の要約;
+import com.example.salesmanagement.ecorder.domain.EC注文の要約の一覧;
 import com.example.salesmanagement.ecorder.domain.EC注文リポジトリ;
 import com.example.salesmanagement.ecorder.domain.EC注文明細;
 import com.example.salesmanagement.ecorder.domain.EC注文番号;
@@ -54,6 +57,18 @@ public class EC注文データソース implements EC注文リポジトリ {
     @Override
     public Optional<EC注文> 探す(EC注文番号 番号) {
         return mapper.注文を探す(番号.値()).stream().findFirst().map(行 -> 注文にする(番号, 行));
+    }
+
+    @Override
+    public EC注文の要約の一覧 要約の一覧() {
+        return new EC注文の要約の一覧(mapper.要約を探す().stream()
+                .map(行 -> new EC注文の要約(new EC注文番号(行.番号()), 行.日時(), EC注文の状態.valueOf(行.状態()), 行.明細数()))
+                .toList());
+    }
+
+    @Override
+    public EC商品コードの一覧 未対応の商品() {
+        return new EC商品コードの一覧(mapper.未対応の商品コード().stream().map(EC商品コード::new).toList());
     }
 
     @Override
