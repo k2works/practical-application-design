@@ -2,7 +2,6 @@ package com.example.salesmanagement.ecorder.application;
 
 import com.example.salesmanagement.customer.domain.電話番号;
 import com.example.salesmanagement.ecorder.domain.EC注文;
-import com.example.salesmanagement.ecorder.domain.EC注文の状態;
 import com.example.salesmanagement.ecorder.domain.EC注文の要約の一覧;
 import com.example.salesmanagement.ecorder.domain.EC注文リポジトリ;
 import com.example.salesmanagement.ecorder.domain.EC注文番号;
@@ -40,7 +39,7 @@ public class EC顧客統合の照会 {
     @Transactional(readOnly = true)
     public 統合の一覧 一覧() {
         EC注文の要約の一覧 すべて = 注文一覧.要約の一覧();
-        return new 統合の一覧(すべて.絞る(EC注文の状態.取込済), すべて.絞る(EC注文の状態.顧客確定));
+        return new 統合の一覧(すべて.統合待ち(), すべて.統合済み());
     }
 
     /** 顧客番号の手入力で、統合する前に相手を見せる。見つからなければ、理由つきで断る。 */

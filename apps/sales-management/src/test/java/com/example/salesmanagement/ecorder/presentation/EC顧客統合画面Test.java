@@ -13,6 +13,7 @@ import com.example.salesmanagement.customer.domain.電話番号;
 import com.example.salesmanagement.customer.domain.顧客名;
 import com.example.salesmanagement.customer.domain.顧客識別;
 import com.example.salesmanagement.ecorder.application.EC商品対応の登録;
+import com.example.salesmanagement.ecorder.application.EC顧客の統合候補;
 import com.example.salesmanagement.ecorder.application.EC注文の取込;
 import com.example.salesmanagement.ecorder.domain.EC商品コード;
 import com.example.salesmanagement.ecorder.domain.EC注文の状態;
@@ -65,6 +66,9 @@ class EC顧客統合画面Test {
     private 顧客の登録 顧客登録;
 
     @Autowired
+    private EC顧客の統合候補 候補;
+
+    @Autowired
     private JdbcTemplate jdbc;
 
     @Autowired
@@ -89,6 +93,10 @@ class EC顧客統合画面Test {
 
     private EC注文の状態 状態(EC注文番号 番号) {
         return 注文.探す(番号).orElseThrow().状態();
+    }
+
+    private java.util.Optional<顧客番号> 統合先(EC注文番号 番号) {
+        return 候補.統合先(番号);
     }
 
     @Test
@@ -122,7 +130,7 @@ class EC顧客統合画面Test {
     }
 
     @Test
-    void 候補の顧客に統合すると_顧客確定になり_解除で取込済に戻る() throws Exception {
+    void 候補の顧客に統合すると_統合先が決まり_解除で外れる_状態は取込済のまま() throws Exception {
         String 電話 = 新しい電話();
         顧客番号 既存 = 顧客を登録する(電話);
         EC注文番号 番号 = 取込済の注文(電話);
@@ -130,7 +138,8 @@ class EC顧客統合画面Test {
         mockMvc.perform(post("/ec-customers/" + 番号.値() + "/match").with(csrf()).param("customer", 既存.値()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/ec-customers/" + 番号.値() + "?done=matched"));
-        assertThat(状態(番号)).isEqualTo(EC注文の状態.顧客確定);
+        assertThat(状態(番号)).isEqualTo(EC注文の状態.取込済);
+        assertThat(統合先(番号)).contains(既存);
         mockMvc.perform(get("/ec-customers/" + 番号.値()).param("done", "matched"))
                 .andExpect(content().string(Matchers.containsString("統合しました")))
                 .andExpect(content().string(Matchers.containsString("統合を解除する")));
@@ -139,6 +148,7 @@ class EC顧客統合画面Test {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/ec-customers/" + 番号.値() + "?done=unmatched"));
         assertThat(状態(番号)).isEqualTo(EC注文の状態.取込済);
+        assertThat(統合先(番号)).isEmpty();
     }
 
     @Test
@@ -149,7 +159,7 @@ class EC顧客統合画面Test {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/ec-customers/" + 番号.値() + "?done=created"));
 
-        assertThat(状態(番号)).isEqualTo(EC注文の状態.顧客確定);
+        assertThat(統合先(番号)).isPresent();
     }
 
     @Test
@@ -214,7 +224,7 @@ class EC顧客統合画面Test {
 
         mockMvc.perform(post("/ec-customers/" + 番号.値() + "/match").with(csrf()).param("customer", 既存.値()))
                 .andExpect(status().is3xxRedirection());
-        assertThat(状態(番号)).isEqualTo(EC注文の状態.顧客確定);
+        assertThat(統合先(番号)).contains(既存);
     }
 
     @Test

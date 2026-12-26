@@ -120,16 +120,11 @@ class PostgresEcOrderTest {
 
         取引で(() -> {
             注文.押さえる(番号);
-            注文.状態を記録する(番号, EC注文の状態.顧客確定);
-            return true;
-        });
-        取引で(() -> {
-            注文.押さえる(番号);
-            注文.状態を記録する(番号, EC注文の状態.取込済);
+            注文.状態を記録する(番号, EC注文の状態.キャンセル);
             return true;
         });
 
-        assertThat(取引で(() -> 注文.探す(番号).orElseThrow().状態())).isEqualTo(EC注文の状態.取込済);
+        assertThat(取引で(() -> 注文.探す(番号).orElseThrow().状態())).isEqualTo(EC注文の状態.キャンセル);
     }
 
     @Test

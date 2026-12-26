@@ -21,6 +21,16 @@ public record EC注文の要約の一覧(List<EC注文の要約> 並び) {
         return new EC注文の要約の一覧(並び.stream().filter(要約 -> 要約.状態() == 状態).toList());
     }
 
+    /** 統合待ち。取込済で、まだ顧客を結んでいない注文。 */
+    public EC注文の要約の一覧 統合待ち() {
+        return new EC注文の要約の一覧(並び.stream().filter(要約 -> 要約.状態() == EC注文の状態.取込済 && !要約.顧客を結んだ()).toList());
+    }
+
+    /** 統合済み。顧客を結んだ、キャンセル前の注文。引当・出荷の状態は問わない。 */
+    public EC注文の要約の一覧 統合済み() {
+        return new EC注文の要約の一覧(並び.stream().filter(要約 -> 要約.顧客を結んだ() && 要約.状態() != EC注文の状態.キャンセル).toList());
+    }
+
     public boolean 空か() {
         return 並び.isEmpty();
     }

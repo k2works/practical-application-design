@@ -115,6 +115,10 @@ class EC顧客の統合Test {
         return 注文.探す(番号).orElseThrow().状態();
     }
 
+    private java.util.Optional<顧客番号> 統合先(EC注文番号 番号) {
+        return 候補探し.統合先(番号);
+    }
+
     private static String メール() {
         return "m-" + UUID.randomUUID() + "@example.com";
     }
@@ -150,14 +154,15 @@ class EC顧客の統合Test {
     }
 
     @Test
-    void 統合すると_顧客確定になり_監査に個人情報が出ない() {
+    void 統合すると_統合先が決まり_状態は変わらず_監査に個人情報が出ない() {
         顧客番号 既存 = 顧客を登録する(新しい電話());
         String メール = メール();
         EC注文番号 番号 = 取込済の注文("090-1111-2222", メール, true);
 
         操作者として実行(() -> 統合.統合する(番号, 既存));
 
-        assertThat(状態(番号)).isEqualTo(EC注文の状態.顧客確定);
+        assertThat(状態(番号)).isEqualTo(EC注文の状態.取込済);
+        assertThat(統合先(番号)).contains(既存);
         List<String> 備考 = jdbc.queryForList(
                 "SELECT \"備考\" FROM \"監査ログデータ\" WHERE \"テーブル名\" = 'EC顧客名寄せデータ' AND \"レコードID\" = ?",
                 String.class, 番号.値());
@@ -187,7 +192,7 @@ class EC顧客の統合Test {
     }
 
     @Test
-    void 解除すると_取込済に戻り_別の顧客に統合し直せる() {
+    void 解除すると_統合先が外れ_別の顧客に統合し直せる() {
         顧客番号 最初 = 顧客を登録する(新しい電話());
         顧客番号 次 = 顧客を登録する(新しい電話());
         EC注文番号 番号 = 取込済の注文(新しい電話(), メール(), true);
@@ -195,9 +200,33 @@ class EC顧客の統合Test {
 
         操作者として実行(() -> 統合.解除する(番号));
         assertThat(状態(番号)).isEqualTo(EC注文の状態.取込済);
+        assertThat(統合先(番号)).isEmpty();
 
         操作者として実行(() -> 統合.統合する(番号, 次));
-        assertThat(状態(番号)).isEqualTo(EC注文の状態.顧客確定);
+        assertThat(状態(番号)).isEqualTo(EC注文の状態.取込済);
+        assertThat(統合先(番号)).contains(次);
+    }
+
+    @Test
+    void キャンセルした注文を解除しても_キャンセルのまま_取込済に戻らない() {
+        顧客番号 既存 = 顧客を登録する(新しい電話());
+        EC注文番号 番号 = 取込済の注文(新しい電話(), メール(), true);
+        操作者として実行(() -> 統合.統合する(番号, 既存));
+        操作者として実行(() -> 注文.状態を記録する(番号, EC注文の状態.キャンセル));
+
+        操作者として実行(() -> 統合.解除する(番号));
+
+        assertThat(状態(番号)).isEqualTo(EC注文の状態.キャンセル);
+        assertThat(統合先(番号)).isEmpty();
+    }
+
+    @Test
+    void 履歴に昔の顧客確定の行があっても_状態は取込済のまま() {
+        EC注文番号 番号 = 取込済の注文(新しい電話(), メール(), true);
+        jdbc.update("INSERT INTO \"EC注文状態履歴データ\" (\"EC注文ID\", \"状態\", \"作成者\", \"更新者\")"
+                + " SELECT \"ID\", '顧客確定', 'senmu', 'senmu' FROM \"EC注文データ\" WHERE \"EC注文番号\" = ?", 番号.値());
+
+        assertThat(状態(番号)).isEqualTo(EC注文の状態.取込済);
     }
 
     @Test
@@ -209,7 +238,7 @@ class EC顧客の統合Test {
     }
 
     @Test
-    void 新規の顧客として登録すると_同意に従う案内可否で顧客ができ_顧客確定になる() {
+    void 新規の顧客として登録すると_同意に従う案内可否で顧客ができ_統合先になる() {
         String 電話 = 新しい電話();
         EC注文番号 同意あり = 取込済の注文(電話, メール(), true);
         EC注文番号 同意なし = 取込済の注文(新しい電話(), メール(), false);
@@ -219,7 +248,7 @@ class EC顧客の統合Test {
 
         assertThat(顧客一覧.顧客番号で探す(作った).orElseThrow().案内()).isEqualTo(案内可否.可);
         assertThat(顧客一覧.顧客番号で探す(作った2).orElseThrow().案内()).isEqualTo(案内可否.不可);
-        assertThat(状態(同意あり)).isEqualTo(EC注文の状態.顧客確定);
+        assertThat(統合先(同意あり)).contains(作った);
     }
 
     @Test

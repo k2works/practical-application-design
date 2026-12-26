@@ -68,7 +68,7 @@ public class EC注文データソース implements EC注文リポジトリ {
     @Override
     public EC注文の要約の一覧 要約の一覧() {
         return new EC注文の要約の一覧(mapper.要約を探す().stream()
-                .map(行 -> new EC注文の要約(new EC注文番号(行.番号()), 行.日時(), EC注文の状態.valueOf(行.状態()), 行.明細数()))
+                .map(行 -> new EC注文の要約(new EC注文番号(行.番号()), 行.日時(), EC注文の状態.valueOf(行.状態()), 行.明細数(), 行.結んだ()))
                 .toList());
     }
 

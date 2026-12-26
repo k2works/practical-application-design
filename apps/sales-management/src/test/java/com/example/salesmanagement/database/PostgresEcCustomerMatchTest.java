@@ -95,7 +95,7 @@ class PostgresEcCustomerMatchTest {
 
         取引で実行(() -> 統合.統合する(番号, 顧客));
         assertThat(取引で(() -> 名寄せ.履歴(番号).現在の統合先())).contains(顧客);
-        assertThat(取引で(() -> 注文.探す(番号).orElseThrow().状態())).isEqualTo(EC注文の状態.顧客確定);
+        assertThat(取引で(() -> 注文.探す(番号).orElseThrow().状態())).isEqualTo(EC注文の状態.取込済);
 
         取引で実行(() -> 統合.解除する(番号));
         assertThat(取引で(() -> 名寄せ.履歴(番号).現在の統合先())).isEmpty();

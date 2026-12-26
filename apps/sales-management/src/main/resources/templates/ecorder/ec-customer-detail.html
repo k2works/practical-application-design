@@ -23,6 +23,7 @@
       <tbody>
         <tr><th>EC 注文番号</th><td th:text="${detail.番号().値()}"></td></tr>
         <tr><th>状態</th><td th:text="${detail.状態()}"></td></tr>
+        <tr><th>顧客の結び</th><td th:text="${detail.統合先() != null} ? '統合済み' : '未統合'"></td></tr>
         <tr><th>EC の顧客</th><td th:text="${detail.氏名()}"></td></tr>
         <tr><th>電話番号</th><td th:text="${detail.電話の伏せた表示()}"></td></tr>
       </tbody>
@@ -58,7 +59,7 @@
       </form>
     </section>
 
-    <section th:if="${detail.状態().name() == '取込済'}">
+    <section th:if="${detail.状態().name() == '取込済' and detail.統合先() == null}">
       <h2>統合の候補</h2>
       <p th:if="${#lists.isEmpty(detail.候補())}">候補はありません。新規の顧客として登録できます</p>
       <table id="candidates" th:unless="${#lists.isEmpty(detail.候補())}">

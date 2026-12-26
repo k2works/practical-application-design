@@ -66,30 +66,26 @@ class EC注文Test {
     }
 
     @Test
-    void 取込済は_顧客確定になり_統合を解除すると取込済に戻る() {
+    void 顧客を結べるのは_取込済の注文だけ_結んでも状態は変わらない() {
         EC注文 取込済 = 取り込む(対応("SKU-A", "P-001", "SKU-B", "P-002"));
-
-        EC注文 確定 = 取込済.顧客を確定する();
-
-        assertThat(確定.状態()).isEqualTo(EC注文の状態.顧客確定);
-        assertThat(確定.統合を解除する().状態()).isEqualTo(EC注文の状態.取込済);
-    }
-
-    @Test
-    void 保留の注文は_顧客を確定できない() {
         EC注文 保留 = 取り込む(対応("SKU-A", "P-001"));
+        EC注文 キャンセル済 = 取込済.キャンセルする();
 
-        assertThatThrownBy(保留::顧客を確定する)
-                .isInstanceOf(業務ルール違反.class).hasMessageContaining("顧客を確定できるのは、取込済");
+        取込済.顧客を結べるか確かめる();
+
+        assertThat(取込済.状態()).isEqualTo(EC注文の状態.取込済);
+        assertThatThrownBy(保留::顧客を結べるか確かめる)
+                .isInstanceOf(業務ルール違反.class).hasMessageContaining("顧客を結べるのは、取込済");
+        assertThatThrownBy(キャンセル済::顧客を結べるか確かめる)
+                .isInstanceOf(業務ルール違反.class).hasMessageContaining("顧客を結べるのは、取込済");
     }
 
     @Test
-    void キャンセルは_保留_取込済_顧客確定のどれからでもでき_終わりの状態になる() {
+    void キャンセルは_保留_取込済のどちらからでもでき_終わりの状態になる() {
         EC注文 取込済 = 取り込む(対応("SKU-A", "P-001", "SKU-B", "P-002"));
 
         assertThat(取り込む(対応("SKU-A", "P-001")).キャンセルする().状態()).isEqualTo(EC注文の状態.キャンセル);
         assertThat(取込済.キャンセルする().状態()).isEqualTo(EC注文の状態.キャンセル);
-        assertThat(取込済.顧客を確定する().キャンセルする().状態()).isEqualTo(EC注文の状態.キャンセル);
         EC注文 キャンセル済 = 取込済.キャンセルする();
         assertThatThrownBy(キャンセル済::キャンセルする)
                 .isInstanceOf(業務ルール違反.class).hasMessageContaining("キャンセルできるのは");
