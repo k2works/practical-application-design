@@ -14,7 +14,7 @@ sources:
   - id: domain-model
     resource: /design/domain-model.md
     title: "ドメインモデル設計"
-generated: { by: claude-code/2.1.352, at: 2026-12-26T12:34:39Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-26T12:38:38Z }
 ---
 
 # Bolt 11 ステップ計画 - 生産指示の残り
@@ -62,8 +62,8 @@ generated: { by: claude-code/2.1.352, at: 2026-12-26T12:34:39Z }
 | :--- | :--- |
 | `./gradlew check`、`e2eTest` | 全テスト 958 件、E2E 12 件が成功 |
 | SonarQube | Quality Gate 合格。カバレッジ 99.2%、重複 0%、指摘 0 |
-| CI | push の後に記録する |
-| デモ環境 | 配備の後に記録する |
+| CI | 5 ジョブと文書サイトの公開がすべて成功 |
+| デモ環境 | 生産指示の画面で、使用金型、前工程、設備の絞り込みが出ることを確認した。変更の印はテストで確認した。データは変えていない |
 
 ## AI の仮定
 
