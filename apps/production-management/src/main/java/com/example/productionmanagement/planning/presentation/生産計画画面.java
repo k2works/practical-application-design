@@ -1,5 +1,8 @@
 package com.example.productionmanagement.planning.presentation;
 
+import java.util.Comparator;
+import com.example.productionmanagement.planning.domain.生産ロット;
+import com.example.productionmanagement.planning.application.版の中身;
 import com.example.productionmanagement.planning.application.ロットの予定の登録;
 import com.example.productionmanagement.planning.application.予定の選択肢;
 import com.example.productionmanagement.planning.application.予定の選択肢の照会;
@@ -77,6 +80,37 @@ public class 生産計画画面 {
             return 断る(画面を作る(週, UnaryOperator.identity()), 違反);
         }
         return new ModelAndView(計画の一覧 + 週.開始日());
+    }
+
+    @GetMapping("/production-plans/{week}/versions/{number}")
+    ModelAndView 版を表示する(@PathVariable String week, @PathVariable int number) {
+        対象週 週 = パスの週(week);
+        版の中身 中身 = 照会.版の中身(週, number).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        予定の選択肢 選択肢 = 選択肢の照会.選択肢();
+        return new ModelAndView("planning/plan-version")
+                .addObject("week", 週.開始日())
+                .addObject("version", 版の表示.作る(中身.版()))
+                .addObject("rows", 版の行にする(中身, 選択肢));
+    }
+
+    /** 設備、予定日、段取順の順に並べる。 */
+    private static List<版の行の表示> 版の行にする(版の中身 中身, 予定の選択肢 選択肢) {
+        return 中身.版().行().値().stream().map(行 -> {
+            生産ロット ロット = 中身.ロット().値().stream()
+                    .filter(一つ -> 一つ.番号().equals(行.ロット番号())).findFirst().orElseThrow();
+            return new 版の行の表示(行.予定().設備().値(), 行.予定().予定日().toString(), 行.予定().段取順(),
+                    行.ロット番号().値(), 選択肢.製品().選ぶ(ロット.製品コード()).内容().名称().値(),
+                    工程名(ロット, 行.工順(), 選択肢), 行.数量());
+        }).sorted(Comparator.comparing(版の行の表示::machine)
+                .thenComparing(版の行の表示::date)
+                .thenComparingInt(版の行の表示::order)).toList();
+    }
+
+    private static String 工程名(生産ロット ロット, int 工順, 予定の選択肢 選択肢) {
+        return ロット.工程().値().stream()
+                .filter(一工程 -> 一工程.工順() == 工順)
+                .map(一工程 -> 選択肢.工程().名称(一工程.工程コード()))
+                .findFirst().orElseThrow();
     }
 
     private ModelAndView 画面を作る(対象週 週, UnaryOperator<ロットの予定の表示> 直し方) {

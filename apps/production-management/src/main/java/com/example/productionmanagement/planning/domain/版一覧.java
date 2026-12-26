@@ -18,6 +18,10 @@ public record 版一覧(List<計画の版> 値) {
                 && !値.getLast().行().含まない(ロット, 工順);
     }
 
+    public Optional<計画の版> 版(int 番号) {
+        return 値.stream().filter(一つ -> 一つ.番号().番号() == 番号).findFirst();
+    }
+
     public Optional<計画の版> 最新() {
         return 値.isEmpty() ? Optional.empty() : Optional.of(値.getLast());
     }

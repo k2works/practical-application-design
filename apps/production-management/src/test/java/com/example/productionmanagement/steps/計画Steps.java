@@ -62,7 +62,7 @@ public class 計画Steps {
 
     @ならば("対象週の計画の版が残り、ロットは「{}」である")
     public void 版が残り_ロットの状態が変わる(String 状態) {
-        assertThat(応答.body()).containsPattern("<td>第 \\d+ 版</td>");
+        assertThat(応答.body()).containsPattern("第 \\d+ 版</a></td>");
         assertThat(ロットの欄(応答.body())).contains(状態);
     }
 

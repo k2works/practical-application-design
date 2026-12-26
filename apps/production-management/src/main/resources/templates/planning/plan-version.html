@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>確定した版 - C 社 生産管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <header>
+    <a th:href="@{/}">ホーム</a>
+    <form th:action="@{/logout}" method="post">
+      <button type="submit">ログアウト</button>
+    </form>
+  </header>
+  <main>
+    <h1 th:text="|対象週 ${week} の第 ${version.number} 版|"></h1>
+    <p th:text="|${version.confirmedAt} に ${version.confirmedBy} が確定しました。確定した時点の内容です。|"></p>
+    <p><a th:href="@{/production-plans/{week}(week=${week})}">この週の生産計画に戻る</a></p>
+    <div class="wide">
+      <table aria-label="版の内容">
+        <thead>
+          <tr>
+            <th scope="col">設備</th>
+            <th scope="col">予定日</th>
+            <th scope="col">段取順</th>
+            <th scope="col">ロット</th>
+            <th scope="col">製品</th>
+            <th scope="col">工程</th>
+            <th scope="col">数量（個）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="row : ${rows}">
+            <td th:text="${row.machine}"></td>
+            <td th:text="${row.date}"></td>
+            <td th:text="${row.order}"></td>
+            <td th:text="${row.lot}"></td>
+            <td th:text="${row.product}"></td>
+            <td th:text="${row.step}"></td>
+            <td th:text="${row.quantity}"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</body>
+</html>

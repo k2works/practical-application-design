@@ -211,7 +211,7 @@ class 生産計画Test {
         assertThat(版の行()).containsExactly("1 " + ロット + " 100 " + 月曜.plusDays(5) + " " + 目印 + "-PRESS 1 admin",
                 "1 " + ロット + " 100 " + 月曜.plusDays(6) + " " + 目印 + "-ASM 1 admin");
         String 本文 = mvc.perform(get(画面).flashAttrs(結果.getFlashMap())).andReturn().getResponse().getContentAsString();
-        assertThat(本文).contains("第 1 版を確定しました", "<td>第 1 版</td>", "<td>admin</td>");
+        assertThat(本文).contains("第 1 版を確定しました", "第 1 版</a></td>", "<td>admin</td>");
         assertThat(欄を切り出す(本文, ロット)).contains("指示済").doesNotContain("<input", "<select");
         予定する(ロット, 3, 0, 1, 2).andExpect(status().isUnprocessableContent()).andExpect(content().string(
                 containsString("確定した計画に載ったロットの予定は、変えられません")));
@@ -420,6 +420,23 @@ class 生産計画Test {
         jdbcTemplate.update("""
                 INSERT INTO "工程表" ("品目コード", "工順", "工程コード", "金型コード", "作成者", "更新者")
                 VALUES (?, 1, 'PRESS', ?, 'test', 'test')""", "P-" + 目印, "D-" + 目印);
+    }
+
+    @Test
+    void 過去の版は_後で予定を変えても_確定した時点の内容を示す() throws Exception {
+        予定する(ロット, 1, 0, 1, 2);
+        確定する();
+        String 版の画面 = "/production-plans/" + 月曜 + "/versions/1";
+
+        mvc.perform(get("/production-plans/" + 月曜))
+                .andExpect(content().string(containsString("href=\"" + 版の画面 + "\"")));
+        jdbcTemplate.update("""
+                UPDATE "作業指示明細データ" SET "予定日" = "予定日" + 14 WHERE "作業指示番号" = ?""", ロット);
+
+        mvc.perform(get(版の画面)).andExpect(status().isOk())
+                .andExpect(content().string(allOf(containsString(ロット), containsString(月曜.toString()),
+                        containsString(月曜.plusDays(1).toString()), containsString(目印 + "-PRESS"))));
+        mvc.perform(get("/production-plans/" + 月曜 + "/versions/9")).andExpect(status().isNotFound());
     }
 
     private ResultActions 予定する(String 番号, int バージョン, int プレス, int 組付, int 仕上) throws Exception {

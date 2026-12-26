@@ -1,5 +1,7 @@
 package com.example.productionmanagement.planning.application;
 
+import java.util.Optional;
+import com.example.productionmanagement.planning.domain.計画行;
 import com.example.productionmanagement.planning.domain.ロット一覧;
 import com.example.productionmanagement.planning.domain.出荷期限一覧;
 import com.example.productionmanagement.planning.domain.対象週;
@@ -42,6 +44,17 @@ public class 生産計画の照会 {
     @Transactional(readOnly = true)
     public 出荷期限一覧 出荷期限() {
         return ロットの保管庫.未完成ロットの出荷期限();
+    }
+
+    /** 版の行は確定した時点の写し。製品と工程は、後から変わらないのでロットから引く。 */
+    @Transactional(readOnly = true)
+    public Optional<版の中身> 版の中身(対象週 週, int 番号) {
+        return 計画の保管庫.すべての版(週).版(番号)
+                .map(版 -> new 版の中身(版, new ロット一覧(版.行().値().stream()
+                        .map(計画行::ロット番号)
+                        .distinct()
+                        .map(ロット番号 -> ロットの保管庫.読む(ロット番号).orElseThrow())
+                        .toList())));
     }
 
     @Transactional(readOnly = true)
