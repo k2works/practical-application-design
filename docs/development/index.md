@@ -33,6 +33,7 @@
 * [Bolt 24 ステップ計画](bolt_24_plan.md) - 週内の計画変更の差分
 * [Bolt 27 ステップ計画](bolt_27_plan.md) - 遅れが影響する受注
 * [Bolt 28 ステップ計画](bolt_28_plan.md) - 棚卸
+* [Bolt 29 ステップ計画](bolt_29_plan.md) - 在庫と段取時間の推移
 
 ## 補足
 

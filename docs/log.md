@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-27
+* **Creation**: [Bolt 29 ステップ計画](/development/bolt_29_plan.md) を作成した（claude-code/2.1.352）
 * **Creation**: [Bolt 28 ステップ計画](/development/bolt_28_plan.md) を作成した（claude-code/2.1.352）
 * **Creation**: [Bolt 27 ステップ計画](/development/bolt_27_plan.md) を作成した（claude-code/2.1.352）
 * **Creation**: [Bolt 24 ステップ計画](/development/bolt_24_plan.md) を作成した（claude-code/2.1.352）

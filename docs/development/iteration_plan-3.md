@@ -11,7 +11,7 @@ sources:
   - id: user-story
     resource: /requirements/user_story.md
     title: "ユーザーストーリー"
-generated: { by: claude-code/2.1.352, at: 2026-12-26T20:42:08Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-26T20:56:57Z }
 ---
 
 # IT3 Bolt 計画 - 出荷から進捗まで
@@ -57,7 +57,7 @@ Must を先に作り、Should は削る順（リリース計画 第 6 節）の�
 | 8 | [24](bolt_24_plan.md) | 週内の計画変更の差分 | US-19 | Should | 1 |
 | 9 | [27](bolt_27_plan.md) | 遅れが影響する受注 | US-33 | Should | 1 |
 | 10 | [28](bolt_28_plan.md) | 棚卸 | US-28 | Should | 2 |
-| 11 | 29 | 在庫と段取時間の推移 | US-35 | Should | 2 |
+| 11 | [29](bolt_29_plan.md) | 在庫と段取時間の推移 | US-35 | Should | 2 |
 
 本番環境（Bolt 20）は費用と本番の操作を伴うので、この計画の自動の対象から外し、始める前に確かめます。
 

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.productionmanagement.metrics.datasource.推移Mapper">
+
+  <!-- 月末の未引当数は、翌月の初日より前の受払の合計。 -->
+  <select id="月末の在庫" resultType="com.example.productionmanagement.metrics.domain.推移の点">
+    SELECT i."品名" AS "名前", CAST(m."月" AS DATE) AS "月", SUM(u."在庫増減数" - u."引当増減数") AS "値"
+    FROM generate_series(CAST(#{最初} AS DATE), CAST(#{次} AS DATE) - INTERVAL '1 month', INTERVAL '1 month') AS m("月")
+    JOIN "在庫受払データ" u ON u."受払日時" &lt; m."月" + INTERVAL '1 month'
+    JOIN "在庫情報" z ON z."ID" = u."在庫ID"
+    JOIN "品目マスタ" i ON i."品目コード" = z."品目コード"
+    GROUP BY i."品目コード", i."品名", m."月"
+    ORDER BY i."品目コード", m."月"
+  </select>
+
+  <!-- 月が空の行は、期間の全体の平均。 -->
+  <select id="段取時間" resultType="com.example.productionmanagement.metrics.domain.推移の点">
+    SELECT CONCAT(COALESCE(e."設備名", '（設備なし）'), ' / ', i."品名") AS "名前",
+           CAST(DATE_TRUNC('month', r."発生日時") AS DATE) AS "月",
+           ROUND(AVG(r."段取時間"), 1) AS "値"
+    FROM "現行工程実績" r
+    JOIN "作業指示明細データ" d ON d."作業指示番号" = r."作業指示番号" AND d."工順" = r."工順"
+    JOIN "作業指示データ" l ON l."作業指示番号" = d."作業指示番号"
+    JOIN "品目マスタ" i ON i."品目コード" = l."品目コード"
+    LEFT JOIN "設備マスタ" e ON e."設備コード" = d."設備コード"
+    WHERE r."実績区分" = '完了' AND r."段取時間" IS NOT NULL
+      AND r."発生日時" &gt;= #{最初} AND r."発生日時" &lt; #{次}
+    GROUP BY GROUPING SETS (
+      (e."設備コード", e."設備名", i."品目コード", i."品名", DATE_TRUNC('month', r."発生日時")),
+      (e."設備コード", e."設備名", i."品目コード", i."品名"))
+    ORDER BY e."設備コード", i."品目コード", "月"
+  </select>
+</mapper>

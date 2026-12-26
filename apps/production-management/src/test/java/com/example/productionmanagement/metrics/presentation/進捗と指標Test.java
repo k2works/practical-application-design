@@ -8,6 +8,7 @@ import com.example.productionmanagement.database.ProductionDatabase;
 import com.example.productionmanagement.database.出荷待ちの用意;
 import com.example.productionmanagement.database.確定したロットの用意;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -102,6 +103,16 @@ class 進捗と指標Test {
         assertThat(文字だけ(画面("/progress/lots/" + ロット))).contains("不足数: 10 個", "OD-A-" + 目印 + "-1",
                 "2039-11-29 なし", "2039-01-30 納期リスク", "2 製品部品組付");
         mvc.perform(get("/progress/lots/none")).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void 指標は_月末の在庫の推移と_段取時間の平均を出す() throws Exception {
+        確定したロットの用意.三つの工程のロット(jdbcTemplate, 目印, LocalDate.of(2039, 2, 7));
+        完了(1, 90);
+        String 今月 = YearMonth.now().toString();
+
+        assertThat(文字だけ(画面("/indicators"))).contains("製品在庫の推移", "段取時間の推移", 今月, 目印);
+        assertThat(画面("/indicators?date=2001-01-15")).contains("この期間の段取時間の記録は、ありません");
     }
 
     private void 受注を対応させる(LocalDate 納期, String 区別) {

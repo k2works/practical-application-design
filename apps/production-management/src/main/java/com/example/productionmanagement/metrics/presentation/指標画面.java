@@ -1,5 +1,8 @@
 package com.example.productionmanagement.metrics.presentation;
 
+import com.example.productionmanagement.metrics.application.推移の照会;
+import com.example.productionmanagement.metrics.application.在庫と段取の推移;
+import java.time.YearMonth;
 import com.example.productionmanagement.metrics.application.納期遵守の照会;
 import com.example.productionmanagement.metrics.domain.指標の期間;
 import com.example.productionmanagement.metrics.domain.納品した明細一覧;
@@ -12,15 +15,17 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.servlet.ModelAndView;
 
-/** 指標ダッシュボード（S-14）の納期遵守率。 */
+/** 指標ダッシュボード（S-14）。納期遵守率と、在庫と段取時間の推移。 */
 @Controller
 public class 指標画面 {
 
     private final 納期遵守の照会 照会;
+    private final 推移の照会 推移;
     private final Clock 時計;
 
-    public 指標画面(納期遵守の照会 照会, Clock 時計) {
+    public 指標画面(納期遵守の照会 照会, 推移の照会 推移, Clock 時計) {
         this.照会 = 照会;
+        this.推移 = 推移;
         this.時計 = 時計;
     }
 
@@ -39,7 +44,11 @@ public class 指標画面 {
     }
 
     private ModelAndView 画面(指標の入力 入力, 指標の期間 期間, 納品した明細一覧 明細) {
+        在庫と段取の推移 月ごと = 推移.推移(期間.終了());
         return new ModelAndView("metrics/indicators")
+                .addObject("months", 月ごと.月().値().stream().map(YearMonth::from).toList())
+                .addObject("stocks", 月ごと.在庫().値())
+                .addObject("setups", 月ごと.段取().値())
                 .addObject("input", 入力)
                 .addObject("start", 期間.開始().toString())
                 .addObject("end", 期間.終了().toString())

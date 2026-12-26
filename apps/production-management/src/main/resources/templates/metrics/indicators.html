@@ -59,6 +59,39 @@
         </tr>
       </tbody>
     </table>
+    <h2 id="stock-trend">製品在庫の推移</h2>
+    <p>月末の未引当数（個）。今月は、いまの数です。在庫の多い製品から並べます。</p>
+    <p th:if="${stocks.isEmpty()}">この期間の在庫は、ありません。</p>
+    <div class="wide">
+      <table th:unless="${stocks.isEmpty()}" aria-labelledby="stock-trend">
+        <thead>
+          <tr><th scope="col">製品</th><th scope="col" th:each="month : ${months}" th:text="${month}"></th></tr>
+        </thead>
+        <tbody>
+          <tr th:each="row : ${stocks}">
+            <td th:text="${row.名前()}"></td>
+            <td th:each="value : ${row.月の値().値()}" th:text="${value.値()} ?: '-'"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <h2 id="setup-trend">段取時間の推移</h2>
+    <p>設備と製品ごとの、1 回あたりの段取時間の平均（分）。段取の長い順に並べます。</p>
+    <p th:if="${setups.isEmpty()}">この期間の段取時間の記録は、ありません。</p>
+    <div class="wide">
+      <table th:unless="${setups.isEmpty()}" aria-labelledby="setup-trend">
+        <thead>
+          <tr><th scope="col">設備 / 製品</th><th scope="col">6 か月の平均</th>
+              <th scope="col" th:each="month : ${months}" th:text="${month}"></th></tr>
+        </thead>
+        <tbody>
+          <tr th:each="row : ${setups}">
+            <td th:text="${row.名前()}"></td><td th:text="${row.まとめた値()}"></td>
+            <td th:each="value : ${row.月の値().値()}" th:text="${value.値()} ?: '-'"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </main>
 </body>
 </html>
