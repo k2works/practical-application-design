@@ -56,6 +56,9 @@ class EC顧客の統合Test {
     private EC注文リポジトリ 注文;
 
     @Autowired
+    private EC注文のキャンセル キャンセル;
+
+    @Autowired
     private 顧客の登録 顧客登録;
 
     @Autowired
@@ -226,5 +229,41 @@ class EC顧客の統合Test {
         assertThatThrownBy(() -> 操作者として(() -> 統合.新規の顧客として登録する(番号)))
                 .isInstanceOf(業務ルール違反.class).hasMessageContaining("電話番号");
         assertThat(状態(番号)).isEqualTo(EC注文の状態.取込済);
+    }
+
+    @Test
+    void 解除と新規登録も_監査に残り_個人情報は出ない() {
+        顧客番号 既存 = 顧客を登録する(新しい電話());
+        String メール = メール();
+        EC注文番号 解除する注文 = 取込済の注文("090-3333-4444", メール, true);
+        操作者として実行(() -> 統合.統合する(解除する注文, 既存));
+        操作者として実行(() -> 統合.解除する(解除する注文));
+        EC注文番号 新規にする注文 = 取込済の注文("090-5555-6666", メール, true);
+        操作者として実行(() -> 統合.新規の顧客として登録する(新規にする注文));
+
+        List<String> 解除 = jdbc.queryForList("SELECT \"備考\" FROM \"監査ログデータ\" WHERE \"テーブル名\" = 'EC顧客名寄せデータ'"
+                + " AND \"レコードID\" = ? AND \"操作\" = '取消'", String.class, 解除する注文.値());
+        List<String> 新規 = jdbc.queryForList("SELECT \"備考\" FROM \"監査ログデータ\" WHERE \"テーブル名\" = 'EC顧客名寄せデータ'"
+                + " AND \"レコードID\" = ? AND \"操作\" = '更新'", String.class, 新規にする注文.値());
+        assertThat(解除).hasSize(1);
+        assertThat(新規).hasSize(1);
+        assertThat(解除.get(0) + 新規.get(0)).doesNotContain(氏名, メール, "09033334444", "090-3333-4444",
+                "09055556666", "090-5555-6666", "東京都");
+    }
+
+    @Test
+    void キャンセルした注文は_対応表の登録で取込済に戻らず_統合も新規登録もできない() {
+        String 商品 = "SKU-" + UUID.randomUUID();
+        EC注文番号 保留 = 取り込む(新しい電話(), メール(), true, 商品);
+        操作者として(() -> キャンセル.取り消す(保留));
+
+        操作者として(() -> 対応の登録.登録する(
+                new com.example.salesmanagement.ecorder.domain.EC商品コード(商品),
+                new com.example.salesmanagement.shared.商品コード("PD000001")));
+
+        assertThat(状態(保留)).isEqualTo(EC注文の状態.キャンセル);
+        顧客番号 既存 = 顧客を登録する(新しい電話());
+        assertThatThrownBy(() -> 操作者として実行(() -> 統合.統合する(保留, 既存))).isInstanceOf(業務ルール違反.class);
+        assertThatThrownBy(() -> 操作者として(() -> 統合.新規の顧客として登録する(保留))).isInstanceOf(業務ルール違反.class);
     }
 }

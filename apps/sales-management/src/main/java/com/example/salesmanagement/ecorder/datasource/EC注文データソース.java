@@ -33,6 +33,11 @@ public class EC注文データソース implements EC注文リポジトリ {
     }
 
     @Override
+    public void 対応表との整合を押さえる() {
+        mapper.押さえる(排他の空間.EC注文.値(), "EC商品対応表");
+    }
+
+    @Override
     public void 押さえる(EC注文番号 番号) {
         mapper.押さえる(排他の空間.EC注文.値(), 番号.値());
     }

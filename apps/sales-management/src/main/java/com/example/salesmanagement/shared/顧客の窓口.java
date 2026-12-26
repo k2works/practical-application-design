@@ -1,6 +1,7 @@
 package com.example.salesmanagement.shared;
 
 import java.util.Optional;
+import java.util.stream.Stream;
 import org.jmolecules.ddd.annotation.Service;
 
 /**
@@ -12,6 +13,9 @@ public interface 顧客の窓口 {
 
     /** その番号の顧客が、いるか。 */
     boolean 実在する(顧客番号 顧客);
+
+    /** 電話番号が同じ顧客の番号。重複の候補を探すのに使う。 */
+    Stream<顧客番号> 電話で探す(String 電話番号);
 
     /** 画面に出す見え方。電話番号は一部を伏せる。顧客がいなければ空。 */
     Optional<顧客の表示> 表示(顧客番号 顧客);
