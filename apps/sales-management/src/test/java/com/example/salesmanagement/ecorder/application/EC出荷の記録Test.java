@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -25,7 +26,9 @@ import com.example.salesmanagement.ecorder.domain.EC顧客;
 import com.example.salesmanagement.ecorder.domain.配送番号;
 import com.example.salesmanagement.shared.商品コード;
 import com.example.salesmanagement.shared.業務ルール違反;
+import com.example.salesmanagement.shared.EC売上の行の一覧;
 import com.example.salesmanagement.shared.在庫の引当の窓口;
+import com.example.salesmanagement.shared.売上の計上の窓口;
 import com.example.salesmanagement.shared.引当番号の一覧;
 import com.example.salesmanagement.shared.必要な商品の一覧;
 import com.example.salesmanagement.shared.顧客番号;
@@ -90,6 +93,9 @@ class EC出荷の記録Test {
 
     @MockitoBean
     private 在庫の引当の窓口 窓口;
+
+    @MockitoBean
+    private 売上の計上の窓口 売上;
 
     private <T> T 操作者として(Supplier<T> 処理) {
         SecurityContextHolder.getContext().setAuthentication(
@@ -157,6 +163,7 @@ class EC出荷の記録Test {
 
         assertThat(状態(番号)).isEqualTo(EC注文の状態.出荷済);
         verify(窓口).出庫する("AL-1");
+        verify(売上).出荷から計上する(eq(番号.値()), any(java.time.LocalDate.class), any(EC売上の行の一覧.class));
         var 記録 = 出荷一覧.探す(番号).orElseThrow();
         assertThat(記録.配送番号().値()).isEqualTo("TRK-001");
         assertThat(記録.配送方法()).isNotNull();

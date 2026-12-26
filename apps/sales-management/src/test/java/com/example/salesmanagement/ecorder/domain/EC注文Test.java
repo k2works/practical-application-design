@@ -13,6 +13,21 @@ import org.junit.jupiter.api.Test;
 /** EC 注文の取込（取込済・保留）と、状態の遷移。 */
 class EC注文Test {
 
+    @Test
+    void 出荷指示済の注文は_自社の商品に直した売上の行を返し_それ以外は断る() {
+        EC商品対応の一覧 対応 = 対応("SKU-A", "P-001", "SKU-B", "P-002");
+        EC注文 出荷指示済 = 取り込む(対応).引き当てる().出荷を指示する();
+
+        var 行 = 出荷指示済.売上の行(対応).行().toList();
+
+        assertThat(行).hasSize(2);
+        assertThat(行.get(0).商品().値()).isEqualTo("P-001");
+        assertThat(行.get(0).金額().円()).isEqualTo(1000);
+        assertThat(行.get(1).数量()).isEqualTo(1);
+        EC注文 取込済 = 取り込む(対応);
+        assertThatThrownBy(() -> 取込済.売上の行(対応)).isInstanceOf(業務ルール違反.class).hasMessageContaining("出荷指示済");
+    }
+
     private static final LocalDateTime 日時 = LocalDateTime.of(2030, 4, 1, 10, 0);
     private static final EC顧客 顧客 = EC顧客.作る("山田 太郎", "taro@example.com", "09012345678", true);
 

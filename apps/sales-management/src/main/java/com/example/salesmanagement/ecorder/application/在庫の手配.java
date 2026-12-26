@@ -5,6 +5,7 @@ import com.example.salesmanagement.ecorder.domain.EC引当の行の一覧;
 import com.example.salesmanagement.ecorder.domain.EC引当リポジトリ;
 import com.example.salesmanagement.ecorder.domain.EC注文;
 import com.example.salesmanagement.ecorder.domain.EC注文番号;
+import com.example.salesmanagement.shared.EC売上の行の一覧;
 import com.example.salesmanagement.shared.在庫の引当の窓口;
 import com.example.salesmanagement.shared.引当番号の一覧;
 import com.example.salesmanagement.shared.必要な商品;
@@ -35,6 +36,11 @@ public class 在庫の手配 {
     /** 出荷の行を求める。出荷指示済の注文だけ。 */
     public EC引当の行の一覧 出荷の行(EC注文 注文) {
         return 注文.出荷の行(対応.現在の対応());
+    }
+
+    /** 売上の行を求める。出荷指示済の注文だけ。 */
+    public EC売上の行の一覧 売上の行(EC注文 注文) {
+        return 注文.売上の行(対応.現在の対応());
     }
 
     /** 持っている引当を、すべて出庫済にする（出荷を記録するとき）。 */

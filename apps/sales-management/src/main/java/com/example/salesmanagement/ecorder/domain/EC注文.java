@@ -1,8 +1,12 @@
 package com.example.salesmanagement.ecorder.domain;
 
+import com.example.salesmanagement.shared.EC売上の行;
+import com.example.salesmanagement.shared.EC売上の行の一覧;
 import com.example.salesmanagement.shared.商品コード;
 import com.example.salesmanagement.shared.業務ルール違反;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import org.jmolecules.ddd.annotation.AggregateRoot;
 import org.jmolecules.ddd.annotation.Identity;
@@ -69,6 +73,17 @@ public record EC注文(@Identity EC注文番号 番号, EC注文の内容 内容
             throw new 業務ルール違反("出荷を記録できるのは、出荷指示済の注文だけです（いまは「" + 状態 + "」）");
         }
         return 行の一覧(対応);
+    }
+
+    /** 売上の行を求める。EC 商品を自社の商品に直し、金額は明細の金額（行合計）のまま。出荷指示済の注文だけ。 */
+    public EC売上の行の一覧 売上の行(EC商品対応の一覧 対応) {
+        if (状態 != EC注文の状態.出荷指示済) {
+            throw new 業務ルール違反("売上を計上できるのは、出荷指示済の注文だけです（いまは「" + 状態 + "」）");
+        }
+        List<EC売上の行> 売上の行 = new ArrayList<>();
+        内容.明細().明細().forEach(行 -> 売上の行.add(new EC売上の行(
+                対応.商品(行.商品()).orElseThrow(() -> new 業務ルール違反("対応表に無い商品があります")), 行.数量(), 行.金額())));
+        return new EC売上の行の一覧(売上の行);
     }
 
     /** 在庫が足りなかったので、引当待ちにする。 */

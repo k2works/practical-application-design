@@ -30,6 +30,7 @@ import com.example.salesmanagement.ecorder.domain.配送番号;
 import com.example.salesmanagement.shared.商品コード;
 import com.example.salesmanagement.shared.商品の温度帯の照会;
 import com.example.salesmanagement.shared.在庫の引当の窓口;
+import com.example.salesmanagement.shared.売上の計上の窓口;
 import com.example.salesmanagement.shared.引当番号の一覧;
 import com.example.salesmanagement.shared.必要な商品の一覧;
 import com.example.salesmanagement.testsupport.同時に実行する;
@@ -96,6 +97,9 @@ class PostgresEcShipmentTest {
 
     @MockitoBean
     private 在庫の引当の窓口 窓口;
+
+    @MockitoBean
+    private 売上の計上の窓口 売上;
 
     @MockitoBean
     private 商品の温度帯の照会 温度帯;

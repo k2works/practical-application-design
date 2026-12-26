@@ -6,6 +6,7 @@ import com.example.salesmanagement.ecorder.domain.EC注文リポジトリ;
 import com.example.salesmanagement.ecorder.domain.EC注文番号;
 import com.example.salesmanagement.ecorder.domain.配送方法;
 import com.example.salesmanagement.ecorder.domain.配送番号;
+import com.example.salesmanagement.shared.EC売上の行の一覧;
 import com.example.salesmanagement.shared.業務ルール違反;
 import com.example.salesmanagement.shared.監査の記録;
 import com.example.salesmanagement.shared.監査操作;
@@ -41,9 +42,10 @@ public class EC出荷の記録 {
         EC注文 注文 = 注文一覧.探す(番号).orElseThrow(() -> new 業務ルール違反("EC 注文が見つかりません"));
         EC引当の行の一覧 行 = 手配.出荷の行(注文);
         配送方法 方法 = 配送.決める(行);
+        EC売上の行の一覧 売上の行 = 手配.売上の行(注文);
         EC注文 出荷後 = 注文.出荷を記録する();
         手配.出庫する(番号);
-        配送.出荷する(番号, 方法, 配送番号);
+        配送.出荷する(番号, 方法, 配送番号, 売上の行);
         注文一覧.状態を記録する(番号, 出荷後.状態());
         監査.記録する(監査操作.更新, new 記録の対象(対象表, 番号.値()), "EC 注文の出荷を記録した");
     }
