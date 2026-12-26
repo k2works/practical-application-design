@@ -14,7 +14,7 @@ sources:
   - id: ui-design
     resource: /design/ui_design.md
     title: "UI 設計"
-generated: { by: claude-code/2.1.352, at: 2026-12-26T10:15:56Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-26T10:44:02Z }
 ---
 
 # Bolt 21 ステップ計画 - 共用端末での担当者選択
@@ -48,7 +48,7 @@ generated: { by: claude-code/2.1.352, at: 2026-12-26T10:15:56Z }
 
 - [x] 1. 担当者の並べ方、必須、既定、ログイン後の画面のテスト
 - [x] 2. 窓口、画面、デモの利用者
-- [-] 3. 検査、CI、デモ環境での確認、結果の記録
+- [x] 3. 検査、CI、デモ環境での確認、結果の記録
 
 ## 完了の判定
 
@@ -63,8 +63,8 @@ generated: { by: claude-code/2.1.352, at: 2026-12-26T10:15:56Z }
 | :--- | :--- |
 | `./gradlew check`、`e2eTest` | 全テスト 911 件、E2E 12 件がすべて成功。共用端末でログインして担当者を選ぶ E2E を足した |
 | SonarQube | カバレッジ 99.3%、重複 0%、Bug・Vulnerability・Code Smell 0、Quality Gate 合格。途中、null の可能性の指摘 1 件を直した |
-| CI | push の後に記録する |
-| デモ環境 | 配備の後に記録する |
+| CI | [51936023796](https://github.com/k2works/practical-application-design/actions/runs/51936023796) の 5 ジョブがすべて成功 |
+| デモ環境 | 配備（v44）に成功。`press-terminal` でログインすると生産指示が開き、担当者を選ばずに登録すると断られ、選んで登録すると次のロットでその人が選ばれていた。`inspection-terminal` では検査待ちの一覧が開き、検査者がボタンで出た（検査の登録までは押していない） |
 
 ## AI の仮定
 
