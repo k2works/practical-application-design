@@ -114,7 +114,7 @@ class 生産ロットの表Test {
 
     @ParameterizedTest
     @CsvSource(delimiter = ';', quoteCharacter = '`', textBlock = """
-            SELECT string_agg("工程コード", ' ' ORDER BY "工程コード") FROM "工程マスタ" ; ASM FINISH PRESS SHEET
+            SELECT string_agg("工程コード", ' ' ORDER BY "順序") FROM "工程マスタ" WHERE "作成者" = 'system' ; PRESS ASM FINISH SHEET
             SELECT "場所名" FROM "場所マスタ" WHERE "場所コード" = 'WH-PRODUCT' ; 製品倉庫
             SELECT "プレフィックス" || "採番形式" || "桁数" FROM "採番マスタ" WHERE "採番コード" = 'WORK_ORDER' ; LTDAILY3
             """)

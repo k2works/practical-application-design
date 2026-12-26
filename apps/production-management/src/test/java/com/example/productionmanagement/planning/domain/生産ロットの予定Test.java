@@ -3,11 +3,10 @@ package com.example.productionmanagement.planning.domain;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.example.productionmanagement.master.domain.工程;
+import com.example.productionmanagement.master.domain.工程と設備の用意;
 import com.example.productionmanagement.master.domain.工程コード;
 import com.example.productionmanagement.master.domain.工程一覧;
 import com.example.productionmanagement.master.domain.製品コード;
-import com.example.productionmanagement.master.domain.設備;
 import com.example.productionmanagement.master.domain.設備コード;
 import com.example.productionmanagement.master.domain.設備一覧;
 import com.example.productionmanagement.sales.domain.受注明細番号;
@@ -17,6 +16,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.function.Supplier;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -28,10 +28,10 @@ class 生産ロットの予定Test {
     private static final List<工程コード> 工程の並び =
             List.of(new 工程コード("PRESS"), new 工程コード("ASM"), new 工程コード("FINISH"));
     private static final 工程一覧 工程 = new 工程一覧(List.of(
-            new 工程(工程の並び.get(0), "プレス加工"), new 工程(工程の並び.get(1), "組付"),
-            new 工程(工程の並び.get(2), "仕上")));
+            工程と設備の用意.工程(工程の並び.get(0), "プレス加工"), 工程と設備の用意.工程(工程の並び.get(1), "組付"),
+            工程と設備の用意.工程(工程の並び.get(2), "仕上")));
     private static final 設備一覧 設備 = new 設備一覧(工程の並び.stream()
-            .map(コード -> new 設備(new 設備コード(コード.値() + "-1"), コード.値() + " 1 号機", コード)).toList());
+            .map(コード -> 工程と設備の用意.設備(コード.値() + "-1", コード)).toList());
 
     @Test
     void 三つの工程に_予定日と設備と段取順を決める() {
@@ -43,6 +43,22 @@ class 生産ロットの予定Test {
                 .containsExactly("PRESS-1", "ASM-1", "FINISH-1");
         assertThat(ロット.工程().予定がそろっている()).isTrue();
         assertThat(ロット.状態()).isEqualTo(生産ロット状態.計画);
+    }
+
+    @Test
+    void 無効な設備は_新しく割り当てられないが_割り当ててある工程では使い続けられる() {
+        生産ロット 割り当てたロット =
+                計画中のロット().予定する(1, 予定("2027-01-05", "2027-01-06", "2027-01-07"), 工程, 設備);
+        設備一覧 無効にした後 = new 設備一覧(Stream.concat(設備.値().stream().skip(1),
+                Stream.of(工程と設備の用意.無効な設備("PRESS-1", 工程の並び.getFirst()))).toList());
+
+        生産ロット 日を変えたロット = 割り当てたロット.予定する(割り当てたロット.バージョン(),
+                予定("2027-01-04", "2027-01-06", "2027-01-07"), 工程, 無効にした後);
+
+        assertThat(日を変えたロット.工程().値().getFirst().予定().予定日()).isEqualTo(火曜.minusDays(1));
+        生産ロット 新しいロット = 計画中のロット();
+        ロットの予定 予定 = 予定("2027-01-05", "", "");
+        断られる(() -> 新しいロット.予定する(1, 予定, 工程, 無効にした後), "プレス加工の設備を選び直してください");
     }
 
     @Test

@@ -1,6 +1,7 @@
 package com.example.productionmanagement.production.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.example.productionmanagement.master.domain.工程コード;
@@ -23,8 +24,8 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
-import java.util.function.Supplier;
 import java.util.stream.IntStream;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -136,12 +137,16 @@ class 工程の完了Test {
     }
 
     @Test
-    void 段取時間は_プレス加工では必ず入れ_ほかの工程では入れない() {
-        生産ロット ロット = ロット("LT-1", 生産ロット状態.指示済, 1);
-        工程実績一覧 プレスの後 = 記録(実績なし.完了する(ロット, 1, 内容(100, 0), 証("PR-1")));
+    void 段取時間は_段取のある設備では必ず入れ_ほかの設備では入れない() {
+        完了の内容 段取を入れた = 内容(100, 10);
+        完了の内容 段取を入れない = 内容(100, null);
 
-        断られる(() -> 実績なし.完了する(ロット, 1, 内容(100, null), 証("PR-2")), "段取時間を入力してください");
-        断られる(() -> プレスの後.完了する(ロット, 2, 内容(100, 10), 証("PR-2")), "段取時間は、プレス加工だけに入力できます");
+        assertThatCode(() -> 段取を入れた.段取時間を確かめる(true)).doesNotThrowAnyException();
+        assertThatCode(() -> 段取を入れない.段取時間を確かめる(false)).doesNotThrowAnyException();
+        assertThatThrownBy(() -> 段取を入れない.段取時間を確かめる(true))
+                .isInstanceOf(業務ルール違反.class).hasMessage("段取時間を入力してください");
+        assertThatThrownBy(() -> 段取を入れた.段取時間を確かめる(false))
+                .isInstanceOf(業務ルール違反.class).hasMessage("段取時間は、段取のある設備だけに入力できます");
     }
 
     @ParameterizedTest

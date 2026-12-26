@@ -120,6 +120,22 @@ class 生産計画Test {
     }
 
     @Test
+    void 無効な設備は選べないが_割り当ててあるロットでは残り_日を変えられる() throws Exception {
+        ロットを足す("LT-" + 目印 + "-2", 2);
+        予定する(ロット, 1, 0, 1, 2);
+        jdbcTemplate.update("UPDATE \"設備マスタ\" SET \"適用停止日\" = ? WHERE \"設備コード\" = ?", 月曜, 目印 + "-PRESS");
+
+        assertThat(ロットの欄(ロット)).contains("設備 " + 目印 + " PRESS（無効）");
+        assertThat(ロットの欄("LT-" + 目印 + "-2")).doesNotContain(目印 + "-PRESS");
+        予定する(ロット, 2, 1, 1, 2).andExpect(redirectedUrl(画面));
+        mvc.perform(予定の要求("LT-" + 目印 + "-2", "1", 月曜.toString(), 目印 + "-PRESS", ""))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(content().string(containsString("プレス加工の設備を選び直してください")));
+        確定する().andExpect(redirectedUrl(画面));
+        assertThat(状態(ロット)).startsWith("指示済");
+    }
+
+    @Test
     void 三つの工程の予定を保存する() throws Exception {
         MvcResult 結果 = 予定する(ロット, 1, 0, 1, 2).andExpect(redirectedUrl(画面)).andReturn();
 

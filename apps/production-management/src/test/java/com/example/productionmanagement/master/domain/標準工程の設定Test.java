@@ -14,8 +14,8 @@ class 標準工程の設定Test {
     private static final 工程コード 組付 = new 工程コード("ASM");
     private static final 金型コード 金型 = new 金型コード("D-1");
     private static final 標準工程の選択肢 選択肢 = new 標準工程の選択肢(
-            new 工程一覧(List.of(new 工程(プレス, "プレス加工"), new 工程(組付, "製品部品組付"))),
-            new 設備一覧(List.of(new 設備(new 設備コード("P-1"), "1 号機", プレス))),
+            new 工程一覧(List.of(工程と設備の用意.工程(プレス, "プレス加工"), 工程と設備の用意.工程(組付, "製品部品組付"))),
+            new 設備一覧(List.of(工程と設備の用意.設備("P-1", プレス), 工程と設備の用意.無効な設備("P-2", プレス))),
             new 金型一覧(List.of(new 金型(金型, "鍋用"))));
 
     @Test
@@ -28,6 +28,14 @@ class 標準工程の設定Test {
     @Test
     void ほかの工程の設備は_候補にできない() {
         標準工程の設定 設定 = 設定する(組付, "P-1", 段取の基準.なし);
+
+        assertThatThrownBy(() -> 設定.確かめる(製品区分.プレス加工製品, 選択肢))
+                .isInstanceOf(業務ルール違反.class).hasMessage("設備の候補を選び直してください");
+    }
+
+    @Test
+    void 無効な設備は_候補にできない() {
+        標準工程の設定 設定 = 設定する(プレス, "P-2", 段取の基準.なし);
 
         assertThatThrownBy(() -> 設定.確かめる(製品区分.プレス加工製品, 選択肢))
                 .isInstanceOf(業務ルール違反.class).hasMessage("設備の候補を選び直してください");

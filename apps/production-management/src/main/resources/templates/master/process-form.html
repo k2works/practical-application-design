@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>工程の登録と変更> - C 社 生産管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <header>
+    <a th:href="@{/}">ホーム</a>
+    <form th:action="@{/logout}" method="post">
+      <button type="submit">ログアウト</button>
+    </form>
+  </header>
+  <main class="narrow">
+    <h1 th:text="${#strings.isEmpty(code)} ? '工程の登録' : '工程の変更'"></h1>
+    <p th:if="${error}" role="alert" th:text="${error}"></p>
+    <dl th:unless="${#strings.isEmpty(code)}">
+      <dt>工程コード</dt>
+      <dd th:text="${code}"></dd>
+    </dl>
+    <form th:action="${#strings.isEmpty(code)} ? @{/masters/processes} : @{/masters/processes/{code}(code=${code})}" method="post">
+      <input type="hidden" name="version" th:value="${input.version}">
+      <label for="name">工程名</label>
+      <input id="name" name="name" th:value="${input.name}" maxlength="100" required>
+      <label for="order">順序</label>
+      <input id="order" type="text" name="order" inputmode="numeric" th:value="${input.order}" required>
+      <p>画面に並べる順番です。間に足せるように、10 ずつ空けておくと便利です。製品ごとの工程の順番は、製品の標準工程で決めます。</p>
+      <label for="place">行う場所</label>
+      <select id="place" name="place" required>
+        <option value="">選んでください</option>
+        <option th:each="place : ${places}" th:value="${place.コード().値()}"
+            th:selected="${place.コード().値() == input.place}" th:text="${place.名称()}"></option>
+      </select>
+      <button type="submit" th:text="${#strings.isEmpty(code)} ? '登録' : '変更を保存する'"></button>
+    </form>
+    <p><a th:href="@{/masters/processes}">一覧へ戻る</a></p>
+  </main>
+</body>
+</html>

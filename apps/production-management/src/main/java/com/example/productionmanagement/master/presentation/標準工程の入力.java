@@ -47,7 +47,7 @@ public record 標準工程の入力(
 
     /** 送られなかった項目は、空とみなす。 */
     static String 値(List<String> 項目, int 行) {
-        return 行 < 項目.size() ? 項目.get(行).strip() : "";
+        return 行 >= 0 && 行 < 項目.size() ? 項目.get(行).strip() : "";
     }
 
     private 工程の基準 基準(int 行, 標準工程の選択肢 選択肢) {

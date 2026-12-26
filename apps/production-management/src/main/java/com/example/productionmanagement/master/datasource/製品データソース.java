@@ -6,7 +6,7 @@ import com.example.productionmanagement.master.domain.材質;
 import com.example.productionmanagement.master.domain.標準工程;
 import com.example.productionmanagement.master.domain.製品;
 import com.example.productionmanagement.master.domain.製品の内容;
-import com.example.productionmanagement.master.domain.製品の状態;
+import com.example.productionmanagement.master.domain.利用の状態;
 import com.example.productionmanagement.master.domain.製品コード;
 import com.example.productionmanagement.master.domain.製品リポジトリ;
 import com.example.productionmanagement.master.domain.製品一覧;
@@ -81,6 +81,6 @@ public class 製品データソース implements 製品リポジトリ {
                 製品区分.valueOf(行.製品区分()),
                 new 材質(行.材質()),
                 new 価格帯(Objects.requireNonNullElse(行.価格帯(), ""))),
-                new 製品の状態(行.停止中(), 行.版()));
+                new 利用の状態(行.停止中(), 行.版()));
     }
 }

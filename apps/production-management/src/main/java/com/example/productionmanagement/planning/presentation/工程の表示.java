@@ -17,7 +17,7 @@ public record 工程の表示(String name, String date, String machine, String o
         工程の予定 予定 = 工程.予定();
         return new 工程の表示(選択肢.工程().名称(工程.工程コード()), Objects.toString(予定.予定日(), ""),
                 予定.設備() == null ? "" : 予定.設備().値(), Objects.toString(予定.段取順(), ""),
-                選択肢.設備().工程の設備(工程.工程コード()).値().stream().map(設備の表示::作る).toList());
+                選択肢.設備().割り当てられる設備(工程.工程コード(), 予定.設備()).値().stream().map(設備の表示::作る).toList());
     }
 
     工程の表示 入力を残す(予定の入力 入力, int 位置) {

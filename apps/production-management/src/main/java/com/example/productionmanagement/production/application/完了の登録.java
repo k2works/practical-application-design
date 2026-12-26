@@ -1,6 +1,5 @@
 package com.example.productionmanagement.production.application;
 
-import com.example.productionmanagement.master.domain.担当者リポジトリ;
 import com.example.productionmanagement.planning.domain.ロット番号;
 import com.example.productionmanagement.planning.domain.生産ロット;
 import com.example.productionmanagement.planning.domain.生産ロットリポジトリ;
@@ -23,14 +22,14 @@ public class 完了の登録 {
 
     private final 生産ロットリポジトリ ロットの保管庫;
     private final 工程実績リポジトリ 実績の保管庫;
-    private final 担当者リポジトリ 担当者の保管庫;
+    private final 現場の選択肢の照会 選択肢の照会;
     private final Clock 時計;
 
     public 完了の登録(生産ロットリポジトリ ロットの保管庫, 工程実績リポジトリ 実績の保管庫,
-            担当者リポジトリ 担当者の保管庫, Clock 時計) {
+            現場の選択肢の照会 選択肢の照会, Clock 時計) {
         this.ロットの保管庫 = ロットの保管庫;
         this.実績の保管庫 = 実績の保管庫;
-        this.担当者の保管庫 = 担当者の保管庫;
+        this.選択肢の照会 = 選択肢の照会;
         this.時計 = 時計;
     }
 
@@ -51,11 +50,19 @@ public class 完了の登録 {
     }
 
     private 工程実績 新しく登録する(生産ロット ロット, int 工順, 完了の内容 内容, LocalDateTime 今) {
-        担当者の保管庫.有効な担当者(今.toLocalDate()).選ぶ(内容.担当者());
+        現場の選択肢 選択肢 = 選択肢の照会.選択肢(今.toLocalDate());
+        選択肢.担当者().選ぶ(内容.担当者());
         工程実績 実績 = 実績の保管庫.完了の実績(List.of(ロット.番号())).完了する(
                 ロット, 工順, 内容, new 実績の証(実績の保管庫.実績番号を採番する(今.toLocalDate()), 今));
+        内容.段取時間を確かめる(段取のある設備で行う(ロット, 工順, 選択肢));
         実績の保管庫.登録する(実績);
         ロットの保管庫.状態を保存する(ロット.工程を終える(工順));
         return 実績;
+    }
+
+    private static boolean 段取のある設備で行う(生産ロット ロット, int 工順, 現場の選択肢 選択肢) {
+        return ロット.工程().選ぶ(工順)
+                .map(工程 -> 選択肢.設備().選ぶ(工程.予定().設備()).内容().段取あり())
+                .orElse(false);
     }
 }

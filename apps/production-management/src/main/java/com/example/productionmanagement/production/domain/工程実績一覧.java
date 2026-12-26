@@ -1,7 +1,6 @@
 package com.example.productionmanagement.production.domain;
 
 import com.example.productionmanagement.planning.domain.ロット一覧;
-import com.example.productionmanagement.planning.domain.ロット工程;
 import com.example.productionmanagement.planning.domain.ロット番号;
 import com.example.productionmanagement.planning.domain.生産ロット;
 import com.example.productionmanagement.shared.業務ルール違反;
@@ -54,9 +53,10 @@ public record 工程実績一覧(List<工程実績> 値) {
 
     /** 工程の完了を受け付ける。受け付けられないときは、理由を示して断る。 */
     public 工程実績 完了する(生産ロット ロット, int 工順, 完了の内容 内容, 実績の証 証) {
-        ロット工程 工程 = ロット.工程().選ぶ(工順).orElseThrow(() -> new 業務ルール違反("工程を選び直してください"));
+        if (ロット.工程().選ぶ(工順).isEmpty()) {
+            throw new 業務ルール違反("工程を選び直してください");
+        }
         順番どおりであることを確かめる(進み(ロット, 工順));
-        段取時間を確かめる(工程, 内容);
         加工数を確かめる(期待数量(ロット, 工順), 内容);
         return new 工程実績(証.番号(), ロット.番号(), 工順, 証.日時(), 内容);
     }
@@ -72,16 +72,6 @@ public record 工程実績一覧(List<工程実績> 値) {
         }
         if (進み == 工程の進み.前工程未完了) {
             throw new 業務ルール違反("前の工程が完了していないので、登録できません");
-        }
-    }
-
-    private static void 段取時間を確かめる(ロット工程 工程, 完了の内容 内容) {
-        boolean 記録する = 工程.工程コード().段取時間を記録する();
-        if (記録する && 内容.段取時間() == null) {
-            throw new 業務ルール違反("段取時間を入力してください");
-        }
-        if (!記録する && 内容.段取時間() != null) {
-            throw new 業務ルール違反("段取時間は、プレス加工だけに入力できます");
         }
     }
 

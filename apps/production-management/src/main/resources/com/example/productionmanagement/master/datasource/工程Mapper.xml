@@ -3,6 +3,24 @@
 <mapper namespace="com.example.productionmanagement.master.datasource.工程Mapper">
 
   <select id="すべての工程" resultType="com.example.productionmanagement.master.datasource.工程の行">
-    SELECT "工程コード", "工程名" FROM "工程マスタ" ORDER BY "工程コード"
+    SELECT "工程コード", "工程名", "順序", "場所コード", "バージョン" AS "版"
+    FROM "工程マスタ" ORDER BY "順序", "工程コード"
   </select>
+
+  <select id="工程を行う場所" resultType="com.example.productionmanagement.master.datasource.場所の行">
+    SELECT "場所コード", "場所名" FROM "場所マスタ" WHERE "場所区分" = '製造' ORDER BY "場所コード"
+  </select>
+
+  <!-- Phase 1 で扱う工程は、すべて社内で行う。 -->
+  <insert id="登録する">
+    INSERT INTO "工程マスタ" ("工程コード", "工程名", "工程区分", "順序", "場所コード", "作成者", "更新者")
+    VALUES (#{工程.コード.値}, #{工程.内容.名称}, '社内', #{工程.内容.順序}, #{工程.内容.場所.値}, #{操作者}, #{操作者})
+  </insert>
+
+  <update id="内容を変える">
+    UPDATE "工程マスタ"
+    SET "工程名" = #{内容.名称}, "順序" = #{内容.順序}, "場所コード" = #{内容.場所.値}, "バージョン" = "バージョン" + 1,
+        "更新日時" = CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo', "更新者" = #{操作者}
+    WHERE "工程コード" = #{工程コード.値} AND "バージョン" = #{版}
+  </update>
 </mapper>

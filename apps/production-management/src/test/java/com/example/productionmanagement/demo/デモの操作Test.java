@@ -109,7 +109,7 @@ class デモの操作Test {
     void 今日の生産指示に_完了を登録できる(@Autowired 生産指示の照会 照会, @Autowired 完了の登録 登録) {
         assertThat(照会.日の指示(照会.今日()).値()).hasSize(4).allSatisfy(指示 -> {
             assertThat(指示.進み()).isEqualTo(工程の進み.着手できる);
-            段取時間 段取 = Optional.of(new 段取時間(40)).filter(_ -> 指示.工程().段取時間を記録する()).orElse(null);
+            段取時間 段取 = Optional.of(new 段取時間(40)).filter(_ -> 指示.工程().金型を使う()).orElse(null);
             assertThat(登録.完了する(指示.ロット(), 指示.工順(), new 完了の内容(
                     new 加工数(指示.数量()), 段取, new 担当者コード("WK-001"), 要求()))).isNotNull();
         });

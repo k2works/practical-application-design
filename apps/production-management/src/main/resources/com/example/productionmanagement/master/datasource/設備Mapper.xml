@@ -2,8 +2,37 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.example.productionmanagement.master.datasource.設備Mapper">
 
-  <!-- 設備の停止は、登録の画面を作る Bolt 3 で扱う。 -->
   <select id="すべての設備" resultType="com.example.productionmanagement.master.datasource.設備の行">
-    SELECT "設備コード", "設備名", "工程コード" FROM "設備マスタ" ORDER BY "設備コード"
+    SELECT "設備コード", "設備名", "工程コード", "段取あり",
+           "適用停止日" IS NOT NULL AS "停止中", "バージョン" AS "版"
+    FROM "設備マスタ" ORDER BY "設備コード"
   </select>
+
+  <insert id="登録する">
+    INSERT INTO "設備マスタ" ("設備コード", "設備名", "工程コード", "段取あり", "作成者", "更新者")
+    VALUES (#{設備.コード.値}, #{設備.内容.名称}, #{設備.内容.工程.値}, #{設備.内容.段取あり}, #{操作者}, #{操作者})
+    ON CONFLICT ("設備コード") DO NOTHING
+  </insert>
+
+  <!-- 属する工程は、割り当ててあるロットの工程と食い違うので変えない。 -->
+  <update id="内容を変える">
+    UPDATE "設備マスタ"
+    SET "設備名" = #{内容.名称}, "段取あり" = #{内容.段取あり}, "バージョン" = "バージョン" + 1,
+        "更新日時" = CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo', "更新者" = #{操作者}
+    WHERE "設備コード" = #{設備コード.値} AND "バージョン" = #{版}
+  </update>
+
+  <update id="停止する">
+    UPDATE "設備マスタ"
+    SET "適用停止日" = #{停止日}, "バージョン" = "バージョン" + 1,
+        "更新日時" = CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo', "更新者" = #{操作者}
+    WHERE "設備コード" = #{設備コード.値} AND "適用停止日" IS NULL
+  </update>
+
+  <update id="再開する">
+    UPDATE "設備マスタ"
+    SET "適用停止日" = NULL, "バージョン" = "バージョン" + 1,
+        "更新日時" = CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo', "更新者" = #{操作者}
+    WHERE "設備コード" = #{設備コード.値} AND "適用停止日" IS NOT NULL
+  </update>
 </mapper>

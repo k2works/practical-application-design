@@ -137,10 +137,31 @@ class 生産指示と実績Test {
     }
 
     @Test
-    void 段取時間の欄は_プレス加工だけに出る() throws Exception {
+    void 段取時間の欄は_段取のある設備だけに出る() throws Exception {
         assertThat(画面(実績の画面(1))).contains("name=\"setup\"", "name=\"quantity\"", "担当 " + 目印, "100 個");
         登録する(1, "100", "0");
         assertThat(画面(実績の画面(2))).contains("name=\"quantity\"").doesNotContain("name=\"setup\"");
+    }
+
+    @Test
+    void 段取の有無は_工程ではなく_設備の設定で決まる() throws Exception {
+        段取の有無を変える("PRESS", false);
+        段取の有無を変える("ASM", true);
+
+        assertThat(画面(実績の画面(1))).doesNotContain("name=\"setup\"");
+        登録する(1, "100", "30").andExpect(status().isUnprocessableContent())
+                .andExpect(content().string(containsString("段取時間は、段取のある設備だけに入力できます")));
+        登録する(1, "100", null);
+        assertThat(画面(実績の画面(2))).contains("name=\"setup\"");
+        登録する(2, "100", "15");
+        assertThat(実績()).containsExactly("1 1 完了 100 WK-" + 目印 + " admin", "2 1 完了 100 15 WK-" + 目印 + " admin");
+    }
+
+    private void 段取の有無を変える(String 工程, boolean あり) {
+        assertThat(jdbcTemplate.update("""
+                UPDATE "設備マスタ" SET "段取あり" = ? WHERE "設備コード" =
+                (SELECT "設備コード" FROM "作業指示明細データ" WHERE "作業指示番号" = ? AND "工程コード" = ?)""",
+                あり, ロット, 工程)).isEqualTo(1);
     }
 
     @Test

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>設備の変更> - C 社 生産管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <header>
+    <a th:href="@{/}">ホーム</a>
+    <form th:action="@{/logout}" method="post">
+      <button type="submit">ログアウト</button>
+    </form>
+  </header>
+  <main class="narrow">
+    <h1>設備の変更</h1>
+    <p th:if="${error}" role="alert" th:text="${error}"></p>
+    <dl>
+      <dt>設備コード</dt>
+      <dd th:text="${machine.code}"></dd>
+      <dt>工程</dt>
+      <dd th:text="${machine.process}"></dd>
+      <dt>状態</dt>
+      <dd th:text="${machine.stopped} ? '無効' : '有効'"></dd>
+    </dl>
+    <form th:action="@{/masters/machines/{code}(code=${machine.code})}" method="post">
+      <input type="hidden" name="version" th:value="${input.version}">
+      <label for="name">設備名</label>
+      <input id="name" name="name" th:value="${input.name}" maxlength="100" required>
+      <label class="check">
+        <input type="checkbox" name="setup" value="true" th:checked="${input.setup}">
+        <span>段取がある（完了のときに段取時間を入力する）</span>
+      </label>
+      <p>工程は変えられません。違う工程で使うときは、新しい設備として登録します。</p>
+      <button type="submit">変更を保存する</button>
+    </form>
+    <details th:unless="${machine.stopped}">
+      <summary>この設備を無効にする</summary>
+      <p>新しいロットの工程と、標準工程の候補で選べなくなります。割り当ててあるロットは、そのまま進められます。</p>
+      <form th:action="@{/masters/machines/{code}/stop(code=${machine.code})}" method="post">
+        <button type="submit">無効にする</button>
+      </form>
+    </details>
+    <form th:if="${machine.stopped}" th:action="@{/masters/machines/{code}/resume(code=${machine.code})}" method="post">
+      <button type="submit">利用を再開する</button>
+    </form>
+    <p><a th:href="@{/masters/machines}">一覧へ戻る</a></p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>設備> - C 社 生産管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <header>
+    <a th:href="@{/}">ホーム</a>
+    <form th:action="@{/logout}" method="post">
+      <button type="submit">ログアウト</button>
+    </form>
+  </header>
+  <main>
+    <h1>設備</h1>
+    <p th:if="${message}" role="status" th:text="${message}"></p>
+    <p><a th:href="@{/masters/machines/new}">設備を登録する</a></p>
+    <p th:if="${#lists.isEmpty(machines)}">登録した設備は、まだありません。</p>
+    <table th:unless="${#lists.isEmpty(machines)}">
+      <thead>
+        <tr>
+          <th scope="col">設備コード</th>
+          <th scope="col">設備名</th>
+          <th scope="col">工程</th>
+          <th scope="col">段取</th>
+          <th scope="col">状態</th>
+          <th scope="col">変更</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="machine : ${machines}">
+          <td th:text="${machine.code}"></td>
+          <td th:text="${machine.name}"></td>
+          <td th:text="${machine.process}"></td>
+          <td th:text="${machine.setup} ? 'あり' : 'なし'"></td>
+          <td th:text="${machine.stopped} ? '無効' : '有効'"></td>
+          <td><a th:href="@{/masters/machines/{code}/edit(code=${machine.code})}"
+                 th:attr="aria-label=|${machine.code}を変更する|">変更する</a></td>
+        </tr>
+      </tbody>
+    </table>
+  </main>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>工程> - C 社 生産管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <header>
+    <a th:href="@{/}">ホーム</a>
+    <form th:action="@{/logout}" method="post">
+      <button type="submit">ログアウト</button>
+    </form>
+  </header>
+  <main>
+    <h1>工程</h1>
+    <p th:if="${message}" role="status" th:text="${message}"></p>
+    <p><a th:href="@{/masters/processes/new}">工程を登録する</a></p>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">順序</th>
+          <th scope="col">工程コード</th>
+          <th scope="col">工程名</th>
+          <th scope="col">行う場所</th>
+          <th scope="col">変更</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="process : ${processes}">
+          <td th:text="${process.order}"></td>
+          <td th:text="${process.code}"></td>
+          <td th:text="${process.name}"></td>
+          <td th:text="${process.place}"></td>
+          <td><a th:href="@{/masters/processes/{code}/edit(code=${process.code})}"
+                 th:attr="aria-label=|${process.name}を変更する|">変更する</a></td>
+        </tr>
+      </tbody>
+    </table>
+  </main>
+</body>
+</html>

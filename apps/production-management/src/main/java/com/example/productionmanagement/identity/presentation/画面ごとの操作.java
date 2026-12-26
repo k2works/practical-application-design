@@ -28,6 +28,10 @@ record 画面ごとの操作(HttpMethod 方式, 操作 許す操作, List<String
             開く(操作.製品の登録, "/masters/products/new", "/masters/products/*/edit",
                     "/masters/products/*/routing"),
             送る(操作.製品の登録, "/masters/products", "/masters/products/*", "/masters/products/*/*"),
+            開く(操作.工程と設備の登録, "/masters/processes", "/masters/processes/new", "/masters/processes/*/edit",
+                    "/masters/machines", "/masters/machines/new", "/masters/machines/*/edit"),
+            送る(操作.工程と設備の登録, "/masters/processes", "/masters/processes/*",
+                    "/masters/machines", "/masters/machines/*", "/masters/machines/*/*"),
             開く(操作.利用者の管理, "/users", "/users/new", "/users/*/edit"),
             送る(操作.利用者の管理, "/users", "/users/*", "/users/*/*"));
 

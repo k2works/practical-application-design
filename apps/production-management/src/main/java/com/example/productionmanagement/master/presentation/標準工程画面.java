@@ -10,7 +10,6 @@ import com.example.productionmanagement.master.domain.製品コード;
 import com.example.productionmanagement.shared.業務ルール違反;
 import com.example.productionmanagement.shared.登録済み;
 import java.util.List;
-import java.util.stream.IntStream;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -67,12 +66,12 @@ public class 標準工程画面 {
     /** 製品区分で使える工程だけを並べる。 */
     private List<工程の設定の表示> 行を作る(製品 製品, 標準工程の選択肢 選択肢) {
         標準工程の設定 設定 = 照会.標準工程(製品.コード());
-        return 製品.内容().区分().標準工程().値().stream()
-                .map(コード -> 工程の設定の表示.作る(選択肢.工程().選ぶ(コード), 設定, 選択肢.設備())).toList();
+        return 製品.内容().区分().使える工程(選択肢.工程()).値().stream()
+                .map(工程 -> 工程の設定の表示.作る(工程, 設定, 選択肢.設備())).toList();
     }
 
     private static List<工程の設定の表示> 入力を残す(List<工程の設定の表示> 行, 標準工程の入力 入力) {
-        return IntStream.range(0, 行.size()).mapToObj(位置 -> 行.get(位置).入力を残す(入力, 位置)).toList();
+        return 行.stream().map(一行 -> 一行.入力を残す(入力)).toList();
     }
 
     private static ModelAndView 断る(ModelAndView 画面, 業務ルール違反 違反, HttpStatus 応答) {
