@@ -12,7 +12,7 @@ import com.example.productionmanagement.production.domain.段取時間;
 import com.example.productionmanagement.production.domain.確定要求ID;
 import com.example.productionmanagement.shared.採番;
 import com.example.productionmanagement.shared.操作者の提供;
-import com.example.productionmanagement.shared.業務ルール違反;
+import com.example.productionmanagement.shared.登録済み;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -46,9 +46,13 @@ public class 工程実績データソース implements 工程実績リポジト�
         try {
             mapper.完了を登録する(実績, 操作者.ログインID());
         } catch (DuplicateKeyException 例外) {
-            throw (業務ルール違反) new 業務ルール違反(
-                    "この登録は、すでに受け付けています。生産指示の画面で確かめてください").initCause(例外);
+            throw (登録済み) 登録済み.違う内容().initCause(例外);
         }
+    }
+
+    @Override
+    public Optional<工程実績> 要求の実績(確定要求ID 要求) {
+        return mapper.要求の実績(要求.値()).map(工程実績データソース::実績にする);
     }
 
     @Override

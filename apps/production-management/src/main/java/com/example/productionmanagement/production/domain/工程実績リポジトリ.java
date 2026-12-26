@@ -3,6 +3,7 @@ package com.example.productionmanagement.production.domain;
 import com.example.productionmanagement.planning.domain.ロット番号;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import org.jmolecules.ddd.annotation.Repository;
 
 /** 工程実績リポジトリ。 */
@@ -12,6 +13,9 @@ public interface 工程実績リポジトリ {
     実績番号 実績番号を採番する(LocalDate 作業日);
 
     void 登録する(工程実績 実績);
+
+    /** その要求で登録した実績。 */
+    Optional<工程実績> 要求の実績(確定要求ID 要求);
 
     /** 渡したロットの、完了の実績。 */
     工程実績一覧 完了の実績(List<ロット番号> ロット);

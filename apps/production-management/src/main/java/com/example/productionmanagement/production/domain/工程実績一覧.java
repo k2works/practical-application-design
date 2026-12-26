@@ -5,6 +5,7 @@ import com.example.productionmanagement.planning.domain.ロット工程;
 import com.example.productionmanagement.planning.domain.ロット番号;
 import com.example.productionmanagement.planning.domain.生産ロット;
 import com.example.productionmanagement.shared.業務ルール違反;
+import com.example.productionmanagement.shared.登録済み;
 import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
@@ -67,7 +68,7 @@ public record 工程実績一覧(List<工程実績> 値) {
 
     private static void 順番どおりであることを確かめる(工程の進み 進み) {
         if (進み == 工程の進み.完了) {
-            throw new 業務ルール違反("この工程の完了は、すでに登録されています");
+            throw new 登録済み("この工程の完了は、すでに登録されています");
         }
         if (進み == 工程の進み.前工程未完了) {
             throw new 業務ルール違反("前の工程が完了していないので、登録できません");

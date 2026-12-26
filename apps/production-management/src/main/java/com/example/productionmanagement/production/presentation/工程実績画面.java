@@ -9,6 +9,7 @@ import com.example.productionmanagement.production.application.生産指示の�
 import com.example.productionmanagement.production.domain.工程実績;
 import com.example.productionmanagement.production.domain.生産指示;
 import com.example.productionmanagement.shared.業務ルール違反;
+import com.example.productionmanagement.shared.登録済み;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -45,12 +46,18 @@ public class 工程実績画面 {
             工程実績 実績 = 登録.完了する(指示.ロット(), 指示.工順(), 入力.内容());
             次の画面.addFlashAttribute("message", number + " の" + 選択肢の照会.選択肢(照会.今日()).工程().名称(指示.工程()) + "を、"
                     + 実績.内容().加工数().値() + " 個で完了しました。");
+        } catch (登録済み 違反) {
+            return 断る(指示を探す(number, sequence), 入力, 違反, HttpStatus.CONFLICT);
         } catch (業務ルール違反 違反) {
-            ModelAndView 画面 = 画面を作る(指示を探す(number, sequence), 入力.入れ直す());
-            画面.addObject("error", 違反.getMessage()).setStatus(HttpStatus.UNPROCESSABLE_CONTENT);
-            return 画面;
+            return 断る(指示を探す(number, sequence), 入力, 違反, HttpStatus.UNPROCESSABLE_CONTENT);
         }
         return new ModelAndView("redirect:/work-instructions/" + 指示.予定().予定日());
+    }
+
+    private ModelAndView 断る(生産指示 指示, 実績の入力 入力, 業務ルール違反 違反, HttpStatus 応答) {
+        ModelAndView 画面 = 画面を作る(指示, 入力.入れ直す());
+        画面.addObject("error", 違反.getMessage()).setStatus(応答);
+        return 画面;
     }
 
     private ModelAndView 画面を作る(生産指示 指示, 実績の入力 入力) {

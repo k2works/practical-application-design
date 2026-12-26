@@ -24,6 +24,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.function.Supplier;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -81,6 +82,22 @@ class 工程の完了Test {
         工程実績一覧 これまで = 記録(実績なし.完了する(ロット, 1, 内容(100, 0), 証("PR-1")));
 
         断られる(() -> これまで.完了する(ロット, 1, 内容(100, 0), 証("PR-2")), "この工程の完了は、すでに登録されています");
+    }
+
+    @Test
+    void 再送は_登録した内容とすべて同じときだけ_同じ登録とみなす() {
+        生産ロット ロット = ロット("LT-1", 生産ロット状態.指示済, 1);
+        完了の内容 内容 = 内容(100, 30);
+        工程実績 実績 = 実績なし.完了する(ロット, 1, 内容, 証("PR-1"));
+
+        assertThat(実績.同じ登録である(ロット.番号(), 1, 内容)).isTrue();
+        assertThat(実績.同じ登録である(new ロット番号("LT-2"), 1, 内容)).isFalse();
+        assertThat(実績.同じ登録である(ロット.番号(), 2, 内容)).isFalse();
+        assertThat(Stream.of(
+                new 完了の内容(new 加工数(99), 内容.段取時間(), 内容.担当者(), 内容.要求()),
+                new 完了の内容(内容.加工数(), null, 内容.担当者(), 内容.要求()),
+                new 完了の内容(内容.加工数(), 内容.段取時間(), new 担当者コード("WK-2"), 内容.要求())))
+                .noneMatch(違う内容 -> 実績.同じ登録である(ロット.番号(), 1, 違う内容));
     }
 
     @Test

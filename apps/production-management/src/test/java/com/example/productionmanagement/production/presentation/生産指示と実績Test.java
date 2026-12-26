@@ -7,6 +7,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -32,6 +33,7 @@ import java.util.concurrent.CompletionException;
 import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -59,6 +61,7 @@ class 生産指示と実績Test {
 
     private static final LocalDate 初日 = LocalDate.of(2039, 1, 3);
     private static final String 指示の画面 = "/work-instructions/";
+    private static final String 違う内容の知らせ = "この登録は、すでに別の内容で受け付けています。登録済みの内容を確かめてください";
 
     /** DB は共有なので、テストごとに別の製品、設備、担当者、ロットを使う。 */
     private final String 目印 = UUID.randomUUID().toString().substring(0, 8);
@@ -151,12 +154,13 @@ class 生産指示と実績Test {
     }
 
     @Test
-    void 完了した工程を開くと登録した内容が出て_二度目は断る() throws Exception {
+    void 完了した工程を開くと登録した内容が出て_別の要求の二度目は断る() throws Exception {
         登録する(1, "100", "30");
 
         assertThat(画面(実績の画面(1))).contains("担当 " + 目印, "30 分", "PR-").doesNotContain("name=\"quantity\"");
-        登録する(1, "100", "30").andExpect(status().isUnprocessableContent())
-                .andExpect(content().string(containsString("この工程の完了は、すでに登録されています")));
+        登録する(1, "100", "30").andExpect(status().isConflict())
+                .andExpect(content().string(containsString("この工程の完了は、すでに登録されています")))
+                .andExpect(content().string(containsString("PR-")));
         assertThat(実績()).hasSize(1);
     }
 
@@ -204,15 +208,103 @@ class 生産指示と実績Test {
         String 要求 = UUID.randomUUID().toString();
         登録する(1, "100", "30", 要求).andExpect(redirectedUrl(指示の画面 + 初日));
 
-        登録する(2, "100", null, 要求).andExpect(status().isUnprocessableContent())
-                .andExpect(content().string(containsString("この登録は、すでに受け付けています")));
+        登録する(2, "100", null, 要求).andExpect(status().isConflict())
+                .andExpect(content().string(containsString(違う内容の知らせ)));
+        assertThat(実績()).hasSize(1);
+        assertThat(状態()).isEqualTo("仕掛 2 admin");
+    }
+
+    @Test
+    void 同じ要求を送り直すと_一度目と同じ知らせを返し_記録を増やさない() throws Exception {
+        String 要求 = UUID.randomUUID().toString();
+        String 知らせ = ロット + " のプレス加工を、100 個で完了しました。";
+
+        登録する(1, "100", "30", 要求).andExpect(redirectedUrl(指示の画面 + 初日))
+                .andExpect(flash().attribute("message", 知らせ));
+        登録する(1, "100", "30", 要求).andExpect(redirectedUrl(指示の画面 + 初日))
+                .andExpect(flash().attribute("message", 知らせ));
+
+        assertThat(実績()).hasSize(1);
+        assertThat(状態()).isEqualTo("仕掛 2 admin");
+    }
+
+    @Test
+    void 仕上完了の後や_担当者を止めた後に届いた再送も_一度目の結果を返す() throws Exception {
+        String 要求 = UUID.randomUUID().toString();
+        登録する(1, "100", "30", 要求);
+        登録する(2, "100", null);
+        登録する(3, "100", null);
+        jdbcTemplate.update("""
+                UPDATE "担当者マスタ" SET "適用停止日" = CURRENT_DATE - 1 WHERE "担当者コード" = ?""", "WK-" + 目印);
+
+        登録する(1, "100", "30", 要求).andExpect(redirectedUrl(指示の画面 + 初日));
+
+        assertThat(実績()).hasSize(3);
+        assertThat(状態()).isEqualTo("仕上完了 4 admin");
+    }
+
+    @ParameterizedTest
+    @CsvSource({"99, 30", "100, 20", "100, ''"})
+    void 同じ番号で違う内容が届いたら断り_一度目の実績を示す(String 数, String 段取) throws Exception {
+        String 要求 = UUID.randomUUID().toString();
+        登録する(1, "100", "30", 要求);
+
+        登録する(1, 数, 段取, 要求).andExpect(status().isConflict())
+                .andExpect(content().string(containsString(違う内容の知らせ)))
+                .andExpect(content().string(containsString("30 分")));
+        assertThat(実績()).containsExactly("1 1 完了 100 30 WK-" + 目印 + " admin");
+        assertThat(状態()).isEqualTo("仕掛 2 admin");
+    }
+
+    /** ほかのロットの登録が、同じ番号でまだ確定していないときに届いた場合。一意制約で見つける。 */
+    @Test
+    void 同じ番号の要求が別のロットに同時に届いたら_後の方を断る() throws SQLException {
+        UUID 要求 = UUID.randomUUID();
+        確定したロットの用意.ロットを足す(jdbcTemplate, 目印, ロット + "-B", "指示済", 初日);
+        try (ExecutorService 並行 = Executors.newSingleThreadExecutor();
+                Connection 先客 = ProductionDatabase.connectAsApp();
+                PreparedStatement 文 = 先客.prepareStatement("""
+                        INSERT INTO "工程実績データ" (
+                          "実績番号", "作業指示番号", "工順", "実績連番", "実績区分", "加工数", "段取時間", "発生日時",
+                          "入力日時", "担当者コード", "確定要求ID", "作成者", "更新者")
+                        VALUES (?, ?, 1, 1, '完了', 100, 30, now(), now(), ?, ?, 'test', 'test')""")) {
+            先客.setAutoCommit(false);
+            文.setString(1, "PR-" + 目印);
+            文.setString(2, ロット + "-B");
+            文.setString(3, "WK-" + 目印);
+            文.setObject(4, 要求);
+            文.executeUpdate();
+            CompletableFuture<String> 後の登録 = CompletableFuture
+                    .supplyAsync(() -> プレス加工を終える(要求),
+                            new DelegatingSecurityContextExecutor(並行, TestSecurityContextHolder.getContext()))
+                    .exceptionally(生産指示と実績Test::断った理由);
+            await().untilAsserted(() -> assertThat(待っている処理の数()).isEqualTo(1));
+            先客.commit();
+            assertThat(後の登録.join()).isEqualTo(違う内容の知らせ);
+        }
+        assertThat(実績()).isEmpty();
+        assertThat(状態()).isEqualTo("指示済 1 test");
+    }
+
+    @Test
+    void 同じ要求が同時に届いても_どちらも成功し_実績は一つだけ残る() throws SQLException {
+        UUID 要求 = UUID.randomUUID();
+
+        assertThat(同時に登録する(() -> プレス加工を終える(要求))).containsExactly("登録した", "登録した");
+        assertThat(実績()).hasSize(1);
+        assertThat(状態()).isEqualTo("仕掛 2 admin");
+    }
+
+    @Test
+    void 別の要求が同時に届いたら_実績は一つだけ残る() throws SQLException {
+        assertThat(同時に登録する(() -> プレス加工を終える(UUID.randomUUID())))
+                .containsExactlyInAnyOrder("登録した", "この工程の完了は、すでに登録されています");
         assertThat(実績()).hasSize(1);
         assertThat(状態()).isEqualTo("仕掛 2 admin");
     }
 
     /** ロットを先に押さえておき、2 人が待つ形にそろえてから放す。 */
-    @Test
-    void 同時に登録しても_実績は一つだけ残る() throws SQLException {
+    private List<String> 同時に登録する(Supplier<String> 登録の操作) throws SQLException {
         try (ExecutorService 並行 = Executors.newFixedThreadPool(2);
                 Connection 先客 = ProductionDatabase.connectAsApp();
                 PreparedStatement 文 = 先客.prepareStatement("""
@@ -222,15 +314,12 @@ class 生産指示と実績Test {
             文.execute();
             Executor ログインしたまま = new DelegatingSecurityContextExecutor(並行, TestSecurityContextHolder.getContext());
             List<CompletableFuture<String>> 作業 = Stream.generate(() -> CompletableFuture
-                    .supplyAsync(this::プレス加工を終える, ログインしたまま)
+                    .supplyAsync(登録の操作, ログインしたまま)
                     .exceptionally(生産指示と実績Test::断った理由)).limit(2).toList();
             await().untilAsserted(() -> assertThat(待っている処理の数()).isEqualTo(2));
             先客.rollback();
-            assertThat(作業.stream().map(CompletableFuture::join))
-                    .containsExactlyInAnyOrder("登録した", "この工程の完了は、すでに登録されています");
+            return 作業.stream().map(CompletableFuture::join).toList();
         }
-        assertThat(実績()).hasSize(1);
-        assertThat(状態()).isEqualTo("仕掛 2 admin");
     }
 
     @Test
@@ -243,9 +332,9 @@ class 生産指示と実績Test {
         assertThat(実績()).isEmpty();
     }
 
-    private String プレス加工を終える() {
+    private String プレス加工を終える(UUID 要求) {
         登録.完了する(new ロット番号(ロット), 1, new 完了の内容(new 加工数(100), new 段取時間(30),
-                new 担当者コード("WK-" + 目印), new 確定要求ID(UUID.randomUUID())));
+                new 担当者コード("WK-" + 目印), new 確定要求ID(要求)));
         return "登録した";
     }
 

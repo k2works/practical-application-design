@@ -1,6 +1,8 @@
 # Docs Update Log
 
 ## 2026-12-26
+* **Creation**: [Bolt 1-5 ステップ計画](/development/bolt_1-5_plan.md)（検査、在庫計上、自動引当）を作成し、[イテレーション 1 計画](/development/iteration_plan-1.md) に承認ゲートの変更を記録した（claude-code/2.1.352）
+* **Update**: [Bolt 1-4-2](/development/bolt_1-4-2_plan.md) の結果と、3 工程の実績をデモ環境で確かめた結果を [デモ環境の手順](/operation/heroku_demo_setup.md) に記録した（claude-code/2.1.352）
 * **Creation**: [Bolt 1-4-2 ステップ計画](/development/bolt_1-4-2_plan.md)（同じ実績を二重に記録しない）を作成した。承認待ち（claude-code/2.1.352）
 * **Update**: Bolt 1-4-1（生産指示と 3 工程の実績）の結果を [計画](/development/bolt_1-4-1_plan.md) に、作った列を [データモデル設計](/design/data-model.md) に、計画の確定をデモ環境で確かめた結果を [デモ環境の手順](/operation/heroku_demo_setup.md) に記録した（claude-code/2.1.352）
 * **Creation**: [Bolt 1-4-1 ステップ計画](/development/bolt_1-4-1_plan.md)（生産指示と 3 工程の実績）を作成した。承認待ち（claude-code/2.1.352）

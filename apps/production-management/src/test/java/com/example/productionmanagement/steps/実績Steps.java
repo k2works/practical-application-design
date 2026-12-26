@@ -27,6 +27,8 @@ public class 実績Steps {
 
     private HttpResponse<String> 応答;
 
+    private Map<String, String> 送った内容;
+
     /** 担当者の登録の画面は Bolt 3 で作る。それまでは、DB に直接用意する。 */
     @かつ("プレス加工、組付、仕上の実績を順に {int} 個で登録する")
     public void 三つの工程の実績を登録する(int 数) throws IOException, InterruptedException {
@@ -44,6 +46,25 @@ public class 実績Steps {
         応答 = 画面.送信する(実績の画面(1), 組付の画面, 入力(2, 数));
     }
 
+    @かつ("プレス加工の実績を {int} 個で登録したが、応答が端末に届かなかった")
+    public void 応答が届かなかった(int 数) throws IOException, InterruptedException {
+        実績を登録する(1, 数);
+    }
+
+    @もし("同じ内容をもう一度送る")
+    public void もう一度送る() throws IOException, InterruptedException {
+        応答 = 画面.送信する(実績の画面(1), 実績の画面(1), 送った内容);
+        assertThat(応答.statusCode()).isEqualTo(200);
+        assertThat(応答.body()).contains("個で完了しました");
+    }
+
+    @ならば("プレス加工の実績は {int} 件だけ記録されている")
+    public void 実績の件数を確かめる(int 件数) {
+        assertThat(jdbcTemplate.queryForObject("""
+                SELECT count(*) FROM "工程実績データ" WHERE "作業指示番号" = ? AND "工順" = 1""", Integer.class,
+                計画.作ったロット())).isEqualTo(件数);
+    }
+
     @ならば("{string} と断られる")
     public void 断られる(String 理由) {
         assertThat(応答.statusCode()).isEqualTo(422);
@@ -58,7 +79,8 @@ public class 実績Steps {
 
     private void 実績を登録する(int 工順, int 数) throws IOException, InterruptedException {
         担当者を用意する();
-        応答 = 画面.送信する(実績の画面(工順), 実績の画面(工順), 入力(工順, 数));
+        送った内容 = 入力(工順, 数);
+        応答 = 画面.送信する(実績の画面(工順), 実績の画面(工順), 送った内容);
     }
 
     private static Map<String, String> 入力(int 工順, int 数) {
