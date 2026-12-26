@@ -10,6 +10,7 @@ plugins {
     alias(libs.plugins.spotbugs)
     alias(libs.plugins.pitest)
     alias(libs.plugins.jig)
+    alias(libs.plugins.sonarqube)
 }
 
 group = "com.example"
@@ -196,6 +197,40 @@ tasks.jacocoTestReport {
     dependsOn(tasks.test)
     // SonarQube がカバレッジを読む（Bolt 1-3）。
     reports.xml.required = true
+}
+
+// 手元の SonarQube で解析する（開発戦略）。接続先とトークンは、環境変数 SONAR_HOST_URL と SONAR_TOKEN で渡す。
+sonar {
+    properties {
+        property("sonar.projectKey", "accounting")
+        property("sonar.projectName", "D 社 会計システム")
+        property("sonar.exclusions", samples)
+        property("sonar.test.exclusions", samples)
+        // Quality Gate の結果を待ち、不合格ならタスクを失敗にする。
+        property("sonar.qualitygate.wait", true)
+        // 命名は日本語のため。import の順は Checkstyle に合わせる。空のパッケージは設計の枠として置いている。
+        val ignored = mapOf(
+            "classes" to "java:S101",
+            "methods" to "java:S100",
+            "fields" to "java:S116",
+            "locals" to "java:S117",
+            "packages" to "java:S120",
+            "testClasses" to "java:S3577",
+            "interfaces" to "java:S114",
+            "constants" to "java:S115",
+            "imports" to "java:S8445",
+            "emptyPackages" to "java:S4032",
+        )
+        property("sonar.issue.ignore.multicriteria", ignored.keys.joinToString(","))
+        ignored.forEach { (key, rule) ->
+            property("sonar.issue.ignore.multicriteria.$key.ruleKey", rule)
+            property("sonar.issue.ignore.multicriteria.$key.resourceKey", "**/*.java")
+        }
+    }
+}
+
+tasks.named("sonar") {
+    dependsOn(tasks.testClasses, tasks.jacocoTestReport)
 }
 
 // 変異テストはドメインだけを対象にする。時間がかかるため check には含めない。
