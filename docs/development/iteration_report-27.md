@@ -3,7 +3,7 @@ type: Report
 title: "IT27 完了報告書"
 description: "IT27（EC 注文の取込 US-36、EC 顧客の統合 US-37、デモ環境の EC データ、Bolt 105-2〜108-2）の実績と品質。"
 tags: [report, iteration, it27]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-26T07:54:41Z }
 sources:
   - id: iteration-plan-27
@@ -15,6 +15,8 @@ sources:
   - id: it27-review
     resource: /review/sales-management_it27_review_20261226.md
     title: "IT27 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-26T08:03:08Z }
 ---
 
 # IT27 完了報告書

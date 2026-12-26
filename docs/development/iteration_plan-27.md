@@ -4,7 +4,7 @@ title: "IT27 Bolt 計画 - EC 注文の取込（US-36）と顧客の統合（US-
 description: "Phase 2 の 5 つ目のイテレーション。EC 基盤の製品が決まっていないため、製品に依存しない受信口で EC 注文を取り込み、EC 顧客を既存顧客に統合する。受信の方式は仮。承認済み（2026-12-26）。"
 tags: [plan, iteration, it27, phase2]
 status: stable
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-26T07:54:41Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-26T08:02:58Z }
 sources:
   - id: release-plan-phase2
     resource: /development/release_plan_phase2.md
@@ -23,6 +23,7 @@ sources:
     title: "ADR-003 EC は自社ブランド EC（SaaS）とし、在庫引当は本システム側で行う"
 verified:
   - { by: human:k2works, at: 2026-12-26T03:03:38Z }
+  - { by: human:k2works, at: 2026-12-26T08:03:08Z }
 ---
 
 # IT27 Bolt 計画 - EC 注文の取込と顧客の統合
@@ -348,7 +349,7 @@ S24 --> S23 : 一覧へ
 - [ ] 全ゲート（`clean check postgresTest e2eTest manualCapture guidedTour`）と Sonar の Quality Gate が緑（全ゲートは緑。Sonar は、バグ 0・脆弱性 0・新規の指摘 0・カバレッジ 94.1%・重複 0.07% だが、セキュリティホットスポット 2 件（CSRF 無効化の妥当性、依存の検証ファイル）が人の確認待ちで、Quality Gate は赤）
 - [x] マニュアルを実装に合わせ、キャプチャを撮り直した。設計書を実装に合わせた
 - [x] 重要度「高」のレビュー指摘が 0（対応できないものは理由つきで書く）（7 件中 5 件を対応。2 件は、個人情報の見せ方の判断が要るため IT28 へ。理由は[レビュー](../review/sales-management_it27_review_20261226.md)）
-- [ ] 承認ゲートの項目（ADR-023、スキーマ、認可、受信口の認証、verify、push、GitHub、配備）を、IT27 の終わりにまとめて承認した
+- [x] 承認ゲートの項目（ADR-023、スキーマ、認可、受信口の認証、verify、push、GitHub、配備）を、IT27 の終わりにまとめて承認した
 
 ### デモ項目
 

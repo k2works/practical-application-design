@@ -1,10 +1,10 @@
 ---
 type: ADR
 title: "ADR-023: EC 注文は、新しいコンテキスト ecorder に置く"
-description: "EC 注文の取込と EC 顧客の統合（US-36・37）の置き場を、product や sales ではなく新しいコンテキスト ecorder にする理由と、依存の向き、受信の方式（仮）を書く。承認待ち（draft）。"
+description: "EC 注文の取込と EC 顧客の統合（US-36・37）の置き場を、product や sales ではなく新しいコンテキスト ecorder にする理由と、依存の向き、受信の方式（仮）を書く。承認済み。"
 tags: [adr, architecture, context, ecorder]
-status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-26T03:43:30Z }
+status: stable
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-26T08:02:58Z }
 sources:
   - id: iteration-plan-27
     resource: /development/iteration_plan-27.md
@@ -18,6 +18,8 @@ sources:
   - id: adr-022
     resource: /adr/022-product-planning-is-a-separate-context.md
     title: "ADR-022（新しいコンテキストを足す前例）"
+verified:
+  - { by: human:k2works, at: 2026-12-26T08:03:08Z }
 ---
 
 # ADR-023: EC 注文は、新しいコンテキスト ecorder に置く
@@ -26,7 +28,7 @@ sources:
 
 ## ステータス
 
-承認待ち（draft）。IT27 の終わりにまとめて承認を求める。実装は Bolt 106-1 から始める。
+承認済み（2026-12-26）。IT27 の終わりにまとめて承認した。実装は Bolt 106-1 から始めた。
 
 ## 文脈
 
