@@ -130,6 +130,11 @@
                                     <td>nextval(&#39;&quot;工程実績データ_ID_seq&quot;&#39;::regclass)</td>
                                     <td>
                                         <table border='0' cellspacing='0' cellpadding='0'>
+                                            <tr>
+                                                <td title="工程実績データ.訂正元実績ID references 工程実績データ.ID via FK_工程実績_訂正元"><a href='________7cb65265.html'>工程実績データ</a><span class='relatedKey'>.訂正元実績ID</span></td>
+                                                <td class="constraint detail">FK_工程実績_訂正元</td>
+                                                <td class="constraint detail"><span title='Restrict delete:&#10;Parent cannot be deleted if children exist'>R</span></td>
+                                            </tr>
                                         </table>
                                     </td>
                                     <td>
@@ -442,6 +447,45 @@
                                     </td>
                                     <td><p>手直しの完了。工程の加工数と出来高には足さない</p></td>
                                 </tr>
+                                <tr>
+                                    <td class='foreignKey' title='Foreign Key'><i class='icon ion-key iconkey' style='padding-left: 5px;'></i><span id="訂正元実績ID">訂正元実績ID</span></td>
+                                    <td>int4</td>
+                                    <td>10</td>
+                                    <td title='nullable'>√</td>
+                                    <td title=''></td>
+                                    <td>null</td>
+                                    <td>
+                                        <table border='0' cellspacing='0' cellpadding='0'>
+                                        </table>
+                                    </td>
+                                    <td>
+                                        <table border='0' cellspacing='0' cellpadding='0'>
+                                            <tr>
+                                                <td title="工程実績データ.訂正元実績ID references 工程実績データ.ID via FK_工程実績_訂正元"><a href='________7cb65265.html'>工程実績データ</a><span class='relatedKey'>.ID</span></td>
+                                                <td class="constraint detail">FK_工程実績_訂正元</td>
+                                                <td class="constraint detail"><span title='Restrict delete:&#10;Parent cannot be deleted if children exist'>R</span></td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                    <td><p>訂正の行が直した、元の行</p></td>
+                                </tr>
+                                <tr>
+                                    <td><span id="訂正理由">訂正理由</span></td>
+                                    <td>varchar</td>
+                                    <td>200</td>
+                                    <td title='nullable'>√</td>
+                                    <td title=''></td>
+                                    <td>null</td>
+                                    <td>
+                                        <table border='0' cellspacing='0' cellpadding='0'>
+                                        </table>
+                                    </td>
+                                    <td>
+                                        <table border='0' cellspacing='0' cellpadding='0'>
+                                        </table>
+                                    </td>
+                                    <td><p>訂正の行の理由</p></td>
+                                </tr>
                                 </tbody>
                             </table>
                         </div>
@@ -496,6 +540,12 @@
                                     <td><span title='Ascending'>Asc</span></td>
                                     <td>確定要求ID</td>
                                 </tr>
+                                <tr>
+                                    <td class='uniqueKey' title='Unique Key'><i class='icon ion-key iconkey'></i> UK_工程実績_訂正元実績ID</td>
+                                    <td>Must be unique</td>
+                                    <td><span title='Ascending'>Asc</span></td>
+                                    <td>訂正元実績ID</td>
+                                </tr>
                                 </tbody>
                             </table>
                         </div><!-- /.box-body -->
@@ -529,20 +579,24 @@
                                     <td>(&quot;実績連番&quot; &gt;&#61; 1)</td>
                                 </tr>
                                 <tr>
-                                    <td>CK_工程実績_発生日時</td>
-                                    <td>(&quot;発生日時&quot; &lt;&#61; &quot;入力日時&quot;)</td>
-                                </tr>
-                                <tr>
-                                    <td>CK_工程実績_段取時間</td>
-                                    <td>((&quot;段取時間&quot; IS NULL) OR ((&quot;段取時間&quot; &gt;&#61; 0) AND (&quot;実績区分&quot; &#61; &#39;完了&#39;::&quot;実績区分&quot;)))</td>
-                                </tr>
-                                <tr>
                                     <td>CK_工程実績_加工数</td>
                                     <td>(((&quot;実績区分&quot; &#61; &#39;完了&#39;::&quot;実績区分&quot;) &#61; (&quot;加工数&quot; IS NOT NULL)) AND (&quot;加工数&quot; &gt;&#61; (0)::numeric))</td>
                                 </tr>
                                 <tr>
                                     <td>CK_工程実績_不足理由</td>
                                     <td>((&quot;不足理由&quot; IS NULL) OR (&quot;実績区分&quot; &#61; &#39;完了&#39;::&quot;実績区分&quot;))</td>
+                                </tr>
+                                <tr>
+                                    <td>CK_工程実績_段取時間</td>
+                                    <td>((&quot;段取時間&quot; IS NULL) OR ((&quot;段取時間&quot; &gt;&#61; 0) AND (&quot;実績区分&quot; &#61; &#39;完了&#39;::&quot;実績区分&quot;)))</td>
+                                </tr>
+                                <tr>
+                                    <td>CK_工程実績_訂正理由</td>
+                                    <td>((&quot;訂正元実績ID&quot; IS NULL) &#61; (&quot;訂正理由&quot; IS NULL))</td>
+                                </tr>
+                                <tr>
+                                    <td>CK_工程実績_発生日時</td>
+                                    <td>(&quot;発生日時&quot; &lt;&#61; &quot;入力日時&quot;)</td>
                                 </tr>
                                 </tbody>
                             </table>
@@ -563,6 +617,8 @@
                                 <ul class="nav nav-tabs pull-left ui-sortable-handle">
                                     <li class="active"><a href="#oneDegreeImg-chart" data-toggle="tab" aria-expanded="true">One</a></li>
                                     <li class=""><a href="#twodegreesDegreeImg-chart" data-toggle="tab" aria-expanded="true">Two degrees</a></li>
+                                    <li class=""><a href="#oneimpliedDegreeImg-chart" data-toggle="tab" aria-expanded="true">One implied</a></li>
+                                    <li class=""><a href="#twoimpliedDegreeImg-chart" data-toggle="tab" aria-expanded="true">Two implied</a></li>
                                 </ul>
                                 <div class="tab-content no-padding">
                                     <div class="chart tab-pane active" id="oneDegreeImg-chart" style="position: relative; overflow-x:auto;">
@@ -572,6 +628,14 @@
                                     <div class="chart tab-pane " id="twodegreesDegreeImg-chart" style="position: relative; overflow-x:auto;">
                                         
                                         <a name='diagram'><object type="image/svg+xml" id="twodegreesDegreeImg" data="../diagrams/tables/________7cb65265.2degrees.svg" class="diagram" border="0" align="left"></object></a>
+                                    </div>
+                                    <div class="chart tab-pane " id="oneimpliedDegreeImg-chart" style="position: relative; overflow-x:auto;">
+                                        
+                                        <a name='diagram'><object type="image/svg+xml" id="oneimpliedDegreeImg" data="../diagrams/tables/________7cb65265.implied1degrees.svg" class="diagram" border="0" align="left"></object></a>
+                                    </div>
+                                    <div class="chart tab-pane " id="twoimpliedDegreeImg-chart" style="position: relative; overflow-x:auto;">
+                                        
+                                        <a name='diagram'><object type="image/svg+xml" id="twoimpliedDegreeImg" data="../diagrams/tables/________7cb65265.implied2degrees.svg" class="diagram" border="0" align="left"></object></a>
                                     </div>
                                 </div>
                             </div>

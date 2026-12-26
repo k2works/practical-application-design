@@ -408,8 +408,8 @@
          </column>
          <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="受注行番号" nullable="false" remarks="受注の中で 1 から数える" size="10" type="int4" typeCode="4"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="取引先コード" nullable="false" remarks="受注と同じ顧客" size="20" type="varchar" typeCode="12">
-            <parent column="取引先コード" foreignKey="FK_受注明細_納品先" implied="false" onDeleteCascade="false" schema="public" table="納品先マスタ"/>
             <parent column="取引先コード" foreignKey="FK_受注明細_受注" implied="false" onDeleteCascade="false" schema="public" table="受注データ"/>
+            <parent column="取引先コード" foreignKey="FK_受注明細_納品先" implied="false" onDeleteCascade="false" schema="public" table="納品先マスタ"/>
          </column>
          <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="品目コード" nullable="false" remarks="製品" size="20" type="varchar" typeCode="12">
             <parent column="品目コード" foreignKey="FK_受注明細_品目" implied="false" onDeleteCascade="false" schema="public" table="品目マスタ"/>
@@ -647,7 +647,9 @@
          <checkConstraint constraint="((&quot;順序&quot; &gt;= 1) AND (&quot;順序&quot; &lt;= 999))" name="CK_工程_順序"/>
       </table>
       <table name="工程実績データ" remarks="工程の着手と完了の記録 [append-only]" schema="public" type="TABLE">
-         <column autoUpdated="true" defaultValue="nextval('&quot;工程実績データ_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4"/>
+         <column autoUpdated="true" defaultValue="nextval('&quot;工程実績データ_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4">
+            <child column="訂正元実績ID" foreignKey="FK_工程実績_訂正元" implied="false" onDeleteCascade="false" schema="public" table="工程実績データ"/>
+         </column>
          <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="実績番号" nullable="false" remarks="PR- と年月と 5 桁の連番" size="20" type="varchar" typeCode="12"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="作業指示番号" nullable="false" remarks="実績を付けるロット" size="20" type="varchar" typeCode="12">
             <parent column="作業指示番号" foreignKey="FK_工程実績_作業指示明細" implied="false" onDeleteCascade="false" schema="public" table="作業指示明細データ"/>
@@ -671,6 +673,10 @@
          <column autoUpdated="false" defaultValue="null" digits="0" id="15" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="16" name="不足理由" nullable="true" remarks="加工数が予定より少ないときの理由" size="2147483647" type="不足理由" typeCode="12"/>
          <column autoUpdated="false" defaultValue="false" digits="0" id="17" name="手直し" nullable="false" remarks="手直しの完了。工程の加工数と出来高には足さない" size="1" type="bool" typeCode="-7"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="18" name="訂正元実績ID" nullable="true" remarks="訂正の行が直した、元の行" size="10" type="int4" typeCode="4">
+            <parent column="ID" foreignKey="FK_工程実績_訂正元" implied="false" onDeleteCascade="false" schema="public" table="工程実績データ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="19" name="訂正理由" nullable="true" remarks="訂正の行の理由" size="200" type="varchar" typeCode="12"/>
          <primaryKey column="ID" sequenceNumberInPK="1"/>
          <index name="工程実績データ_pkey" unique="true">
             <column ascending="true" name="ID"/>
@@ -686,11 +692,15 @@
          <index name="UK_工程実績_確定要求ID" unique="true">
             <column ascending="true" name="確定要求ID"/>
          </index>
+         <index name="UK_工程実績_訂正元実績ID" unique="true">
+            <column ascending="true" name="訂正元実績ID"/>
+         </index>
          <checkConstraint constraint="((&quot;不足理由&quot; IS NULL) OR (&quot;実績区分&quot; = '完了'::&quot;実績区分&quot;))" name="CK_工程実績_不足理由"/>
          <checkConstraint constraint="(((&quot;実績区分&quot; = '完了'::&quot;実績区分&quot;) = (&quot;加工数&quot; IS NOT NULL)) AND (&quot;加工数&quot; &gt;= (0)::numeric))" name="CK_工程実績_加工数"/>
          <checkConstraint constraint="(&quot;実績連番&quot; &gt;= 1)" name="CK_工程実績_実績連番"/>
          <checkConstraint constraint="((&quot;段取時間&quot; IS NULL) OR ((&quot;段取時間&quot; &gt;= 0) AND (&quot;実績区分&quot; = '完了'::&quot;実績区分&quot;)))" name="CK_工程実績_段取時間"/>
          <checkConstraint constraint="(&quot;発生日時&quot; &lt;= &quot;入力日時&quot;)" name="CK_工程実績_発生日時"/>
+         <checkConstraint constraint="((&quot;訂正元実績ID&quot; IS NULL) = (&quot;訂正理由&quot; IS NULL))" name="CK_工程実績_訂正理由"/>
       </table>
       <table name="工程検査データ" remarks="仕上が済んだロットの検査の記録 [append-only]" schema="public" type="TABLE">
          <column autoUpdated="true" defaultValue="nextval('&quot;工程検査データ_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4"/>
@@ -810,6 +820,7 @@
             <child column="担当者コード" foreignKey="FK_利用者_担当者" implied="false" onDeleteCascade="false" schema="public" table="利用者マスタ"/>
             <child column="担当者コード" foreignKey="FK_工程実績_担当者" implied="false" onDeleteCascade="false" schema="public" table="工程実績データ"/>
             <child column="検査担当者コード" foreignKey="FK_工程検査_担当者" implied="false" onDeleteCascade="false" schema="public" table="工程検査データ"/>
+            <child column="担当者コード" foreignKey="Implied Constraint" implied="true" onDeleteCascade="false" schema="public" table="現行工程実績"/>
          </column>
          <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="担当者名" nullable="false" remarks="氏名" size="100" type="varchar" typeCode="12"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="部門コード" nullable="false" remarks="所属の部門" size="20" type="varchar" typeCode="12">
@@ -896,6 +907,30 @@
             <column ascending="true" name="工程検査番号"/>
          </index>
          <checkConstraint constraint="(&quot;処置数量&quot; &gt; (0)::numeric)" name="CK_検査処置_処置数量"/>
+      </table>
+      <table name="現行工程実績" numRows="0" remarks="訂正されていない工程実績" schema="public" type="VIEW" viewSql=" SELECT &quot;ID&quot;,&#10;    &quot;実績番号&quot;,&#10;    &quot;作業指示番号&quot;,&#10;    &quot;工順&quot;,&#10;    &quot;実績連番&quot;,&#10;    &quot;実績区分&quot;,&#10;    &quot;加工数&quot;,&#10;    &quot;段取時間&quot;,&#10;    &quot;発生日時&quot;,&#10;    &quot;入力日時&quot;,&#10;    &quot;担当者コード&quot;,&#10;    &quot;確定要求ID&quot;,&#10;    &quot;作成日時&quot;,&#10;    &quot;作成者&quot;,&#10;    &quot;更新日時&quot;,&#10;    &quot;更新者&quot;,&#10;    &quot;不足理由&quot;,&#10;    &quot;手直し&quot;,&#10;    &quot;訂正元実績ID&quot;,&#10;    &quot;訂正理由&quot;&#10;   FROM &quot;工程実績データ&quot; r&#10;  WHERE (NOT (EXISTS ( SELECT 1&#10;           FROM &quot;工程実績データ&quot; c&#10;          WHERE (c.&quot;訂正元実績ID&quot; = r.&quot;ID&quot;))));">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="ID" nullable="true" remarks="" size="10" type="int4" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="実績番号" nullable="true" remarks="" size="20" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="作業指示番号" nullable="true" remarks="" size="20" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="工順" nullable="true" remarks="" size="10" type="int4" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="実績連番" nullable="true" remarks="" size="10" type="int4" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="実績区分" nullable="true" remarks="" size="2147483647" type="実績区分" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="2" id="6" name="加工数" nullable="true" remarks="" size="15" type="numeric" typeCode="2"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="段取時間" nullable="true" remarks="" size="10" type="int4" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="6" id="8" name="発生日時" nullable="true" remarks="" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="6" id="9" name="入力日時" nullable="true" remarks="" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="10" name="担当者コード" nullable="true" remarks="" size="20" type="varchar" typeCode="12">
+            <parent column="担当者コード" foreignKey="Implied Constraint" implied="true" onDeleteCascade="false" schema="public" table="担当者マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="11" name="確定要求ID" nullable="true" remarks="" size="2147483647" type="uuid" typeCode="1111"/>
+         <column autoUpdated="false" defaultValue="null" digits="6" id="12" name="作成日時" nullable="true" remarks="" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="13" name="作成者" nullable="true" remarks="" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="6" id="14" name="更新日時" nullable="true" remarks="" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="15" name="更新者" nullable="true" remarks="" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="16" name="不足理由" nullable="true" remarks="" size="2147483647" type="不足理由" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="17" name="手直し" nullable="true" remarks="" size="1" type="bool" typeCode="-7"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="18" name="訂正元実績ID" nullable="true" remarks="" size="10" type="int4" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="19" name="訂正理由" nullable="true" remarks="" size="200" type="varchar" typeCode="12"/>
       </table>
       <table name="生産計画データ" remarks="確定した週の計画の版 [append-only]" schema="public" type="TABLE">
          <column autoUpdated="true" defaultValue="nextval('&quot;生産計画データ_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4">
