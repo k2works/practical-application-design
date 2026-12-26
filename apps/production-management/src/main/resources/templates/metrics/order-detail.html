@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>受注の状況 - C 社 生産管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <header>
+    <a th:href="@{/}">ホーム</a>
+    <form th:action="@{/logout}" method="post">
+      <button type="submit">ログアウト</button>
+    </form>
+  </header>
+  <main>
+    <h1>受注の状況</h1>
+    <p><a th:href="@{/orders}">受注一覧へ戻る</a></p>
+    <dl>
+      <dt>受注番号と行</dt><dd th:text="|${order.order}-${order.line}|"></dd>
+      <dt>顧客</dt><dd th:text="${order.customer}"></dd>
+      <dt>納品先</dt><dd th:text="${order.destination}"></dd>
+      <dt>製品</dt><dd th:text="${order.product}"></dd>
+      <dt>納期</dt><dd th:text="${order.deliveryDate}"></dd>
+      <dt>受注数</dt><dd th:text="|${order.quantity} 個|"></dd>
+      <dt>引当数</dt><dd th:text="|${order.allocated} 個|"></dd>
+      <dt>出荷済数</dt><dd th:text="|${order.shipped} 個|"></dd>
+      <dt>状態</dt><dd th:text="${order.status}"></dd>
+      <dt>出荷の見込み</dt><dd th:text="${order.outlook}"></dd>
+    </dl>
+    <p th:if="${order.unplanned}">未計画です。生産計画に載ると、ここに工程の予定が出ます。</p>
+    <section th:each="lot : ${lots}">
+      <h2 th:text="|ロット ${lot.number}|"></h2>
+      <p th:text="|${lot.quantity} 個、${lot.status}|"></p>
+      <table th:attr="aria-label=|${lot.number} の工程|">
+        <thead>
+          <tr>
+            <th scope="col">工順</th>
+            <th scope="col">工程</th>
+            <th scope="col">予定日</th>
+            <th scope="col">設備</th>
+            <th scope="col">完了日</th>
+            <th scope="col">加工数</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="process : ${lot.processes}">
+            <td th:text="${process.sequence}"></td>
+            <td th:text="${process.process}"></td>
+            <td th:text="${process.plannedOn}"></td>
+            <td th:text="${process.machine}"></td>
+            <td th:text="${process.finishedOn}"></td>
+            <td th:text="${process.finished}"></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</body>
+</html>

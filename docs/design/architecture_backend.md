@@ -4,7 +4,7 @@ title: "バックエンドアーキテクチャ - C 社 生産管理システム
 description: "C 社 生産管理システムのバックエンドを、三層＋ドメインモデルのモジュラーモノリスとして設計する。コトを軸にしたコンテキスト分割、リポジトリの依存方向、サービスとシナリオの責務、実績確定と取込の冪等、外部連携の境界を、オブジェクト指向開発ガイドに沿って定める。"
 tags: [design, architecture, backend, object-oriented]
 status: draft
-generated: { by: claude-code/2.1.352, at: 2026-12-26T04:59:08Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-26T09:54:57Z }
 sources:
   - id: requirements
     resource: /requirements/requirements_definition.md
@@ -283,7 +283,7 @@ p3 ..> production
 | `quality`（検査） | 検査（Phase 1 は合否）。Phase 3 で品質記録・不良に拡張 | UC-10 | 1 |
 | `inventory`（製品在庫） | 製品在庫（製品×ロット）、受払履歴（追記のみ）、引当、棚卸 | UC-04、10、11 | 1 |
 | `shipping`（出荷） | 出荷、出荷明細、納品書、納品実績 | UC-12、13 | 1 |
-| `metrics`（指標） | 納期遵守率、在庫推移、段取時間の集計（参照専用） | UC-24 | 1 |
+| `metrics`（指標） | 受注一覧（引当、工程の進み、出荷の見込み）、納期遵守率、在庫推移、段取時間の集計。コンテキストをまたぐ参照専用 | UC-03、24 | 1 |
 | `identity`（利用者・監査） | 利用者、役割、権限、現場端末の共用ログインと担当者選択、監査ログ | UC-27 | 1 |
 | `demand` / `material` | 販売予測、需要計画、能力計画 / 資材、資材発注、資材在庫 | UC-14〜17 | 2 |
 | `diemaking` / `skill` | 金型製作案件、案件工程、仕様・設計変更、金型台帳 / 技能マップ・OJT | UC-18〜23 | 3 |

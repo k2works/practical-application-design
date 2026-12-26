@@ -7,6 +7,7 @@ import org.jmolecules.ddd.annotation.ValueObject;
 @ValueObject
 public enum 操作 {
     受注の登録(役割.営業),
+    受注の参照(役割.営業, 役割.生産管理課),
     受注残の参照(役割.生産管理課),
     計画の作成(役割.生産管理課),
     計画の確定(役割.生産管理課),

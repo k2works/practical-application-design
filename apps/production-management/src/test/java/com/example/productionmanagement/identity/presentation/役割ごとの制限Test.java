@@ -51,6 +51,8 @@ class 役割ごとの制限Test {
             Map.entry("GET /login", 全員),
             Map.entry("GET /orders/new", "営業"),
             Map.entry("POST /orders", "営業"),
+            Map.entry("GET /orders", "営業 生産管理課"),
+            Map.entry("GET /orders/{number}/{line}", "営業 生産管理課"),
             Map.entry("GET /order-balance", "生産管理課"),
             Map.entry("POST /production-lots", "生産管理課"),
             Map.entry("GET /production-plans", "生産管理課"),
@@ -177,8 +179,8 @@ class 役割ごとの制限Test {
 
     @ParameterizedTest
     @CsvSource({
-        "営業, 受注登録 製品 顧客",
-        "生産管理課, 受注残・不足数 生産計画 生産指示 製品在庫 出荷指示 納品実績 製品 工程 設備",
+        "営業, 受注登録 受注一覧 製品 顧客",
+        "生産管理課, 受注一覧 受注残・不足数 生産計画 生産指示 製品在庫 出荷指示 納品実績 製品 工程 設備",
         "製造課, 生産指示",
         "品質管理課, 生産指示 検査",
         "管理者, 製品 顧客 工程 設備 利用者"

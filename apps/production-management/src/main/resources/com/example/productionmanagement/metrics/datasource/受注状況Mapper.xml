@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.productionmanagement.metrics.datasource.受注状況Mapper">
+
+  <!-- 引当数は、引き当ててまだ出荷していない数。生産完了予定日は、応えるロットのすべての工程に予定日があるときだけ出す。 -->
+  <sql id="受注状況">
+    SELECT m."受注番号", m."受注行番号" AS "行番号", t."取引先名" AS "顧客名", n."納品先名", m."品目コード" AS "製品コード",
+           i."品名" AS "製品名", CAST(m."受注数量" AS INTEGER) AS "受注数", h."引当数", s."出荷済数", m."納期",
+           CAST(m."ステータス" AS VARCHAR) AS "状態", w."生産完了予定日", s."出荷予定日", s."納品日"
+    FROM "受注明細データ" m
+    JOIN "取引先マスタ" t ON t."取引先コード" = m."取引先コード"
+    JOIN "納品先マスタ" n ON n."取引先コード" = m."取引先コード" AND n."納品先番号" = m."納品先番号"
+    JOIN "品目マスタ" i ON i."品目コード" = m."品目コード"
+    CROSS JOIN LATERAL (
+      SELECT CAST(COALESCE(SUM(u."引当増減数"), 0) AS INTEGER) AS "引当数"
+      FROM "受注引当データ" a JOIN "在庫受払データ" u ON u."受注引当ID" = a."ID"
+      WHERE a."受注明細ID" = m."ID") h
+    CROSS JOIN LATERAL (
+      SELECT CAST(COALESCE(SUM(d."実績数量"), 0) AS INTEGER) AS "出荷済数",
+             MAX(k."出荷予定日") AS "出荷予定日", MAX(k."納品日") AS "納品日"
+      FROM "出荷明細データ" d JOIN "出荷データ" k ON k."出荷番号" = d."出荷番号"
+      WHERE d."受注明細ID" = m."ID" AND k."ステータス" != '取消') s
+    CROSS JOIN LATERAL (
+      SELECT CASE WHEN COUNT(*) = COUNT(d."予定日") THEN MAX(d."予定日") END AS "生産完了予定日"
+      FROM "作業指示受注対応データ" c
+      JOIN "作業指示データ" l ON l."作業指示番号" = c."作業指示番号" AND l."ステータス" != '取消'
+      JOIN "作業指示明細データ" d ON d."作業指示番号" = l."作業指示番号"
+      WHERE c."受注明細ID" = m."ID") w
+  </sql>
+
+  <select id="探す" resultType="com.example.productionmanagement.metrics.domain.受注状況">
+    <include refid="受注状況"/>
+    WHERE (#{条件.顧客} = '' OR m."取引先コード" = #{条件.顧客})
+      AND (#{条件.製品} = '' OR m."品目コード" = #{条件.製品})
+      AND m."納期" BETWEEN COALESCE(CAST(#{条件.納期.から,jdbcType=DATE} AS DATE), '-infinity')
+                       AND COALESCE(CAST(#{条件.納期.まで,jdbcType=DATE} AS DATE), 'infinity')
+      AND m."ステータス" IN
+        <foreach collection="状態" item="値" open="(" separator="," close=")">CAST(#{値} AS "受注明細ステータス")</foreach>
+    ORDER BY m."納期", m."受注番号", m."受注行番号"
+    LIMIT #{件数}
+  </select>
+
+  <select id="読む" resultType="com.example.productionmanagement.metrics.domain.受注状況">
+    <include refid="受注状況"/>
+    WHERE m."受注番号" = #{番号.受注番号.値} AND m."受注行番号" = #{番号.行番号} AND m."ステータス" != '取消'
+  </select>
+
+  <select id="工程の状況" resultType="com.example.productionmanagement.metrics.domain.工程の状況">
+    SELECT l."作業指示番号" AS "ロット番号", CAST(l."作業指示数" AS INTEGER) AS "ロット数量",
+           CAST(l."ステータス" AS VARCHAR) AS "ロット状態", d."工順", p."工程名", d."予定日", e."設備名",
+           r."完了日", r."加工数"
+    FROM "受注明細データ" m
+    JOIN "作業指示受注対応データ" c ON c."受注明細ID" = m."ID"
+    JOIN "作業指示データ" l ON l."作業指示番号" = c."作業指示番号" AND l."ステータス" != '取消'
+    JOIN "作業指示明細データ" d ON d."作業指示番号" = l."作業指示番号"
+    JOIN "工程マスタ" p ON p."工程コード" = d."工程コード"
+    LEFT JOIN "設備マスタ" e ON e."設備コード" = d."設備コード"
+    CROSS JOIN LATERAL (
+      SELECT CAST(MAX(x."発生日時") AS DATE) AS "完了日", CAST(SUM(x."加工数") AS INTEGER) AS "加工数"
+      FROM "工程実績データ" x
+      WHERE x."作業指示番号" = d."作業指示番号" AND x."工順" = d."工順" AND x."実績区分" = '完了') r
+    WHERE m."受注番号" = #{番号.受注番号.値} AND m."受注行番号" = #{番号.行番号}
+    ORDER BY l."作業指示番号", d."工順"
+  </select>
+
+  <select id="顧客の候補" resultType="com.example.productionmanagement.metrics.domain.絞り込みの候補">
+    SELECT k."取引先コード" AS "コード", t."取引先名" AS "名称"
+    FROM "顧客マスタ" k JOIN "取引先マスタ" t ON t."取引先コード" = k."取引先コード"
+    ORDER BY k."取引先コード"
+  </select>
+
+  <select id="製品の候補" resultType="com.example.productionmanagement.metrics.domain.絞り込みの候補">
+    SELECT "品目コード" AS "コード", "品名" AS "名称" FROM "品目マスタ" WHERE "品目区分" = '製品' ORDER BY "品目コード"
+  </select>
+</mapper>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>受注一覧 - C 社 生産管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <header>
+    <a th:href="@{/}">ホーム</a>
+    <form th:action="@{/logout}" method="post">
+      <button type="submit">ログアウト</button>
+    </form>
+  </header>
+  <main>
+    <h1>受注一覧</h1>
+    <p th:if="${error}" role="alert" th:text="${error}"></p>
+    <form th:action="@{/orders}" method="get" class="filter">
+      <div>
+        <label for="customer">顧客</label>
+        <select id="customer" name="customer">
+          <option value="">すべて</option>
+          <option th:each="customer : ${customers}" th:value="${customer.code}" th:text="${customer.name}"
+              th:selected="${customer.code == condition.customer}"></option>
+        </select>
+      </div>
+      <div>
+        <label for="product">製品</label>
+        <select id="product" name="product">
+          <option value="">すべて</option>
+          <option th:each="product : ${products}" th:value="${product.code}" th:text="${product.name}"
+              th:selected="${product.code == condition.product}"></option>
+        </select>
+      </div>
+      <div>
+        <label for="from">納期の始まり</label>
+        <input id="from" name="from" type="date" th:value="${condition.from}">
+      </div>
+      <div>
+        <label for="to">納期の終わり</label>
+        <input id="to" name="to" type="date" th:value="${condition.to}">
+      </div>
+      <div>
+        <label for="status">状態</label>
+        <select id="status" name="status">
+          <option th:each="status : ${statuses}" th:value="${status}" th:text="${status}"
+              th:selected="${status == condition.status}"></option>
+        </select>
+      </div>
+      <button type="submit">絞り込む</button>
+    </form>
+    <p>状態の「受注残」は、まだ納品していないすべての受注明細です。</p>
+    <p th:if="${more}" role="status" th:text="|条件に合う受注明細が ${limit} 件を超えています。納期の早い ${limit} 件だけを表示しています。条件を絞り込んでください。|"></p>
+    <p th:if="${orders.isEmpty() and error == null}">条件に合う受注明細は、ありません。</p>
+    <table th:unless="${orders.isEmpty()}" aria-label="受注明細">
+      <thead>
+        <tr>
+          <th scope="col">納期</th>
+          <th scope="col">受注番号と行</th>
+          <th scope="col">顧客</th>
+          <th scope="col">製品</th>
+          <th scope="col">受注数</th>
+          <th scope="col">引当数</th>
+          <th scope="col">出荷済数</th>
+          <th scope="col">状態</th>
+          <th scope="col">出荷の見込み</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="order : ${orders}">
+          <td class="date" th:text="${order.deliveryDate}"></td>
+          <td class="date"><a th:href="@{/orders/{number}/{line}(number=${order.order},line=${order.line})}"
+                 th:text="|${order.order}-${order.line}|"></a></td>
+          <td th:text="${order.customer}"></td>
+          <td th:text="${order.product}"></td>
+          <td th:text="${order.quantity}"></td>
+          <td th:text="${order.allocated}"></td>
+          <td th:text="${order.shipped}"></td>
+          <td class="date" th:text="${order.status}"></td>
+          <td th:text="${order.outlook}"></td>
+        </tr>
+      </tbody>
+    </table>
+  </main>
+</body>
+</html>

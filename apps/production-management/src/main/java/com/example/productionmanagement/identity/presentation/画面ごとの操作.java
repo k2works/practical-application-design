@@ -10,6 +10,7 @@ record 画面ごとの操作(HttpMethod 方式, 操作 許す操作, List<String
     static final List<画面ごとの操作> 対応表 = List.of(
             開く(操作.受注の登録, "/orders/new"),
             送る(操作.受注の登録, "/orders"),
+            開く(操作.受注の参照, "/orders", "/orders/*/*"),
             開く(操作.受注残の参照, "/order-balance"),
             開く(操作.計画の作成, "/production-plans", "/production-plans/*"),
             送る(操作.計画の作成, "/production-lots", "/production-lots/*/schedule"),
