@@ -4,7 +4,7 @@ title: "Bolt 109-1 計画 - S-24 の詳細に注文の中身と候補の見分�
 description: "H21 の決定 1 と、IT27 レビューの高 7。統合の詳細に、注文の商品・数量・金額と、候補のフリガナ・最終来店日を足し、伏せていない連絡先と住所は出さない。顧客番号の手入力は、相手を見せてから確定する。"
 tags: [plan, bolt, it28, ecorder]
 status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-26T09:18:51Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-26T10:25:04Z }
 sources:
   - id: iteration-plan-28
     resource: /development/iteration_plan-28.md
@@ -33,3 +33,4 @@ sources:
 なし（表・認可の変更はない。IT28 の承認 1〜3 の範囲外のものは足さない）。
 
 注：preview の URL を、既存の操作「顧客統合」に対応づけた（新しい権限ではない）。EC 注文明細の金額は、行の金額として合計した。
+- 別セッションの確認（109-1 の読み後）：注文の中身に対応表で結んだ自社の商品名を添える（共有の窓口「商品名の照会」を足し、product が満たす。商品区分の照会 と同じ向きで、ecorder から product への新しい依存は増えない）。手入力と候補で見せた顧客の番号を、閲覧として監査に残す（氏名は書かない）

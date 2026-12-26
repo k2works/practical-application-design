@@ -22,9 +22,11 @@ import com.example.salesmanagement.ecorder.domain.EC注文明細;
 import com.example.salesmanagement.ecorder.domain.EC注文番号;
 import com.example.salesmanagement.ecorder.domain.EC顧客;
 import com.example.salesmanagement.shared.商品コード;
+import com.example.salesmanagement.shared.商品名の照会;
 import com.example.salesmanagement.shared.顧客番号;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import org.hamcrest.Matchers;
@@ -64,6 +66,9 @@ class EC顧客統合画面Test {
 
     @Autowired
     private JdbcTemplate jdbc;
+
+    @Autowired
+    private 商品名の照会 商品名;
 
     private static String 新しい電話() {
         return "090" + String.format("%08d", ThreadLocalRandom.current().nextInt(100_000_000));
@@ -185,6 +190,7 @@ class EC顧客統合画面Test {
                 .andExpect(content().string(Matchers.containsString("合計")))
                 .andExpect(content().string(Matchers.containsString("500")))
                 .andExpect(content().string(Matchers.containsString("きぞん たろう")))
+                .andExpect(content().string(Matchers.containsString(商品名.名称(new 商品コード("PD000001")).orElseThrow())))
                 .andExpect(content().string(Matchers.containsString("最終来店日")))
                 .andExpect(content().string(Matchers.containsString("来店なし")))
                 .andExpect(content().string(Matchers.not(Matchers.containsString("東京都"))))
@@ -220,5 +226,37 @@ class EC顧客統合画面Test {
                 .andExpect(content().string(Matchers.containsString("顧客が見つかりません")))
                 .andExpect(content().string(Matchers.not(Matchers.containsString("統合する相手の確認"))));
         assertThat(状態(番号)).isEqualTo(EC注文の状態.取込済);
+    }
+
+    @Test
+    void 手入力の確認で見せた顧客の番号が_閲覧として監査に残り_氏名は書かれない() throws Exception {
+        顧客番号 既存 = 顧客を登録する(新しい電話());
+        EC注文番号 番号 = 取込済の注文(新しい電話());
+        int 前 = 閲覧の件数(既存);
+
+        mockMvc.perform(post("/ec-customers/" + 番号.値() + "/preview").with(csrf()).param("customer", 既存.値()))
+                .andExpect(status().isOk());
+
+        assertThat(閲覧の件数(既存)).isEqualTo(前 + 1);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM \"監査ログデータ\" WHERE \"レコードID\" = ?"
+                + " AND \"備考\" LIKE '%既存 太郎%'", Integer.class, 既存.値())).isZero();
+    }
+
+    private int 閲覧の件数(顧客番号 顧客) {
+        Integer 件数 = jdbc.queryForObject("SELECT COUNT(*) FROM \"監査ログデータ\" WHERE \"テーブル名\" = '顧客マスタ'"
+                + " AND \"レコードID\" = ? AND \"操作\" = '閲覧'", Integer.class, 顧客.値());
+        return Objects.requireNonNull(件数);
+    }
+
+    @Test
+    void 対応表に無いEC商品は_コードだけが出て_対応なしと示す() throws Exception {
+        EC注文番号 番号 = new EC注文番号("EC-" + UUID.randomUUID());
+        取込.取り込む(番号, EC注文の内容.作る(LocalDateTime.parse("2030-04-01T09:00:00"), "東京都千代田区1-1",
+                EC顧客.作る(氏名, メール, 新しい電話(), true), List.of(EC注文明細.作る("SKU-NOMAP-" + 番号.値(), 1, 500))));
+
+        mockMvc.perform(get("/ec-customers/" + 番号.値()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("SKU-NOMAP-")))
+                .andExpect(content().string(Matchers.containsString("（対応なし）")));
     }
 }

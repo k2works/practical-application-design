@@ -31,15 +31,16 @@
     <section id="items">
       <h2>注文の中身</h2>
       <table>
-        <thead><tr><th>EC の商品コード</th><th>数量</th><th>金額（円）</th></tr></thead>
+        <thead><tr><th>EC の商品コード</th><th>商品名</th><th>数量</th><th>金額（円）</th></tr></thead>
         <tbody>
           <tr th:each="l : ${detail.明細()}">
-            <td th:text="${l.商品().値()}"></td>
+            <td th:text="${l.EC商品コード()}"></td>
+            <td th:text="${l.商品名().isPresent()} ? ${l.商品名().get()} : '（対応なし）'"></td>
             <td class="num" th:text="${l.数量()}"></td>
-            <td class="num" th:text="${#numbers.formatInteger(l.金額().円(), 1, 'COMMA')}"></td>
+            <td class="num" th:text="${#numbers.formatInteger(l.金額(), 1, 'COMMA')}"></td>
           </tr>
         </tbody>
-        <tfoot><tr><th colspan="2">合計</th><td class="num" th:text="${#numbers.formatInteger(detail.合計の円(), 1, 'COMMA')}"></td></tr></tfoot>
+        <tfoot><tr><th colspan="3">合計</th><td class="num" th:text="${#numbers.formatInteger(detail.合計の円(), 1, 'COMMA')}"></td></tr></tfoot>
       </table>
     </section>
 
