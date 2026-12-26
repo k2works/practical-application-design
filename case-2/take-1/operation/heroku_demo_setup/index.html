@@ -1641,6 +1641,41 @@
   
   
     <li class="md-nav__item">
+      <a href="../../development/bolt_1-7_plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bolt 1-7 ステップ計画
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../development/bolt_2-1_plan/" class="md-nav__link">
         
   
@@ -1684,6 +1719,41 @@
     
   
     Bolt 2-2 ステップ計画
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/bolt_2-3_plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bolt 2-3 ステップ計画
   
 
     
@@ -1928,6 +1998,23 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="4. 確認">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        業務データと、操作の例
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -5160,7 +5247,7 @@
 </tr>
 <tr>
 <td style="text-align: left;">受注の登録</td>
-<td style="text-align: left;">架空の顧客 <code>CUS-001</code> を選んで登録すると、受注番号が付く</td>
+<td style="text-align: left;">架空の顧客（卸売 A 社か B 社）を選んで登録すると、受注番号が付く</td>
 </tr>
 <tr>
 <td style="text-align: left;">ロットの作成</td>
@@ -5185,6 +5272,94 @@
 </tbody>
 </table>
 <p>最初の配備（2026-12-25）では、稼働の確認、未ログインの遮断、誤ったパスワードの拒否、移行の成功を確かめました。メモリは起動の後で約 360 MB でした。同じ日の 2 回目の配備で、入力済みの値のままログインし、製品を登録できることを確かめました。2026-12-26 の配備では、受注を登録すると受注番号が付くことと、過去の納品指定日を断ることを確かめました。同じ日の 2 回目の配備では、100 個の受注の不足数が 100 と表示され、ロットを作ると、番号と 3 つの工程が付いて不足数が 0 になることを確かめました。3 回目の配備では、3 つの工程に予定日と設備を入れて計画を確定すると、第 1 版が残り、ロットが「指示済」になることを確かめました。4 回目の配備では、3 つの工程の完了を順に登録し、ロットが「仕上完了」になることを確かめました。5 回目の配備では、100 個を合格にすると、製品在庫が 100 個、引当済が 100 個になり、不足数の一覧からその製品が消えることを確かめました。6 回目の配備では、製品の登録から納品までを通し、納期を過ぎる出荷日に警告が出ることと、納品すると製品在庫が 0 個になり、受注残から消えることを確かめました。Bolt 2-1 の配備では、入力済みの値でログインできることと、パスワードの画面が開くことを確かめました。続けて 5 回間違えると、管理者は 1 分間ログインできません。Bolt 2-2 の配備では、「利用者」の一覧、登録、変更の画面が開くことと、入力済みの管理者の変更が断られることを確かめました。登録した利用者は、再起動すると消えます。</p>
+<h3 id="_2">業務データと、操作の例<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h3>
+<p>起動のたびに、架空の業務データを入れます（<a href="../../development/bolt_1-7_plan/">Bolt 1-7</a>）。日付は起動した日を基準にするので、いつ開いても今日の作業があります。操作を試した後は、<code>npx gulp deploy:demo:restart</code> で初めの状態に戻ります。</p>
+<p>入力済みの管理者（<code>admin</code>）は、すべての業務を使えます。ログイン ID だけを替えると、役割ごとの画面になります。パスワードは入力済みのまま使えます。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">ログイン ID</th>
+<th style="text-align: left;">役割</th>
+<th style="text-align: left;">試せること</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>sales</code></td>
+<td style="text-align: left;">営業</td>
+<td style="text-align: left;">受注の登録</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>planner</code></td>
+<td style="text-align: left;">生産管理課</td>
+<td style="text-align: left;">ロットの作成、計画の確定、出荷の指示、納品実績の登録</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>factory</code></td>
+<td style="text-align: left;">製造課</td>
+<td style="text-align: left;">今日の生産指示と、工程の完了の登録</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>inspector</code></td>
+<td style="text-align: left;">品質管理課</td>
+<td style="text-align: left;">検査の登録</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>president</code></td>
+<td style="text-align: left;">社長</td>
+<td style="text-align: left;">使える画面はまだない（進捗と指標は、後の Bolt で作る）</td>
+</tr>
+</tbody>
+</table>
+<p><code>admin</code> のまま、次の順に開くと、受注から納品までを見せられます。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">順</th>
+<th style="text-align: left;">画面</th>
+<th style="text-align: left;">見るもの</th>
+<th style="text-align: left;">操作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">受注残・不足数</td>
+<td style="text-align: left;">5 つの製品が不足している。X 社の 2 つは小さな数量で納期が近い</td>
+<td style="text-align: left;">ロットを作り、不足数が 0 になる</td>
+</tr>
+<tr>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">生産計画</td>
+<td style="text-align: left;">先週は第 2 版まである。X 社の割り込みで確定し直した</td>
+<td style="text-align: left;">来週を開き、計画を確定する</td>
+</tr>
+<tr>
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">生産指示</td>
+<td style="text-align: left;">今日の作業が 4 つある</td>
+<td style="text-align: left;">完了を登録する</td>
+</tr>
+<tr>
+<td style="text-align: left;">4</td>
+<td style="text-align: left;">検査</td>
+<td style="text-align: left;">2 つのロットが検査を待っている</td>
+<td style="text-align: left;">合格数を登録し、製品在庫が増える</td>
+</tr>
+<tr>
+<td style="text-align: left;">5</td>
+<td style="text-align: left;">出荷指示</td>
+<td style="text-align: left;">2 件が出荷を待っている。1 件は今日出しても納期を過ぎる</td>
+<td style="text-align: left;">警告を確かめて、出荷を指示する</td>
+</tr>
+<tr>
+<td style="text-align: left;">6</td>
+<td style="text-align: left;">納品実績</td>
+<td style="text-align: left;">出荷を指示したものが並ぶ</td>
+<td style="text-align: left;">納品を登録し、製品在庫が減る</td>
+</tr>
+</tbody>
+</table>
 <h2 id="5">5. 操作<a class="headerlink" href="#5" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
