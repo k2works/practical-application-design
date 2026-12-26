@@ -1,6 +1,8 @@
 package com.example.salesmanagement.productplan.presentation;
 
 import com.example.salesmanagement.productplan.application.企画の商品登録;
+import com.example.salesmanagement.productplan.application.企画の判断の記録;
+import com.example.salesmanagement.productplan.domain.判断の区分;
 import com.example.salesmanagement.productplan.application.商品企画の記録;
 import com.example.salesmanagement.productplan.application.商品企画の照会;
 import com.example.salesmanagement.productplan.domain.商品企画;
@@ -49,21 +51,32 @@ public class 商品企画画面 {
     private final 商品企画の記録 記録;
     private final 商品企画の照会 照会;
     private final 企画の商品登録 商品登録;
+    private final 企画の判断の記録 判断記録;
 
-    public 商品企画画面(商品企画の記録 記録, 商品企画の照会 照会, 企画の商品登録 商品登録) {
+    public 商品企画画面(商品企画の記録 記録, 商品企画の照会 照会, 企画の商品登録 商品登録, 企画の判断の記録 判断記録) {
+        this.判断記録 = 判断記録;
         this.記録 = 記録;
         this.照会 = 照会;
         this.商品登録 = 商品登録;
     }
 
-    /** 名称と狙いを渡して開くと、起こす入力に入れる（販売反応の「改良」から、改良の企画を起こすとき）。 */
+    /**
+     * 改良の元の企画番号（improve）を渡して開くと、起こす入力に、改良の名称と狙いを入れる（販売反応の「改良」から）。
+     * 判断の理由は URL に載せず、サーバーで企画の判断から読む。いちばん新しい判断が「改良」でなければ入れない。
+     */
     @GetMapping
-    public String 開く(@RequestParam(name = "name", defaultValue = "") String 名称,
-            @RequestParam(name = "aim", defaultValue = "") String 狙い, Model model) {
-        if (!名称.isEmpty() || !狙い.isEmpty()) {
-            model.addAttribute("input", new 企画の入力(名称, 狙い, ""));
-        }
+    public String 開く(@RequestParam(name = "improve", defaultValue = "") String 改良の元, Model model) {
+        改良の元の入力(改良の元).ifPresent(入力 -> model.addAttribute("input", 入力));
         return 一覧(model);
+    }
+
+    private Optional<企画の入力> 改良の元の入力(String 番号) {
+        if (番号.isBlank()) {
+            return Optional.empty();
+        }
+        return 照会.探す(番号).flatMap(企画 -> 判断記録.履歴(番号).最新()
+                .filter(最新 -> 最新.区分() == 判断の区分.改良)
+                .map(最新 -> new 企画の入力(企画.改良の名称(), "改良：" + 最新.理由(), "")));
     }
 
     private String 一覧(Model model) {

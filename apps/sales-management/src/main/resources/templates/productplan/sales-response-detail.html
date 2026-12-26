@@ -38,11 +38,12 @@
         <label>開始日 <input type="date" name="from" th:value="${period.開始()}"></label>
         <label>終了日 <input type="date" name="to" th:value="${period.終了()}"></label>
         <button type="submit">この期間で見る</button>
-        <p><small>指定しなければ、販売開始から今日までです（366 日まで）。提案への反応は、期間にかかわらず通算です。</small></p>
+        <p><small>指定しなければ、販売開始から今日までです（366 日を超えるときは、直近の 366 日）。提案への反応は、期間にかかわらず通算です。</small></p>
       </fieldset>
     </form>
     <p id="period" th:if="${response.売れている() or period.指定あり()}"
        th:text="${response.開始()} + ' から ' + ${response.終了()} + ' まで'"></p>
+    <p id="truncated" th:if="${response.直近に切り詰めた()}">販売開始が 366 日より前なので、直近 366 日を表示しています。それより前は、開始日と終了日を指定して見てください。</p>
     <p th:unless="${response.売れている()}" th:text="${period.指定あり()} ? 'この期間は売れていません' : 'まだ売れていません'"></p>
     <th:block th:if="${response.売れている()}">
       <table id="by-channel">
@@ -89,6 +90,8 @@
 
     <h2>判断</h2>
     <form th:action="@{/sales-responses/{n}/decision(n=${plan.番号().値()})}" method="post">
+      <input type="hidden" name="from" th:value="${period.開始()}" th:if="${period.開始() != null}">
+      <input type="hidden" name="to" th:value="${period.終了()}" th:if="${period.終了() != null}">
       <label>判断
         <select name="verdict">
           <option th:each="v : ${verdicts}" th:value="${v}" th:text="${v}"
@@ -100,9 +103,9 @@
       </label>
       <button type="submit">判断を記録する</button>
     </form>
-    <p th:if="${improveName != null}">
+    <p th:if="${improvable}">
       「改良」と判断しています。<a id="improve-plan"
-        th:href="@{/product-plans(name=${improveName}, aim=${improveAim})}">改良の企画を起こす</a>
+        th:href="@{/product-plans(improve=${plan.番号().値()})}">改良の企画を起こす</a>
       （この企画は、そのまま残ります。名称と狙いを入れた、企画を起こす画面が開きます）
     </p>
     <p th:if="${decisions.件数() == 0}">判断はまだありません</p>

@@ -11,6 +11,8 @@ import com.example.salesmanagement.productplan.domain.期間の指定;
 import com.example.salesmanagement.productplan.domain.販売反応;
 import com.example.salesmanagement.shared.業務ルール違反;
 import com.example.salesmanagement.shared.商品コード;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.List;
@@ -61,6 +63,7 @@ public class 販売反応画面 {
                 .orElseGet(() -> 見つからない(番号, model));
     }
 
+    /** 期間（from・to）を指定して見ていたときは、判断を記録しても、その期間のまま見られる。 */
     @PostMapping("/{number}/decision")
     public String 判断する(@PathVariable("number") String 番号, @ModelAttribute("input") 判断の入力 入力, Model model,
             RedirectAttributes 次の画面) {
@@ -68,10 +71,24 @@ public class 販売反応画面 {
             判断記録.記録する(番号, 入力.verdict(), 入力.reason());
         } catch (業務ルール違反 違反) {
             model.addAttribute(エラーの名前, 違反.getMessage());
-            return 詳細(番号, null, null, model);
+            return 詳細(番号, 入力.from(), 入力.to(), model);
         }
         次の画面.addFlashAttribute("message", "判断を記録しました");
-        return 詳細へ + 番号;
+        return 詳細へ + 番号 + 期間の問い合わせ(入力.from(), 入力.to());
+    }
+
+    private static String 期間の問い合わせ(String 開始, String 終了) {
+        var 問い合わせ = new StringBuilder();
+        問い合わせ.append(付ける(問い合わせ, "from", 開始));
+        問い合わせ.append(付ける(問い合わせ, "to", 終了));
+        return 問い合わせ.toString();
+    }
+
+    private static String 付ける(StringBuilder 既に, String 名前, String 値) {
+        if (値 == null || 値.isBlank()) {
+            return "";
+        }
+        return (既に.isEmpty() ? "?" : "&") + 名前 + "=" + URLEncoder.encode(値.strip(), StandardCharsets.UTF_8);
     }
 
     private List<商品企画> 商品にした企画() {
@@ -90,10 +107,10 @@ public class 販売反応画面 {
         model.addAttribute("response", 見る(番号, 開始, 終了, model));
         企画の判断の一覧 判断 = 判断記録.履歴(番号);
         model.addAttribute("decisions", 判断);
-        改良の企画の入口を載せる(model, 企画, 判断);
+        model.addAttribute("improvable", 判断.最新().filter(最新 -> 最新.区分() == 判断の区分.改良).isPresent());
         model.addAttribute("verdicts", 判断の区分.values());
         if (!model.containsAttribute("input")) {
-            model.addAttribute("input", new 判断の入力(判断の区分.継続.name(), ""));
+            model.addAttribute("input", new 判断の入力(判断の区分.継続.name(), "", null, null));
         }
         return 詳細の画面;
     }
@@ -123,20 +140,12 @@ public class 販売反応画面 {
         }
     }
 
-    /** いちばん新しい判断が「改良」なら、改良の企画を起こす入口（名称と狙いを渡した、企画を起こす画面への道）を出す。 */
-    private static void 改良の企画の入口を載せる(Model model, 商品企画 企画, 企画の判断の一覧 判断) {
-        判断.最新().filter(最新 -> 最新.区分() == 判断の区分.改良).ifPresent(最新 -> {
-            model.addAttribute("improveName", 企画.名称() + "（改良）");
-            model.addAttribute("improveAim", "改良：" + 最新.理由());
-        });
-    }
-
     private String 見つからない(String 番号, Model model) {
         model.addAttribute(エラーの名前, "商品にした企画 " + 番号 + " がありません");
         return 一覧(model);
     }
 
-    /** 画面に戻すための、判断の入力。 */
-    public record 判断の入力(String verdict, String reason) {
+    /** 画面に戻すための、判断の入力。期間（from・to）を指定して見ていたときは、それも受けて保つ。 */
+    public record 判断の入力(String verdict, String reason, String from, String to) {
     }
 }

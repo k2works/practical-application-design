@@ -73,6 +73,16 @@ class EC顧客統合E2eTest {
                 Named.of("WebKit", Playwright::webkit));
     }
 
+    private static void 手入力で相手を確かめる(Page page, 顧客番号 既存) {
+        page.getByLabel("顧客番号を入れて相手を確かめる").fill("CST999999");
+        page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("相手を確かめる").setExact(true)).click();
+        assertThat(page.getByRole(AriaRole.ALERT)).containsText("顧客が見つかりません");
+        page.getByLabel("顧客番号を入れて相手を確かめる").fill(既存.値());
+        page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("相手を確かめる").setExact(true)).click();
+        assertThat(page.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setName("統合する相手の確認")))
+                .isVisible();
+    }
+
     @ParameterizedTest
     @MethodSource("browsers")
     void 候補の顧客に統合し_解除し_誤りはメッセージで返る(Function<Playwright, BrowserType> browserType) {
@@ -92,9 +102,7 @@ class EC顧客統合E2eTest {
             assertThat(page.locator("#candidates")).containsText(既存.値());
             assertThat(page.locator("#candidates")).containsText("-****-");
 
-            page.getByLabel("顧客番号を入れて統合する").fill("CST999999");
-            page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("統合する").setExact(true)).click();
-            assertThat(page.getByRole(AriaRole.ALERT)).containsText("顧客が見つかりません");
+            手入力で相手を確かめる(page, 既存);
 
             page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("この顧客に統合する")).click();
             assertThat(page.getByRole(AriaRole.STATUS)).containsText("統合しました");

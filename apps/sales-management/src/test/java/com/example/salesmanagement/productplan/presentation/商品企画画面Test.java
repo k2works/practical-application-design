@@ -400,11 +400,14 @@ class 商品企画画面Test {
     }
 
     @Test
-    void 企画を起こす画面は_名称と狙いを初期値で受ける_改良の企画の入口() throws Exception {
-        mockMvc.perform(get(一覧).param("name", "ハンバーグ（改良）").param("aim", "改良: 衣が厚いという声"))
+    void 企画を起こす画面は_名称と狙いをURLで受けない_改良の元の企画番号だけを受ける() throws Exception {
+        mockMvc.perform(get(一覧).param("name", "漏れる名称").param("aim", "漏れる狙い"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(Matchers.containsString("value=\"ハンバーグ（改良）\"")))
-                .andExpect(content().string(Matchers.containsString("改良: 衣が厚いという声</textarea>")));
+                .andExpect(content().string(Matchers.not(Matchers.containsString("漏れる名称"))))
+                .andExpect(content().string(Matchers.not(Matchers.containsString("漏れる狙い"))));
+        mockMvc.perform(get(一覧).param("improve", "PLAN-0"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.not(Matchers.containsString("（改良）"))));
     }
 
     private String 採用する(String 名称, String 原価) throws Exception {

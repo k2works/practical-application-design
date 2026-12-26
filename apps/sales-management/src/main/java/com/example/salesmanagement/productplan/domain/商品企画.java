@@ -23,6 +23,15 @@ public record 商品企画(@Identity 企画番号 番号, String 名称, String 
         return new 商品企画(番号, 名称.strip(), 狙い.strip(), 想定販路 == null ? "" : 想定販路.strip(), 企画の状態.企画中, 試作の記録の一覧.なし(), "");
     }
 
+    private static final String 改良の印 = "（改良）";
+    private static final int 名称の上限 = 100;
+
+    /** 改良の企画の名称。元の名称に「（改良）」を付ける。名称の上限（100 文字）を超えるときは、元の名称を切り詰める。 */
+    public String 改良の名称() {
+        int 元の上限 = 名称の上限 - 改良の印.length();
+        return (名称.length() > 元の上限 ? 名称.substring(0, 元の上限) : 名称) + 改良の印;
+    }
+
     /** 試作を記録する。企画中・試作評価のときだけ。試作評価になる。 */
     public 商品企画 試作を記録する(試作の記録 記録) {
         return 進める(企画の状態.試作評価, 試作.加える(記録), 理由, "試作を記録できるのは、企画中・試作評価のときだけです");

@@ -136,8 +136,12 @@ class 販売反応画面Test {
 
         mockMvc.perform(get(一覧 + "/" + 番号))
                 .andExpect(content().string(Matchers.containsString("改良の企画を起こす")))
-                .andExpect(content().string(Matchers.containsString("href=\"/product-plans?name=")))
-                .andExpect(content().string(Matchers.containsString("aim=")));
+                .andExpect(content().string(Matchers.containsString("href=\"/product-plans?improve=" + 番号 + "\"")))
+                .andExpect(content().string(Matchers.not(Matchers.containsString("aim="))))
+                .andExpect(content().string(Matchers.not(Matchers.containsString("name=" + 名称))));
+        mockMvc.perform(get("/product-plans").param("improve", 番号))
+                .andExpect(content().string(Matchers.containsString("value=\"" + 名称 + "（改良）\"")))
+                .andExpect(content().string(Matchers.containsString("改良：衣が厚いという声</textarea>")));
 
         mockMvc.perform(post(一覧 + "/" + 番号 + "/decision").with(csrf())
                 .param("verdict", "継続").param("reason", "改良して戻った"));
@@ -173,6 +177,49 @@ class 販売反応画面Test {
     void 存在しない企画は_見つからないと出す() throws Exception {
         mockMvc.perform(get(一覧 + "/PLAN-0"))
                 .andExpect(content().string(Matchers.containsString("商品にした企画 PLAN-0 がありません")));
+    }
+
+    @Test
+    void 元の名称が長くても_改良の企画の名称は100文字に収まる() throws Exception {
+        String 長い名称 = "長".repeat(97);
+        String 番号 = 商品にした企画(長い名称);
+        mockMvc.perform(post(一覧 + "/" + 番号 + "/decision").with(csrf())
+                .param("verdict", "改良").param("reason", "見直す"));
+
+        mockMvc.perform(get("/product-plans").param("improve", 番号))
+                .andExpect(content().string(Matchers.containsString("value=\"" + "長".repeat(96) + "（改良）\"")));
+    }
+
+    @Test
+    void 販売開始が366日より前なら_直近の366日を見ていると示す() throws Exception {
+        String 番号 = 商品にした企画("長期-" + UUID.randomUUID());
+        販売の仕込み.仕込む(jdbc, 照会.商品(番号).orElseThrow().値(), LocalDateTime.of(2028, 12, 1, 9, 0));
+        販売の仕込み.仕込む(jdbc, 照会.商品(番号).orElseThrow().値(), LocalDateTime.of(2030, 4, 1, 9, 0));
+
+        mockMvc.perform(get(一覧 + "/" + 番号))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("直近 366 日を表示しています")));
+        mockMvc.perform(get(一覧 + "/" + 番号).param("from", "2028-12-01").param("to", "2029-11-30"))
+                .andExpect(content().string(Matchers.not(Matchers.containsString("直近 366 日を表示しています"))));
+    }
+
+    @Test
+    void 期間を指定したまま判断を記録すると_期間が保たれる() throws Exception {
+        String 番号 = 商品にした企画("期間を保つ-" + UUID.randomUUID());
+        販売の仕込み.仕込む(jdbc, 照会.商品(番号).orElseThrow().値(), LocalDateTime.of(2030, 3, 20, 9, 0));
+
+        mockMvc.perform(get(一覧 + "/" + 番号).param("from", "2030-03-25").param("to", "2030-03-31"))
+                .andExpect(content().string(Matchers.containsString(
+                        "type=\"hidden\" name=\"from\" value=\"2030-03-25\"")));
+        mockMvc.perform(post(一覧 + "/" + 番号 + "/decision").with(csrf())
+                        .param("from", "2030-03-25").param("to", "2030-03-31")
+                        .param("verdict", "継続").param("reason", "続ける"))
+                .andExpect(redirectedUrl(一覧 + "/" + 番号 + "?from=2030-03-25&to=2030-03-31"));
+        mockMvc.perform(post(一覧 + "/" + 番号 + "/decision").with(csrf())
+                        .param("from", "2030-03-25").param("to", "2030-03-31")
+                        .param("verdict", "終了").param("reason", " "))
+                .andExpect(content().string(Matchers.containsString("理由を入力してください")))
+                .andExpect(content().string(Matchers.containsString("2030-03-25 から 2030-03-31 まで")));
     }
 
     private String 商品にした企画(String 名称) {
