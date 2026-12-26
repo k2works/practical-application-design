@@ -1,5 +1,6 @@
 package com.example.productionmanagement.production.presentation;
 
+import com.example.productionmanagement.production.domain.超過の確認待ち;
 import com.example.productionmanagement.master.domain.担当者;
 import com.example.productionmanagement.planning.domain.ロット番号;
 import com.example.productionmanagement.production.application.完了の登録;
@@ -47,10 +48,13 @@ public class 工程実績画面 {
             RedirectAttributes 次の画面) {
         生産指示 指示 = 指示を探す(number, sequence);
         try {
-            工程実績 実績 = 登録.完了する(指示.ロット(), 指示.工順(), 入力.内容());
+            工程実績 実績 = 登録.完了する(指示.ロット(), 指示.工順(), 入力.内容(), 入力.超過を承知());
             端末.担当者を覚える(実績.内容().担当者().値());
             次の画面.addFlashAttribute("message", number + " の" + 選択肢の照会.選択肢(照会.今日()).工程().名称(指示.工程()) + "を、"
                     + 実績.内容().加工数().値() + " 個で完了しました。");
+        } catch (超過の確認待ち 違反) {
+            return 断る(指示を探す(number, sequence), 入力, 違反, HttpStatus.UNPROCESSABLE_CONTENT)
+                    .addObject("over", true);
         } catch (登録済み 違反) {
             return 断る(指示を探す(number, sequence), 入力, 違反, HttpStatus.CONFLICT);
         } catch (業務ルール違反 違反) {
@@ -68,7 +72,9 @@ public class 工程実績画面 {
     private ModelAndView 画面を作る(生産指示 指示, 実績の入力 入力) {
         現場の選択肢 選択肢 = 選択肢の照会.選択肢(照会.今日());
         return new ModelAndView("production/process-result")
-                .addObject("work", 指示の表示.作る(指示, 選択肢))
+                .addObject("work", 指示の表示.作る(指示, 選択肢, 照会.使用金型(指示), false))
+                .addObject("expected", 照会.期待数量(指示.ロット(), 指示.工順()))
+                .addObject("over", false)
                 .addObject("workers", 端末.担当者の欄(選択肢.担当者().選べる人(), 入力.worker()))
                 .addObject("input", 入力)
                 .addObject("result", 照会.完了の実績(指示.ロット(), 指示.工順())

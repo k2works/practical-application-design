@@ -99,7 +99,7 @@ class 実績の登録E2eTest {
         入力する(page, "99");
         page.getByLabel("段取時間（分）").fill("30");
         ボタンを押す(page, "完了を登録する");
-        assertThat(page.getByRole(AriaRole.ALERT)).containsText("加工数が予定の 100 個と違います");
+        assertThat(page.getByRole(AriaRole.ALERT)).containsText("加工数が予定の 100 個より少ない登録は、まだできません");
         assertThat(page.getByLabel("段取時間（分）")).hasValue("30");
         画面を残す(page, "process-result-error");
         入力する(page, "100");

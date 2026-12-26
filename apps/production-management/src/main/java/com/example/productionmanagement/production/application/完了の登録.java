@@ -1,5 +1,6 @@
 package com.example.productionmanagement.production.application;
 
+import com.example.productionmanagement.production.domain.工程実績一覧;
 import com.example.productionmanagement.planning.domain.ロット番号;
 import com.example.productionmanagement.planning.domain.生産ロット;
 import com.example.productionmanagement.planning.domain.生産ロットリポジトリ;
@@ -38,23 +39,25 @@ public class 完了の登録 {
      * 送り直しは、ほかの判定より先に見分ける。一度目の後にロットや担当者の状態が変わっていても、一度目の結果を返す。
      */
     @Transactional
-    public 工程実績 完了する(ロット番号 番号, int 工順, 完了の内容 内容) {
-        LocalDateTime 今 = LocalDateTime.now(時計);
+    public 工程実績 完了する(ロット番号 番号, int 工順, 完了の内容 内容, boolean 超過を承知) {
         生産ロット ロット = ロットの保管庫.押さえて読む(番号)
                 .orElseThrow(() -> new 業務ルール違反("ロットを選び直してください"));
         Optional<工程実績> 一度目 = 実績の保管庫.要求の実績(内容.要求());
         if (一度目.isPresent()) {
             return 一度目.filter(実績 -> 実績.同じ登録である(番号, 工順, 内容)).orElseThrow(登録済み::違う内容);
         }
-        return 新しく登録する(ロット, 工順, 内容, 今);
+        return 新しく登録する(ロット, 工順, 内容, 超過を承知);
     }
 
-    private 工程実績 新しく登録する(生産ロット ロット, int 工順, 完了の内容 内容, LocalDateTime 今) {
+    private 工程実績 新しく登録する(生産ロット ロット, int 工順, 完了の内容 内容, boolean 超過を承知) {
+        LocalDateTime 今 = LocalDateTime.now(時計);
         現場の選択肢 選択肢 = 選択肢の照会.選択肢(今.toLocalDate());
         選択肢.担当者().選ぶ(内容.担当者());
-        工程実績 実績 = 実績の保管庫.完了の実績(List.of(ロット.番号())).完了する(
+        工程実績一覧 記録 = 実績の保管庫.完了の実績(List.of(ロット.番号()));
+        工程実績 実績 = 記録.完了する(
                 ロット, 工順, 内容, new 実績の証(実績の保管庫.実績番号を採番する(今.toLocalDate()), 今));
         内容.段取時間を確かめる(段取のある設備で行う(ロット, 工順, 選択肢));
+        記録.超過を確かめる(ロット, 工順, 内容, 超過を承知);
         実績の保管庫.登録する(実績);
         ロットの保管庫.状態を保存する(ロット.工程を終える(工順));
         return 実績;

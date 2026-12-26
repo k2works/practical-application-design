@@ -23,7 +23,13 @@
       <dt>製品</dt>
       <dd th:text="${work.product}"></dd>
       <dt>予定の数</dt>
-      <dd th:text="|${work.quantity} 個|"></dd>
+      <dd th:text="|${expected} 個|"></dd>
+      <dt>予定日</dt>
+      <dd th:text="${work.date}"></dd>
+      <th:block th:unless="${#strings.isEmpty(work.mold)}">
+        <dt>使用金型</dt>
+        <dd th:text="${work.mold}"></dd>
+      </th:block>
     </dl>
 
     <p th:unless="${work.ready or work.done or error != null}" role="alert">前の工程が完了していないので、登録できません</p>
@@ -32,13 +38,16 @@
           th:action="@{/production-lots/{lot}/results/{sequence}(lot=${work.lot},sequence=${work.sequence})}">
       <input type="hidden" name="request" th:value="${input.request}">
       <label for="quantity">加工数（個）</label>
-      <input id="quantity" type="text" name="quantity" inputmode="numeric" th:value="${input.quantity}">
+      <input id="quantity" type="text" name="quantity" inputmode="numeric" th:value="${input.quantity}" autofocus>
       <th:block th:if="${work.setup}">
         <label for="setup">段取時間（分）</label>
         <input id="setup" type="text" name="setup" inputmode="numeric" placeholder="段取がなければ 0"
                th:value="${input.setup}">
       </th:block>
       <th:block th:replace="~{fragments/field :: worker('worker', '担当者', ${workers})}"></th:block>
+      <label th:if="${over}" class="check">
+        <input type="checkbox" name="acceptOver" value="true"> 超えた分を見込在庫にして登録する
+      </label>
       <button type="submit">完了を登録する</button>
     </form>
 

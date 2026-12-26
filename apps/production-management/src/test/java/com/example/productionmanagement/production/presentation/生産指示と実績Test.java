@@ -2,6 +2,7 @@ package com.example.productionmanagement.production.presentation;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
+import static org.hamcrest.Matchers.allOf;
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -229,7 +230,7 @@ class 生産指示と実績Test {
     @ParameterizedTest
     @CsvSource(textBlock = """
             '', 30, 加工数は、0〜999,999 の整数で入力してください
-            99, 30, 加工数が予定の 100 個と違います
+            99, 30, 加工数が予定の 100 個より少ない登録は、まだできません
             100, '', 段取時間を入力してください
             100, 2000, 段取時間は、0〜1,440 分の整数で入力してください
             """)
@@ -396,7 +397,7 @@ class 生産指示と実績Test {
 
     private String プレス加工を終える(UUID 要求) {
         登録.完了する(new ロット番号(ロット), 1, new 完了の内容(new 加工数(100), new 段取時間(30),
-                new 担当者コード("WK-" + 目印), new 確定要求ID(要求)));
+                new 担当者コード("WK-" + 目印), new 確定要求ID(要求)), false);
         return "登録した";
     }
 
@@ -409,6 +410,20 @@ class 生産指示と実績Test {
         return jdbcTemplate.queryForObject("""
                 SELECT count(*) FROM pg_stat_activity
                 WHERE wait_event_type = 'Lock' AND datname = current_database()""", Integer.class);
+    }
+
+    @Test
+    void 予定より多い加工数は_確認にチェックを付けると登録でき_次の工程の予定の数になる() throws Exception {
+        登録する(1, "101", "30").andExpect(status().isUnprocessableContent()).andExpect(content().string(allOf(
+                containsString("1 個多くなっています"), containsString("name=\"acceptOver\""))));
+        assertThat(実績()).isEmpty();
+
+        mvc.perform(post(実績の画面(1)).with(csrf()).param("request", UUID.randomUUID().toString())
+                .param("quantity", "101").param("setup", "30").param("worker", "WK-" + 目印)
+                .param("acceptOver", "true")).andExpect(status().is3xxRedirection());
+
+        assertThat(実績()).hasSize(1);
+        assertThat(画面(実績の画面(2))).contains("<dd>101 個</dd>").doesNotContain("acceptOver");
     }
 
     private ResultActions 登録する(int 工順, String 数, String 段取) throws Exception {

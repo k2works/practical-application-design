@@ -113,7 +113,7 @@ class デモの操作Test {
             assertThat(指示.進み()).isEqualTo(工程の進み.着手できる);
             段取時間 段取 = Optional.of(new 段取時間(40)).filter(_ -> 指示.工程().金型を使う()).orElse(null);
             assertThat(登録.完了する(指示.ロット(), 指示.工順(), new 完了の内容(
-                    new 加工数(指示.数量()), 段取, new 担当者コード("WK-001"), 要求()))).isNotNull();
+                    new 加工数(指示.数量()), 段取, new 担当者コード("WK-001"), 要求()), false)).isNotNull();
         });
     }
 

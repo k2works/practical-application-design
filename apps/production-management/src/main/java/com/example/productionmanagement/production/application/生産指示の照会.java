@@ -23,11 +23,14 @@ public class 生産指示の照会 {
     private final 生産ロットリポジトリ ロットの保管庫;
     private final 工程実績リポジトリ 実績の保管庫;
     private final Clock 時計;
+    private final 指示の付帯の照会 付帯の照会;
 
-    public 生産指示の照会(生産ロットリポジトリ ロットの保管庫, 工程実績リポジトリ 実績の保管庫, Clock 時計) {
+    public 生産指示の照会(生産ロットリポジトリ ロットの保管庫, 工程実績リポジトリ 実績の保管庫, Clock 時計,
+            指示の付帯の照会 付帯の照会) {
         this.ロットの保管庫 = ロットの保管庫;
         this.実績の保管庫 = 実績の保管庫;
         this.時計 = 時計;
+        this.付帯の照会 = 付帯の照会;
     }
 
     public LocalDate 今日() {
@@ -45,6 +48,17 @@ public class 生産指示の照会 {
     @Transactional(readOnly = true)
     public Optional<生産指示> 工程の指示(ロット番号 番号, int 工順) {
         return ロットの保管庫.読む(番号).flatMap(ロット -> 実績の保管庫.完了の実績(List.of(番号)).工程の指示(ロット, 工順));
+    }
+
+    /** その工程で予定している数。前の工程があれば、その加工数。 */
+    @Transactional(readOnly = true)
+    public int 期待数量(ロット番号 番号, int 工順) {
+        return 実績の保管庫.完了の実績(List.of(番号)).期待数量(ロットの保管庫.読む(番号).orElseThrow(), 工順);
+    }
+
+    @Transactional(readOnly = true)
+    public String 使用金型(生産指示 指示) {
+        return 付帯の照会.使用金型(指示.製品(), 指示.工程());
     }
 
     @Transactional(readOnly = true)

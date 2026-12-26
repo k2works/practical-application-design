@@ -9,22 +9,28 @@ import java.util.Objects;
 import java.util.UUID;
 
 /** 工程の完了として、画面から送られた値。 */
-public record 実績の入力(String request, String quantity, String setup, String worker) {
+public record 実績の入力(String request, String quantity, String setup, String worker, String acceptOver) {
 
     public 実績の入力 {
         request = Objects.requireNonNullElse(request, "");
         quantity = Objects.requireNonNullElse(quantity, "");
         setup = Objects.requireNonNullElse(setup, "");
         worker = Objects.requireNonNullElse(worker, "");
+        acceptOver = Objects.requireNonNullElse(acceptOver, "");
     }
 
     static 実績の入力 空() {
-        return new 実績の入力(UUID.randomUUID().toString(), "", "", "");
+        return new 実績の入力(UUID.randomUUID().toString(), "", "", "", "");
     }
 
     /** 断ったときは何も記録していないので、要求の番号を新しくする。 */
     実績の入力 入れ直す() {
-        return new 実績の入力(UUID.randomUUID().toString(), quantity, setup, worker);
+        return new 実績の入力(UUID.randomUUID().toString(), quantity, setup, worker, "");
+    }
+
+    /** 超えた分を見込在庫にする確認に、チェックが付いている。 */
+    boolean 超過を承知() {
+        return Boolean.parseBoolean(acceptOver);
     }
 
     完了の内容 内容() {
