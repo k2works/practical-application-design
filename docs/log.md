@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-26
+* **Creation**: [Bolt 1-3-1 ステップ計画](/development/bolt_1-3-1_plan.md) を作成（承認待ち）し、[手順書](/operation/heroku_demo_setup.md) に受注の登録をデモ環境で確かめた結果を記録した（claude-code/2.1.352）
 * **Update**: [設計](/design/index.md) の 11 文書と [ADR](/adr/index.md) 005〜008 に、[設計レビュー](/review/design_review_20261225.md) の残りの指摘（遅れ判定・廃棄・冪等の応答の統一、同時引当の防止、画面の改善、MVP の部品の区分など）を反映し、テストの DB は決定どおり PostgreSQL に一本化した記述にそろえた（claude-code/2.1.352）
 
 ## 2026-12-25
