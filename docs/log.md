@@ -1,5 +1,25 @@
 # Docs Update Log
 
+## 2026-12-26
+* **Update**: [bolt_105-1_plan](/development/bolt_105-1_plan.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [sales-management_it26_review_20261225](/review/sales-management_it26_review_20261225.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [18-販売反応](/manual/18-販売反応.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [17-商品企画](/manual/17-商品企画.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [retrospective-26](/development/retrospective-26.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [iteration_report-26](/development/iteration_report-26.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [ui_design](/design/ui_design.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [domain-model](/design/domain-model.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [022-product-planning-is-a-separate-context](/adr/022-product-planning-is-a-separate-context.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [bolt_105-1_plan](/development/bolt_105-1_plan.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [sales-management_it26_review_20261225](/review/sales-management_it26_review_20261225.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [18-販売反応](/manual/18-販売反応.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [17-商品企画](/manual/17-商品企画.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [retrospective-26](/development/retrospective-26.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [iteration_report-26](/development/iteration_report-26.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [ui_design](/design/ui_design.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [domain-model](/design/domain-model.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [022-product-planning-is-a-separate-context](/adr/022-product-planning-is-a-separate-context.md) を更新（claude-code/claude-sonnet-5-5）
+
 ## 2026-12-25
 * **Update**: [sales-management_it26_review_20261225](/review/sales-management_it26_review_20261225.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [retrospective-26](/development/retrospective-26.md) を更新（claude-code/claude-sonnet-5-5）
