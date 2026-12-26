@@ -11,7 +11,7 @@ sources:
   - id: user-story
     resource: /requirements/user_story.md
     title: "ユーザーストーリー"
-generated: { by: claude-code/2.1.352, at: 2026-12-26T20:56:57Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-26T21:16:31Z }
 ---
 
 # IT3 Bolt 計画 - 出荷から進捗まで
@@ -78,6 +78,6 @@ Must を先に作り、Should は削る順（リリース計画 第 6 節）の�
 ## 完了条件
 
 - [ ] デモ項目の 4 つが、デモ環境で通る
-- [ ] 対象の受入条件が、すべてテストに対応して通る
-- [ ] 静的解析、SonarQube、CI が通る
-- [ ] 設計と違う判断をした場合、`docs/design/` を直した
+- [x] 対象の受入条件が、すべてテストに対応して通る
+- [x] 静的解析、SonarQube、CI が通る
+- [x] 設計と違う判断をした場合、`docs/design/` を直した

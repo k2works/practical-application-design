@@ -14,7 +14,7 @@ sources:
   - id: domain-model
     resource: /design/domain-model.md
     title: "ドメインモデル設計"
-generated: { by: claude-code/2.1.352, at: 2026-12-26T20:56:57Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-26T21:16:31Z }
 ---
 
 # Bolt 29 ステップ計画 - 在庫と段取時間の推移
@@ -38,7 +38,7 @@ generated: { by: claude-code/2.1.352, at: 2026-12-26T20:56:57Z }
 
 - [x] 1. テスト
 - [x] 2. 実装
-- [-] 3. 検査、CI、デモ環境での確認、結果の記録
+- [x] 3. 検査、CI、デモ環境での確認、結果の記録
 
 ## 完了の判定
 
@@ -52,8 +52,8 @@ generated: { by: claude-code/2.1.352, at: 2026-12-26T20:56:57Z }
 | :--- | :--- |
 | `./gradlew check`、`e2eTest` | 成功。テスト 1059 件と E2E 12 件 |
 | SonarQube | 指摘 0 件、カバレッジ 97.1% |
-| CI | push の後に記録する |
-| デモ環境 | 配備の後に記録する |
+| CI | 全ジョブが成功した（E2E は、ライブラリの取得の失敗で 1 回再実行） |
+| デモ環境 | 配備し、指標の画面で 2 つの推移が表示されることを確かめた。在庫の小数表示を見つけて直した |
 
 ## AI の仮定
 
