@@ -105,6 +105,8 @@ val postgresTest = tasks.register<Test>("postgresTest") {
         // 受け入れテストのスイートは test で実行する。空のスイートは失敗になるため除く。
         excludeEngines("junit-platform-suite")
     }
+    // 起動した構成ごとに接続のプールが残るので、DB の接続の上限を超えないように小さくする。
+    systemProperty("spring.datasource.hikari.maximum-pool-size", "4")
     shouldRunAfter(tasks.test)
 }
 
@@ -117,6 +119,8 @@ val e2eTest = tasks.register<Test>("e2eTest") {
         includeTags("e2e")
         excludeEngines("junit-platform-suite")
     }
+    // 起動した構成ごとに接続のプールが残るので、DB の接続の上限を超えないように小さくする。
+    systemProperty("spring.datasource.hikari.maximum-pool-size", "4")
     shouldRunAfter(tasks.test)
 }
 
