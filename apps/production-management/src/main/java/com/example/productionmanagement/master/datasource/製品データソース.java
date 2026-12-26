@@ -6,6 +6,7 @@ import com.example.productionmanagement.master.domain.材質;
 import com.example.productionmanagement.master.domain.標準工程;
 import com.example.productionmanagement.master.domain.製品;
 import com.example.productionmanagement.master.domain.製品の内容;
+import com.example.productionmanagement.master.domain.製品の状態;
 import com.example.productionmanagement.master.domain.製品コード;
 import com.example.productionmanagement.master.domain.製品リポジトリ;
 import com.example.productionmanagement.master.domain.製品一覧;
@@ -13,6 +14,7 @@ import com.example.productionmanagement.master.domain.製品区分;
 import com.example.productionmanagement.master.domain.製品名;
 import com.example.productionmanagement.shared.採番;
 import com.example.productionmanagement.shared.操作者の提供;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.IntStream;
@@ -54,6 +56,21 @@ public class 製品データソース implements 製品リポジトリ {
     }
 
     @Override
+    public boolean 内容を変える(製品コード コード, 製品の内容 内容, int 開いたときの版) {
+        return mapper.内容を変える(コード, 内容, 開いたときの版, 操作者.ログインID()) == 1;
+    }
+
+    @Override
+    public void 停止する(製品コード コード, LocalDate 停止日) {
+        mapper.停止する(コード, 停止日, 操作者.ログインID());
+    }
+
+    @Override
+    public void 再開する(製品コード コード) {
+        mapper.再開する(コード, 操作者.ログインID());
+    }
+
+    @Override
     public 標準工程 標準工程(製品コード コード) {
         return new 標準工程(mapper.標準工程(コード).stream().map(工程コード::new).toList());
     }
@@ -63,6 +80,7 @@ public class 製品データソース implements 製品リポジトリ {
                 new 製品名(行.品名()),
                 製品区分.valueOf(行.製品区分()),
                 new 材質(行.材質()),
-                new 価格帯(Objects.requireNonNullElse(行.価格帯(), ""))));
+                new 価格帯(Objects.requireNonNullElse(行.価格帯(), ""))),
+                new 製品の状態(行.停止中(), 行.版()));
     }
 }

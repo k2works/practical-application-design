@@ -16,6 +16,7 @@
   <main>
     <h1>製品</h1>
     <p th:if="${registered}" role="status" th:text="|${registered} を登録しました。|"></p>
+    <p th:if="${message}" role="status" th:text="${message}"></p>
     <p th:if="${permission.can('製品の登録')}"><a th:href="@{/masters/products/new}">製品を登録する</a></p>
     <p th:if="${#lists.isEmpty(products)}">登録した製品は、まだありません。</p>
     <table th:unless="${#lists.isEmpty(products)}">
@@ -26,6 +27,8 @@
           <th scope="col">製品区分</th>
           <th scope="col">材質</th>
           <th scope="col">価格帯</th>
+          <th scope="col">状態</th>
+          <th scope="col" th:if="${permission.can('製品の登録')}">変更</th>
         </tr>
       </thead>
       <tbody>
@@ -35,6 +38,10 @@
           <td th:text="${product.category}"></td>
           <td th:text="${product.material}"></td>
           <td th:text="${product.priceRange}"></td>
+          <td th:text="${product.stopped} ? '無効' : '有効'"></td>
+          <td th:if="${permission.can('製品の登録')}">
+            <a th:href="@{/masters/products/{code}/edit(code=${product.code})}">変更する</a>
+          </td>
         </tr>
       </tbody>
     </table>

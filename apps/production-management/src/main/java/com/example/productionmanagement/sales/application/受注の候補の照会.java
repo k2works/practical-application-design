@@ -26,8 +26,9 @@ public class 受注の候補の照会 {
         return 顧客の保管庫.顧客の一覧(発注方式.月次依頼);
     }
 
+    /** 無効にした製品では、新しく受注しない。 */
     @Transactional(readOnly = true)
     public 製品一覧 製品() {
-        return 製品の保管庫.すべての製品();
+        return 製品の保管庫.すべての製品().使える製品();
     }
 }

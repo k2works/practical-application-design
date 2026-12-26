@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>製品の変更 - C 社 生産管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <header>
+    <a th:href="@{/}">ホーム</a>
+    <form th:action="@{/logout}" method="post">
+      <button type="submit">ログアウト</button>
+    </form>
+  </header>
+  <main class="narrow">
+    <h1>製品の変更</h1>
+    <p th:if="${error}" role="alert" th:text="${error}"></p>
+    <dl>
+      <dt>製品コード</dt>
+      <dd th:text="${product.code}"></dd>
+      <dt>製品区分</dt>
+      <dd th:text="${product.category}"></dd>
+      <dt>状態</dt>
+      <dd th:text="${product.stopped} ? '無効' : '有効'"></dd>
+    </dl>
+    <form th:action="@{/masters/products/{code}(code=${product.code})}" method="post">
+      <input type="hidden" name="version" th:value="${input.version}">
+      <label for="name">製品名</label>
+      <input id="name" name="name" th:value="${input.name}" maxlength="100" required>
+      <label for="material">材質</label>
+      <input id="material" name="material" th:value="${input.material}" maxlength="50" required>
+      <label for="priceRange">価格帯（任意）</label>
+      <input id="priceRange" name="priceRange" th:value="${input.priceRange}" maxlength="50">
+      <p>製品区分は変えられません。違う区分にするときは、新しい製品として登録します。</p>
+      <button type="submit">変更を保存する</button>
+    </form>
+    <details th:unless="${product.stopped}">
+      <summary>この製品を無効にする</summary>
+      <p>新しい受注で選べなくなります。受けてある受注と、作ってあるロットは、そのまま進められます。</p>
+      <form th:action="@{/masters/products/{code}/stop(code=${product.code})}" method="post">
+        <button type="submit">無効にする</button>
+      </form>
+    </details>
+    <form th:if="${product.stopped}" th:action="@{/masters/products/{code}/resume(code=${product.code})}" method="post">
+      <button type="submit">利用を再開する</button>
+    </form>
+    <p><a th:href="@{/masters/products}">一覧へ戻る</a></p>
+  </main>
+</body>
+</html>

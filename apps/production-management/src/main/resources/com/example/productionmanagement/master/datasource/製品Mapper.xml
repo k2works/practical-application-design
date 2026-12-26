@@ -12,11 +12,35 @@
   </insert>
 
   <select id="すべての製品" resultType="com.example.productionmanagement.master.datasource.製品の行">
-    SELECT "品目コード", "品名", CAST("製品区分" AS VARCHAR) AS "製品区分", "材質", "価格帯"
+    SELECT "品目コード", "品名", CAST("製品区分" AS VARCHAR) AS "製品区分", "材質", "価格帯",
+           "適用停止日" IS NOT NULL AS "停止中", "バージョン" AS "版"
     FROM "品目マスタ"
     WHERE "品目区分" = '製品'
     ORDER BY "ID"
   </select>
+
+  <!-- 製品区分は、標準工程の元になるので変えない。 -->
+  <update id="内容を変える">
+    UPDATE "品目マスタ"
+    SET "品名" = #{内容.名称.値}, "材質" = #{内容.材質.値}, "価格帯" = NULLIF(#{内容.価格帯.値}, ''),
+        "バージョン" = "バージョン" + 1,
+        "更新日時" = CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo', "更新者" = #{操作者}
+    WHERE "品目コード" = #{製品コード.値} AND "バージョン" = #{版}
+  </update>
+
+  <update id="停止する">
+    UPDATE "品目マスタ"
+    SET "適用停止日" = #{停止日}, "バージョン" = "バージョン" + 1,
+        "更新日時" = CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo', "更新者" = #{操作者}
+    WHERE "品目コード" = #{製品コード.値} AND "適用停止日" IS NULL
+  </update>
+
+  <update id="再開する">
+    UPDATE "品目マスタ"
+    SET "適用停止日" = NULL, "バージョン" = "バージョン" + 1,
+        "更新日時" = CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo', "更新者" = #{操作者}
+    WHERE "品目コード" = #{製品コード.値} AND "適用停止日" IS NOT NULL
+  </update>
 
   <insert id="標準工程を登録する">
     INSERT INTO "工程表" ("品目コード", "工順", "工程コード", "作成者", "更新者")
