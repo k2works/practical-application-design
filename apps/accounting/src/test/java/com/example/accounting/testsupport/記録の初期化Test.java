@@ -39,7 +39,11 @@ class 記録の初期化Test {
                 INSERT INTO "月次勘定科目残高" ("決算期", "月度", "勘定科目コード", "決算仕訳フラグ", "作成者", "更新者")
                 VALUES (2027, 1, '11410', 0, <監査>)""", """
                 INSERT INTO "採番履歴データ" ("採番コード", "採番キー", "最終番号", "作成者", "更新者")
-                VALUES ('JOURNAL', '2027', 1, <監査>)""");
+                VALUES ('JOURNAL', '2027', 1, <監査>)""", """
+                INSERT INTO "変更ログ" ("テーブル名", "レコードキー", "操作種別", "操作日時", "操作者", "作成者", "更新者")
+                VALUES ('勘定科目マスタ', '11410', 'INSERT', CURRENT_TIMESTAMP, 'test', <監査>)""", """
+                INSERT INTO "監査ログデータ" ("ログインID", "操作", "結果", "変更ログID", "操作日時", "作成者", "更新者")
+                SELECT 'test', '登録', '成功', MAX("ログID"), CURRENT_TIMESTAMP, <監査> FROM "変更ログ\"""");
 
     @Autowired
     private JdbcTemplate jdbcTemplate;

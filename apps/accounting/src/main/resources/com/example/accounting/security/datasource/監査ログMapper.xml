@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.accounting.security.datasource.監査ログMapper">
+
+  <!-- 値は DB で JSON に組み立てる。文字列で渡すと、H2 では JSON の文字列になり、項目を読めない。 -->
+  <sql id="内容">
+    JSON_OBJECT(
+    <foreach collection="${values}" index="name" item="value" separator=", ">
+      CAST(#{name} AS VARCHAR) VALUE CAST(#{value} AS VARCHAR)
+    </foreach>
+    )
+  </sql>
+
+  <insert id="変更を足す" useGeneratedKeys="true" keyProperty="id" keyColumn="ログID">
+    INSERT INTO "変更ログ" (
+      "テーブル名", "レコードキー", "操作種別", "操作前データ", "操作後データ", "操作日時", "操作者", "作成者", "更新者")
+    VALUES (
+      #{table}, #{key}, CAST(#{type} AS "操作種別"),
+      <choose>
+        <when test="before != null"><include refid="内容"><property name="values" value="before"/></include></when>
+        <otherwise>NULL</otherwise>
+      </choose>,
+      <include refid="内容"><property name="values" value="after"/></include>,
+      #{at}, #{operator}, #{operator}, #{operator})
+  </insert>
+
+  <insert id="監査を足す">
+    INSERT INTO "監査ログデータ" (
+      "利用者ID", "ログインID", "操作", "結果", "対象テーブル", "対象キー", "変更ログID", "操作日時", "作成者", "更新者")
+    VALUES (
+      (SELECT "利用者ID" FROM "利用者マスタ" WHERE "ログインID" = #{loginId}),
+      #{loginId}, CAST(#{operation} AS "監査操作"), CAST('成功' AS "結果"), #{table}, #{key},
+      #{changeId,jdbcType=INTEGER}, #{at}, #{loginId}, #{loginId})
+  </insert>
+</mapper>

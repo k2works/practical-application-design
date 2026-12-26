@@ -12,6 +12,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 public final class 記録の初期化 {
 
     private static final List<String> 消す順序 = List.of(
+            "DELETE FROM \"監査ログデータ\"",
+            "DELETE FROM \"変更ログ\"",
             "DELETE FROM \"月次勘定科目残高\"",
             "DELETE FROM \"仕訳\"",
             "DELETE FROM \"会計期間マスタ\"",

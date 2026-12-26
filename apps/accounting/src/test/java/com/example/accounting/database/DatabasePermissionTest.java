@@ -26,7 +26,10 @@ class DatabasePermissionTest {
     @ValueSource(strings = {
         "UPDATE \"変更ログ\" SET \"操作者\" = 'x'",
         "DELETE FROM \"変更ログ\"",
-        "TRUNCATE \"変更ログ\""
+        "TRUNCATE \"変更ログ\"",
+        "UPDATE \"監査ログデータ\" SET \"備考\" = 'x'",
+        "DELETE FROM \"監査ログデータ\"",
+        "TRUNCATE \"監査ログデータ\""
     })
     void 追記のみの表は更新も削除もできない(String sql) {
         権限がない(sql);
@@ -63,6 +66,7 @@ class DatabasePermissionTest {
     void 表の権限の印が設計の一覧と一致する() throws SQLException {
         assertThat(表ごとの印()).containsExactlyInAnyOrderEntriesOf(Map.ofEntries(
                 Map.entry("変更ログ", APPEND_ONLY),
+                Map.entry("監査ログデータ", APPEND_ONLY),
                 Map.entry("利用者マスタ", NO_DELETE),
                 Map.entry("課税取引マスタ", NO_DELETE),
                 Map.entry("勘定科目マスタ", NO_DELETE),

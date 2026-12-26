@@ -1,0 +1,14 @@
+package com.example.accounting.shared;
+
+import org.jmolecules.ddd.annotation.ValueObject;
+
+/**
+ * 監査操作。
+ * 監査ログに残す操作の種類。使う操作だけを置き、ほかの種類は使うときに足す（データモデル 3.2）。
+ */
+@ValueObject
+public enum 監査操作 {
+    登録,
+    変更,
+    確定
+}
