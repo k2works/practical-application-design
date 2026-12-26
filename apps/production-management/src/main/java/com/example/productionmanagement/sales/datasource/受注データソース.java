@@ -1,5 +1,6 @@
 package com.example.productionmanagement.sales.datasource;
 
+import com.example.productionmanagement.sales.domain.割り当て済みの数;
 import com.example.productionmanagement.master.domain.取引のある製品;
 import com.example.productionmanagement.master.domain.受注した製品の照会;
 import com.example.productionmanagement.master.domain.製品コード;
@@ -67,6 +68,16 @@ public class 受注データソース implements 受注リポジトリ, 受注�
     @Override
     public void 状態を保存する(受注明細 明細) {
         mapper.状態を保存する(明細, 操作者.ログインID());
+    }
+
+    @Override
+    public 割り当て済みの数 割り当て済みの数(受注明細番号 番号) {
+        return mapper.割り当て済みの数(番号);
+    }
+
+    @Override
+    public void 変更を保存する(受注明細 明細) {
+        mapper.変更を保存する(明細, 操作者.ログインID());
     }
 
     private static 受注明細 明細にする(受注明細の行 行) {

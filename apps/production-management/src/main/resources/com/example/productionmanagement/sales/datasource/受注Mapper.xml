@@ -53,6 +53,26 @@
     WHERE "受注番号" = #{明細.番号.受注番号.値} AND "受注行番号" = #{明細.番号.行番号}
   </update>
 
+  <select id="割り当て済みの数" resultType="com.example.productionmanagement.sales.domain.割り当て済みの数" flushCache="true" useCache="false">
+    SELECT
+      (SELECT CAST(COALESCE(SUM(u."引当増減数"), 0) AS INTEGER)
+       FROM "受注引当データ" a JOIN "在庫受払データ" u ON u."受注引当ID" = a."ID"
+       WHERE a."受注明細ID" = m."ID") AS "引当数",
+      (SELECT CAST(COALESCE(SUM(c."対応数量"), 0) AS INTEGER)
+       FROM "作業指示受注対応データ" c JOIN "作業指示データ" w ON w."作業指示番号" = c."作業指示番号"
+       WHERE c."受注明細ID" = m."ID" AND w."ステータス" IN ('計画', '指示済', '仕掛', '仕上完了')) AS "計画中の数"
+    FROM "受注明細データ" m
+    WHERE m."受注番号" = #{番号.受注番号.値} AND m."受注行番号" = #{番号.行番号}
+  </select>
+
+  <update id="変更を保存する">
+    UPDATE "受注明細データ"
+    SET "受注数量" = #{明細.数量.値}, "納期" = #{明細.納期}, "ステータス" = CAST(#{明細.状態} AS "受注明細ステータス"),
+        "取消日時" = CASE WHEN #{明細.状態} = '取消' THEN CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo' END,
+        "バージョン" = "バージョン" + 1, "更新者" = #{操作者}, "更新日時" = CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo'
+    WHERE "受注番号" = #{明細.番号.受注番号.値} AND "受注行番号" = #{明細.番号.行番号}
+  </update>
+
   <select id="受注した製品" resultType="string">
     SELECT DISTINCT "品目コード" FROM "受注明細データ" WHERE "取引先コード" = #{顧客}
   </select>

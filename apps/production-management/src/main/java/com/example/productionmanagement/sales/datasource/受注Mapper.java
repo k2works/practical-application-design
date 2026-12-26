@@ -1,5 +1,6 @@
 package com.example.productionmanagement.sales.datasource;
 
+import com.example.productionmanagement.sales.domain.割り当て済みの数;
 import com.example.productionmanagement.master.domain.顧客コード;
 import com.example.productionmanagement.sales.domain.受注;
 import com.example.productionmanagement.sales.domain.受注明細;
@@ -22,6 +23,10 @@ public interface 受注Mapper {
     List<受注明細の行> 受注残();
 
     受注明細の行 押さえて読む(@Param("番号") 受注明細番号 番号);
+
+    割り当て済みの数 割り当て済みの数(@Param("番号") 受注明細番号 番号);
+
+    void 変更を保存する(@Param("明細") 受注明細 明細, @Param("操作者") String 操作者);
 
     void 状態を保存する(@Param("明細") 受注明細 明細, @Param("操作者") String 操作者);
 

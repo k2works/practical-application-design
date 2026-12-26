@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>受注の変更 - C 社 生産管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <header>
+    <a th:href="@{/}">ホーム</a>
+    <form th:action="@{/logout}" method="post">
+      <button type="submit">ログアウト</button>
+    </form>
+  </header>
+  <main>
+    <h1>受注の変更と取消</h1>
+    <p><a th:href="@{/orders/{n}/{l}(n=${number},l=${line})}">受注の状況へ戻る</a></p>
+    <p th:if="${message}" role="status" th:text="${message}"></p>
+    <p th:if="${error}" role="alert" th:text="${error}"></p>
+    <dl>
+      <dt>受注番号と行</dt><dd th:text="|${number}-${line}|"></dd>
+      <dt>製品コード</dt><dd th:text="${detail.製品コード.値}"></dd>
+      <dt>受注数</dt><dd th:text="|${detail.数量.値} 個|"></dd>
+      <dt>納期</dt><dd th:text="${detail.納期}"></dd>
+      <dt>状態</dt><dd th:text="${status}"></dd>
+    </dl>
+    <p th:if="${status != '受注済' and status != '取消'}">この受注明細は、営業では直接変えられません。生産管理課に連絡してください。</p>
+    <form class="narrow" method="post" th:if="${status == '受注済'}"
+          th:action="@{/orders/{n}/{l}/change(n=${number},l=${line})}">
+      <input type="hidden" name="openedQuantity" th:value="${detail.数量.値}">
+      <input type="hidden" name="openedDate" th:value="${detail.納期}">
+      <label for="quantity">数量</label>
+      <input id="quantity" name="quantity" type="number" min="1" max="999999" required th:value="${detail.数量.値}">
+      <label for="deliveryDate">納品指定日</label>
+      <input id="deliveryDate" name="deliveryDate" type="date" required th:value="${detail.納期}">
+      <button type="submit">変更する</button>
+    </form>
+    <form class="narrow" method="post" th:if="${status == '受注済' or (status == '計画済' and permission.can('在庫の引当'))}"
+          th:action="@{/orders/{n}/{l}/cancel(n=${number},l=${line})}">
+      <p>取り消すと、受注残から消えます。元に戻せません。作っているロットは、生産計画の画面で取り消してください。</p>
+      <button type="submit">この受注明細を取り消す</button>
+    </form>
+  </main>
+</body>
+</html>

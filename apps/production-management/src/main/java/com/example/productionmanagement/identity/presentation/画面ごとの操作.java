@@ -11,6 +11,8 @@ record 画面ごとの操作(HttpMethod 方式, 操作 許す操作, List<String
             開く(操作.受注の登録, "/orders/new", "/imports"),
             送る(操作.受注の登録, "/orders", "/imports", "/imports/check"),
             開く(操作.受注の参照, "/orders", "/orders/*/*"),
+            開く(操作.受注の変更, "/orders/*/*/change"),
+            送る(操作.受注の変更, "/orders/*/*/change", "/orders/*/*/cancel"),
             開く(操作.受注残の参照, "/order-balance"),
             開く(操作.在庫の引当, "/order-balance/*"),
             送る(操作.計画の作成, "/order-balance/*/lots"),

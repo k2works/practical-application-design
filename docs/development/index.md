@@ -29,6 +29,7 @@
 * [Bolt 18 ステップ計画](bolt_18_plan.md) - 進捗ボードと納期遵守率
 * [Bolt 6 ステップ計画](bolt_6_plan.md) - X 社の発注ファイル取込
 * [Bolt 26 ステップ計画](bolt_26_plan.md) - 製品の CSV 一括登録
+* [Bolt 25 ステップ計画](bolt_25_plan.md) - 受注の変更と取消
 
 ## 補足
 
