@@ -56,7 +56,7 @@ class ロットの作成E2eTest {
             Locator 不足の行 = page.getByRole(AriaRole.TABLE, new Page.GetByRoleOptions().setName("製品ごとの不足数"))
                     .getByRole(AriaRole.ROW).filter(new Locator.FilterOptions().setHasText(製品));
             assertThat(不足の行.getByRole(AriaRole.CELL)).hasText(
-                    new String[] {製品 + " ブラケット E", "100", "0", "0", "100", 納期});
+                    new String[] {製品 + " ブラケット E", "100", "0", "0", "100", 納期, "開く"});
             画面を残す(page, "order-balance");
 
             ボタンを押す(page, "SO-E2E-LOT の 1 行目からロットを作る");
@@ -64,7 +64,7 @@ class ロットの作成E2eTest {
             assertThat(page.getByRole(AriaRole.STATUS)).containsText(Pattern.compile("LT-\\d{8}-\\d{3,} を作りました"));
             assertThat(page.getByRole(AriaRole.STATUS)).containsText("1. プレス加工、2. 製品部品組付、3. 製品仕上");
             assertThat(不足の行.getByRole(AriaRole.CELL)).hasText(
-                    new String[] {製品 + " ブラケット E", "100", "0", "100", "0", 納期});
+                    new String[] {製品 + " ブラケット E", "100", "0", "100", "0", 納期, "開く"});
             画面を残す(page, "production-lot");
         }
         Assertions.assertThat(画面の誤り).isEmpty();

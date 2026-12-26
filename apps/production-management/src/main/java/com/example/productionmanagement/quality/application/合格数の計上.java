@@ -2,9 +2,11 @@ package com.example.productionmanagement.quality.application;
 
 import com.example.productionmanagement.inventory.domain.在庫のロット;
 import com.example.productionmanagement.inventory.domain.在庫の鍵;
+import com.example.productionmanagement.inventory.domain.在庫引当;
+import com.example.productionmanagement.inventory.domain.引当の割り当て;
 import com.example.productionmanagement.inventory.domain.引当先;
+import com.example.productionmanagement.inventory.domain.引当契機;
 import com.example.productionmanagement.inventory.domain.検査入庫;
-import com.example.productionmanagement.inventory.domain.検査時引当;
 import com.example.productionmanagement.inventory.domain.製品在庫;
 import com.example.productionmanagement.inventory.domain.製品在庫リポジトリ;
 import com.example.productionmanagement.planning.domain.生産ロット;
@@ -42,7 +44,8 @@ public class 合格数の計上 {
         int 数 = Math.min(計上後.未引当数(), Math.min(ロット.対応().対応数量(), 明細.引当の残り(引当済の数)));
         if (数 > 0) {
             UUID 要求 = 検査.内容().要求().値();
-            在庫の保管庫.引当を記録する(new 検査時引当(計上後.引き当てる(数).鍵(), 先, 数, 要求, 今));
+            引当の割り当て 割り当て = new 引当の割り当て(計上後.引き当てる(数).鍵(), 先, 数);
+            在庫の保管庫.引当を記録する(new 在庫引当(割り当て, 引当契機.検査時自動, 要求, 今));
             引当を反映する(明細, 引当済の数 + 数);
         }
     }

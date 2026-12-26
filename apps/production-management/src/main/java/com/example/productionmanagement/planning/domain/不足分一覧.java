@@ -3,6 +3,7 @@ package com.example.productionmanagement.planning.domain;
 import com.example.productionmanagement.inventory.domain.引当先;
 import com.example.productionmanagement.inventory.domain.引当数一覧;
 import com.example.productionmanagement.inventory.domain.製品別在庫一覧;
+import com.example.productionmanagement.master.domain.製品コード;
 import com.example.productionmanagement.sales.domain.受注明細;
 import com.example.productionmanagement.sales.domain.受注残;
 import java.time.LocalDate;
@@ -11,7 +12,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 import org.jmolecules.ddd.annotation.ValueObject;
 
-/** 受注残のある製品の不足分。最も早い納期の順に並ぶ。 */
+/** 受注残のある製品の不足分。不足のある製品を先に、最も早い納期の順に並べる。 */
 @ValueObject
 public record 不足分一覧(List<不足分> 値) {
 
@@ -28,8 +29,18 @@ public record 不足分一覧(List<不足分> 値) {
                 .map(製品別 -> new 不足分(製品別.getKey(),
                         製品別.getValue().stream().mapToLong(明細 -> 残りの数(明細, 引当)).sum(),
                         在庫.未引当数(製品別.getKey()), 計画中.数量(製品別.getKey()), 最早納期(製品別.getValue())))
-                .sorted(Comparator.comparing(不足分::最早納期).thenComparing(不足 -> 不足.製品コード().値()))
+                .sorted(Comparator.comparing((不足分 不足) -> 不足.不足数() == 0)
+                        .thenComparing(不足分::最早納期).thenComparing(不足 -> 不足.製品コード().値()))
                 .toList());
+    }
+
+    public 不足分一覧 不足のある製品() {
+        return new 不足分一覧(値.stream().filter(不足 -> 不足.不足数() > 0).toList());
+    }
+
+    /** 受注残がなければ、空になる。 */
+    public 不足分一覧 製品の分(製品コード 製品) {
+        return new 不足分一覧(値.stream().filter(不足 -> 不足.製品コード().equals(製品)).toList());
     }
 
     private static int 残りの数(受注明細 明細, 引当数一覧 引当) {

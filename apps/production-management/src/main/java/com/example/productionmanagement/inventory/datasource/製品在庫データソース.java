@@ -2,12 +2,13 @@ package com.example.productionmanagement.inventory.datasource;
 
 import com.example.productionmanagement.inventory.domain.在庫のロット;
 import com.example.productionmanagement.inventory.domain.在庫の鍵;
+import com.example.productionmanagement.inventory.domain.引き当てられる在庫;
 import com.example.productionmanagement.inventory.domain.引当の残り;
 import com.example.productionmanagement.inventory.domain.引当の残り一覧;
 import com.example.productionmanagement.inventory.domain.引当先;
 import com.example.productionmanagement.inventory.domain.引当数一覧;
 import com.example.productionmanagement.inventory.domain.検査入庫;
-import com.example.productionmanagement.inventory.domain.検査時引当;
+import com.example.productionmanagement.inventory.domain.在庫引当;
 import com.example.productionmanagement.inventory.domain.製品出庫;
 import com.example.productionmanagement.inventory.domain.製品別在庫;
 import com.example.productionmanagement.inventory.domain.製品別在庫一覧;
@@ -16,6 +17,7 @@ import com.example.productionmanagement.inventory.domain.製品在庫リポジ�
 import com.example.productionmanagement.master.domain.製品コード;
 import com.example.productionmanagement.shared.操作者の提供;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Repository;
@@ -46,10 +48,34 @@ public class 製品在庫データソース implements 製品在庫リポジト�
     }
 
     @Override
-    public void 引当を記録する(検査時引当 引当) {
+    public void 引当を記録する(在庫引当 引当) {
         String 登録者 = 操作者.ログインID();
         mapper.引当を登録する(引当, 登録者);
         mapper.引当を受払に記録する(引当, 登録者);
+    }
+
+    @Override
+    public void 引当の取消を記録する(引当の残り 引当, LocalDateTime 日時) {
+        mapper.引当の取消を記録する(引当, 日時, 操作者.ログインID());
+    }
+
+    /** 押さえた後に読むので、待っている間に他の人が足した増減も入る。 */
+    @Override
+    public 引き当てられる在庫 押さえて探す(製品コード 製品) {
+        mapper.製品の在庫を押さえる(製品);
+        return 引き当てられる在庫(製品);
+    }
+
+    @Override
+    public 引き当てられる在庫 引き当てられる在庫(製品コード 製品) {
+        return new 引き当てられる在庫(mapper.引き当てられる在庫(製品).stream()
+                .map(行 -> new 製品在庫(new 在庫の鍵(製品, new 在庫のロット(行.作業指示番号())), 行.在庫数(), 行.引当済数()))
+                .toList());
+    }
+
+    @Override
+    public boolean 引当を記録済み(UUID 要求) {
+        return mapper.引当を記録済み(要求);
     }
 
     @Override

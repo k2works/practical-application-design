@@ -4,7 +4,6 @@ import com.example.productionmanagement.master.domain.工程一覧;
 import com.example.productionmanagement.master.domain.標準工程;
 import com.example.productionmanagement.master.domain.製品コード;
 import com.example.productionmanagement.master.domain.設備一覧;
-import com.example.productionmanagement.sales.domain.受注明細;
 import com.example.productionmanagement.shared.業務ルール違反;
 import com.example.productionmanagement.shared.登録済み;
 import java.time.LocalDate;
@@ -17,14 +16,13 @@ public record 生産ロット(
         @Identity ロット番号 番号, LocalDate 作成日, 製品コード 製品コード, int 数量, 生産ロット状態 状態,
         対応受注明細 対応, ロット工程一覧 工程, int バージョン) {
 
-    /** 1 つの受注明細の全量を作るロット。 */
-    public static 生産ロット 作る(ロット番号 番号, LocalDate 作成日, 受注明細 明細, 標準工程 標準工程) {
+    /** 1 つの受注明細の、在庫を引き当てていない分を作るロット。 */
+    public static 生産ロット 作る(ロット番号 番号, LocalDate 作成日, 計画する明細 計画, 標準工程 標準工程) {
         if (!標準工程.決まっている()) {
             throw new 業務ルール違反("この製品には標準工程がないので、ロットを作れません");
         }
-        int 数量 = 明細.数量().値();
-        return new 生産ロット(番号, 作成日, 明細.製品コード(), 数量, 生産ロット状態.計画,
-                new 対応受注明細(明細.番号(), 数量), ロット工程一覧.作る(標準工程), 1);
+        return new 生産ロット(番号, 作成日, 計画.製品(), 計画.作る数(), 生産ロット状態.計画,
+                new 対応受注明細(計画.番号(), 計画.作る数()), ロット工程一覧.作る(標準工程), 1);
     }
 
     /** 工程ごとの予定を決める。確定した後の変更は、計画の差分を残す Bolt 24 で足す。 */

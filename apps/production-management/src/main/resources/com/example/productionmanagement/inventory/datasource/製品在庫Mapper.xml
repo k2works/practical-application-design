@@ -35,11 +35,11 @@
 
   <insert id="引当を登録する">
     INSERT INTO "受注引当データ" ("受注明細ID", "在庫ID", "引当数量", "引当契機", "引当要求ID", "作成者", "更新者")
-    SELECT m."ID", z."ID", #{引当.数}, '検査時自動', #{引当.要求,jdbcType=OTHER}, #{操作者}, #{操作者}
+    SELECT m."ID", z."ID", #{引当.割り当て.数}, CAST(#{引当.契機} AS "引当契機"), #{引当.要求,jdbcType=OTHER}, #{操作者}, #{操作者}
     FROM "受注明細データ" m, "在庫情報" z
-    WHERE m."受注番号" = #{引当.先.受注番号} AND m."受注行番号" = #{引当.先.行番号}
-      AND z."場所コード" = 'WH-PRODUCT' AND z."品目コード" = #{引当.鍵.製品.値}
-      AND z."作業指示番号" = #{引当.鍵.ロット.値}
+    WHERE m."受注番号" = #{引当.割り当て.先.受注番号} AND m."受注行番号" = #{引当.割り当て.先.行番号}
+      AND z."場所コード" = 'WH-PRODUCT' AND z."品目コード" = #{引当.割り当て.鍵.製品.値}
+      AND z."作業指示番号" = #{引当.割り当て.鍵.ロット.値}
   </insert>
 
   <insert id="引当を受払に記録する">
@@ -50,6 +50,34 @@
     FROM "受注引当データ" h
     WHERE h."引当要求ID" = #{引当.要求,jdbcType=OTHER}
   </insert>
+
+  <insert id="引当の取消を記録する">
+    INSERT INTO "在庫受払データ" (
+      "在庫ID", "受払連番", "受払区分", "在庫増減数", "引当増減数", "受払日時", "受注引当ID", "作成者", "更新者")
+    SELECT h."在庫ID", (SELECT COALESCE(MAX(u."受払連番"), 0) + 1 FROM "在庫受払データ" u WHERE u."在庫ID" = h."在庫ID"),
+           '引当解除', 0, -#{引当.数}, #{日時}, h."ID", #{操作者}, #{操作者}
+    FROM "受注引当データ" h
+    WHERE h."引当要求ID" = #{引当.引当,jdbcType=OTHER}
+  </insert>
+
+  <select id="製品の在庫を押さえる" resultType="int" flushCache="true" useCache="false">
+    SELECT "ID" FROM "在庫情報"
+    WHERE "場所コード" = 'WH-PRODUCT' AND "品目コード" = #{製品.値}
+    ORDER BY "ID"
+    FOR UPDATE
+  </select>
+
+  <select id="引き当てられる在庫" resultType="com.example.productionmanagement.inventory.datasource.未引当の行" flushCache="true" useCache="false">
+    SELECT b."作業指示番号", CAST(b."在庫数量" AS INTEGER) AS "在庫数", CAST(b."引当済数" AS INTEGER) AS "引当済数"
+    FROM "在庫残高" b
+    JOIN "在庫情報" z ON z."ID" = b."在庫ID"
+    WHERE b."場所コード" = 'WH-PRODUCT' AND b."品目コード" = #{製品.値} AND b."未引当数" &gt; 0
+    ORDER BY z."在庫開始日", z."ID"
+  </select>
+
+  <select id="引当を記録済み" resultType="boolean" flushCache="true" useCache="false">
+    SELECT EXISTS (SELECT 1 FROM "受注引当データ" WHERE "引当要求ID" = #{要求,jdbcType=OTHER})
+  </select>
 
   <insert id="出庫を記録する">
     INSERT INTO "在庫受払データ" (
@@ -79,7 +107,7 @@
     WHERE m."受注番号" = #{先.受注番号} AND m."受注行番号" = #{先.行番号}
     GROUP BY h."ID", z."ID"
     HAVING SUM(u."引当増減数") &gt; 0
-    ORDER BY h."ID"
+    ORDER BY z."ID", h."ID"
   </select>
 
   <select id="受注明細ごとの引当数" resultType="com.example.productionmanagement.inventory.datasource.引当数の行">

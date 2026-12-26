@@ -105,11 +105,11 @@ class ロットの作成Test {
 
     @Test
     void 受注の後は不足数が百になり_ロットを作ると零になる() throws Exception {
-        assertThat(製品の行()).containsExactly("100", "0", "0", "100", 今日.toString());
+        assertThat(製品の行()).containsExactly("100", "0", "0", "100", 今日.toString(), "開く");
 
         MvcResult 結果 = ロットを作る(受注, "1").andExpect(redirectedUrl(一覧)).andReturn();
 
-        assertThat(製品の行()).containsExactly("100", "0", "100", "0", 今日.toString());
+        assertThat(製品の行()).containsExactly("100", "0", "100", "0", 今日.toString(), "開く");
         String 番号 = ロット番号().getFirst();
         assertThat(番号).matches("LT-" + DateTimeFormatter.BASIC_ISO_DATE.format(今日) + "-\\d{3,}");
         mvc.perform(get(一覧).flashAttrs(結果.getFlashMap())).andExpect(content().string(allOf(

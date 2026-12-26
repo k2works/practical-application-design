@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-26
+* **Creation**: [IT2 Bolt 計画](/development/iteration_plan-2.md)（計画から検査まで）と [Bolt 7 ステップ計画](/development/bolt_7_plan.md)（突合と引当）を作成し、引当の画面の決まりを [UI 設計](/design/ui_design.md) と [ドメインモデル設計](/design/domain-model.md) に反映した（claude-code/2.1.352）
 * **Update**: [インフラストラクチャのアーキテクチャ](/design/architecture_infrastructure.md) に、公式の単価による費用の見積もりを加え、[Bolt 21 ステップ計画](/development/bolt_21_plan.md) にデモ環境の結果を記録した（claude-code/2.1.352）
 * **Creation**: [Bolt 21 ステップ計画](/development/bolt_21_plan.md)（共用端末での担当者選択）を作成し、担当者の既定を外す条件と欄の決まりを [UI 設計](/design/ui_design.md) と [フロントエンドのアーキテクチャ](/design/architecture_frontend.md) に反映した（claude-code/2.1.352）
 * **Creation**: [Bolt 5-2 ステップ計画](/development/bolt_5-2_plan.md)（受注一覧）を作成し、置き場所と見込みの示し方を [バックエンドのアーキテクチャ](/design/architecture_backend.md)、[ドメインモデル設計](/design/domain-model.md)、[UI 設計](/design/ui_design.md) に反映した（claude-code/2.1.352）

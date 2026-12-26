@@ -1,17 +1,20 @@
 package com.example.productionmanagement.planning.presentation;
 
+import com.example.productionmanagement.inventory.domain.引当数一覧;
 import com.example.productionmanagement.master.domain.製品;
 import com.example.productionmanagement.master.domain.製品一覧;
 import com.example.productionmanagement.planning.application.ロットの作成;
 import com.example.productionmanagement.planning.application.予定の選択肢;
 import com.example.productionmanagement.planning.application.予定の選択肢の照会;
 import com.example.productionmanagement.planning.application.受注残の照会;
+import com.example.productionmanagement.planning.domain.不足分一覧;
 import com.example.productionmanagement.sales.domain.受注残;
 import com.example.productionmanagement.shared.業務ルール違反;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -30,13 +33,17 @@ public class 受注残画面 {
     }
 
     @GetMapping("/order-balance")
-    ModelAndView 表示する() {
+    ModelAndView 表示する(@RequestParam(defaultValue = "false") boolean shortage) {
         受注残 残り = 照会.受注残();
+        引当数一覧 引当 = 照会.引当数();
+        不足分一覧 不足分 = 照会.不足分(残り);
         製品一覧 製品 = 選択肢の照会.選択肢().製品();
         return new ModelAndView("planning/order-balance")
-                .addObject("shortages", 照会.不足分(残り).値().stream().map(不足 -> 不足分の表示.作る(不足, 製品)).toList())
+                .addObject("shortages", (shortage ? 不足分.不足のある製品() : 不足分).値()
+                        .stream().map(不足 -> 不足分の表示.作る(不足, 製品)).toList())
+                .addObject("onlyShortage", shortage)
                 .addObject("lines", 残り.計画していない明細().値().stream()
-                        .map(明細 -> 明細の表示.作る(明細, 製品)).toList());
+                        .map(明細 -> 明細の表示.作る(明細, 引当, 製品)).toList());
     }
 
     @PostMapping("/production-lots")
@@ -46,7 +53,7 @@ public class 受注残画面 {
             次の画面.addFlashAttribute("created", ロットの表示.作る(作成.作る(入力.番号()), 選択肢.製品(), 選択肢.工程()));
             return new ModelAndView("redirect:/order-balance");
         } catch (業務ルール違反 違反) {
-            ModelAndView 画面 = 表示する().addObject("error", 違反.getMessage());
+            ModelAndView 画面 = 表示する(false).addObject("error", 違反.getMessage());
             画面.setStatus(HttpStatus.UNPROCESSABLE_CONTENT);
             return 画面;
         }

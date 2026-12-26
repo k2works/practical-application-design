@@ -1,5 +1,6 @@
 package com.example.productionmanagement.sales.domain;
 
+import com.example.productionmanagement.master.domain.製品コード;
 import java.util.List;
 import org.jmolecules.ddd.annotation.ValueObject;
 
@@ -9,6 +10,10 @@ public record 受注残(List<受注明細> 値) {
 
     public 受注残 {
         値 = List.copyOf(値);
+    }
+
+    public 受注残 製品の明細(製品コード 製品) {
+        return new 受注残(値.stream().filter(明細 -> 明細.製品コード().equals(製品)).toList());
     }
 
     /** まだロットを作っていない明細。 */

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>受注明細と引当 - C 社 生産管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <header>
+    <a th:href="@{/}">ホーム</a>
+    <form th:action="@{/logout}" method="post">
+      <button type="submit">ログアウト</button>
+    </form>
+  </header>
+  <main>
+    <h1 th:text="|${code} ${name}|"></h1>
+    <p th:if="${message}" role="status" th:text="${message}"></p>
+    <p th:if="${error}" role="alert" th:text="${error}"></p>
+
+    <p th:if="${#lists.isEmpty(shortages)}">在庫の割り当てを待っている受注明細は、ありません。</p>
+    <dl th:each="shortage : ${shortages}">
+      <dt>受注残</dt><dd th:text="|${shortage.backlog} 個|"></dd>
+      <dt>未引当在庫</dt><dd th:text="|${shortage.available} 個|"></dd>
+      <dt>計画中</dt><dd th:text="|${shortage.planned} 個|"></dd>
+      <dt>不足数</dt><dd th:text="|${shortage.shortage} 個|"></dd>
+    </dl>
+
+    <h2 id="lines">受注明細（納期の早い順）</h2>
+    <p th:if="${#lists.isEmpty(lines)}">納品していない受注明細は、ありません。</p>
+    <th:block th:unless="${#lists.isEmpty(lines)}">
+      <form id="allocation" th:action="@{/order-balance/{code}/allocations(code=${code})}" method="post">
+        <input type="hidden" name="request" th:value="${input.request}">
+      </form>
+      <table aria-labelledby="lines">
+        <thead>
+          <tr>
+            <th scope="col">選ぶ</th>
+            <th scope="col">受注番号</th>
+            <th scope="col">行</th>
+            <th scope="col">納期</th>
+            <th scope="col">受注数（個）</th>
+            <th scope="col">引当済（個）</th>
+            <th scope="col">状態</th>
+            <th scope="col">引き当てる在庫の候補</th>
+            <th scope="col">引当の取消</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="line : ${lines}">
+            <td><input th:if="${line.allocatable}" type="checkbox" name="lines" form="allocation" th:value="${line.number}"
+                       th:checked="${#lists.contains(input.lines, line.number)}"
+                       th:attr="aria-label=|${line.order} の ${line.line} 行目に引き当てる|"></td>
+            <td th:text="${line.order}"></td>
+            <td th:text="${line.line}"></td>
+            <td th:text="${line.deliveryDate}"></td>
+            <td th:text="${line.quantity}"></td>
+            <td th:text="${line.allocated}"></td>
+            <td th:text="${line.state}"></td>
+            <td th:text="${line.allocatable and line.candidate.isEmpty()} ? '在庫不足' : ${line.candidate}"></td>
+            <td>
+              <form th:if="${line.releasable}" th:action="@{/order-balance/{code}/releases(code=${code})}" method="post">
+                <input type="hidden" name="line" th:value="${line.number}">
+                <button type="submit" th:attr="aria-label=|${line.order} の ${line.line} 行目の引当を取り消す|">取り消す</button>
+              </form>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <p>在庫は、選んだ受注明細に、納期の早い順に割り当てます。足りない分は、不足として残ります。</p>
+      <button type="submit" form="allocation">引当を実行する</button>
+    </th:block>
+    <p><a th:href="@{/order-balance}">受注残・不足数へ戻る</a></p>
+  </main>
+</body>
+</html>

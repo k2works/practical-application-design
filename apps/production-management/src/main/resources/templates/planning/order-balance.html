@@ -26,7 +26,11 @@
     </div>
     <p th:if="${error}" role="alert" th:text="${error}"></p>
     <h2 id="shortages">製品ごとの不足数</h2>
-    <p th:if="${#lists.isEmpty(shortages)}">受注残は、ありません。</p>
+    <form th:action="@{/order-balance}" method="get">
+      <label><input type="checkbox" name="shortage" value="true" th:checked="${onlyShortage}"> 不足がある製品だけ</label>
+      <button type="submit">絞り込む</button>
+    </form>
+    <p th:if="${#lists.isEmpty(shortages)}" th:text="${onlyShortage} ? '不足はありません。' : '受注残は、ありません。'"></p>
     <table th:unless="${#lists.isEmpty(shortages)}" aria-labelledby="shortages">
       <thead>
         <tr>
@@ -36,6 +40,7 @@
           <th scope="col">計画中（個）</th>
           <th scope="col">不足数（個）</th>
           <th scope="col">最も早い納期</th>
+          <th scope="col">受注明細と引当</th>
         </tr>
       </thead>
       <tbody>
@@ -46,6 +51,7 @@
           <td th:text="${shortage.planned}"></td>
           <td th:text="${shortage.shortage}"></td>
           <td th:text="${shortage.deliveryDate}"></td>
+          <td><a th:href="@{/order-balance/{code}(code=${shortage.code})}" th:attr="aria-label=|${shortage.name} の受注明細を開く|">開く</a></td>
         </tr>
       </tbody>
     </table>
@@ -57,7 +63,7 @@
           <th scope="col">受注番号</th>
           <th scope="col">行</th>
           <th scope="col">製品</th>
-          <th scope="col">数量（個）</th>
+          <th scope="col">作る数（個）</th>
           <th scope="col">納期</th>
           <th scope="col">ロット</th>
         </tr>
@@ -67,7 +73,7 @@
           <td th:text="${line.order}"></td>
           <td th:text="${line.line}"></td>
           <td th:text="|${line.code} ${line.name}|"></td>
-          <td th:text="${line.quantity}"></td>
+          <td th:text="${line.remaining}"></td>
           <td th:text="${line.deliveryDate}"></td>
           <td>
             <form th:if="${line.plannable}" th:action="@{/production-lots}" method="post">
