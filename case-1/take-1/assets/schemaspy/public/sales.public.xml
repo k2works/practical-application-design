@@ -3,9 +3,16 @@
    <sequences>
       <sequence increment="1" name="ギフトセット構成データ_ID_seq" startValue="1"/>
       <sequence increment="1" name="ギフトセット構成明細_ID_seq" startValue="1"/>
+      <sequence increment="1" name="企画ロット紐づけデータ_ID_seq" startValue="1"/>
+      <sequence increment="1" name="企画写真データ_ID_seq" startValue="1"/>
+      <sequence increment="1" name="企画判断データ_ID_seq" startValue="1"/>
+      <sequence increment="1" name="企画判断データ_ID_seq1" startValue="1"/>
+      <sequence increment="1" name="企画商品データ_ID_seq" startValue="1"/>
+      <sequence increment="1" name="企画試作データ_ID_seq" startValue="1"/>
       <sequence increment="1" name="入出庫履歴データ_履歴ID_seq" startValue="1"/>
       <sequence increment="1" name="入荷データ_ID_seq" startValue="1"/>
       <sequence increment="1" name="利用者マスタ_利用者ID_seq" startValue="1"/>
+      <sequence increment="1" name="商品企画データ_ID_seq" startValue="1"/>
       <sequence increment="1" name="在庫ロット_ID_seq" startValue="1"/>
       <sequence increment="1" name="売上データ_ID_seq" startValue="1"/>
       <sequence increment="1" name="売上明細_ID_seq" startValue="1"/>
@@ -110,6 +117,141 @@
             <column ascending="true" name="ロケーションコード"/>
          </index>
          <checkConstraint constraint="((&quot;保管場所区分&quot;)::text = ANY ((ARRAY['冷蔵庫'::character varying, '冷凍庫'::character varying, '店頭バックヤード'::character varying])::text[]))" name="ロケーションマスタ_保管場所区分_check"/>
+      </table>
+      <table name="企画ロット紐づけデータ" remarks="商品企画に使う在庫ロットの紐づけ。ロットは商品コードとロット番号の値で指す [append-only]" schema="public" type="TABLE">
+         <column autoUpdated="true" defaultValue="nextval('&quot;企画ロット紐づけデータ_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="企画ID" nullable="false" remarks="紐づけた企画" size="10" type="int4" typeCode="4">
+            <parent column="ID" foreignKey="企画ロット紐づけデータ_企画ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="商品企画データ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="商品コード" nullable="false" remarks="紐づけたロットの商品コード" size="20" type="varchar" typeCode="12">
+            <parent column="商品コード" foreignKey="Implied Constraint" implied="true" onDeleteCascade="false" schema="public" table="商品マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="ロット番号" nullable="false" remarks="紐づけたロットのロット番号" size="30" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="4" name="作成日時" nullable="false" remarks="作成日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="6" name="更新日時" nullable="false" remarks="最終更新日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <primaryKey column="ID" sequenceNumberInPK="1"/>
+         <index name="企画ロット紐づけデータ_pkey" unique="true">
+            <column ascending="true" name="ID"/>
+         </index>
+         <index name="企画ロット紐づけデ_企画ID_商品コード_ロ_key" unique="true">
+            <column ascending="true" name="企画ID"/>
+            <column ascending="true" name="商品コード"/>
+            <column ascending="true" name="ロット番号"/>
+         </index>
+      </table>
+      <table name="企画写真データ" remarks="試作の写真。1 つの試作に 1 枚まで、JPEG か PNG、1 MB まで [append-only]" schema="public" type="TABLE">
+         <column autoUpdated="true" defaultValue="nextval('&quot;企画写真データ_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="企画ID" nullable="false" remarks="写真の企画" size="10" type="int4" typeCode="4">
+            <parent column="ID" foreignKey="企画写真データ_企画ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="商品企画データ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="試作の連番" nullable="false" remarks="企画の中の試作の連番（記録の古い順に 1 から）" size="10" type="int4" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="種類" nullable="false" remarks="写真の種類（中身の先頭で判定した値）" size="10" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="内容" nullable="false" remarks="写真の中身" size="2147483647" type="bytea" typeCode="-2"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="大きさ" nullable="false" remarks="写真の大きさ（バイト）" size="10" type="int4" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="6" name="作成日時" nullable="false" remarks="作成日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="8" name="更新日時" nullable="false" remarks="最終更新日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="9" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <primaryKey column="ID" sequenceNumberInPK="1"/>
+         <index name="企画写真データ_pkey" unique="true">
+            <column ascending="true" name="ID"/>
+         </index>
+         <index name="企画写真データ_企画ID_試作の連番_key" unique="true">
+            <column ascending="true" name="企画ID"/>
+            <column ascending="true" name="試作の連番"/>
+         </index>
+         <checkConstraint constraint="((&quot;大きさ&quot; &gt;= 1) AND (&quot;大きさ&quot; &lt;= 1048576))" name="企画写真データ_大きさ_check"/>
+         <checkConstraint constraint="((&quot;種類&quot;)::text = ANY ((ARRAY['JPEG'::character varying, 'PNG'::character varying])::text[]))" name="企画写真データ_種類_check"/>
+         <checkConstraint constraint="(&quot;試作の連番&quot; &gt;= 1)" name="企画写真データ_試作の連番_check"/>
+      </table>
+      <table name="企画判断データ" remarks="販売反応を見たあとの、継続・改良・終了の判断。企画の状態は変えない [append-only]" schema="public" type="TABLE">
+         <column autoUpdated="true" defaultValue="nextval('&quot;企画判断データ_ID_seq1&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="企画ID" nullable="false" remarks="判断した企画" size="10" type="int4" typeCode="4">
+            <parent column="ID" foreignKey="企画判断データ_企画ID_fkey1" implied="false" onDeleteCascade="false" schema="public" table="商品企画データ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="判断" nullable="false" remarks="継続、改良、終了" size="10" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="理由" nullable="false" remarks="判断の理由（個人情報を入れない）" size="200" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="4" name="作成日時" nullable="false" remarks="判断を残した日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="作成者" nullable="false" remarks="判断を残した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="6" name="更新日時" nullable="false" remarks="最終更新日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <primaryKey column="ID" sequenceNumberInPK="1"/>
+         <index name="企画判断データ_pkey1" unique="true">
+            <column ascending="true" name="ID"/>
+         </index>
+         <checkConstraint constraint="ID IS NOT NULL" name="企画判断データ_ID_not_null1"/>
+         <checkConstraint constraint="企画ID IS NOT NULL" name="企画判断データ_企画ID_not_null1"/>
+         <checkConstraint constraint="作成日時 IS NOT NULL" name="企画判断データ_作成日時_not_null1"/>
+         <checkConstraint constraint="作成者 IS NOT NULL" name="企画判断データ_作成者_not_null1"/>
+         <checkConstraint constraint="((&quot;判断&quot;)::text = ANY ((ARRAY['継続'::character varying, '改良'::character varying, '終了'::character varying])::text[]))" name="企画判断データ_判断_check"/>
+         <checkConstraint constraint="更新日時 IS NOT NULL" name="企画判断データ_更新日時_not_null1"/>
+         <checkConstraint constraint="更新者 IS NOT NULL" name="企画判断データ_更新者_not_null1"/>
+      </table>
+      <table name="企画商品データ" remarks="商品企画から登録した商品の対応。1 つの企画から商品は 1 つ [append-only]" schema="public" type="TABLE">
+         <column autoUpdated="true" defaultValue="nextval('&quot;企画商品データ_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="企画ID" nullable="false" remarks="登録の元の企画" size="10" type="int4" typeCode="4">
+            <parent column="ID" foreignKey="企画商品データ_企画ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="商品企画データ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="商品コード" nullable="false" remarks="企画から登録した商品の商品コード" size="20" type="varchar" typeCode="12">
+            <parent column="商品コード" foreignKey="Implied Constraint" implied="true" onDeleteCascade="false" schema="public" table="商品マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="3" name="作成日時" nullable="false" remarks="作成日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="5" name="更新日時" nullable="false" remarks="最終更新日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <primaryKey column="ID" sequenceNumberInPK="1"/>
+         <index name="企画商品データ_pkey" unique="true">
+            <column ascending="true" name="ID"/>
+         </index>
+         <index name="企画商品データ_企画ID_key" unique="true">
+            <column ascending="true" name="企画ID"/>
+         </index>
+      </table>
+      <table name="企画状態履歴データ" remarks="企画の状態の履歴。採否と、そのあとの状態（商品登録済・販売中）。同じ状態は 1 回だけ [append-only]" schema="public" type="TABLE">
+         <column autoUpdated="true" defaultValue="nextval('&quot;企画判断データ_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="企画ID" nullable="false" remarks="判断した企画" size="10" type="int4" typeCode="4">
+            <parent column="ID" foreignKey="企画判断データ_企画ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="商品企画データ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="状態" nullable="false" remarks="採用、見送り、商品登録済、販売中" size="10" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="理由" nullable="true" remarks="採用・見送りの理由（個人情報を入れない）。商品登録済・販売中は空" size="500" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="4" name="作成日時" nullable="false" remarks="作成日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="6" name="更新日時" nullable="false" remarks="最終更新日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <primaryKey column="ID" sequenceNumberInPK="1"/>
+         <index name="企画判断データ_pkey" unique="true">
+            <column ascending="true" name="ID"/>
+         </index>
+         <index name="企画判断データ_企画ID_状態_key" unique="true">
+            <column ascending="true" name="企画ID"/>
+            <column ascending="true" name="状態"/>
+         </index>
+         <checkConstraint constraint="((&quot;状態&quot;)::text = ANY ((ARRAY['採用'::character varying, '見送り'::character varying, '商品登録済'::character varying, '販売中'::character varying])::text[]))" name="企画判断データ_状態_check"/>
+         <checkConstraint constraint="(((&quot;状態&quot;)::text &lt;&gt; ALL ((ARRAY['採用'::character varying, '見送り'::character varying])::text[])) OR (&quot;理由&quot; IS NOT NULL))" name="企画状態履歴データ_採否には理由"/>
+      </table>
+      <table name="企画試作データ" remarks="試作の記録。職人が残す、結果のメモと原価の見込み [append-only]" schema="public" type="TABLE">
+         <column autoUpdated="true" defaultValue="nextval('&quot;企画試作データ_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="企画ID" nullable="false" remarks="試作した企画" size="10" type="int4" typeCode="4">
+            <parent column="ID" foreignKey="企画試作データ_企画ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="商品企画データ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="メモ" nullable="false" remarks="試作の結果のメモ（個人情報を入れない）" size="500" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="原価見込み" nullable="false" remarks="1 個あたりの原価の見込み（円）" size="10" type="int4" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="4" name="作成日時" nullable="false" remarks="作成日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="6" name="更新日時" nullable="false" remarks="最終更新日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="'試作'::character varying" digits="0" id="8" name="種別" nullable="false" remarks="試作（職人）か、店舗評価（専務が店舗の様子を聞いて残す）か" size="10" type="varchar" typeCode="12"/>
+         <primaryKey column="ID" sequenceNumberInPK="1"/>
+         <index name="企画試作データ_pkey" unique="true">
+            <column ascending="true" name="ID"/>
+         </index>
+         <index name="企画試作データ_企画ID" unique="false">
+            <column ascending="true" name="企画ID"/>
+         </index>
+         <checkConstraint constraint="(&quot;原価見込み&quot; &gt;= 0)" name="企画試作データ_原価見込み_check"/>
+         <checkConstraint constraint="((&quot;種別&quot;)::text = ANY ((ARRAY['試作'::character varying, '店舗評価'::character varying])::text[]))" name="企画試作データ_種別_check"/>
       </table>
       <table name="倉庫マスタ" remarks="在庫を置く倉庫（工場、店頭） [no-delete]" schema="public" type="TABLE">
          <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="倉庫コード" nullable="false" remarks="倉庫コード" size="10" type="varchar" typeCode="12">
@@ -300,6 +442,8 @@
          <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="商品コード" nullable="false" remarks="商品コード" size="20" type="varchar" typeCode="12">
             <child column="ギフト商品コード" foreignKey="ギフトセット構成データ_ギフト商品コード_fkey" implied="false" onDeleteCascade="false" schema="public" table="ギフトセット構成データ"/>
             <child column="構成商品コード" foreignKey="ギフトセット構成明細_構成商品コード_fkey" implied="false" onDeleteCascade="false" schema="public" table="ギフトセット構成明細"/>
+            <child column="商品コード" foreignKey="Implied Constraint" implied="true" onDeleteCascade="false" schema="public" table="企画ロット紐づけデータ"/>
+            <child column="商品コード" foreignKey="Implied Constraint" implied="true" onDeleteCascade="false" schema="public" table="企画商品データ"/>
             <child column="商品コード" foreignKey="入荷データ_商品コード_fkey" implied="false" onDeleteCascade="false" schema="public" table="入荷データ"/>
             <child column="商品コード" foreignKey="在庫ロット_商品コード_fkey" implied="false" onDeleteCascade="false" schema="public" table="在庫ロット"/>
             <child column="商品コード" foreignKey="売上明細_商品コード_fkey" implied="false" onDeleteCascade="false" schema="public" table="売上明細"/>
@@ -339,6 +483,31 @@
          <primaryKey column="商品コード" sequenceNumberInPK="1"/>
          <index name="商品マスタ_pkey" unique="true">
             <column ascending="true" name="商品コード"/>
+         </index>
+      </table>
+      <table name="商品企画データ" remarks="商品企画。企画を起こした記録。状態は、企画試作データと企画状態履歴データから導く [append-only]" schema="public" type="TABLE">
+         <column autoUpdated="true" defaultValue="nextval('&quot;商品企画データ_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4">
+            <child column="企画ID" foreignKey="企画ロット紐づけデータ_企画ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="企画ロット紐づけデータ"/>
+            <child column="企画ID" foreignKey="企画写真データ_企画ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="企画写真データ"/>
+            <child column="企画ID" foreignKey="企画判断データ_企画ID_fkey1" implied="false" onDeleteCascade="false" schema="public" table="企画判断データ"/>
+            <child column="企画ID" foreignKey="企画商品データ_企画ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="企画商品データ"/>
+            <child column="企画ID" foreignKey="企画判断データ_企画ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="企画状態履歴データ"/>
+            <child column="企画ID" foreignKey="企画試作データ_企画ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="企画試作データ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="企画番号" nullable="false" remarks="企画番号" size="30" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="名称" nullable="false" remarks="企画の名称" size="100" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="狙い" nullable="false" remarks="企画の狙い" size="500" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="想定販路" nullable="false" remarks="想定する販路（空でもよい）" size="200" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="5" name="作成日時" nullable="false" remarks="作成日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="7" name="更新日時" nullable="false" remarks="最終更新日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="8" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <primaryKey column="ID" sequenceNumberInPK="1"/>
+         <index name="商品企画データ_pkey" unique="true">
+            <column ascending="true" name="ID"/>
+         </index>
+         <index name="商品企画データ_企画番号_key" unique="true">
+            <column ascending="true" name="企画番号"/>
          </index>
       </table>
       <table name="商品分類マスタ" remarks="商品分類。階層 0 は商品区分" schema="public" type="TABLE">
