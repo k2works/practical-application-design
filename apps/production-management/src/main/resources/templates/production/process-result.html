@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>工程実績の入力 - C 社 生産管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <header>
+    <a th:href="@{/}">ホーム</a>
+    <form th:action="@{/logout}" method="post">
+      <button type="submit">ログアウト</button>
+    </form>
+  </header>
+  <main>
+    <h1 th:text="|${work.step}の実績|"></h1>
+    <p th:if="${error}" role="alert" th:text="${error}"></p>
+    <dl>
+      <dt>ロット</dt>
+      <dd th:text="${work.lot}"></dd>
+      <dt>製品</dt>
+      <dd th:text="${work.product}"></dd>
+      <dt>予定の数</dt>
+      <dd th:text="|${work.quantity} 個|"></dd>
+    </dl>
+
+    <p th:unless="${work.ready or work.done or error != null}" role="alert">前の工程が完了していないので、登録できません</p>
+
+    <form th:if="${work.ready}" class="narrow" method="post"
+          th:action="@{/production-lots/{lot}/results/{sequence}(lot=${work.lot},sequence=${work.sequence})}">
+      <input type="hidden" name="request" th:value="${input.request}">
+      <label for="quantity">加工数（個）</label>
+      <input id="quantity" type="text" name="quantity" inputmode="numeric" th:value="${input.quantity}">
+      <th:block th:if="${work.setup}">
+        <label for="setup">段取時間（分）</label>
+        <input id="setup" type="text" name="setup" inputmode="numeric" placeholder="段取がなければ 0"
+               th:value="${input.setup}">
+      </th:block>
+      <label for="worker">担当者</label>
+      <select id="worker" name="worker">
+        <option value="">選んでください</option>
+        <option th:each="worker : ${workers}" th:value="${worker.code}" th:text="${worker.name}"
+                th:selected="${worker.code == input.worker}"></option>
+      </select>
+      <button type="submit">完了を登録する</button>
+    </form>
+
+    <th:block th:if="${result}">
+      <h2>登録した実績</h2>
+      <dl>
+        <dt>実績番号</dt>
+        <dd th:text="${result.number}"></dd>
+        <dt>完了した日時</dt>
+        <dd th:text="${result.completedAt}"></dd>
+        <dt>加工数</dt>
+        <dd th:text="|${result.quantity} 個|"></dd>
+        <th:block th:unless="${#strings.isEmpty(result.setup)}">
+          <dt>段取時間</dt>
+          <dd th:text="${result.setup}"></dd>
+        </th:block>
+        <dt>担当者</dt>
+        <dd th:text="${result.worker}"></dd>
+      </dl>
+    </th:block>
+    <p><a th:href="@{/work-instructions/{date}(date=${work.date})}">生産指示へ戻る</a></p>
+  </main>
+</body>
+</html>

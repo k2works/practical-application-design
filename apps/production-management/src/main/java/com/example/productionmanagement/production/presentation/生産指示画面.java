@@ -1,0 +1,63 @@
+package com.example.productionmanagement.production.presentation;
+
+import com.example.productionmanagement.production.application.現場の選択肢;
+import com.example.productionmanagement.production.application.現場の選択肢の照会;
+import com.example.productionmanagement.production.application.生産指示の照会;
+import com.example.productionmanagement.production.domain.生産指示;
+import com.example.productionmanagement.production.domain.生産指示一覧;
+import com.example.productionmanagement.shared.業務ルール違反;
+import java.time.DateTimeException;
+import java.time.LocalDate;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.stream.Collectors;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.ModelAndView;
+
+/** 生産指示の画面（S-07）。1 日の作業を、設備ごとに段取順で見る。 */
+@Controller
+public class 生産指示画面 {
+
+    private final 生産指示の照会 照会;
+    private final 現場の選択肢の照会 選択肢の照会;
+
+    public 生産指示画面(生産指示の照会 照会, 現場の選択肢の照会 選択肢の照会) {
+        this.照会 = 照会;
+        this.選択肢の照会 = 選択肢の照会;
+    }
+
+    @GetMapping("/work-instructions")
+    String 今日へ移る() {
+        return "redirect:/work-instructions/" + 照会.今日();
+    }
+
+    @GetMapping("/work-instructions/{date}")
+    ModelAndView 表示する(@PathVariable String date) {
+        try {
+            LocalDate 日 = LocalDate.parse(date);
+            return new ModelAndView("production/work-instructions")
+                    .addObject("machines", 設備ごとに分ける(照会.日の指示(日), 選択肢の照会.選択肢(照会.今日())))
+                    .addObject("date", 日)
+                    .addObject("previous", 日.minusDays(1))
+                    .addObject("next", 日.plusDays(1));
+        } catch (DateTimeException | 業務ルール違反 例外) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, null, 例外);
+        }
+    }
+
+    private static List<設備の指示> 設備ごとに分ける(生産指示一覧 指示, 現場の選択肢 選択肢) {
+        return 指示.値().stream()
+                .collect(Collectors.groupingBy(一つ -> 一つ.予定().設備(), LinkedHashMap::new, Collectors.toList()))
+                .entrySet().stream()
+                .map(組 -> new 設備の指示(組.getKey().値(), 選択肢.設備().名称(組.getKey()), 表示にする(組.getValue(), 選択肢)))
+                .toList();
+    }
+
+    private static List<指示の表示> 表示にする(List<生産指示> 指示, 現場の選択肢 選択肢) {
+        return 指示.stream().map(一つ -> 指示の表示.作る(一つ, 選択肢)).toList();
+    }
+}

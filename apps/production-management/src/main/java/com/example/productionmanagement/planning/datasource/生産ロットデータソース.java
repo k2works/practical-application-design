@@ -64,6 +64,11 @@ public class 生産ロットデータソース implements 生産ロットリポ�
     }
 
     @Override
+    public Optional<生産ロット> 読む(ロット番号 番号) {
+        return 番号で読む(List.of(番号.値())).値().stream().findFirst();
+    }
+
+    @Override
     public ロット一覧 週のロット(対象週 週) {
         return ロットにまとめる(mapper.週のロット(週));
     }

@@ -39,7 +39,9 @@ class DatabasePermissionTest {
         "UPDATE \"生産計画データ\" SET \"版番号\" = 2",
         "DELETE FROM \"生産計画データ\"",
         "UPDATE \"計画版明細データ\" SET \"段取順\" = 2",
-        "DELETE FROM \"計画版明細データ\""
+        "DELETE FROM \"計画版明細データ\"",
+        "UPDATE \"工程実績データ\" SET \"加工数\" = 2",
+        "DELETE FROM \"工程実績データ\""
     })
     void 追記のみの表は更新も削除もできない(String sql) {
         権限がない(sql);
@@ -138,6 +140,7 @@ class DatabasePermissionTest {
                 Map.entry("作業指示明細データ", "[no-delete]"),
                 Map.entry("生産計画データ", "[append-only]"),
                 Map.entry("計画版明細データ", "[append-only]"),
+                Map.entry("工程実績データ", "[append-only]"),
                 Map.entry("作業指示受注対応データ", "")));
     }
 

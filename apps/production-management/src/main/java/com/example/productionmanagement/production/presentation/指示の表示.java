@@ -1,0 +1,17 @@
+package com.example.productionmanagement.production.presentation;
+
+import com.example.productionmanagement.production.application.現場の選択肢;
+import com.example.productionmanagement.production.domain.工程の進み;
+import com.example.productionmanagement.production.domain.生産指示;
+
+/** 画面に出す、1 つの工程の作業。 */
+public record 指示の表示(
+        String lot, String product, int quantity, int sequence, String step, String date, int order, String status,
+        boolean ready, boolean done, boolean setup) {
+
+    static 指示の表示 作る(生産指示 指示, 現場の選択肢 選択肢) {
+        return new 指示の表示(指示.ロット().値(), 選択肢.製品().選ぶ(指示.製品()).内容().名称().値(), 指示.数量(), 指示.工順(),
+                選択肢.工程().名称(指示.工程()), 指示.予定().予定日().toString(), 指示.予定().段取順(), 指示.進み().name(),
+                指示.進み() == 工程の進み.着手できる, 指示.進み() == 工程の進み.完了, 指示.工程().段取時間を記録する());
+    }
+}

@@ -6,6 +6,7 @@ import com.example.productionmanagement.master.domain.標準工程;
 import com.example.productionmanagement.master.domain.設備一覧;
 import com.example.productionmanagement.shared.業務ルール違反;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.IntStream;
 import org.jmolecules.ddd.annotation.ValueObject;
 
@@ -36,6 +37,14 @@ public record ロット工程一覧(List<ロット工程> 値) {
 
     public boolean 予定がそろっている() {
         return 値.stream().allMatch(一工程 -> 一工程.予定().そろっている());
+    }
+
+    public Optional<ロット工程> 選ぶ(int 工順) {
+        return 値.stream().filter(一工程 -> 一工程.工順() == 工順).findFirst();
+    }
+
+    boolean 最後である(int 工順) {
+        return 値.getLast().工順() == 工順;
     }
 
     boolean 週に入る(対象週 週) {

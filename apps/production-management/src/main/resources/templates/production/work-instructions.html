@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>生産指示 - C 社 生産管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <header>
+    <a th:href="@{/}">ホーム</a>
+    <form th:action="@{/logout}" method="post">
+      <button type="submit">ログアウト</button>
+    </form>
+  </header>
+  <main>
+    <h1 th:text="|生産指示 ${date}|"></h1>
+    <nav aria-label="日付">
+      <a th:href="@{/work-instructions/{date}(date=${previous})}">前の日</a>
+      <a th:href="@{/work-instructions}">今日</a>
+      <a th:href="@{/work-instructions/{date}(date=${next})}">次の日</a>
+    </nav>
+    <p th:if="${message}" role="status" th:text="${message}"></p>
+    <p th:if="${#lists.isEmpty(machines)}">この日の生産指示は、ありません。</p>
+
+    <section th:each="machine : ${machines}" class="lot" th:attr="aria-label=${machine.code}">
+      <h2 th:text="|${machine.code} ${machine.name}|"></h2>
+      <table th:attr="aria-label=|${machine.code} の作業|">
+        <thead>
+          <tr>
+            <th scope="col">段取順</th>
+            <th scope="col">ロット</th>
+            <th scope="col">製品</th>
+            <th scope="col">数量（個）</th>
+            <th scope="col">工程</th>
+            <th scope="col">状態</th>
+            <th scope="col">実績</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="line : ${machine.lines}">
+            <td th:text="${line.order}"></td>
+            <td th:text="${line.lot}"></td>
+            <td th:text="${line.product}"></td>
+            <td th:text="${line.quantity}"></td>
+            <td th:text="${line.step}"></td>
+            <td th:text="${line.status}"></td>
+            <td><a th:if="${line.ready or line.done}"
+                   th:href="@{/production-lots/{lot}/results/{sequence}(lot=${line.lot},sequence=${line.sequence})}"
+                   th:attr="aria-label=|${line.lot} ${line.step}の実績を${line.done ? '見る' : '入力する'}|"
+                   th:text="${line.done} ? '見る' : '入力する'"></a></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</body>
+</html>

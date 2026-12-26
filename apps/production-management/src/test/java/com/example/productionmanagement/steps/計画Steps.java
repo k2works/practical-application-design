@@ -66,6 +66,14 @@ public class 計画Steps {
         assertThat(ロットの欄(応答.body())).contains(状態);
     }
 
+    String 作ったロット() {
+        return ロット番号;
+    }
+
+    LocalDate 計画した週の月曜() {
+        return 月曜;
+    }
+
     private String ロットの欄(String 本文) {
         return 探す("(?s)<section class=\"lot\" aria-label=\"" + ロット番号 + "\">(.*?)</section>", 本文);
     }

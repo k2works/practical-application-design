@@ -6,5 +6,7 @@ import org.jmolecules.ddd.annotation.ValueObject;
 @ValueObject
 public enum 生産ロット状態 {
     計画,
-    指示済
+    指示済,
+    仕掛,
+    仕上完了
 }

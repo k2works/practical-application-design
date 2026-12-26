@@ -1,0 +1,181 @@
+package com.example.productionmanagement.production.domain;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import com.example.productionmanagement.master.domain.工程コード;
+import com.example.productionmanagement.master.domain.担当者コード;
+import com.example.productionmanagement.master.domain.製品コード;
+import com.example.productionmanagement.master.domain.設備コード;
+import com.example.productionmanagement.planning.domain.ロット一覧;
+import com.example.productionmanagement.planning.domain.ロット工程;
+import com.example.productionmanagement.planning.domain.ロット工程一覧;
+import com.example.productionmanagement.planning.domain.ロット番号;
+import com.example.productionmanagement.planning.domain.対応受注明細;
+import com.example.productionmanagement.planning.domain.工程の予定;
+import com.example.productionmanagement.planning.domain.生産ロット;
+import com.example.productionmanagement.planning.domain.生産ロット状態;
+import com.example.productionmanagement.sales.domain.受注明細番号;
+import com.example.productionmanagement.sales.domain.受注番号;
+import com.example.productionmanagement.shared.業務ルール違反;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.UUID;
+import java.util.function.Supplier;
+import java.util.stream.IntStream;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
+
+/** 工程の完了を受け付ける条件と、ロットの状態の進み方（US-20、22、23）。 */
+class 工程の完了Test {
+
+    private static final LocalDate 月曜 = LocalDate.of(2027, 1, 4);
+    private static final List<String> 工程の並び = List.of("PRESS", "ASM", "FINISH");
+    private static final 工程実績一覧 実績なし = new 工程実績一覧(List.of());
+
+    @Test
+    void 三つの工程を順に終えると_仕掛を経て仕上完了になる() {
+        生産ロット 指示済 = ロット("LT-1", 生産ロット状態.指示済, 1);
+
+        生産ロット 仕掛 = 指示済.工程を終える(1);
+
+        assertThat(仕掛.状態()).isEqualTo(生産ロット状態.仕掛);
+        assertThat(仕掛.工程を終える(2).状態()).isEqualTo(生産ロット状態.仕掛);
+        assertThat(仕掛.工程を終える(2).工程を終える(3).状態()).isEqualTo(生産ロット状態.仕上完了);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"計画", "仕上完了"})
+    void 確定前と_仕上が済んだロットは_工程を進めない(生産ロット状態 状態) {
+        生産ロット ロット = ロット("LT-1", 状態, 1);
+
+        断られる(() -> ロット.工程を終える(1), "このロットには、いま実績を登録できません");
+    }
+
+    @Test
+    void プレス加工は段取時間を_組付は加工数だけを記録する() {
+        生産ロット ロット = ロット("LT-1", 生産ロット状態.指示済, 1);
+        工程実績 プレス = 実績なし.完了する(ロット, 1, 内容(100, 30), 証("PR-1"));
+
+        assertThat(プレス.番号().値()).isEqualTo("PR-1");
+        assertThat(プレス.ロット()).isEqualTo(ロット.番号());
+        assertThat(プレス.内容().段取時間().分()).isEqualTo(30);
+        assertThat(記録(プレス).完了する(ロット, 2, 内容(100, null), 証("PR-2")).工順()).isEqualTo(2);
+    }
+
+    @Test
+    void 前の工程が終わるまで_次の工程は登録できない() {
+        生産ロット ロット = ロット("LT-1", 生産ロット状態.指示済, 1);
+        工程実績一覧 別のロットの実績 =
+                記録(実績なし.完了する(ロット("LT-2", 生産ロット状態.指示済, 1), 1, 内容(100, 0), 証("PR-1")));
+
+        断られる(() -> 別のロットの実績.完了する(ロット, 2, 内容(100, null), 証("PR-2")), "前の工程が完了していないので、登録できません");
+    }
+
+    @Test
+    void 完了した工程は_もう一度登録できない() {
+        生産ロット ロット = ロット("LT-1", 生産ロット状態.指示済, 1);
+        工程実績一覧 これまで = 記録(実績なし.完了する(ロット, 1, 内容(100, 0), 証("PR-1")));
+
+        断られる(() -> これまで.完了する(ロット, 1, 内容(100, 0), 証("PR-2")), "この工程の完了は、すでに登録されています");
+    }
+
+    @Test
+    void ロットにない工程は登録できない() {
+        生産ロット ロット = ロット("LT-1", 生産ロット状態.指示済, 1);
+
+        断られる(() -> 実績なし.完了する(ロット, 4, 内容(100, null), 証("PR-1")), "工程を選び直してください");
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {99, 101})
+    void 予定と違う加工数は_どの工程でも断る(int 数) {
+        生産ロット ロット = ロット("LT-1", 生産ロット状態.指示済, 1);
+        工程実績一覧 プレスの後 = 記録(実績なし.完了する(ロット, 1, 内容(100, 0), 証("PR-1")));
+        String 理由 = "加工数が予定の 100 個と違います。違う数の登録は、まだできません";
+
+        断られる(() -> 実績なし.完了する(ロット, 1, 内容(数, 0), 証("PR-2")), 理由);
+        断られる(() -> プレスの後.完了する(ロット, 2, 内容(数, null), 証("PR-2")), 理由);
+    }
+
+    @Test
+    void 段取時間は_プレス加工では必ず入れ_ほかの工程では入れない() {
+        生産ロット ロット = ロット("LT-1", 生産ロット状態.指示済, 1);
+        工程実績一覧 プレスの後 = 記録(実績なし.完了する(ロット, 1, 内容(100, 0), 証("PR-1")));
+
+        断られる(() -> 実績なし.完了する(ロット, 1, 内容(100, null), 証("PR-2")), "段取時間を入力してください");
+        断られる(() -> プレスの後.完了する(ロット, 2, 内容(100, 10), 証("PR-2")), "段取時間は、プレス加工だけに入力できます");
+    }
+
+    @ParameterizedTest
+    @CsvSource({"0, 0", "' 1440 ', 1440"})
+    void 段取時間は_一日までの分を入れる(String 入力, int 分) {
+        assertThat(段取時間.読む(入力).分()).isEqualTo(分);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"-1", "1441", "1.5", "x", "99999999999"})
+    void 範囲の外の段取時間は断る(String 入力) {
+        assertThatThrownBy(() -> 段取時間.読む(入力)).isInstanceOf(業務ルール違反.class)
+                .hasMessage("段取時間は、0〜1,440 分の整数で入力してください");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "-1", "1000000", "1.5", "x"})
+    void 数でない加工数は断る(String 入力) {
+        assertThatThrownBy(() -> 加工数.読む(入力)).isInstanceOf(業務ルール違反.class)
+                .hasMessage("加工数は、0〜999,999 の整数で入力してください");
+    }
+
+    @Test
+    void 生産指示は_その日の確定した工程を_設備ごとに段取順で並べる() {
+        ロット一覧 ロット = new ロット一覧(List.of(ロット("LT-1", 生産ロット状態.指示済, 2), ロット("LT-2", 生産ロット状態.仕掛, 1),
+                ロット("LT-3", 生産ロット状態.計画, 3)));
+
+        assertThat(実績なし.生産指示(ロット, 月曜).値()).extracting(指示 -> 指示.ロット().値())
+                .containsExactly("LT-2", "LT-1");
+        assertThat(実績なし.生産指示(ロット, 月曜.plusDays(1)).値())
+                .allMatch(指示 -> 指示.工順() == 2 && 指示.進み() == 工程の進み.前工程未完了);
+        assertThat(実績なし.生産指示(ロット, 月曜.plusDays(3)).値()).isEmpty();
+    }
+
+    @Test
+    void 工程の進みは_前の工程の完了で変わる() {
+        生産ロット ロット = ロット("LT-1", 生産ロット状態.指示済, 1);
+        工程実績一覧 プレスの後 = 記録(実績なし.完了する(ロット, 1, 内容(100, 0), 証("PR-1")));
+
+        assertThat(実績なし.進み(ロット, 1)).isEqualTo(工程の進み.着手できる);
+        assertThat(プレスの後.進み(ロット, 1)).isEqualTo(工程の進み.完了);
+        assertThat(プレスの後.進み(ロット, 2)).isEqualTo(工程の進み.着手できる);
+        assertThat(プレスの後.進み(ロット, 3)).isEqualTo(工程の進み.前工程未完了);
+    }
+
+    private static void 断られる(Supplier<?> 操作, String 理由) {
+        assertThatThrownBy(操作::get).isInstanceOf(業務ルール違反.class).hasMessage(理由);
+    }
+
+    private static 工程実績一覧 記録(工程実績... 実績) {
+        return new 工程実績一覧(List.of(実績));
+    }
+
+    private static 実績の証 証(String 番号) {
+        return new 実績の証(new 実績番号(番号), LocalDateTime.of(2027, 1, 4, 9, 0));
+    }
+
+    private static 完了の内容 内容(int 数, Integer 分) {
+        return new 完了の内容(new 加工数(数), 分 == null ? null : new 段取時間(分), new 担当者コード("WK-1"),
+                new 確定要求ID(UUID.randomUUID()));
+    }
+
+    /** 月曜から 1 日ずつ、3 つの工程を予定したロット。 */
+    private static 生産ロット ロット(String 番号, 生産ロット状態 状態, int 段取順) {
+        return new 生産ロット(new ロット番号(番号), 月曜, new 製品コード("PROD-0001"), 100, 状態,
+                new 対応受注明細(new 受注明細番号(new 受注番号("SO-1"), 1), 100),
+                new ロット工程一覧(IntStream.range(0, 工程の並び.size()).mapToObj(位置 -> new ロット工程(位置 + 1,
+                        new 工程コード(工程の並び.get(位置)),
+                        new 工程の予定(月曜.plusDays(位置), new 設備コード(工程の並び.get(位置) + "-1"), 段取順))).toList()), 1);
+    }
+}

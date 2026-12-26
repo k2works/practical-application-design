@@ -22,6 +22,11 @@ public record ロット一覧(List<生産ロット> 値) {
         return new ロット一覧(値.stream().filter(ロット -> ロット.状態() == 生産ロット状態.計画).toList());
     }
 
+    /** 計画を確定し、現場に出したロット。 */
+    public ロット一覧 確定済() {
+        return new ロット一覧(値.stream().filter(ロット -> ロット.状態() != 生産ロット状態.計画).toList());
+    }
+
     public boolean 空() {
         return 値.isEmpty();
     }

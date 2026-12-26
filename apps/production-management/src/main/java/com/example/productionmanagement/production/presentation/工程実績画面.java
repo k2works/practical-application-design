@@ -1,0 +1,83 @@
+package com.example.productionmanagement.production.presentation;
+
+import com.example.productionmanagement.master.domain.担当者;
+import com.example.productionmanagement.planning.domain.ロット番号;
+import com.example.productionmanagement.production.application.完了の登録;
+import com.example.productionmanagement.production.application.現場の選択肢;
+import com.example.productionmanagement.production.application.現場の選択肢の照会;
+import com.example.productionmanagement.production.application.生産指示の照会;
+import com.example.productionmanagement.production.domain.工程実績;
+import com.example.productionmanagement.production.domain.生産指示;
+import com.example.productionmanagement.shared.業務ルール違反;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.ModelAndView;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+/** 工程実績の入力の画面（S-08）。1 つの工程の完了を登録する。 */
+@Controller
+public class 工程実績画面 {
+
+    private final 生産指示の照会 照会;
+    private final 現場の選択肢の照会 選択肢の照会;
+    private final 完了の登録 登録;
+
+    public 工程実績画面(生産指示の照会 照会, 現場の選択肢の照会 選択肢の照会, 完了の登録 登録) {
+        this.照会 = 照会;
+        this.選択肢の照会 = 選択肢の照会;
+        this.登録 = 登録;
+    }
+
+    @GetMapping("/production-lots/{number}/results/{sequence}")
+    ModelAndView 表示する(@PathVariable String number, @PathVariable String sequence) {
+        return 画面を作る(指示を探す(number, sequence), 実績の入力.空());
+    }
+
+    @PostMapping("/production-lots/{number}/results/{sequence}")
+    ModelAndView 完了する(@PathVariable String number, @PathVariable String sequence, 実績の入力 入力,
+            RedirectAttributes 次の画面) {
+        生産指示 指示 = 指示を探す(number, sequence);
+        try {
+            工程実績 実績 = 登録.完了する(指示.ロット(), 指示.工順(), 入力.内容());
+            次の画面.addFlashAttribute("message", number + " の" + 選択肢の照会.選択肢(照会.今日()).工程().名称(指示.工程()) + "を、"
+                    + 実績.内容().加工数().値() + " 個で完了しました。");
+        } catch (業務ルール違反 違反) {
+            ModelAndView 画面 = 画面を作る(指示を探す(number, sequence), 入力.入れ直す());
+            画面.addObject("error", 違反.getMessage()).setStatus(HttpStatus.UNPROCESSABLE_CONTENT);
+            return 画面;
+        }
+        return new ModelAndView("redirect:/work-instructions/" + 指示.予定().予定日());
+    }
+
+    private ModelAndView 画面を作る(生産指示 指示, 実績の入力 入力) {
+        現場の選択肢 選択肢 = 選択肢の照会.選択肢(照会.今日());
+        return new ModelAndView("production/process-result")
+                .addObject("work", 指示の表示.作る(指示, 選択肢))
+                .addObject("workers", 選択肢.担当者().値().stream().map(担当者の表示::作る).toList())
+                .addObject("input", 入力)
+                .addObject("result", 照会.完了の実績(指示.ロット(), 指示.工順())
+                        .map(実績 -> 実績の表示.作る(実績, 担当者の名前(実績, 選択肢))).orElse(null));
+    }
+
+    /** 登録した後に止めた担当者は、コードで示す。 */
+    private static String 担当者の名前(工程実績 実績, 現場の選択肢 選択肢) {
+        return 選択肢.担当者().値().stream()
+                .filter(担当者 -> 担当者.コード().equals(実績.内容().担当者()))
+                .findFirst()
+                .map(担当者::氏名)
+                .orElseGet(() -> 実績.内容().担当者().値());
+    }
+
+    private 生産指示 指示を探す(String 番号, String 工順) {
+        try {
+            return 照会.工程の指示(new ロット番号(番号), Integer.parseInt(工順))
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        } catch (NumberFormatException 例外) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, null, 例外);
+        }
+    }
+}

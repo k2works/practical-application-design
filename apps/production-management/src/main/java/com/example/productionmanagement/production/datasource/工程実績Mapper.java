@@ -1,0 +1,15 @@
+package com.example.productionmanagement.production.datasource;
+
+import com.example.productionmanagement.production.domain.工程実績;
+import java.util.List;
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+
+/** 工程実績のマッパー。 */
+@Mapper
+public interface 工程実績Mapper {
+
+    void 完了を登録する(@Param("実績") 工程実績 実績, @Param("操作者") String 操作者);
+
+    List<実績の行> 完了の実績(@Param("番号") List<String> 番号);
+}

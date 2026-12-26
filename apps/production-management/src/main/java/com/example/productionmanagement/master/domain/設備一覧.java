@@ -16,6 +16,14 @@ public record 設備一覧(List<設備> 値) {
         return new 設備一覧(値.stream().filter(設備 -> 設備.工程().equals(工程)).toList());
     }
 
+    public String 名称(設備コード コード) {
+        return 値.stream()
+                .filter(設備 -> 設備.コード().equals(コード))
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("設備マスタにない設備です: " + コード.値()))
+                .名称();
+    }
+
     public boolean 含む(設備コード コード) {
         return 値.stream().anyMatch(設備 -> 設備.コード().equals(コード));
     }
