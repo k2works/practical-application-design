@@ -4,7 +4,7 @@
 
   <!-- 月末の未引当数は、翌月の初日より前の受払の合計。 -->
   <select id="月末の在庫" resultType="com.example.productionmanagement.metrics.domain.推移の点">
-    SELECT i."品名" AS "名前", CAST(m."月" AS DATE) AS "月", SUM(u."在庫増減数" - u."引当増減数") AS "値"
+    SELECT i."品名" AS "名前", CAST(m."月" AS DATE) AS "月", CAST(SUM(u."在庫増減数" - u."引当増減数") AS DECIMAL(15, 0)) AS "値"
     FROM generate_series(CAST(#{最初} AS DATE), CAST(#{次} AS DATE) - INTERVAL '1 month', INTERVAL '1 month') AS m("月")
     JOIN "在庫受払データ" u ON u."受払日時" &lt; m."月" + INTERVAL '1 month'
     JOIN "在庫情報" z ON z."ID" = u."在庫ID"
