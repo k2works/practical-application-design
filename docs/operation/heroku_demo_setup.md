@@ -132,6 +132,22 @@ heroku apps:destroy -a d-accounting-demo --confirm d-accounting-demo
 
 | 症状 | 原因と対処 |
 | :--- | :--- |
+| ビルドが `Dependency verification failed` で止まる | 依存を足した・上げたのに、`apps/accounting/gradle/verification-metadata.xml` を更新していない。下の手順で作り直し、差分を確かめてからコミットする |
+
+依存検証（SHA-256）の更新は、依存の追加・更新のたびに行います。
+
+```bash
+cd apps/accounting
+./gradlew --write-verification-metadata sha256 --continue \
+  check e2eTest postgresTest pitest bootJar copyDemoLibs jigReports schemaSpy
+```
+
+差分に、頼んでいない依存の追加や、既存の依存のハッシュの変更が無いか見ます。ハッシュが変わっていたら、配布物が差し替えられた可能性があるので、そのままコミットしません。
+
+### 8.1 そのほか
+
+| 症状 | 原因と対処 |
+| :--- | :--- |
 | タスクが「ログインしていません」で止まる | Git Bash では、ログイン済みでも起きることがある。PowerShell で実行する |
 | `docker push` が `unsupported` で失敗する | `docker build` で作り直さず、`deploy:demo:build` を使う |
 | `push` が認証で失敗する | `heroku container:login` をしていない |

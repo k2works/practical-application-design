@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-26
+* **Update**: Gradle の依存検証を導入し、更新の手順を[手順書](/operation/heroku_demo_setup.md)に追加（claude-code/claude-sonnet-5-5）
 * **Creation**: [Bolt 7-1](/development/bolt_7-1_plan.md) を作成し、デモ環境の起動時に業務を再現した科目と仕訳を登録する機能と、[手順書](/operation/heroku_demo_setup.md)の説明を追加（claude-code/claude-sonnet-5-5）
 * **Creation**: IT1 の[ふりかえり](/development/retrospective-1.md)と[完了報告書](/development/iteration_report-1.md)、[IT2 の Bolt 計画の案](/development/iteration_plan-2.md)を作成し、IT1 の完了条件とリリース計画の進捗を更新（claude-code）
 * **Update**: [Bolt 7](/development/bolt_7_plan.md) の承認と結果を記録（claude-code/claude-opus-5-6）
