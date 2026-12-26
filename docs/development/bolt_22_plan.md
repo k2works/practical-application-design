@@ -14,7 +14,7 @@ sources:
   - id: domain-model
     resource: /design/domain-model.md
     title: "ドメインモデル設計"
-generated: { by: claude-code/2.1.352, at: 2026-12-26T16:57:58Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-26T17:03:35Z }
 ---
 
 # Bolt 22 ステップ計画 - 生産指示書の印刷
@@ -38,7 +38,7 @@ generated: { by: claude-code/2.1.352, at: 2026-12-26T16:57:58Z }
 
 - [x] 1. テスト
 - [x] 2. 画面と印刷用のスタイル
-- [-] 3. 検査、CI、デモ環境での確認、結果の記録
+- [x] 3. 検査、CI、デモ環境での確認、結果の記録
 
 ## 完了の判定
 
@@ -51,8 +51,8 @@ generated: { by: claude-code/2.1.352, at: 2026-12-26T16:57:58Z }
 | :--- | :--- |
 | `./gradlew check`、`e2eTest` | 成功。テスト 989 件と E2E 12 件 |
 | SonarQube | 指摘 0 件、カバレッジ 97.9% |
-| CI | push の後に記録する |
-| デモ環境 | 配備の後に記録する |
+| CI | 全ジョブ成功 |
+| デモ環境 | 配備し、ログイン画面が 200 を返すことを確認（印刷の画面は自動テストで確認。紙への印刷は未確認） |
 
 ## AI の仮定
 
