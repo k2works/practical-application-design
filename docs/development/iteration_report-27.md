@@ -4,7 +4,7 @@ title: "IT27 完了報告書"
 description: "IT27（EC 注文の取込 US-36、EC 顧客の統合 US-37、デモ環境の EC データ、Bolt 105-2〜108-2）の実績と品質。"
 tags: [report, iteration, it27]
 status: stable
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-26T07:54:41Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-26T08:07:14Z }
 sources:
   - id: iteration-plan-27
     resource: /development/iteration_plan-27.md
@@ -17,6 +17,7 @@ sources:
     title: "IT27 コードレビュー"
 verified:
   - { by: human:k2works, at: 2026-12-26T08:03:08Z }
+  - { by: human:k2works, at: 2026-12-26T08:07:15Z }
 ---
 
 # IT27 完了報告書
@@ -25,7 +26,7 @@ verified:
 
 Phase 2 の 5 つ目の IT として、(1) EC 注文の取込（US-36、8SP：署名付き受信口、冪等、保留、対応表、キャンセル、S-23・S-23b）と、(2) EC 顧客の顧客情報への統合（US-37、5SP：候補、統合、新規登録、解除、S-24）を、新しいコンテキスト `ecorder` として作った。EC 基盤は未定（H19）のため、製品に依存しない署名付き HTTP の受信口で進めた。あわせて、デモ環境に業務を再現したデータ（マスタと EC の注文）を入れた。
 
-**承認ゲートの項目は、まだ承認していない**（`/goal` の指示で、IT27 の終わりにまとめて求める）。verify・push・GitHub 同期・Heroku の配備は行っていない。**Sonar の Quality Gate は赤**（コードの指摘は 0 だが、セキュリティホットスポット 2 件が人の確認待ち）。
+承認ゲートの項目は、`/goal` の指示どおり IT27 の終わりにまとめて求め、2026-12-26 に承認された。ADR-023 を承認済みにし、`verify --by human:k2works`、push、GitHub 同期（Issue #39・#40 をクローズ、Project を Done、マイルストーン IT27 をクローズ）、Heroku のデモ環境への配備（マイグレーション 61 本、稼働の確認 200）を行った。受信の秘密（`SALES_EC_RECEIVE_SECRET`）は未設定のため、デモ環境の受信口は閉じたまま。**Sonar の Quality Gate は赤**（コードの指摘は 0 だが、セキュリティホットスポット 2 件が人の確認待ち）。
 
 ## 達成状況
 
@@ -46,8 +47,8 @@ Phase 2 の 5 つ目の IT として、(1) EC 注文の取込（US-36、8SP：�
 
 | US | SP | 状態 |
 | :--- | :--- | :--- |
-| US-36 EC 注文を取り込む | 8 | 実装完了（承認待ち） |
-| US-37 EC 顧客を顧客情報に統合する | 5 | 実装完了（承認待ち） |
+| US-36 EC 注文を取り込む | 8 | 完了（配備済み） |
+| US-37 EC 顧客を顧客情報に統合する | 5 | 完了（配備済み） |
 
 ## 品質指標
 
@@ -66,7 +67,7 @@ Phase 2 の 5 つ目の IT として、(1) EC 注文の取込（US-36、8SP：�
 
 ## 課題と残作業
 
-- 承認ゲート：ADR-023、スキーマの移行（`V20270713090900`、`…091100`）、権限の移行（`…091000`、`…091200`）、受信口の認証設定（POST `/api/ec/**` の許可と CSRF 除外）、verify、push、GitHub 同期（Issue #39、#40、マイルストーン IT27）、Heroku の配備
+- 承認ゲートの項目はすべて実施済み（上のとおり）。CI（GitHub Actions）の結果は、push 後に確認する
 - Sonar のセキュリティホットスポット 2 件（CSRF 無効化の妥当性、依存の検証ファイル）の確認
 - 現場の確認：H19、H20、H21
 - IT28：レビューの持ち越し、Bolt 108-3

@@ -4,7 +4,7 @@ title: "IT27 Bolt 計画 - EC 注文の取込（US-36）と顧客の統合（US-
 description: "Phase 2 の 5 つ目のイテレーション。EC 基盤の製品が決まっていないため、製品に依存しない受信口で EC 注文を取り込み、EC 顧客を既存顧客に統合する。受信の方式は仮。承認済み（2026-12-26）。"
 tags: [plan, iteration, it27, phase2]
 status: stable
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-26T08:02:58Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-26T08:07:14Z }
 sources:
   - id: release-plan-phase2
     resource: /development/release_plan_phase2.md
@@ -24,6 +24,7 @@ sources:
 verified:
   - { by: human:k2works, at: 2026-12-26T03:03:38Z }
   - { by: human:k2works, at: 2026-12-26T08:03:08Z }
+  - { by: human:k2works, at: 2026-12-26T08:07:15Z }
 ---
 
 # IT27 Bolt 計画 - EC 注文の取込と顧客の統合
@@ -364,7 +365,7 @@ S24 --> S23 : 一覧へ
 | :--- | :--- |
 | 2026-12-26 | 新規作成（draft）。EC 基盤が未定のため、受信の方式は製品に依存しない仮で計画した |
 | 2026-12-26 | 承認（決定が必要な項目 F1〜F7 は、推奨のとおり） |
-| 2026-12-26 | 実績を反映（Bolt 105-2〜108-2 を実施。Bolt 108-3（在庫・販売・企画のデモデータ）は IT28 へ。承認ゲートの項目は未承認） |
+| 2026-12-26 | 実績を反映（Bolt 105-2〜108-2 を実施。Bolt 108-3（在庫・販売・企画のデモデータ）は IT28 へ。承認ゲートの項目は承認・実施済み） |
 
 ## 関連文書
 

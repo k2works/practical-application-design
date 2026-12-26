@@ -4,7 +4,7 @@ title: "IT27 ふりかえり"
 description: "IT27（EC 注文の取込 US-36、EC 顧客の統合 US-37、デモ環境のデータ、Bolt 105-2〜108-2）の Keep・Problem・Try と、次への引き継ぎ。"
 tags: [retrospective, it27]
 status: stable
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-26T07:54:41Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-26T08:07:14Z }
 sources:
   - id: iteration-plan-27
     resource: /development/iteration_plan-27.md
@@ -14,6 +14,7 @@ sources:
     title: "IT27 コードレビュー"
 verified:
   - { by: human:k2works, at: 2026-12-26T08:03:08Z }
+  - { by: human:k2works, at: 2026-12-26T08:07:15Z }
 ---
 
 # IT27 ふりかえり
@@ -53,4 +54,4 @@ verified:
 
 - IT28 の候補（優先順）：レビューの持ち越し（注文の中身と候補の見分け方、手入力の確認、一覧からの動線と件数、対応表の EC 商品名、受信口の部品化と CSRF の範囲、キャンセルと名寄せの扱い、同じ番号の別内容の再送、受信本文の上限、一覧の件数上限）、Bolt 108-3（デモ用の在庫・販売・企画）。
 - 現場の確認：H19（EC 基盤の製品）、H20（EC 注文に電話番号・メール・同意が必ず入るか）、H21（誤統合の扱い、候補の見せ方）。
-- 人の作業：IT27 の承認（ADR-023、スキーマの移行 4 本、認可の追加 2 本、受信口の認証設定、`verify`、push、GitHub 同期、Heroku の配備）、Sonar のセキュリティホットスポット 2 件の確認。
+- 人の作業：Sonar のセキュリティホットスポット 2 件の確認（IT27 の承認ゲートの項目は 2026-12-26 に承認され、実施済み）。
