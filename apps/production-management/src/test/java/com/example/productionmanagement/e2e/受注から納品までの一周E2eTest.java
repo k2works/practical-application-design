@@ -158,7 +158,12 @@ class 受注から納品までの一周E2eTest {
         画面を残す(page, "shipping-instructions");
         リンクを開く(page, 受注番号 + " の 1 行目の出荷を指示する");
         assertThat(page.getByLabel("出荷日")).hasValue(今日.toString());
-        画面を残す(page, "shipping-instruction");
+        page.getByLabel("出荷日").fill(今日.plusDays(1).toString());
+        ボタンを押す(page, "出荷を指示する");
+        assertThat(page.getByRole(AriaRole.ALERT)).containsText("納期 " + 今日 + " を過ぎます");
+        assertThat(page.getByLabel("納期に遅れることを承知して指示する")).not().isChecked();
+        画面を残す(page, "shipping-instruction-late");
+        page.getByLabel("出荷日").fill(今日.toString());
         ボタンを押す(page, "出荷を指示する");
         return 知らせから探す(page, "出荷番号は (SH-\\d{6}-\\d{4})");
     }
