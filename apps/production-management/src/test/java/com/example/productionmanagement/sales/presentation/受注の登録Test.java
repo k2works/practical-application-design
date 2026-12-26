@@ -17,8 +17,15 @@ import com.example.productionmanagement.database.顧客の用意;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -27,6 +34,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.test.context.support.WithAnonymousUser;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -35,7 +44,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.ResultActions;
 
-/** 月次依頼を、1 明細の受注として登録する（US-06、S-02）。 */
+/** 月次依頼を、受注として登録する（US-06、S-02）。 */
 @SpringBootTest
 @AutoConfigureMockMvc
 @WithMockUser(username = "admin", roles = "営業")
@@ -124,10 +133,119 @@ class 受注の登録Test {
 
         登録する(選んだ製品.replace("P-", 製品), 数量, 日付)
                 .andExpect(status().isUnprocessableContent())
-                .andExpect(content().string(allOf(containsString(理由), containsString("倉庫 " + 目印),
+                .andExpect(content().string(allOf(containsString("1 行目：" + 理由), containsString("倉庫 " + 目印),
                         containsString("value=\"" + 数量 + "\""), containsString("value=\"" + 日付 + "\""))));
 
         assertThat(jdbcTemplate.queryForList("SELECT 1 FROM \"受注データ\" WHERE \"取引先コード\" = ?", 顧客)).isEmpty();
+    }
+
+    @Test
+    void 複数の明細を_選んだ納品先で一度に登録できる() throws Exception {
+        String 別の製品 = 製品を足す();
+        顧客の用意.納品先を足す(jdbcTemplate, 顧客, 2, "第二倉庫 " + 目印);
+
+        MvcResult 結果 = mvc.perform(post("/orders").with(csrf()).param("customer", 顧客).param("destination", "2")
+                        .param("product", 製品, "", 別の製品).param("quantity", "100", "", "30")
+                        .param("deliveryDate", 今日.toString(), "", 今日.plusDays(7).toString()))
+                .andExpect(redirectedUrl(入力の画面)).andReturn();
+
+        assertThat(明細()).containsExactly(
+                Map.of("行", 1, "製品", 製品, "数量", 100, "納品先", 2), Map.of("行", 2, "製品", 別の製品, "数量", 30, "納品先", 2));
+        mvc.perform(get(入力の画面).flashAttrs(結果.getFlashMap()))
+                .andExpect(content().string(allOf(containsString("100 個"), containsString("30 個"),
+                        containsString("第二倉庫 " + 目印))));
+    }
+
+    @Test
+    void どの行の誤りかを示し_ほかの行の入力も残す() throws Exception {
+        mvc.perform(post("/orders").with(csrf()).param("customer", 顧客).param("destination", "1")
+                        .param("product", 製品, 製品).param("quantity", "100", "1,000")
+                        .param("deliveryDate", 今日.toString(), 今日.plusDays(1).toString()))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(content().string(allOf(containsString("2 行目：数量は、1〜999,999 の整数で入力してください"),
+                        containsString("value=\"100\""), containsString("value=\"1,000\""))));
+
+        assertThat(明細()).isEmpty();
+    }
+
+    @Test
+    void 納品先を選ばないと登録できない() throws Exception {
+        for (String 納品先 : new String[] {"", "9", "x"}) {
+            mvc.perform(post("/orders").with(csrf()).param("customer", 顧客).param("destination", 納品先)
+                            .param("product", 製品).param("quantity", "100").param("deliveryDate", 今日.toString()))
+                    .andExpect(status().isUnprocessableContent())
+                    .andExpect(content().string(containsString("納品先を選んでください")));
+        }
+        assertThat(明細()).isEmpty();
+    }
+
+    @Test
+    void 行を足すと_入力を残したまま次の行が出て_登録はされない() throws Exception {
+        mvc.perform(post("/orders").with(csrf()).param("add", "").param("customer", 顧客).param("destination", "1")
+                        .param("product", 製品).param("quantity", "123").param("deliveryDate", ""))
+                .andExpect(status().isOk())
+                .andExpect(content().string(allOf(containsString("value=\"123\""),
+                        containsString("2 行目の製品"), not(containsString("3 行目の製品")))));
+
+        assertThat(明細()).isEmpty();
+    }
+
+    @Test
+    void 五十行まで来ると_もう足せない() throws Exception {
+        String[] 五十行 = Collections.nCopies(50, "1").toArray(String[]::new);
+
+        mvc.perform(post("/orders").with(csrf()).param("add", "").param("customer", 顧客).param("quantity", 五十行))
+                .andExpect(content().string(allOf(containsString("50 行目の製品"), not(containsString("51 行目の製品")),
+                        not(containsString("name=\"add\"")))));
+    }
+
+    @Test
+    void 同じ製品と納品指定日の受注があると_確かめるまで登録しない() throws Exception {
+        登録する(製品, "100", 今日.toString()).andExpect(redirectedUrl(入力の画面));
+        String 先の明細 = 受注番号() + "-1";
+
+        登録する(製品, "30", 今日.toString())
+                .andExpect(status().isConflict())
+                .andExpect(content().string(allOf(containsString("同じ顧客・製品・納品指定日の受注が、すでにあります"),
+                        containsString(先の明細), containsString("100 個"), containsString("value=\"30\""),
+                        containsString("重複を承知で登録する"), containsString("登録をやめる"))));
+        assertThat(明細()).hasSize(1);
+
+        確かめて登録する("30", "SO-000000-0000-1").andExpect(status().isConflict());
+        assertThat(明細()).hasSize(1);
+
+        確かめて登録する("30", 先の明細).andExpect(redirectedUrl(入力の画面));
+        assertThat(明細()).hasSize(2);
+    }
+
+    @Test
+    void 納品指定日か顧客が違うか_取り消した受注なら_重複とみなさない() throws Exception {
+        登録する(製品, "100", 今日.toString());
+
+        登録する(製品, "100", 今日.plusDays(1).toString()).andExpect(redirectedUrl(入力の画面));
+        jdbcTemplate.update("""
+                UPDATE "受注明細データ" SET "ステータス" = '取消', "取消日時" = CURRENT_TIMESTAMP
+                WHERE "取引先コード" = ?""", 顧客);
+        登録する(製品, "100", 今日.toString()).andExpect(redirectedUrl(入力の画面));
+
+        assertThat(明細()).hasSize(3);
+    }
+
+    @Test
+    void 登録を二度押ししても_受注は一つだけできる() throws Exception {
+        SecurityContext 利用者 = SecurityContextHolder.getContext();
+        Callable<Integer> 登録 = () -> {
+            SecurityContextHolder.setContext(利用者);
+            return 登録する(製品, "100", 今日.toString()).andReturn().getResponse().getStatus();
+        };
+        try (ExecutorService 端末 = Executors.newFixedThreadPool(2)) {
+            List<Integer> 応答 = new ArrayList<>();
+            for (Future<Integer> 結果 : 端末.invokeAll(List.of(登録, 登録))) {
+                応答.add(結果.get());
+            }
+            assertThat(応答).containsExactlyInAnyOrder(302, 409);
+        }
+        assertThat(明細()).hasSize(1);
     }
 
     @Test
@@ -156,6 +274,32 @@ class 受注の登録Test {
         mvc.perform(get("/")).andExpect(content().string(containsString("href=\"" + 入力の画面 + "\"")));
     }
 
+    private ResultActions 確かめて登録する(String 数量, String 確かめた明細) throws Exception {
+        return mvc.perform(post("/orders").with(csrf()).param("customer", 顧客).param("destination", "1")
+                .param("product", 製品).param("quantity", 数量).param("deliveryDate", 今日.toString())
+                .param("acknowledged", 確かめた明細).param("confirm", ""));
+    }
+
+    private String 製品を足す() {
+        String コード = "Q-" + 目印;
+        jdbcTemplate.update("""
+                INSERT INTO "品目マスタ" ("品目コード", "品名", "品目区分", "製品区分", "材質", "単位コード", "作成者", "更新者")
+                VALUES (?, ?, '製品', 'プレス加工製品', 'アルミ', 'PCS', 'test', 'test')""", コード, "別の製品 " + 目印);
+        return コード;
+    }
+
+    private String 受注番号() {
+        return jdbcTemplate.queryForObject("SELECT \"受注番号\" FROM \"受注データ\" WHERE \"取引先コード\" = ?",
+                String.class, 顧客);
+    }
+
+    private List<Map<String, Object>> 明細() {
+        return jdbcTemplate.queryForList("""
+                SELECT "受注行番号" AS "行", "品目コード" AS "製品", CAST("受注数量" AS INTEGER) AS "数量", "納品先番号" AS "納品先"
+                FROM "受注明細データ" WHERE "取引先コード" = ? ORDER BY "受注番号", "受注行番号"
+                """, 顧客);
+    }
+
     private ResultActions 顧客を選ぶ(String コード) throws Exception {
         return mvc.perform(get(入力の画面).param("customer", コード));
     }
@@ -163,6 +307,7 @@ class 受注の登録Test {
     private ResultActions 登録する(String 選んだ製品, String 数量, String 日付) throws Exception {
         return mvc.perform(post("/orders").with(csrf())
                 .param("customer", 顧客)
+                .param("destination", "1")
                 .param("product", 選んだ製品)
                 .param("quantity", 数量)
                 .param("deliveryDate", 日付));

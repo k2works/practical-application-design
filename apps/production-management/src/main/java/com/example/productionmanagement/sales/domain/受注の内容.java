@@ -1,9 +1,8 @@
 package com.example.productionmanagement.sales.domain;
 
-import com.example.productionmanagement.master.domain.製品コード;
 import org.jmolecules.ddd.annotation.ValueObject;
 
-/** 利用者が決める、月次依頼の内容。 */
+/** 利用者が決める、月次依頼の内容。すべての明細を、同じ納品先に届ける。 */
 @ValueObject
-public record 受注の内容(製品コード 製品コード, 受注数量 数量, 納品指定日 納品指定日) {
+public record 受注の内容(int 納品先番号, 明細の内容一覧 明細) {
 }

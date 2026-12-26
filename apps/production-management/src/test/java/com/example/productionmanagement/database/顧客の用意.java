@@ -25,6 +25,12 @@ public final class 顧客の用意 {
                 VALUES (?, 'X社PB', '週次発注', '発注日起算', 7, 'test', 'test')""", コード);
     }
 
+    public static void 納品先を足す(JdbcTemplate jdbcTemplate, String コード, int 番号, String 納品先) {
+        jdbcTemplate.update("""
+                INSERT INTO "納品先マスタ" ("取引先コード", "納品先番号", "納品先名", "作成者", "更新者")
+                VALUES (?, ?, ?, 'test', 'test')""", コード, 番号, 納品先);
+    }
+
     private static void 取引先(JdbcTemplate jdbcTemplate, String コード, String 名称) {
         jdbcTemplate.update("""
                 INSERT INTO "取引先マスタ" ("取引先コード", "取引先名", "取引先区分", "作成者", "更新者")

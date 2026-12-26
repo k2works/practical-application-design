@@ -9,6 +9,7 @@ import java.net.http.HttpResponse;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Map;
+import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,7 +17,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 
 public class 受注Steps {
 
-    private static final String 顧客 = "DEMO-CUS";
     private static final int 納品までの日数 = 30;
 
     @Autowired
@@ -28,6 +28,8 @@ public class 受注Steps {
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
+    /** 同じ依頼の重複とみなされないように、シナリオごとに別の顧客を使う。 */
+    private final String 顧客 = "C-" + UUID.randomUUID().toString().substring(0, 12);
     private String 受注番号;
 
     @前提("「{}」{int} 個の月次依頼を受注として登録している")
@@ -39,6 +41,7 @@ public class 受注Steps {
 
         HttpResponse<String> 応答 = 画面.送信する(入力の画面, "/orders", Map.of(
                 "customer", 顧客,
+                "destination", "1",
                 "product", 選択肢のコード(画面.開く(入力の画面).body(), 製品名),
                 "quantity", String.valueOf(数量),
                 "deliveryDate", 納品指定日));

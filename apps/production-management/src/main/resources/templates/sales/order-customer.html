@@ -19,11 +19,17 @@
       <p th:text="|${registered.number} を登録しました。|"></p>
       <dl>
         <dt>顧客</dt><dd th:text="${registered.customer}"></dd>
-        <dt>製品</dt><dd th:text="${registered.product}"></dd>
-        <dt>数量</dt><dd th:text="|${registered.quantity} 個|"></dd>
-        <dt>納品指定日</dt><dd th:text="${registered.deliveryDate}"></dd>
         <dt>納品先</dt><dd th:text="${registered.destination}"></dd>
       </dl>
+      <table>
+        <thead><tr><th scope="col">製品</th><th scope="col">数量</th><th scope="col">納品指定日</th></tr></thead>
+        <tbody>
+          <tr th:each="line : ${registered.lines}">
+            <td th:text="${line.product}"></td><td th:text="|${line.quantity} 個|"></td>
+            <td th:text="${line.deliveryDate}"></td>
+          </tr>
+        </tbody>
+      </table>
     </div>
     <p th:if="${error}" role="alert" th:text="${error}"></p>
     <form th:action="@{/orders/new}" method="get">

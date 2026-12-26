@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-26
+* **Creation**: [Bolt 5-1 ステップ計画](/development/bolt_5-1_plan.md)（受注登録の残り）を作成し、重複の確認の決まりを [ドメインモデル設計](/design/domain-model.md) と [UI 設計](/design/ui_design.md) に反映した（claude-code/2.1.352）
 * **Creation**: [Bolt 4 ステップ計画](/development/bolt_4_plan.md)（顧客・納品先・顧客別製品コードの登録）を作成し、組合せの決まりと版の扱いを [データモデル設計](/design/data-model.md) と [ドメインモデル設計](/design/domain-model.md) に反映した（claude-code/2.1.352）
 * **Creation**: [Bolt 3-3 ステップ計画](/development/bolt_3-3_plan.md)（工程と設備の登録）を作成し、工程の順序と段取の有無の扱いを [データモデル設計](/design/data-model.md) と [ドメインモデル設計](/design/domain-model.md) に反映した（claude-code/2.1.352）
 * **Creation**: [Bolt 3-2 ステップ計画](/development/bolt_3-2_plan.md)（標準工程、使用金型、基準日程）を作成した（claude-code/2.1.352）

@@ -13,29 +13,69 @@
       <button type="submit">ログアウト</button>
     </form>
   </header>
-  <main class="narrow">
+  <main>
     <h1>受注登録</h1>
     <dl>
       <dt>顧客</dt><dd th:text="|${customer.code} ${customer.name}|"></dd>
       <dt>発注方式</dt><dd th:text="${customer.orderMethod}"></dd>
       <dt>納期の決め方</dt><dd th:text="${customer.deliveryTerm}"></dd>
-      <dt>納品先</dt><dd th:text="${customer.destination}"></dd>
     </dl>
     <p><a th:href="@{/orders/new}">顧客を選び直す</a></p>
     <p th:if="${error}" role="alert" th:text="${error}"></p>
-    <form th:action="@{/orders}" method="post">
+    <table th:if="${duplicates}">
+      <caption>すでにある受注</caption>
+      <thead>
+        <tr><th scope="col">受注番号と行</th><th scope="col">製品</th><th scope="col">数量</th>
+          <th scope="col">納品指定日</th><th scope="col">状態</th></tr>
+      </thead>
+      <tbody>
+        <tr th:each="line : ${duplicates}">
+          <td th:text="${line.number}"></td><td th:text="${line.product}"></td>
+          <td th:text="|${line.quantity} 個|"></td><td th:text="${line.deliveryDate}"></td>
+          <td th:text="${line.status}"></td>
+        </tr>
+      </tbody>
+    </table>
+    <form th:action="@{/orders}" method="post" class="lines">
       <input type="hidden" name="customer" th:value="${customer.code}">
-      <label for="product">製品</label>
-      <select id="product" name="product" required autofocus>
+      <input type="hidden" name="acknowledged" th:each="line : ${duplicates}" th:value="${line.number}">
+      <label for="destination">納品先</label>
+      <select id="destination" name="destination" required
+          th:with="chosen=${input.destination.isEmpty() ? customer.destination : input.destination}">
         <option value="">選んでください</option>
-        <option th:each="product : ${products}" th:value="${product.code}"
-            th:selected="${product.code == input.product}" th:text="|${product.code} ${product.name}|"></option>
+        <option th:each="destination : ${customer.destinations}" th:value="${destination.number}"
+            th:selected="${destination.number == chosen}" th:text="${destination.name}"></option>
       </select>
-      <label for="quantity">数量（個）</label>
-      <input id="quantity" name="quantity" inputmode="numeric" th:value="${input.quantity}" required>
-      <label for="deliveryDate">納品指定日</label>
-      <input id="deliveryDate" name="deliveryDate" type="date" th:value="${input.deliveryDate}" required>
-      <button type="submit">登録</button>
+      <table>
+        <thead>
+          <tr><th scope="col">行</th><th scope="col">製品</th><th scope="col">数量（個）</th>
+            <th scope="col">納品指定日</th></tr>
+        </thead>
+        <tbody>
+          <tr th:each="line : ${input.lines}">
+            <td th:text="${lineStat.count}"></td>
+            <td>
+              <select name="product" th:required="${lineStat.first}" th:autofocus="${lineStat.last}"
+                  th:attr="aria-label=|${lineStat.count} 行目の製品|">
+                <option value="">選んでください</option>
+                <option th:each="product : ${products}" th:value="${product.code}"
+                    th:selected="${product.code == line.product}" th:text="|${product.code} ${product.name}|"></option>
+              </select>
+            </td>
+            <td><input name="quantity" inputmode="numeric" th:value="${line.quantity}" th:required="${lineStat.first}"
+                th:attr="aria-label=|${lineStat.count} 行目の数量|"></td>
+            <td><input name="deliveryDate" type="date" th:value="${line.deliveryDate}" th:required="${lineStat.first}"
+                th:attr="aria-label=|${lineStat.count} 行目の納品指定日|"></td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        <button th:unless="${duplicates}" type="submit">登録</button>
+        <button th:if="${duplicates}" type="submit" name="confirm">重複を承知で登録する</button>
+        <button th:if="${input.extendable}" type="submit" name="add" formnovalidate>明細の行を足す</button>
+      </p>
+      <p>製品、数量、納品指定日のどれも入力していない行は、登録しません。</p>
+      <p th:if="${duplicates}"><a th:href="@{/orders/new}">登録をやめる</a></p>
     </form>
   </main>
 </body>

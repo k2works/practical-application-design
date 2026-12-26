@@ -18,6 +18,7 @@ import com.example.productionmanagement.shared.業務ルール違反;
 import com.example.productionmanagement.shared.登録済み;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -28,18 +29,23 @@ class 受注Test {
 
     private static final LocalDate 今日 = LocalDate.of(2027, 1, 4);
     private static final 納品先 倉庫 = new 納品先(1, new 納品先の内容("倉庫", null));
+    private static final 納品先 第二倉庫 = new 納品先(2, new 納品先の内容("第二倉庫", null));
     private static final 受注番号 番号 = new 受注番号("SO-202701-0001");
 
     @Test
-    void 既定の納品先に届ける_受注済の明細が一行できる() {
-        受注 受注 = 登録する(顧客(new 納品先(2, new 納品先の内容("倉庫", null))), "2027-02-26");
+    void 選んだ納品先に届ける_受注済の明細ができる() {
+        受注の内容 内容 = new 受注の内容(2, new 明細の内容一覧(List.of(
+                明細("PROD-0001", 100, "2027-02-26"), 明細("PROD-0002", 30, "2027-03-05"))));
+        受注 登録した受注 = 受注.登録する(番号, 顧客(倉庫, 第二倉庫), 今日, 内容);
 
-        assertThat(受注.番号()).isEqualTo(番号);
-        assertThat(受注.顧客コード()).isEqualTo(new 顧客コード("CUS-001"));
-        assertThat(受注.受注日()).isEqualTo(今日);
-        assertThat(受注.発注方式()).isEqualTo(発注方式.月次依頼);
-        assertThat(受注.明細().値()).containsExactly(new 受注明細(new 受注明細番号(番号, 1), new 製品コード("PROD-0001"),
-                new 受注数量(100), LocalDate.of(2027, 2, 26), 2, 受注明細状態.受注済));
+        assertThat(登録した受注.番号()).isEqualTo(番号);
+        assertThat(登録した受注.顧客コード()).isEqualTo(new 顧客コード("CUS-001"));
+        assertThat(登録した受注.受注日()).isEqualTo(今日);
+        assertThat(登録した受注.発注方式()).isEqualTo(発注方式.月次依頼);
+        assertThat(登録した受注.明細().値()).containsExactly(new 受注明細(new 受注明細番号(番号, 1), new 製品コード("PROD-0001"),
+                new 受注数量(100), LocalDate.of(2027, 2, 26), 2, 受注明細状態.受注済),
+                new 受注明細(new 受注明細番号(番号, 2), new 製品コード("PROD-0002"),
+                        new 受注数量(30), LocalDate.of(2027, 3, 5), 2, 受注明細状態.受注済));
     }
 
     @Test
@@ -52,15 +58,42 @@ class 受注Test {
         顧客 顧客 = 顧客(倉庫);
 
         assertThatThrownBy(() -> 登録する(顧客, "2027-01-03"))
-                .isInstanceOf(業務ルール違反.class).hasMessage("納品指定日には、今日以降の日付を入力してください");
+                .isInstanceOf(業務ルール違反.class).hasMessage("1 行目：納品指定日には、今日以降の日付を入力してください");
     }
 
     @Test
-    void 既定の納品先が決まっていない顧客では登録できない() {
-        顧客 顧客 = 顧客(納品先.未定);
+    void 顧客に登録されていない納品先では登録できない() {
+        顧客 顧客 = 顧客(第二倉庫);
 
         assertThatThrownBy(() -> 登録する(顧客, "2027-02-26"))
-                .isInstanceOf(業務ルール違反.class).hasMessage("この顧客には、既定の納品先が登録されていません");
+                .isInstanceOf(業務ルール違反.class).hasMessage("納品先を選んでください");
+    }
+
+    @Test
+    void 同じ製品と納品指定日の明細は_一つの受注に二行登録できない() {
+        List<明細の内容> 二行 = List.of(明細("PROD-0001", 100, "2027-02-26"), 明細("PROD-0001", 30, "2027-02-26"));
+
+        assertThatThrownBy(() -> new 明細の内容一覧(二行)).isInstanceOf(業務ルール違反.class)
+                .hasMessage("2 行目：同じ製品と納品指定日の明細があります。1 行にまとめてください");
+        assertThat(new 明細の内容一覧(List.of(二行.getFirst(), 明細("PROD-0001", 100, "2027-02-27"))).値()).hasSize(2);
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {0, 51})
+    void 明細は一行から五十行まで登録できる(int 行数) {
+        List<明細の内容> 行 = IntStream.range(0, 行数).mapToObj(番目 -> 明細("PROD-" + 番目, 1, "2027-02-26")).toList();
+
+        assertThatThrownBy(() -> new 明細の内容一覧(行))
+                .isInstanceOf(業務ルール違反.class).hasMessage("明細は、1〜50 行で入力してください");
+    }
+
+    @Test
+    void 確かめていない受注明細が残っていれば_重複を確かめ直す() {
+        似た受注明細 似た明細 = new 似た受注明細(登録する(顧客(倉庫), "2027-02-26").明細().値());
+
+        assertThat(似た明細.確かめていないものがある(new 確かめた重複(List.of()))).isTrue();
+        assertThat(似た明細.確かめていないものがある(new 確かめた重複(List.of("SO-202701-0001-1")))).isFalse();
+        assertThat(似た明細.確かめていないものがある(new 確かめた重複(List.of("SO-202701-0001-2")))).isTrue();
     }
 
     @ParameterizedTest
@@ -118,13 +151,17 @@ class 受注Test {
                 .hasMessage("この受注明細は、すでに納品を登録しています");
     }
 
-    private static 顧客 顧客(納品先 既定の納品先) {
+    private static 明細の内容 明細(String 製品, int 数, String 希望の日) {
+        return new 明細の内容(new 製品コード(製品), new 受注数量(数), 納品指定日.読む(希望の日));
+    }
+
+    private static 顧客 顧客(納品先... 納品先) {
         return new 顧客(new 顧客コード("CUS-001"), new 顧客の内容("卸売 A 社", 顧客区分.卸売企業,
-                発注方式.月次依頼, new 納期条件(納期条件区分.納品指定日, null)), new 納品先一覧(List.of(既定の納品先)), 既定の納品先.番号(), 1);
+                発注方式.月次依頼, new 納期条件(納期条件区分.納品指定日, null)), new 納品先一覧(List.of(納品先)), 1, 1);
     }
 
     private static 受注 登録する(顧客 顧客, String 希望の日) {
         return 受注.登録する(番号, 顧客, 今日,
-                new 受注の内容(new 製品コード("PROD-0001"), new 受注数量(100), 納品指定日.読む(希望の日)));
+                new 受注の内容(1, new 明細の内容一覧(List.of(明細("PROD-0001", 100, 希望の日)))));
     }
 }

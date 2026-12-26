@@ -1,6 +1,8 @@
 package com.example.productionmanagement.sales.datasource;
 
 import com.example.productionmanagement.master.domain.製品コード;
+import com.example.productionmanagement.master.domain.顧客コード;
+import com.example.productionmanagement.sales.domain.似た受注明細;
 import com.example.productionmanagement.sales.domain.受注;
 import com.example.productionmanagement.sales.domain.受注リポジトリ;
 import com.example.productionmanagement.sales.domain.受注数量;
@@ -9,6 +11,7 @@ import com.example.productionmanagement.sales.domain.受注明細状態;
 import com.example.productionmanagement.sales.domain.受注明細番号;
 import com.example.productionmanagement.sales.domain.受注残;
 import com.example.productionmanagement.sales.domain.受注番号;
+import com.example.productionmanagement.sales.domain.明細の内容一覧;
 import com.example.productionmanagement.shared.採番;
 import com.example.productionmanagement.shared.操作者の提供;
 import java.time.LocalDate;
@@ -41,6 +44,12 @@ public class 受注データソース implements 受注リポジトリ {
         String 登録者 = 操作者.ログインID();
         mapper.受注を登録する(受注, 登録者);
         受注.明細().値().forEach(明細 -> mapper.明細を登録する(受注, 明細, 登録者));
+    }
+
+    @Override
+    public 似た受注明細 似た受注明細(顧客コード 顧客コード, 明細の内容一覧 明細) {
+        return new 似た受注明細(
+                mapper.似た受注明細(顧客コード, 明細.値()).stream().map(受注データソース::明細にする).toList());
     }
 
     @Override

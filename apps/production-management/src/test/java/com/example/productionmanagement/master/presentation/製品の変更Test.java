@@ -133,8 +133,9 @@ class 製品の変更Test {
         String コード = (String) 製品().get("品目コード");
         送る("/stop");
 
-        mvc.perform(post("/orders").with(csrf()).param("customer", 顧客コード()).param("product", コード)
-                        .param("quantity", "10").param("deliveryDate", LocalDate.now().plusMonths(1).toString()))
+        mvc.perform(post("/orders").with(csrf()).param("customer", 顧客コード()).param("destination", "1")
+                        .param("product", コード).param("quantity", "10")
+                        .param("deliveryDate", LocalDate.now().plusMonths(1).toString()))
                 .andExpect(status().isUnprocessableContent())
                 .andExpect(content().string(containsString("製品を選んでください")));
 

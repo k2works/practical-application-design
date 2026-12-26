@@ -21,6 +21,14 @@
     CAST("ステータス" AS VARCHAR) AS "ステータス"
   </sql>
 
+  <select id="似た受注明細" resultType="com.example.productionmanagement.sales.datasource.受注明細の行">
+    SELECT <include refid="明細の列"/>
+    FROM "受注明細データ"
+    WHERE "取引先コード" = #{顧客.値} AND "ステータス" != '取消' AND ("品目コード", "納期") IN
+      <foreach collection="明細" item="行" open="(" separator="," close=")">(#{行.製品コード.値}, #{行.納品指定日.値})</foreach>
+    ORDER BY "受注番号", "受注行番号"
+  </select>
+
   <select id="受注残" resultType="com.example.productionmanagement.sales.datasource.受注明細の行">
     SELECT <include refid="明細の列"/>
     FROM "受注明細データ"
