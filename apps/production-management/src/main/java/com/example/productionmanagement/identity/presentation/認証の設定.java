@@ -91,7 +91,7 @@ public class 認証の設定 {
         要求
                 // エラーの画面への内部の転送は、元の要求で判定済み。
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                .requestMatchers(ログインのパス, "/css/**", "/actuator/health").permitAll()
+                .requestMatchers(ログインのパス, "/css/**", "/js/**", "/actuator/health").permitAll()
                 .requestMatchers("/").authenticated()
                 .requestMatchers(仮のパスワードの案内.パスワードのパス).access(AuthorizationManagers.allOf(
                         AuthenticatedAuthorizationManager.authenticated(), 判定する(認証の情報::パスワードを変えられる)));

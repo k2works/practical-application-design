@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>生産指示書 - C 社 生産管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+  <script th:src="@{/js/print.js}" defer></script>
+</head>
+<body class="sheets">
+  <main>
+    <nav class="screen-only" aria-label="印刷">
+      <button type="button" id="print">印刷する</button>
+      <a th:href="@{/work-instructions/{date}(date=${date})}">生産指示へ戻る</a>
+    </nav>
+    <h1 class="screen-only">生産指示書</h1>
+    <p th:if="${#lists.isEmpty(days)}">印刷する生産指示は、ありません。</p>
+    <th:block th:each="day : ${days}">
+      <section class="sheet" th:each="machine : ${day.machines}" th:attr="aria-label=|${day.date} ${machine.code}|">
+        <h2 th:text="|生産指示書 ${day.date} ${machine.code} ${machine.name}|"></h2>
+        <p th:unless="${#strings.isEmpty(day.version)}" th:text="|計画 ${day.version}|"></p>
+        <table th:attr="aria-label=|${day.date} ${machine.code} の生産指示書|">
+          <thead>
+            <tr>
+              <th scope="col">段取順</th>
+              <th scope="col">ロット</th>
+              <th scope="col">製品</th>
+              <th scope="col">数量（個）</th>
+              <th scope="col">工程</th>
+              <th scope="col">使用金型</th>
+              <th scope="col">予定日</th>
+              <th scope="col">前工程</th>
+              <th scope="col">状態</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="line : ${machine.lines}">
+              <td th:text="${line.order}"></td>
+              <td th:text="${line.changed} ? |${line.lot}（変更）| : ${line.lot}"></td>
+              <td th:text="${line.product}"></td>
+              <td th:text="${line.quantity}"></td>
+              <td th:text="${line.step}"></td>
+              <td th:text="${line.mold}"></td>
+              <td th:text="${line.date}"></td>
+              <td th:text="${line.previousStep}"></td>
+              <td th:text="${line.status}"></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </th:block>
+  </main>
+</body>
+</html>

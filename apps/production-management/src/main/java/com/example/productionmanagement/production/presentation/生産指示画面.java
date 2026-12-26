@@ -1,5 +1,7 @@
 package com.example.productionmanagement.production.presentation;
 
+import com.example.productionmanagement.planning.domain.対象週;
+import java.time.format.DateTimeFormatter;
 import com.example.productionmanagement.planning.domain.版一覧;
 import com.example.productionmanagement.production.application.現場の選択肢;
 import com.example.productionmanagement.production.application.現場の選択肢の照会;
@@ -24,6 +26,8 @@ import org.springframework.web.servlet.ModelAndView;
 /** 生産指示の画面（S-07）。1 日の作業を、設備ごとに段取順で見る。 */
 @Controller
 public class 生産指示画面 {
+
+    private static final DateTimeFormatter 確定の形 = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
     private final 生産指示の照会 照会;
     private final 指示の付帯の照会 付帯;
@@ -56,6 +60,35 @@ public class 生産指示画面 {
         } catch (DateTimeException | 業務ルール違反 例外) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, null, 例外);
         }
+    }
+
+    /** 紙で渡す生産指示書（US-21）。week を指定すると、全設備の 1 週分。 */
+    @GetMapping("/work-instructions/{date}/print")
+    ModelAndView 指示書を出す(@PathVariable String date, @RequestParam(defaultValue = "") String machine,
+            @RequestParam(defaultValue = "") String week) {
+        try {
+            LocalDate 日 = LocalDate.parse(date);
+            List<指示書の1日> 日々 = week.isEmpty() ? List.of(指示書の日(日, machine)) : 週の指示書(new 対象週(日));
+            return new ModelAndView("production/work-instructions-print")
+                    .addObject("days", 日々.stream().filter(一日 -> !一日.machines().isEmpty()).toList())
+                    .addObject("date", 日);
+        } catch (DateTimeException | 業務ルール違反 例外) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, null, 例外);
+        }
+    }
+
+    private List<指示書の1日> 週の指示書(対象週 週) {
+        return 週.開始日().datesUntil(週.終了日().plusDays(1)).map(日 -> 指示書の日(日, "")).toList();
+    }
+
+    private 指示書の1日 指示書の日(LocalDate 日, String 設備コード) {
+        版一覧 版 = 付帯.版(日);
+        String 版の表示 = 版.最新()
+                .map(最新 -> "第 %d 版（%s に確定）".formatted(最新.番号().番号(), 最新.確定日時().format(確定の形)))
+                .orElse("");
+        List<設備の指示> すべて = 設備ごとに分ける(照会.日の指示(日), 選択肢の照会.選択肢(照会.今日()), 版);
+        return new 指示書の1日(日.toString(), 版の表示, すべて.stream()
+                .filter(設備 -> 設備コード.isEmpty() || 設備.code().equals(設備コード)).toList());
     }
 
     private List<設備の指示> 設備ごとに分ける(生産指示一覧 指示, 現場の選択肢 選択肢, 版一覧 版) {

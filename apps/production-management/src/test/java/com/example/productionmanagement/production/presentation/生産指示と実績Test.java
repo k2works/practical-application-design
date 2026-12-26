@@ -142,6 +142,7 @@ class 生産指示と実績Test {
 
         assertThat(設備の欄(初日, "PRESS")).contains(後から + "（変更）", "class=\"changed\"")
                 .doesNotContain(ロット + "（変更）");
+        assertThat(画面(指示の画面 + 初日 + "/print?week=1")).contains("第 2 版（", "に確定）", "（変更）");
     }
 
     private void 版を足す(int 版, String... ロット番号) {
@@ -582,6 +583,18 @@ class 生産指示と実績Test {
         return mvc.perform(post(先).with(csrf()).with(user("admin").roles(役割))
                 .param("request", UUID.randomUUID().toString()).param("quantity", 数).param("setup", "0")
                 .param("worker", "WK-" + 目印).param("reason", 不足理由).param("correction", 理由));
+    }
+
+    @Test
+    void 生産指示書は_設備と日を指定して出し_1週分は版と確定日時を印字する() throws Exception {
+        assertThat(画面(指示の画面 + 初日)).contains("生産指示書を印刷する", "全設備・1 週分を印刷する");
+        assertThat(画面(指示の画面 + 初日 + "/print?machine=" + 目印 + "-PRESS"))
+                .contains("生産指示書 " + 初日, "<th scope=\"col\">使用金型</th>", ロット, "id=\"print\"")
+                .doesNotContain(目印 + "-ASM");
+        assertThat(画面(指示の画面 + 初日 + "/print?week=1"))
+                .contains(目印 + "-PRESS", 目印 + "-ASM", 初日.plusDays(1).toString());
+        assertThat(画面(指示の画面 + 初日.minusWeeks(30) + "/print")).contains("印刷する生産指示は、ありません");
+        assertThat(mvc.perform(get("/js/print.js")).andReturn().getResponse().getStatus()).isEqualTo(200);
     }
 
     private String 実績の画面(int 工順) {
