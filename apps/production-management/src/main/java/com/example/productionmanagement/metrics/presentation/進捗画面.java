@@ -1,5 +1,10 @@
 package com.example.productionmanagement.metrics.presentation;
 
+import com.example.productionmanagement.metrics.domain.仕上見込み;
+import com.example.productionmanagement.metrics.application.ロットの影響;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.bind.annotation.PathVariable;
+import java.util.Objects;
 import com.example.productionmanagement.metrics.application.進捗の照会;
 import com.example.productionmanagement.metrics.domain.対象週;
 import com.example.productionmanagement.metrics.domain.工程の進捗一覧;
@@ -37,6 +42,28 @@ public class 進捗画面 {
         } catch (業務ルール違反 違反) {
             return 断る(ボードの画面(入力, 対象週.含む(現在.toLocalDate()), new 工程の進捗一覧(List.of()), 現在), 違反);
         }
+    }
+
+    @GetMapping("/progress/lots/{number}")
+    ModelAndView ロット(@PathVariable String number) {
+        ロットの影響 影響 = 照会.影響(number).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        LocalDate 今日 = 照会.現在().toLocalDate();
+        return new ModelAndView("metrics/lot-impact")
+                .addObject("lot", number)
+                .addObject("product", 影響.工程().値().getFirst().品名())
+                .addObject("shortage", 影響.工程().不足数())
+                .addObject("forecast", 見込みの文(影響.見込み()))
+                .addObject("orders", 影響.受注().値().stream()
+                        .map(明細 -> 影響する受注の表示.作る(明細, 影響.見込み()))
+                        .toList())
+                .addObject("processes", 影響.工程().値().stream().map(工程 -> 工程の進捗の表示.作る(工程, 今日)).toList());
+    }
+
+    private static String 見込みの文(仕上見込み 見込み) {
+        if (見込み.作り終えた()) {
+            return "作り終えています";
+        }
+        return Objects.toString(見込み.日(), "予定のない工程があります");
     }
 
     @GetMapping("/progress/daily-report")

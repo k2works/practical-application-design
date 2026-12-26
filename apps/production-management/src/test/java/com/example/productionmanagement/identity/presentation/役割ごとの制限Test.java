@@ -100,6 +100,7 @@ class 役割ごとの制限Test {
             Map.entry("POST /imports/check", "営業"),
             Map.entry("GET /progress", "生産管理課 社長"),
             Map.entry("GET /progress/daily-report", "生産管理課 社長"),
+            Map.entry("GET /progress/lots/{number}", "生産管理課 社長"),
             Map.entry("GET /indicators", "生産管理課 社長"),
             Map.entry("POST /deliveries/{number}/delay-reason", "生産管理課"),
             Map.entry("GET /deliveries/{number}", "生産管理課"),

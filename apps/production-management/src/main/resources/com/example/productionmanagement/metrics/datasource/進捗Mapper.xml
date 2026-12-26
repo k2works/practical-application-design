@@ -2,8 +2,7 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.example.productionmanagement.metrics.datasource.進捗Mapper">
 
-  <!-- 期待数は、最初の工程はロット数量、後の工程は前の工程の加工数の合計（ドメインモデル 6.4）。 -->
-  <select id="工程" resultType="com.example.productionmanagement.metrics.domain.工程の進捗">
+  <sql id="工程の進捗">
     WITH "工程" AS (
       SELECT d."作業指示番号", d."工順", d."工程コード", d."設備コード", d."予定日",
              CAST(SUM(r."加工数") FILTER (WHERE r."実績区分" = '完了') AS INTEGER) AS "加工数",
@@ -23,10 +22,32 @@
     JOIN "品目マスタ" i ON i."品目コード" = l."品目コード"
     JOIN "工程マスタ" p ON p."工程コード" = k."工程コード"
     LEFT JOIN "設備マスタ" e ON e."設備コード" = k."設備コード"
+  </sql>
+
+  <!-- 期待数は、最初の工程はロット数量、後の工程は前の工程の加工数の合計（ドメインモデル 6.4）。 -->
+  <select id="工程" resultType="com.example.productionmanagement.metrics.domain.工程の進捗">
+    <include refid="工程の進捗"/>
     WHERE k."予定日" &lt;= #{終了}
     <if test="条件.設備コード != ''">AND k."設備コード" = #{条件.設備コード}</if>
     <if test="条件.品目コード != ''">AND l."品目コード" = #{条件.品目コード}</if>
     ORDER BY k."予定日", l."作業指示番号", k."工順"
+  </select>
+
+  <select id="ロットの工程" resultType="com.example.productionmanagement.metrics.domain.工程の進捗">
+    <include refid="工程の進捗"/>
+    WHERE l."作業指示番号" = #{ロット番号}
+    ORDER BY k."工順"
+  </select>
+
+  <select id="影響する受注" resultType="com.example.productionmanagement.metrics.domain.影響する受注明細">
+    SELECT m."受注番号", m."受注行番号" AS "行番号", t."取引先名" AS "顧客名", CAST(c."対応数量" AS INTEGER) AS "対応数",
+           m."納期", n."納品リードタイム日数" AS "納品日数"
+    FROM "作業指示受注対応データ" c
+    JOIN "受注明細データ" m ON m."ID" = c."受注明細ID" AND m."ステータス" != '取消'
+    JOIN "取引先マスタ" t ON t."取引先コード" = m."取引先コード"
+    JOIN "納品先マスタ" n ON n."取引先コード" = m."取引先コード" AND n."納品先番号" = m."納品先番号"
+    WHERE c."作業指示番号" = #{ロット番号}
+    ORDER BY m."納期", m."受注番号", m."受注行番号"
   </select>
 
   <select id="日報" resultType="com.example.productionmanagement.metrics.domain.日報の行">

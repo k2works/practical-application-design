@@ -92,6 +92,44 @@ class 進捗と指標Test {
         mvc.perform(get("/indicators?date=x")).andExpect(status().isUnprocessableContent());
     }
 
+    @Test
+    void 遅れロットを選ぶと_受注明細と不足数と後続工程が出て_間に合わなければ納期リスクにする() throws Exception {
+        確定したロットの用意.三つの工程のロット(jdbcTemplate, 目印, LocalDate.of(2039, 2, 7));
+        完了(1, 90);
+        受注を対応させる(LocalDate.of(2039, 12, 1), "A");
+        受注を対応させる(LocalDate.of(2039, 2, 1), "B");
+
+        assertThat(文字だけ(画面("/progress/lots/" + ロット))).contains("不足数: 10 個", "OD-A-" + 目印 + "-1",
+                "2039-11-29 なし", "2039-01-30 納期リスク", "2 製品部品組付");
+        mvc.perform(get("/progress/lots/none")).andExpect(status().isNotFound());
+    }
+
+    private void 受注を対応させる(LocalDate 納期, String 区別) {
+        String 顧客 = 区別 + 目印;
+        jdbcTemplate.update("""
+                INSERT INTO "取引先マスタ" ("取引先コード", "取引先名", "取引先区分", "作成者", "更新者")
+                VALUES (?, ?, '得意先', 'test', 'test')""", 顧客, 顧客);
+        jdbcTemplate.update("""
+                INSERT INTO "納品先マスタ" ("取引先コード", "納品先番号", "納品先名", "納品リードタイム日数", "作成者", "更新者")
+                VALUES (?, 1, '倉庫', 2, 'test', 'test')""", 顧客);
+        jdbcTemplate.update("""
+                INSERT INTO "顧客マスタ" ("取引先コード", "顧客区分", "発注方式", "納期条件区分", "納期日数",
+                                          "既定納品先番号", "作成者", "更新者")
+                VALUES (?, '卸売企業', '月次依頼', '納品指定日', NULL, 1, 'test', 'test')""", 顧客);
+        jdbcTemplate.update("""
+                INSERT INTO "受注データ" ("受注番号", "取引先コード", "受注日", "発注方式", "作成者", "更新者")
+                VALUES (?, ?, DATE '2026-01-05', '月次依頼', 'test', 'test')""", "OD-" + 区別 + "-" + 目印, 顧客);
+        jdbcTemplate.update("""
+                INSERT INTO "受注明細データ" ("受注番号", "受注行番号", "取引先コード", "品目コード", "受注数量", "納期",
+                                            "納品先番号", "作成者", "更新者")
+                SELECT ?, 1, ?, "品目コード", 50, ?, 1, 'test', 'test' FROM "作業指示データ" WHERE "作業指示番号" = ?""",
+                "OD-" + 区別 + "-" + 目印, 顧客, 納期, ロット);
+        jdbcTemplate.update("""
+                INSERT INTO "作業指示受注対応データ" ("作業指示番号", "受注明細ID", "対応数量", "作成者", "更新者")
+                SELECT ?, "ID", 50, 'test', 'test' FROM "受注明細データ" WHERE "受注番号" = ?""",
+                ロット, "OD-" + 区別 + "-" + 目印);
+    }
+
     private void 完了(int 工順, int 加工数) {
         jdbcTemplate.update("""
                 INSERT INTO "工程実績データ" ("実績番号", "作業指示番号", "工順", "実績連番", "実績区分", "加工数", "段取時間",

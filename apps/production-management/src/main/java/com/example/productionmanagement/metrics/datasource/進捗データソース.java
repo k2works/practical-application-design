@@ -1,5 +1,6 @@
 package com.example.productionmanagement.metrics.datasource;
 
+import com.example.productionmanagement.metrics.domain.影響する受注明細一覧;
 import com.example.productionmanagement.metrics.domain.工程の進捗一覧;
 import com.example.productionmanagement.metrics.domain.工程実績日報;
 import com.example.productionmanagement.metrics.domain.指標の期間;
@@ -24,6 +25,16 @@ public class 進捗データソース implements 進捗の検索, 納品の検�
     @Override
     public 工程の進捗一覧 探す(進捗の条件 条件) {
         return new 工程の進捗一覧(mapper.工程(条件, 条件.週().終了()));
+    }
+
+    @Override
+    public 工程の進捗一覧 ロットの工程(String ロット番号) {
+        return new 工程の進捗一覧(mapper.ロットの工程(ロット番号));
+    }
+
+    @Override
+    public 影響する受注明細一覧 影響する受注(String ロット番号) {
+        return new 影響する受注明細一覧(mapper.影響する受注(ロット番号));
     }
 
     @Override

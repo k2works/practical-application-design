@@ -1,5 +1,6 @@
 package com.example.productionmanagement.metrics.datasource;
 
+import com.example.productionmanagement.metrics.domain.影響する受注明細;
 import com.example.productionmanagement.metrics.domain.工程の進捗;
 import com.example.productionmanagement.metrics.domain.指標の期間;
 import com.example.productionmanagement.metrics.domain.日報の行;
@@ -15,6 +16,10 @@ import org.apache.ibatis.annotations.Param;
 public interface 進捗Mapper {
 
     List<工程の進捗> 工程(@Param("条件") 進捗の条件 条件, @Param("終了") LocalDate 終了);
+
+    List<工程の進捗> ロットの工程(@Param("ロット番号") String ロット番号);
+
+    List<影響する受注明細> 影響する受注(@Param("ロット番号") String ロット番号);
 
     List<日報の行> 日報(@Param("日") LocalDate 日);
 

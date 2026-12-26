@@ -1,5 +1,6 @@
 package com.example.productionmanagement.metrics.application;
 
+import java.util.Optional;
 import com.example.productionmanagement.metrics.domain.受注状況の検索;
 import com.example.productionmanagement.metrics.domain.工程の進捗一覧;
 import com.example.productionmanagement.metrics.domain.工程実績日報;
@@ -33,6 +34,14 @@ public class 進捗の照会 {
 
     public 工程の進捗一覧 進捗(進捗の条件 条件) {
         return 検索.探す(条件).見る分(条件.週(), LocalDate.now(時計));
+    }
+
+    public Optional<ロットの影響> 影響(String ロット番号) {
+        工程の進捗一覧 工程 = 検索.ロットの工程(ロット番号);
+        if (工程.値().isEmpty()) {
+            return Optional.empty();
+        }
+        return Optional.of(new ロットの影響(工程, 検索.影響する受注(ロット番号), 工程.仕上見込み(LocalDate.now(時計))));
     }
 
     public 工程実績日報 日報(LocalDate 日) {
