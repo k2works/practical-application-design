@@ -14,7 +14,7 @@ sources:
   - id: domain-model
     resource: /design/domain-model.md
     title: "ドメインモデル設計"
-generated: { by: claude-code/2.1.352, at: 2026-12-26T15:02:13Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-26T15:07:50Z }
 ---
 
 # Bolt 10-2-2 ステップ計画 - 持ち越しロットの組み直し
@@ -52,8 +52,8 @@ generated: { by: claude-code/2.1.352, at: 2026-12-26T15:02:13Z }
 | :--- | :--- |
 | `./gradlew check`、`e2eTest` | 全テスト 972 件、E2E 12 件が成功（受注の登録の E2E 1 件は、実行が日付をまたいで失敗し、再実行で成功） |
 | SonarQube | Quality Gate 合格。カバレッジ 98.7%、重複 0%、指摘 0 |
-| CI | push の後に記録する |
-| デモ環境 | 配備の後に記録する |
+| CI | 5 ジョブと文書サイトの公開がすべて成功 |
+| デモ環境 | 翌週の生産計画に持ち越しロットと完了した工程の表示が出ることを確認した。データは変えていない |
 
 ## AI の仮定
 
