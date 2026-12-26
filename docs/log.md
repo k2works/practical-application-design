@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-27
+* **Creation**: [Bolt 15-2](/development/bolt_15-2_plan.md) の計画と結果を記録（claude-code）
 * **Update**: [Bolt 15-1](/development/bolt_15-1_plan.md) の結果を記録し、[ADR-012](/adr/012-explicit-audit-recording.md) の監査の漏れの検査の範囲を更新（claude-code）
 * **Update**: [IT3 の Bolt 計画](/development/iteration_plan-3.md)の承認を記録し、US-24・UC-18 の案内の記述を仮のパスワードの手渡しに修正。[Bolt 15-1](/development/bolt_15-1_plan.md) のステップ計画を作成（claude-code）
 
