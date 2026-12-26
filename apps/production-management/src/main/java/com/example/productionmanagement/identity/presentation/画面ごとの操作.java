@@ -40,6 +40,8 @@ record 画面ごとの操作(HttpMethod 方式, 操作 許す操作, List<String
             送る(操作.出荷の指示, "/shipping-instructions/*/*", "/shipments/*/cancel"),
             開く(操作.納品実績の登録, "/deliveries", "/deliveries/*"),
             送る(操作.納品実績の登録, "/deliveries/*", "/deliveries/*/delay-reason"),
+            開く(操作.進捗の参照, "/progress", "/progress/daily-report"),
+            開く(操作.指標の参照, "/indicators"),
             開く(操作.製品の参照, "/masters/products"),
             開く(操作.製品の登録, "/masters/products/new", "/masters/products/*/edit",
                     "/masters/products/*/routing"),

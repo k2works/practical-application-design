@@ -1,0 +1,119 @@
+package com.example.productionmanagement.metrics.presentation;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.example.productionmanagement.database.ProductionDatabase;
+import com.example.productionmanagement.database.出荷待ちの用意;
+import com.example.productionmanagement.database.確定したロットの用意;
+import java.time.LocalDate;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.web.servlet.MockMvc;
+
+/** 進捗ボード、工程実績日報、納期遵守率を確かめる（US-32、34）。 */
+@SpringBootTest
+@AutoConfigureMockMvc
+@WithMockUser(username = "planner", roles = "生産管理課")
+class 進捗と指標Test {
+
+    private final String 目印 = UUID.randomUUID().toString().substring(0, 8);
+    private final String ロット = "LT-" + 目印;
+
+    @Autowired
+    private MockMvc mvc;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
+    @DynamicPropertySource
+    static void database(DynamicPropertyRegistry registry) {
+        ProductionDatabase.register(registry);
+    }
+
+    @Test
+    void 予定日を過ぎた工程は_遅れと示し_完了すれば消える() throws Exception {
+        確定したロットの用意.三つの工程のロット(jdbcTemplate, 目印, LocalDate.of(2020, 1, 6));
+
+        assertThat(文字だけ(画面(ボード("2020-01-08")))).contains("対象週 2020-01-06 から 2020-01-12", "遅れ 3 件",
+                ロット, "1 プレス加工", "未着手 （遅れ）");
+
+        確定したロットの用意.仕上まで完了する(jdbcTemplate, 目印, ロット);
+        assertThat(文字だけ(画面(ボード("2020-01-08")))).contains("遅れなし", "100 個 完了").doesNotContain("（遅れ）");
+        assertThat(画面(ボード("2020-01-15"))).contains("この条件の工程は、ありません");
+        assertThat(表の本体(画面(ボード("2020-01-08") + "&machine=" + 目印 + "-ASM"))).contains("2 製品部品組付")
+                .doesNotContain("1 プレス加工");
+    }
+
+    @Test
+    void 加工数が足りない完了は_一部完了の遅れで_次の工程の期待数は前の加工数になる() throws Exception {
+        確定したロットの用意.三つの工程のロット(jdbcTemplate, 目印, LocalDate.of(2039, 2, 7));
+        完了(1, 90);
+
+        assertThat(文字だけ(画面(ボード("2039-02-07")))).contains("100 個 90 個 一部完了 （遅れ）", "90 個 未着手", "遅れ 1 件");
+    }
+
+    @Test
+    void 工程実績日報は_その日に完了した加工数と段取時間を出す() throws Exception {
+        確定したロットの用意.三つの工程のロット(jdbcTemplate, 目印, LocalDate.of(2039, 2, 7));
+        完了(1, 90);
+
+        assertThat(文字だけ(画面("/progress/daily-report?date=" + LocalDate.now()))).contains(ロット, "プレス加工 90 個 5 分");
+        assertThat(画面("/progress/daily-report?date=2001-01-01")).contains("この日の完了の実績は、ありません");
+        mvc.perform(get("/progress/daily-report?date=x")).andExpect(status().isUnprocessableContent());
+        mvc.perform(get("/progress?date=x")).andExpect(status().isUnprocessableContent());
+    }
+
+    @Test
+    @WithMockUser(username = "president", roles = "社長")
+    void 納期遵守率は_遅れた明細と理由を出す() throws Exception {
+        出荷待ちの用意.引当済の受注明細(jdbcTemplate, 目印);
+        String 出荷 = 出荷待ちの用意.出荷を指示する(jdbcTemplate, 目印);
+        String 条件 = "/indicators?date=2039-12-01&customer=" + 目印;
+        assertThat(画面(条件)).contains("納品済の受注明細は、ありません");
+
+        jdbcTemplate.update("""
+                UPDATE "出荷データ" SET "ステータス" = '納品済', "出荷日" = '2039-12-29', "納品日" = '2039-12-30',
+                                        "遅延理由" = '車両の手配', "納品要求ID" = gen_random_uuid()
+                WHERE "出荷番号" = ?""", 出荷);
+        jdbcTemplate.update("UPDATE \"出荷明細データ\" SET \"実績数量\" = \"指示数量\" WHERE \"出荷番号\" = ?", 出荷);
+        jdbcTemplate.update("UPDATE \"受注明細データ\" SET \"ステータス\" = '納品済' WHERE \"受注番号\" = ?", "SO-" + 目印);
+
+        assertThat(文字だけ(画面(条件))).contains("0.0 %", "1 件中、遅延 1 件", "SO-" + 目印 + "-1", "2039-12-28 2039-12-30 車両の手配");
+        assertThat(画面(条件 + "&unit=week")).contains("納品済の受注明細は、ありません");
+        mvc.perform(get("/indicators?date=x")).andExpect(status().isUnprocessableContent());
+    }
+
+    private void 完了(int 工順, int 加工数) {
+        jdbcTemplate.update("""
+                INSERT INTO "工程実績データ" ("実績番号", "作業指示番号", "工順", "実績連番", "実績区分", "加工数", "段取時間",
+                                              "発生日時", "入力日時", "担当者コード", "確定要求ID", "作成者", "更新者")
+                VALUES (?, ?, ?, 1, '完了', ?, 5, CAST(? AS TIMESTAMP), now(), ?, gen_random_uuid(), 'test', 'test')""",
+                ロット + "-" + 工順, ロット, 工順, 加工数, LocalDate.now() + " 00:00:00", "WK-" + 目印);
+    }
+
+    private String ボード(String 日) {
+        return "/progress?date=" + 日 + "&product=" + 目印;
+    }
+
+    /** 選択肢の名前を含めないように、表の中だけを見る。 */
+    private static String 表の本体(String 本文) {
+        return 文字だけ(本文.substring(本文.indexOf("<tbody>"), 本文.indexOf("</tbody>")));
+    }
+
+    private static String 文字だけ(String 本文) {
+        return 本文.replaceAll("<[^>]*>", " ").replaceAll("\\s+", " ").strip();
+    }
+
+    private String 画面(String 場所) throws Exception {
+        return mvc.perform(get(場所)).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+    }
+}

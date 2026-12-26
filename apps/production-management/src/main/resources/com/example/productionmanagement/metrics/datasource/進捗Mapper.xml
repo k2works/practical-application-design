@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.productionmanagement.metrics.datasource.進捗Mapper">
+
+  <!-- 期待数は、最初の工程はロット数量、後の工程は前の工程の加工数の合計（ドメインモデル 6.4）。 -->
+  <select id="工程" resultType="com.example.productionmanagement.metrics.domain.工程の進捗">
+    WITH "工程" AS (
+      SELECT d."作業指示番号", d."工順", d."工程コード", d."設備コード", d."予定日",
+             CAST(SUM(r."加工数") FILTER (WHERE r."実績区分" = '完了') AS INTEGER) AS "加工数",
+             COALESCE(BOOL_OR(r."実績区分" = '着手'), FALSE) AS "着手済"
+      FROM "作業指示明細データ" d
+      LEFT JOIN "現行工程実績" r ON r."作業指示番号" = d."作業指示番号" AND r."工順" = d."工順"
+      GROUP BY d."作業指示番号", d."工順", d."工程コード", d."設備コード", d."予定日"
+    ), "期待" AS (
+      SELECT k.*, LAG(COALESCE(k."加工数", 0)) OVER (PARTITION BY k."作業指示番号" ORDER BY k."工順") AS "前の加工数"
+      FROM "工程" k
+    )
+    SELECT l."作業指示番号" AS "ロット番号", l."品目コード", i."品名", k."工順", p."工程名",
+           COALESCE(e."設備名", '') AS "設備名", k."予定日",
+           CAST(COALESCE(k."前の加工数", l."作業指示数") AS INTEGER) AS "期待数", k."加工数", k."着手済"
+    FROM "期待" k
+    JOIN "作業指示データ" l ON l."作業指示番号" = k."作業指示番号" AND l."ステータス" != '取消'
+    JOIN "品目マスタ" i ON i."品目コード" = l."品目コード"
+    JOIN "工程マスタ" p ON p."工程コード" = k."工程コード"
+    LEFT JOIN "設備マスタ" e ON e."設備コード" = k."設備コード"
+    WHERE k."予定日" &lt;= #{終了}
+    <if test="条件.設備コード != ''">AND k."設備コード" = #{条件.設備コード}</if>
+    <if test="条件.品目コード != ''">AND l."品目コード" = #{条件.品目コード}</if>
+    ORDER BY k."予定日", l."作業指示番号", k."工順"
+  </select>
+
+  <select id="日報" resultType="com.example.productionmanagement.metrics.domain.日報の行">
+    SELECT COALESCE(e."設備名", '') AS "設備名", r."作業指示番号" AS "ロット番号", i."品名", p."工程名",
+           CAST(r."加工数" AS INTEGER) AS "加工数", r."段取時間", r."訂正元実績ID" IS NOT NULL AS "訂正あり"
+    FROM "現行工程実績" r
+    JOIN "作業指示明細データ" d ON d."作業指示番号" = r."作業指示番号" AND d."工順" = r."工順"
+    JOIN "作業指示データ" l ON l."作業指示番号" = d."作業指示番号"
+    JOIN "品目マスタ" i ON i."品目コード" = l."品目コード"
+    JOIN "工程マスタ" p ON p."工程コード" = d."工程コード"
+    LEFT JOIN "設備マスタ" e ON e."設備コード" = d."設備コード"
+    WHERE r."実績区分" = '完了' AND CAST(r."発生日時" AS DATE) = #{日}
+    ORDER BY e."設備コード", r."発生日時", r."作業指示番号"
+  </select>
+
+  <select id="設備の候補" resultType="com.example.productionmanagement.metrics.domain.絞り込みの候補">
+    SELECT "設備コード" AS "コード", "設備名" AS "名称" FROM "設備マスタ" ORDER BY "設備コード"
+  </select>
+
+  <select id="納品" resultType="com.example.productionmanagement.metrics.domain.納品した明細">
+    SELECT m."受注番号", m."受注行番号", t."取引先名" AS "顧客名", i."品名" AS "製品名", m."納期",
+           x."納品日", COALESCE(x."理由", '') AS "理由"
+    FROM "受注明細データ" m
+    JOIN "取引先マスタ" t ON t."取引先コード" = m."取引先コード"
+    JOIN "品目マスタ" i ON i."品目コード" = m."品目コード"
+    CROSS JOIN LATERAL (
+      SELECT s."納品日", s."遅延理由" AS "理由"
+      FROM "出荷明細データ" d JOIN "出荷データ" s ON s."出荷番号" = d."出荷番号"
+      WHERE d."受注明細ID" = m."ID" AND s."ステータス" = '納品済' AND d."実績数量" > 0
+      ORDER BY s."納品日" DESC, s."出荷番号" DESC
+      LIMIT 1) x
+    WHERE m."ステータス" = '納品済' AND m."納期" BETWEEN #{期間.開始} AND #{期間.終了}
+    <if test="顧客コード != ''">AND m."取引先コード" = #{顧客コード}</if>
+    ORDER BY m."納期", m."受注番号", m."受注行番号"
+  </select>
+</mapper>

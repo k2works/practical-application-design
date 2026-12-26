@@ -1,0 +1,82 @@
+package com.example.productionmanagement.metrics.presentation;
+
+import com.example.productionmanagement.metrics.application.進捗の照会;
+import com.example.productionmanagement.metrics.domain.対象週;
+import com.example.productionmanagement.metrics.domain.工程の進捗一覧;
+import com.example.productionmanagement.metrics.domain.工程実績日報;
+import com.example.productionmanagement.metrics.domain.絞り込みの候補一覧;
+import com.example.productionmanagement.metrics.domain.進捗の条件;
+import com.example.productionmanagement.shared.業務ルール違反;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.servlet.ModelAndView;
+
+/** 進捗ボード（S-09）と工程実績日報。 */
+@Controller
+public class 進捗画面 {
+
+    private static final DateTimeFormatter 時刻 = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+
+    private final 進捗の照会 照会;
+
+    public 進捗画面(進捗の照会 照会) {
+        this.照会 = 照会;
+    }
+
+    @GetMapping("/progress")
+    ModelAndView ボード(進捗の入力 入力) {
+        LocalDateTime 現在 = 照会.現在();
+        try {
+            対象週 週 = 対象週.含む(入力.日(現在.toLocalDate()));
+            return ボードの画面(入力, 週, 照会.進捗(new 進捗の条件(週, 入力.machine(), 入力.product())), 現在);
+        } catch (業務ルール違反 違反) {
+            return 断る(ボードの画面(入力, 対象週.含む(現在.toLocalDate()), new 工程の進捗一覧(List.of()), 現在), 違反);
+        }
+    }
+
+    @GetMapping("/progress/daily-report")
+    ModelAndView 日報(進捗の入力 入力) {
+        LocalDate 今日 = 照会.現在().toLocalDate();
+        try {
+            LocalDate 日 = 入力.日(今日);
+            return 日報の画面(日, 照会.日報(日));
+        } catch (業務ルール違反 違反) {
+            return 断る(日報の画面(今日, new 工程実績日報(List.of())), 違反);
+        }
+    }
+
+    private ModelAndView ボードの画面(進捗の入力 入力, 対象週 週, 工程の進捗一覧 進捗, LocalDateTime 現在) {
+        LocalDate 今日 = 現在.toLocalDate();
+        return new ModelAndView("metrics/progress")
+                .addObject("input", 入力)
+                .addObject("start", 週.開始().toString())
+                .addObject("end", 週.終了().toString())
+                .addObject("now", 現在.format(時刻))
+                .addObject("machines", 選択肢にする(照会.設備の候補()))
+                .addObject("products", 選択肢にする(照会.製品の候補()))
+                .addObject("lateCount", 進捗.遅れの件数(今日))
+                .addObject("processes", 進捗.値().stream().map(工程 -> 工程の進捗の表示.作る(工程, 今日)).toList());
+    }
+
+    private static ModelAndView 日報の画面(LocalDate 日, 工程実績日報 日報) {
+        return new ModelAndView("metrics/daily-report")
+                .addObject("date", 日.toString())
+                .addObject("rows", 日報.値())
+                .addObject("totalQuantity", 日報.加工数の合計())
+                .addObject("totalSetup", 日報.段取時間の合計());
+    }
+
+    private static List<候補の表示> 選択肢にする(絞り込みの候補一覧 候補) {
+        return 候補.値().stream().map(候補の表示::作る).toList();
+    }
+
+    private static ModelAndView 断る(ModelAndView 画面, 業務ルール違反 違反) {
+        画面.setStatus(HttpStatus.UNPROCESSABLE_CONTENT);
+        return 画面.addObject("error", 違反.getMessage());
+    }
+}

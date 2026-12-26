@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>進捗ボード - C 社 生産管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <header>
+    <a th:href="@{/}">ホーム</a>
+    <form th:action="@{/logout}" method="post">
+      <button type="submit">ログアウト</button>
+    </form>
+  </header>
+  <main>
+    <h1>進捗ボード</h1>
+    <p th:if="${error}" role="alert" th:text="${error}"></p>
+    <form th:action="@{/progress}" method="get" class="filter">
+      <label for="date">対象週の日付</label>
+      <input id="date" type="date" name="date" th:value="${input.date}">
+      <label for="machine">設備</label>
+      <select id="machine" name="machine">
+        <option value="">すべて</option>
+        <option th:each="machine : ${machines}" th:value="${machine.code}" th:text="${machine.name}"
+            th:selected="${machine.code == input.machine}"></option>
+      </select>
+      <label for="product">製品</label>
+      <select id="product" name="product">
+        <option value="">すべて</option>
+        <option th:each="item : ${products}" th:value="${item.code}" th:text="${item.name}"
+            th:selected="${item.code == input.product}"></option>
+      </select>
+      <button type="submit">絞り込む</button>
+    </form>
+    <p th:text="|対象週 ${start} から ${end}（${now} 現在）|"></p>
+    <p th:if="${lateCount == 0}">遅れなし</p>
+    <p th:if="${lateCount > 0}"><strong th:text="|遅れ ${lateCount} 件|"></strong></p>
+    <p><a th:href="@{/progress/daily-report}">工程実績日報</a></p>
+    <p th:if="${processes.empty}">この条件の工程は、ありません。</p>
+    <table th:unless="${processes.empty}" aria-label="ロットと工程の進捗">
+      <thead>
+        <tr>
+          <th scope="col">予定日</th>
+          <th scope="col">ロット</th>
+          <th scope="col">製品</th>
+          <th scope="col">工程</th>
+          <th scope="col">設備</th>
+          <th scope="col">期待数</th>
+          <th scope="col">加工数</th>
+          <th scope="col">状態</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="process : ${processes}" th:classappend="${process.late} ? 'late'">
+          <td th:text="${process.plannedOn}"></td>
+          <td th:text="${process.lot}"></td>
+          <td th:text="${process.product}"></td>
+          <td th:text="|${process.sequence} ${process.process}|"></td>
+          <td th:text="${process.machine}"></td>
+          <td th:text="|${process.expected} 個|"></td>
+          <td th:text="${process.done}"></td>
+          <td><span th:text="${process.status}"></span><strong th:if="${process.late}">（遅れ）</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </main>
+</body>
+</html>
