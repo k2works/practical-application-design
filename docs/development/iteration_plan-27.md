@@ -1,10 +1,10 @@
 ---
 type: Plan
 title: "IT27 Bolt 計画 - EC 注文の取込（US-36）と顧客の統合（US-37）"
-description: "Phase 2 の 5 つ目のイテレーション。EC 基盤の製品が決まっていないため、製品に依存しない受信口で EC 注文を取り込み、EC 顧客を既存顧客に統合する。受信の方式は仮。承認待ち（draft）。"
+description: "Phase 2 の 5 つ目のイテレーション。EC 基盤の製品が決まっていないため、製品に依存しない受信口で EC 注文を取り込み、EC 顧客を既存顧客に統合する。受信の方式は仮。承認済み（2026-12-26）。"
 tags: [plan, iteration, it27, phase2]
-status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-26T02:33:55Z }
+status: stable
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-26T03:03:37Z }
 sources:
   - id: release-plan-phase2
     resource: /development/release_plan_phase2.md
@@ -21,11 +21,13 @@ sources:
   - id: adr-003
     resource: /adr/003-own-brand-ec-with-internal-allocation.md
     title: "ADR-003 EC は自社ブランド EC（SaaS）とし、在庫引当は本システム側で行う"
+verified:
+  - { by: human:k2works, at: 2026-12-26T03:03:38Z }
 ---
 
 # IT27 Bolt 計画 - EC 注文の取込と顧客の統合
 
-> **この計画は draft（承認待ち）である。** イテレーション中は承認待ちで止まらず、承認ゲートの項目（ADR、スキーマ、認可、受信口の認証の設定、verify、push、GitHub、配備）は IT27 の終わりにまとめて承認を求める。
+> **この計画は、2026-12-26 に承認を受けた。** イテレーション中は承認待ちで止まらず、承認ゲートの項目（ADR、スキーマ、認可、受信口の認証の設定、verify、push、GitHub、配備）は IT27 の終わりにまとめて承認を求める。
 > **EC 基盤の製品は、まだ決まっていない**（リリース計画（Phase 2）の判断 1）。そのため、受信の方式は**製品に依存しない形の仮**で計画する。製品が決まったら、受信の変換（アダプター）だけを差し替える（F1、F2）。
 
 ## ゴール
@@ -360,6 +362,7 @@ S24 --> S23 : 一覧へ
 | 日付 | 内容 |
 | :--- | :--- |
 | 2026-12-26 | 新規作成（draft）。EC 基盤が未定のため、受信の方式は製品に依存しない仮で計画した |
+| 2026-12-26 | 承認（決定が必要な項目 F1〜F7 は、推奨のとおり） |
 
 ## 関連文書
 
