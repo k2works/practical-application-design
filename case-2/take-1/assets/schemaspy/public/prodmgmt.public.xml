@@ -665,6 +665,7 @@
          <column autoUpdated="false" defaultValue="null" digits="0" id="13" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
          <column autoUpdated="false" defaultValue="(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo'::text)" digits="6" id="14" name="更新日時" nullable="false" remarks="最終更新日時（日本時間）。追記だけなので、作成日時と同じ" size="29" type="timestamp" typeCode="93"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="15" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="16" name="不足理由" nullable="true" remarks="加工数が予定より少ないときの理由" size="2147483647" type="不足理由" typeCode="12"/>
          <primaryKey column="ID" sequenceNumberInPK="1"/>
          <index name="工程実績データ_pkey" unique="true">
             <column ascending="true" name="ID"/>
@@ -680,6 +681,7 @@
          <index name="UK_工程実績_確定要求ID" unique="true">
             <column ascending="true" name="確定要求ID"/>
          </index>
+         <checkConstraint constraint="((&quot;不足理由&quot; IS NULL) OR (&quot;実績区分&quot; = '完了'::&quot;実績区分&quot;))" name="CK_工程実績_不足理由"/>
          <checkConstraint constraint="(((&quot;実績区分&quot; = '完了'::&quot;実績区分&quot;) = (&quot;加工数&quot; IS NOT NULL)) AND (&quot;加工数&quot; &gt;= (0)::numeric))" name="CK_工程実績_加工数"/>
          <checkConstraint constraint="(&quot;実績連番&quot; &gt;= 1)" name="CK_工程実績_実績連番"/>
          <checkConstraint constraint="((&quot;段取時間&quot; IS NULL) OR ((&quot;段取時間&quot; &gt;= 0) AND (&quot;実績区分&quot; = '完了'::&quot;実績区分&quot;)))" name="CK_工程実績_段取時間"/>
