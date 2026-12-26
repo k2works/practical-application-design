@@ -51,6 +51,16 @@
     WHERE h."引当要求ID" = #{引当.要求,jdbcType=OTHER}
   </insert>
 
+  <insert id="出庫を記録する">
+    INSERT INTO "在庫受払データ" (
+      "在庫ID", "受払連番", "受払区分", "在庫増減数", "引当増減数", "受払日時", "受注引当ID", "出荷明細ID", "作成者", "更新者")
+    SELECT h."在庫ID", (SELECT COALESCE(MAX(u."受払連番"), 0) + 1 FROM "在庫受払データ" u WHERE u."在庫ID" = h."在庫ID"),
+           '出荷', -#{出庫.引当.数}, -#{出庫.引当.数}, #{出庫.日時}, h."ID", m."ID", #{操作者}, #{操作者}
+    FROM "出荷明細データ" m
+    JOIN "受注引当データ" h ON h."ID" = m."受注引当ID"
+    WHERE m."出荷番号" = #{出庫.出荷番号} AND m."出荷行番号" = #{出庫.出荷行番号}
+  </insert>
+
   <select id="引当数" resultType="int" flushCache="true" useCache="false">
     SELECT CAST(COALESCE(SUM(u."引当増減数"), 0) AS INTEGER)
     FROM "受注引当データ" h

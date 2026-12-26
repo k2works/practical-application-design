@@ -11,6 +11,8 @@ import com.example.productionmanagement.shared.操作者の提供;
 import com.example.productionmanagement.shared.登録済み;
 import com.example.productionmanagement.shared.確定要求ID;
 import com.example.productionmanagement.shipping.domain.出荷;
+import com.example.productionmanagement.shipping.domain.出荷の状況;
+import com.example.productionmanagement.shipping.domain.出荷の状況一覧;
 import com.example.productionmanagement.shipping.domain.出荷リポジトリ;
 import com.example.productionmanagement.shipping.domain.出荷待ち;
 import com.example.productionmanagement.shipping.domain.出荷待ち一覧;
@@ -19,7 +21,9 @@ import com.example.productionmanagement.shipping.domain.出荷明細一覧;
 import com.example.productionmanagement.shipping.domain.出荷状態;
 import com.example.productionmanagement.shipping.domain.出荷番号;
 import com.example.productionmanagement.shipping.domain.届け先;
+import com.example.productionmanagement.shipping.domain.納品;
 import com.example.productionmanagement.shipping.domain.納品リードタイム;
+import com.example.productionmanagement.shipping.domain.納品実績;
 import java.time.LocalDate;
 import java.util.Optional;
 import java.util.UUID;
@@ -72,6 +76,48 @@ public class 出荷データソース implements 出荷リポジトリ {
     @Override
     public Optional<出荷> 指示の出荷(確定要求ID 要求) {
         return mapper.指示の出荷(要求.値()).map(this::出荷にする);
+    }
+
+    @Override
+    public Optional<出荷> 読む(出荷番号 番号) {
+        return mapper.番号の出荷(番号.値()).map(this::出荷にする);
+    }
+
+    /** 押さえた後に読むので、待っている間に他の人が登録した内容も入る。 */
+    @Override
+    public Optional<出荷> 押さえて読む(出荷番号 番号) {
+        return mapper.押さえる(番号.値()).stream().findFirst().flatMap(押さえた行 -> 読む(番号));
+    }
+
+    @Override
+    public void 納品を記録する(納品 納品) {
+        String 登録者 = 操作者.ログインID();
+        try {
+            mapper.出荷を納品済にする(納品, 登録者);
+        } catch (DuplicateKeyException 例外) {
+            throw (登録済み) 登録済み.違う内容().initCause(例外);
+        }
+        mapper.明細を納品済にする(納品.出荷().値(), 登録者);
+    }
+
+    @Override
+    public Optional<納品> 要求の納品(確定要求ID 要求) {
+        return mapper.要求の納品(要求.値()).map(行 -> new 納品(new 出荷番号(行.出荷番号()),
+                new 納品実績(行.出荷日(), 行.納品日(), 要求)));
+    }
+
+    @Override
+    public 出荷の状況一覧 納品待ちの一覧() {
+        return new 出荷の状況一覧(mapper.納品待ちの一覧().stream().map(出荷データソース::状況にする).toList());
+    }
+
+    @Override
+    public Optional<出荷の状況> 状況(出荷番号 番号) {
+        return mapper.状況(番号.値()).map(出荷データソース::状況にする);
+    }
+
+    private static 出荷の状況 状況にする(出荷の状況の行 行) {
+        return new 出荷の状況(new 出荷番号(行.出荷番号()), 出荷待ちにする(行.対象()), 行.出荷予定日(), 行.出荷日(), 行.納品日());
     }
 
     private 出荷 出荷にする(出荷の行 行) {

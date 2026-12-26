@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-26
+* **Update**: [Bolt 1-6](/development/bolt_1-6_plan.md)（出荷指示、納品実績）を実装した結果を記録し、納品済の受注明細の扱いを [ドメインモデル設計](/design/domain-model.md) に反映した（claude-code/2.1.352）
 * **Creation**: [Bolt 1-6 ステップ計画](/development/bolt_1-6_plan.md)（出荷指示、納品実績）を作成した（claude-code/2.1.352）
 * **Update**: [Bolt 1-5](/development/bolt_1-5_plan.md)（検査、在庫計上、自動引当）を実装した結果を記録した（claude-code/2.1.352）
 * **Creation**: [Bolt 1-5 ステップ計画](/development/bolt_1-5_plan.md)（検査、在庫計上、自動引当）を作成し、[イテレーション 1 計画](/development/iteration_plan-1.md) に承認ゲートの変更を記録した（claude-code/2.1.352）

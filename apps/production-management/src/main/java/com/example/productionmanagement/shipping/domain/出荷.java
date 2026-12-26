@@ -2,6 +2,8 @@ package com.example.productionmanagement.shipping.domain;
 
 import com.example.productionmanagement.sales.domain.受注明細;
 import com.example.productionmanagement.sales.domain.受注明細番号;
+import com.example.productionmanagement.shared.業務ルール違反;
+import com.example.productionmanagement.shared.登録済み;
 import com.example.productionmanagement.shared.確定要求ID;
 import java.time.LocalDate;
 import org.jmolecules.ddd.annotation.AggregateRoot;
@@ -15,5 +17,19 @@ public record 出荷(
     /** 応答が届かずに送り直された指示かどうか。要求の番号で見つけた出荷と比べる。 */
     public boolean 同じ指示である(受注明細番号 相手, 指示の内容 内容) {
         return 受注明細.equals(相手) && 出荷予定日.equals(内容.出荷予定日());
+    }
+
+    /** 納品は済んだことの記録なので、未来の日は受け付けない。 */
+    public 納品 納品する(納品実績 実績, LocalDate 今日) {
+        if (状態 == 出荷状態.納品済) {
+            throw new 登録済み("この出荷は、すでに納品実績を登録しています");
+        }
+        if (実績.出荷日().isAfter(今日) || 実績.納品日().isAfter(今日)) {
+            throw new 業務ルール違反("出荷日と納品日には、今日までの日付を入力してください");
+        }
+        if (実績.納品日().isBefore(実績.出荷日())) {
+            throw new 業務ルール違反("納品日には、出荷日以後の日付を入力してください");
+        }
+        return new 納品(番号, 実績);
     }
 }

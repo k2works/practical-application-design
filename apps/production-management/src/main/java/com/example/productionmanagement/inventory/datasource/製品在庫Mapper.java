@@ -4,6 +4,7 @@ import com.example.productionmanagement.inventory.domain.在庫の鍵;
 import com.example.productionmanagement.inventory.domain.引当先;
 import com.example.productionmanagement.inventory.domain.検査入庫;
 import com.example.productionmanagement.inventory.domain.検査時引当;
+import com.example.productionmanagement.inventory.domain.製品出庫;
 import java.time.LocalDate;
 import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
@@ -24,6 +25,8 @@ public interface 製品在庫Mapper {
     void 引当を登録する(@Param("引当") 検査時引当 引当, @Param("操作者") String 操作者);
 
     void 引当を受払に記録する(@Param("引当") 検査時引当 引当, @Param("操作者") String 操作者);
+
+    void 出庫を記録する(@Param("出庫") 製品出庫 出庫, @Param("操作者") String 操作者);
 
     int 引当数(@Param("先") 引当先 先);
 

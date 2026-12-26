@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>納品の登録 - C 社 生産管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <header>
+    <a th:href="@{/}">ホーム</a>
+    <form th:action="@{/logout}" method="post">
+      <button type="submit">ログアウト</button>
+    </form>
+  </header>
+  <main>
+    <h1>納品の登録</h1>
+    <p th:if="${message}" role="status" th:text="${message}"></p>
+    <p th:if="${error}" role="alert" th:text="${error}"></p>
+    <dl>
+      <dt>出荷番号</dt>
+      <dd th:text="${shipment.number}"></dd>
+      <dt>受注番号</dt>
+      <dd th:text="|${shipment.line.order} の ${shipment.line.line} 行目|"></dd>
+      <dt>顧客</dt>
+      <dd th:text="${shipment.line.customer}"></dd>
+      <dt>納品先</dt>
+      <dd th:text="${shipment.line.destination}"></dd>
+      <dt>製品</dt>
+      <dd th:text="|${shipment.line.product} ${shipment.line.quantity} 個|"></dd>
+      <dt>出荷予定日</dt>
+      <dd th:text="${shipment.plannedOn}"></dd>
+      <dt>納期</dt>
+      <dd th:text="${shipment.line.deliveryDate}"></dd>
+    </dl>
+
+    <form th:unless="${shipment.delivered}" class="narrow" method="post"
+          th:action="@{/deliveries/{number}(number=${shipment.number})}">
+      <input type="hidden" name="request" th:value="${input.request}">
+      <label for="shippedOn">出荷日</label>
+      <input id="shippedOn" type="date" name="shippedOn" th:value="${input.shippedOn}">
+      <label for="deliveredOn">納品日</label>
+      <input id="deliveredOn" type="date" name="deliveredOn" th:value="${input.deliveredOn}">
+      <button type="submit">納品を登録する</button>
+    </form>
+
+    <th:block th:if="${shipment.delivered}">
+      <h2>登録した納品実績</h2>
+      <dl>
+        <dt>出荷日</dt>
+        <dd th:text="${shipment.shippedOn}"></dd>
+        <dt>納品日</dt>
+        <dd><span th:text="${shipment.deliveredOn}"></span><strong th:if="${shipment.late}"> 納期遅延</strong></dd>
+      </dl>
+    </th:block>
+    <p><a th:href="@{/deliveries}">納品を待っている出荷へ戻る</a></p>
+  </main>
+</body>
+</html>

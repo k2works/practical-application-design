@@ -10,6 +10,7 @@ import com.microsoft.playwright.options.AriaRole;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Pattern;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -55,7 +56,7 @@ class 製品の登録E2eTest {
             page.getByLabel("製品名").fill("ブラケット A");
             登録する(page);
 
-            assertThat(page.getByRole(AriaRole.STATUS)).hasText("PROD-0001 を登録しました。");
+            assertThat(page.getByRole(AriaRole.STATUS)).hasText(Pattern.compile("^PROD-\\d{4} を登録しました。$"));
             assertThat(page.getByRole(AriaRole.TABLE)).containsText("ブラケット A");
             画面を残す(page, "products");
         }

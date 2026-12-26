@@ -1,5 +1,5 @@
 # language: ja
-@demo-IT1 @wip
+@demo-IT1
 機能: 月次依頼の製品を、受注から納品まで一周する
 
   背景:

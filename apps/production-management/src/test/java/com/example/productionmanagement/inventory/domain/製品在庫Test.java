@@ -73,4 +73,19 @@ class 製品在庫Test {
     private static 製品在庫 在庫(String ロット, int 在庫数, int 引当済数) {
         return new 製品在庫(new 在庫の鍵(製品A, new 在庫のロット(ロット)), 在庫数, 引当済数);
     }
+
+    @Test
+    void 出荷すると_在庫数と引当済数が同じ数だけ減る() {
+        製品在庫 出荷後 = 在庫("LT-1", 100, 60).出荷する(60);
+
+        assertThat(出荷後).isEqualTo(在庫("LT-1", 40, 0));
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {0, -1, 61})
+    void 引き当てた数を超えては出荷できない(int 数) {
+        Supplier<製品在庫> 操作 = () -> 在庫("LT-1", 100, 60).出荷する(数);
+
+        assertThatThrownBy(操作::get).isInstanceOf(業務ルール違反.class).hasMessage("出荷できる数は、1〜60 個です");
+    }
 }

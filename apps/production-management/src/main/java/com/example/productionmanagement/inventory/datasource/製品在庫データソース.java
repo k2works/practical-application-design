@@ -8,6 +8,7 @@ import com.example.productionmanagement.inventory.domain.引当先;
 import com.example.productionmanagement.inventory.domain.引当数一覧;
 import com.example.productionmanagement.inventory.domain.検査入庫;
 import com.example.productionmanagement.inventory.domain.検査時引当;
+import com.example.productionmanagement.inventory.domain.製品出庫;
 import com.example.productionmanagement.inventory.domain.製品別在庫;
 import com.example.productionmanagement.inventory.domain.製品別在庫一覧;
 import com.example.productionmanagement.inventory.domain.製品在庫;
@@ -49,6 +50,11 @@ public class 製品在庫データソース implements 製品在庫リポジト�
         String 登録者 = 操作者.ログインID();
         mapper.引当を登録する(引当, 登録者);
         mapper.引当を受払に記録する(引当, 登録者);
+    }
+
+    @Override
+    public void 出庫を記録する(製品出庫 出庫) {
+        mapper.出庫を記録する(出庫, 操作者.ログインID());
     }
 
     @Override

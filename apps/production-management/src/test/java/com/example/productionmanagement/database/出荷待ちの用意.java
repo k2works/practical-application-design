@@ -34,6 +34,22 @@ public final class 出荷待ちの用意 {
                 UPDATE "受注明細データ" SET "ステータス" = '引当済' WHERE "受注番号" = ?""", "SO-" + 目印);
     }
 
+    /** 引当済の受注明細に出荷を指示し、出荷番号を返す。 */
+    public static String 出荷を指示する(JdbcTemplate jdbcTemplate, String 目印) {
+        String 番号 = "SH-" + 目印;
+        jdbcTemplate.update("""
+                INSERT INTO "出荷データ" ("出荷番号", "取引先コード", "納品先番号", "出荷予定日", "指示要求ID", "作成者", "更新者")
+                VALUES (?, ?, 1, '2039-12-26', gen_random_uuid(), 'test', 'test')""", 番号, 目印);
+        jdbcTemplate.update("""
+                INSERT INTO "出荷明細データ" ("出荷番号", "出荷行番号", "受注明細ID", "受注引当ID", "品目コード", "指示数量",
+                                              "作成者", "更新者")
+                SELECT ?, 1, h."受注明細ID", h."ID", z."品目コード", 100, 'test', 'test'
+                FROM "受注引当データ" h JOIN "在庫情報" z ON z."ID" = h."在庫ID" WHERE z."品目コード" = ?""", 番号, 目印);
+        jdbcTemplate.update("""
+                UPDATE "受注明細データ" SET "ステータス" = '出荷指示済' WHERE "受注番号" = ?""", "SO-" + 目印);
+        return 番号;
+    }
+
     private static void 受払を記録する(JdbcTemplate jdbcTemplate, String 目印) {
         jdbcTemplate.update("""
                 INSERT INTO "在庫受払データ" ("在庫ID", "受払連番", "受払区分", "在庫増減数", "引当増減数", "受払日時",

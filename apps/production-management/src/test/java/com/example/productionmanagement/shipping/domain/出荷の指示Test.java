@@ -62,7 +62,9 @@ class 出荷の指示Test {
 
     @Test
     void 過去の日には指示できない() {
-        assertThatThrownBy(() -> 指示する(今日.minusDays(1), true)).isInstanceOf(業務ルール違反.class)
+        LocalDate 昨日 = 今日.minusDays(1);
+
+        assertThatThrownBy(() -> 指示する(昨日, true)).isInstanceOf(業務ルール違反.class)
                 .hasMessage("出荷日には、今日以降の日付を入力してください");
         assertThat(指示する(今日, false).出荷予定日()).isEqualTo(今日);
     }

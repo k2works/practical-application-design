@@ -3,6 +3,7 @@ package com.example.productionmanagement.shipping.datasource;
 import com.example.productionmanagement.sales.domain.受注明細番号;
 import com.example.productionmanagement.shipping.domain.出荷;
 import com.example.productionmanagement.shipping.domain.出荷明細;
+import com.example.productionmanagement.shipping.domain.納品;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -22,6 +23,21 @@ public interface 出荷Mapper {
     void 明細を登録する(@Param("番号") String 番号, @Param("明細") 出荷明細 明細, @Param("操作者") String 操作者);
 
     Optional<出荷の行> 指示の出荷(@Param("要求") UUID 要求);
+
+    Optional<出荷の行> 番号の出荷(@Param("番号") String 番号);
+
+    /** 見つからなければ、何も押さえずに空を返す。 */
+    List<Integer> 押さえる(@Param("番号") String 番号);
+
+    void 出荷を納品済にする(@Param("納品") 納品 納品, @Param("操作者") String 操作者);
+
+    void 明細を納品済にする(@Param("番号") String 番号, @Param("操作者") String 操作者);
+
+    Optional<納品の行> 要求の納品(@Param("要求") UUID 要求);
+
+    List<出荷の状況の行> 納品待ちの一覧();
+
+    Optional<出荷の状況の行> 状況(@Param("番号") String 番号);
 
     List<出荷明細の行> 明細(@Param("番号") String 番号);
 }

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>納品実績 - C 社 生産管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <header>
+    <a th:href="@{/}">ホーム</a>
+    <form th:action="@{/logout}" method="post">
+      <button type="submit">ログアウト</button>
+    </form>
+  </header>
+  <main>
+    <h1>納品実績</h1>
+    <p th:if="${#lists.isEmpty(shipments)}">納品を待っている出荷は、ありません。</p>
+    <table th:unless="${#lists.isEmpty(shipments)}" aria-label="納品を待っている出荷">
+      <thead>
+        <tr>
+          <th scope="col">出荷番号</th>
+          <th scope="col">出荷予定日</th>
+          <th scope="col">受注番号</th>
+          <th scope="col">顧客</th>
+          <th scope="col">納品先</th>
+          <th scope="col">製品</th>
+          <th scope="col">数量（個）</th>
+          <th scope="col">納期</th>
+          <th scope="col">納品</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="shipment : ${shipments}">
+          <td th:text="${shipment.number}"></td>
+          <td th:text="${shipment.plannedOn}"></td>
+          <td th:text="|${shipment.line.order} の ${shipment.line.line} 行目|"></td>
+          <td th:text="${shipment.line.customer}"></td>
+          <td th:text="${shipment.line.destination}"></td>
+          <td th:text="${shipment.line.product}"></td>
+          <td th:text="${shipment.line.quantity}"></td>
+          <td th:text="${shipment.line.deliveryDate}"></td>
+          <td><a th:href="@{/deliveries/{number}(number=${shipment.number})}"
+                 th:attr="aria-label=|${shipment.number} の納品を登録する|">登録する</a></td>
+        </tr>
+      </tbody>
+    </table>
+  </main>
+</body>
+</html>

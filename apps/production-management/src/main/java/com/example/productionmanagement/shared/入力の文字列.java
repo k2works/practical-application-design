@@ -9,7 +9,7 @@ import org.jmolecules.ddd.annotation.ValueObject;
 @ValueObject
 public record 入力の文字列(String 項目名, String 値) {
 
-    private static final Pattern 年月日 = Pattern.compile("\\d{4}-\\d{2}-\\d{2}");
+    private static final Pattern 年月日 = Pattern.compile("20\\d{2}-\\d{2}-\\d{2}");
 
     public 入力の文字列 {
         値 = 値.strip();
@@ -25,7 +25,7 @@ public record 入力の文字列(String 項目名, String 値) {
         return this;
     }
 
-    /** 年-月-日の日付として読む。 */
+    /** 年-月-日の日付として読む。桁の打ち間違いを防ぐため、2000 年から 2099 年までに限る。 */
     public LocalDate 日付() {
         if (!年月日.matcher(値).matches()) {
             throw 読めない日付();

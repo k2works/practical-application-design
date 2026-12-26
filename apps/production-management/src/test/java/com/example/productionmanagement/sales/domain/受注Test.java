@@ -70,7 +70,7 @@ class 受注Test {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"", "2027-02-30", "2027/02/26", "+12027-02-26"})
+    @ValueSource(strings = {"", "2027-02-30", "2027/02/26", "+12027-02-26", "0027-02-26", "2100-01-01"})
     void 日付として読めない納品指定日は受け付けない(String 入力) {
         assertThatThrownBy(() -> 納品指定日.読む(入力))
                 .isInstanceOf(業務ルール違反.class).hasMessage("納品指定日を入力してください");
@@ -95,6 +95,20 @@ class 受注Test {
                 .hasMessage("引当済でない受注明細は、出荷を指示できません");
         assertThatThrownBy(指示済::出荷指示済にする).isInstanceOf(登録済み.class)
                 .hasMessage("この受注明細は、すでに出荷を指示しています");
+    }
+
+    @Test
+    void 出荷指示済の明細だけが_一度だけ納品済になり_もう引き当てない() {
+        受注明細 引当済 = 登録する(顧客(new 納品先(1, "倉庫")), "2027-02-26").明細().値().getFirst().計画済にする()
+                .引当を反映する(100);
+        受注明細 納品済 = 引当済.出荷指示済にする().納品済にする();
+
+        assertThat(納品済.状態()).isEqualTo(受注明細状態.納品済);
+        assertThat(納品済.引当の残り(0)).isZero();
+        assertThatThrownBy(引当済::納品済にする).isInstanceOf(業務ルール違反.class).isNotInstanceOf(登録済み.class)
+                .hasMessage("出荷を指示していない受注明細は、納品を登録できません");
+        assertThatThrownBy(納品済::納品済にする).isInstanceOf(登録済み.class)
+                .hasMessage("この受注明細は、すでに納品を登録しています");
     }
 
     private static 顧客 顧客(納品先 既定の納品先) {
