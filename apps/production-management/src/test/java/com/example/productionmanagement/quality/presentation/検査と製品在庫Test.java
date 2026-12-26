@@ -111,6 +111,20 @@ class 検査と製品在庫Test {
     }
 
     @Test
+    void 在庫は製品名_区分_顧客で絞り込め_一覧表に出せる() throws Exception {
+        登録する("100", "0");
+        String 顧客 = jdbcTemplate.queryForObject("""
+                SELECT MAX(d."取引先コード") FROM "受注明細データ" d
+                JOIN "品目マスタ" m ON m."品目コード" = d."品目コード" WHERE m."品名" = ?""", String.class, "製品 " + 目印);
+        String 絞り込み = "?name=" + 目印 + "&category=プレス加工製品&customer=" + 顧客;
+
+        assertThat(画面("/stocks" + 絞り込み)).contains("製品 " + 目印, "在庫一覧表を印刷する");
+        assertThat(画面("/stocks/print" + 絞り込み)).contains("在庫一覧表 " + 今日, "製品 " + 目印, "id=\"print\"");
+        assertThat(画面("/stocks?name=" + 目印 + "&category=板金加工製品")).contains("製品在庫は、ありません");
+        assertThat(画面("/stocks?name=" + 目印 + "&customer=NOBODY")).contains("製品在庫は、ありません");
+    }
+
+    @Test
     void 検査を終えたロットを開くと内容が出て_別の要求の二度目は断る() throws Exception {
         登録する("100", "0");
 

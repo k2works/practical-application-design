@@ -1,5 +1,7 @@
 package com.example.productionmanagement.sales.datasource;
 
+import com.example.productionmanagement.master.domain.取引のある製品;
+import com.example.productionmanagement.master.domain.受注した製品の照会;
 import com.example.productionmanagement.master.domain.製品コード;
 import com.example.productionmanagement.master.domain.顧客コード;
 import com.example.productionmanagement.sales.domain.似た受注明細;
@@ -20,7 +22,7 @@ import org.springframework.stereotype.Repository;
 
 /** 受注のデータソース。 */
 @Repository
-public class 受注データソース implements 受注リポジトリ {
+public class 受注データソース implements 受注リポジトリ, 受注した製品の照会 {
 
     private static final String 受注の採番コード = "ORDER";
 
@@ -70,5 +72,10 @@ public class 受注データソース implements 受注リポジトリ {
     private static 受注明細 明細にする(受注明細の行 行) {
         return new 受注明細(new 受注明細番号(new 受注番号(行.受注番号()), 行.受注行番号()), new 製品コード(行.品目コード()),
                 new 受注数量(行.受注数量()), 行.納期(), 行.納品先番号(), 受注明細状態.valueOf(行.ステータス()));
+    }
+
+    @Override
+    public 取引のある製品 受注した製品(顧客コード 顧客) {
+        return new 取引のある製品(mapper.受注した製品(顧客.値()).stream().map(製品コード::new).toList());
     }
 }

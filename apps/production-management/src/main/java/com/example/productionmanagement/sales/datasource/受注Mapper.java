@@ -24,4 +24,6 @@ public interface 受注Mapper {
     受注明細の行 押さえて読む(@Param("番号") 受注明細番号 番号);
 
     void 状態を保存する(@Param("明細") 受注明細 明細, @Param("操作者") String 操作者);
+
+    List<String> 受注した製品(@Param("顧客") String 顧客);
 }

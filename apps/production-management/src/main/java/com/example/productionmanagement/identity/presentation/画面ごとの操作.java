@@ -34,7 +34,7 @@ record 画面ごとの操作(HttpMethod 方式, 操作 許す操作, List<String
             送る(操作.検査の登録, "/production-lots/*/inspection"),
             開く(操作.不合格の処置, "/dispositions"),
             送る(操作.不合格の処置, "/production-lots/*/discard", "/production-lots/*/rework"),
-            開く(操作.製品在庫の参照, "/stocks"),
+            開く(操作.製品在庫の参照, "/stocks", "/stocks/print"),
             開く(操作.出荷の指示, "/shipping-instructions", "/shipping-instructions/*/*"),
             送る(操作.出荷の指示, "/shipping-instructions/*/*"),
             開く(操作.納品実績の登録, "/deliveries", "/deliveries/*"),
