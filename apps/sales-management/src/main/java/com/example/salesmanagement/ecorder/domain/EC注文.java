@@ -53,10 +53,22 @@ public record EC注文(@Identity EC注文番号 番号, EC注文の内容 内容
         if (!顧客を結んだ) {
             throw new 業務ルール違反("顧客を結んでから引き当ててください");
         }
+        return 行の一覧(対応);
+    }
+
+    private EC引当の行の一覧 行の一覧(EC商品対応の一覧 対応) {
         Map<商品コード, Integer> 数量 = new LinkedHashMap<>();
         内容.明細().明細().forEach(行 -> 数量.merge(
                 対応.商品(行.商品()).orElseThrow(() -> new 業務ルール違反("対応表に無い商品があります")), 行.数量(), Integer::sum));
         return new EC引当の行の一覧(数量.entrySet().stream().map(組 -> new EC引当の行(組.getKey(), 組.getValue())).toList());
+    }
+
+    /** 出荷の行を求める（引当と同じ、自社の商品と数量）。出荷指示済の注文だけ。配送方法を決める材料になる。 */
+    public EC引当の行の一覧 出荷の行(EC商品対応の一覧 対応) {
+        if (状態 != EC注文の状態.出荷指示済) {
+            throw new 業務ルール違反("出荷を記録できるのは、出荷指示済の注文だけです（いまは「" + 状態 + "」）");
+        }
+        return 行の一覧(対応);
     }
 
     /** 在庫が足りなかったので、引当待ちにする。 */

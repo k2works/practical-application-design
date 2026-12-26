@@ -1,0 +1,35 @@
+package com.example.salesmanagement.ecorder.datasource;
+
+import com.example.salesmanagement.ecorder.domain.EC出荷;
+import com.example.salesmanagement.ecorder.domain.EC出荷リポジトリ;
+import com.example.salesmanagement.ecorder.domain.EC注文番号;
+import com.example.salesmanagement.ecorder.domain.配送方法;
+import com.example.salesmanagement.ecorder.domain.配送番号;
+import com.example.salesmanagement.shared.操作者の提供;
+import java.util.Optional;
+import org.springframework.stereotype.Repository;
+
+/** EC 注文の出荷の記録のデータソース。追記だけを行う。 */
+@Repository
+public class EC出荷データソース implements EC出荷リポジトリ {
+
+    private final EC出荷Mapper mapper;
+    private final 操作者の提供 操作者;
+
+    public EC出荷データソース(EC出荷Mapper mapper, 操作者の提供 操作者) {
+        this.mapper = mapper;
+        this.操作者 = 操作者;
+    }
+
+    @Override
+    public void 記録する(EC出荷 出荷) {
+        mapper.追記する(new EC出荷の追記(
+                出荷.注文().値(), 出荷.配送方法().name(), 出荷.配送番号().値(), 出荷.出荷日時(), 操作者.ログインID()));
+    }
+
+    @Override
+    public Optional<EC出荷> 探す(EC注文番号 注文) {
+        return Optional.ofNullable(mapper.探す(注文.値()))
+                .map(行 -> new EC出荷(注文, 配送方法.valueOf(行.配送方法()), new 配送番号(行.配送番号()), 行.出荷日時()));
+    }
+}

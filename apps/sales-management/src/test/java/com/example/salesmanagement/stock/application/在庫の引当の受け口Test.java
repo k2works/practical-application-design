@@ -91,6 +91,22 @@ class 在庫の引当の受け口Test {
     }
 
     @Test
+    void 出庫する時に_引当済みなら出庫し_出庫済なら何もしない() {
+        引当 引当済み = mock(引当.class);
+        when(引当済み.状態()).thenReturn(引当の状態.引当済み);
+        when(記録.引当を探す(new 引当番号("AL-5"))).thenReturn(引当済み);
+        引当 出庫済 = mock(引当.class);
+        when(出庫済.状態()).thenReturn(引当の状態.出庫済);
+        when(記録.引当を探す(new 引当番号("AL-6"))).thenReturn(出庫済);
+
+        窓口.出庫する("AL-5");
+        窓口.出庫する("AL-6");
+
+        verify(記録).出庫する(new 引当番号("AL-5"));
+        verify(記録, never()).出庫する(new 引当番号("AL-6"));
+    }
+
+    @Test
     void 取り消すと_引当番号で取り消す() {
         引当 引当済み = mock(引当.class);
         when(引当済み.状態()).thenReturn(引当の状態.引当済み);

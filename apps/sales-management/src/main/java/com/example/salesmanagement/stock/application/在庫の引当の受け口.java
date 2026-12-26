@@ -52,6 +52,17 @@ public class 在庫の引当の受け口 implements 在庫の引当の窓口 {
 
     @Override
     @Transactional
+    public void 出庫する(String 引当番号) {
+        引当番号 番号 = new 引当番号(引当番号);
+        // すでに出庫済なら何もしない（出荷の記録の再送で、出庫を二重にしない）。
+        if (記録.引当を探す(番号).状態() == 引当の状態.出庫済) {
+            return;
+        }
+        記録.出庫する(番号);
+    }
+
+    @Override
+    @Transactional
     public void 取り消す(String 引当番号) {
         引当番号 番号 = new 引当番号(引当番号);
         // 在庫の側で、すでに取り消されていれば、何もしない（取り消しの重ね掛けで、EC のキャンセルを止めない）。

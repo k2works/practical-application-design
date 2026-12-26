@@ -4,7 +4,7 @@ title: "IT28 Bolt 計画 - EC 注文の引当・出荷と、顧客統合の見�
 description: "IT28（US-38 EC 注文の引当と出荷指示、US-39 配送依頼と出荷の記録。10SP）と、H21 の決定（S-24 の見せ方、出荷前後の解除の権限、購買履歴）と IT27 の持ち越しを Bolt に分ける。承認待ちの draft。表と認可の変更は承認ゲート。"
 tags: [plan, iteration, it28, ecorder, draft]
 status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-26T12:36:32Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-26T14:28:17Z }
 sources:
   - id: release-plan-phase2
     resource: /development/release_plan_phase2.md
@@ -260,7 +260,7 @@ S24 --> CUST : 購買履歴（新規）
 
 - [ ] 各 Bolt の計画文書を作る
 - [ ] 111-1：ドメイン（配送方法、出荷）
-- [ ] 111-2：表の移行、出荷の記録、売上の計上、出庫
+- [ ] 111-2：表の移行、出荷の記録、売上の計上、出庫（出荷の記録・出庫は 111-2、売上の計上は 111-2b に切り出し）
 - [ ] 111-3：配送依頼データの出力、配送番号の入力、S-26 の画面
 - [ ] 111-4：EC への出荷通知の契約（形まで。送信は IT28 の範囲外）
 
