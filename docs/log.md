@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-26
+* **Creation**: [Bolt 1-4-1 ステップ計画](/development/bolt_1-4-1_plan.md)（生産指示と 3 工程の実績）を作成した。承認待ち（claude-code/2.1.352）
 * **Update**: Bolt 1-3-2（予定日と設備の入力、計画の確定）の結果を [計画](/development/bolt_1-3-2_plan.md) に記録し、版の制約と監査ログの接続を [データモデル設計](/design/data-model.md) に、ロットの作成をデモ環境で確かめた結果を [手順書](/operation/heroku_demo_setup.md) に反映した（claude-code/2.1.352）
 * **Update**: [Bolt 1-3-2 のステップ計画](/development/bolt_1-3-2_plan.md)（予定日と設備の入力、計画の確定）を追加した。承認待ち（claude-code/2.1.352）
 * **Update**: Bolt 1-3-1（不足数とロットの作成）の結果を [計画](/development/bolt_1-3-1_plan.md) に記録し、変更履歴をトリガーで残すことを [データモデル設計](/design/data-model.md) と [技術スタック](/design/tech_stack.md) に反映した（claude-code/2.1.352）
