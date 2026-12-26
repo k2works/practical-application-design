@@ -7,11 +7,27 @@ import com.example.productionmanagement.production.domain.生産指示;
 /** 画面に出す、1 つの工程の作業。 */
 public record 指示の表示(
         String lot, String product, int quantity, int sequence, String step, String date, int order, String status,
-        boolean ready, boolean done, boolean setup) {
+        boolean ready, boolean done, boolean setup,
+        String mold, String previousStep, boolean changed) {
 
+    private static final int 最初の工順 = 1;
+
+    /** 実績の画面では、使用金型と変更の印を出さない。 */
     static 指示の表示 作る(生産指示 指示, 現場の選択肢 選択肢) {
+        return 作る(指示, 選択肢, "", false);
+    }
+
+    static 指示の表示 作る(生産指示 指示, 現場の選択肢 選択肢, String 金型, boolean 変更) {
         return new 指示の表示(指示.ロット().値(), 選択肢.製品().選ぶ(指示.製品()).内容().名称().値(), 指示.数量(), 指示.工順(),
                 選択肢.工程().名称(指示.工程()), 指示.予定().予定日().toString(), 指示.予定().段取順(), 指示.進み().name(),
-                指示.進み() == 工程の進み.着手できる, 指示.進み() == 工程の進み.完了, 選択肢.設備().選ぶ(指示.予定().設備()).内容().段取あり());
+                指示.進み() == 工程の進み.着手できる, 指示.進み() == 工程の進み.完了, 選択肢.設備().選ぶ(指示.予定().設備()).内容().段取あり(),
+                金型, 前工程(指示), 変更);
+    }
+
+    private static String 前工程(生産指示 指示) {
+        if (指示.工順() == 最初の工順) {
+            return "なし";
+        }
+        return 指示.進み() == 工程の進み.前工程未完了 ? "前工程未完了" : "完了";
     }
 }

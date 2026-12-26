@@ -22,10 +22,20 @@
       <a th:href="@{/work-instructions/{date}(date=${next})}">次の日</a>
     </nav>
     <p th:if="${message}" role="status" th:text="${message}"></p>
+    <form th:if="${!#lists.isEmpty(choices)}" th:action="@{/work-instructions/{date}(date=${date})}" method="get" class="filter">
+      <label for="machine">設備</label>
+      <select id="machine" name="machine">
+        <option value="">すべての設備</option>
+        <option th:each="choice : ${choices}" th:value="${choice.code}" th:text="|${choice.code} ${choice.name}|"
+                th:selected="${choice.code == selected}"></option>
+      </select>
+      <button type="submit">絞り込む</button>
+    </form>
     <p th:if="${#lists.isEmpty(machines)}">この日の生産指示は、ありません。</p>
 
-    <section th:each="machine : ${machines}" class="lot" th:attr="aria-label=${machine.code}">
+    <section th:each="machine : ${machines}" class="lot work" th:attr="aria-label=${machine.code}">
       <h2 th:text="|${machine.code} ${machine.name}|"></h2>
+      <div class="wide">
       <table th:attr="aria-label=|${machine.code} の作業|">
         <thead>
           <tr>
@@ -34,17 +44,21 @@
             <th scope="col">製品</th>
             <th scope="col">数量（個）</th>
             <th scope="col">工程</th>
+            <th scope="col">使用金型</th>
+            <th scope="col">前工程</th>
             <th scope="col">状態</th>
             <th scope="col">実績</th>
           </tr>
         </thead>
         <tbody>
-          <tr th:each="line : ${machine.lines}">
+          <tr th:each="line : ${machine.lines}" th:classappend="${line.changed} ? 'changed'">
             <td th:text="${line.order}"></td>
-            <td th:text="${line.lot}"></td>
+            <td th:text="${line.changed} ? |${line.lot}（変更）| : ${line.lot}"></td>
             <td th:text="${line.product}"></td>
             <td th:text="${line.quantity}"></td>
             <td th:text="${line.step}"></td>
+            <td th:text="${line.mold}"></td>
+            <td th:text="${line.previousStep}"></td>
             <td th:text="${line.status}"></td>
             <td><a th:if="${(line.ready or line.done) and permission.can('実績の入力')}"
                    th:href="@{/production-lots/{lot}/results/{sequence}(lot=${line.lot},sequence=${line.sequence})}"
@@ -53,6 +67,7 @@
           </tr>
         </tbody>
       </table>
+      </div>
     </section>
   </main>
 </body>

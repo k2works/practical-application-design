@@ -116,6 +116,47 @@ class 生産指示と実績Test {
     }
 
     @Test
+    void 使用金型と前工程の状態を出し_設備で絞り込める() throws Exception {
+        jdbcTemplate.update("""
+                INSERT INTO "金型マスタ" ("金型コード", "金型名", "作成者", "更新者") VALUES (?, ?, 'test', 'test')""",
+                "D-" + 目印, "金型 " + 目印);
+        jdbcTemplate.update("""
+                UPDATE "工程表" SET "金型コード" = ? WHERE "品目コード" = ? AND "工程コード" = 'PRESS'""",
+                "D-" + 目印, 目印);
+
+        assertThat(設備の欄(初日, "PRESS")).contains("<td>金型 " + 目印 + "</td>", "<td>なし</td>");
+        assertThat(設備の欄(初日.plusDays(1), "ASM")).contains("<td>前工程未完了</td>");
+        String 絞り込み = 画面(指示の画面 + 初日 + "?machine=" + 目印 + "-PRESS");
+        assertThat(絞り込み).contains("aria-label=\"" + 目印 + "-PRESS\"");
+        assertThat(画面(指示の画面 + 初日 + "?machine=none")).doesNotContain("<section");
+    }
+
+    @Test
+    void 最初の版の後で計画に載った工程は_変更として目立たせる() throws Exception {
+        String 後から = ロット + "-C";
+        確定したロットの用意.ロットを足す(jdbcTemplate, 目印, 後から, "指示済", 初日);
+        版を足す(1, ロット);
+        版を足す(2, ロット, 後から);
+
+        assertThat(設備の欄(初日, "PRESS")).contains(後から + "（変更）", "class=\"changed\"")
+                .doesNotContain(ロット + "（変更）");
+    }
+
+    private void 版を足す(int 版, String... ロット番号) {
+        Long 計画 = jdbcTemplate.queryForObject("""
+                INSERT INTO "生産計画データ" ("対象週開始日", "版番号", "確定日時", "作成者", "更新者")
+                VALUES (?, ?, now(), 'test', 'test') RETURNING "ID\"""",
+                Long.class, 初日, 版);
+        for (String 番号 : ロット番号) {
+            jdbcTemplate.update("""
+                    INSERT INTO "計画版明細データ" ("計画ID", "作業指示明細ID", "作業指示番号", "作業指示数",
+                        "設備コード", "予定日", "段取順", "作成者", "更新者")
+                    SELECT ?, "ID", "作業指示番号", 100, "設備コード", "予定日", "段取順", 'test', 'test'
+                    FROM "作業指示明細データ" WHERE "作業指示番号" = ?""", 計画, 番号);
+        }
+    }
+
+    @Test
     void 三つの工程を順に登録すると_仕上完了になる() throws Exception {
         MvcResult 結果 = 登録する(1, "100", "30").andExpect(redirectedUrl(指示の画面 + 初日)).andReturn();
 

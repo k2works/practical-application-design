@@ -1,7 +1,9 @@
 package com.example.productionmanagement.production.presentation;
 
+import com.example.productionmanagement.planning.domain.版一覧;
 import com.example.productionmanagement.production.application.現場の選択肢;
 import com.example.productionmanagement.production.application.現場の選択肢の照会;
+import com.example.productionmanagement.production.application.指示の付帯の照会;
 import com.example.productionmanagement.production.application.生産指示の照会;
 import com.example.productionmanagement.production.domain.生産指示;
 import com.example.productionmanagement.production.domain.生産指示一覧;
@@ -15,6 +17,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.ModelAndView;
 
@@ -23,10 +26,12 @@ import org.springframework.web.servlet.ModelAndView;
 public class 生産指示画面 {
 
     private final 生産指示の照会 照会;
+    private final 指示の付帯の照会 付帯;
     private final 現場の選択肢の照会 選択肢の照会;
 
-    public 生産指示画面(生産指示の照会 照会, 現場の選択肢の照会 選択肢の照会) {
+    public 生産指示画面(生産指示の照会 照会, 指示の付帯の照会 付帯, 現場の選択肢の照会 選択肢の照会) {
         this.照会 = 照会;
+        this.付帯 = 付帯;
         this.選択肢の照会 = 選択肢の照会;
     }
 
@@ -36,11 +41,15 @@ public class 生産指示画面 {
     }
 
     @GetMapping("/work-instructions/{date}")
-    ModelAndView 表示する(@PathVariable String date) {
+    ModelAndView 表示する(@PathVariable String date, @RequestParam(defaultValue = "") String machine) {
         try {
             LocalDate 日 = LocalDate.parse(date);
+            List<設備の指示> すべて = 設備ごとに分ける(照会.日の指示(日), 選択肢の照会.選択肢(照会.今日()), 付帯.版(日));
             return new ModelAndView("production/work-instructions")
-                    .addObject("machines", 設備ごとに分ける(照会.日の指示(日), 選択肢の照会.選択肢(照会.今日())))
+                    .addObject("choices", すべて)
+                    .addObject("selected", machine)
+                    .addObject("machines", すべて.stream()
+                            .filter(設備 -> machine.isEmpty() || 設備.code().equals(machine)).toList())
                     .addObject("date", 日)
                     .addObject("previous", 日.minusDays(1))
                     .addObject("next", 日.plusDays(1));
@@ -49,15 +58,16 @@ public class 生産指示画面 {
         }
     }
 
-    private static List<設備の指示> 設備ごとに分ける(生産指示一覧 指示, 現場の選択肢 選択肢) {
+    private List<設備の指示> 設備ごとに分ける(生産指示一覧 指示, 現場の選択肢 選択肢, 版一覧 版) {
         return 指示.値().stream()
                 .collect(Collectors.groupingBy(一つ -> 一つ.予定().設備(), LinkedHashMap::new, Collectors.toList()))
                 .entrySet().stream()
-                .map(組 -> new 設備の指示(組.getKey().値(), 選択肢.設備().名称(組.getKey()), 表示にする(組.getValue(), 選択肢)))
+                .map(組 -> new 設備の指示(組.getKey().値(), 選択肢.設備().名称(組.getKey()), 表示にする(組.getValue(), 選択肢, 版)))
                 .toList();
     }
 
-    private static List<指示の表示> 表示にする(List<生産指示> 指示, 現場の選択肢 選択肢) {
-        return 指示.stream().map(一つ -> 指示の表示.作る(一つ, 選択肢)).toList();
+    private List<指示の表示> 表示にする(List<生産指示> 指示, 現場の選択肢 選択肢, 版一覧 版) {
+        return 指示.stream().map(一つ -> 指示の表示.作る(一つ, 選択肢, 付帯.使用金型(一つ.製品(), 一つ.工程()),
+                版.後から載った(一つ.ロット(), 一つ.工順()))).toList();
     }
 }
