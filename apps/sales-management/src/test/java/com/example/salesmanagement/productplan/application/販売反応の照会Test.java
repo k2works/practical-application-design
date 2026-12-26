@@ -1,11 +1,13 @@
 package com.example.salesmanagement.productplan.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.example.salesmanagement.customer.application.顧客の登録;
 import com.example.salesmanagement.customer.domain.会員番号;
 import com.example.salesmanagement.customer.domain.顧客名;
 import com.example.salesmanagement.customer.domain.顧客識別;
+import com.example.salesmanagement.productplan.domain.期間の指定;
 import com.example.salesmanagement.productplan.domain.週ごとの販売;
 import com.example.salesmanagement.productplan.domain.販売反応;
 import com.example.salesmanagement.productplan.domain.販路ごとの販売;
@@ -22,6 +24,7 @@ import com.example.salesmanagement.sales.domain.発生元の伝票;
 import com.example.salesmanagement.shared.円未満の丸め方;
 import com.example.salesmanagement.shared.取扱の指定;
 import com.example.salesmanagement.shared.商品コード;
+import com.example.salesmanagement.shared.業務ルール違反;
 import com.example.salesmanagement.shared.税区分;
 import com.example.salesmanagement.shared.税率区分;
 import com.example.salesmanagement.shared.課税の指定;
@@ -142,6 +145,47 @@ class 販売反応の照会Test {
                 .containsExactly(new BigDecimal("2"), new BigDecimal("-1"), BigDecimal.ZERO);
         assertThat(結果.合計数量()).isEqualByComparingTo("1");
         assertThat(結果.販路別().合計金額()).isEqualTo(結果.週次().合計金額()).isEqualTo(結果.合計金額());
+    }
+
+    @Test
+    void 期間を指定すると_その期間の売上だけを数え_週は期間の週から並ぶ() {
+        String 番号 = 商品にした企画();
+        商品コード 商品 = 照会に使う商品(番号);
+        販売の仕込み.仕込む(jdbc, 商品.値(), 最初の週);
+        販売の仕込み.仕込む(jdbc, 商品.値(), 最初の週.plusDays(2));
+        販売の仕込み.仕込む(jdbc, 商品.値(), 最初の週.plusDays(14));
+
+        販売反応 結果 = 照会.照会(番号, new 期間の指定(LocalDate.of(2030, 3, 19), LocalDate.of(2030, 3, 31))).orElseThrow();
+
+        assertThat(結果.開始()).isEqualTo(LocalDate.of(2030, 3, 19));
+        assertThat(結果.終了()).isEqualTo(LocalDate.of(2030, 3, 31));
+        assertThat(結果.合計数量()).isEqualByComparingTo("1");
+        assertThat(結果.週次()).extracting(週ごとの販売::週の月曜)
+                .containsExactly(LocalDate.of(2030, 3, 18), LocalDate.of(2030, 3, 25));
+    }
+
+    @Test
+    void 開始だけの指定は今日までを数え_売れていない期間は_数字が空になる() {
+        String 番号 = 商品にした企画();
+        商品コード 商品 = 照会に使う商品(番号);
+        販売の仕込み.仕込む(jdbc, 商品.値(), 最初の週);
+        販売の仕込み.仕込む(jdbc, 商品.値(), 最初の週.plusDays(14));
+
+        assertThat(照会.照会(番号, new 期間の指定(LocalDate.of(2030, 3, 19), null)).orElseThrow().合計数量())
+                .isEqualByComparingTo("1");
+        販売反応 売れていない期間 = 照会.照会(番号, new 期間の指定(LocalDate.of(2030, 3, 1), LocalDate.of(2030, 3, 10)))
+                .orElseThrow();
+        assertThat(売れていない期間.売れている()).isFalse();
+        assertThat(売れていない期間.開始()).isEqualTo(LocalDate.of(2030, 3, 1));
+    }
+
+    @Test
+    void 期間の指定の誤りは_断る_売れていない商品でも同じ() {
+        String 番号 = 商品にした企画();
+
+        期間の指定 逆順 = new 期間の指定(LocalDate.of(2030, 4, 1), LocalDate.of(2030, 3, 1));
+        assertThatThrownBy(() -> 照会.照会(番号, 逆順))
+                .isInstanceOf(業務ルール違反.class).hasMessageContaining("期間の開始は、終了の日以前");
     }
 
     @Test

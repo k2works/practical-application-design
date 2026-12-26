@@ -80,13 +80,29 @@
       </fieldset>
     </form>
     <form th:if="${plan.状態().進められる(T(com.example.salesmanagement.productplan.domain.企画の状態).商品登録済)}"
+          th:action="@{/product-plans/{n}(n=${plan.番号().値()})}" method="get">
+      <fieldset>
+        <legend>粗利の見込みを見る</legend>
+        <label>店頭の単価（円、税抜）
+          <input type="text" name="retailUnitPrice" th:value="${spec.retailUnitPrice()}" inputmode="numeric" required>
+        </label>
+        <button type="submit">粗利の見込みを見る</button>
+        <p id="gross-margin" th:if="${margin != null}"
+           th:text="'粗利の見込み：' + ${#numbers.formatInteger(margin.粗利().円(), 1, 'COMMA')} + ' 円（' + ${margin.粗利率()} + '%）'
+                    + (${margin.赤字()} ? ' 原価割れです' : '')"></p>
+      </fieldset>
+    </form>
+    <form th:if="${plan.状態().進められる(T(com.example.salesmanagement.productplan.domain.企画の状態).商品登録済)}"
           th:action="@{/product-plans/{n}/product(n=${plan.番号().値()})}" method="post">
       <fieldset>
         <legend>商品として登録する</legend>
         <p>名称と、試作の原価の見込みは、そのまま引き継ぎます。</p>
-        <label>商品区分
+        <p id="inherited-cost"
+           th:text="'引き継ぐ原価：' + (${plan.標準原価().isPresent()} ? ${#numbers.formatInteger(plan.標準原価().get().円(), 1, 'COMMA')} + ' 円' : 'なし（店舗の評価だけで採用した企画です）')"></p>
+        <p><small>原価は、販売単位あたりの見込みとして扱います（個数売りは 1 個、計量売りは 100 g あたり）。</small></p>
+        <label>商品区分（ギフトセットは、下の「ギフトセットとして登録する」から）
           <select name="category">
-            <option th:each="c : ${T(java.util.List).of('食肉', '加工品', '半調理品')}" th:value="${c}" th:text="${c}"
+            <option th:each="c : ${T(java.util.List).of('食肉', '加工品', '総菜', '半調理品')}" th:value="${c}" th:text="${c}"
                     th:selected="${c == spec.category()}"></option>
           </select>
         </label>
@@ -98,9 +114,10 @@
         </label>
         <label>温度帯
           <select name="temperatureZone">
-            <option th:each="t : ${T(java.util.List).of('冷蔵', '冷凍')}" th:value="${t}" th:text="${t}"
+            <option th:each="t : ${T(java.util.List).of('冷蔵', '冷凍', '常温')}" th:value="${t}" th:text="${t}"
                     th:selected="${t == spec.temperatureZone()}"></option>
           </select>
+          <small>総菜は、個数売りの常温だけです。</small>
         </label>
         <input type="hidden" name="taxType" value="外税">
         <input type="hidden" name="taxRateType" value="軽減税率">
@@ -111,6 +128,17 @@
         <button type="submit">商品として登録する</button>
       </fieldset>
     </form>
+    <fieldset th:if="${plan.状態().進められる(T(com.example.salesmanagement.productplan.domain.企画の状態).商品登録済)}">
+      <legend>ギフトセットとして登録する</legend>
+      <p>ギフトセットは、構成と一緒に登録します。構成登録で登録してから、この企画に紐づけてください。</p>
+      <p><a id="gift-set-new" th:href="@{/gift-sets/new(name=${plan.名称()})}">構成登録を開く（商品名は、この企画の名称）</a></p>
+      <form th:action="@{/product-plans/{n}/gift-set(n=${plan.番号().値()})}" method="post">
+        <label>登録したギフトセットの商品コード
+          <input type="text" name="productCode" maxlength="20" required>
+        </label>
+        <button type="submit">ギフトセットを紐づける</button>
+      </form>
+    </fieldset>
     <form th:if="${plan.状態().進められる(T(com.example.salesmanagement.productplan.domain.企画の状態).見送り)}"
           th:action="@{/product-plans/{n}/reject(n=${plan.番号().値()})}" method="post">
       <fieldset>

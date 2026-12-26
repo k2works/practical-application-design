@@ -5,10 +5,14 @@ import com.example.salesmanagement.productplan.application.商品企画の照会
 import com.example.salesmanagement.productplan.application.販売反応の照会;
 import com.example.salesmanagement.productplan.domain.判断の区分;
 import com.example.salesmanagement.productplan.domain.商品企画;
+import com.example.salesmanagement.productplan.domain.企画の判断の一覧;
 import com.example.salesmanagement.productplan.domain.企画の状態;
+import com.example.salesmanagement.productplan.domain.期間の指定;
+import com.example.salesmanagement.productplan.domain.販売反応;
 import com.example.salesmanagement.shared.業務ルール違反;
 import com.example.salesmanagement.shared.商品コード;
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -17,6 +21,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /**
@@ -30,6 +35,7 @@ public class 販売反応画面 {
     private static final String 一覧の画面 = "productplan/sales-responses";
     private static final String 詳細の画面 = "productplan/sales-response-detail";
     private static final String 詳細へ = "redirect:/sales-responses/";
+    private static final String エラーの名前 = "error";
 
     private final 商品企画の照会 企画照会;
     private final 販売反応の照会 反応照会;
@@ -47,9 +53,11 @@ public class 販売反応画面 {
         return 一覧の画面;
     }
 
+    /** 期間（開始日 from・終了日 to。どちらも任意）を指定すると、その期間の販売を見る。 */
     @GetMapping("/{number}")
-    public String 詳細(@PathVariable("number") String 番号, Model model) {
-        return 企画照会.探す(番号).filter(販売反応画面::商品にした).map(企画 -> 載せる(model, 企画))
+    public String 詳細(@PathVariable("number") String 番号, @RequestParam(name = "from", required = false) String 開始,
+            @RequestParam(name = "to", required = false) String 終了, Model model) {
+        return 企画照会.探す(番号).filter(販売反応画面::商品にした).map(企画 -> 載せる(model, 企画, 開始, 終了))
                 .orElseGet(() -> 見つからない(番号, model));
     }
 
@@ -59,8 +67,8 @@ public class 販売反応画面 {
         try {
             判断記録.記録する(番号, 入力.verdict(), 入力.reason());
         } catch (業務ルール違反 違反) {
-            model.addAttribute("error", 違反.getMessage());
-            return 詳細(番号, model);
+            model.addAttribute(エラーの名前, 違反.getMessage());
+            return 詳細(番号, null, null, model);
         }
         次の画面.addFlashAttribute("message", "判断を記録しました");
         return 詳細へ + 番号;
@@ -74,13 +82,15 @@ public class 販売反応画面 {
         return 企画.状態() == 企画の状態.商品登録済 || 企画.状態() == 企画の状態.販売中;
     }
 
-    private String 載せる(Model model, 商品企画 企画) {
+    private String 載せる(Model model, 商品企画 企画, String 開始, String 終了) {
         String 番号 = 企画.番号().値();
         model.addAttribute("plan", 企画);
         model.addAttribute("product", 企画照会.商品(番号).map(商品コード::値).orElse(""));
         model.addAttribute("salesStart", 企画照会.販売開始日(番号).map(LocalDate::toString).orElse(""));
-        model.addAttribute("response", 反応照会.照会(番号).orElseThrow());
-        model.addAttribute("decisions", 判断記録.履歴(番号));
+        model.addAttribute("response", 見る(番号, 開始, 終了, model));
+        企画の判断の一覧 判断 = 判断記録.履歴(番号);
+        model.addAttribute("decisions", 判断);
+        改良の企画の入口を載せる(model, 企画, 判断);
         model.addAttribute("verdicts", 判断の区分.values());
         if (!model.containsAttribute("input")) {
             model.addAttribute("input", new 判断の入力(判断の区分.継続.name(), ""));
@@ -88,8 +98,41 @@ public class 販売反応画面 {
         return 詳細の画面;
     }
 
+    /** 期間を見る。期間の誤りは、メッセージを出して、既定の期間（販売開始から今日まで）で見る。 */
+    private 販売反応 見る(String 番号, String 開始, String 終了, Model model) {
+        try {
+            期間の指定 指定 = new 期間の指定(日付(開始), 日付(終了));
+            販売反応 反応 = 反応照会.照会(番号, 指定).orElseThrow();
+            model.addAttribute("period", 指定);
+            return 反応;
+        } catch (業務ルール違反 違反) {
+            model.addAttribute(エラーの名前, 違反.getMessage());
+            model.addAttribute("period", 期間の指定.既定());
+            return 反応照会.照会(番号).orElseThrow();
+        }
+    }
+
+    private static LocalDate 日付(String 値) {
+        if (値 == null || 値.isBlank()) {
+            return null;
+        }
+        try {
+            return LocalDate.parse(値.strip());
+        } catch (DateTimeParseException 誤り) {
+            throw new 業務ルール違反("日付は、yyyy-MM-dd の形（例 2030-04-01）で入力してください", 誤り);
+        }
+    }
+
+    /** いちばん新しい判断が「改良」なら、改良の企画を起こす入口（名称と狙いを渡した、企画を起こす画面への道）を出す。 */
+    private static void 改良の企画の入口を載せる(Model model, 商品企画 企画, 企画の判断の一覧 判断) {
+        判断.最新().filter(最新 -> 最新.区分() == 判断の区分.改良).ifPresent(最新 -> {
+            model.addAttribute("improveName", 企画.名称() + "（改良）");
+            model.addAttribute("improveAim", "改良：" + 最新.理由());
+        });
+    }
+
     private String 見つからない(String 番号, Model model) {
-        model.addAttribute("error", "商品にした企画 " + 番号 + " がありません");
+        model.addAttribute(エラーの名前, "商品にした企画 " + 番号 + " がありません");
         return 一覧(model);
     }
 

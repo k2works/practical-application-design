@@ -4,6 +4,7 @@ import com.example.salesmanagement.productplan.application.企画の商品登録
 import com.example.salesmanagement.productplan.application.商品企画の記録;
 import com.example.salesmanagement.productplan.application.商品企画の照会;
 import com.example.salesmanagement.productplan.domain.商品企画;
+import com.example.salesmanagement.productplan.domain.粗利の見込み;
 import com.example.salesmanagement.shared.円未満の丸め方;
 import com.example.salesmanagement.shared.取扱の指定;
 import com.example.salesmanagement.shared.商品コード;
@@ -55,8 +56,17 @@ public class 商品企画画面 {
         this.商品登録 = 商品登録;
     }
 
+    /** 名称と狙いを渡して開くと、起こす入力に入れる（販売反応の「改良」から、改良の企画を起こすとき）。 */
     @GetMapping
-    public String 一覧(Model model) {
+    public String 開く(@RequestParam(name = "name", defaultValue = "") String 名称,
+            @RequestParam(name = "aim", defaultValue = "") String 狙い, Model model) {
+        if (!名称.isEmpty() || !狙い.isEmpty()) {
+            model.addAttribute("input", new 企画の入力(名称, 狙い, ""));
+        }
+        return 一覧(model);
+    }
+
+    private String 一覧(Model model) {
         model.addAttribute("plans", 照会.一覧().企画());
         return 一覧の画面;
     }
@@ -73,9 +83,11 @@ public class 商品企画画面 {
         }
     }
 
+    /** 単価（任意）を渡すと、引き継ぐ原価との粗利の見込みを、商品にする欄に出す。 */
     @GetMapping("/{number}")
-    public String 詳細(@PathVariable("number") String 番号, Model model) {
-        return 照会.探す(番号).map(企画 -> 載せる(model, 企画))
+    public String 詳細(@PathVariable("number") String 番号,
+            @RequestParam(name = "retailUnitPrice", required = false) String 単価, Model model) {
+        return 照会.探す(番号).map(企画 -> 載せる(model, 企画, 単価))
                 .orElseGet(() -> 見つからない(番号, model));
     }
 
@@ -118,6 +130,15 @@ public class 商品企画画面 {
         return 結果(番号, 失敗, model);
     }
 
+    /** 構成登録（S-09）で登録したギフトセットを、採用した企画の商品として紐づける。 */
+    @PostMapping("/{number}/gift-set")
+    public String ギフトセットを紐づける(@PathVariable("number") String 番号, @RequestParam("productCode") String 商品コード値,
+            Model model, RedirectAttributes 次の画面) {
+        Optional<String> 失敗 = 試す(() -> 商品登録.ギフトセットを紐づける(番号, 商品コード値));
+        次の画面.addFlashAttribute(メッセージ, "ギフトセットを紐づけました");
+        return 結果(番号, 失敗, model);
+    }
+
     @PostMapping("/{number}/reject")
     public String 見送る(@PathVariable("number") String 番号, @RequestParam("reason") String 理由,
             Model model, RedirectAttributes 次の画面) {
@@ -140,19 +161,33 @@ public class 商品企画画面 {
     private String 結果(String 番号, Optional<String> 失敗, Model model) {
         if (失敗.isPresent()) {
             model.addAttribute(エラー, 失敗.get());
-            return 詳細(番号, model);
+            return 詳細(番号, null, model);
         }
         return 詳細へ + 番号;
     }
 
-    private String 載せる(Model model, 商品企画 企画) {
+    private String 載せる(Model model, 商品企画 企画, String 単価) {
         model.addAttribute("plan", 企画);
         model.addAttribute("lots", 照会.ロット(企画.番号().値()));
         model.addAttribute("photos", 照会.写真のある試作(企画.番号().値()));
         model.addAttribute("product", 照会.商品(企画.番号().値()).map(商品コード::値).orElse(""));
-        model.addAttribute("spec", 商品の指定.初期値());
+        model.addAttribute("spec", 商品の指定.初期値().単価を入れる(単価));
         model.addAttribute("salesStart", 照会.販売開始日(企画.番号().値()).map(LocalDate::toString).orElse(""));
+        粗利を載せる(model, 企画, 単価);
         return 詳細の画面;
+    }
+
+    /** 単価が入っていれば、引き継ぐ原価との粗利の見込みを載せる。単価が誤りなら、理由を出す。 */
+    private static void 粗利を載せる(Model model, 商品企画 企画, String 単価) {
+        if (単価 == null || 単価.isBlank()) {
+            return;
+        }
+        try {
+            粗利の見込み.見込む(企画.標準原価(), 商品の指定.初期値().単価を入れる(単価).単価())
+                    .ifPresent(見込み -> model.addAttribute("margin", 見込み));
+        } catch (業務ルール違反 違反) {
+            model.addAttribute(エラー, 違反.getMessage());
+        }
     }
 
     private String 見つからない(String 番号, Model model) {
@@ -170,6 +205,11 @@ public class 商品企画画面 {
 
         static 商品の指定 初期値() {
             return new 商品の指定("加工品", "個数売り", "冷蔵", "外税", "軽減税率", "切り捨て", "");
+        }
+
+        商品の指定 単価を入れる(String 単価) {
+            return new 商品の指定(category, saleUnit, temperatureZone, taxType, taxRateType, rounding,
+                    Objects.requireNonNullElse(単価, ""));
         }
 
         取扱の指定 取扱() {

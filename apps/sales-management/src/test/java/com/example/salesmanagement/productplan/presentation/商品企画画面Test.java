@@ -11,6 +11,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.example.salesmanagement.product.application.ギフトセットの登録;
+import com.example.salesmanagement.product.application.商品の登録;
+import com.example.salesmanagement.testsupport.ギフトセットの仕込み;
 import com.example.salesmanagement.testsupport.販売の仕込み;
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -46,6 +49,12 @@ class 商品企画画面Test {
 
     @Autowired
     private JdbcTemplate jdbc;
+
+    @Autowired
+    private 商品の登録 単品の登録;
+
+    @Autowired
+    private ギフトセットの登録 ギフトの登録;
 
     @Test
     void 一覧の画面は_企画を起こす入力を出す() throws Exception {
@@ -279,6 +288,130 @@ class 商品企画画面Test {
         mockMvc.perform(get(一覧 + "/PLAN-NONE"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(Matchers.containsString("がありません")));
+    }
+
+    @Test
+    void 商品にする欄は_総菜と常温も選べ_総菜を商品にできる() throws Exception {
+        String 詳細 = 採用する("総菜の企画-" + UUID.randomUUID(), "300");
+        mockMvc.perform(get(詳細))
+                .andExpect(content().string(Matchers.containsString("<option value=\"総菜\"")))
+                .andExpect(content().string(Matchers.containsString("<option value=\"常温\"")));
+
+        LinkedMultiValueMap<String, String> 入力 = new LinkedMultiValueMap<>(商品の入力("500"));
+        入力.set("category", "総菜");
+        入力.set("temperatureZone", "常温");
+        mockMvc.perform(post(詳細 + "/product").with(csrf()).params(入力))
+                .andExpect(status().is3xxRedirection());
+
+        mockMvc.perform(get(詳細)).andExpect(content().string(Matchers.containsString("商品登録済")));
+    }
+
+    @Test
+    void 商品にする欄は_引き継ぐ原価を単位つきで出し_単価を入れると粗利の見込みが出る() throws Exception {
+        String 詳細 = 採用する("粗利の企画-" + UUID.randomUUID(), "300");
+
+        mockMvc.perform(get(詳細))
+                .andExpect(content().string(Matchers.containsString("引き継ぐ原価")))
+                .andExpect(content().string(Matchers.containsString("300 円")))
+                .andExpect(content().string(Matchers.containsString("個数売りは 1 個、計量売りは 100 g")))
+                .andExpect(content().string(Matchers.not(Matchers.containsString("粗利の見込み："))));
+
+        mockMvc.perform(get(詳細).param("retailUnitPrice", "1000"))
+                .andExpect(content().string(Matchers.containsString("粗利の見込み：700 円（70.0%）")))
+                .andExpect(content().string(Matchers.containsString("value=\"1000\"")));
+        mockMvc.perform(get(詳細).param("retailUnitPrice", "250"))
+                .andExpect(content().string(Matchers.containsString("粗利の見込み：-50 円（-20.0%）")))
+                .andExpect(content().string(Matchers.containsString("原価割れ")));
+        mockMvc.perform(get(詳細).param("retailUnitPrice", "abc"))
+                .andExpect(content().string(Matchers.containsString("単価は 1 円以上の整数で入力してください")));
+    }
+
+    @Test
+    void 店舗の評価だけで採用した企画は_引き継ぐ原価がなく_粗利は出さない() throws Exception {
+        String 詳細 = 起こす("原価なし-" + UUID.randomUUID());
+        mockMvc.perform(post(詳細 + "/store-evaluation").with(csrf()).param("memo", "評判がよい"));
+        mockMvc.perform(post(詳細 + "/adopt").with(csrf()).param("reason", "店舗が欲しがる"));
+
+        mockMvc.perform(get(詳細).param("retailUnitPrice", "1000"))
+                .andExpect(content().string(Matchers.containsString("引き継ぐ原価：なし")))
+                .andExpect(content().string(Matchers.not(Matchers.containsString("粗利の見込み："))));
+    }
+
+    @Test
+    void 採用した企画の詳細は_ギフトセットの登録への導線と紐づけの入力を出す() throws Exception {
+        String 名称 = "ギフトの導線-" + UUID.randomUUID();
+        String 詳細 = 採用する(名称, "300");
+
+        mockMvc.perform(get(詳細))
+                .andExpect(content().string(Matchers.containsString("href=\"/gift-sets/new?name=")))
+                .andExpect(content().string(Matchers.containsString("name=\"productCode\"")))
+                .andExpect(content().string(Matchers.containsString("ギフトセットを紐づける")));
+    }
+
+    @Test
+    void 登録したギフトセットを紐づけると_商品登録済になり_商品コードが出る() throws Exception {
+        // 画面の操作のあとは、テストのスレッドのログイン情報が消えるので、直接の登録は先に済ませる。
+        String ギフト = ギフトセットの仕込み.仕込む(単品の登録, ギフトの登録).値();
+        String 詳細 = 採用する("紐づけの企画-" + UUID.randomUUID(), "300");
+
+        mockMvc.perform(post(詳細 + "/gift-set").with(csrf()).param("productCode", ギフト))
+                .andExpect(status().is3xxRedirection());
+
+        mockMvc.perform(get(詳細))
+                .andExpect(content().string(Matchers.containsString("商品登録済")))
+                .andExpect(content().string(Matchers.containsString(ギフト)))
+                .andExpect(content().string(Matchers.not(Matchers.containsString("ギフトセットを紐づける"))));
+    }
+
+    @Test
+    void ギフトセットでない商品コードは_メッセージで断り_採用のまま() throws Exception {
+        String 詳細 = 採用する("紐づけの誤り-" + UUID.randomUUID(), "300");
+
+        mockMvc.perform(post(詳細 + "/gift-set").with(csrf()).param("productCode", "PD-NONE"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("ギフトセットではありません（商品コード PD-NONE）")));
+
+        mockMvc.perform(get(詳細)).andExpect(content().string(Matchers.containsString("ギフトセットを紐づける")));
+    }
+
+    @Test
+    void 採用したあとでも_商品にする前なら_見送れる() throws Exception {
+        String 詳細 = 採用する("採用後に見送る-" + UUID.randomUUID(), "300");
+        mockMvc.perform(get(詳細)).andExpect(content().string(Matchers.containsString("見送る")));
+
+        mockMvc.perform(post(詳細 + "/reject").with(csrf()).param("reason", "原料が値上がりした"))
+                .andExpect(status().is3xxRedirection());
+
+        mockMvc.perform(get(詳細))
+                .andExpect(content().string(Matchers.containsString("見送り")))
+                .andExpect(content().string(Matchers.containsString("原料が値上がりした")));
+    }
+
+    @Test
+    void 商品にした企画の詳細には_見送りの入力を出さない() throws Exception {
+        String 詳細 = 採用する("商品にした企画-" + UUID.randomUUID(), "300");
+        mockMvc.perform(post(詳細 + "/product").with(csrf()).params(商品の入力("1000")));
+
+        mockMvc.perform(get(詳細))
+                .andExpect(content().string(Matchers.not(Matchers.containsString("<legend>見送る</legend>"))));
+        mockMvc.perform(post(詳細 + "/reject").with(csrf()).param("reason", "やはり"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("見送れるのは、商品にする前")));
+    }
+
+    @Test
+    void 企画を起こす画面は_名称と狙いを初期値で受ける_改良の企画の入口() throws Exception {
+        mockMvc.perform(get(一覧).param("name", "ハンバーグ（改良）").param("aim", "改良: 衣が厚いという声"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("value=\"ハンバーグ（改良）\"")))
+                .andExpect(content().string(Matchers.containsString("改良: 衣が厚いという声</textarea>")));
+    }
+
+    private String 採用する(String 名称, String 原価) throws Exception {
+        String 詳細 = 起こす(名称);
+        mockMvc.perform(post(試作 + "/" + 番号(詳細)).with(csrf()).param("memo", "メモ").param("cost", 原価));
+        mockMvc.perform(post(詳細 + "/adopt").with(csrf()).param("reason", "原価が収まる"));
+        return 詳細;
     }
 
     private String 起こす(String 名称) throws Exception {

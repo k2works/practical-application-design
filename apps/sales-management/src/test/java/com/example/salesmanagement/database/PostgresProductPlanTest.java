@@ -161,14 +161,16 @@ class PostgresProductPlanTest {
     }
 
     @Test
-    void 同時の採用と見送りは_1件だけ成功する() throws InterruptedException {
+    void 同時の採用と見送りは_同じ判断を重ねず_順に押さえられる() throws InterruptedException {
         String 番号 = 記録.起こす("同時の企画", "狙い", "店頭").番号().値();
         記録.試作を記録する(番号, "メモ", 300);
         AtomicInteger 連番 = new AtomicInteger();
 
         long 成功 = 同時に実行する.業務上の失敗だけを許して成功した数(6, () -> 採否を決める(番号, 連番.getAndIncrement()));
 
-        assertThat(成功).isEqualTo(1);
+        // 採用のあとに見送りは通る（採用 → 見送り）ので 2 件。見送りが先なら、採用は断られて 1 件。
+        assertThat(成功).as("採用も見送りも、それぞれ 1 回まで").isBetween(1L, 2L);
+        assertThat(照会.探す(番号).orElseThrow().状態()).isIn(企画の状態.採用, 企画の状態.見送り);
     }
 
     /** 偶数番目は採用、奇数番目は見送りを、同じ企画に試みる。 */

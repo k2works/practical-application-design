@@ -3,6 +3,7 @@ package com.example.salesmanagement.product.application;
 import com.example.salesmanagement.product.domain.単価;
 import com.example.salesmanagement.product.domain.取扱区分;
 import com.example.salesmanagement.product.domain.商品の内容;
+import com.example.salesmanagement.product.domain.商品リポジトリ;
 import com.example.salesmanagement.product.domain.商品区分;
 import com.example.salesmanagement.product.domain.商品名;
 import com.example.salesmanagement.product.domain.温度帯;
@@ -23,9 +24,17 @@ import org.springframework.transaction.annotation.Transactional;
 public class 企画からの商品登録 implements 企画の商品登録の窓口 {
 
     private final 商品の登録 登録;
+    private final 商品リポジトリ 商品一覧;
 
-    public 企画からの商品登録(商品の登録 登録) {
+    public 企画からの商品登録(商品の登録 登録, 商品リポジトリ 商品一覧) {
         this.登録 = 登録;
+        this.商品一覧 = 商品一覧;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean ギフトセットである(商品コード 商品) {
+        return 商品一覧.今の構成を探す(商品).isPresent();
     }
 
     @Override

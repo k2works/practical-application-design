@@ -48,8 +48,8 @@ public class ギフトセット画面 {
     }
 
     @GetMapping("/new")
-    public String 開く(Model model) {
-        return 表示する(ギフトセットの入力.初期値(), model);
+    public String 開く(@RequestParam(name = "name", defaultValue = "") String 商品名, Model model) {
+        return 表示する(ギフトセットの入力.初期値(商品名), model);
     }
 
     @PostMapping

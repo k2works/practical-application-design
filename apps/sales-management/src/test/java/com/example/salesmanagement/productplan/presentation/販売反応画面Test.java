@@ -90,6 +90,62 @@ class 販売反応画面Test {
     }
 
     @Test
+    void 期間の入力を出し_指定した期間の売上だけを見られる() throws Exception {
+        String 番号 = 商品にした企画("期間の企画-" + UUID.randomUUID());
+        String 商品 = 照会.商品(番号).orElseThrow().値();
+        販売の仕込み.仕込む(jdbc, 商品, LocalDateTime.of(2030, 3, 20, 9, 0));
+        販売の仕込み.仕込む(jdbc, 商品, LocalDateTime.of(2030, 4, 1, 9, 0));
+
+        mockMvc.perform(get(一覧 + "/" + 番号))
+                .andExpect(content().string(Matchers.containsString("name=\"from\"")))
+                .andExpect(content().string(Matchers.containsString("name=\"to\"")))
+                .andExpect(content().string(Matchers.containsString("2030-03-20 から 2030-04-01 まで")));
+        mockMvc.perform(get(一覧 + "/" + 番号).param("from", "2030-03-25").param("to", "2030-03-31"))
+                .andExpect(content().string(Matchers.containsString("2030-03-25 から 2030-03-31 まで")))
+                .andExpect(content().string(Matchers.containsString("この期間は売れていません")))
+                .andExpect(content().string(Matchers.containsString("value=\"2030-03-25\"")));
+        mockMvc.perform(get(一覧 + "/" + 番号).param("from", "2030-03-31"))
+                .andExpect(content().string(Matchers.containsString("2030-03-31 から 2030-04-01 まで")))
+                .andExpect(content().string(Matchers.not(Matchers.containsString("この期間は売れていません"))));
+    }
+
+    @Test
+    void 期間の誤りは_メッセージの全文で断り_既定の期間を出す() throws Exception {
+        String 番号 = 商品にした企画("期間の誤り-" + UUID.randomUUID());
+        販売の仕込み.仕込む(jdbc, 照会.商品(番号).orElseThrow().値(), LocalDateTime.of(2030, 3, 20, 9, 0));
+
+        mockMvc.perform(get(一覧 + "/" + 番号).param("from", "2030-04-01").param("to", "2030-03-01"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("期間の開始は、終了の日以前にしてください")))
+                .andExpect(content().string(Matchers.containsString("2030-03-20 から 2030-04-01 まで")));
+        mockMvc.perform(get(一覧 + "/" + 番号).param("from", "2029-03-31").param("to", "2030-04-01"))
+                .andExpect(content().string(Matchers.containsString("期間は 366 日までにしてください")));
+        mockMvc.perform(get(一覧 + "/" + 番号).param("from", "あした"))
+                .andExpect(content().string(Matchers.containsString("日付は、yyyy-MM-dd の形（例 2030-04-01）で入力してください")));
+    }
+
+    @Test
+    void 改良と判断したあとは_改良の企画を起こす導線が出る_継続に変えると消える() throws Exception {
+        String 名称 = "改良の元-" + UUID.randomUUID();
+        String 番号 = 商品にした企画(名称);
+        mockMvc.perform(get(一覧 + "/" + 番号))
+                .andExpect(content().string(Matchers.not(Matchers.containsString("改良の企画を起こす"))));
+
+        mockMvc.perform(post(一覧 + "/" + 番号 + "/decision").with(csrf())
+                .param("verdict", "改良").param("reason", "衣が厚いという声"));
+
+        mockMvc.perform(get(一覧 + "/" + 番号))
+                .andExpect(content().string(Matchers.containsString("改良の企画を起こす")))
+                .andExpect(content().string(Matchers.containsString("href=\"/product-plans?name=")))
+                .andExpect(content().string(Matchers.containsString("aim=")));
+
+        mockMvc.perform(post(一覧 + "/" + 番号 + "/decision").with(csrf())
+                .param("verdict", "継続").param("reason", "改良して戻った"));
+        mockMvc.perform(get(一覧 + "/" + 番号))
+                .andExpect(content().string(Matchers.not(Matchers.containsString("改良の企画を起こす"))));
+    }
+
+    @Test
     void 判断を残すと_履歴に出る() throws Exception {
         String 番号 = 商品にした企画("判断する-" + UUID.randomUUID());
 

@@ -2,6 +2,7 @@ package com.example.salesmanagement.productplan.domain;
 
 import java.util.Iterator;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Stream;
 import org.jmolecules.ddd.annotation.ValueObject;
 
@@ -19,6 +20,11 @@ public record 企画の判断の一覧(List<企画の判断> 判断) implements 
 
     public Stream<企画の判断> stream() {
         return 判断.stream();
+    }
+
+    /** いちばん新しい判断。まだ判断がなければ空。 */
+    public Optional<企画の判断> 最新() {
+        return 判断.stream().findFirst();
     }
 
     @Override

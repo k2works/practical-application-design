@@ -91,6 +91,7 @@ class 認可Test {
             new 要求("GET", "/product-plans/lot-link?product=PD1&lot=L1", "商品企画"),
             new 要求("POST", "/product-plans/PLAN-1/lots", "商品企画"),
             new 要求("POST", "/product-plans/PLAN-1/product", "商品企画"),
+            new 要求("POST", "/product-plans/PLAN-1/gift-set", "商品企画"),
             new 要求("GET", "/product-plans/PLAN-1/photos/1", "商品企画"),
         new 要求("GET", "/sales-responses", "販売反応"),
         new 要求("GET", "/sales-responses/PLAN-1", "販売反応"),

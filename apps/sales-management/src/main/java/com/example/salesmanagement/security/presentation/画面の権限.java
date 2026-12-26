@@ -64,6 +64,7 @@ final class 画面の権限 {
             post("/product-plans/*/store-evaluation", 操作.商品企画),
             post("/product-plans/*/lots", 操作.商品企画),
             post("/product-plans/*/product", 操作.商品企画),
+            post("/product-plans/*/gift-set", 操作.商品企画),
             get("/product-plans/*/photos/*", 操作.商品企画),
             get("/sales-responses", 操作.販売反応),
             get("/sales-responses/*", 操作.販売反応),

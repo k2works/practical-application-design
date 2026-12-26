@@ -64,6 +64,15 @@ class ギフトセット画面Test {
     }
 
     @Test
+    void 商品名を渡して開くと_商品名が入った登録の画面になる() throws Exception {
+        mockMvc.perform(get("/gift-sets/new").param("name", "歳暮の企画セット"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("name=\"name\" value=\"歳暮の企画セット\"")));
+        mockMvc.perform(get("/gift-sets/new"))
+                .andExpect(content().string(Matchers.containsString("name=\"name\" value=\"\"")));
+    }
+
+    @Test
     void 登録すると一覧に温度帯と構成が出る() throws Exception {
         String ハム = 単品(商品区分.加工品, 温度帯.冷蔵);
         String 漬け = 単品(商品区分.半調理品, 温度帯.冷凍);

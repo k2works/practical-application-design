@@ -2,6 +2,7 @@ package com.example.salesmanagement.productplan.application;
 
 import com.example.salesmanagement.productplan.domain.企画の紐づけリポジトリ;
 import com.example.salesmanagement.productplan.domain.企画番号;
+import com.example.salesmanagement.productplan.domain.期間の指定;
 import com.example.salesmanagement.productplan.domain.週ごとの販売;
 import com.example.salesmanagement.productplan.domain.販売反応;
 import com.example.salesmanagement.productplan.domain.販路別の販売;
@@ -31,6 +32,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /** 企画から登録した商品の販売反応（US-29）。売上と提案から導き、保存しない。 */
 @Service
+@Transactional(readOnly = true)
 public class 販売反応の照会 {
 
     private final 企画の紐づけリポジトリ 紐づけ;
@@ -45,30 +47,28 @@ public class 販売反応の照会 {
         this.時計 = 時計;
     }
 
-    /** 商品にしていない企画は空。売れていなければ、数字は空で、反応の件数だけ返す。 */
-    @Transactional(readOnly = true)
+    /** 商品にしていない企画は空。期間は、販売開始から今日まで。売れていなければ、数字は空で、反応の件数だけ返す。 */
     public Optional<販売反応> 照会(String 番号) {
-        return 紐づけ.対応する商品(new 企画番号(番号)).map(this::導く);
+        return 照会(番号, 期間の指定.既定());
     }
 
-    private 販売反応 導く(商品コード 商品) {
+    /** 期間を指定して見る。期間の誤りは、売れていない商品でも断る。提案への反応は、期間にかかわらず通算。 */
+    public Optional<販売反応> 照会(String 番号, 期間の指定 指定) {
+        return 紐づけ.対応する商品(new 企画番号(番号)).map(商品 -> 導く(商品, 指定));
+    }
+
+    private 販売反応 導く(商品コード 商品, 期間の指定 指定) {
         LocalDate 今日 = LocalDate.now(時計);
         反応の件数 反応 = 提案.商品への反応(商品);
         Optional<LocalDate> 最初 = 売上.最初の売上日(商品);
         if (最初.isEmpty()) {
+            指定.決める(今日, 今日);
             return 販売反応.まだ売れていない(今日, 反応);
         }
-        集計期間 期間 = 期間(最初.get(), 今日);
+        集計期間 期間 = 指定.決める(最初.get(), 今日);
         Map<販路, List<日別の実績>> 販路ごと = 販路ごとの実績(商品, 期間);
         List<日別の実績> すべて = 販路ごと.values().stream().flatMap(List::stream).toList();
         return new 販売反応(期間.開始(), 期間.終了(), new 販路別の販売(販路別(販路ごと)), new 週次の販売(週次(すべて, 期間)), 反応);
-    }
-
-    /** 最初の売上日から、きょうまで。長すぎるときは、きょうから数えて上限の日数にする。 */
-    private static 集計期間 期間(LocalDate 最初, LocalDate 今日) {
-        LocalDate 終了 = 今日.isBefore(最初) ? 最初 : 今日;
-        LocalDate 開始 = 終了.minusDays(集計期間.日数の上限 - 1L);
-        return new 集計期間(最初.isAfter(開始) ? 最初 : 開始, 終了);
     }
 
     private Map<販路, List<日別の実績>> 販路ごとの実績(商品コード 商品, 集計期間 期間) {
