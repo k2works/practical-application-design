@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.salesmanagement.ecorder.datasource.名寄せMapper">
+
+  <resultMap id="名寄せの対応" type="com.example.salesmanagement.ecorder.datasource.名寄せ記録の行">
+    <constructor>
+      <arg column="注文番号" javaType="java.lang.String"/>
+      <arg column="顧客番号" javaType="java.lang.String"/>
+      <arg column="種類" javaType="java.lang.String"/>
+    </constructor>
+  </resultMap>
+
+  <select id="履歴を探す" resultMap="名寄せの対応">
+    SELECT o."EC注文番号" AS 注文番号, n."顧客番号" AS 顧客番号, n."種類" AS 種類
+    FROM "EC顧客名寄せデータ" n
+    JOIN "EC注文データ" o ON o."ID" = n."EC注文ID"
+    WHERE o."EC注文番号" = #{番号}
+    ORDER BY n."ID"
+  </select>
+
+  <insert id="追記する">
+    INSERT INTO "EC顧客名寄せデータ" ("EC注文ID", "顧客番号", "種類", "作成者", "更新者")
+    SELECT o."ID", #{顧客}, #{種類}, #{操作者}, #{操作者}
+    FROM "EC注文データ" o
+    WHERE o."EC注文番号" = #{番号}
+  </insert>
+
+  <!-- 注文ごとの最後の行が「統合」のものだけ（解除したものは含まない） -->
+  <select id="メールが一致する統合済みの顧客" resultType="string">
+    SELECT DISTINCT n."顧客番号"
+    FROM "EC顧客名寄せデータ" n
+    JOIN "EC顧客データ" c ON c."EC注文ID" = n."EC注文ID"
+    WHERE LOWER(c."メール") = #{メール}
+      AND n."種類" = '統合'
+      AND n."ID" = (SELECT MAX(x."ID") FROM "EC顧客名寄せデータ" x WHERE x."EC注文ID" = n."EC注文ID")
+    ORDER BY n."顧客番号"
+  </select>
+</mapper>
