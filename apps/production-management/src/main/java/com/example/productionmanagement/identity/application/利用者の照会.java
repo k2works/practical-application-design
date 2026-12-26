@@ -20,6 +20,6 @@ public class 利用者の照会 {
     /** 画面に入力された値で探す。形式に合わない値の利用者はいない。 */
     @Transactional(readOnly = true)
     public Optional<利用者> 利用者を探す(String 入力) {
-        return Optional.of(入力).filter(ログインID::形式に合う).map(ログインID::new).flatMap(保管庫::利用者を探す);
+        return ログインID.読む(入力).flatMap(保管庫::利用者を探す);
     }
 }

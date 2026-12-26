@@ -1,6 +1,6 @@
 package com.example.productionmanagement.identity.presentation;
 
-import com.example.productionmanagement.identity.application.利用者の照会;
+import com.example.productionmanagement.identity.application.ログインの制限;
 import com.example.productionmanagement.identity.domain.利用者;
 import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
@@ -52,9 +52,8 @@ public class 認証の設定 {
 
     /** ログインできない利用者は、いない利用者と同じに扱う。画面にも応答の時間にも、違いを出さない。 */
     @Bean
-    UserDetailsService userDetailsService(利用者の照会 照会) {
-        return 入力 -> 照会.利用者を探す(入力)
-                .filter(利用者::ログインできる)
+    UserDetailsService userDetailsService(ログインの制限 制限) {
+        return 入力 -> 制限.ログインできる利用者(入力)
                 .map(認証の設定::認証の情報)
                 .orElseThrow(() -> new UsernameNotFoundException("ログインできる利用者がいません"));
     }

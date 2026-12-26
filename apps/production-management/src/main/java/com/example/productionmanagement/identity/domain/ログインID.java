@@ -1,5 +1,6 @@
 package com.example.productionmanagement.identity.domain;
 
+import java.util.Optional;
 import java.util.regex.Pattern;
 import org.jmolecules.ddd.annotation.ValueObject;
 
@@ -15,7 +16,12 @@ public record ログインID(String 値) {
         }
     }
 
-    public static boolean 形式に合う(String 値) {
+    /** 画面に入力された値を読む。形式に合わない ID の利用者はいないので、断らずに「なし」にする。 */
+    public static Optional<ログインID> 読む(String 入力) {
+        return Optional.of(入力).filter(ログインID::形式に合う).map(ログインID::new);
+    }
+
+    private static boolean 形式に合う(String 値) {
         return 形式.matcher(値).matches();
     }
 }

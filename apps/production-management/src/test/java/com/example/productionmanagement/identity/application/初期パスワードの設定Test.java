@@ -64,7 +64,7 @@ class 初期パスワードの設定Test {
 
         利用者 設定後 = 読み直す();
         assertThat(設定.未設定である(対象)).isFalse();
-        assertThat(設定後.ログインできる()).isTrue();
+        assertThat(設定後.パスワードが未設定である()).isFalse();
         assertThat(設定後.ハッシュ().値()).startsWith("{bcrypt}").doesNotContain(最初.値());
         assertThat(暗号化.一致する(最初, 設定後.ハッシュ())).isTrue();
         assertThat(jdbcTemplate.queryForObject(

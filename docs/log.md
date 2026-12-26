@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-26
+* **Creation**: [Bolt 2-1 ステップ計画](/development/bolt_2-1_plan.md)（ロック、初回のパスワード設定、共用端末の有効期間）を作成した（claude-code/2.1.352）
 * **Update**: [Bolt 1-6](/development/bolt_1-6_plan.md)（出荷指示、納品実績）を実装した結果を記録し、納品済の受注明細の扱いを [ドメインモデル設計](/design/domain-model.md) に反映した（claude-code/2.1.352）
 * **Creation**: [Bolt 1-6 ステップ計画](/development/bolt_1-6_plan.md)（出荷指示、納品実績）を作成した（claude-code/2.1.352）
 * **Update**: [Bolt 1-5](/development/bolt_1-5_plan.md)（検査、在庫計上、自動引当）を実装した結果を記録した（claude-code/2.1.352）

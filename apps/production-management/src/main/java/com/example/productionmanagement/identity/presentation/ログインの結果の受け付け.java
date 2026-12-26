@@ -1,42 +1,47 @@
 package com.example.productionmanagement.identity.presentation;
 
+import com.example.productionmanagement.identity.application.ログインの制限;
 import com.example.productionmanagement.identity.application.ログインの記録;
-import java.util.function.Consumer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.event.EventListener;
-import org.springframework.security.authentication.event.AbstractAuthenticationEvent;
 import org.springframework.security.authentication.event.AuthenticationFailureBadCredentialsEvent;
 import org.springframework.security.authentication.event.AuthenticationSuccessEvent;
 import org.springframework.stereotype.Component;
 
-/** 認証の結果を、ログインの記録へ渡す。 */
+/** 認証の結果を、失敗の数え方とログインの記録へ渡す。 */
 @Component
 public class ログインの結果の受け付け {
 
     private static final Logger LOG = LoggerFactory.getLogger(ログインの結果の受け付け.class);
 
+    private final ログインの制限 制限;
     private final ログインの記録 記録;
 
-    public ログインの結果の受け付け(ログインの記録 記録) {
+    public ログインの結果の受け付け(ログインの制限 制限, ログインの記録 記録) {
+        this.制限 = 制限;
         this.記録 = 記録;
     }
 
     @EventListener
     void 成功(AuthenticationSuccessEvent イベント) {
-        渡す(イベント, 記録::成功した);
+        String 入力 = イベント.getAuthentication().getName();
+        制限.成功した(入力);
+        渡す(() -> 記録.成功した(入力));
     }
 
     @EventListener
     void 失敗(AuthenticationFailureBadCredentialsEvent イベント) {
-        渡す(イベント, 記録::失敗した);
+        String 入力 = イベント.getAuthentication().getName();
+        String 理由 = 制限.失敗した(入力);
+        渡す(() -> 記録.失敗した(入力, 理由));
     }
 
     /** 記録の失敗でログインを止めない（NFR-A-21）。失敗は、エラーのログで検知する。 */
     @SuppressWarnings("PMD.AvoidCatchingGenericException")
-    private void 渡す(AbstractAuthenticationEvent イベント, Consumer<String> 記録する) {
+    private static void 渡す(Runnable 記録する) {
         try {
-            記録する.accept(イベント.getAuthentication().getName());
+            記録する.run();
         } catch (RuntimeException 例外) {
             LOG.error("監査ログの記録に失敗しました", 例外);
         }

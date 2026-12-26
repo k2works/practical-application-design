@@ -2,6 +2,7 @@ package com.example.productionmanagement.identity.datasource;
 
 import com.example.productionmanagement.identity.domain.パスワードハッシュ;
 import com.example.productionmanagement.identity.domain.ログインID;
+import com.example.productionmanagement.identity.domain.ログインの失敗;
 import com.example.productionmanagement.identity.domain.利用者;
 import com.example.productionmanagement.identity.domain.利用者リポジトリ;
 import com.example.productionmanagement.identity.domain.利用者状態;
@@ -23,13 +24,28 @@ public class 利用者データソース implements 利用者リポジトリ {
 
     @Override
     public Optional<利用者> 利用者を探す(ログインID ログインID) {
-        return Optional.ofNullable(mapper.利用者を探す(ログインID.値()))
-                .map(行 -> new 利用者(
-                        new ログインID(行.ログインID()),
-                        行.利用者名(),
-                        new パスワードハッシュ(行.パスワードハッシュ()),
-                        利用者状態.valueOf(行.利用者状態()),
-                        役割を読む(ログインID)));
+        return Optional.ofNullable(mapper.利用者を探す(ログインID.値())).map(this::組み立てる);
+    }
+
+    @Override
+    public Optional<利用者> 押さえて探す(ログインID ログインID) {
+        return Optional.ofNullable(mapper.押さえて探す(ログインID.値())).map(this::組み立てる);
+    }
+
+    @Override
+    public void 失敗を残す(ログインID ログインID, ログインの失敗 失敗) {
+        mapper.失敗を残す(ログインID.値(), 失敗.回数(), 失敗.ロック日時());
+    }
+
+    private 利用者 組み立てる(利用者の行 行) {
+        ログインID ログインID = new ログインID(行.ログインID());
+        return new 利用者(
+                ログインID,
+                行.利用者名(),
+                new パスワードハッシュ(行.パスワードハッシュ()),
+                利用者状態.valueOf(行.利用者状態()),
+                役割を読む(ログインID),
+                new ログインの失敗(行.連続失敗回数(), 行.ロック日時()));
     }
 
     private 役割の集まり 役割を読む(ログインID ログインID) {

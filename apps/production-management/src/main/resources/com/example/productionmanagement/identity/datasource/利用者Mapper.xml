@@ -2,11 +2,32 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.example.productionmanagement.identity.datasource.利用者Mapper">
 
-  <select id="利用者を探す" resultType="com.example.productionmanagement.identity.datasource.利用者の行">
-    SELECT "ログインID", "利用者名", "パスワードハッシュ", CAST("利用者状態" AS VARCHAR) AS "利用者状態"
+  <sql id="利用者">
+    SELECT "ログインID", "利用者名", "パスワードハッシュ", CAST("利用者状態" AS VARCHAR) AS "利用者状態",
+           "連続失敗回数", "ロック日時"
     FROM "利用者マスタ"
     WHERE "ログインID" = #{loginId}
+  </sql>
+
+  <select id="利用者を探す" resultType="com.example.productionmanagement.identity.datasource.利用者の行">
+    <include refid="利用者"/>
   </select>
+
+  <!-- 監査ログは別の接続で、この行を外部キーで参照する。待たせないように、キーを変えない更新の強さで押さえる。 -->
+  <select id="押さえて探す" resultType="com.example.productionmanagement.identity.datasource.利用者の行">
+    <include refid="利用者"/>
+    FOR NO KEY UPDATE
+  </select>
+
+  <update id="失敗を残す">
+    UPDATE "利用者マスタ"
+    SET "連続失敗回数" = #{failures},
+        "ロック日時" = #{lockedAt,jdbcType=TIMESTAMP},
+        "更新日時" = CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo',
+        "更新者" = 'system',
+        "バージョン" = "バージョン" + 1
+    WHERE "ログインID" = #{loginId}
+  </update>
 
   <select id="役割を探す" resultType="string">
     SELECT CAST(r."役割" AS VARCHAR)
