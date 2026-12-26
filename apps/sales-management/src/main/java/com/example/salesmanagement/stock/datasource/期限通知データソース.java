@@ -25,6 +25,9 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class 期限通知データソース implements 期限通知リポジトリ {
 
+    /** 日次ジョブの空間の鍵：期限の確認。 */
+    public static final int 期限の確認の鍵 = 1;
+
     private final 期限通知Mapper mapper;
     private final 操作者の提供 操作者;
 
@@ -36,7 +39,7 @@ public class 期限通知データソース implements 期限通知リポジト�
     /** PostgreSQL の取引つきの advisory lock。取引が終わるか、タスクが落ちて接続が切れると、自動で手放される（H2 は常に取れる）。 */
     @Override
     public boolean 日次ジョブの排他を取る() {
-        return mapper.日次ジョブの排他を取る(排他の空間.日次ジョブ, 排他の空間.期限の確認の鍵);
+        return mapper.日次ジョブの排他を取る(排他の空間.日次ジョブ.値(), 期限の確認の鍵);
     }
 
     @Override

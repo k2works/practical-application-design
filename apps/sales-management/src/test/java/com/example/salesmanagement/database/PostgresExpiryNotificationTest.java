@@ -20,6 +20,7 @@ import com.example.salesmanagement.stock.application.入荷の入力;
 import com.example.salesmanagement.stock.application.入荷の記録;
 import com.example.salesmanagement.shared.排他の空間;
 import com.example.salesmanagement.stock.application.引当の依頼;
+import com.example.salesmanagement.stock.datasource.期限通知データソース;
 import com.example.salesmanagement.stock.application.引当の記録;
 import com.example.salesmanagement.stock.application.期限の確認;
 import com.example.salesmanagement.stock.domain.ロットの鍵;
@@ -267,7 +268,7 @@ class PostgresExpiryNotificationTest {
             Future<Boolean> 企画 = 実行.submit(() -> {
                 SecurityContextHolder.setContext(認証);
                 return 取引.execute(状態 -> {
-                    jdbc.queryForList("SELECT pg_advisory_xact_lock(?, ?)", 排他の空間.企画の操作, 排他の空間.期限の確認の鍵);
+                    jdbc.queryForList("SELECT pg_advisory_xact_lock(?, ?)", 排他の空間.企画の操作.値(), 期限通知データソース.期限の確認の鍵);
                     取った.countDown();
                     待つ(手放す);
                     return true;

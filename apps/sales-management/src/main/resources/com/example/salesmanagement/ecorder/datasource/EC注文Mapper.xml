@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.salesmanagement.ecorder.datasource.EC注文Mapper">
+
+  <resultMap id="EC注文の対応" type="com.example.salesmanagement.ecorder.datasource.EC注文の行">
+    <constructor>
+      <arg column="番号" javaType="java.lang.String"/>
+      <arg column="日時" javaType="java.time.LocalDateTime"/>
+      <arg column="配送先" javaType="java.lang.String"/>
+      <arg column="氏名" javaType="java.lang.String"/>
+      <arg column="メール" javaType="java.lang.String"/>
+      <arg column="電話" javaType="java.lang.String"/>
+      <arg column="案内の同意" javaType="java.lang.Boolean"/>
+      <arg column="状態" javaType="java.lang.String"/>
+    </constructor>
+  </resultMap>
+
+  <resultMap id="EC明細の対応" type="com.example.salesmanagement.ecorder.datasource.EC明細の行">
+    <constructor>
+      <arg column="EC商品コード" javaType="java.lang.String"/>
+      <arg column="数量" javaType="java.lang.Integer"/>
+      <arg column="金額" javaType="java.lang.Long"/>
+    </constructor>
+  </resultMap>
+
+  <!--
+    EC 注文番号への同時の操作を直列にする。追記だけの表には FOR UPDATE が使えないので、取引の間だけ持つ advisory lock を使う。
+    H2（開発用）は、1 つずつ動くので何もしない。
+  -->
+  <select id="押さえる" resultType="int">
+    SELECT 1 FROM (SELECT pg_advisory_xact_lock(#{空間}, hashtext(#{番号}))) AS locked
+  </select>
+
+  <select id="押さえる" databaseId="h2" resultType="int">
+    SELECT 1
+  </select>
+
+  <!-- 追記の文は、本番（PostgreSQL）が既定で、競合したら何もしない（0 行）。H2 は ON CONFLICT を解釈できないので、NOT EXISTS だけの文にする。 -->
+  <sql id="注文の追記の元">
+    INSERT INTO "EC注文データ" ("EC注文番号", "注文日時", "配送先", "作成者", "更新者")
+    SELECT #{番号}, #{日時}, #{配送先}, #{操作者}, #{操作者}
+    WHERE NOT EXISTS (SELECT 1 FROM "EC注文データ" o WHERE o."EC注文番号" = #{番号})
+  </sql>
+
+  <insert id="注文を追記する">
+    <include refid="注文の追記の元"/>
+    ON CONFLICT DO NOTHING
+  </insert>
+
+  <insert id="注文を追記する" databaseId="h2">
+    <include refid="注文の追記の元"/>
+  </insert>
+
+  <insert id="顧客を追記する">
+    INSERT INTO "EC顧客データ" ("EC注文ID", "氏名", "メール", "電話", "案内の同意", "作成者", "更新者")
+    SELECT o."ID", #{行.氏名}, #{行.メール}, #{行.電話}, #{行.案内の同意}, #{操作者}, #{操作者}
+    FROM "EC注文データ" o WHERE o."EC注文番号" = #{番号}
+  </insert>
+
+  <insert id="明細を追記する">
+    INSERT INTO "EC注文明細データ" ("EC注文ID", "行番号", "EC商品コード", "数量", "金額", "作成者", "更新者")
+    SELECT o."ID", #{行番号}, #{行.EC商品コード}, #{行.数量}, #{行.金額}, #{操作者}, #{操作者}
+    FROM "EC注文データ" o WHERE o."EC注文番号" = #{番号}
+  </insert>
+
+  <insert id="状態を追記する">
+    INSERT INTO "EC注文状態履歴データ" ("EC注文ID", "状態", "作成者", "更新者")
+    SELECT o."ID", #{状態}, #{操作者}, #{操作者}
+    FROM "EC注文データ" o WHERE o."EC注文番号" = #{番号}
+  </insert>
+
+  <select id="注文を探す" resultMap="EC注文の対応">
+    SELECT o."EC注文番号" AS 番号, o."注文日時" AS 日時, o."配送先" AS 配送先,
+           c."氏名" AS 氏名, c."メール" AS メール, c."電話" AS 電話, c."案内の同意" AS 案内の同意,
+           (SELECT s."状態" FROM "EC注文状態履歴データ" s WHERE s."EC注文ID" = o."ID" ORDER BY s."ID" DESC LIMIT 1) AS 状態
+    FROM "EC注文データ" o
+    JOIN "EC顧客データ" c ON c."EC注文ID" = o."ID"
+    WHERE o."EC注文番号" = #{番号}
+  </select>
+
+  <select id="明細を探す" resultMap="EC明細の対応">
+    SELECT d."EC商品コード" AS EC商品コード, d."数量" AS 数量, d."金額" AS 金額
+    FROM "EC注文明細データ" d
+    JOIN "EC注文データ" o ON o."ID" = d."EC注文ID"
+    WHERE o."EC注文番号" = #{番号}
+    ORDER BY d."行番号"
+  </select>
+</mapper>

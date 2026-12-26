@@ -86,6 +86,7 @@ class DatabasePermissionTest {
         Map<String, String> 期待 = new LinkedHashMap<>(案内の表);
         期待.putAll(その他の表の印());
         期待.putAll(構成と在庫の表の印());
+        期待.putAll(ECの表の印());
         assertThat(表ごとの印()).containsExactlyInAnyOrderEntriesOf(期待);
     }
 
@@ -145,6 +146,16 @@ class DatabasePermissionTest {
                 Map.entry("期限閾値マスタ", ""),
                 Map.entry("期限通知データ", "[append-only]"),
                 Map.entry("期限通知の既読データ", "[append-only]"));
+    }
+
+    /** EC 注文（IT27）の表の印。 */
+    private static Map<String, String> ECの表の印() {
+        return Map.ofEntries(
+                Map.entry("EC注文データ", "[append-only]"),
+                Map.entry("EC注文明細データ", "[append-only]"),
+                Map.entry("EC顧客データ", "[append-only]"),
+                Map.entry("EC注文状態履歴データ", "[append-only]"),
+                Map.entry("EC商品対応データ", "[append-only]"));
     }
 
     private Map<String, String> 表ごとの印() throws SQLException {

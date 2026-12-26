@@ -4,20 +4,24 @@ import org.jmolecules.ddd.annotation.ValueObject;
 
 /**
  * PostgreSQL の advisory lock の鍵の空間。advisory lock は DB 全体で共有する数値なので、用途ごとに空間（1 つ目の int）を分け、
- * 別の用途の鍵とぶつからないようにする。鍵（2 つ目の int）は、空間の中で決める。
+ * 別の用途の鍵とぶつからないようにする。鍵（2 つ目の int）は、空間の中で、用途が決める。
  */
 @ValueObject
-public final class 排他の空間 {
-
+public enum 排他の空間 {
     /** 商品企画の操作。鍵は、企画番号の hash。 */
-    public static final int 企画の操作 = 1;
-
+    企画の操作(1),
     /** 日次ジョブ。鍵は、ジョブごとの固定の値。 */
-    public static final int 日次ジョブ = 2;
+    日次ジョブ(2),
+    /** EC 注文の操作。鍵は、EC 注文番号の hash。 */
+    EC注文(3);
 
-    /** 日次ジョブの鍵：期限の確認。 */
-    public static final int 期限の確認の鍵 = 1;
+    private final int 空間番号;
 
-    private 排他の空間() {
+    排他の空間(int 空間番号) {
+        this.空間番号 = 空間番号;
+    }
+
+    public int 値() {
+        return 空間番号;
     }
 }

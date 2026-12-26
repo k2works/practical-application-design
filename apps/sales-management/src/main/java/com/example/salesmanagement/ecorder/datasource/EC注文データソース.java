@@ -1,0 +1,70 @@
+package com.example.salesmanagement.ecorder.datasource;
+
+import com.example.salesmanagement.ecorder.domain.EC商品コード;
+import com.example.salesmanagement.ecorder.domain.EC注文;
+import com.example.salesmanagement.ecorder.domain.EC注文の状態;
+import com.example.salesmanagement.ecorder.domain.EC注文の内容;
+import com.example.salesmanagement.ecorder.domain.EC注文リポジトリ;
+import com.example.salesmanagement.ecorder.domain.EC注文明細;
+import com.example.salesmanagement.ecorder.domain.EC注文番号;
+import com.example.salesmanagement.ecorder.domain.EC顧客;
+import com.example.salesmanagement.shared.排他の空間;
+import com.example.salesmanagement.shared.操作者の提供;
+import com.example.salesmanagement.shared.金額;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.IntStream;
+import org.springframework.stereotype.Repository;
+
+/** EC 注文のデータソース。追記だけを行い、状態は履歴の最後の行から導く。 */
+@Repository
+public class EC注文データソース implements EC注文リポジトリ {
+
+    private final EC注文Mapper mapper;
+    private final 操作者の提供 操作者;
+
+    public EC注文データソース(EC注文Mapper mapper, 操作者の提供 操作者) {
+        this.mapper = mapper;
+        this.操作者 = 操作者;
+    }
+
+    @Override
+    public void 押さえる(EC注文番号 番号) {
+        mapper.押さえる(排他の空間.EC注文.値(), 番号.値());
+    }
+
+    @Override
+    public boolean 取り込む(EC注文 注文) {
+        String 番号 = 注文.番号().値();
+        EC注文の内容 内容 = 注文.内容();
+        if (mapper.注文を追記する(番号, 内容.注文日時(), 内容.配送先(), 操作者.ログインID()) == 0) {
+            return false;
+        }
+        EC顧客 顧客 = 内容.顧客();
+        mapper.顧客を追記する(番号, new EC注文の行(番号, 内容.注文日時(), 内容.配送先(), 顧客.氏名(), 顧客.メール(),
+                顧客.電話番号().map(電話 -> 電話.値()).orElse(null), 顧客.案内の同意(), 注文.状態().name()), 操作者.ログインID());
+        List<EC注文明細> 明細 = 内容.明細().明細().toList();
+        IntStream.range(0, 明細.size()).forEach(i -> mapper.明細を追記する(番号, i + 1,
+                new EC明細の行(明細.get(i).商品().値(), 明細.get(i).数量(), 明細.get(i).金額().円()), 操作者.ログインID()));
+        mapper.状態を追記する(番号, 注文.状態().name(), 操作者.ログインID());
+        return true;
+    }
+
+    @Override
+    public Optional<EC注文> 探す(EC注文番号 番号) {
+        return mapper.注文を探す(番号.値()).stream().findFirst().map(行 -> 注文にする(番号, 行));
+    }
+
+    @Override
+    public void 状態を記録する(EC注文番号 番号, EC注文の状態 状態) {
+        mapper.状態を追記する(番号.値(), 状態.name(), 操作者.ログインID());
+    }
+
+    private EC注文 注文にする(EC注文番号 番号, EC注文の行 行) {
+        List<EC注文明細> 明細 = mapper.明細を探す(番号.値()).stream()
+                .map(明細の行 -> new EC注文明細(new EC商品コード(明細の行.EC商品コード()), 明細の行.数量(), new 金額(明細の行.金額())))
+                .toList();
+        EC顧客 顧客 = EC顧客.作る(行.氏名(), 行.メール(), 行.電話(), 行.案内の同意());
+        return new EC注文(番号, EC注文の内容.作る(行.日時(), 行.配送先(), 顧客, 明細), EC注文の状態.valueOf(行.状態()));
+    }
+}
