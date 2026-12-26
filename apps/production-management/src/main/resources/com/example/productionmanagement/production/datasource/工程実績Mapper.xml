@@ -53,4 +53,12 @@
       <foreach collection="番号" item="値" open="(" separator="," close=")">#{値}</foreach>
     ORDER BY "ID"
   </select>
+
+  <select id="出来高" resultType="com.example.productionmanagement.production.datasource.出来高の行">
+    SELECT "作業指示番号", CAST(MIN("加工数") AS INTEGER) AS "できた数"
+    FROM "工程実績データ"
+    WHERE "実績区分" = '完了' AND "作業指示番号" IN
+      <foreach collection="番号" item="値" open="(" separator="," close=")">#{値}</foreach>
+    GROUP BY "作業指示番号"
+  </select>
 </mapper>

@@ -40,8 +40,8 @@ public class 生産計画画面 {
     private final ロットの予定の登録 予定の登録;
     private final 計画の確定 確定;
 
-    public 生産計画画面(
-            生産計画の照会 照会, 予定の選択肢の照会 選択肢の照会, ロットの予定の登録 予定の登録, 計画の確定 確定) {
+    public 生産計画画面(生産計画の照会 照会, 予定の選択肢の照会 選択肢の照会, ロットの予定の登録 予定の登録,
+            計画の確定 確定) {
         this.照会 = 照会;
         this.選択肢の照会 = 選択肢の照会;
         this.予定の登録 = 予定の登録;
@@ -126,6 +126,11 @@ public class 生産計画画面 {
                 .addObject("lots", 週のロット)
                 .addObject("unscheduled", 予定のないロット)
                 .addObject("warnings", 週のロット.stream().filter(ロットの予定の表示::late).toList())
+                .addObject("partials", 照会.一部完了のロット().値().stream()
+                        .map(ロット -> new 一部完了の表示(ロット.番号().値(),
+                                選択肢.製品().選ぶ(ロット.製品コード()).内容().名称().値(), ロット.数量(),
+                                String.valueOf(ロット.バージョン())))
+                        .toList())
                 .addObject("versions", 照会.版(週).値().stream().map(版の表示::作る).toList());
     }
 

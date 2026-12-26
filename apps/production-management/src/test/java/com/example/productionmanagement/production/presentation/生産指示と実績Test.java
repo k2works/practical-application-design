@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 import static org.hamcrest.Matchers.allOf;
 import static org.hamcrest.Matchers.containsString;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -451,6 +452,21 @@ class 生産指示と実績Test {
 
         assertThat(画面(指示の画面 + 初日)).contains("一部完了（残り 10 個）");
         assertThat(画面(実績の画面(2))).contains("<dd>90 個</dd>");
+
+        var 生産管理課 = user("planner").roles("生産管理課");
+        assertThat(mvc.perform(get("/production-plans/" + 初日).with(生産管理課)).andReturn().getResponse()
+                .getContentAsString()).contains("一部完了のロット", ロット + " の残りを取り消す");
+        String 版 = jdbcTemplate.queryForObject("""
+                SELECT CAST("バージョン" AS VARCHAR) FROM "作業指示データ" WHERE "作業指示番号" = ?""", String.class, ロット);
+
+        mvc.perform(post("/production-lots/{番号}/remainder-cancel", ロット).with(csrf()).with(生産管理課)
+                .param("week", 初日.toString()).param("version", 版))
+                .andExpect(flash().attribute("message", ロット + " の残りを取り消しました。"));
+
+        assertThat(jdbcTemplate.queryForObject("""
+                SELECT CAST(CAST("作業指示数" AS INTEGER) AS VARCHAR) FROM "作業指示データ" WHERE "作業指示番号" = ?""",
+                String.class, ロット)).isEqualTo("90");
+        assertThat(画面(指示の画面 + 初日)).doesNotContain("一部完了（残り");
     }
 
     private ResultActions 着手する(String 要求) throws Exception {

@@ -20,5 +20,7 @@ public interface 工程実績Mapper {
 
     List<実績の行> 完了の実績(@Param("番号") List<String> 番号);
 
+    List<出来高の行> 出来高(@Param("番号") List<String> 番号);
+
     List<着手の行> 着手の実績(@Param("番号") List<String> 番号);
 }

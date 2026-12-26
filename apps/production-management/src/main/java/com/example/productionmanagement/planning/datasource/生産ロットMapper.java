@@ -57,5 +57,9 @@ public interface 生産ロットMapper {
 
     void バージョンを進める(@Param("番号") ロット番号 番号, @Param("操作者") String 操作者);
 
+    void 数量を更新する(@Param("ロット") 生産ロット ロット, @Param("操作者") String 操作者);
+
+    void 対応を消す(@Param("番号") ロット番号 番号);
+
     void 状態を保存する(@Param("ロット") 生産ロット ロット, @Param("操作者") String 操作者);
 }

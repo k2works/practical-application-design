@@ -161,6 +161,17 @@
     WHERE "作業指示番号" = #{番号.値}
   </update>
 
+  <update id="数量を更新する">
+    UPDATE "作業指示データ"
+    SET "作業指示数" = #{ロット.数量}, "バージョン" = "バージョン" + 1,
+        "更新日時" = CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo', "更新者" = #{操作者}
+    WHERE "作業指示番号" = #{ロット.番号.値}
+  </update>
+
+  <delete id="対応を消す">
+    DELETE FROM "作業指示受注対応データ" WHERE "作業指示番号" = #{番号.値}
+  </delete>
+
   <update id="状態を保存する">
     UPDATE "作業指示データ"
     SET "ステータス" = CAST(#{ロット.状態} AS "作業指示ステータス"), "バージョン" = "バージョン" + 1,

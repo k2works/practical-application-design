@@ -212,7 +212,7 @@ class 生産計画Test {
                 "1 " + ロット + " 100 " + 月曜.plusDays(6) + " " + 目印 + "-ASM 1 admin");
         String 本文 = mvc.perform(get(画面).flashAttrs(結果.getFlashMap())).andReturn().getResponse().getContentAsString();
         assertThat(本文).contains("第 1 版を確定しました", "第 1 版</a></td>", "<td>admin</td>");
-        assertThat(欄を切り出す(本文, ロット)).contains("指示済").doesNotContain("<input", "<select");
+        assertThat(欄を切り出す(本文, ロット)).contains("指示済", "を取り消す").doesNotContain("name=\"date\"", "<select");
         予定する(ロット, 3, 0, 1, 2).andExpect(status().isUnprocessableContent()).andExpect(content().string(
                 containsString("確定した計画に載ったロットの予定は、変えられません")));
     }

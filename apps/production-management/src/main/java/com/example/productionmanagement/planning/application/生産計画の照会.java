@@ -1,5 +1,8 @@
 package com.example.productionmanagement.planning.application;
 
+import com.example.productionmanagement.planning.domain.生産ロット;
+import com.example.productionmanagement.planning.domain.出来高一覧;
+import com.example.productionmanagement.planning.domain.出来高の照会;
 import java.util.Optional;
 import com.example.productionmanagement.planning.domain.計画行;
 import com.example.productionmanagement.planning.domain.ロット一覧;
@@ -20,11 +23,14 @@ public class 生産計画の照会 {
     private final 生産ロットリポジトリ ロットの保管庫;
     private final 生産計画リポジトリ 計画の保管庫;
     private final Clock 時計;
+    private final 出来高の照会 出来高;
 
-    public 生産計画の照会(生産ロットリポジトリ ロットの保管庫, 生産計画リポジトリ 計画の保管庫, Clock 時計) {
+    public 生産計画の照会(
+            生産ロットリポジトリ ロットの保管庫, 生産計画リポジトリ 計画の保管庫, Clock 時計, 出来高の照会 出来高) {
         this.ロットの保管庫 = ロットの保管庫;
         this.計画の保管庫 = 計画の保管庫;
         this.時計 = 時計;
+        this.出来高 = 出来高;
     }
 
     public 対象週 今週() {
@@ -55,6 +61,14 @@ public class 生産計画の照会 {
                         .distinct()
                         .map(ロット番号 -> ロットの保管庫.読む(ロット番号).orElseThrow())
                         .toList())));
+    }
+
+    /** 予定に届かずに終わった工程のある、作りかけのロット。週を問わない。 */
+    @Transactional(readOnly = true)
+    public ロット一覧 一部完了のロット() {
+        ロット一覧 未完成 = ロットの保管庫.未完成のロット();
+        出来高一覧 一覧 = 出来高.出来高(未完成.値().stream().map(生産ロット::番号).toList());
+        return new ロット一覧(未完成.値().stream().filter(ロット -> 一覧.残数(ロット) > 0).toList());
     }
 
     @Transactional(readOnly = true)

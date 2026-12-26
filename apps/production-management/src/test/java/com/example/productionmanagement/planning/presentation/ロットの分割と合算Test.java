@@ -5,6 +5,7 @@ import static org.hamcrest.Matchers.containsString;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -145,6 +146,29 @@ class ロットの分割と合算Test {
                 .andExpect(status().isUnprocessableContent()).andExpect(content().string(containsString(理由)));
 
         assertThat(ロット()).isEmpty();
+    }
+
+    @Test
+    void 作り始めていないロットを取り消すと_受注の不足に戻り_二度は取り消せない() throws Exception {
+        作る("", Map.of(2, "60"));
+        String 番号 = jdbcTemplate.queryForObject("""
+                SELECT "作業指示番号" FROM "作業指示データ" WHERE "品目コード" = ? AND "ステータス" = '計画'""", String.class, 目印);
+        assertThat(状態(2)).isEqualTo("計画済");
+
+        取り消す(番号, "cancel", 9).andExpect(flash().attribute("error", containsString("他の人が先に更新しました")));
+        取り消す(番号, "remainder-cancel", 1)
+                .andExpect(flash().attribute("error", "このロットには、取り消せる残りがありません"));
+        取り消す(番号, "cancel", 1).andExpect(flash().attribute("message", 番号 + " を取り消しました。"));
+
+        assertThat(状態(2)).isEqualTo("受注済");
+        assertThat(ロット()).containsExactly("60 2:60");
+        assertThat(計画の画面()).doesNotContain(番号);
+        取り消す(番号, "cancel", 2).andExpect(flash().attribute("error", "作り始めたロットは、取り消せません"));
+    }
+
+    private ResultActions 取り消す(String 番号, String 操作, int 版) throws Exception {
+        return mvc.perform(post("/production-lots/{番号}/" + 操作, 番号).with(csrf())
+                .param("week", "2039-01-03").param("version", String.valueOf(版)));
     }
 
     @Test

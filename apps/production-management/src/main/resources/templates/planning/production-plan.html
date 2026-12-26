@@ -23,6 +23,19 @@
     <p th:if="${message}" role="status" th:text="${message}"></p>
     <p th:if="${error}" role="alert" th:text="${error}"></p>
 
+    <section th:unless="${#lists.isEmpty(partials)}" aria-labelledby="partials">
+      <h2 id="partials">一部完了のロット</h2>
+      <p>予定に届かなかったロットです。残りを取り消すと、足りない分は受注の不足に戻ります。</p>
+      <div th:each="partial : ${partials}">
+        <p th:text="|${partial.number} ${partial.product} ${partial.quantity} 個の予定|"></p>
+        <form th:action="@{/production-lots/{number}/remainder-cancel(number=${partial.number})}" method="post">
+          <input type="hidden" name="week" th:value="${week}">
+          <input type="hidden" name="version" th:value="${partial.version}">
+          <button type="submit" class="sub" th:attr="aria-label=|${partial.number} の残りを取り消す|">残りを取り消す</button>
+        </form>
+      </div>
+    </section>
+
     <h2 id="versions">確定した版</h2>
     <p th:if="${#lists.isEmpty(versions)}">この週の計画は、まだ確定していません。</p>
     <table th:unless="${#lists.isEmpty(versions)}" aria-labelledby="versions">
@@ -73,6 +86,11 @@
       <p th:text="|${lot.product} ${lot.quantity} 個（${lot.breakdown}）、${status}|"></p>
       <p th:if="${!lot.shipBy.isEmpty()}" th:text="|出荷日 ${lot.shipBy}（納期から逆算）|"></p>
       <p th:if="${lot.late}" class="warning">⚠ 納期超過の予定です。予定を直すか、営業に納期の調整を依頼してください（保存はできます）。</p>
+      <form th:if="${lot.cancelable}" th:action="@{/production-lots/{number}/cancel(number=${lot.number})}" method="post">
+        <input type="hidden" name="week" th:value="${week}">
+        <input type="hidden" name="version" th:value="${lot.version}">
+        <button type="submit" class="sub" th:attr="aria-label=|${lot.number} を取り消す|">このロットを取り消す</button>
+      </form>
       <form th:if="${lot.editable}" th:action="@{/production-lots/{number}/schedule(number=${lot.number})}" method="post">
         <input type="hidden" name="week" th:value="${week}">
         <input type="hidden" name="version" th:value="${lot.version}">

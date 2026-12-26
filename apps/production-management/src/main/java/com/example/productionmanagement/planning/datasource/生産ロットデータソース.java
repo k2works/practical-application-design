@@ -98,6 +98,20 @@ public class 生産ロットデータソース implements 生産ロットリポ�
     }
 
     @Override
+    public void 取り消しを保存する(生産ロット ロット) {
+        ロット.工程().値().forEach(工程 -> mapper.段取順を空ける(ロット.番号(), 工程.工順()));
+        状態を保存する(ロット);
+    }
+
+    @Override
+    public void 数量を保存する(生産ロット ロット) {
+        String 更新者 = 操作者.ログインID();
+        mapper.数量を更新する(ロット, 更新者);
+        mapper.対応を消す(ロット.番号());
+        ロット.対応().値().forEach(対応 -> mapper.対応を登録する(ロット.番号(), 対応, 更新者));
+    }
+
+    @Override
     public 計画中の数一覧 受注明細ごとの計画中の数() {
         return new 計画中の数一覧(mapper.未完成ロットの対応().stream()
                 .collect(Collectors.toMap(対応の行::番号, 対応の行::対応数量, Integer::sum)));
