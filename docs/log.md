@@ -1,6 +1,8 @@
 # Docs Update Log
 
 ## 2026-12-26
+* **Update**: [bolt_108-2_plan](/development/bolt_108-2_plan.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [heroku_demo_setup](/operation/heroku_demo_setup.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [bolt_107-4_plan](/development/bolt_107-4_plan.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [non_functional](/design/non_functional.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [20-顧客統合](/manual/20-顧客統合.md) を更新（claude-code/claude-sonnet-5-5）
