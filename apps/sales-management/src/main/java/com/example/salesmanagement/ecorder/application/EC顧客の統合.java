@@ -9,7 +9,7 @@ import com.example.salesmanagement.ecorder.domain.名寄せリポジトリ;
 import com.example.salesmanagement.shared.業務ルール違反;
 import com.example.salesmanagement.shared.監査の記録;
 import com.example.salesmanagement.shared.監査操作;
-import com.example.salesmanagement.shared.顧客の新規登録の窓口;
+import com.example.salesmanagement.shared.顧客の窓口;
 import com.example.salesmanagement.shared.記録の対象;
 import com.example.salesmanagement.shared.顧客番号;
 import org.springframework.stereotype.Service;
@@ -27,10 +27,10 @@ public class EC顧客の統合 {
 
     private final EC注文リポジトリ 注文一覧;
     private final 名寄せリポジトリ 名寄せ;
-    private final 顧客の新規登録の窓口 顧客登録;
+    private final 顧客の窓口 顧客登録;
     private final 監査の記録 監査;
 
-    public EC顧客の統合(EC注文リポジトリ 注文一覧, 名寄せリポジトリ 名寄せ, 顧客の新規登録の窓口 顧客登録, 監査の記録 監査) {
+    public EC顧客の統合(EC注文リポジトリ 注文一覧, 名寄せリポジトリ 名寄せ, 顧客の窓口 顧客登録, 監査の記録 監査) {
         this.注文一覧 = 注文一覧;
         this.名寄せ = 名寄せ;
         this.顧客登録 = 顧客登録;

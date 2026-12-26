@@ -54,13 +54,15 @@ class メニューTest {
                 "/stock/stocktakes/new", "/stock/inventory", "/stock/expiry-alerts", "/stock/expiry-thresholds",
                 "/product-plans", "/prototypes", "/sales-responses", "/ec-orders", "/ec-product-mappings",
                 "/sales-dashboard");
-        List<String> 管理者 = Stream.of(店舗, 経営, List.of("/users", "/audit-logs")).flatMap(List::stream).toList();
+        List<String> 管理者の業務 = Stream.concat(Stream.concat(経営.stream().filter(画面 -> !"/sales-dashboard".equals(画面)),
+                Stream.of("/ec-customers")), Stream.of("/sales-dashboard")).toList();
+        List<String> 管理者 = Stream.of(店舗, 管理者の業務, List.of("/users", "/audit-logs")).flatMap(List::stream).toList();
         return Stream.of(
                 Arguments.of("menu-staff", 店舗),
                 Arguments.of("menu-factory",
                         List.of("/stock/arrivals/new", "/stock/allocations/new", "/stock/productions/new",
                         "/stock/stocktakes/new", "/stock/inventory", "/stock/expiry-alerts", "/prototypes")),
-                Arguments.of("menu-ec", List.of("/ec-orders", "/ec-product-mappings")),
+                Arguments.of("menu-ec", List.of("/ec-orders", "/ec-product-mappings", "/ec-customers")),
                 Arguments.of("menu-management", 経営),
                 Arguments.of("menu-admin", 管理者));
     }

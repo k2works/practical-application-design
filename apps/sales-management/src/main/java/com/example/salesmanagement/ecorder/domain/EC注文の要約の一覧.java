@@ -16,6 +16,11 @@ public record EC注文の要約の一覧(List<EC注文の要約> 並び) {
         return 並び.stream();
     }
 
+    /** その状態の注文だけを、元の並びのまま残す。 */
+    public EC注文の要約の一覧 絞る(EC注文の状態 状態) {
+        return new EC注文の要約の一覧(並び.stream().filter(要約 -> 要約.状態() == 状態).toList());
+    }
+
     public boolean 空か() {
         return 並び.isEmpty();
     }

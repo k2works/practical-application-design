@@ -1,0 +1,173 @@
+package com.example.salesmanagement.ecorder.presentation;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.example.salesmanagement.customer.application.顧客の登録;
+import com.example.salesmanagement.customer.domain.電話番号;
+import com.example.salesmanagement.customer.domain.顧客名;
+import com.example.salesmanagement.customer.domain.顧客識別;
+import com.example.salesmanagement.ecorder.application.EC商品対応の登録;
+import com.example.salesmanagement.ecorder.application.EC注文の取込;
+import com.example.salesmanagement.ecorder.domain.EC商品コード;
+import com.example.salesmanagement.ecorder.domain.EC注文の状態;
+import com.example.salesmanagement.ecorder.domain.EC注文の内容;
+import com.example.salesmanagement.ecorder.domain.EC注文リポジトリ;
+import com.example.salesmanagement.ecorder.domain.EC注文明細;
+import com.example.salesmanagement.ecorder.domain.EC注文番号;
+import com.example.salesmanagement.ecorder.domain.EC顧客;
+import com.example.salesmanagement.shared.商品コード;
+import com.example.salesmanagement.shared.顧客番号;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
+import org.hamcrest.Matchers;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+
+/** S-24 顧客統合（US-37）。候補を見て、統合・新規登録・解除する。個人情報は伏せて見せ、見たことを監査に残す。 */
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("dev")
+@WithMockUser("senmu")
+class EC顧客統合画面Test {
+
+    private static final String 氏名 = "画面テスト 花子";
+    private static final String メール = "ec-screen@example.com";
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private EC注文の取込 取込;
+
+    @Autowired
+    private EC商品対応の登録 対応の登録;
+
+    @Autowired
+    private EC注文リポジトリ 注文;
+
+    @Autowired
+    private 顧客の登録 顧客登録;
+
+    @Autowired
+    private JdbcTemplate jdbc;
+
+    private static String 新しい電話() {
+        return "090" + String.format("%08d", ThreadLocalRandom.current().nextInt(100_000_000));
+    }
+
+    private EC注文番号 取込済の注文(String 電話) {
+        String 商品 = "SKU-" + UUID.randomUUID();
+        対応の登録.登録する(new EC商品コード(商品), new 商品コード("PD000001"));
+        EC注文番号 番号 = new EC注文番号("EC-" + UUID.randomUUID());
+        取込.取り込む(番号, EC注文の内容.作る(LocalDateTime.parse("2030-04-01T09:00:00"), "東京都千代田区1-1",
+                EC顧客.作る(氏名, メール, 電話, true), List.of(EC注文明細.作る(商品, 1, 500))));
+        return 番号;
+    }
+
+    private 顧客番号 顧客を登録する(String 電話) {
+        return 顧客登録.登録する(new 顧客名("既存 太郎"), new 顧客識別(new 電話番号(電話), null)).顧客番号();
+    }
+
+    private EC注文の状態 状態(EC注文番号 番号) {
+        return 注文.探す(番号).orElseThrow().状態();
+    }
+
+    @Test
+    void 一覧に_統合待ちの注文が出る() throws Exception {
+        EC注文番号 番号 = 取込済の注文(新しい電話());
+
+        mockMvc.perform(get("/ec-customers"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString(番号.値())))
+                .andExpect(content().string(Matchers.not(Matchers.containsString(氏名))));
+    }
+
+    @Test
+    void 詳細に_候補が伏せた表示で出て_メールと電話の全桁は出ない_見たことが監査に残る() throws Exception {
+        String 電話 = 新しい電話();
+        顧客番号 既存 = 顧客を登録する(電話);
+        EC注文番号 番号 = 取込済の注文(電話);
+
+        mockMvc.perform(get("/ec-customers/" + 番号.値()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString(既存.値())))
+                .andExpect(content().string(Matchers.containsString("既存 太郎")))
+                .andExpect(content().string(Matchers.containsString(氏名)))
+                .andExpect(content().string(Matchers.containsString("-****-")))
+                .andExpect(content().string(Matchers.not(Matchers.containsString(電話))))
+                .andExpect(content().string(Matchers.not(Matchers.containsString(メール))));
+
+        assertThat(jdbc.queryForObject(
+                "SELECT COUNT(*) FROM \"監査ログデータ\" WHERE \"テーブル名\" = 'EC顧客データ' AND \"レコードID\" = ?"
+                        + " AND \"操作\" = '閲覧'", Integer.class, 番号.値())).isEqualTo(1);
+    }
+
+    @Test
+    void 候補の顧客に統合すると_顧客確定になり_解除で取込済に戻る() throws Exception {
+        String 電話 = 新しい電話();
+        顧客番号 既存 = 顧客を登録する(電話);
+        EC注文番号 番号 = 取込済の注文(電話);
+
+        mockMvc.perform(post("/ec-customers/" + 番号.値() + "/match").with(csrf()).param("customer", 既存.値()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/ec-customers/" + 番号.値() + "?done=matched"));
+        assertThat(状態(番号)).isEqualTo(EC注文の状態.顧客確定);
+        mockMvc.perform(get("/ec-customers/" + 番号.値()).param("done", "matched"))
+                .andExpect(content().string(Matchers.containsString("統合しました")))
+                .andExpect(content().string(Matchers.containsString("統合を解除する")));
+
+        mockMvc.perform(post("/ec-customers/" + 番号.値() + "/unmatch").with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/ec-customers/" + 番号.値() + "?done=unmatched"));
+        assertThat(状態(番号)).isEqualTo(EC注文の状態.取込済);
+    }
+
+    @Test
+    void 候補が無いときは_新規の顧客として登録できる() throws Exception {
+        EC注文番号 番号 = 取込済の注文(新しい電話());
+
+        mockMvc.perform(post("/ec-customers/" + 番号.値() + "/new").with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/ec-customers/" + 番号.値() + "?done=created"));
+
+        assertThat(状態(番号)).isEqualTo(EC注文の状態.顧客確定);
+    }
+
+    @Test
+    void 存在しない顧客番号で統合すると_誤りを出して_状態は変わらない() throws Exception {
+        EC注文番号 番号 = 取込済の注文(新しい電話());
+
+        mockMvc.perform(post("/ec-customers/" + 番号.値() + "/match").with(csrf()).param("customer", "CST999999"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("顧客が見つかりません")));
+
+        assertThat(状態(番号)).isEqualTo(EC注文の状態.取込済);
+    }
+
+    @Test
+    void 同じ電話の顧客がいるのに_新規で登録しようとすると_誤りを出す() throws Exception {
+        String 電話 = 新しい電話();
+        顧客を登録する(電話);
+        EC注文番号 番号 = 取込済の注文(電話);
+
+        mockMvc.perform(post("/ec-customers/" + 番号.値() + "/new").with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("同じ電話番号")));
+
+        assertThat(状態(番号)).isEqualTo(EC注文の状態.取込済);
+    }
+}
