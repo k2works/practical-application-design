@@ -306,6 +306,7 @@
             <child column="取引先コード" foreignKey="FK_受注_取引先" implied="false" onDeleteCascade="false" schema="public" table="受注データ"/>
             <child column="取引先コード" foreignKey="FK_納品先_取引先" implied="false" onDeleteCascade="false" schema="public" table="納品先マスタ"/>
             <child column="取引先コード" foreignKey="FK_顧客_取引先" implied="false" onDeleteCascade="false" schema="public" table="顧客マスタ"/>
+            <child column="取引先コード" foreignKey="FK_顧客別製品コード_取引先" implied="false" onDeleteCascade="false" schema="public" table="顧客別製品コード"/>
          </column>
          <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="取引先名" nullable="false" remarks="名称" size="100" type="varchar" typeCode="12"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="取引先カナ" nullable="true" remarks="名称の読み" size="100" type="varchar" typeCode="12"/>
@@ -399,8 +400,8 @@
          </column>
          <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="受注行番号" nullable="false" remarks="受注の中で 1 から数える" size="10" type="int4" typeCode="4"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="取引先コード" nullable="false" remarks="受注と同じ顧客" size="20" type="varchar" typeCode="12">
-            <parent column="取引先コード" foreignKey="FK_受注明細_受注" implied="false" onDeleteCascade="false" schema="public" table="受注データ"/>
             <parent column="取引先コード" foreignKey="FK_受注明細_納品先" implied="false" onDeleteCascade="false" schema="public" table="納品先マスタ"/>
+            <parent column="取引先コード" foreignKey="FK_受注明細_受注" implied="false" onDeleteCascade="false" schema="public" table="受注データ"/>
          </column>
          <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="品目コード" nullable="false" remarks="製品" size="20" type="varchar" typeCode="12">
             <parent column="品目コード" foreignKey="FK_受注明細_品目" implied="false" onDeleteCascade="false" schema="public" table="品目マスタ"/>
@@ -442,6 +443,7 @@
             <child column="品目コード" foreignKey="FK_在庫_品目" implied="false" onDeleteCascade="false" schema="public" table="在庫情報"/>
             <child column="品目コード" foreignKey="FK_工程検査_品目" implied="false" onDeleteCascade="false" schema="public" table="工程検査データ"/>
             <child column="品目コード" foreignKey="FK_工程表_品目" implied="false" onDeleteCascade="false" schema="public" table="工程表"/>
+            <child column="品目コード" foreignKey="FK_顧客別製品コード_品目" implied="false" onDeleteCascade="false" schema="public" table="顧客別製品コード"/>
          </column>
          <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="品名" nullable="false" remarks="製品名" size="100" type="varchar" typeCode="12"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="品名カナ" nullable="true" remarks="製品名の読み" size="100" type="varchar" typeCode="12"/>
@@ -1042,8 +1044,8 @@
       </table>
       <table name="顧客マスタ" remarks="顧客の発注条件。取引先と 1 対 1" schema="public" type="TABLE">
          <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="取引先コード" nullable="false" remarks="取引先" size="20" type="varchar" typeCode="12">
-            <parent column="取引先コード" foreignKey="FK_顧客_取引先" implied="false" onDeleteCascade="false" schema="public" table="取引先マスタ"/>
             <parent column="取引先コード" foreignKey="FK_顧客_既定納品先" implied="false" onDeleteCascade="false" schema="public" table="納品先マスタ"/>
+            <parent column="取引先コード" foreignKey="FK_顧客_取引先" implied="false" onDeleteCascade="false" schema="public" table="取引先マスタ"/>
          </column>
          <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="顧客区分" nullable="false" remarks="卸売企業か X 社 PB" size="2147483647" type="顧客区分" typeCode="12"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="発注方式" nullable="false" remarks="月次依頼か週次発注" size="2147483647" type="発注方式" typeCode="12"/>
@@ -1062,6 +1064,29 @@
          </index>
          <checkConstraint constraint="((&quot;納期条件区分&quot; = '発注日起算'::&quot;納期条件区分&quot;) = (&quot;納期日数&quot; IS NOT NULL))" name="CK_顧客_納期日数"/>
          <checkConstraint constraint="(&quot;納期日数&quot; &gt;= 0)" name="CK_顧客_納期日数の範囲"/>
+      </table>
+      <table name="顧客別製品コード" remarks="顧客側の製品コードと、自社の製品の対応" schema="public" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="取引先コード" nullable="false" remarks="顧客" size="20" type="varchar" typeCode="12">
+            <parent column="取引先コード" foreignKey="FK_顧客別製品コード_取引先" implied="false" onDeleteCascade="false" schema="public" table="取引先マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="顧客側製品コード" nullable="false" remarks="顧客が付けている製品コード" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="品目コード" nullable="false" remarks="対応する自社の製品" size="20" type="varchar" typeCode="12">
+            <parent column="品目コード" foreignKey="FK_顧客別製品コード_品目" implied="false" onDeleteCascade="false" schema="public" table="品目マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo'::text)" digits="6" id="3" name="作成日時" nullable="false" remarks="作成日時（日本時間）" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo'::text)" digits="6" id="5" name="更新日時" nullable="false" remarks="最終更新日時（日本時間）" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <primaryKey column="取引先コード" sequenceNumberInPK="1"/>
+         <primaryKey column="顧客側製品コード" sequenceNumberInPK="2"/>
+         <index name="PK_顧客別製品コード" unique="true">
+            <column ascending="true" name="取引先コード"/>
+            <column ascending="true" name="顧客側製品コード"/>
+         </index>
+         <index name="IDX_顧客別製品コード_品目コード" unique="false">
+            <column ascending="true" name="品目コード"/>
+         </index>
+         <checkConstraint constraint="(btrim((&quot;顧客側製品コード&quot;)::text) &lt;&gt; ''::text)" name="CK_顧客別製品コード_顧客側製品コード"/>
       </table>
    </tables>
    <routines>

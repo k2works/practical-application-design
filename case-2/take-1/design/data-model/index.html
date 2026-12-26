@@ -1880,6 +1880,41 @@
   
   
     <li class="md-nav__item">
+      <a href="../../development/bolt_4_plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bolt 4 ステップ計画
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../development/bolt_19-1_plan/" class="md-nav__link">
         
   
@@ -5932,7 +5967,7 @@
 </tr>
 <tr>
 <td style="text-align: left;">顧客マスタ</td>
-<td style="text-align: left;">第 4 部にない表。取引先と 1 対 1（<code>取引先コード</code> が主キーかつ外部キー）。<code>納期条件区分</code> が「発注日起算」のとき <code>納期日数</code> は必須、「納品指定日」のとき NULL（<code>CHECK ((納期条件区分 = '発注日起算') = (納期日数 IS NOT NULL))</code>）。X 社は 7（暦日。営業日換算は未決事項 12）。<code>既定納品先番号</code> は NULL 可で、<code>(取引先コード, 既定納品先番号)</code> が納品先マスタへの複合外部キー（登録の順序は、取引先 → 顧客 → 納品先 → 既定の設定）。発注方式と顧客区分の組合せ（X 社は週次発注）はドメインで守る</td>
+<td style="text-align: left;">第 4 部にない表。取引先と 1 対 1（<code>取引先コード</code> が主キーかつ外部キー）。<code>納期条件区分</code> が「発注日起算」のとき <code>納期日数</code> は必須、「納品指定日」のとき NULL（<code>CHECK ((納期条件区分 = '発注日起算') = (納期日数 IS NOT NULL))</code>）。X 社は 7（暦日。営業日換算は未決事項 12）。<code>既定納品先番号</code> は NULL 可で、<code>(取引先コード, 既定納品先番号)</code> が納品先マスタへの複合外部キー（登録の順序は、取引先 → 顧客 → 納品先 → 既定の設定）。発注方式と顧客区分の組合せ（X 社は週次発注）はドメインで守る。楽観ロックは取引先マスタの <code>バージョン</code> で行い、顧客、納品先、顧客別製品コードを変えるたびに進める</td>
 </tr>
 <tr>
 <td style="text-align: left;">納品先マスタ</td>
@@ -5940,7 +5975,7 @@
 </tr>
 <tr>
 <td style="text-align: left;">顧客別製品コード</td>
-<td style="text-align: left;">第 4 部にない表（第 23 章の単価マスタが「品目 × 取引先」を持つ形に倣う）。X 社の製品コード（顧客側）と自社品目の対応（US-03、発注ファイルの製品照合）。<code>(取引先コード, 顧客側製品コード)</code> が主キーのため、同じ顧客で同じ顧客側製品コードは重複登録できない</td>
+<td style="text-align: left;">第 4 部にない表（第 23 章の単価マスタが「品目 × 取引先」を持つ形に倣う）。X 社の製品コード（顧客側）と自社品目の対応（US-03、発注ファイルの製品照合）。<code>(取引先コード, 顧客側製品コード)</code> が主キーのため、同じ顧客で同じ顧客側製品コードは重複登録できない。<code>顧客側製品コード</code> は 50 文字まで。直すときは行を外して登録し直し、追加と削除を変更履歴に残す</td>
 </tr>
 </tbody>
 </table>
