@@ -4661,8 +4661,8 @@
 </tr>
 <tr>
 <td style="text-align: left;">在庫の受払履歴</td>
-<td style="text-align: left;">ロットの計上と出荷の引き落とし。年間 約 1 万件、5 年で 約 5 万件</td>
-<td style="text-align: left;">3,700 + 出荷 2,500 に余裕</td>
+<td style="text-align: left;">ロットの計上・引当・引当解除・払出・棚卸調整の行。5 年で <strong>数十万行</strong>（上限の見積もり）</td>
+<td style="text-align: left;"><a href="../data-model/">データモデル設計</a> 11 章の見積もりを正とする。ロット 3,700 件 × 計上・引当・払出ほか数行に、棚卸の調整を加える</td>
 </tr>
 <tr>
 <td style="text-align: left;">製品・マスタ</td>
@@ -4691,7 +4691,7 @@
 </tr>
 </tbody>
 </table>
-<p>この規模は小さく、<strong>性能やスケールで設計が難しくなることはない</strong>と判断します。年間のデータは 1 万件前後で、5 年でも十万行に届きません。難しいのは、<strong>現場が入力を続けられること</strong>（使用性）、<strong>在庫・実績・納期が正しいこと</strong>（正確性）、<strong>月曜の取込と確定が止まらないこと</strong>（可用性のうち週次の山）です。要件の厚みもこの 3 つに置きます。</p>
+<p>この規模は小さく、<strong>性能やスケールで設計が難しくなることはない</strong>と判断します。年間のデータは受注・ロット・実績で数千〜1 万件台、受払は 5 年でも数十万行にとどまり、ビューの合計集計で足ります。難しいのは、<strong>現場が入力を続けられること</strong>（使用性）、<strong>在庫・実績・納期が正しいこと</strong>（正確性）、<strong>月曜の取込と確定が止まらないこと</strong>（可用性のうち週次の山）です。要件の厚みもこの 3 つに置きます。</p>
 <p>個人情報は、利用者（従業員）の氏名・所属・ログイン ID が中心です。取引先の担当者名・連絡先を持つ場合も法人の窓口の範囲に限り、一般消費者の個人情報は持ちません。</p>
 <h2 id="3">3. 品質特性の優先順位<a class="headerlink" href="#3" title="Permanent link">&para;</a></h2>
 <p>ISO/IEC 25010 の品質特性ごとの優先度と、本システムでの意味です。</p>
@@ -4781,7 +4781,7 @@
 <tbody>
 <tr>
 <td style="text-align: left;">NFR-P-01</td>
-<td style="text-align: left;">工程実績の確定（S-08。着手・完了・一部完了）</td>
+<td style="text-align: left;">工程実績の確定（S-08。着手・完了。完了で加工数が期待数に満たない場合を含む）</td>
 <td style="text-align: left;">500ms 以内</td>
 <td style="text-align: left;">US-22〜24。入力を待たせない</td>
 <td style="text-align: left;">結合テスト（性能）</td>
@@ -4897,7 +4897,7 @@
 <tr>
 <td style="text-align: left;">NFR-P-22</td>
 <td style="text-align: left;">データ量</td>
-<td style="text-align: left;">受注明細 1.5 万行・ロット工程 5.5 万行・工程実績 6.5 万行・受払履歴 5 万行（5 年分）でも NFR-P-01〜12 を守る。試験では 10 倍のデータで確かめる</td>
+<td style="text-align: left;">受注明細 1.5 万行・ロット工程 5.5 万行・工程実績 6.5 万行・受払履歴 数十万行（5 年分。<a href="../data-model/">データモデル設計</a> 11 章）でも NFR-P-01〜12 を守る。試験では 10 倍のデータで確かめる</td>
 <td style="text-align: left;">データ量を実規模・10 倍にした性能テスト</td>
 </tr>
 <tr>
@@ -4940,7 +4940,7 @@
 <tr>
 <td style="text-align: left;">NFR-A-03</td>
 <td style="text-align: left;">計画停止</td>
-<td style="text-align: left;">サービス時間外（夜間・土日）に限る。事前に周知する。<strong>月曜はリリースしない</strong></td>
+<td style="text-align: left;">サービス時間外（夜間・土日）に限る。事前に周知する。<strong>リリース禁止日は月曜のみ</strong>（金曜は禁止しない。ADR-008）</td>
 <td style="text-align: left;">無停止の入れ替えを基本にする</td>
 </tr>
 <tr>
@@ -4996,8 +4996,8 @@
 <tr>
 <td style="text-align: left;">NFR-A-13</td>
 <td style="text-align: left;">実績の冪等</td>
-<td style="text-align: left;">工程実績・検査・処置・引当・出荷指示・納品実績・取込の確定は、確定要求 ID により、通信が途切れて再送されても 1 回だけ記録する</td>
-<td style="text-align: left;">テスト戦略（冪等性のテスト）</td>
+<td style="text-align: left;">工程実績・工程検査・受注引当・出荷指示・取込・納品実績の確定は、確定要求 ID により、通信が途切れて再送されても 1 回だけ記録する（納品実績は納品要求 ID）。同じ ID・同じ内容は 200 で前回の結果、同じ ID・違う内容は 409、別 ID・同じ内容はその時点の状態の前提で判定する（満たさなければ 422）。同じ ID が同時に届いても 5xx にしない</td>
+<td style="text-align: left;">テスト戦略（冪等性のテスト。第 7 章）</td>
 </tr>
 <tr>
 <td style="text-align: left;">NFR-A-14</td>
@@ -5014,7 +5014,7 @@
 <tr>
 <td style="text-align: left;">NFR-A-16</td>
 <td style="text-align: left;">取込の二重防止</td>
-<td style="text-align: left;">同じ取引先の同じ内容の発注ファイル（ハッシュで判定。ファイル名は使わない）を二重に取り込めない。取込は「検証 → 結果確認 → 確定」の 2 段階で、エラーが 1 行でもあれば何も登録しない（US-07、08）</td>
+<td style="text-align: left;">同じ取引先の同じ内容の発注ファイル（<code>(取引先コード, ファイルのハッシュ)</code> の一意制約で判定。ファイル名は使わない）を二重に取り込めない（409）。同じ発注日の別ファイルは警告する。取込は「検証（何も保存しない）→ 結果確認 → 確定（同じファイルをもう一度送り、サーバーが再検証してから登録）」の 2 段階で、エラーが 1 行でもあれば何も登録しない（全件成功か全件取消。US-07、08）。冪等の鍵は取込要求 ID</td>
 <td style="text-align: left;">結合テスト、受け入れ</td>
 </tr>
 <tr>
@@ -5045,7 +5045,7 @@
 </tr>
 <tr>
 <td style="text-align: left;">復旧後の入力</td>
-<td style="text-align: left;">生産管理課が、実績入力画面で<strong>実績の発生時刻と作業した担当者を指定して代理で入力</strong>する。入力した実績には「後入力」と分かる印を付ける。工程の順序（前工程の完了が先）は、時刻順に入力して崩さない</td>
+<td style="text-align: left;"><strong>生産管理課の代理入力だけ</strong>が、実績入力画面（S-08）の「作業日・時刻」の欄（代理入力のときだけ表示。現場の通常入力は加工数・段取時間・担当者の 3 項目のまま）で<strong>実績の発生時刻を指定し、作業した担当者を選んで入力</strong>する。工程実績データは「発生日時」「入力日時」「後入力か」を持ち（通常は発生日時 = 入力日時）、後入力の実績には「後入力」の印が付く。後入力は訂正でなく<strong>新規の実績</strong>として登録できる。工程の順序（前工程の完了が先）は、時刻順に入力して崩さない</td>
 </tr>
 <tr>
 <td style="text-align: left;">月曜の取込ができない</td>
@@ -5057,7 +5057,12 @@
 </tr>
 </tbody>
 </table>
-<p><strong>後入力の扱い</strong>（発生時刻の指定、後入力の印、指定できる範囲、判定に使う時刻）は、<a href="../domain-model/">ドメインモデル設計</a>の 8.3 で決めました。現場の共用利用者は、日時を指定できません。</p>
+<p><strong>後入力の扱い</strong>（発生時刻の指定、後入力の印、指定できる範囲、判定に使う時刻）は、<a href="../domain-model/">ドメインモデル設計</a>の 8.3 で決めました。実装の形は次のとおりです。</p>
+<ul>
+<li><strong>使えるのは生産管理課の代理入力だけ</strong>で、現場の共用利用者は日時を指定できません。未来の日時と、前工程の完了より前の日時は断ります。</li>
+<li>遅れ判定・段取時間の集計・日報は<strong>発生日時</strong>で数えます。「当日中の訂正」など当日の基準は、発生日時でなく<strong>入力日時</strong>で判定します（翌日に後入力した実績は、入力した当日中だけ作業員が訂正できる）。</li>
+<li>項目の定義は<a href="../data-model/">データモデル設計</a>（工程実績データの発生日時・入力日時・後入力か）、画面は <a href="../ui_design/">UI 設計</a> の S-08 を正とします。</li>
+</ul>
 <h3 id="54">5.4 障害許容性<a class="headerlink" href="#54" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -5076,7 +5081,7 @@
 <tr>
 <td style="text-align: left;">NFR-A-21</td>
 <td style="text-align: left;">監査ログの記録失敗</td>
-<td style="text-align: left;">業務操作を止めない。ただし失敗は検知して通知する。監査の書き込みは、業務とは別の小さな接続プールで行い、業務の接続数に左右されない</td>
+<td style="text-align: left;">監査ログは、業務のトランザクションをコミットした後に、別の接続（業務とは別の小さな接続プール）で記録する。記録に失敗しても業務は止めず（コミット済みの業務を取り消さない）、失敗は別に警告として検知して通知する。業務の接続数にも左右されない</td>
 </tr>
 <tr>
 <td style="text-align: left;">NFR-A-22</td>
@@ -5091,7 +5096,7 @@
 <tr>
 <td style="text-align: left;">NFR-A-24</td>
 <td style="text-align: left;">通信不良（現場の島）</td>
-<td style="text-align: left;">実績入力の下書きは端末側に保持し、通信が回復したら再送できる。サーバーに確定するまでは「未送信」と分かる（S-08）</td>
+<td style="text-align: left;">実績入力の入力途中の内容は端末側に保持し、通信が回復したら再送できる。結果が分からないときは「記録できたか確認できません」と示し（「送れていません」と言い切らない）、S-08 の確認中の画面から「もう一度確かめる」ことができる。確認できないときの紙への切り替えを案内する</td>
 </tr>
 </tbody>
 </table>
@@ -5185,7 +5190,7 @@
 <tr>
 <td style="text-align: left;">NFR-S-13</td>
 <td style="text-align: left;">現場の共用ログイン</td>
-<td style="text-align: left;">共用利用者（役割「製造」）は、生産指示の参照と実績入力以外の操作ができない。実績入力では担当者（技能者）の選択を必須にし、<strong>誰が入力したか（担当者）を記録に残す</strong></td>
+<td style="text-align: left;">共用利用者（役割「製造」）は、生産指示の参照と実績入力以外の操作ができない。実績入力では担当者（担当者マスタ）の選択を必須にし、<strong>誰が入力したか（担当者）を記録に残す</strong>。検査場の共用利用者（役割「品質管理」）は、検査登録で検査者の選択を必須にする</td>
 <td style="text-align: left;">US-39</td>
 </tr>
 <tr>
@@ -5270,7 +5275,7 @@
 <tr>
 <td style="text-align: left;">NFR-S-33</td>
 <td style="text-align: left;">保持期間</td>
-<td style="text-align: left;">監査ログは <strong>3 年</strong>（仮定）。取込履歴は受注と同じ期間（5 年、仮定）。工程実績・在庫受払・工程検査・計画の版と差分は業務記録として削除しない（5 年でも受払は約 5 万件、実績は約 6.5 万件とデータ量が小さいため。第 2 章）。これらは追記のみの表で、アプリケーションの DB 利用者には UPDATE・DELETE を与えない（<a href="../data-model/">データモデル設計</a>の 9.5）。保持期間を過ぎた監査ログ・取込履歴の削除は、アプリケーションではなくマイグレーション用の DB 利用者で、承認を得て行う。変更履歴データの保持は監査ログと同じ 3 年（仮定）</td>
+<td style="text-align: left;">監査ログは <strong>3 年</strong>（仮定）。取込履歴は受注と同じ期間（5 年、仮定）。工程実績・在庫受払・工程検査・計画の版と差分は業務記録として削除しない（5 年でも受払は数十万行、実績は約 6.5 万件とデータ量が小さいため。第 2 章）。これらは追記のみの表で、アプリケーションの DB 利用者には UPDATE・DELETE を与えない（<a href="../data-model/">データモデル設計</a>の 9.5）。保持期間を過ぎた監査ログ・取込履歴の削除は、アプリケーションではなくマイグレーション用の DB 利用者で、承認を得て行う。変更履歴データの保持は監査ログと同じ 3 年（仮定）</td>
 <td style="text-align: left;">未決事項 7</td>
 </tr>
 <tr>
@@ -5419,14 +5424,14 @@
 <tr>
 <td style="text-align: left;">NFR-U-13</td>
 <td style="text-align: left;">タップのしやすさ</td>
-<td style="text-align: left;">現場画面（S-07、S-08）の操作部品は、手袋でもタップしやすい大きさにする。下限を <strong>48px 角</strong>、設計の目安を 64px 角とし、隣の部品との間隔を空ける。片手で操作できる配置にする</td>
-<td style="text-align: left;">US-20。UI 設計</td>
+<td style="text-align: left;">現場の共用端末で使う画面（<strong>S-07、S-08、S-10</strong>。S-10 は品質管理課の共用端末で使う）の操作部品は、手袋でもタップしやすい大きさにする。下限を <strong>48px 角</strong>、設計の目安を <strong>64px 角</strong>とし、隣の部品との間隔を空ける。片手で操作できる配置にする。事務の画面の下限は 44px とする（現場画面の値ではない）。S-09 は PC の画面で、対象にしない</td>
+<td style="text-align: left;">US-20。UI 設計。<strong>自動検査</strong>（Playwright で要素の大きさを測る。テスト戦略 第 8 章）</td>
 </tr>
 <tr>
 <td style="text-align: left;">NFR-U-14</td>
 <td style="text-align: left;">文字・色</td>
-<td style="text-align: left;">文字は工場の明るさで読める大きさとコントラストにする。<strong>色だけで状態を伝えない</strong>（遅れ・前工程未完了は文字・記号を併用）</td>
-<td style="text-align: left;">WCAG 2.1 の AA の主要項目を目安にする</td>
+<td style="text-align: left;">文字は工場の明るさで読める大きさとコントラストにする。コントラスト比は文字で <strong>4.5:1 以上</strong>、状態の印（遅れ・前工程未完了などの記号や枠）で 3:1 以上。<strong>色だけで状態を伝えない</strong>（遅れ・前工程未完了は文字・記号を併用）</td>
+<td style="text-align: left;">WCAG 2.1 の AA の主要項目を目安にする。<strong>自動検査</strong>（Playwright と axe-core。テスト戦略 第 8 章）</td>
 </tr>
 <tr>
 <td style="text-align: left;">NFR-U-15</td>
@@ -5459,7 +5464,7 @@
 <tr>
 <td style="text-align: left;">NFR-M-01</td>
 <td style="text-align: left;">テスト</td>
-<td style="text-align: left;">カバレッジ・変異テストの目標を守る（ドメイン行 90%、変異スコア 75% など）</td>
+<td style="text-align: left;">カバレッジの目標を守る（ドメイン行 90% など）。変異テスト（変異スコア 75%）は MVP の後に導入する</td>
 <td style="text-align: left;">テスト戦略</td>
 </tr>
 <tr>
@@ -5562,7 +5567,7 @@
 <tr>
 <td style="text-align: left;">NFR-O-07</td>
 <td style="text-align: left;">環境</td>
-<td style="text-align: left;">開発・ステージング・本番を分ける。ステージングのデータは、本番のデータをそのまま使わない（取引先・数量を匿名化・加工したデータを使う）</td>
+<td style="text-align: left;">開発・ステージング・本番を分ける。ステージングのデータは、本番のデータをそのまま使わない（取引先・数量を匿名化・加工したデータを使う）。ステージングの常設と 2 アカウント構成は、運用の手間で決める（未決事項 13）</td>
 </tr>
 </tbody>
 </table>
@@ -5579,7 +5584,7 @@
 <tr>
 <td style="text-align: left;">NFR-C-01</td>
 <td style="text-align: left;">ブラウザ</td>
-<td style="text-align: left;">Chrome・Edge の最新版と、その 1 つ前の版で動く（仮定。現場のタブレットの機種・OS を確認する。未決事項 9）</td>
+<td style="text-align: left;">Chrome・Edge の最新版と、その 1 つ前の版で動く（仮定。現場のタブレットの機種・OS を確認する。未決事項 9）。<strong>Safari・WebKit は対象外で、拡張点</strong>として扱う（対象に加える場合は、2 つ目のブラウザエンジンでの自動検査を足す）</td>
 </tr>
 <tr>
 <td style="text-align: left;">NFR-C-02</td>
@@ -5599,7 +5604,7 @@
 <tr>
 <td style="text-align: left;">NFR-C-05</td>
 <td style="text-align: left;">日時</td>
-<td style="text-align: left;">日本時間（JST）で扱う。週の境目（月曜）・納期の逆算・営業日の判断を、時刻の差し替えでテストできる</td>
+<td style="text-align: left;">日本時間（JST）で扱う（日付の境目は JST 0:00 = UTC 15:00）。週の境目（月曜）・納期と出荷日の計算を、時刻の差し替えでテストできる。<strong>納期・出荷日・納品リードタイムの日数は暦日で数える</strong>（Phase 1 は休日カレンダー・営業日換算を持たない。拡張点。X 社の「発注日 + 7 日」が暦日かは Phase 0 で X 社と取り決める。未決事項 12）</td>
 </tr>
 <tr>
 <td style="text-align: left;">NFR-C-06</td>
@@ -5640,8 +5645,8 @@
 </tr>
 <tr>
 <td style="text-align: left;">使用性（NFR-U）</td>
-<td style="text-align: left;">現場での試作計測（入力時間）、作業員による受け入れ確認。画面の主要な流れの E2E</td>
-<td style="text-align: left;">E2E、受け入れ</td>
+<td style="text-align: left;">現場での試作計測（入力時間）、作業員による受け入れ確認。画面の主要な流れの E2E。タップ領域の大きさ（NFR-U-13）とコントラスト（NFR-U-14）の自動検査（Playwright・axe-core）</td>
+<td style="text-align: left;">E2E、受け入れ、画面の自動検査</td>
 </tr>
 <tr>
 <td style="text-align: left;">保守性（NFR-M）</td>
@@ -5817,8 +5822,8 @@
 <tr>
 <td style="text-align: left;">3</td>
 <td style="text-align: left;">（設計は解決）障害時の紙運用と「後入力」</td>
-<td style="text-align: left;">紙の控えを、復旧後に生産管理課が時刻指定で代理入力する（ドメインモデル 8.3）。運用の確認だけが残る</td>
-<td style="text-align: left;">生産管理課・現場。UI・データモデルの更新</td>
+<td style="text-align: left;">紙の控えを、復旧後に生産管理課の代理入力だけが「作業日・時刻」を指定して新規の実績として登録する（5.3、ドメインモデル 8.3、UI 設計 S-08、データモデルの発生日時・入力日時・後入力か）。運用の確認だけが残る</td>
+<td style="text-align: left;">生産管理課・現場</td>
 </tr>
 <tr>
 <td style="text-align: left;">4</td>
@@ -5868,6 +5873,24 @@
 <td style="text-align: left;">第 2 章の見積もり</td>
 <td style="text-align: left;">ウォーキングスケルトンの実測の後</td>
 </tr>
+<tr>
+<td style="text-align: left;">12</td>
+<td style="text-align: left;">X 社の「発注日 + 7 日」が暦日か。出荷日の既定（納期 − 納品リードタイム）も暦日で数える。休日カレンダー（営業日換算）の要否</td>
+<td style="text-align: left;">暦日で数える。休日カレンダーは Phase 1 では持たず、拡張点として残す（出荷日の警告に使う案）</td>
+<td style="text-align: left;">Phase 0。X 社と取り決める（要件定義 未決事項 2 と合わせて）</td>
+</tr>
+<tr>
+<td style="text-align: left;">13</td>
+<td style="text-align: left;">2 アカウント構成（本番とステージングを分ける）とステージングの常設を、Phase 1 でどこまで行うか</td>
+<td style="text-align: left;">運用の手間と費用で決める。常設しない場合は、リリース前に一時的に作る</td>
+<td style="text-align: left;">運用責任者・開発者。インフラ設計の確定時（運用要件 未決事項 10 と同じ）</td>
+</tr>
+<tr>
+<td style="text-align: left;">14</td>
+<td style="text-align: left;">監査ログの書き込み失敗の通知先と、失敗した記録の再投入の要否</td>
+<td style="text-align: left;">別の接続で書き、失敗は警告として運用担当に通知する。失敗した記録は、ログから後で補う（NFR-A-21）</td>
+<td style="text-align: left;">運用担当（技術）。リリース前</td>
+</tr>
 </tbody>
 </table>
 <h2 id="14">14. 後続工程への引継ぎ<a class="headerlink" href="#14" title="Permanent link">&para;</a></h2>
@@ -5892,8 +5915,8 @@
 </tr>
 <tr>
 <td style="text-align: left;">NF-03</td>
-<td style="text-align: left;">障害時の紙運用と後入力の仕様（未決事項 3）を、データモデルと UI に反映する</td>
-<td style="text-align: left;">データモデル設計、UI 設計の更新</td>
+<td style="text-align: left;">障害時の紙運用と後入力の仕様（5.3、未決事項 3）を、データモデルの発生日時・入力日時・後入力かと、S-08 の代理入力の「作業日・時刻」欄に反映する（反映済みであることを確かめる）</td>
+<td style="text-align: left;">データモデル設計、UI 設計</td>
 </tr>
 <tr>
 <td style="text-align: left;">NF-04</td>
@@ -5907,8 +5930,8 @@
 </tr>
 <tr>
 <td style="text-align: left;">NF-06</td>
-<td style="text-align: left;">現場の使用性の目標（NFR-U-01〜06、13）を、UI 設計の評価項目とし、試作で入力時間を計測する</td>
-<td style="text-align: left;">UI 設計、受け入れ確認</td>
+<td style="text-align: left;">現場の使用性の目標（NFR-U-01〜06、13）を、UI 設計の評価項目とし、試作で入力時間を計測する。タップ領域（NFR-U-13）とコントラスト（NFR-U-14）は、Playwright と axe-core で自動検査する</td>
+<td style="text-align: left;">UI 設計、受け入れ確認、テスト戦略</td>
 </tr>
 <tr>
 <td style="text-align: left;">NF-07</td>

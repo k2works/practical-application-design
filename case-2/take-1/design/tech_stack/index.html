@@ -4616,7 +4616,7 @@
 <h1 id="-c">技術スタック選定 - C 社 生産管理システム<a class="headerlink" href="#-c" title="Permanent link">&para;</a></h1>
 <h2 id="1">1. この文書の位置づけ<a class="headerlink" href="#1" title="Permanent link">&para;</a></h2>
 <p><code>analyzing-tech-stack</code> の成果物です。バックエンドアーキテクチャ、データモデル、テスト戦略、非機能要件、運用要件が「技術スタック選定で決める」とした項目を、一か所にまとめて決めます。</p>
-<p>フロントエンドとインフラは、各アーキテクチャ（<a href="../../adr/007-server-rendered-ui-with-island-components/">ADR-007</a>・<a href="../../adr/">ADR-008</a>）で決定済みです。第 6 章・第 9 章の表は決定前の候補を残しており、更新は FE-H6・INF の引継ぎで行います。</p>
+<p>フロントエンドとインフラは、各アーキテクチャ（<a href="../../adr/007-server-rendered-ui-with-island-components/">ADR-007</a>・<a href="../../adr/008-aws-single-configuration-with-terraform/">ADR-008</a>）で決定済みです。第 6 章・第 9 章の表は決定前の候補を残しており、更新は FE-H6・INF の引継ぎで行います。</p>
 <p>バージョンとサポート期限は、確認した時点（2026-12）の事実に基づきます。<strong>表にない事実は作りません</strong>。確認できていないものは「着手時に確認」と書きます。</p>
 <h2 id="2">2. 選定の前提と基準<a class="headerlink" href="#2" title="Permanent link">&para;</a></h2>
 <h3 id="21">2.1 制約<a class="headerlink" href="#21" title="Permanent link">&para;</a></h3>
@@ -4656,7 +4656,7 @@
 </tr>
 <tr>
 <td style="text-align: left;">DB</td>
-<td style="text-align: left;">参照資料（実践データベース設計 第 4 部）に準拠。追記のみの表（工程実績・受払・計画差分・監査ログ）、遅延一意制約</td>
+<td style="text-align: left;">参照資料（実践データベース設計 第 4 部）に準拠。追記のみの表（一覧は <a href="../data-model/">データモデル設計</a>の 9.5）、通常の一意制約による段取順の重複禁止</td>
 <td style="text-align: left;">ADR-005</td>
 </tr>
 <tr>
@@ -4842,7 +4842,7 @@
 </tr>
 </tbody>
 </table>
-<p><strong>選定理由</strong>：オブジェクトとテーブルを別々に設計し、リポジトリの実装が結ぶ（<a href="../data-model/">データモデル設計</a>）。追記のみの表（工程実績・製品在庫の受払・計画差分・監査ログ）、ロット追跡のための集計、遅延一意制約、日本語の列名の結果対応は、SQL を明示できる MyBatis が素直。JPA は、オブジェクトと表の 1 対 1 の対応を前提にしやすく、本設計の「別々に設計」と相性が悪い。</p>
+<p><strong>選定理由</strong>：オブジェクトとテーブルを別々に設計し、リポジトリの実装が結ぶ（<a href="../data-model/">データモデル設計</a>）。追記のみの表（<a href="../data-model/">データモデル設計</a>の 9.5 の一覧）、ロット追跡のための集計、一意制約、日本語の列名の結果対応は、SQL を明示できる MyBatis が素直。JPA は、オブジェクトと表の 1 対 1 の対応を前提にしやすく、本設計の「別々に設計」と相性が悪い。</p>
 <p><strong>マスタ変更の履歴</strong>：参照資料の方式（MyBatis のインターセプターで、変更前後を JSONB に記録）を使う（データモデル設計に従う）。</p>
 <h3 id="43-api">4.3 API と外部連携<a class="headerlink" href="#43-api" title="Permanent link">&para;</a></h3>
 <table>
@@ -4918,9 +4918,9 @@
 </table>
 <p><strong>選定理由</strong></p>
 <ul>
-<li>遅延一意制約（同じ設備・同じ日・同じ段取順の重複の禁止）、JSONB、部分一意インデックス、権限による追記のみの強制が、データモデルの前提になっている。</li>
+<li>一意制約（同じ設備・同じ日・同じ段取順の重複の禁止。<code>(設備コード, 予定日, 段取順)</code>）、JSONB、部分一意インデックス、権限による追記のみの強制が、データモデルの前提になっている。排他制約（<code>btree_gist</code>）は使わない。</li>
 <li>PostgreSQL は 5 年のサポートで、16 以降ならこのシステムの初期の数年を覆える。<strong>新しい版ほど期限が長い</strong>ので、マネージドサービスが対応する最新の版を選ぶ。</li>
-<li>本番とステージングは PostgreSQL とする。手元の起動と、結合・受け入れ・E2E テストも PostgreSQL（Docker、Testcontainers）に一本化する。H2 は使わない（2026-12-25 に決定）。遅延一意制約・<code>NULLS NOT DISTINCT</code>・権限・行ロックの挙動が H2 で再現できず、移行ファイルを 2 系統持つ費用が、Docker を必須にする費用より大きいため。開発機と CI に Docker が要る。</li>
+<li>本番とステージングは PostgreSQL とする。手元の起動と、結合・受け入れ・E2E テストも PostgreSQL（Docker、Testcontainers）に一本化する。H2 は使わない（2026-12-25 に決定）。<code>NULLS NOT DISTINCT</code>・権限・行ロックの挙動が H2 で再現できず、移行ファイルを 2 系統持つ費用が、Docker を必須にする費用より大きいため。開発機と CI に Docker が要る。段取順の重複禁止は通常の一意制約にし、並べ替えの保存は「対象行の段取順を一度 NULL にしてから振り直す」書き方にそろえる（NULL は一意制約の対象外）。</li>
 </ul>
 <p>日本語の表名・列名（第 4 部の方式）は、引用符で囲んで扱う。テスト用の DB の決定は、<a href="../../adr/006-java-spring-boot-mybatis-postgresql/">ADR-006</a> に記録する。</p>
 <h2 id="6">6. フロントエンド<a class="headerlink" href="#6" title="Permanent link">&para;</a></h2>
@@ -4956,7 +4956,7 @@
 <tr>
 <td style="text-align: left;">E2E テスト</td>
 <td style="text-align: left;">Playwright</td>
-<td style="text-align: left;">現場・計画の主要シナリオ（共用タブレット寸法、Chromium。WebKit は MVP の後）</td>
+<td style="text-align: left;">現場・計画の主要シナリオ（共用タブレット寸法、Chromium＝Chrome・Edge。Safari・WebKit は拡張点で、MVP の後に必要になれば足す）</td>
 <td style="text-align: left;">第一候補</td>
 </tr>
 </tbody>
@@ -5133,7 +5133,7 @@
 </table>
 <p>静的解析とカバレッジの各ツールは、<strong>Java の新しい版への対応が遅れやすい</strong>。Java 25 に対応した版かを導入時に確かめます（参照資料の注記に従う）。</p>
 <h2 id="9">9. インフラと運用<a class="headerlink" href="#9" title="Permanent link">&para;</a></h2>
-<p><a href="../architecture_infrastructure/">インフラストラクチャアーキテクチャ</a>で、AWS 東京の単一構成（ECS Fargate、RDS for PostgreSQL 単一 AZ＋時点復旧、ALB、S3、CloudWatch、Terraform、GitHub Actions）と決めました（<a href="../../adr/">ADR-008</a>）。以下の表は決定前の候補で、更新はインフラ設計の引継ぎで行います。条件は次のとおりです。</p>
+<p><a href="../architecture_infrastructure/">インフラストラクチャアーキテクチャ</a>で、AWS 東京の単一構成（ECS Fargate、RDS for PostgreSQL 単一 AZ＋時点復旧、ALB、S3、CloudWatch、Terraform、GitHub Actions）と決めました（<a href="../../adr/008-aws-single-configuration-with-terraform/">ADR-008</a>）。以下の表は決定前の候補で、更新はインフラ設計の引継ぎで行います。条件は次のとおりです。</p>
 <h3 id="91">9.1 技術に求める条件<a class="headerlink" href="#91" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -5366,7 +5366,7 @@
 </tr>
 <tr>
 <td style="text-align: left;">JPA（Hibernate）</td>
-<td style="text-align: left;">オブジェクトと表を別々に設計する方針、追記のみの表（工程実績・受払）、遅延一意制約を、SQL を明示して扱いたい</td>
+<td style="text-align: left;">オブジェクトと表を別々に設計する方針、追記のみの表、一意制約を、SQL を明示して扱いたい</td>
 <td style="text-align: left;">表とオブジェクトがほぼ 1 対 1 になる範囲が広がったとき</td>
 </tr>
 <tr>
@@ -5391,7 +5391,7 @@
 </tr>
 <tr>
 <td style="text-align: left;">H2（開発・受け入れ・E2E も含む）</td>
-<td style="text-align: left;">遅延一意制約・権限・行ロックが再現できず、移行ファイルが 2 系統になる</td>
+<td style="text-align: left;"><code>NULLS NOT DISTINCT</code>・権限・行ロックが再現できず、移行ファイルが 2 系統になる</td>
 <td style="text-align: left;">Docker を使えない開発環境が必要になったとき</td>
 </tr>
 <tr>
@@ -5430,11 +5430,11 @@
 <td style="text-align: left;">Spring のアノテーションをドメインに持ち込まない。jMolecules と ArchUnit で検査</td>
 </tr>
 <tr>
-<td style="text-align: left;">追記のみの表（ADR-005）：工程実績・製品在庫の受払・計画差分・監査ログ</td>
+<td style="text-align: left;">追記のみの表（ADR-005）：一覧は<a href="../data-model/">データモデル設計</a>の 9.5</td>
 <td style="text-align: left;">PostgreSQL の権限、MyBatis の SQL に更新文を書かない。ArchUnit と DB の結合テストで検査</td>
 </tr>
 <tr>
-<td style="text-align: left;">遅延一意制約・一意・CHECK（ADR-005）：同一設備・同一日・同一段取順の重複、確定要求 ID、取込履歴（ファイルのハッシュ）の二重取込防止</td>
+<td style="text-align: left;">一意・CHECK（ADR-005）：同一設備・同一日・同一段取順の重複（通常の一意制約）、確定要求 ID、取込履歴（取引先とファイルのハッシュ）の二重取込防止</td>
 <td style="text-align: left;">PostgreSQL。Testcontainers の実 DB で検査</td>
 </tr>
 <tr>
@@ -5596,6 +5596,7 @@
 <li><a href="../operation/">運用要件</a></li>
 <li><a href="../../adr/006-java-spring-boot-mybatis-postgresql/">ADR-006 Java・Spring Boot・MyBatis・PostgreSQL</a></li>
 <li><a href="../../adr/007-server-rendered-ui-with-island-components/">ADR-007 サーバー側描画と島のコンポーネント</a></li>
+<li><a href="../../adr/008-aws-single-configuration-with-terraform/">ADR-008 AWS 単一構成と Terraform</a></li>
 </ul>
 
 

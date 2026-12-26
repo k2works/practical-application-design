@@ -4704,14 +4704,14 @@
 <tr>
 <td style="text-align: left;">結合（DB）</td>
 <td style="text-align: left;">リポジトリ実装、マイグレーション</td>
-<td style="text-align: left;">永続化と復元、制約（NOT NULL・UNIQUE・CHECK・外部キー）、追記のみの権限、採番、楽観ロック、同時実行、クエリの結果</td>
+<td style="text-align: left;">永続化と復元、制約（NOT NULL・UNIQUE・CHECK・外部キー）、採番、楽観ロック、クエリの結果、追記のみの権限、行ロック、同時実行（第 7 章）</td>
 <td style="text-align: left;">業務ルールの判断</td>
-<td style="text-align: left;">実 DB（コンテナ）</td>
+<td style="text-align: left;">PostgreSQL（コンテナ）</td>
 </tr>
 <tr>
 <td style="text-align: left;">結合（API）</td>
 <td style="text-align: left;">コントローラー、認証・認可の入口</td>
-<td style="text-align: left;">入出力の変換、エラー応答の形、認可の拒否（URL ごとの操作と役割の対応表）、冪等性（確定要求 ID。同じ ID で内容が違う要求の拒否）</td>
+<td style="text-align: left;">入出力の変換、エラー応答の形、認可の拒否（URL ごとの操作と役割の対応表）、冪等性（確定要求 ID。同じ ID・同じ内容の 200、同じ ID・違う内容の 409、別 ID・同じ内容の判定。第 7 章）</td>
 <td style="text-align: left;">画面の見た目</td>
 <td style="text-align: left;">PostgreSQL（コンテナ）、外部連携はテスト用の代替</td>
 </tr>
@@ -4732,7 +4732,7 @@
 <tr>
 <td style="text-align: left;">E2E</td>
 <td style="text-align: left;">主要な画面の流れ</td>
-<td style="text-align: left;">ウォーキングスケルトンの流れが通ること</td>
+<td style="text-align: left;">ウォーキングスケルトンの流れが通ること。現場画面のタップ領域とコントラストの自動検査（第 8 章）</td>
 <td style="text-align: left;">受入条件の網羅（下位のレベルで済ませる）</td>
 <td style="text-align: left;">PostgreSQL（コンテナ）、ブラウザ（Chromium）</td>
 </tr>
@@ -4752,7 +4752,7 @@
 <p>TDD の三原則（失敗するテストを書く前にコードを書かない、など）は変えません。AI がテストと実装のサイクルを回し、人が承認ゲートでテストが受入条件を表しているかを確認します。</p>
 <ul>
 <li><strong>インサイドアウトを基本にする</strong>：ドメインモデル（値 → 区分 → ルール → エンティティ）から始め、リポジトリ、サービス、API の順に外へ向かう。画面は API が固まった後にアウトサイドインで受け入れを確認する。局面ごとの使い分け（序盤・終盤はシナリオを入口にするアウトサイドイン、中盤はインサイドアウト）は、開発戦略で定めます。</li>
-<li><strong>最初の Bolt（ウォーキングスケルトン）</strong>：ログイン → 製品登録 → 月次依頼の受注登録 → 不足分からのロット作成 → 計画の確定 → 3 工程の実績入力 → 検査 → 製品在庫計上 → 出荷・納品実績登録の一本を、薄く E2E まで通す（E-2 と同じ範囲。Bolt の分け方はリリース計画で定める）。このとき、ユニット・結合（DB・API）・アーキテクチャ・E2E の各レベルの雛形（テストの置き場所、データ準備、CI 実行）と、PostgreSQL のコンテナを全レベルで共有する仕組みを確立する。</li>
+<li><strong>最初の Bolt（ウォーキングスケルトン）</strong>：ログイン → 製品登録 → 月次依頼の受注登録 → 不足分からのロット作成 → 計画の確定 → 3 工程の実績入力 → 検査 → 製品在庫計上 → 出荷・納品実績登録の一本を、薄く E2E まで通す。<strong>範囲は E-2（第 10 章）と同じ 1 つ</strong>で、発注ファイルの取込を含む E-1 は含めない（Bolt の分け方はリリース計画で定める）。このとき、ユニット・結合（DB・API）・アーキテクチャ・E2E の各レベルの雛形（テストの置き場所、データ準備、CI 実行）と、PostgreSQL のコンテナを全レベルで共有する仕組み（第 7 章）を確立する。</li>
 <li><strong>テスト名は業務の言葉</strong>で書く（例：「X 社の納期は発注日の 7 日後になる」）。テストコードを実行できる仕様書にする。</li>
 <li><strong>AI が書いたテストも人が読む</strong>。承認ゲートで、テストが受入条件を表しているか、期待値が業務の言葉で書かれているかを確認する。</li>
 <li><strong>期待値を実装から写さない</strong>。納期や不足数の期待値は、業務の例（カレンダーと数量）から手で作り、実装の出力を貼り付けない。</li>
@@ -4763,7 +4763,14 @@
 <li>すべての受入条件を、少なくとも 1 つのテストに対応づける。受入条件の文を、テスト名か注釈にそのまま使う。</li>
 <li>テストには、対応するストーリー ID（例：<code>US-22</code>）を付ける。ツール上でタグ・注釈として持たせ、「このストーリーはどのテストで守られているか」を機械的に引けるようにする（Living Documentation）。</li>
 <li>受入条件は、できるだけ<strong>低いレベル</strong>で検証する。画面を通さないと検証できないものだけを E2E に回す。</li>
-<li>「片手操作できる大きさ」「3 操作以内」など現場の使いやすさに関する条件は、自動テストではなく<strong>現場での受け入れ確認</strong>で検証する（5.4）。</li>
+<li>「片手操作できる大きさ」「3 操作以内」など現場の使いやすさに関する条件は、自動テストではなく<strong>現場での受け入れ確認</strong>で検証する（5.4）。ただし、タップ領域の大きさとコントラストは機械で測れるので、第 8 章の自動検査で守る。</li>
+</ul>
+<p><strong>受入条件の ID</strong>：受入条件ごとに ID を振り、テストの注釈とタグに使う。形式は <code>US-22-AC1</code>（ストーリー ID、<code>-AC</code>、そのストーリーの「受入条件」の箇条書きの上からの通し番号。1 から）。</p>
+<ul>
+<li>番号は<a href="../../requirements/user_story/">ユーザーストーリー</a>の箇条書きの順に従う。ストーリー側で受入条件を足すときは、末尾に足して既存の番号を動かさない。削除した受入条件の番号は欠番にして再利用しない。</li>
+<li>1 つのテストが複数の受入条件を守ってよい（<code>US-26-AC2</code>、<code>US-26-AC3</code> を 1 つの受け入れシナリオに付ける）。逆に、1 つの受入条件に複数のテストが対応してよい。</li>
+<li>Must のストーリーの受入条件に、対応するテストが 1 つも無いものがあれば、品質ゲートで止める（第 11 章）。対応表は、ストーリー ID・受入条件 ID のタグから自動で生成する（TS-05）。</li>
+<li>要件側の受入条件の書式を ID 付きにする依頼は、第 15 章の未決事項 9 に置く。</li>
 </ul>
 <h3 id="52-phase-1">5.2 Phase 1 のレベル割り当て<a class="headerlink" href="#52-phase-1" title="Permanent link">&para;</a></h3>
 <p>◎ 主な検証の場、○ 補助、— 対象外。「結合」は DB・API・アダプターを合わせた列です。</p>
@@ -4830,17 +4837,17 @@
 <tr>
 <td style="text-align: left;"></td>
 <td style="text-align: left;">US-07</td>
-<td style="text-align: left;">納期 = 発注日 + 7 日、取込の検証と確定の 2 段階、取込履歴、同じ発注日・同じファイルの重複警告</td>
+<td style="text-align: left;">納期 = 発注日 + 7 日、取込の検証と確定の 2 段階（検証は何も保存せず、確定で同じファイルを再検証する）、取込履歴、同じファイルのハッシュは 409、同じ発注日の別ファイルは警告</td>
 <td style="text-align: left;">◎ 納期計算（6.2）</td>
-<td style="text-align: left;">◎ 取込アダプター、取込履歴の UNIQUE</td>
+<td style="text-align: left;">◎ 取込アダプター、取込履歴の UNIQUE（6.8）</td>
 <td style="text-align: left;">◎ シナリオ 1（第 10 章）</td>
 </tr>
 <tr>
 <td style="text-align: left;"></td>
 <td style="text-align: left;">US-08</td>
-<td style="text-align: left;">エラー行の一覧、1 行でもエラーがあれば何も登録しない、差分のみ取込</td>
-<td style="text-align: left;">◎ 行検証、差分判定</td>
-<td style="text-align: left;">◎ 全件ロールバック、再取込</td>
+<td style="text-align: left;">エラー行の一覧、1 行でもエラーがあれば何も登録しない（全件成功か全件取消）、差分のみ取込、手入力済みの受注との重複警告</td>
+<td style="text-align: left;">◎ 行検証、行の同一性、差分判定</td>
+<td style="text-align: left;">◎ 全件ロールバック、再取込（6.8）</td>
 <td style="text-align: left;">—</td>
 </tr>
 <tr>
@@ -4862,8 +4869,8 @@
 <tr>
 <td style="text-align: left;">C 生産計画</td>
 <td style="text-align: left;">US-11</td>
-<td style="text-align: left;">不足数 = 受注残 − 未引当在庫 − 未完成ロットの対応数量（0 未満は 0）、最早納期、ロットを作ると不足が消える</td>
-<td style="text-align: left;">◎ 不足数計算（6.2）</td>
+<td style="text-align: left;">受注残 = 受注数量 − 引当数 − 出荷済数（取消を除く）、不足数 = 受注残 − 未引当在庫 − 未完成ロットの対応数量（0 未満は 0）、最早納期、ロットを作ると不足が消える</td>
+<td style="text-align: left;">◎ 受注残・不足数計算（6.2）</td>
 <td style="text-align: left;">◎ 集計クエリ</td>
 <td style="text-align: left;">—</td>
 </tr>
@@ -4872,7 +4879,7 @@
 <td style="text-align: left;">US-12</td>
 <td style="text-align: left;">引当は未引当在庫を超えない、納期の早い明細から、出荷指示前は取消可</td>
 <td style="text-align: left;">◎ 引当ポリシー</td>
-<td style="text-align: left;">◎ 同じロット・同じ受注明細への同時引当の排他（第 7 章）</td>
+<td style="text-align: left;">◎ 同じロット・同じ受注明細への同時引当の排他（第 7 章。受注明細の行ロック）</td>
 <td style="text-align: left;">—</td>
 </tr>
 <tr>
@@ -4910,15 +4917,15 @@
 <tr>
 <td style="text-align: left;"></td>
 <td style="text-align: left;">US-17</td>
-<td style="text-align: left;">確定で版を保存しロットが指示済、下書きは指示に出ない、過去版の参照</td>
+<td style="text-align: left;">確定で版を保存しロットが指示済、下書きは指示に出ない、過去版の参照。金曜に翌週の月曜・火曜分を初版として確定し、月曜の取込後に第 2 版を確定して差分を出す標準の流れ</td>
 <td style="text-align: left;">◎ 確定ポリシー、状態遷移</td>
-<td style="text-align: left;">◎ 確定が 1 トランザクション、版の追記</td>
+<td style="text-align: left;">◎ 確定が 1 トランザクション、版の追記、金曜の初版と月曜の第 2 版</td>
 <td style="text-align: left;">◎ シナリオ 1</td>
 </tr>
 <tr>
 <td style="text-align: left;"></td>
 <td style="text-align: left;">US-18</td>
-<td style="text-align: left;">持ち越しの抽出、一部完了の残数の扱い（続行・分割・取消）、取消数量が不足数に戻る</td>
+<td style="text-align: left;">持ち越しの抽出、一部完了の残数の扱い（続行・分割・取消）、取消数量が不足数に戻る、未着手ロットの取消（仕掛は取消せず見込在庫）</td>
 <td style="text-align: left;">◎ 残数の扱い、状態遷移</td>
 <td style="text-align: left;">○</td>
 <td style="text-align: left;">—</td>
@@ -4926,7 +4933,7 @@
 <tr>
 <td style="text-align: left;"></td>
 <td style="text-align: left;">US-19</td>
-<td style="text-align: left;">前版との差分（追加・削除・予定日・設備・段取順・数量の変更）の導出と追記</td>
+<td style="text-align: left;">前版との差分（US-19 の 4 区分：追加・削除・予定日変更・段取順変更）の導出と追記。設備の変更は予定の変更として扱う（区分を増やさない）</td>
 <td style="text-align: left;">◎ 差分の導出</td>
 <td style="text-align: left;">◎ 差分の追記のみ</td>
 <td style="text-align: left;">—</td>
@@ -4950,9 +4957,9 @@
 <tr>
 <td style="text-align: left;"></td>
 <td style="text-align: left;">US-22</td>
-<td style="text-align: left;">加工数・段取時間・担当者で完了登録、ロットが組付中へ、加工数がロット数量超過で警告（見込在庫）、確定要求 ID による冪等</td>
+<td style="text-align: left;">加工数・段取時間・担当者で完了登録（着手の記録がなくても、完了から直接登録でき、着手も同時に記録される）、ロットが組付中へ、加工数がロット数量超過で警告（見込在庫）、確定要求 ID による冪等、完了済みの工程への別端末からの 2 回目の完了は 409、後入力は生産管理課の代理入力だけ</td>
 <td style="text-align: left;">◎ 実績ルール、状態遷移</td>
-<td style="text-align: left;">◎ 冪等（同じ ID の再送で 1 件）、実績の追記</td>
+<td style="text-align: left;">◎ 冪等（第 7 章の 3 ケースと同時到達）、実績の追記</td>
 <td style="text-align: left;">◎ シナリオ 1、通信不良からの再送</td>
 </tr>
 <tr>
@@ -4966,25 +4973,25 @@
 <tr>
 <td style="text-align: left;"></td>
 <td style="text-align: left;">US-24</td>
-<td style="text-align: left;">着手で開始時刻と仕掛、期待数に足りなければ理由付きで一部完了と残数、後の工程は前工程の良品数と比べる</td>
-<td style="text-align: left;">◎ 状態遷移、残数計算</td>
+<td style="text-align: left;">着手で開始時刻と仕掛、完了で加工数が期待数に満たなければ理由が必須（「一部完了」は状態でも実績区分でもなく、この導出）、後の工程は前工程の加工数合計と比べる、不足の追加の完了は一部完了（不足）の工程だけが受ける</td>
+<td style="text-align: left;">◎ 状態遷移、残数計算、期待数</td>
 <td style="text-align: left;">○</td>
-<td style="text-align: left;">—</td>
+<td style="text-align: left;">○ 追加で完了を登録する導線</td>
 </tr>
 <tr>
 <td style="text-align: left;"></td>
 <td style="text-align: left;">US-25</td>
-<td style="text-align: left;">訂正は新しい実績として追加、当日は作業員・翌日以降は生産管理、訂正後の集計の再計算</td>
+<td style="text-align: left;">訂正は新しい実績として追加、当日（入力日時で判定）は作業員・翌日以降は生産管理、訂正後の集計の再計算</td>
 <td style="text-align: left;">◎ 訂正ルール、集計</td>
 <td style="text-align: left;">◎ 実績表の UPDATE・DELETE 拒否（第 7 章）</td>
-<td style="text-align: left;">—</td>
+<td style="text-align: left;">○</td>
 </tr>
 <tr>
 <td style="text-align: left;">E 在庫・出荷</td>
 <td style="text-align: left;">US-26</td>
-<td style="text-align: left;">合格数を在庫に計上し対応受注明細へ自動引当、見込ロットは未引当在庫、不合格数があれば処置待ち（手直し・廃棄）、廃棄は検査済で閉じ不足に戻す、検査前は計上しない</td>
+<td style="text-align: left;">合格数を在庫に計上し対応受注明細へ自動引当（品質管理から受注の公開操作を呼ぶ）、見込ロットは未引当在庫、不合格数があれば処置待ち（手直し・廃棄）、合格分は処置を待たずに引当・出荷できる、廃棄は検査済で閉じ（取消にしない）受注明細を不足に戻す、検査前は計上しない（6.9）</td>
 <td style="text-align: left;">◎ 検査ポリシー、状態遷移</td>
-<td style="text-align: left;">◎ 受払の追記、検査の二重確定の排他</td>
+<td style="text-align: left;">◎ 受払の追記、検査の二重確定の排他、自動引当と手動引当の同時実行</td>
 <td style="text-align: left;">◎ シナリオ 1</td>
 </tr>
 <tr>
@@ -5022,17 +5029,17 @@
 <tr>
 <td style="text-align: left;"></td>
 <td style="text-align: left;">US-31</td>
-<td style="text-align: left;">納品済への遷移、在庫と引当済数の減少（受払の追記）、一部出荷の残数、納期遅延の記録</td>
+<td style="text-align: left;">納品済への遷移、在庫と引当済数の減少（払出は納品実績の登録時。受払の追記）、一部出荷の残数、納期遅延の記録と理由、納品実績の冪等（納品要求 ID）。出荷指示を使わず S-13 から登録しても、最小の出荷データと払出ができる縮退の経路</td>
 <td style="text-align: left;">◎ 状態遷移、遅延判定</td>
-<td style="text-align: left;">◎ 受払の追記、二重の納品実績登録の拒否</td>
+<td style="text-align: left;">◎ 受払の追記、納品要求 ID の 3 ケースと同時到達（第 7 章）、縮退経路</td>
 <td style="text-align: left;">◎ シナリオ 1</td>
 </tr>
 <tr>
 <td style="text-align: left;">F 進捗・指標</td>
 <td style="text-align: left;">US-32</td>
-<td style="text-align: left;">遅れ判定（デシジョンテーブルの 5 行）、遅れなしの表示、日報の集計</td>
+<td style="text-align: left;">遅れ判定（デシジョンテーブルの 8 列。6.2）、遅れなしの表示、日報の集計</td>
 <td style="text-align: left;">◎ 遅れ判定（6.2）</td>
-<td style="text-align: left;">◎ 進捗クエリ</td>
+<td style="text-align: left;">◎ 進捗クエリ（COALESCE で加工数 NULL を 0 として数える）</td>
 <td style="text-align: left;">○ 進捗ボード</td>
 </tr>
 <tr>
@@ -5062,9 +5069,9 @@
 <tr>
 <td style="text-align: left;">G 利用者・権限</td>
 <td style="text-align: left;">US-36</td>
-<td style="text-align: left;">認証、無効化した利用者の拒否、操作なしでの再ログイン</td>
+<td style="text-align: left;">認証、無効化した利用者の拒否、操作なしでの再ログイン（共用端末は勤務時間内は切れない）、連続失敗でのロックと管理者による解除（NFR-S-04）</td>
 <td style="text-align: left;">○</td>
-<td style="text-align: left;">◎ 認証 API</td>
+<td style="text-align: left;">◎ 認証 API、ロックの回数と解除</td>
 <td style="text-align: left;">○ ウォーキングスケルトン</td>
 </tr>
 <tr>
@@ -5078,21 +5085,95 @@
 <tr>
 <td style="text-align: left;"></td>
 <td style="text-align: left;">US-38</td>
-<td style="text-align: left;">役割ごとの画面・操作の許可、URL 直接指定の拒否、実行者と日時の記録</td>
+<td style="text-align: left;">役割ごとの画面・操作の許可（役割操作権限は固定の初期データで、編集機能は無い）、URL 直接指定の拒否、実行者と日時の記録</td>
 <td style="text-align: left;">◎ 操作許可ポリシー</td>
-<td style="text-align: left;">◎ 全 URL の認可（8 章）、監査ログ</td>
+<td style="text-align: left;">◎ 全 URL の認可（8 章）、初期データと対応表の一致、監査ログ</td>
 <td style="text-align: left;">○ メニューの出し分け</td>
 </tr>
 <tr>
 <td style="text-align: left;"></td>
 <td style="text-align: left;">US-39</td>
-<td style="text-align: left;">共用利用者での担当者選択の必須、共用利用者は指示の参照と実績入力のみ</td>
+<td style="text-align: left;">共用利用者（製造・品質管理）の登録、担当者・検査者の選択の必須、製造は指示の参照と実績入力のみ・品質管理は検査登録のみ</td>
 <td style="text-align: left;">○</td>
-<td style="text-align: left;">◎ 認可、担当者の記録</td>
+<td style="text-align: left;">◎ 認可、担当者・検査者の記録</td>
 <td style="text-align: left;">○ 担当者の選択</td>
 </tr>
 </tbody>
 </table>
+<h4 id="id">受入条件の ID と、レベル割り当てで補う受入条件<a class="headerlink" href="#id" title="Permanent link">&para;</a></h4>
+<p>上の表はストーリー単位です。次の受入条件は、これまで表の文言に出ていなかったか、ストーリー単位では見落としやすいので、受入条件の ID（5.1）で明示します。番号は<a href="../../requirements/user_story/">ユーザーストーリー</a>の現在の箇条書きの順です。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">受入条件の ID</th>
+<th style="text-align: left;">受入条件（要旨）</th>
+<th style="text-align: left;">検証の場</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">US-06-AC3</td>
+<td style="text-align: left;">納品指定日が過去の場合は登録できず、理由が表示される</td>
+<td style="text-align: left;">ユニット（納品指定日の規則）、API</td>
+</tr>
+<tr>
+<td style="text-align: left;">US-06-AC4</td>
+<td style="text-align: left;">同じ顧客・製品・納品指定日の受注があれば重複の可能性を示し、続行か中止を選べる</td>
+<td style="text-align: left;">ユニット、API</td>
+</tr>
+<tr>
+<td style="text-align: left;">US-06-AC5</td>
+<td style="text-align: left;">登録した明細は「受注済」になり、受注残に表示される</td>
+<td style="text-align: left;">ユニット（状態）、結合（クエリ）</td>
+</tr>
+<tr>
+<td style="text-align: left;">US-18-AC2</td>
+<td style="text-align: left;">一部完了ロットの残数を続行・分割・取消にできる</td>
+<td style="text-align: left;">ユニット（残数の扱い）、API</td>
+</tr>
+<tr>
+<td style="text-align: left;">US-18-AC3</td>
+<td style="text-align: left;">取り消した数量が不足数に戻る（6.2 の不足数の定義で期待値を作る）</td>
+<td style="text-align: left;">ユニット（不足数）、結合</td>
+</tr>
+<tr>
+<td style="text-align: left;">US-18-AC4</td>
+<td style="text-align: left;">未着手のロットは取消でき、仕掛のロットは完成後に見込在庫になる</td>
+<td style="text-align: left;">ユニット（状態遷移）、結合</td>
+</tr>
+<tr>
+<td style="text-align: left;">US-26-AC3</td>
+<td style="text-align: left;">検査の合格数を計上すると、対応する受注明細（計画済）が自動で引当済になり、見込ロットは未引当在庫になる</td>
+<td style="text-align: left;">ユニット（検査後の自動引当）、結合（<code>quality</code> から <code>sales</code> の窓口を呼ぶ）、受け入れ</td>
+</tr>
+<tr>
+<td style="text-align: left;">US-26-AC4</td>
+<td style="text-align: left;">不合格数があるとロットは「処置待ち」になり、手直しか廃棄を選べる。合格数は処置を待たずに計上・引当される</td>
+<td style="text-align: left;">ユニット、結合、受け入れ（6.9）</td>
+</tr>
+<tr>
+<td style="text-align: left;">US-26-AC5</td>
+<td style="text-align: left;">廃棄するとロットは「検査済」で閉じ、廃棄数が記録され、足りない数が対応する受注の不足に戻る</td>
+<td style="text-align: left;">ユニット、結合、受け入れ（6.9）</td>
+</tr>
+<tr>
+<td style="text-align: left;">US-31-AC1〜AC4</td>
+<td style="text-align: left;">出荷日・納品日の登録、在庫と引当済数の減少、一部出荷の残数、納期遅延の記録と理由</td>
+<td style="text-align: left;">ユニット、結合（受払）、受け入れ</td>
+</tr>
+<tr>
+<td style="text-align: left;">US-36-AC1〜AC3</td>
+<td style="text-align: left;">ログインの可否、役割別のメニュー、無操作での再ログイン（連続失敗のロックは要件の受入条件にないので NFR-S-04 の検証として併記）</td>
+<td style="text-align: left;">API、E2E（ウォーキングスケルトン）</td>
+</tr>
+<tr>
+<td style="text-align: left;">US-39-AC1〜AC4</td>
+<td style="text-align: left;">共用利用者の登録、担当者・検査者の選択の必須、許可外の操作の拒否</td>
+<td style="text-align: left;">API（認可）、E2E（E-6）</td>
+</tr>
+</tbody>
+</table>
+<p>この表以外の受入条件も、5.1 の ID の規約でテストに付ける。表は 5.2 の本表から漏れていたものの補完であり、Must の受入条件の対応チェック（第 11 章）は ID のタグから集計するので、ここに無い受入条件も対象になる。</p>
 <h3 id="53">5.3 受入テストの形<a class="headerlink" href="#53" title="Permanent link">&para;</a></h3>
 <p>受入条件は「〜できる」「〜は表示されない」の形で書かれている。これを <strong>Given-When-Then</strong> に落とす。</p>
 <div class="highlight"><pre><span></span><code>テスト名: X 社の納期は発注日の 7 日後になる   [US-07]
@@ -5117,8 +5198,8 @@ Then : 登録は拒否され、製品在庫の受払は増えない
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;">片手操作できる大きさ（US-20）、完了登録まで 3 操作以内で入力項目 3 つ以内（US-22）</td>
-<td style="text-align: left;">共用タブレットで作業員が操作する。操作数は E2E で数えて回帰も防ぐ</td>
+<td style="text-align: left;">片手操作できる配置（US-20）、完了登録まで 3 操作以内で入力項目 3 つ以内（US-22）</td>
+<td style="text-align: left;">共用タブレットで作業員が操作する。操作数は E2E で数えて回帰も防ぐ。タップ領域の大きさ（NFR-U-13）は第 8 章で自動検査し、現場では押しやすさ（手袋・間隔）を確かめる</td>
 </tr>
 <tr>
 <td style="text-align: left;">生産指示書・納品書・在庫一覧の印刷の見た目（US-21、27、30）</td>
@@ -5154,43 +5235,43 @@ Then : 登録は拒否され、製品在庫の受払は増えない
 </tr>
 <tr>
 <td style="text-align: left;">納期逆算（仕上 ≤ 出荷日）</td>
-<td style="text-align: left;">仕上予定日 = 出荷日（許容）、出荷日の翌日（警告）、工程順序に反する予定日（組付 &lt; プレス は拒否）、各工程の基準日程（1 日加工数）による日数の端数</td>
+<td style="text-align: left;">出荷日の既定 = 納期 − 納品リードタイム（暦日）、リードタイム 0 日（出荷日 = 納期）、リードタイム n 日で月・年をまたぐ、仕上予定日 = 出荷日（許容）、出荷日の翌日（警告）、工程順序に反する予定日（組付 &lt; プレス は拒否）、各工程の基準日程（1 日加工数）による日数の端数</td>
 </tr>
 <tr>
-<td style="text-align: left;">7 日納期のリスク判定</td>
-<td style="text-align: left;">出荷日 + 納品リードタイム = 納期（許容）、納期の翌日（警告し、納期遅延として記録）、未引当で納期が近い明細（納期リスク。「近い」の日数は仮定として置き、未決事項に残す）</td>
+<td style="text-align: left;">出荷日と納期（出荷日 + 納品リードタイム ≦ 納期。暦日）</td>
+<td style="text-align: left;">出荷日 + リードタイム = 納期（許容）、納期の翌日（警告し、確定すると納期遅延として記録）、X 社の「+ 7 日」が暦日であることの確認（Phase 0 で X 社と取り決める。未決事項 10）、未引当で納期が近い明細（納期リスク。「近い」の日数は仮定として置き、未決事項に残す）。休日カレンダーは持たないので、土日の出荷日でも警告しない</td>
 </tr>
 <tr>
-<td style="text-align: left;">遅れ判定（<a href="../domain-model/">ドメインモデル設計</a> 8.3 の表の 5 行すべて）</td>
-<td style="text-align: left;">予定日当日で未完了（遅れでない）、予定日の翌日で実績なし（遅れ）、<strong>予定日の翌日で着手だけ</strong>（加工数なし。遅れ）、加工数 = 期待数（遅れでない）、加工数 = 期待数 − 1（予定日内でも遅れ）、残数を分割・取消した後（遅れでない）、残数を続行（遅れのまま）、加工数 &gt; ロット数量（超過分は見込在庫）</td>
+<td style="text-align: left;">遅れ判定（<a href="../domain-model/">ドメインモデル設計</a> 8.3 のデシジョンテーブル。条件 A: 予定日を過ぎている、B: 完了が登録されている、C: 加工数合計が期待数より少ない）</td>
+<td style="text-align: left;"><strong>8 列の真理値の組を、1 列ずつ全て検証する</strong>。遅れ = (A かつ B でない) または (B かつ C)。下の表を参照</td>
 </tr>
 <tr>
 <td style="text-align: left;">期待数</td>
-<td style="text-align: left;">先頭の工程はロット数量。前工程 1,950 / 2,000 のとき、後の工程の 1,950 は完了で理由を聞かない、1,949 は理由が必須。前工程がロット数量を超えたときはロット数量まで。手直しの仕上は手直しの数量</td>
+<td style="text-align: left;">先頭の工程はロット数量、後続の工程は前工程の加工数合計。前工程 1,950 / 2,000 のとき、後の工程の 1,950 は完了で理由を聞かない、1,949 は理由が必須。前工程がロット数量を超えたときはロット数量まで。手直しの仕上は手直しの数量。前工程が未完了の工程は完了を受けない（422）、前工程が一部完了（不足）で完了済みなら後工程は着手できる</td>
 </tr>
 <tr>
 <td style="text-align: left;">加工数・後入力</td>
-<td style="text-align: left;">加工数 0（全数不良。理由が必須）、小数（拒否）。後入力の作業日時が未来（拒否）、前工程の完了より前（拒否）、現場の役割による日時の指定（拒否）</td>
+<td style="text-align: left;">加工数 0（全数不良。理由が必須）、小数（拒否）、負（拒否）。後入力：生産管理課の代理入力だけが「作業日・時刻」を指定できる（現場の共用利用者の指定は拒否）、未来の日時（拒否）、前工程の完了より前（拒否）。後入力は訂正でなく新規の実績として登録できる。発生日時 = 入力日時が通常。遅れ判定・段取時間の集計は発生日時で数え、「当日中の訂正」の判定は入力日時で行う（翌日に後入力した実績は、入力した当日中だけ作業員が訂正できる）</td>
 </tr>
 <tr>
 <td style="text-align: left;">検査・処置</td>
-<td style="text-align: left;">合格 + 不合格 = 検査待ち（可）、± 1（拒否）、全数合格、全数不合格の廃棄（検査済・合格 0）、一部合格の廃棄（足りない数だけ、納期の遅い明細から不足に戻る）、手直し後の再検査は手直しの数だけ</td>
+<td style="text-align: left;">合格 + 不合格 = 検査数量（可）、± 1（拒否）、検査数量 ≦ 検査待ち数量（超過は拒否）、全数合格、全数不合格の廃棄（ロットは「検査済」、合格 0）、一部合格（ロットは「処置待ち」。「取消」にしない）、一部合格の廃棄（足りない数だけ、納期の遅い明細から不足に戻り、受注明細は「受注済」に戻る）、手直し後の再検査は検査回 2 で、手直しの数だけ。廃棄数は検査処置データの数量に残り、受払には出ない</td>
 </tr>
 <tr>
-<td style="text-align: left;">在庫充足・不足数</td>
-<td style="text-align: left;">一部引当・一部出荷の受注残、不足と同数のロットを作った直後（不足 0）、一部合格で処置待ちのロットの残り（対応数量 − 合格数だけを引く）、受注残 = 未引当在庫（不足 0）、受注残 = 未引当在庫 + 1（不足 1）、未引当在庫 &gt; 受注残（不足は 0 未満にならない）、在庫 0、複数の受注明細への納期順の引当（一部だけ充足）</td>
+<td style="text-align: left;">受注残・不足数</td>
+<td style="text-align: left;">受注残 = 受注数量 − 引当数 − 出荷済数（取消の明細は除く）。不足数 = 受注残 − 未引当在庫 − 未完成ロットの対応数量（計画済・指示済・仕掛のロットで、その明細に対応する数量）。0 未満は 0。受注 100・引当 30・出荷済 20 なら受注残 50、未引当在庫 10・未完成ロットの対応数量 25 なら不足数 15。不足と同数のロットを作った直後（不足 0）、一部合格で処置待ちのロットの残り（対応数量 − 合格数だけを引く。<a href="../domain-model/">ドメインモデル設計</a> 8.2）、受注残 = 未引当在庫（不足 0）、受注残 = 未引当在庫 + 1（不足 1）、未引当在庫 &gt; 受注残（不足は 0 未満にならない）、在庫 0、複数の受注明細への納期順の引当（一部だけ充足）、画面（S-05）・ドメインのサービス・集計クエリの 3 つが同じ期待値になる</td>
 </tr>
 <tr>
 <td style="text-align: left;">段取順</td>
-<td style="text-align: left;">同じ設備・同じ日の並べ替え、順序の重複（拒否）、同じ金型が連続する並び（連続を判定）、卸と X 社の混在、1 件だけ、並べ替えで先頭・末尾へ移動</td>
+<td style="text-align: left;">同じ設備・同じ日の並べ替え（1 と 2 の入れ替えが途中で重複にならない）、順序の重複（拒否）、同じ金型が連続する並び（連続を判定）、卸と X 社の混在、1 件だけ、並べ替えで先頭・末尾へ移動</td>
 </tr>
 <tr>
 <td style="text-align: left;">納期遵守率</td>
-<td style="text-align: left;">納品日 = 納期（遵守）、納品日 = 納期 + 1（遅延）、対象 0 件（率は定義できない旨の扱い）、期間の境界（週・月の初日・末日）、取消明細の除外</td>
+<td style="text-align: left;">納品日 = 納期（遵守）、納品日 = 納期 + 1（遅延）、<strong>分割納品</strong>（2 回に分けて納品し、最終の納品日 ≦ 納期なら遵守。最終が納期を過ぎれば遅延。1 回目だけが納期内でも未納品の分があれば遵守としない）、対象 0 件（率は定義できない旨の扱い）、期間の境界（週・月の初日・末日）、取消明細の除外</td>
 </tr>
 <tr>
 <td style="text-align: left;">実績の訂正</td>
-<td style="text-align: left;">当日中（作業員が可）、翌日以降（生産管理のみ）、日付の境目、訂正後の加工数がロット数量を超える場合</td>
+<td style="text-align: left;">当日中（入力日時の当日。作業員が可）、翌日以降（生産管理のみ）、日付の境目、訂正後の加工数がロット数量を超える場合、<strong>訂正の連鎖</strong>（訂正の訂正で、現行の実績は最新の 1 件だけ）、<strong>同じ実績の 2 回目の訂正</strong>（訂正元実績 ID の一意制約で拒否。別の訂正の訂正としては可）、検査済のロットの実績は訂正できない</td>
 </tr>
 <tr>
 <td style="text-align: left;">数量</td>
@@ -5198,12 +5279,93 @@ Then : 登録は拒否され、製品在庫の受払は増えない
 </tr>
 </tbody>
 </table>
+<p><strong>遅れ判定の境界値（8 列）</strong>：C は「加工数合計が期待数より少ない」。着手だけの行は加工数が NULL なので、SQL では <code>COALESCE(SUM(加工数), 0)</code> として 0 を数える（<code>SUM</code> が NULL のまま比べて不明にならないこと自体も、データソースの結合テストで確かめる）。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">列</th>
+<th style="text-align: left;">A 予定日超過</th>
+<th style="text-align: left;">B 完了登録</th>
+<th style="text-align: left;">C 加工数 &lt; 期待数</th>
+<th style="text-align: left;">判定</th>
+<th style="text-align: left;">具体例（予定日 = 12/10。期待数 2,000）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">偽</td>
+<td style="text-align: left;">偽</td>
+<td style="text-align: left;">真</td>
+<td style="text-align: left;">遅れでない</td>
+<td style="text-align: left;">12/10 の当日で未完了。実績なし、または着手だけ（予定日当日は遅れでない）</td>
+</tr>
+<tr>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">真</td>
+<td style="text-align: left;">偽</td>
+<td style="text-align: left;">真</td>
+<td style="text-align: left;"><strong>遅れ</strong></td>
+<td style="text-align: left;">12/11 で実績なし。<strong>12/11 で着手だけ（加工数 NULL → 0）</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">偽</td>
+<td style="text-align: left;">真</td>
+<td style="text-align: left;">偽</td>
+<td style="text-align: left;">遅れでない</td>
+<td style="text-align: left;">12/10 に完了、加工数 2,000（= 期待数）、または 2,001（超過分は見込在庫）</td>
+</tr>
+<tr>
+<td style="text-align: left;">4</td>
+<td style="text-align: left;">真</td>
+<td style="text-align: left;">真</td>
+<td style="text-align: left;">偽</td>
+<td style="text-align: left;">遅れでない</td>
+<td style="text-align: left;">12/11 に完了、加工数 2,000（日付に関係なく不足がなければ遅れでない）</td>
+</tr>
+<tr>
+<td style="text-align: left;">5</td>
+<td style="text-align: left;">偽</td>
+<td style="text-align: left;">真</td>
+<td style="text-align: left;">真</td>
+<td style="text-align: left;"><strong>遅れ</strong></td>
+<td style="text-align: left;">12/10 に完了、加工数 1,999（= 期待数 − 1）。<strong>一部完了は予定日内でも遅れ</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;">6</td>
+<td style="text-align: left;">真</td>
+<td style="text-align: left;">真</td>
+<td style="text-align: left;">真</td>
+<td style="text-align: left;"><strong>遅れ</strong></td>
+<td style="text-align: left;">12/11 に完了、加工数 1,999</td>
+</tr>
+<tr>
+<td style="text-align: left;">7</td>
+<td style="text-align: left;">偽</td>
+<td style="text-align: left;">偽</td>
+<td style="text-align: left;">偽</td>
+<td style="text-align: left;">到達しない</td>
+<td style="text-align: left;">加工数が NULL の行は 0 として数えるので、期待数が 1 以上なら C は常に真になる。期待数 0 のロット工程が作れないことを、ルールのテストで確かめる</td>
+</tr>
+<tr>
+<td style="text-align: left;">8</td>
+<td style="text-align: left;">真</td>
+<td style="text-align: left;">偽</td>
+<td style="text-align: left;">偽</td>
+<td style="text-align: left;">到達しない</td>
+<td style="text-align: left;">同上</td>
+</tr>
+</tbody>
+</table>
+<p>列 3・4・5・6 に加えて、<strong>残数の扱い</strong>を境界にする：一部完了の遅れ（列 5）の残数を「別ロットに分割」または「取消」すると、ロット数量が縮んで期待数が実績の加工数に等しくなり、<strong>遅れが解除される</strong>（列 3 に移る）。「同じロットで続行」では遅れのまま。続行にした残数に追加の完了を登録して加工数が期待数に届くと、列 3 になる。後の工程は、前工程が減った分だけで判定する（前工程 1,950 / 2,000 のとき、後工程の期待数は 1,950。後工程が 1,950 で完了なら遅れでなく、1,949 なら遅れ）。</p>
 <p>端数が出る計算は、日程（1 日加工数による日数）だけです。数量・在庫は整数です。業務の例（カレンダー）を表にして期待値を手で作り、「発注日が月曜、納期は翌週月曜」のようにテスト名にも書きます。</p>
 <h3 id="63">6.3 ルールとポリシー<a class="headerlink" href="#63" title="Permanent link">&para;</a></h3>
 <ul>
 <li><code>Rule</code> は 1 つずつ、成立する場合と成立しない場合を検証する。</li>
 <li><code>Policy</code>（<code>complyWithAll</code> など）は、すべて成立 / 1 つだけ不成立（各ルールごと）を検証し、<strong>どのルール違反かが利用者に返る</strong>ことを確認する。</li>
 <li>ルールを追加・変更したとき、既存のテストが変わらないこと（ルール単位の独立）を保つ。</li>
+<li><strong>工程が完了を受けられる</strong>（<a href="../domain-model/">ドメインモデル設計</a> 8.3）：まだ完了していない工程は受ける。<strong>完了済みの工程に、別の端末から完了が先に登録されていれば、2 回目の完了は 409</strong> で、先に登録された実績を示す。追加の完了を受けられるのは、一部完了（不足）の工程のうち、残数を続行にした分か、手直しで戻した数が開いているものだけで、それ以外は断る。同じ確定要求 ID の再送（200）と、別 ID の 2 回目の完了（409）を、別のテストにする。</li>
 <li><strong>立案ロジックの差し替え</strong>：生産計画の立案は差し替え可能な Policy として切り出す（Phase 1 は手動立案）。Policy のインターフェースに対する共通の契約テストを置き、Phase 2 の自動立案を足したとき、同じテストを通せるようにする。</li>
 </ul>
 <h3 id="64">6.4 状態遷移<a class="headerlink" href="#64" title="Permanent link">&para;</a></h3>
@@ -5220,31 +5382,39 @@ Then : 登録は拒否され、製品在庫の受払は増えない
 <tr>
 <td style="text-align: left;">受注明細</td>
 <td style="text-align: left;">受注済 → 計画済・引当済・取消。計画済 → 引当済・受注済・取消。引当済 → 出荷指示済・受注済。出荷指示済 → 納品済・引当済。納品済・取消は終端</td>
-<td style="text-align: left;">受注済以外は営業が変更できない。取消は受注済・計画済からだけ。引当の解除で受注済、出荷指示の取消・一部の納品で引当済に戻る。廃棄・残数の取消で計画済から受注済に戻る</td>
+<td style="text-align: left;">受注済以外は営業が変更できない。<strong>取消は受注済・計画済からだけ</strong>（引当済・出荷指示済・納品済からの取消は拒否）。引当の解除（出荷指示前のみ）で受注済、出荷指示の取消・一部の納品で引当済に戻る。廃棄・残数の取消・ロットの取消で計画済から受注済に戻る</td>
 </tr>
 <tr>
 <td style="text-align: left;">生産ロット</td>
 <td style="text-align: left;">計画 → 指示済・取消。指示済 → 仕掛・取消。仕掛 → 仕上完了。仕上完了 → 検査済・処置待ち。処置待ち → 仕掛（手直し）・検査済（廃棄）。検査済・取消は終端</td>
-<td style="text-align: left;">計画のロットは生産指示に出ない。前工程が未完了なら次工程は着手できない。検査前は在庫に計上されない。プレス加工中・組付中・仕上中は状態ではなく、導出として別に検証する</td>
+<td style="text-align: left;">計画のロットは生産指示に出ない。前工程が未完了なら次工程は着手できない。検査前は在庫に計上されない。<strong>取消せるのは計画・指示済（未着手）だけ</strong>：仕掛・仕上完了・処置待ち・検査済からの取消は拒否する。一部合格・廃棄でもロットは「取消」にならない（廃棄は処置待ち → 検査済）。プレス加工中・組付中・仕上中は状態ではなく導出で、状態の遷移表に入れず、ロット工程の進み具合から別に検証する</td>
 </tr>
 <tr>
 <td style="text-align: left;">出荷</td>
 <td style="text-align: left;">出荷指示 → 出荷済・納品済・取消。出荷済 → 納品済。納品済・取消は終端</td>
-<td style="text-align: left;">出荷済になる前だけ取消できる。納品済で在庫と引当済数が減る</td>
+<td style="text-align: left;">出荷済になる前だけ取消できる。<strong>出荷指示から納品済へ直接進める</strong>（出荷日と納品日を一度に登録）。納品済で在庫と引当済数が減る。出荷済・納品済からの取消は拒否する</td>
 </tr>
 </tbody>
 </table>
-<p>状態の順序をテストの中に埋め込まず、遷移表（許可の一覧）から全組み合わせのテストを生成します。許可されない遷移は、どれも例外か拒否の結果になることを確認します。</p>
+<p>状態の順序をテストの中に埋め込まず、遷移表（許可の一覧）から全組み合わせのテストを生成します。許可されない遷移は、どれも例外か拒否の結果になることを確認します。遷移表の入力は、<a href="../domain-model/">ドメインモデル設計</a> 7.5 の区分オブジェクトから取り出し、この文書に状態の一覧を二重に持たせません（上の表は説明の写し）。</p>
 <h3 id="65">6.5 実績の訂正と追記のみ<a class="headerlink" href="#65" title="Permanent link">&para;</a></h3>
 <ul>
 <li><strong>工程実績は追記のみ</strong>（US-25）。訂正は新しい実績として追加し、元の実績は変わらない。訂正の前後で、元の実績が同じであることを比較して検証する。</li>
-<li>訂正後の加工数で、進捗・在庫・指標が再計算される（集計は履歴の最新の有効な実績から導く）。</li>
-<li>訂正の権限（当日は作業員、翌日以降は生産管理）を、日付の境目で検証する。</li>
+<li>訂正後の加工数で、進捗・在庫・指標が再計算される（集計は履歴の最新の有効な実績から導く）。訂正の連鎖（訂正の訂正）でも、現行の実績は最新の 1 件だけになる。</li>
+<li>訂正の権限（当日は作業員、翌日以降は生産管理）を、日付の境目で検証する。「当日」は<strong>入力日時</strong>で判定し、遅れ判定・段取時間の集計は<strong>発生日時</strong>で数える（後入力。6.2、6.6）。</li>
+<li>追記のみの表の一覧は<a href="../data-model/">データモデル設計</a> 9.5 を正とし、この文書では表名を数えない。</li>
 <li>製品在庫の受払も追記のみ。納品実績の取消や訂正は、逆向きの受払の追加として表され、合計が元に戻ることを検証する。</li>
 <li>計画変更の差分（US-19）は、版 N と版 N+1 から導かれ、同じ入力から同じ差分になる（決定的）ことを検証する。</li>
 </ul>
 <h3 id="66">6.6 時刻・採番の固定<a class="headerlink" href="#66" title="Permanent link">&para;</a></h3>
 <p>現在時刻と ID・番号の採番（受注番号・ロット番号・製品コード）は、差し替えられる部品として注入する（<a href="../architecture_backend/">バックエンドアーキテクチャ</a>）。テストでは固定し、「発注日（月曜）」「予定日」「当日」「翌日」を自由に作れるようにする。実行日に依存するテストを作らない。</p>
+<p><strong>時刻の境界</strong>：業務の日付は日本時間（JST）で数える（NFR-C-05）。DB と JVM の時刻は UTC なので、日付の境目を次のとおり検証する。</p>
+<ul>
+<li>JST 0:00 ちょうど（= UTC 前日 15:00）は翌日として数える。JST 23:59 は前日として数える（UTC 14:59 と 15:00 の両側）。</li>
+<li>「当日中の訂正」（入力日時の当日）、遅れ判定の基準日（日が替わる 0:00）、納期遵守率の期間の境界（週・月の初日の 0:00）、週の境目（月曜 0:00）で確かめる。</li>
+<li>発生日時と入力日時が日をまたぐ後入力（前日の作業を翌日に入力）は、集計が発生日時の日に入り、訂正の可否が入力日時の日で決まる。</li>
+<li>時刻の差し替えが効いていることを、JVM の標準のタイムゾーンを変えて同じテストを通すことで確認する（実行環境の設定に依存しない）。</li>
+</ul>
 <h3 id="67">6.7 テストデータ<a class="headerlink" href="#67" title="Permanent link">&para;</a></h3>
 <ul>
 <li><strong>Object Mother</strong>：業務上意味のある典型（「X 社の週次発注の受注明細（納期は発注日 + 7 日）」「卸の月次依頼の受注明細」「プレス加工製品の標準工程」「計画済のロット」「仕上完了で検査待ちのロット」「検査済で在庫計上済みのロット」）を名前付きで用意する。</li>
@@ -5252,8 +5422,127 @@ Then : 登録は拒否され、製品在庫の受払は増えない
 <li>インメモリのリポジトリ実装を用意し、サービスのテストを速く保つ。実装は本物のリポジトリ契約の結合テストと<strong>同じ契約テスト</strong>を通す（挙動の乖離を防ぐ）。</li>
 <li>規模を確かめるデータ（製品 数百、受注明細・ロット・実績の週次・日次の件数）は、<a href="../non_functional/">非機能要件</a>の規模の前提に従って生成する。実データや個人情報は使わない。</li>
 </ul>
+<h3 id="68">6.8 発注ファイルの取込<a class="headerlink" href="#68" title="Permanent link">&para;</a></h3>
+<p><a href="../domain-model/">ドメインモデル設計</a> 5.5 を正とし、次を取込の受け入れ・結合テストにする（US-07、08）。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">論点</th>
+<th style="text-align: left;">検証すること</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">全件成功か全件取消</td>
+<td style="text-align: left;">1 行でも誤り（読めない行・製品コード未対応・数量 0 以下・発注日不正・同じ行の重複）があれば、確定が拒否され、受注・取込履歴のどちらにも 1 件も増えない。「誤りの行を除いて取り込む」操作が存在しない</td>
+</tr>
+<tr>
+<td style="text-align: left;">検証は何も保存しない</td>
+<td style="text-align: left;">検証の後に DB の行数が変わらない。セッションが切れたら、ファイルを選び直さないと確定できない</td>
+</tr>
+<tr>
+<td style="text-align: left;">確定時の再検証</td>
+<td style="text-align: left;">検証の後にマスタ（顧客側製品コードの対応）を変えてから確定すると、再検証で誤りになり、何も登録されない。確定の要求は同じファイルを再送する（<code>/order-imports/{id}/commit</code> のような検証時点の識別子を持たない）</td>
+</tr>
+<tr>
+<td style="text-align: left;">冪等</td>
+<td style="text-align: left;">取込要求 ID（画面を開いたときに発行した UUID）が同じ・内容が同じなら 200 で記録済みの結果、同じ ID・違うファイルなら 409、別 ID・同じファイルなら 409（取込済み。第 7 章の冪等と同じ 3 ケース）</td>
+</tr>
+<tr>
+<td style="text-align: left;">二重取込</td>
+<td style="text-align: left;"><code>(取引先コード, ファイルのハッシュ)</code> が確定済みなら 409。ファイル名は判定に使わない（名前だけ変えた同じ内容のファイルも止まる）</td>
+</tr>
+<tr>
+<td style="text-align: left;">同じ発注日の別ファイル</td>
+<td style="text-align: left;">ハッシュが違い、同じ発注日の取込が確定済みなら、警告を出して続行か中止を選べる。警告では、<strong>既に登録済みの行</strong>と<strong>新しい行</strong>を別々に示す</td>
+</tr>
+<tr>
+<td style="text-align: left;">行の同一性</td>
+<td style="text-align: left;">取引先・顧客側製品コード・発注日が同じ行を「登録済みの行」とみなす。差分のみ取込では、鍵が未登録の行だけが登録され、鍵が登録済みで数量が違う行は、登録も上書きもせず一覧に示して受注の変更（US-09）へ案内する。同じファイルに同じ鍵が 2 行あれば誤りにする</td>
+</tr>
+<tr>
+<td style="text-align: left;">手入力済みの受注との重複</td>
+<td style="text-align: left;">同じ顧客・製品・発注日の手入力済みの受注があれば、検証で警告に出し、続行か中止を選べる（取込が止まった週に S-02 で手入力した分の二重登録を防ぐ）</td>
+</tr>
+<tr>
+<td style="text-align: left;">取込履歴と受注の同時記録</td>
+<td style="text-align: left;">確定で取込履歴と受注が同じトランザクションで記録され、途中で失敗したらどちらも残らない</td>
+</tr>
+</tbody>
+</table>
+<h3 id="69">6.9 検査・処置・出荷可能<a class="headerlink" href="#69" title="Permanent link">&para;</a></h3>
+<p><a href="../domain-model/">ドメインモデル設計</a> 7.5、8.4 を正とし、次を受け入れ・結合テストにする（US-26）。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">論点</th>
+<th style="text-align: left;">検証すること</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">検査の数量</td>
+<td style="text-align: left;">合格数 + 不合格数 = 検査数量。検査数量は検査待ち数量以下</td>
+</tr>
+<tr>
+<td style="text-align: left;">一部合格</td>
+<td style="text-align: left;">ロットは「処置待ち」（「取消」にも「不良」にもならない）。合格数だけが製品在庫に計上され、対応する受注明細へ自動で引き当てられる</td>
+</tr>
+<tr>
+<td style="text-align: left;">合格分の出荷</td>
+<td style="text-align: left;">処置待ちのロットの合格分は、処置を待たずに出荷指示・納品実績の登録ができる（受注明細が「引当済」で、ロットの検査済の分）</td>
+</tr>
+<tr>
+<td style="text-align: left;">手直し</td>
+<td style="text-align: left;">生産管理課だけが選べる。不合格数が仕上に戻り、ロットは「仕掛」になる。仕上の完了の後に、戻した数だけを検査回 2 で再検査する。再検査の合格分も計上・自動引当される</td>
+</tr>
+<tr>
+<td style="text-align: left;">廃棄</td>
+<td style="text-align: left;">生産管理課だけが選べる。廃棄数を検査処置データの処置区分・数量に記録し、ロットは「検査済」で閉じる。廃棄は受払に出ない（合格分だけが在庫に計上されているため、在庫の合計は廃棄の前後で変わらない）</td>
+</tr>
+<tr>
+<td style="text-align: left;">不足への戻り</td>
+<td style="text-align: left;">廃棄で、対応する受注明細が全量を満たせなくなったら、納期の遅い明細から対応数量を減らし、足りなくなった明細を「受注済」に戻す。S-05 の不足数に現れ（6.2 の不足数の定義）、次の突合で再びロットを作れる</td>
+</tr>
+<tr>
+<td style="text-align: left;">検査前</td>
+<td style="text-align: left;">仕上完了でないロットの検査登録は拒否され、受払は増えない</td>
+</tr>
+<tr>
+<td style="text-align: left;">依存の向き</td>
+<td style="text-align: left;">検査の登録は、品質管理（<code>quality</code>）のシナリオが、受注（<code>sales</code>）の公開操作（自動引当）を呼んで 1 つのトランザクションで行う。依存の向きは第 9 章の検査で守る</td>
+</tr>
+</tbody>
+</table>
 <h2 id="7">7. データベースのテスト<a class="headerlink" href="#7" title="Permanent link">&para;</a></h2>
-<p>データモデルが DB 側に持たせた制約と権限は、設計の一部です。実 DB（PostgreSQL のコンテナ）で検証します。DB を使うテストは、結合・受け入れ・E2E のすべてで PostgreSQL のコンテナ（Testcontainers）を使います。H2 は使いません（2026-12-25 に決定。<a href="../tech_stack/">技術スタック選定</a>）。開発機と CI に Docker が必須になります。DB を使わないユニットテストは Docker なしで動き、手元の TDD の速さを保ちます。コンテナはテストの実行ごとに 1 つを起動して使い回し、テストごとにデータを初期化します。テーブル名・列名は <a href="../data-model/">データモデル設計</a> を正とします。</p>
+<p>データモデルが DB 側に持たせた制約と権限は、設計の一部です。DB を使うテストは、結合・受け入れ・E2E のすべてで PostgreSQL のコンテナ（Testcontainers）を使います。H2 は使いません（2026-12-25 に決定。<a href="../tech_stack/">技術スタック選定</a>）。開発機と CI に Docker が必須になります。DB を使わないユニットテストは Docker なしで動き、手元の TDD の速さを保ちます。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">区分</th>
+<th style="text-align: left;">実行する DB</th>
+<th style="text-align: left;">内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">リポジトリの結合テスト</td>
+<td style="text-align: left;">PostgreSQL</td>
+<td style="text-align: left;">永続化と復元、制約（NOT NULL・UNIQUE・CHECK・外部キー）、採番、楽観ロック、業務の言葉のクエリ、段取順の並べ替えの保存（下の「段取順の並べ替え」）</td>
+</tr>
+<tr>
+<td style="text-align: left;">受け入れ・E2E・結合（API）</td>
+<td style="text-align: left;">PostgreSQL</td>
+<td style="text-align: left;">結合（DB）と同じコンテナの設定を使う。冪等の 3 ケースを含む（下の「冪等性」）</td>
+</tr>
+<tr>
+<td style="text-align: left;">権限と同時実行の検証</td>
+<td style="text-align: left;">PostgreSQL</td>
+<td style="text-align: left;">追記のみの権限、<code>TRUNCATE</code> と DDL の剥奪、<code>afterMigrate</code>、行ロック（<code>FOR UPDATE</code>）と同時実行、ビューの結果</td>
+</tr>
+</tbody>
+</table>
+<p><strong>段取順の重複禁止</strong>は、遅延一意制約をやめ、通常の一意制約 <code>(設備コード, 予定日, 段取順)</code> にします。並べ替えの保存は、対象行の段取順を一度 NULL にしてから振り直します（NULL は一意制約の対象外なので、入れ替えの途中で違反にならない）。コンテナはテストの実行ごとに 1 つを起動して使い回し、テストごとにデータを分けます。テーブル名・列名は <a href="../data-model/">データモデル設計</a> を正とします。</p>
 <table>
 <thead>
 <tr>
@@ -5269,28 +5558,33 @@ Then : 登録は拒否され、製品在庫の受払は増えない
 <td style="text-align: left;">データモデル</td>
 </tr>
 <tr>
-<td style="text-align: left;">追記のみの権限</td>
-<td style="text-align: left;">アプリケーションの DB 利用者で、<a href="../data-model/">データモデル設計</a>の 9.5 の一覧にある追記のみの表<strong>すべて</strong>への <code>UPDATE</code>・<code>DELETE</code> が<strong>拒否される</strong></td>
+<td style="text-align: left;">追記のみの権限（PostgreSQL）</td>
+<td style="text-align: left;">アプリケーションの DB 利用者で、<a href="../data-model/">データモデル設計</a>の 9.5 の一覧にある追記のみの表<strong>すべて</strong>への <code>UPDATE</code>・<code>DELETE</code> が<strong>拒否される</strong>。表の一覧はこのテストに書かず、9.5 を読み込んで生成する</td>
 <td style="text-align: left;">US-25、US-19、US-38</td>
 </tr>
 <tr>
-<td style="text-align: left;">削除しない表</td>
-<td style="text-align: left;">製品・顧客・利用者などで <code>DELETE</code> が拒否される（無効化のみ）</td>
+<td style="text-align: left;">削除しない表（PostgreSQL）</td>
+<td style="text-align: left;">9.5 の「更新するが削除しない」表で <code>DELETE</code> が拒否される（無効化のみ）</td>
 <td style="text-align: left;">US-01、US-37</td>
 </tr>
 <tr>
 <td style="text-align: left;">制約</td>
-<td style="text-align: left;">NOT NULL、UNIQUE（顧客 × 顧客側製品コード、取引先 × 取込履歴のファイルのハッシュ、設備・日・段取順、確定要求 ID）、CHECK（数量が正、状態の値）、外部キー</td>
+<td style="text-align: left;">NOT NULL、UNIQUE（顧客 × 顧客側製品コード、取引先 × 取込履歴のファイルのハッシュ、設備・日・段取順、確定要求 ID）、CHECK（数量が正、状態の値、実績区分は着手・完了のみ、完了で加工数が期待数より少ないときの不足理由）、外部キー</td>
 <td style="text-align: left;">US-03、07、16、22</td>
 </tr>
 <tr>
+<td style="text-align: left;">段取順の並べ替え</td>
+<td style="text-align: left;">同じ設備・同じ日の 1 と 2 の入れ替え、先頭への移動、3 件の巡回を、通常の一意制約のまま（途中で違反にならずに）保存できる。最終状態の重複は拒否される</td>
+<td style="text-align: left;">US-15、16</td>
+</tr>
+<tr>
 <td style="text-align: left;">取込の二重防止</td>
-<td style="text-align: left;">同じファイル（ハッシュ）を 2 回取り込めない。差分のみ取込では未登録の行だけが登録される</td>
+<td style="text-align: left;">同じファイル（ハッシュ）を 2 回取り込めない。差分のみ取込では未登録の行だけが登録される（6.8）</td>
 <td style="text-align: left;">US-07、08</td>
 </tr>
 <tr>
 <td style="text-align: left;">冪等性</td>
-<td style="text-align: left;">確定要求 ID を持つ 7 つの操作（実績、検査、処置、引当、出荷指示、納品実績、取込）のそれぞれで、次の 4 つを確かめる。(1) 同じ ID・同じ内容は 1 件だけ記録し 200、(2) 同じ ID・違う内容は 409 で何も記録しない、(3) 違う ID・同じ対象は 409 で先の結果を返す、(4) <strong>同じ ID を同時に 2 つ送っても 1 件だけ記録し、5xx にならない</strong></td>
+<td style="text-align: left;">確定要求 ID を持つ操作（工程実績・工程検査・受注引当・出荷指示・取込・納品実績）の<strong>それぞれ</strong>で、次の 3 ケースを確かめる。(1) <strong>同じ ID・同じ内容</strong>は 1 件だけ記録し、2 回目は 200 で前回の結果を返す。(2) <strong>同じ ID・違う内容</strong>は 409 で何も記録しない。(3) <strong>別 ID・同じ内容</strong>は、その時点の状態を前提に判定する（前提を満たせば記録、満たさなければ 422。工程の二重の完了は 409、6.3）。この 3 ケースを、<strong>結合（API）と PostgreSQL の両方</strong>に置く。さらに、<strong>同じ ID が同時に届いた</strong>とき（2 スレッドを同時に開始）、一意制約違反を捕まえて記録済みを読み直し、1 件だけ記録して両方に 200 を返し、5xx にならない。納品実績は、出荷データの納品要求 ID が鍵</td>
 <td style="text-align: left;">US-07、12、22、26、29、31、<a href="../architecture_backend/">バックエンドアーキテクチャ</a> 7.1</td>
 </tr>
 <tr>
@@ -5299,8 +5593,8 @@ Then : 登録は拒否され、製品在庫の受払は増えない
 <td style="text-align: left;">US-12</td>
 </tr>
 <tr>
-<td style="text-align: left;">同じ受注明細への同時引当</td>
-<td style="text-align: left;"><strong>別々のロット</strong>から同じ受注明細へ同時に引き当てても（検査時の自動引当と手動引当を含む）、引当数 + 出荷済数が受注数量を超えない。同じ明細への同時の出荷指示も、引当の残数を超えない</td>
+<td style="text-align: left;">同じ受注明細への同時引当（受注明細側）</td>
+<td style="text-align: left;">引当と出荷指示の登録は、対象の受注明細の行を <code>SELECT ... FOR UPDATE</code> で先にロックしてから残数を確かめる。<strong>別々のロット</strong>から同じ受注明細へ同時に引き当てても（検査時の自動引当と手動引当を含む）、引当数 + 出荷済数が受注数量を超えない。同じ明細への同時の出荷指示も、引当の残数を超えない。受注明細 → 在庫単位の順（ID 昇順）でロックするので、互いに逆の順で取りに行くテストでデッドロックしない</td>
 <td style="text-align: left;">US-12、26、29</td>
 </tr>
 <tr>
@@ -5315,32 +5609,27 @@ Then : 登録は拒否され、製品在庫の受払は増えない
 </tr>
 <tr>
 <td style="text-align: left;">現行の実績</td>
-<td style="text-align: left;">ビュー <code>現行工程実績</code> が、訂正された行を除いた行だけを返す。訂正元実績ID の一意制約で、同じ実績を 2 回訂正できない</td>
-<td style="text-align: left;">US-25</td>
+<td style="text-align: left;">ビュー <code>現行工程実績</code> が、訂正された行を除いた行だけを返す。訂正元実績ID の一意制約で、同じ実績を 2 回訂正できない。進捗クエリは、着手だけの行（加工数 NULL）を <code>COALESCE</code> で 0 として数え、遅れの比較が不明（NULL）にならない</td>
+<td style="text-align: left;">US-25、32</td>
 </tr>
 <tr>
-<td style="text-align: left;">遅延一意制約</td>
-<td style="text-align: left;">設備・日・段取順の重複禁止（遅延一意制約）が、段取順の入れ替えの途中では違反にならず、確定時の重複で違反になる</td>
-<td style="text-align: left;">US-15、16</td>
-</tr>
-<tr>
-<td style="text-align: left;">権限の印と一覧の一致</td>
-<td style="text-align: left;">表のコメントの印（<code>[append-only]</code>・<code>[no-delete]</code>）と、データモデルの追記のみの表の一覧が一致する。印の付け忘れを検出する</td>
+<td style="text-align: left;">権限の印と一覧の一致（PostgreSQL）</td>
+<td style="text-align: left;">表のコメントの印（<code>[append-only]</code>・<code>[no-delete]</code>）と、データモデル 9.5 の一覧が一致する。印の付け忘れを検出する。<strong>正は 9.5 で、このテストが表名を持たない</strong></td>
 <td style="text-align: left;">データモデル 9.5</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>afterMigrate</code> の冪等</td>
+<td style="text-align: left;"><code>afterMigrate</code> の冪等（PostgreSQL）</td>
 <td style="text-align: left;">権限の付与・剥奪のコールバックを続けて 2 回流しても、権限が変わらない</td>
 <td style="text-align: left;">データモデル 9.6</td>
 </tr>
 <tr>
-<td style="text-align: left;">権限の剥奪</td>
+<td style="text-align: left;">権限の剥奪（PostgreSQL）</td>
 <td style="text-align: left;">アプリケーションの DB 利用者は <code>TRUNCATE</code> と表の作成・変更もできない</td>
 <td style="text-align: left;">インフラ設計</td>
 </tr>
 <tr>
 <td style="text-align: left;">楽観ロック</td>
-<td style="text-align: left;">計画の同時更新で、後から更新した側が失敗する</td>
+<td style="text-align: left;">状態を持つ集約（受注・生産ロット・マスタ・棚卸・出荷）はバージョン列で、後から更新した側が失敗する。計画は、対象週の更新番号（作業指示明細の行バージョンの最大値）の不一致で保存が失敗する</td>
 <td style="text-align: left;">US-16、17</td>
 </tr>
 <tr>
@@ -5355,7 +5644,7 @@ Then : 登録は拒否され、製品在庫の受払は増えない
 </tr>
 </tbody>
 </table>
-<p>追記のみの権限のテストは、<strong>アプリケーションと同じ権限の接続</strong>で行う（管理者の接続で行うと、拒否されることを確認できない）。同時実行のテストは、複数スレッドで同時に実行し、一意制約・行ロック・楽観ロックのどれで守るかを設計に合わせて確認する（どれで守るかは <a href="../data-model/">データモデル設計</a> を正とする）。</p>
+<p>追記のみの権限のテストは、<strong>アプリケーションと同じ権限の接続</strong>で行う（管理者の接続で行うと、拒否されることを確認できない）。同時実行のテストは、複数スレッドで同時に実行し、一意制約・行ロック・楽観ロックのどれで守るかを設計に合わせて確認する。守り方は、追記のみの記録と在庫は「在庫単位のロックと受払連番の一意制約」、状態を持つ集約は「バージョン列による楽観ロック」、計画は「対象週の更新番号」に統一されている（<a href="../data-model/">データモデル設計</a> 12.2 を正とする）。</p>
 <h2 id="8">8. 非機能のテスト<a class="headerlink" href="#8" title="Permanent link">&para;</a></h2>
 <p>数値は <a href="../non_functional/">非機能要件</a> の NFR-xx を合格基準にします。この文書では、独自の数値を作らず、どの NFR をどの方法で検証するかだけを定めます。</p>
 <table>
@@ -5369,38 +5658,58 @@ Then : 登録は拒否され、製品在庫の受払は増えない
 <tbody>
 <tr>
 <td style="text-align: left;">性能（画面の応答、集計）</td>
-<td style="text-align: left;">規模の前提（製品 数百、受注明細・ロット・実績の件数、同時 10〜15 人）を満たすデータを作り、主要な検索・集計・計画の保存を結合テストで計測する</td>
-<td style="text-align: left;">non_functional.md の性能の NFR</td>
+<td style="text-align: left;">NFR-P-22 の規模の前提（受注明細 1.5 万行、ロット工程 5.5 万行、工程実績 6.5 万行、受払履歴は数十万行まで。試験は 10 倍）を満たすデータを作り、NFR-P-01〜12 の応答時間を、主要な検索・集計・計画の保存を結合テストで計測する</td>
+<td style="text-align: left;">NFR-P-01〜13、P-22</td>
 </tr>
 <tr>
 <td style="text-align: left;">同時利用</td>
-<td style="text-align: left;">同時 10〜15 人が、ログイン・照会・実績入力を繰り返す負荷を計測する。<code>measure</code> のタグを付け、既定の検証には入れない</td>
-<td style="text-align: left;">non_functional.md の同時利用の NFR</td>
+<td style="text-align: left;">NFR-P-20 に合わせ、同時 15 人（ピーク）が、ログイン・照会・実績入力を繰り返す負荷を計測する。負荷は 15〜30 人（ピークの 2 倍まで）、月曜朝の山（NFR-P-21。取込・突合・計画の確定・現場の実績入力が同時）のシナリオを含む。<code>measure</code> のタグを付け、既定の検証には入れない</td>
+<td style="text-align: left;">NFR-P-20、P-21</td>
 </tr>
 <tr>
 <td style="text-align: left;">セキュリティ（認可）</td>
-<td style="text-align: left;">全 URL について、役割と操作の対応表からテストを生成し、権限のない役割で拒否されること、定義のない URL が拒否されることを確認する</td>
-<td style="text-align: left;">non_functional.md のセキュリティの NFR、US-38</td>
+<td style="text-align: left;">全 URL について、役割と操作の対応表からテストを生成し、権限のない役割で拒否されること、定義のない URL が拒否されることを確認する。共用利用者（製造・品質管理）が許可外の操作をできないこと</td>
+<td style="text-align: left;">NFR-S-10、S-13、US-38</td>
 </tr>
 <tr>
 <td style="text-align: left;">監査</td>
-<td style="text-align: left;">登録・確定・訂正・取消の操作で、実行者と日時が監査ログに残ること。監査ログはコミットの後に別の接続で書くため、書込みに失敗しても業務の登録は成功し、失敗が通知されること</td>
-<td style="text-align: left;">US-38、NFR-A-21</td>
+<td style="text-align: left;">登録・確定・訂正・取消の操作で、実行者と日時が監査ログに残ること。監査ログは業務のコミットの後に別の接続で書くため、書込みに失敗しても業務の登録は成功し、失敗が別に通知されること（警告）</td>
+<td style="text-align: left;">US-38、NFR-A-21、S-30、S-31</td>
 </tr>
 <tr>
 <td style="text-align: left;">可用性・回復</td>
-<td style="text-align: left;">日次の実績入力と週次の計画更新が止まらないこと。バックアップからの復元は、運用の手順書に従い運用で確認する</td>
-<td style="text-align: left;">non_functional.md の可用性の NFR</td>
+<td style="text-align: left;">日次の実績入力と週次の計画更新が止まらないこと。バックアップからの復元は、運用の手順書に従い運用で確認する（NFR-A-12）</td>
+<td style="text-align: left;">NFR-A-01〜12</td>
 </tr>
 <tr>
-<td style="text-align: left;">使用性</td>
-<td style="text-align: left;">5.4 の現場での受け入れ確認</td>
-<td style="text-align: left;">US-20、22</td>
+<td style="text-align: left;">使用性（現場）</td>
+<td style="text-align: left;">5.4 の現場での受け入れ確認（NFR-U-01〜03）</td>
+<td style="text-align: left;">NFR-U-01〜03、US-20、22</td>
+</tr>
+<tr>
+<td style="text-align: left;">タップ領域の大きさ</td>
+<td style="text-align: left;">現場画面（S-07、S-08、S-10）の操作部品の大きさを、Playwright の要素の外接矩形で測る。<strong>下限 48px 角</strong>（目安 64px）を下回る部品があれば失敗。事務の画面（44px）は対象にしない</td>
+<td style="text-align: left;">NFR-U-13</td>
+</tr>
+<tr>
+<td style="text-align: left;">コントラスト</td>
+<td style="text-align: left;">Playwright に axe-core を組み合わせ、主要な画面（S-01、S-07、S-08、S-10 ほか）のコントラストを検査する。文字は <strong>4.5:1 以上</strong>、状態の印は 3:1 以上。色だけで状態を伝えていないこと（遅れ・前工程未完了に文字・記号がある）も確かめる</td>
+<td style="text-align: left;">NFR-U-14</td>
 </tr>
 <tr>
 <td style="text-align: left;">通信不良</td>
-<td style="text-align: left;">実績入力で確定の応答を遮断し、再送しても 1 件だけ記録されることを E2E で確認する</td>
-<td style="text-align: left;">US-22</td>
+<td style="text-align: left;">実績入力で確定の応答を遮断し、「記録できたか確認できません」と確認中の画面が出て、再送しても 1 件だけ記録されることを E2E（E-5）で確認する</td>
+<td style="text-align: left;">NFR-A-24、U-06、US-22</td>
+</tr>
+<tr>
+<td style="text-align: left;">追記のみの保護</td>
+<td style="text-align: left;">9.5 の一覧からテストを生成し、<code>UPDATE</code>・<code>DELETE</code> の拒否を確かめる（第 7 章）</td>
+<td style="text-align: left;">NFR-A-14</td>
+</tr>
+<tr>
+<td style="text-align: left;">冪等</td>
+<td style="text-align: left;">第 7 章の 3 ケースと同時到達</td>
+<td style="text-align: left;">NFR-A-13、A-22</td>
 </tr>
 </tbody>
 </table>
@@ -5429,7 +5738,7 @@ Then : 登録は拒否され、製品在庫の受払は増えない
 </tr>
 <tr>
 <td style="text-align: left;">依存の向き</td>
-<td style="text-align: left;">コトがモノ・ヒトを参照する向き（例：<code>planning</code> は <code>master</code>・<code>sales</code>・<code>inventory</code> を参照してよいが、<code>master</code> は <code>planning</code> を参照しない）。具体の向きは <a href="../architecture_backend/">バックエンドアーキテクチャ</a> を正とし、その図から検査を導く</td>
+<td style="text-align: left;">コトがモノ・ヒトを参照する向き（例：<code>planning</code> は <code>master</code>・<code>sales</code>・<code>inventory</code> を参照してよいが、<code>master</code> は <code>planning</code> を参照しない。検査後の自動引当のために <code>quality</code> は <code>sales</code> の公開操作を呼んでよい）。具体の向きは <a href="../architecture_backend/">バックエンドアーキテクチャ</a> 6.3 の依存表を正とし、その表から検査を導く</td>
 </tr>
 <tr>
 <td style="text-align: left;">テーブルの所有</td>
@@ -5437,7 +5746,7 @@ Then : 登録は拒否され、製品在庫の受払は増えない
 </tr>
 <tr>
 <td style="text-align: left;">追記のみの契約</td>
-<td style="text-align: left;">追記のみの集約（工程実績・受払・計画変更の差分）のリポジトリに、更新・削除のメソッドを置かない</td>
+<td style="text-align: left;"><a href="../data-model/">データモデル設計</a> 9.5 の「追記のみ」の表に対応する集約のリポジトリに、更新・削除のメソッドを置かない（集約の一覧は 9.5 から生成し、この文書に書かない）</td>
 </tr>
 <tr>
 <td style="text-align: left;">命名・禁止事項</td>
@@ -5474,12 +5783,12 @@ Then : 登録は拒否され、製品在庫の受払は増えない
 </tr>
 <tr>
 <td style="text-align: left;">E-4</td>
-<td style="text-align: left;">計画ボードで段取順を並べ替え、納期超過の警告が表示される。保存すると警告付きと表示される</td>
+<td style="text-align: left;">計画ボードで段取順を並べ替え、納期超過の警告が表示される。保存すると警告付きと表示される（警告は保存できる）。同じ設備・同じ日・同じ段取順の重複と工程順序の違反は、保存できず理由が示される</td>
 <td style="text-align: left;">US-15、16</td>
 </tr>
 <tr>
 <td style="text-align: left;">E-5</td>
-<td style="text-align: left;">実績入力で確定の応答を遮断 → 「確認中」で二重に押せない → 再送で 1 件だけ記録される。下書きが保持される</td>
+<td style="text-align: left;">実績入力で確定の応答を遮断 → 「記録できたか確認できません」と確認中の画面（入力欄は固定、「もう一度確かめる」ボタン、紙に切り替えるときの案内）→ 二重に押せない → 再送で 1 件だけ記録される。入力途中の内容が保持される</td>
 <td style="text-align: left;">US-22</td>
 </tr>
 <tr>
@@ -5492,11 +5801,16 @@ Then : 登録は拒否され、製品在庫の受払は増えない
 <td style="text-align: left;">実績の訂正（当日は作業員、翌日以降は生産管理のみ）と履歴の表示</td>
 <td style="text-align: left;">US-25</td>
 </tr>
+<tr>
+<td style="text-align: left;">E-8</td>
+<td style="text-align: left;">完了で加工数が期待数に満たず不足理由を選んで登録 → 履歴の画面の「追加で完了を登録する」から、残数の完了を登録する（段取なしのボタン）。処置待ちのロットの手直し・廃棄（S-11）。</td>
+<td style="text-align: left;">US-24、26</td>
+</tr>
 </tbody>
 </table>
-<p><strong>実行の時期</strong>：主要な E2E は E-2（最も短い一周）と E-5（二重記録の防止）とし、受け入れテストとあわせてマージの前に実行します。E-1 を含む残りの E2E は、夜間または main へのマージ後に実行します。</p>
-<p>島（S-08 工程実績入力、S-06 のロット編集・段取順の並べ替え）の JavaScript は、ユニットテスト（下書きの状態遷移、保存の破損・版違いの破棄、確認中の保持、確定要求 ID の再利用）を持ちます。<strong>判定の正はサーバーのドメイン</strong>なので、島のテストは表示と通信の振る舞いに限り、業務ルールはユニット・結合で検証します。実行ツールとカバレッジの目標は、ウォーキングスケルトンで決めます（未決事項）。</p>
-<p>画面の詳細（タップの大きさ、レイアウト、アクセシビリティ）は、UI 設計の画面ごとの確認と、現場での受け入れで確かめます。自動の E2E を増やさないことで、保守のコストを抑えます。</p>
+<p><strong>実行の時期</strong>：<strong>ウォーキングスケルトンは E-2 の範囲</strong>とします（E-1 を含めない）。プルリクエストで必ず実行する E2E は <strong>E-5（二重記録の防止）だけ</strong>とし、受け入れテスト（API）とあわせてマージの前に実行します。E-2 を含む残りの E2E は、夜間または <strong>main へのマージ後</strong>に実行します。<strong>E-1 は main へのマージ後</strong>に回します（取込・計画・現場・検査・出荷の全体の一周で、実行が長いため）。</p>
+<p>島（S-08 工程実績入力、S-06 のロット編集・段取順の並べ替え）の JavaScript は、ユニットテスト（入力途中の状態遷移、保存の破損・版違いの破棄、確認中の保持、確定要求 ID の再利用）を持ちます。<strong>判定の正はサーバーのドメイン</strong>なので、島のテストは表示と通信の振る舞いに限り、業務ルールはユニット・結合で検証します。実行ツールとカバレッジの目標は、ウォーキングスケルトンで決めます（未決事項）。</p>
+<p>画面の詳細のうち、タップ領域の大きさとコントラストは第 8 章の自動検査（Playwright と axe-core。既存の E2E のページを使い回し、シナリオを増やさない）で守ります。レイアウトと押しやすさは、UI 設計の画面ごとの確認と、現場での受け入れで確かめます。自動の E2E を増やさないことで、保守のコストを抑えます。</p>
 <h2 id="11">11. カバレッジ目標と品質ゲート<a class="headerlink" href="#11" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -5551,7 +5865,7 @@ Then : 登録は拒否され、製品在庫の受払は増えない
 <li>2 名専任の開発体制で保てる範囲にするため、変異テストは MVP（2027 年 2 月末）の後に足し、夜間または main へのマージ後に実行する。マージの前の必須にはしない。</li>
 </ul>
 <h2 id="12-ci">12. CI での実行<a class="headerlink" href="#12-ci" title="Permanent link">&para;</a></h2>
-<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2ZXJzaW9uPSIxLjEiIGRhdGEtZGlhZ3JhbS10eXBlPSJBQ1RJVklUWSIgc3R5bGU9IndpZHRoOjExMzZweDtoZWlnaHQ6NjgycHg7YmFja2dyb3VuZDojRkZGRkZGOyIgd2lkdGg9IjExMzZweCIgaGVpZ2h0PSI2ODJweCIgdmlld0JveD0iMCAwIDExMzYgNjgyIiB6b29tQW5kUGFuPSJtYWduaWZ5IiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBjb250ZW50U3R5bGVUeXBlPSJ0ZXh0L2NzcyI+PD9wbGFudHVtbCAxLjIwMjYuMTA/PjxkZWZzLz48ZyBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgbGVuZ3RoQWRqdXN0PSJzcGFjaW5nIj48ZyBjbGFzcz0idGl0bGUiIGRhdGEtc291cmNlLWxpbmU9IjEiPjx0ZXh0IHg9IjUxMS4xNjIiIHk9IjMyLjk5NSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMTEyIiBmb250LXdlaWdodD0iNzAwIj7jg4bjgrnjg4jjga7lrp/ooYzpoIbluo88L3RleHQ+PC9nPjxlbGxpcHNlIGN4PSI3OTAuNzgxIiBjeT0iNjIuMjk3IiByeD0iMTAiIHJ5PSIxMCIgZmlsbD0iIzIyMiIgc3R5bGU9InN0cm9rZTojMjIyO3N0cm9rZS13aWR0aDoxOyIvPjxyZWN0IHg9Ijc1Ni43ODEiIHk9IjkyLjI5NyIgd2lkdGg9IjY4IiBoZWlnaHQ9IjMzLjk2OSIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiByeD0iMTIuNSIgcnk9IjEyLjUiLz48dGV4dCB4PSI3NjYuNzgxIiB5PSIxMTMuNDM2IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjEyIiB0ZXh0TGVuZ3RoPSI0OCI+44Kz44Of44OD44OIPC90ZXh0PjxyZWN0IHg9IjY2OS45MzgiIHk9IjE0Ni4yNjYiIHdpZHRoPSIyNDEuNjg1IiBoZWlnaHQ9IjMzLjk2OSIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiByeD0iMTIuNSIgcnk9IjEyLjUiLz48dGV4dCB4PSI2NzkuOTM4IiB5PSIxNjcuNDA0IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjEyIiB0ZXh0TGVuZ3RoPSIyMjEuNjg1Ij7jgqLjg7zjgq3jg4bjgq/jg4Hjg6Pjg4bjgrnjg4ggKyDjg6bjg4vjg4Pjg4jjg4bjgrnjg4g8L3RleHQ+PHBvbHlnb24gcG9pbnRzPSI3NzYuODYyLDIwMC4yMzQsODA0LjcsMjAwLjIzNCw4MTYuNywyMTIuMjM0LDgwNC43LDIyNC4yMzQsNzc2Ljg2MiwyMjQuMjM0LDc2NC44NjIsMjEyLjIzNCw3NzYuODYyLDIwMC4yMzQiIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41O3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48dGV4dCB4PSI3NzYuODYyIiB5PSIyMTYuMDQyIiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjExIiB0ZXh0TGVuZ3RoPSIyNy44MzgiPuaIkOWKnz88L3RleHQ+PHRleHQgeD0iNzQ1Ljg1NCIgeT0iMjA5LjY0IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjExIiB0ZXh0TGVuZ3RoPSIxOS4wMDgiPnllczwvdGV4dD48dGV4dCB4PSI4MTYuNyIgeT0iMjA5LjY0IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjExIiB0ZXh0TGVuZ3RoPSIxMy43MDIiPm5vPC90ZXh0PjxyZWN0IHg9IjQ0Ni45MDQiIHk9IjIzNC4yMzQiIHdpZHRoPSIyOTYuNjciIGhlaWdodD0iMzMuOTY5IiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIHJ4PSIxMi41IiByeT0iMTIuNSIvPjx0ZXh0IHg9IjQ1Ni45MDQiIHk9IjI1NS4zNzMiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTIiIHRleHRMZW5ndGg9IjI3Ni42NyI+44K144O844OT44K544OG44K544OIICsg57WQ5ZCI44OG44K544OI77yIQVBJ44O744Ki44OA44OX44K/44O877yJPC90ZXh0Pjxwb2x5Z29uIHBvaW50cz0iNTgxLjMyLDI4OC4yMDMsNjA5LjE1OCwyODguMjAzLDYyMS4xNTgsMzAwLjIwMyw2MDkuMTU4LDMxMi4yMDMsNTgxLjMyLDMxMi4yMDMsNTY5LjMyLDMwMC4yMDMsNTgxLjMyLDI4OC4yMDMiIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41O3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48dGV4dCB4PSI1ODEuMzIiIHk9IjMwNC4wMTEiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTEiIHRleHRMZW5ndGg9IjI3LjgzOCI+5oiQ5YqfPzwvdGV4dD48dGV4dCB4PSI1NTAuMzExIiB5PSIyOTcuNjA5IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjExIiB0ZXh0TGVuZ3RoPSIxOS4wMDgiPnllczwvdGV4dD48dGV4dCB4PSI2MjEuMTU4IiB5PSIyOTcuNjA5IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjExIiB0ZXh0TGVuZ3RoPSIxMy43MDIiPm5vPC90ZXh0PjxyZWN0IHg9IjMwNS41MTIiIHk9IjMyMi4yMDMiIHdpZHRoPSIyNTcuMjg5IiBoZWlnaHQ9IjMzLjk2OSIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiByeD0iMTIuNSIgcnk9IjEyLjUiLz48dGV4dCB4PSIzMTUuNTEyIiB5PSIzNDMuMzQyIiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjEyIiB0ZXh0TGVuZ3RoPSIyMzcuMjg5Ij5EQiDjga7ntZDlkIjjg4bjgrnjg4jvvIjliLbntITjg7vmqKnpmZDjg7vlkIzmmYLlrp/ooYzvvIk8L3RleHQ+PHBvbHlnb24gcG9pbnRzPSI0MjAuMjM3LDM3Ni4xNzIsNDQ4LjA3NSwzNzYuMTcyLDQ2MC4wNzUsMzg4LjE3Miw0NDguMDc1LDQwMC4xNzIsNDIwLjIzNyw0MDAuMTcyLDQwOC4yMzcsMzg4LjE3Miw0MjAuMjM3LDM3Ni4xNzIiIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41O3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48dGV4dCB4PSI0MjAuMjM3IiB5PSIzOTEuOTgiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTEiIHRleHRMZW5ndGg9IjI3LjgzOCI+5oiQ5YqfPzwvdGV4dD48dGV4dCB4PSIzODkuMjI5IiB5PSIzODUuNTc4IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjExIiB0ZXh0TGVuZ3RoPSIxOS4wMDgiPnllczwvdGV4dD48dGV4dCB4PSI0NjAuMDc1IiB5PSIzODUuNTc4IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjExIiB0ZXh0TGVuZ3RoPSIxMy43MDIiPm5vPC90ZXh0PjxyZWN0IHg9IjYyLjIzNiIgeT0iNDEwLjE3MiIgd2lkdGg9IjQzNi43OTciIGhlaWdodD0iMzMuOTY5IiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIHJ4PSIxMi41IiByeT0iMTIuNSIvPjx0ZXh0IHg9IjcyLjIzNiIgeT0iNDMxLjMxMSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMiIgdGV4dExlbmd0aD0iNDE2Ljc5NyI+5Y+X44GR5YWl44KM44OG44K544OI77yIQ3VjdW1iZXLjgIFBUEnvvInjg7vjgqvjg5Djg6zjg4Pjgrjjg7vlj5flhaXmnaHku7bjga7lr77lv5zjg4Hjgqfjg4Pjgq88L3RleHQ+PHBvbHlnb24gcG9pbnRzPSIyMjguMjE2LDQ2NC4xNDEsMzMzLjA1NCw0NjQuMTQxLDM0NS4wNTQsNDc2LjE0MSwzMzMuMDU0LDQ4OC4xNDEsMjI4LjIxNiw0ODguMTQxLDIxNi4yMTYsNDc2LjE0MSwyMjguMjE2LDQ2NC4xNDEiIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41O3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48dGV4dCB4PSIyMjguMjE2IiB5PSI0NzkuOTQ5IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjExIiB0ZXh0TGVuZ3RoPSIxMDQuODM4Ij7lk4Hos6rjgrLjg7zjg4jjgpLmuoDjgZ/jgZk/PC90ZXh0Pjx0ZXh0IHg9IjE5Ny4yMDgiIHk9IjQ3My41NDYiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTEiIHRleHRMZW5ndGg9IjE5LjAwOCI+eWVzPC90ZXh0Pjx0ZXh0IHg9IjM0NS4wNTQiIHk9IjQ3My41NDYiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTEiIHRleHRMZW5ndGg9IjEzLjcwMiI+bm88L3RleHQ+PHJlY3QgeD0iNjcuODkzIiB5PSI0OTguMTQxIiB3aWR0aD0iMTk3LjUyMiIgaGVpZ2h0PSIzMy45NjkiIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgcng9IjEyLjUiIHJ5PSIxMi41Ii8+PHRleHQgeD0iNzcuODkzIiB5PSI1MTkuMjc5IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjEyIiB0ZXh0TGVuZ3RoPSIxNzcuNTIyIj7kuLvopoHjgaogRTJFIOODhuOCueODiO+8iEUtMuODu0UtNe+8iTwvdGV4dD48cG9seWdvbiBwb2ludHM9IjE1Mi43MzUsNTUyLjEwOSwxODAuNTczLDU1Mi4xMDksMTkyLjU3Myw1NjQuMTA5LDE4MC41NzMsNTc2LjEwOSwxNTIuNzM1LDU3Ni4xMDksMTQwLjczNSw1NjQuMTA5LDE1Mi43MzUsNTUyLjEwOSIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjx0ZXh0IHg9IjE1Mi43MzUiIHk9IjU2Ny45MTciIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTEiIHRleHRMZW5ndGg9IjI3LjgzOCI+5oiQ5YqfPzwvdGV4dD48dGV4dCB4PSIxMjEuNzI3IiB5PSI1NjEuNTE1IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjExIiB0ZXh0TGVuZ3RoPSIxOS4wMDgiPnllczwvdGV4dD48dGV4dCB4PSIxOTIuNTczIiB5PSI1NjEuNTE1IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjExIiB0ZXh0TGVuZ3RoPSIxMy43MDIiPm5vPC90ZXh0PjxyZWN0IHg9IjE2IiB5PSI1ODYuMTA5IiB3aWR0aD0iMTUyLjAwMSIgaGVpZ2h0PSIzMy45NjkiIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgcng9IjEyLjUiIHJ5PSIxMi41Ii8+PHRleHQgeD0iMjYiIHk9IjYwNy4yNDgiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTIiIHRleHRMZW5ndGg9IjEzMi4wMDEiPuODnuODvOOCuOWPr+ODu+ODh+ODl+ODreOCpOWAmeijnDwvdGV4dD48ZWxsaXBzZSBjeD0iOTIuMDAxIiBjeT0iNjUxLjA3OCIgcng9IjExIiByeT0iMTEiIGZpbGw9Im5vbmUiIHN0eWxlPSJzdHJva2U6IzIyMjtzdHJva2Utd2lkdGg6MTsiLz48ZWxsaXBzZSBjeD0iOTIuMDAxIiBjeT0iNjUxLjA3OCIgcng9IjYiIHJ5PSI2IiBmaWxsPSIjMjIyIiBzdHlsZT0ic3Ryb2tlOiMyMjI7c3Ryb2tlLXdpZHRoOjE7Ii8+PHJlY3QgeD0iMTg4LjAwMSIgeT0iNTg2LjEwOSIgd2lkdGg9IjEwNi42MTQiIGhlaWdodD0iMzMuOTY5IiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIHJ4PSIxMi41IiByeT0iMTIuNSIvPjx0ZXh0IHg9IjE5OC4wMDEiIHk9IjYwNy4yNDgiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTIiIHRleHRMZW5ndGg9Ijg2LjYxNCI+RTJFIOWkseaVl+OCkumAmuefpTwvdGV4dD48ZWxsaXBzZSBjeD0iMjQxLjMwOCIgY3k9IjY1MS4wNzgiIHJ4PSIxMSIgcnk9IjExIiBmaWxsPSJub25lIiBzdHlsZT0ic3Ryb2tlOiMyMjI7c3Ryb2tlLXdpZHRoOjE7Ii8+PGVsbGlwc2UgY3g9IjI0MS4zMDgiIGN5PSI2NTEuMDc4IiByeD0iNiIgcnk9IjYiIGZpbGw9IiMyMjIiIHN0eWxlPSJzdHJva2U6IzIyMjtzdHJva2Utd2lkdGg6MTsiLz48cmVjdCB4PSIzMjQuNjE1IiB5PSI0OTguMTQxIiB3aWR0aD0iMTQwLjAwMSIgaGVpZ2h0PSIzMy45NjkiIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgcng9IjEyLjUiIHJ5PSIxMi41Ii8+PHRleHQgeD0iMzM0LjYxNSIgeT0iNTE5LjI3OSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMiIgdGV4dExlbmd0aD0iMTIwLjAwMSI+5ZOB6LOq44Ky44O844OI5pyq6YGU44KS6YCa55+lPC90ZXh0PjxlbGxpcHNlIGN4PSIzOTQuNjE1IiBjeT0iNTYzLjEwOSIgcng9IjExIiByeT0iMTEiIGZpbGw9Im5vbmUiIHN0eWxlPSJzdHJva2U6IzIyMjtzdHJva2Utd2lkdGg6MTsiLz48ZWxsaXBzZSBjeD0iMzk0LjYxNSIgY3k9IjU2My4xMDkiIHJ4PSI2IiByeT0iNiIgZmlsbD0iIzIyMiIgc3R5bGU9InN0cm9rZTojMjIyO3N0cm9rZS13aWR0aDoxOyIvPjxyZWN0IHg9IjUxOS4wMzMiIHk9IjQxMC4xNzIiIHdpZHRoPSIxMzcuMjg4IiBoZWlnaHQ9IjMzLjk2OSIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiByeD0iMTIuNSIgcnk9IjEyLjUiLz48dGV4dCB4PSI1MjkuMDMzIiB5PSI0MzEuMzExIiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjEyIiB0ZXh0TGVuZ3RoPSIxMTcuMjg4Ij5EQiDjg4bjgrnjg4jlpLHmlZfjgpLpgJrnn6U8L3RleHQ+PGVsbGlwc2UgY3g9IjU4Ny42NzciIGN5PSI0NzUuMTQxIiByeD0iMTEiIHJ5PSIxMSIgZmlsbD0ibm9uZSIgc3R5bGU9InN0cm9rZTojMjIyO3N0cm9rZS13aWR0aDoxOyIvPjxlbGxpcHNlIGN4PSI1ODcuNjc3IiBjeT0iNDc1LjE0MSIgcng9IjYiIHJ5PSI2IiBmaWxsPSIjMjIyIiBzdHlsZT0ic3Ryb2tlOiMyMjI7c3Ryb2tlLXdpZHRoOjE7Ii8+PHJlY3QgeD0iNjg2LjMyMSIgeT0iMzIyLjIwMyIgd2lkdGg9IjE0MC4wMDEiIGhlaWdodD0iMzMuOTY5IiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIHJ4PSIxMi41IiByeT0iMTIuNSIvPjx0ZXh0IHg9IjY5Ni4zMjEiIHk9IjM0My4zNDIiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTIiIHRleHRMZW5ndGg9IjEyMC4wMDEiPue1kOWQiOODhuOCueODiOWkseaVl+OCkumAmuefpTwvdGV4dD48ZWxsaXBzZSBjeD0iNzU2LjMyMiIgY3k9IjM4Ny4xNzIiIHJ4PSIxMSIgcnk9IjExIiBmaWxsPSJub25lIiBzdHlsZT0ic3Ryb2tlOiMyMjI7c3Ryb2tlLXdpZHRoOjE7Ii8+PGVsbGlwc2UgY3g9Ijc1Ni4zMjIiIGN5PSIzODcuMTcyIiByeD0iNiIgcnk9IjYiIGZpbGw9IiMyMjIiIHN0eWxlPSJzdHJva2U6IzIyMjtzdHJva2Utd2lkdGg6MTsiLz48cmVjdCB4PSI4NTYuMzIyIiB5PSIyMzQuMjM0IiB3aWR0aD0iMjYwLjAwMiIgaGVpZ2h0PSIzMy45NjkiIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgcng9IjEyLjUiIHJ5PSIxMi41Ii8+PHRleHQgeD0iODY2LjMyMiIgeT0iMjU1LjM3MyIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMiIgdGV4dExlbmd0aD0iMjQwLjAwMiI+44Om44OL44OD44OI44O744Ki44O844Kt44OG44Kv44OB44Oj44OG44K544OI5aSx5pWX44KS6YCa55+lPC90ZXh0PjxlbGxpcHNlIGN4PSI5ODYuMzIzIiBjeT0iMjk5LjIwMyIgcng9IjExIiByeT0iMTEiIGZpbGw9Im5vbmUiIHN0eWxlPSJzdHJva2U6IzIyMjtzdHJva2Utd2lkdGg6MTsiLz48ZWxsaXBzZSBjeD0iOTg2LjMyMyIgY3k9IjI5OS4yMDMiIHJ4PSI2IiByeT0iNiIgZmlsbD0iIzIyMiIgc3R5bGU9InN0cm9rZTojMjIyO3N0cm9rZS13aWR0aDoxOyIvPjxsaW5lIHgxPSI3OTAuNzgxIiB5MT0iNzIuMjk3IiB4Mj0iNzkwLjc4MSIgeTI9IjkyLjI5NyIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxwb2x5Z29uIHBvaW50cz0iNzg2Ljc4MSw4Mi4yOTcsNzkwLjc4MSw5Mi4yOTcsNzk0Ljc4MSw4Mi4yOTcsNzkwLjc4MSw4Ni4yOTciIGZpbGw9IiMxODE4MTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PGxpbmUgeDE9Ijc5MC43ODEiIHkxPSIxMjYuMjY2IiB4Mj0iNzkwLjc4MSIgeTI9IjE0Ni4yNjYiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiLz48cG9seWdvbiBwb2ludHM9Ijc4Ni43ODEsMTM2LjI2Niw3OTAuNzgxLDE0Ni4yNjYsNzk0Ljc4MSwxMzYuMjY2LDc5MC43ODEsMTQwLjI2NiIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48bGluZSB4MT0iOTIuMDAxIiB5MT0iNjIwLjA3OCIgeDI9IjkyLjAwMSIgeTI9IjY0MC4wNzgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiLz48cG9seWdvbiBwb2ludHM9Ijg4LjAwMSw2MzAuMDc4LDkyLjAwMSw2NDAuMDc4LDk2LjAwMSw2MzAuMDc4LDkyLjAwMSw2MzQuMDc4IiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjxsaW5lIHgxPSIyNDEuMzA4IiB5MT0iNjIwLjA3OCIgeDI9IjI0MS4zMDgiIHkyPSI2NDAuMDc4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PHBvbHlnb24gcG9pbnRzPSIyMzcuMzA4LDYzMC4wNzgsMjQxLjMwOCw2NDAuMDc4LDI0NS4zMDgsNjMwLjA3OCwyNDEuMzA4LDYzNC4wNzgiIGZpbGw9IiMxODE4MTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PGxpbmUgeDE9IjE0MC43MzUiIHkxPSI1NjQuMTA5IiB4Mj0iOTIuMDAxIiB5Mj0iNTY0LjEwOSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxsaW5lIHgxPSI5Mi4wMDEiIHkxPSI1NjQuMTA5IiB4Mj0iOTIuMDAxIiB5Mj0iNTg2LjEwOSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxwb2x5Z29uIHBvaW50cz0iODguMDAxLDU3Ni4xMDksOTIuMDAxLDU4Ni4xMDksOTYuMDAxLDU3Ni4xMDksOTIuMDAxLDU4MC4xMDkiIGZpbGw9IiMxODE4MTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PGxpbmUgeDE9IjE5Mi41NzMiIHkxPSI1NjQuMTA5IiB4Mj0iMjQxLjMwOCIgeTI9IjU2NC4xMDkiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiLz48bGluZSB4MT0iMjQxLjMwOCIgeTE9IjU2NC4xMDkiIHgyPSIyNDEuMzA4IiB5Mj0iNTg2LjEwOSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxwb2x5Z29uIHBvaW50cz0iMjM3LjMwOCw1NzYuMTA5LDI0MS4zMDgsNTg2LjEwOSwyNDUuMzA4LDU3Ni4xMDksMjQxLjMwOCw1ODAuMTA5IiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjxsaW5lIHgxPSIxNjYuNjU0IiB5MT0iNTMyLjEwOSIgeDI9IjE2Ni42NTQiIHkyPSI1NTIuMTA5IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PHBvbHlnb24gcG9pbnRzPSIxNjIuNjU0LDU0Mi4xMDksMTY2LjY1NCw1NTIuMTA5LDE3MC42NTQsNTQyLjEwOSwxNjYuNjU0LDU0Ni4xMDkiIGZpbGw9IiMxODE4MTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PGxpbmUgeDE9IjM5NC42MTUiIHkxPSI1MzIuMTA5IiB4Mj0iMzk0LjYxNSIgeTI9IjU1Mi4xMDkiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiLz48cG9seWdvbiBwb2ludHM9IjM5MC42MTUsNTQyLjEwOSwzOTQuNjE1LDU1Mi4xMDksMzk4LjYxNSw1NDIuMTA5LDM5NC42MTUsNTQ2LjEwOSIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48bGluZSB4MT0iMjE2LjIxNiIgeTE9IjQ3Ni4xNDEiIHgyPSIxNjYuNjU0IiB5Mj0iNDc2LjE0MSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxsaW5lIHgxPSIxNjYuNjU0IiB5MT0iNDc2LjE0MSIgeDI9IjE2Ni42NTQiIHkyPSI0OTguMTQxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PHBvbHlnb24gcG9pbnRzPSIxNjIuNjU0LDQ4OC4xNDEsMTY2LjY1NCw0OTguMTQxLDE3MC42NTQsNDg4LjE0MSwxNjYuNjU0LDQ5Mi4xNDEiIGZpbGw9IiMxODE4MTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PGxpbmUgeDE9IjM0NS4wNTQiIHkxPSI0NzYuMTQxIiB4Mj0iMzk0LjYxNSIgeTI9IjQ3Ni4xNDEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiLz48bGluZSB4MT0iMzk0LjYxNSIgeTE9IjQ3Ni4xNDEiIHgyPSIzOTQuNjE1IiB5Mj0iNDk4LjE0MSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxwb2x5Z29uIHBvaW50cz0iMzkwLjYxNSw0ODguMTQxLDM5NC42MTUsNDk4LjE0MSwzOTguNjE1LDQ4OC4xNDEsMzk0LjYxNSw0OTIuMTQxIiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjxsaW5lIHgxPSIyODAuNjM1IiB5MT0iNDQ0LjE0MSIgeDI9IjI4MC42MzUiIHkyPSI0NjQuMTQxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PHBvbHlnb24gcG9pbnRzPSIyNzYuNjM1LDQ1NC4xNDEsMjgwLjYzNSw0NjQuMTQxLDI4NC42MzUsNDU0LjE0MSwyODAuNjM1LDQ1OC4xNDEiIGZpbGw9IiMxODE4MTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PGxpbmUgeDE9IjU4Ny42NzciIHkxPSI0NDQuMTQxIiB4Mj0iNTg3LjY3NyIgeTI9IjQ2NC4xNDEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiLz48cG9seWdvbiBwb2ludHM9IjU4My42NzcsNDU0LjE0MSw1ODcuNjc3LDQ2NC4xNDEsNTkxLjY3Nyw0NTQuMTQxLDU4Ny42NzcsNDU4LjE0MSIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48bGluZSB4MT0iNDA4LjIzNyIgeTE9IjM4OC4xNzIiIHgyPSIyODAuNjM1IiB5Mj0iMzg4LjE3MiIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxsaW5lIHgxPSIyODAuNjM1IiB5MT0iMzg4LjE3MiIgeDI9IjI4MC42MzUiIHkyPSI0MTAuMTcyIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PHBvbHlnb24gcG9pbnRzPSIyNzYuNjM1LDQwMC4xNzIsMjgwLjYzNSw0MTAuMTcyLDI4NC42MzUsNDAwLjE3MiwyODAuNjM1LDQwNC4xNzIiIGZpbGw9IiMxODE4MTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PGxpbmUgeDE9IjQ2MC4wNzUiIHkxPSIzODguMTcyIiB4Mj0iNTg3LjY3NyIgeTI9IjM4OC4xNzIiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiLz48bGluZSB4MT0iNTg3LjY3NyIgeTE9IjM4OC4xNzIiIHgyPSI1ODcuNjc3IiB5Mj0iNDEwLjE3MiIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxwb2x5Z29uIHBvaW50cz0iNTgzLjY3Nyw0MDAuMTcyLDU4Ny42NzcsNDEwLjE3Miw1OTEuNjc3LDQwMC4xNzIsNTg3LjY3Nyw0MDQuMTcyIiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjxsaW5lIHgxPSI0MzQuMTU2IiB5MT0iMzU2LjE3MiIgeDI9IjQzNC4xNTYiIHkyPSIzNzYuMTcyIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PHBvbHlnb24gcG9pbnRzPSI0MzAuMTU2LDM2Ni4xNzIsNDM0LjE1NiwzNzYuMTcyLDQzOC4xNTYsMzY2LjE3Miw0MzQuMTU2LDM3MC4xNzIiIGZpbGw9IiMxODE4MTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PGxpbmUgeDE9Ijc1Ni4zMjIiIHkxPSIzNTYuMTcyIiB4Mj0iNzU2LjMyMiIgeTI9IjM3Ni4xNzIiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiLz48cG9seWdvbiBwb2ludHM9Ijc1Mi4zMjIsMzY2LjE3Miw3NTYuMzIyLDM3Ni4xNzIsNzYwLjMyMiwzNjYuMTcyLDc1Ni4zMjIsMzcwLjE3MiIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48bGluZSB4MT0iNTY5LjMyIiB5MT0iMzAwLjIwMyIgeDI9IjQzNC4xNTYiIHkyPSIzMDAuMjAzIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PGxpbmUgeDE9IjQzNC4xNTYiIHkxPSIzMDAuMjAzIiB4Mj0iNDM0LjE1NiIgeTI9IjMyMi4yMDMiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiLz48cG9seWdvbiBwb2ludHM9IjQzMC4xNTYsMzEyLjIwMyw0MzQuMTU2LDMyMi4yMDMsNDM4LjE1NiwzMTIuMjAzLDQzNC4xNTYsMzE2LjIwMyIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48bGluZSB4MT0iNjIxLjE1OCIgeTE9IjMwMC4yMDMiIHgyPSI3NTYuMzIyIiB5Mj0iMzAwLjIwMyIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxsaW5lIHgxPSI3NTYuMzIyIiB5MT0iMzAwLjIwMyIgeDI9Ijc1Ni4zMjIiIHkyPSIzMjIuMjAzIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PHBvbHlnb24gcG9pbnRzPSI3NTIuMzIyLDMxMi4yMDMsNzU2LjMyMiwzMjIuMjAzLDc2MC4zMjIsMzEyLjIwMyw3NTYuMzIyLDMxNi4yMDMiIGZpbGw9IiMxODE4MTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PGxpbmUgeDE9IjU5NS4yMzkiIHkxPSIyNjguMjAzIiB4Mj0iNTk1LjIzOSIgeTI9IjI4OC4yMDMiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiLz48cG9seWdvbiBwb2ludHM9IjU5MS4yMzksMjc4LjIwMyw1OTUuMjM5LDI4OC4yMDMsNTk5LjIzOSwyNzguMjAzLDU5NS4yMzksMjgyLjIwMyIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48bGluZSB4MT0iOTg2LjMyMyIgeTE9IjI2OC4yMDMiIHgyPSI5ODYuMzIzIiB5Mj0iMjg4LjIwMyIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxwb2x5Z29uIHBvaW50cz0iOTgyLjMyMywyNzguMjAzLDk4Ni4zMjMsMjg4LjIwMyw5OTAuMzIzLDI3OC4yMDMsOTg2LjMyMywyODIuMjAzIiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjxsaW5lIHgxPSI3NjQuODYyIiB5MT0iMjEyLjIzNCIgeDI9IjU5NS4yMzkiIHkyPSIyMTIuMjM0IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PGxpbmUgeDE9IjU5NS4yMzkiIHkxPSIyMTIuMjM0IiB4Mj0iNTk1LjIzOSIgeTI9IjIzNC4yMzQiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiLz48cG9seWdvbiBwb2ludHM9IjU5MS4yMzksMjI0LjIzNCw1OTUuMjM5LDIzNC4yMzQsNTk5LjIzOSwyMjQuMjM0LDU5NS4yMzksMjI4LjIzNCIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48bGluZSB4MT0iODE2LjciIHkxPSIyMTIuMjM0IiB4Mj0iOTg2LjMyMyIgeTI9IjIxMi4yMzQiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiLz48bGluZSB4MT0iOTg2LjMyMyIgeTE9IjIxMi4yMzQiIHgyPSI5ODYuMzIzIiB5Mj0iMjM0LjIzNCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxwb2x5Z29uIHBvaW50cz0iOTgyLjMyMywyMjQuMjM0LDk4Ni4zMjMsMjM0LjIzNCw5OTAuMzIzLDIyNC4yMzQsOTg2LjMyMywyMjguMjM0IiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjxsaW5lIHgxPSI3OTAuNzgxIiB5MT0iMTgwLjIzNCIgeDI9Ijc5MC43ODEiIHkyPSIyMDAuMjM0IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PHBvbHlnb24gcG9pbnRzPSI3ODYuNzgxLDE5MC4yMzQsNzkwLjc4MSwyMDAuMjM0LDc5NC43ODEsMTkwLjIzNCw3OTAuNzgxLDE5NC4yMzQiIGZpbGw9IiMxODE4MTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PD9wbGFudHVtbC1zcmMgWlBCQkppOTA1OFJ0Vk9mUEdXbVI0WlVvQzV2T2tGQ0xsREg4V2MyV0JEbnJQWEloYWhJMlhjM0dVVzVLNThZWTFlN2Vtbm9kYjFNbHU0bzlXOVhLVGZ0Y194enBwZC1FNGJCMkNXQVExRjhFTDBEU1BMTkpsYWZyQnZFaWdLaklONWM5QVQ4Q2EzZkc0b1piY2UxdU5XRGowd2F1blhmRzNGSGMwNDVKNzVXMlVqSk4zX3U3ZkQwNnliWVFtR3hETUl6SURrSzh5a3A4U1F5MGxXZVdwSlpBOFFWcFFaMVpJRVlyalJkYjlRMGpmbTRMUTFSODlwVnNzV1NreUNMdm5FVndZc0JRTS1UYmJ6RWlrX2prcGswVnA0WFBFVDlGbTl0OXoycFdPeFBOMTk4UVBJdWFyWDlSZ3Q4Q0xDbXh2R29kc0dVVzdGeWV5WTBES0tWRlNnanJWbE5MVVhFSHJweE9QcndhSTZ1VEpRclZjTU1tTkl5M1VOUW9xTzJhaFFPQXMwSVM2c2xkZ3o2b0luWG02R056R0pKUUtEM2R2bU0zbGNkdFVPMVVFMWpqQ0JxY01nUng4Ym5RMEw5V1Fpdy1vR1Z1QUtJdDlKYVNidjRkNGtLTUtPYUxkZ25KbGVIcUxwdGhjQ0tWS01HemozNGc3SGw0b2ZVeC1FSFZielpScG9HSjVYZlJ5ZUlrdHpWUVNoems1LU90Pz48L2c+PC9zdmc+" class="uml" alt="uml diagram" title="" /></p>
+<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2ZXJzaW9uPSIxLjEiIGRhdGEtZGlhZ3JhbS10eXBlPSJBQ1RJVklUWSIgc3R5bGU9IndpZHRoOjExMzZweDtoZWlnaHQ6NjgycHg7YmFja2dyb3VuZDojRkZGRkZGOyIgd2lkdGg9IjExMzZweCIgaGVpZ2h0PSI2ODJweCIgdmlld0JveD0iMCAwIDExMzYgNjgyIiB6b29tQW5kUGFuPSJtYWduaWZ5IiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBjb250ZW50U3R5bGVUeXBlPSJ0ZXh0L2NzcyI+PD9wbGFudHVtbCAxLjIwMjYuMTA/PjxkZWZzLz48ZyBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgbGVuZ3RoQWRqdXN0PSJzcGFjaW5nIj48ZyBjbGFzcz0idGl0bGUiIGRhdGEtc291cmNlLWxpbmU9IjEiPjx0ZXh0IHg9IjUxMS4xNjIiIHk9IjMyLjk5NSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iMTEyIiBmb250LXdlaWdodD0iNzAwIj7jg4bjgrnjg4jjga7lrp/ooYzpoIbluo88L3RleHQ+PC9nPjxlbGxpcHNlIGN4PSI3OTAuNzgxIiBjeT0iNjIuMjk3IiByeD0iMTAiIHJ5PSIxMCIgZmlsbD0iIzIyMiIgc3R5bGU9InN0cm9rZTojMjIyO3N0cm9rZS13aWR0aDoxOyIvPjxyZWN0IHg9Ijc1Ni43ODEiIHk9IjkyLjI5NyIgd2lkdGg9IjY4IiBoZWlnaHQ9IjMzLjk2OSIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiByeD0iMTIuNSIgcnk9IjEyLjUiLz48dGV4dCB4PSI3NjYuNzgxIiB5PSIxMTMuNDM2IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjEyIiB0ZXh0TGVuZ3RoPSI0OCI+44Kz44Of44OD44OIPC90ZXh0PjxyZWN0IHg9IjY2OS45MzgiIHk9IjE0Ni4yNjYiIHdpZHRoPSIyNDEuNjg1IiBoZWlnaHQ9IjMzLjk2OSIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiByeD0iMTIuNSIgcnk9IjEyLjUiLz48dGV4dCB4PSI2NzkuOTM4IiB5PSIxNjcuNDA0IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjEyIiB0ZXh0TGVuZ3RoPSIyMjEuNjg1Ij7jgqLjg7zjgq3jg4bjgq/jg4Hjg6Pjg4bjgrnjg4ggKyDjg6bjg4vjg4Pjg4jjg4bjgrnjg4g8L3RleHQ+PHBvbHlnb24gcG9pbnRzPSI3NzYuODYyLDIwMC4yMzQsODA0LjcsMjAwLjIzNCw4MTYuNywyMTIuMjM0LDgwNC43LDIyNC4yMzQsNzc2Ljg2MiwyMjQuMjM0LDc2NC44NjIsMjEyLjIzNCw3NzYuODYyLDIwMC4yMzQiIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41O3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48dGV4dCB4PSI3NzYuODYyIiB5PSIyMTYuMDQyIiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjExIiB0ZXh0TGVuZ3RoPSIyNy44MzgiPuaIkOWKnz88L3RleHQ+PHRleHQgeD0iNzQ1Ljg1NCIgeT0iMjA5LjY0IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjExIiB0ZXh0TGVuZ3RoPSIxOS4wMDgiPnllczwvdGV4dD48dGV4dCB4PSI4MTYuNyIgeT0iMjA5LjY0IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjExIiB0ZXh0TGVuZ3RoPSIxMy43MDIiPm5vPC90ZXh0PjxyZWN0IHg9IjQ0Ni45MDQiIHk9IjIzNC4yMzQiIHdpZHRoPSIyOTYuNjciIGhlaWdodD0iMzMuOTY5IiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIHJ4PSIxMi41IiByeT0iMTIuNSIvPjx0ZXh0IHg9IjQ1Ni45MDQiIHk9IjI1NS4zNzMiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTIiIHRleHRMZW5ndGg9IjI3Ni42NyI+44K144O844OT44K544OG44K544OIICsg57WQ5ZCI44OG44K544OI77yIQVBJ44O744Ki44OA44OX44K/44O877yJPC90ZXh0Pjxwb2x5Z29uIHBvaW50cz0iNTgxLjMyLDI4OC4yMDMsNjA5LjE1OCwyODguMjAzLDYyMS4xNTgsMzAwLjIwMyw2MDkuMTU4LDMxMi4yMDMsNTgxLjMyLDMxMi4yMDMsNTY5LjMyLDMwMC4yMDMsNTgxLjMyLDI4OC4yMDMiIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41O3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48dGV4dCB4PSI1ODEuMzIiIHk9IjMwNC4wMTEiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTEiIHRleHRMZW5ndGg9IjI3LjgzOCI+5oiQ5YqfPzwvdGV4dD48dGV4dCB4PSI1NTAuMzExIiB5PSIyOTcuNjA5IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjExIiB0ZXh0TGVuZ3RoPSIxOS4wMDgiPnllczwvdGV4dD48dGV4dCB4PSI2MjEuMTU4IiB5PSIyOTcuNjA5IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjExIiB0ZXh0TGVuZ3RoPSIxMy43MDIiPm5vPC90ZXh0PjxyZWN0IHg9IjI5OC45OTYiIHk9IjMyMi4yMDMiIHdpZHRoPSIyNzAuMzIiIGhlaWdodD0iMzMuOTY5IiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIHJ4PSIxMi41IiByeT0iMTIuNSIvPjx0ZXh0IHg9IjMwOC45OTYiIHk9IjM0My4zNDIiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTIiIHRleHRMZW5ndGg9IjI1MC4zMiI+REIg44Gu57WQ5ZCI44OG44K544OI77yIUG9zdGdyZVNRTCDjga7jgrPjg7Pjg4bjg4rvvIk8L3RleHQ+PHBvbHlnb24gcG9pbnRzPSI0MjAuMjM3LDM3Ni4xNzIsNDQ4LjA3NSwzNzYuMTcyLDQ2MC4wNzUsMzg4LjE3Miw0NDguMDc1LDQwMC4xNzIsNDIwLjIzNyw0MDAuMTcyLDQwOC4yMzcsMzg4LjE3Miw0MjAuMjM3LDM3Ni4xNzIiIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41O3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48dGV4dCB4PSI0MjAuMjM3IiB5PSIzOTEuOTgiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTEiIHRleHRMZW5ndGg9IjI3LjgzOCI+5oiQ5YqfPzwvdGV4dD48dGV4dCB4PSIzODkuMjI5IiB5PSIzODUuNTc4IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjExIiB0ZXh0TGVuZ3RoPSIxOS4wMDgiPnllczwvdGV4dD48dGV4dCB4PSI0NjAuMDc1IiB5PSIzODUuNTc4IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjExIiB0ZXh0TGVuZ3RoPSIxMy43MDIiPm5vPC90ZXh0PjxyZWN0IHg9IjYyLjIzNiIgeT0iNDEwLjE3MiIgd2lkdGg9IjQzNi43OTciIGhlaWdodD0iMzMuOTY5IiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIHJ4PSIxMi41IiByeT0iMTIuNSIvPjx0ZXh0IHg9IjcyLjIzNiIgeT0iNDMxLjMxMSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMiIgdGV4dExlbmd0aD0iNDE2Ljc5NyI+5Y+X44GR5YWl44KM44OG44K544OI77yIQ3VjdW1iZXLjgIFBUEnvvInjg7vjgqvjg5Djg6zjg4Pjgrjjg7vlj5flhaXmnaHku7bjga7lr77lv5zjg4Hjgqfjg4Pjgq88L3RleHQ+PHBvbHlnb24gcG9pbnRzPSIyMjguMjE2LDQ2NC4xNDEsMzMzLjA1NCw0NjQuMTQxLDM0NS4wNTQsNDc2LjE0MSwzMzMuMDU0LDQ4OC4xNDEsMjI4LjIxNiw0ODguMTQxLDIxNi4yMTYsNDc2LjE0MSwyMjguMjE2LDQ2NC4xNDEiIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41O3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48dGV4dCB4PSIyMjguMjE2IiB5PSI0NzkuOTQ5IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjExIiB0ZXh0TGVuZ3RoPSIxMDQuODM4Ij7lk4Hos6rjgrLjg7zjg4jjgpLmuoDjgZ/jgZk/PC90ZXh0Pjx0ZXh0IHg9IjE5Ny4yMDgiIHk9IjQ3My41NDYiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTEiIHRleHRMZW5ndGg9IjE5LjAwOCI+eWVzPC90ZXh0Pjx0ZXh0IHg9IjM0NS4wNTQiIHk9IjQ3My41NDYiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTEiIHRleHRMZW5ndGg9IjEzLjcwMiI+bm88L3RleHQ+PHJlY3QgeD0iMzkuNzU5IiB5PSI0OTguMTQxIiB3aWR0aD0iMjUzLjc5IiBoZWlnaHQ9IjMzLjk2OSIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiByeD0iMTIuNSIgcnk9IjEyLjUiLz48dGV4dCB4PSI0OS43NTkiIHk9IjUxOS4yNzkiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTIiIHRleHRMZW5ndGg9IjIzMy43OSI+44OX44Or44Oq44Kv44Ko44K544OI44GuIEUyRSDjg4bjgrnjg4jvvIhFLTUg44Gg44GR77yJPC90ZXh0Pjxwb2x5Z29uIHBvaW50cz0iMTUyLjczNSw1NTIuMTA5LDE4MC41NzMsNTUyLjEwOSwxOTIuNTczLDU2NC4xMDksMTgwLjU3Myw1NzYuMTA5LDE1Mi43MzUsNTc2LjEwOSwxNDAuNzM1LDU2NC4xMDksMTUyLjczNSw1NTIuMTA5IiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PHRleHQgeD0iMTUyLjczNSIgeT0iNTY3LjkxNyIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMSIgdGV4dExlbmd0aD0iMjcuODM4Ij7miJDlip8/PC90ZXh0Pjx0ZXh0IHg9IjEyMS43MjciIHk9IjU2MS41MTUiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTEiIHRleHRMZW5ndGg9IjE5LjAwOCI+eWVzPC90ZXh0Pjx0ZXh0IHg9IjE5Mi41NzMiIHk9IjU2MS41MTUiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTEiIHRleHRMZW5ndGg9IjEzLjcwMiI+bm88L3RleHQ+PHJlY3QgeD0iMTYiIHk9IjU4Ni4xMDkiIHdpZHRoPSIxNTIuMDAxIiBoZWlnaHQ9IjMzLjk2OSIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiByeD0iMTIuNSIgcnk9IjEyLjUiLz48dGV4dCB4PSIyNiIgeT0iNjA3LjI0OCIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMiIgdGV4dExlbmd0aD0iMTMyLjAwMSI+44Oe44O844K45Y+v44O744OH44OX44Ot44Kk5YCZ6KOcPC90ZXh0PjxlbGxpcHNlIGN4PSI5Mi4wMDEiIGN5PSI2NTEuMDc4IiByeD0iMTEiIHJ5PSIxMSIgZmlsbD0ibm9uZSIgc3R5bGU9InN0cm9rZTojMjIyO3N0cm9rZS13aWR0aDoxOyIvPjxlbGxpcHNlIGN4PSI5Mi4wMDEiIGN5PSI2NTEuMDc4IiByeD0iNiIgcnk9IjYiIGZpbGw9IiMyMjIiIHN0eWxlPSJzdHJva2U6IzIyMjtzdHJva2Utd2lkdGg6MTsiLz48cmVjdCB4PSIxODguMDAxIiB5PSI1ODYuMTA5IiB3aWR0aD0iMTA2LjYxNCIgaGVpZ2h0PSIzMy45NjkiIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgcng9IjEyLjUiIHJ5PSIxMi41Ii8+PHRleHQgeD0iMTk4LjAwMSIgeT0iNjA3LjI0OCIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMiIgdGV4dExlbmd0aD0iODYuNjE0Ij5FMkUg5aSx5pWX44KS6YCa55+lPC90ZXh0PjxlbGxpcHNlIGN4PSIyNDEuMzA4IiBjeT0iNjUxLjA3OCIgcng9IjExIiByeT0iMTEiIGZpbGw9Im5vbmUiIHN0eWxlPSJzdHJva2U6IzIyMjtzdHJva2Utd2lkdGg6MTsiLz48ZWxsaXBzZSBjeD0iMjQxLjMwOCIgY3k9IjY1MS4wNzgiIHJ4PSI2IiByeT0iNiIgZmlsbD0iIzIyMiIgc3R5bGU9InN0cm9rZTojMjIyO3N0cm9rZS13aWR0aDoxOyIvPjxyZWN0IHg9IjMyNC42MTUiIHk9IjQ5OC4xNDEiIHdpZHRoPSIxNDAuMDAxIiBoZWlnaHQ9IjMzLjk2OSIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiByeD0iMTIuNSIgcnk9IjEyLjUiLz48dGV4dCB4PSIzMzQuNjE1IiB5PSI1MTkuMjc5IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjEyIiB0ZXh0TGVuZ3RoPSIxMjAuMDAxIj7lk4Hos6rjgrLjg7zjg4jmnKrpgZTjgpLpgJrnn6U8L3RleHQ+PGVsbGlwc2UgY3g9IjM5NC42MTUiIGN5PSI1NjMuMTA5IiByeD0iMTEiIHJ5PSIxMSIgZmlsbD0ibm9uZSIgc3R5bGU9InN0cm9rZTojMjIyO3N0cm9rZS13aWR0aDoxOyIvPjxlbGxpcHNlIGN4PSIzOTQuNjE1IiBjeT0iNTYzLjEwOSIgcng9IjYiIHJ5PSI2IiBmaWxsPSIjMjIyIiBzdHlsZT0ic3Ryb2tlOiMyMjI7c3Ryb2tlLXdpZHRoOjE7Ii8+PHJlY3QgeD0iNTE5LjAzMyIgeT0iNDEwLjE3MiIgd2lkdGg9IjEzNy4yODgiIGhlaWdodD0iMzMuOTY5IiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIHJ4PSIxMi41IiByeT0iMTIuNSIvPjx0ZXh0IHg9IjUyOS4wMzMiIHk9IjQzMS4zMTEiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTIiIHRleHRMZW5ndGg9IjExNy4yODgiPkRCIOODhuOCueODiOWkseaVl+OCkumAmuefpTwvdGV4dD48ZWxsaXBzZSBjeD0iNTg3LjY3NyIgY3k9IjQ3NS4xNDEiIHJ4PSIxMSIgcnk9IjExIiBmaWxsPSJub25lIiBzdHlsZT0ic3Ryb2tlOiMyMjI7c3Ryb2tlLXdpZHRoOjE7Ii8+PGVsbGlwc2UgY3g9IjU4Ny42NzciIGN5PSI0NzUuMTQxIiByeD0iNiIgcnk9IjYiIGZpbGw9IiMyMjIiIHN0eWxlPSJzdHJva2U6IzIyMjtzdHJva2Utd2lkdGg6MTsiLz48cmVjdCB4PSI2ODYuMzIxIiB5PSIzMjIuMjAzIiB3aWR0aD0iMTQwLjAwMSIgaGVpZ2h0PSIzMy45NjkiIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgcng9IjEyLjUiIHJ5PSIxMi41Ii8+PHRleHQgeD0iNjk2LjMyMSIgeT0iMzQzLjM0MiIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMiIgdGV4dExlbmd0aD0iMTIwLjAwMSI+57WQ5ZCI44OG44K544OI5aSx5pWX44KS6YCa55+lPC90ZXh0PjxlbGxpcHNlIGN4PSI3NTYuMzIyIiBjeT0iMzg3LjE3MiIgcng9IjExIiByeT0iMTEiIGZpbGw9Im5vbmUiIHN0eWxlPSJzdHJva2U6IzIyMjtzdHJva2Utd2lkdGg6MTsiLz48ZWxsaXBzZSBjeD0iNzU2LjMyMiIgY3k9IjM4Ny4xNzIiIHJ4PSI2IiByeT0iNiIgZmlsbD0iIzIyMiIgc3R5bGU9InN0cm9rZTojMjIyO3N0cm9rZS13aWR0aDoxOyIvPjxyZWN0IHg9Ijg1Ni4zMjIiIHk9IjIzNC4yMzQiIHdpZHRoPSIyNjAuMDAyIiBoZWlnaHQ9IjMzLjk2OSIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiByeD0iMTIuNSIgcnk9IjEyLjUiLz48dGV4dCB4PSI4NjYuMzIyIiB5PSIyNTUuMzczIiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjEyIiB0ZXh0TGVuZ3RoPSIyNDAuMDAyIj7jg6bjg4vjg4Pjg4jjg7vjgqLjg7zjgq3jg4bjgq/jg4Hjg6Pjg4bjgrnjg4jlpLHmlZfjgpLpgJrnn6U8L3RleHQ+PGVsbGlwc2UgY3g9Ijk4Ni4zMjMiIGN5PSIyOTkuMjAzIiByeD0iMTEiIHJ5PSIxMSIgZmlsbD0ibm9uZSIgc3R5bGU9InN0cm9rZTojMjIyO3N0cm9rZS13aWR0aDoxOyIvPjxlbGxpcHNlIGN4PSI5ODYuMzIzIiBjeT0iMjk5LjIwMyIgcng9IjYiIHJ5PSI2IiBmaWxsPSIjMjIyIiBzdHlsZT0ic3Ryb2tlOiMyMjI7c3Ryb2tlLXdpZHRoOjE7Ii8+PGxpbmUgeDE9Ijc5MC43ODEiIHkxPSI3Mi4yOTciIHgyPSI3OTAuNzgxIiB5Mj0iOTIuMjk3IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PHBvbHlnb24gcG9pbnRzPSI3ODYuNzgxLDgyLjI5Nyw3OTAuNzgxLDkyLjI5Nyw3OTQuNzgxLDgyLjI5Nyw3OTAuNzgxLDg2LjI5NyIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48bGluZSB4MT0iNzkwLjc4MSIgeTE9IjEyNi4yNjYiIHgyPSI3OTAuNzgxIiB5Mj0iMTQ2LjI2NiIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxwb2x5Z29uIHBvaW50cz0iNzg2Ljc4MSwxMzYuMjY2LDc5MC43ODEsMTQ2LjI2Niw3OTQuNzgxLDEzNi4yNjYsNzkwLjc4MSwxNDAuMjY2IiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjxsaW5lIHgxPSI5Mi4wMDEiIHkxPSI2MjAuMDc4IiB4Mj0iOTIuMDAxIiB5Mj0iNjQwLjA3OCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxwb2x5Z29uIHBvaW50cz0iODguMDAxLDYzMC4wNzgsOTIuMDAxLDY0MC4wNzgsOTYuMDAxLDYzMC4wNzgsOTIuMDAxLDYzNC4wNzgiIGZpbGw9IiMxODE4MTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PGxpbmUgeDE9IjI0MS4zMDgiIHkxPSI2MjAuMDc4IiB4Mj0iMjQxLjMwOCIgeTI9IjY0MC4wNzgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiLz48cG9seWdvbiBwb2ludHM9IjIzNy4zMDgsNjMwLjA3OCwyNDEuMzA4LDY0MC4wNzgsMjQ1LjMwOCw2MzAuMDc4LDI0MS4zMDgsNjM0LjA3OCIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48bGluZSB4MT0iMTQwLjczNSIgeTE9IjU2NC4xMDkiIHgyPSI5Mi4wMDEiIHkyPSI1NjQuMTA5IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PGxpbmUgeDE9IjkyLjAwMSIgeTE9IjU2NC4xMDkiIHgyPSI5Mi4wMDEiIHkyPSI1ODYuMTA5IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PHBvbHlnb24gcG9pbnRzPSI4OC4wMDEsNTc2LjEwOSw5Mi4wMDEsNTg2LjEwOSw5Ni4wMDEsNTc2LjEwOSw5Mi4wMDEsNTgwLjEwOSIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48bGluZSB4MT0iMTkyLjU3MyIgeTE9IjU2NC4xMDkiIHgyPSIyNDEuMzA4IiB5Mj0iNTY0LjEwOSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxsaW5lIHgxPSIyNDEuMzA4IiB5MT0iNTY0LjEwOSIgeDI9IjI0MS4zMDgiIHkyPSI1ODYuMTA5IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PHBvbHlnb24gcG9pbnRzPSIyMzcuMzA4LDU3Ni4xMDksMjQxLjMwOCw1ODYuMTA5LDI0NS4zMDgsNTc2LjEwOSwyNDEuMzA4LDU4MC4xMDkiIGZpbGw9IiMxODE4MTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PGxpbmUgeDE9IjE2Ni42NTQiIHkxPSI1MzIuMTA5IiB4Mj0iMTY2LjY1NCIgeTI9IjU1Mi4xMDkiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiLz48cG9seWdvbiBwb2ludHM9IjE2Mi42NTQsNTQyLjEwOSwxNjYuNjU0LDU1Mi4xMDksMTcwLjY1NCw1NDIuMTA5LDE2Ni42NTQsNTQ2LjEwOSIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48bGluZSB4MT0iMzk0LjYxNSIgeTE9IjUzMi4xMDkiIHgyPSIzOTQuNjE1IiB5Mj0iNTUyLjEwOSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxwb2x5Z29uIHBvaW50cz0iMzkwLjYxNSw1NDIuMTA5LDM5NC42MTUsNTUyLjEwOSwzOTguNjE1LDU0Mi4xMDksMzk0LjYxNSw1NDYuMTA5IiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjxsaW5lIHgxPSIyMTYuMjE2IiB5MT0iNDc2LjE0MSIgeDI9IjE2Ni42NTQiIHkyPSI0NzYuMTQxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PGxpbmUgeDE9IjE2Ni42NTQiIHkxPSI0NzYuMTQxIiB4Mj0iMTY2LjY1NCIgeTI9IjQ5OC4xNDEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiLz48cG9seWdvbiBwb2ludHM9IjE2Mi42NTQsNDg4LjE0MSwxNjYuNjU0LDQ5OC4xNDEsMTcwLjY1NCw0ODguMTQxLDE2Ni42NTQsNDkyLjE0MSIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48bGluZSB4MT0iMzQ1LjA1NCIgeTE9IjQ3Ni4xNDEiIHgyPSIzOTQuNjE1IiB5Mj0iNDc2LjE0MSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxsaW5lIHgxPSIzOTQuNjE1IiB5MT0iNDc2LjE0MSIgeDI9IjM5NC42MTUiIHkyPSI0OTguMTQxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PHBvbHlnb24gcG9pbnRzPSIzOTAuNjE1LDQ4OC4xNDEsMzk0LjYxNSw0OTguMTQxLDM5OC42MTUsNDg4LjE0MSwzOTQuNjE1LDQ5Mi4xNDEiIGZpbGw9IiMxODE4MTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PGxpbmUgeDE9IjI4MC42MzUiIHkxPSI0NDQuMTQxIiB4Mj0iMjgwLjYzNSIgeTI9IjQ2NC4xNDEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiLz48cG9seWdvbiBwb2ludHM9IjI3Ni42MzUsNDU0LjE0MSwyODAuNjM1LDQ2NC4xNDEsMjg0LjYzNSw0NTQuMTQxLDI4MC42MzUsNDU4LjE0MSIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48bGluZSB4MT0iNTg3LjY3NyIgeTE9IjQ0NC4xNDEiIHgyPSI1ODcuNjc3IiB5Mj0iNDY0LjE0MSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxwb2x5Z29uIHBvaW50cz0iNTgzLjY3Nyw0NTQuMTQxLDU4Ny42NzcsNDY0LjE0MSw1OTEuNjc3LDQ1NC4xNDEsNTg3LjY3Nyw0NTguMTQxIiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjxsaW5lIHgxPSI0MDguMjM3IiB5MT0iMzg4LjE3MiIgeDI9IjI4MC42MzUiIHkyPSIzODguMTcyIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PGxpbmUgeDE9IjI4MC42MzUiIHkxPSIzODguMTcyIiB4Mj0iMjgwLjYzNSIgeTI9IjQxMC4xNzIiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiLz48cG9seWdvbiBwb2ludHM9IjI3Ni42MzUsNDAwLjE3MiwyODAuNjM1LDQxMC4xNzIsMjg0LjYzNSw0MDAuMTcyLDI4MC42MzUsNDA0LjE3MiIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48bGluZSB4MT0iNDYwLjA3NSIgeTE9IjM4OC4xNzIiIHgyPSI1ODcuNjc3IiB5Mj0iMzg4LjE3MiIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxsaW5lIHgxPSI1ODcuNjc3IiB5MT0iMzg4LjE3MiIgeDI9IjU4Ny42NzciIHkyPSI0MTAuMTcyIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PHBvbHlnb24gcG9pbnRzPSI1ODMuNjc3LDQwMC4xNzIsNTg3LjY3Nyw0MTAuMTcyLDU5MS42NzcsNDAwLjE3Miw1ODcuNjc3LDQwNC4xNzIiIGZpbGw9IiMxODE4MTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PGxpbmUgeDE9IjQzNC4xNTYiIHkxPSIzNTYuMTcyIiB4Mj0iNDM0LjE1NiIgeTI9IjM3Ni4xNzIiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiLz48cG9seWdvbiBwb2ludHM9IjQzMC4xNTYsMzY2LjE3Miw0MzQuMTU2LDM3Ni4xNzIsNDM4LjE1NiwzNjYuMTcyLDQzNC4xNTYsMzcwLjE3MiIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48bGluZSB4MT0iNzU2LjMyMiIgeTE9IjM1Ni4xNzIiIHgyPSI3NTYuMzIyIiB5Mj0iMzc2LjE3MiIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxwb2x5Z29uIHBvaW50cz0iNzUyLjMyMiwzNjYuMTcyLDc1Ni4zMjIsMzc2LjE3Miw3NjAuMzIyLDM2Ni4xNzIsNzU2LjMyMiwzNzAuMTcyIiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjxsaW5lIHgxPSI1NjkuMzIiIHkxPSIzMDAuMjAzIiB4Mj0iNDM0LjE1NiIgeTI9IjMwMC4yMDMiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiLz48bGluZSB4MT0iNDM0LjE1NiIgeTE9IjMwMC4yMDMiIHgyPSI0MzQuMTU2IiB5Mj0iMzIyLjIwMyIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxwb2x5Z29uIHBvaW50cz0iNDMwLjE1NiwzMTIuMjAzLDQzNC4xNTYsMzIyLjIwMyw0MzguMTU2LDMxMi4yMDMsNDM0LjE1NiwzMTYuMjAzIiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjxsaW5lIHgxPSI2MjEuMTU4IiB5MT0iMzAwLjIwMyIgeDI9Ijc1Ni4zMjIiIHkyPSIzMDAuMjAzIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PGxpbmUgeDE9Ijc1Ni4zMjIiIHkxPSIzMDAuMjAzIiB4Mj0iNzU2LjMyMiIgeTI9IjMyMi4yMDMiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiLz48cG9seWdvbiBwb2ludHM9Ijc1Mi4zMjIsMzEyLjIwMyw3NTYuMzIyLDMyMi4yMDMsNzYwLjMyMiwzMTIuMjAzLDc1Ni4zMjIsMzE2LjIwMyIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48bGluZSB4MT0iNTk1LjIzOSIgeTE9IjI2OC4yMDMiIHgyPSI1OTUuMjM5IiB5Mj0iMjg4LjIwMyIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxwb2x5Z29uIHBvaW50cz0iNTkxLjIzOSwyNzguMjAzLDU5NS4yMzksMjg4LjIwMyw1OTkuMjM5LDI3OC4yMDMsNTk1LjIzOSwyODIuMjAzIiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjxsaW5lIHgxPSI5ODYuMzIzIiB5MT0iMjY4LjIwMyIgeDI9Ijk4Ni4zMjMiIHkyPSIyODguMjAzIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PHBvbHlnb24gcG9pbnRzPSI5ODIuMzIzLDI3OC4yMDMsOTg2LjMyMywyODguMjAzLDk5MC4zMjMsMjc4LjIwMyw5ODYuMzIzLDI4Mi4yMDMiIGZpbGw9IiMxODE4MTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PGxpbmUgeDE9Ijc2NC44NjIiIHkxPSIyMTIuMjM0IiB4Mj0iNTk1LjIzOSIgeTI9IjIxMi4yMzQiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiLz48bGluZSB4MT0iNTk1LjIzOSIgeTE9IjIxMi4yMzQiIHgyPSI1OTUuMjM5IiB5Mj0iMjM0LjIzNCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxwb2x5Z29uIHBvaW50cz0iNTkxLjIzOSwyMjQuMjM0LDU5NS4yMzksMjM0LjIzNCw1OTkuMjM5LDIyNC4yMzQsNTk1LjIzOSwyMjguMjM0IiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjxsaW5lIHgxPSI4MTYuNyIgeTE9IjIxMi4yMzQiIHgyPSI5ODYuMzIzIiB5Mj0iMjEyLjIzNCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjxsaW5lIHgxPSI5ODYuMzIzIiB5MT0iMjEyLjIzNCIgeDI9Ijk4Ni4zMjMiIHkyPSIyMzQuMjM0IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PHBvbHlnb24gcG9pbnRzPSI5ODIuMzIzLDIyNC4yMzQsOTg2LjMyMywyMzQuMjM0LDk5MC4zMjMsMjI0LjIzNCw5ODYuMzIzLDIyOC4yMzQiIGZpbGw9IiMxODE4MTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PGxpbmUgeDE9Ijc5MC43ODEiIHkxPSIxODAuMjM0IiB4Mj0iNzkwLjc4MSIgeTI9IjIwMC4yMzQiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiLz48cG9seWdvbiBwb2ludHM9Ijc4Ni43ODEsMTkwLjIzNCw3OTAuNzgxLDIwMC4yMzQsNzk0Ljc4MSwxOTAuMjM0LDc5MC43ODEsMTk0LjIzNCIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48P3BsYW50dW1sLXNyYyBaTEF4Slc5MTVFdHRBd1I0NjFpSjZvY0MzbWVKMnVuVnU2REg0V0szSXM2dEVwU1lBV2E4NmU5MTVtR1ZHTzRlcUlXRy1QWmhCNTN2Mnl1Q3VJNGNBLU5DZDdGa0ZVVUN2akxzTE84R0hsZzE0NDZacENmY0VuVmpQQ0VpNWJFS2VCT1VxOUhQZjVLNDRtNHVuWWNFRG1XRGYyTDloMjBPMkZjLTI5ZGFXZFM4ZnJyeV96d2ZVM3Q0T0tOWXhDSVNjbzNRWmtlWlpXQ3JFMjQ0TnVLVzkyTG9lRER3WlJGdUdFNng0UGJ0Qm9GS3ZHOHdHV2ZmYW5FXzZ5U3N1YWlCWEZsd0EtTnMxeE5qV0Jnc2tZQlVmU01nVThTSlVwcU1JdzVubld2bGFLUTd6SFAzY3c2ejNKTTBraTZ0djFmb3FLVTRFQ0FKbzhBLXlubEV2YkpoQWxUTFZuRG5McHZQQ29DSWZGU0lLLWJFUGFjWk5JcVlWUDZ2SDkwY2g5Z0VYZWI2VVpHeGRXQm1BS05IMTd0ZTVxYlNxb3VvbDl6aFFlT1JwVkJUeFZxWE5DanN0cmNpOFlwMGFIbkhHYmZXVWhnVHBwWnZqXzNsQS1ma0syS0VkdnpKbjJYTVVCT2tVMjY5WmR4UENjeng4RC1NcnBDQzdKNWNQT2VUdV9uVmJrWW1Qc05DR0lFNVp5ZHdfTkZoelpfVEhsQzc/PjwvZz48L3N2Zz4=" class="uml" alt="uml diagram" title="" /></p>
 <table>
 <thead>
 <tr>
@@ -5562,15 +5876,15 @@ Then : 登録は拒否され、製品在庫の受払は増えない
 <tbody>
 <tr>
 <td style="text-align: left;">手元での実行</td>
-<td style="text-align: left;">ユニットテストは、保存のたびに実行できる速さを保つ（DB 不要）</td>
+<td style="text-align: left;">ユニットテストは、保存のたびに実行できる速さを保つ（DB 不要）。結合・受け入れ・E2E は PostgreSQL のコンテナで回す（Docker が要る）</td>
 </tr>
 <tr>
 <td style="text-align: left;">プルリクエスト</td>
-<td style="text-align: left;">アーキテクチャ・ユニット・サービス・結合・受け入れテスト・主要な E2E（E-2・E-5）を必ず実行する</td>
+<td style="text-align: left;">アーキテクチャ・ユニット・サービス・結合・受け入れテスト・E2E の <strong>E-5 だけ</strong>を必ず実行する</td>
 </tr>
 <tr>
 <td style="text-align: left;">夜間または main へのマージ後</td>
-<td style="text-align: left;">残りの E2E、規模の前提に合わせたデータ量での性能・同時利用の計測を実行する。変異テストは MVP の後に足す</td>
+<td style="text-align: left;">E-5 以外の E2E（<strong>E-2 のウォーキングスケルトン、E-1 の一周</strong>を含む）、規模の前提に合わせたデータ量での性能・同時利用の計測を実行する。変異テストは MVP の後に足す</td>
 </tr>
 <tr>
 <td style="text-align: left;">失敗したとき</td>
@@ -5635,9 +5949,9 @@ Then : 登録は拒否され、製品在庫の受払は増えない
 <td style="text-align: left;">日本語の Gherkin。ストーリー ID をタグにする</td>
 </tr>
 <tr>
-<td style="text-align: left;">E2E</td>
-<td style="text-align: left;">Playwright（Chromium）</td>
-<td style="text-align: left;">第 10 章。WebKit は MVP の後に足す</td>
+<td style="text-align: left;">E2E・画面の自動検査</td>
+<td style="text-align: left;">Playwright（Chromium）、axe-core</td>
+<td style="text-align: left;">第 8、10 章。タップ領域（NFR-U-13）とコントラスト（NFR-U-14）の検査を含む。2 つ目のブラウザエンジン（WebKit）は、Safari・WebKit を対象にする拡張点（NFR-C-01）として、MVP の後に足す</td>
 </tr>
 <tr>
 <td style="text-align: left;">帳票・ファイルの検証</td>
@@ -5724,8 +6038,8 @@ Then : 登録は拒否され、製品在庫の受払は増えない
 </tr>
 <tr>
 <td style="text-align: left;">6</td>
-<td style="text-align: left;">（解決）同時実行を守る仕組み</td>
-<td style="text-align: left;">数量の上限は受注明細 → 在庫単位の行ロック、画面での編集は楽観ロック（ドメインモデル 5.3）</td>
+<td style="text-align: left;">（解決。閉じた）同時実行を守る仕組み</td>
+<td style="text-align: left;">追記のみの記録と在庫は在庫単位のロックと受払連番の一意制約、数量の上限を守る操作は受注明細 → 在庫単位の行ロック、状態を持つ集約はバージョン列、計画は対象週の更新番号に統一した（ドメインモデル 5.3、データモデル 12.2）。テストは第 7 章</td>
 <td style="text-align: left;">—</td>
 </tr>
 <tr>
@@ -5739,6 +6053,30 @@ Then : 登録は拒否され、製品在庫の受払は増えない
 <td style="text-align: left;">ステークホルダー確認（現場入力の端末、検査の運用、計画確定の運用）</td>
 <td style="text-align: left;">設計の仮置きに沿ってテストを書く。変わったら受入条件とテストを更新する</td>
 <td style="text-align: left;">要件定義の未決事項の確認</td>
+</tr>
+<tr>
+<td style="text-align: left;">9</td>
+<td style="text-align: left;">受入条件の ID の書式（<code>US-22-AC1</code>）を、要件側（ユーザーストーリー）の箇条書きにどう持たせるか</td>
+<td style="text-align: left;">テストの注釈とタグだけに持ち、要件側は箇条書きの順で番号を決める（5.1）。要件側に ID を明記する依頼は、受入条件の増減が落ち着いてから</td>
+<td style="text-align: left;">要件定義の更新時（要件側への修正依頼）</td>
+</tr>
+<tr>
+<td style="text-align: left;">10</td>
+<td style="text-align: left;">X 社の「発注日 + 7 日」が暦日か（土日・休日を数えるか）。出荷日の既定「納期 − リードタイム」も暦日で数える</td>
+<td style="text-align: left;">暦日で数える（6.2）。休日カレンダーは Phase 1 では持たず、出荷日の警告の拡張点として残す</td>
+<td style="text-align: left;">Phase 0。X 社と取り決める</td>
+</tr>
+<tr>
+<td style="text-align: left;">11</td>
+<td style="text-align: left;">（解決）テストの DB</td>
+<td style="text-align: left;">PostgreSQL に一本化した（第 7 章）</td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;">12</td>
+<td style="text-align: left;">確定要求 ID を持つ操作に「不合格の処置」を含めるか</td>
+<td style="text-align: left;">第 7 章は 6 操作（工程実績・工程検査・受注引当・出荷指示・取込・納品実績）。処置は検査の確定要求 ID の延長として扱い、別のキーは持たない（バックエンドアーキテクチャ 7.1 の対象と合わせる）</td>
+<td style="text-align: left;">バックエンドアーキテクチャの確認</td>
 </tr>
 </tbody>
 </table>
@@ -5764,7 +6102,7 @@ Then : 登録は拒否され、製品在庫の受払は増えない
 </tr>
 <tr>
 <td style="text-align: left;">TS-03</td>
-<td style="text-align: left;">CI の段階構成（第 12 章）、PostgreSQL コンテナの用意、夜間実行</td>
+<td style="text-align: left;">CI の段階構成（第 12 章）、PostgreSQL コンテナの用意、プルリクエストは E-5 だけ・残りの E2E は main へのマージ後の夜間実行</td>
 <td style="text-align: left;">運用要件、CI/CD 構築</td>
 </tr>
 <tr>

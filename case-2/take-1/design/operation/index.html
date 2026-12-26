@@ -4794,7 +4794,7 @@
 </tr>
 <tr>
 <td style="text-align: left;">月次</td>
-<td style="text-align: left;">緊急でないパッチ・依存部品の更新、サービス時間外のリリース（月曜と金曜を除く）</td>
+<td style="text-align: left;">緊急でないパッチ・依存部品の更新、サービス時間外のリリース（<strong>月曜を除く</strong>。リリース禁止日は月曜のみ）</td>
 <td style="text-align: left;">運用担当（技術）</td>
 <td style="text-align: left;">手順は自動化</td>
 <td style="text-align: left;">1 時間</td>
@@ -4889,7 +4889,7 @@
 </table>
 <p>「運用担当（技術）にしか頼めない」依頼を増やさないことが、小さな体制で運用するための条件です。</p>
 <h3 id="34-2">3.4 金曜と月曜の運用（初版の確定、週次取込、第 2 版の確定）<a class="headerlink" href="#34-2" title="Permanent link">&para;</a></h3>
-<p>要件定義書の条件「週次更新」（月曜の週次発注取込後に計画を確定する）を、運用として次のように整えます。時刻は仮定で、生産管理課・営業と確認します（未決事項 3）。</p>
+<p>要件定義書の条件「週次更新」（月曜の週次発注取込後に計画を確定する）を、運用として次のように整えます。<strong>標準の流れは、金曜に翌週の月曜〜火曜分を先に確定し、月曜の取込の後に第 2 版を確定して差分を出す</strong>ことです（<a href="../domain-model/">ドメインモデル設計</a>の 5.4、8.2）。月曜の始業から確定までの間、現場の生産指示が空にならないようにするためです（生産指示は確定した版だけが出る）。時刻は仮定で、生産管理課・営業と確認します（未決事項 3）。</p>
 <table>
 <thead>
 <tr>
@@ -4901,10 +4901,10 @@
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;">前週の金曜</td>
-<td style="text-align: left;">翌週の月曜・火曜に動かす分（前週からの続きと、受注済の分）を初版として確定し、生産指示書を印刷する。月曜の始業から現場が動けるようにする</td>
+<td style="text-align: left;"><strong>前週の金曜</strong>（標準）</td>
+<td style="text-align: left;">翌週の月曜・火曜に動かす分（前週からの続きと、受注済の分）を、前週の続きとして<strong>先に初版として確定</strong>し、生産指示書を印刷する。月曜の始業から現場が動けるようにする</td>
 <td style="text-align: left;">生産管理課</td>
-<td style="text-align: left;">月曜の取込の前に、現場の指示が空にならないこと（<a href="../domain-model/">ドメインモデル設計</a>の 5.4）</td>
+<td style="text-align: left;">月曜の取込の前に、現場の指示が空にならないこと。金曜に確定できなかった週は、月曜の確定が初版になる（システムは確定日を制約しない。その間の現場の指示の扱いは、未決事項 3 で確認する）</td>
 </tr>
 <tr>
 <td style="text-align: left;">7:00</td>
@@ -4914,9 +4914,9 @@
 </tr>
 <tr>
 <td style="text-align: left;">8:00 以降</td>
-<td style="text-align: left;">X 社の発注ファイルを受領し、取込（検証 → 結果確認 → 確定。S-03）。エラーがあれば X 社に確認して再取込</td>
+<td style="text-align: left;">X 社の発注ファイルを受領し、取込（検証 → 結果確認 → 確定。S-03）。エラーが 1 行でもあれば何も登録されないので、X 社に確認して再取込する（検証は何も保存せず、確定のときに同じファイルを再検証する）</td>
 <td style="text-align: left;">営業</td>
-<td style="text-align: left;">二重取込は取込履歴（取引先とファイルのハッシュ）で防ぐ（NFR-A-16）</td>
+<td style="text-align: left;">二重取込は取込履歴（取引先とファイルのハッシュ。同じならはじく）で防ぐ。同じ発注日の別ファイルは警告が出る（NFR-A-16）</td>
 </tr>
 <tr>
 <td style="text-align: left;">午前</td>
@@ -4926,9 +4926,9 @@
 </tr>
 <tr>
 <td style="text-align: left;">12:00 まで（目標）</td>
-<td style="text-align: left;">計画の第 2 版の確定。生産指示への反映（S-07）</td>
+<td style="text-align: left;">取込の後に、残りの日を加えた<strong>第 2 版</strong>を確定し、<strong>金曜の版との差分</strong>を出す。生産指示への反映（S-07）。現場には差分で変更されたロットが強調される</td>
 <td style="text-align: left;">生産管理課長</td>
-<td style="text-align: left;">確定済の版は書き換えない。以降の週内の変更は差分として記録する（US-19）</td>
+<td style="text-align: left;">確定済の版は書き換えない。以降の週内の変更は差分として記録する（US-19）。12:00 は目標で、<strong>稼働 1 か月後の実績を見て見直す</strong>（取込の所要・突合の人数に合わせて時刻を決め直す。未決事項 3）</td>
 </tr>
 <tr>
 <td style="text-align: left;">確定後</td>
@@ -5464,7 +5464,7 @@
 </tr>
 <tr>
 <td style="text-align: left;">紙の様式</td>
-<td style="text-align: left;">生産指示書に、実績の記入欄（着手・完了の時刻、<strong>加工数、段取時間、担当者</strong>）を設ける。<strong>様式をシステムの画面項目（S-08）と揃える</strong>。一部完了は理由（不良・材料不足・その他）を書く</td>
+<td style="text-align: left;">生産指示書に、実績の記入欄（着手・完了の時刻、<strong>加工数、段取時間、担当者</strong>）を設ける。<strong>様式をシステムの画面項目（S-08）と揃える</strong>。完了で加工数が期待数に満たないときは理由（不良・材料不足・その他）を書く</td>
 </tr>
 <tr>
 <td style="text-align: left;">宣言</td>
@@ -5476,11 +5476,15 @@
 </tr>
 <tr>
 <td style="text-align: left;">入力の途中で止まった 1 件</td>
-<td style="text-align: left;">画面の下書きが「未送信」で残る。紙の控えに「確認中」の印を付け、復旧後に現場の責任者が確かめる。記録されていた分は後入力しない（NFR-A-13 の冪等で二重にならない）</td>
+<td style="text-align: left;">画面に「記録できたか確認できません」と出て、入力内容は「入力途中」のまま残る（S-08 の確認中の画面。「もう一度確かめる」ができる）。確認できないときは紙に切り替え、紙の控えに「確認中」の印を付けて、復旧後に現場の責任者が確かめる。記録されていた分は後入力しない（NFR-A-13 の冪等で二重にならない）</td>
 </tr>
 <tr>
 <td style="text-align: left;">復旧後の後入力</td>
-<td style="text-align: left;">紙の控えを見て、<strong>生産管理課が、実績の発生時刻と作業した担当者を指定して代理で</strong>入力する（現場の共用利用者は日時を指定できない）。工程の順序（前工程が先）を崩さないよう、時刻の古い順に入力する。入力した実績には「後入力」の印が付く。<strong>数量・時間は紙の記録を正とする</strong></td>
+<td style="text-align: left;">紙の控えを見て、<strong>生産管理課の代理入力だけが、S-08 の「作業日・時刻」の欄（代理入力のときだけ出る）に実績の発生時刻を入れ、作業した担当者を選んで</strong>入力する（現場の共用利用者は日時を指定できない）。後入力は訂正でなく新規の実績として登録する。工程の順序（前工程が先）を崩さないよう、時刻の古い順に入力する。入力した実績には「後入力」の印が付き、<strong>発生日時</strong>（作業した時刻）と<strong>入力日時</strong>（入力した時刻）の両方が残る。<strong>数量・時間は紙の記録を正とする</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;">後入力の集計と訂正</td>
+<td style="text-align: left;">遅れ判定・段取時間の集計・日報は発生日時で数えるので、翌日以降に後入力しても作業した日の集計に入る。訂正の「当日中」は入力日時で判定する（入力した当日は作業員が、翌日以降は生産管理課だけが訂正できる）</td>
 </tr>
 <tr>
 <td style="text-align: left;">確認</td>
@@ -5522,7 +5526,7 @@
 <td style="text-align: left;">標準変更</td>
 <td style="text-align: left;">機能の追加・不具合の修正（自動テストを通ったもの）</td>
 <td style="text-align: left;">運用担当（レビューした開発者）。リリースノートを運用責任者に共有</td>
-<td style="text-align: left;">サービス時間外（<strong>月曜を除く</strong>。金曜も原則避ける）</td>
+<td style="text-align: left;">サービス時間外（<strong>月曜を除く</strong>。リリース禁止日は月曜のみで、金曜は禁止しない）</td>
 </tr>
 <tr>
 <td style="text-align: left;">要注意の変更</td>
@@ -5760,8 +5764,13 @@
 </tr>
 <tr>
 <td style="text-align: left;">データの移行（導入時）</td>
-<td style="text-align: left;">既存の製品一覧を CSV で一括登録する（US-05）。受注の途中のデータ（導入時点の受注残・在庫）の移行の要否と方法は、導入の計画で決める</td>
-<td style="text-align: left;">未決事項 6</td>
+<td style="text-align: left;">既存の製品一覧を CSV で一括登録する（US-05）。導入時点の受注残・在庫・仕掛のロットの移行は、9.1 のとおり</td>
+<td style="text-align: left;">9.1、未決事項 6</td>
+</tr>
+<tr>
+<td style="text-align: left;">Excel との併用（移行期間）</td>
+<td style="text-align: left;">9.2 のとおり</td>
+<td style="text-align: left;">9.2、未決事項 11</td>
 </tr>
 <tr>
 <td style="text-align: left;">DB 利用者と権限</td>
@@ -5772,6 +5781,83 @@
 <td style="text-align: left;">容量の管理</td>
 <td style="text-align: left;">月次で DB・S3 の増加量を確認し、残り期間が 6 か月を切ったら容量の拡張を計画する</td>
 <td style="text-align: left;">4.2</td>
+</tr>
+</tbody>
+</table>
+<h3 id="91">9.1 導入時のデータ移行<a class="headerlink" href="#91" title="Permanent link">&para;</a></h3>
+<p>導入時点の既存の業務データを、次の順で入れます。どれも<strong>仮置き</strong>で、生産管理課長と確認します（未決事項 6）。移行は運用手順書のタスク（独自の一時スクリプトを書かない。第 11 章）で行い、移行の前にバックアップを取ります。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">順</th>
+<th style="text-align: left;">対象</th>
+<th style="text-align: left;">入れ方（案）</th>
+<th style="text-align: left;">確認</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">製品・顧客・納品先・工程・設備のマスタ</td>
+<td style="text-align: left;">製品は CSV で一括登録する（US-05）。そのほかは画面（S-15）から登録する</td>
+<td style="text-align: left;">登録件数と、Excel の一覧の件数を照らす</td>
+</tr>
+<tr>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;"><strong>既存在庫</strong></td>
+<td style="text-align: left;">製品ごとに<strong>移行用ロット</strong>を作り、検査済の在庫として受払に計上する（ロット番号は移行用と分かる体系にする）。数量は、移行の直前に行う実数の確認（棚卸）の値とする。生産ロットの履歴は持ち込まない</td>
+<td style="text-align: left;">製品ごとの在庫数が、棚卸の実数と一致する</td>
+</tr>
+<tr>
+<td style="text-align: left;">3</td>
+<td style="text-align: left;"><strong>受注残</strong></td>
+<td style="text-align: left;">導入時点で納品が済んでいない受注を、受注（S-02 の手入力。件数が多ければ発注ファイルの取込）として登録する。納期は元の納期のままとし、引当は登録の後に行う</td>
+<td style="text-align: left;">受注残の件数・数量の合計が、Excel の受注残と一致する</td>
+</tr>
+<tr>
+<td style="text-align: left;">4</td>
+<td style="text-align: left;"><strong>仕掛のロット</strong></td>
+<td style="text-align: left;">導入時点で仕掛のロットは、生産ロットとして登録し、前の工程の完了を、生産管理課の代理入力（後入力。6.4 の復旧後の入力と同じ方法）で記録する。稼働開始の週の計画に、残りの工程を載せる</td>
+<td style="text-align: left;">仕掛の数量の合計が現場の実数と一致する</td>
+</tr>
+</tbody>
+</table>
+<p><strong>稼働開始は火曜〜水曜</strong>にします。月曜は取込と計画の確定の山で、リリース禁止日でもあるため避けます。開始の前週の金曜までに、1〜4 の移行をステージングで一度通して確かめます（仮置き）。</p>
+<h3 id="92-excel">9.2 Excel 併用の移行期間<a class="headerlink" href="#92-excel" title="Permanent link">&para;</a></h3>
+<p>稼働開始の直後は、現行の Excel とシステムを併用します。併用の期間・正・切替の基準を、次のとおり<strong>仮置き</strong>します（未決事項 11。生産管理課長・社長と合意する）。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">項目</th>
+<th style="text-align: left;">仮置き</th>
+<th style="text-align: left;">備考</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">期間</td>
+<td style="text-align: left;">稼働開始から <strong>4 週間</strong>（月曜の取込・確定を 4 回通す）</td>
+<td style="text-align: left;">長引かせない。長くすると二重入力が現場の負担になり、入力の定着（リスク 1）を妨げる</td>
+</tr>
+<tr>
+<td style="text-align: left;">正（どちらが本物か）</td>
+<td style="text-align: left;"><strong>システムを正</strong>とする。Excel は照合用の控えで、新しい情報を Excel にだけ入れない</td>
+<td style="text-align: left;">差が出たらシステムの値を確かめ、誤りならシステムを訂正する（訂正は新しい記録の追加）</td>
+</tr>
+<tr>
+<td style="text-align: left;">照合</td>
+<td style="text-align: left;">週に 1 回、在庫・受注残・進捗を、システムと Excel で照らす（生産管理課）</td>
+<td style="text-align: left;">差の原因を記録する</td>
+</tr>
+<tr>
+<td style="text-align: left;">切替の基準</td>
+<td style="text-align: left;">次をすべて満たしたら、Excel の更新をやめる：連続して 4 回の月曜の確定が目標時刻までにできた、照合の差が出なくなった、実績の入力率が目標以上（目標値は未決事項 11）</td>
+<td style="text-align: left;">満たさなければ併用を延長するか、原因を直す</td>
+</tr>
+<tr>
+<td style="text-align: left;">戻し方</td>
+<td style="text-align: left;">重大な障害が続くときは、6.4 の紙運用に切り替える。Excel に戻さない</td>
+<td style="text-align: left;">Excel に戻すと、システムの記録との二重管理が長引く</td>
 </tr>
 </tbody>
 </table>
@@ -5837,10 +5923,79 @@
 </tr>
 <tr>
 <td style="text-align: left;">作成する手順書（後続）</td>
-<td style="text-align: left;">環境構築、デプロイとロールバック、バックアップとリストア、障害対応（パターン別）、紙運用と後入力の手順、月曜の取込と確定の手順、情報漏えいの対応、アカウント管理</td>
+<td style="text-align: left;">環境構築、デプロイとロールバック、バックアップとリストア、障害対応（パターン別）、紙運用と後入力の手順、金曜の先行確定と月曜の取込・確定の手順、導入時の移行（9.1）、情報漏えいの対応、アカウント管理</td>
 </tr>
 </tbody>
 </table>
+<h3 id="111">11.1 本番リリースまでに必須の運用部品と、リリース後に足すもの<a class="headerlink" href="#111" title="Permanent link">&para;</a></h3>
+<p>MVP（2027 年 2 月末）の時間に対して部品が多いので、運用の部品を「本番リリースまでに必須」と「リリース後の Bolt で足す」に分けます（インフラ設計・技術スタックと同じ区分。インフラの詳細は <a href="../architecture_infrastructure/">インフラ</a> を正とします）。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">区分</th>
+<th style="text-align: left;">部品</th>
+<th style="text-align: left;">備考</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>本番リリースまでに必須</strong></td>
+<td style="text-align: left;">RDS の時点復旧（RPO 15 分。NFR-A-05）</td>
+<td style="text-align: left;">復旧訓練を、リリース前に 1 回行う（NFR-A-12）</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">移行用のタスク（マイグレーション用の DB 利用者での実行、導入時の移行。9.1）</td>
+<td style="text-align: left;">手順書のタスクとして用意する</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">OIDC によるデプロイ（長期の鍵を持たない）</td>
+<td style="text-align: left;">5 分以内のロールバックを含む</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">基本の監視と通知（ヘルスチェック、バックアップ・整合性検査の成否、重大の通知。4.2 の Critical 項目）</td>
+<td style="text-align: left;">Warning の細かい閾値は、運用しながら足す</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>リリース後に足す（後の Bolt）</strong></td>
+<td style="text-align: left;">大阪へのバックアップの複製（NFR-A-11）</td>
+<td style="text-align: left;">東京の災害時の復旧が遅れる点は 2 章のとおり説明済み</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">WAF</td>
+<td style="text-align: left;">公開の範囲と脅威を見て判断する</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">RPO の独自メトリクス（差分の保存の遅延の自前の計測）</td>
+<td style="text-align: left;">当面は、RDS の標準の指標と復旧訓練の実測で確かめる</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">PIT（変異テスト）</td>
+<td style="text-align: left;">テスト戦略 第 11 章</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">2 つ目のブラウザエンジン</td>
+<td style="text-align: left;">Safari・WebKit は拡張点（NFR-C-01）</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">IAM Identity Center</td>
+<td style="text-align: left;">当面は個別の IAM 利用者で足りる範囲に絞る</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">窓口インターフェースのうち、実際にコンテキストをまたいで呼ばない箇所</td>
+<td style="text-align: left;">呼ぶところから作る（バックエンドアーキテクチャ）</td>
+</tr>
+</tbody>
+</table>
+<p>2 アカウント構成（本番とステージングを分ける）とステージングの常設は、運用の手間で決めます（未決事項 10）。<strong>リリース禁止日は月曜のみ</strong>です（NFR-A-03、ADR-008）。</p>
 <h2 id="12">12. 運用要件の一覧（要約）<a class="headerlink" href="#12" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -5931,6 +6086,21 @@
 <td style="text-align: left;">在庫の整合性検査を日次で自動実行し、不一致を通知して当日中に原因を特定する</td>
 <td style="text-align: left;">NFR-A-15</td>
 </tr>
+<tr>
+<td style="text-align: left;">OP-17</td>
+<td style="text-align: left;">金曜に翌週の月曜〜火曜分を先に確定し、月曜の取込の後に第 2 版を確定して差分を出す。12:00 の目標は稼働 1 か月後に見直す</td>
+<td style="text-align: left;">3.4</td>
+</tr>
+<tr>
+<td style="text-align: left;">OP-18</td>
+<td style="text-align: left;">導入時は、既存在庫を移行用ロット、受注残を受注、仕掛を後入力で入れ、稼働開始は火曜〜水曜にする。Excel との併用は期間・正・切替の基準を決めて終える</td>
+<td style="text-align: left;">9.1、9.2</td>
+</tr>
+<tr>
+<td style="text-align: left;">OP-19</td>
+<td style="text-align: left;">本番リリースまでに必須の運用部品（時点復旧、移行用タスク、OIDC デプロイ、基本の監視と通知）と、リリース後に足すものを分ける。リリース禁止日は月曜のみ</td>
+<td style="text-align: left;">11.1、NFR-A-03</td>
+</tr>
 </tbody>
 </table>
 <h2 id="13">13. 未決事項<a class="headerlink" href="#13" title="Permanent link">&para;</a></h2>
@@ -5958,9 +6128,9 @@
 </tr>
 <tr>
 <td style="text-align: left;">3</td>
-<td style="text-align: left;">月曜の運用時刻（取込の開始、計画確定の目標 12:00、重点時間帯 8:00〜17:00）</td>
-<td style="text-align: left;">第 3.4 節の仮定</td>
-<td style="text-align: left;">生産管理課長・営業。計画の運用の確認時</td>
+<td style="text-align: left;">金曜の先行確定と月曜の運用時刻（金曜の確定の時刻、取込の開始、第 2 版の確定の目標 12:00、重点時間帯 8:00〜17:00）。金曜に確定できなかった週の、月曜の始業から確定までの現場の指示の扱い</td>
+<td style="text-align: left;">第 3.4 節の仮定。12:00 の目標は、稼働 1 か月後の実績を見て見直す</td>
+<td style="text-align: left;">生産管理課長・営業。計画の運用の確認時、稼働 1 か月後</td>
 </tr>
 <tr>
 <td style="text-align: left;">4</td>
@@ -5976,8 +6146,8 @@
 </tr>
 <tr>
 <td style="text-align: left;">6</td>
-<td style="text-align: left;">導入時のデータ移行（導入時点の受注残・製品在庫・進行中のロットの有無と形式）</td>
-<td style="text-align: left;">品目マスタ（製品）は CSV で一括登録（US-05）。受注残・在庫は導入計画で決める</td>
+<td style="text-align: left;">導入時のデータ移行（導入時点の受注残・製品在庫・進行中のロットの有無と形式、稼働開始の曜日）</td>
+<td style="text-align: left;">9.1 のとおり：製品は CSV、既存在庫は移行用ロット、受注残は受注として登録、仕掛のロットは後入力で前工程の完了を記録する。稼働開始は火曜〜水曜</td>
 <td style="text-align: left;">生産管理課長。導入計画</td>
 </tr>
 <tr>
@@ -5997,6 +6167,24 @@
 <td style="text-align: left;">監視・通知・バックアップの具体的な製品と費用（月額 3〜10 万円の枠に収まるか）</td>
 <td style="text-align: left;">インフラ設計の第 14 章の概算</td>
 <td style="text-align: left;">インフラ設計</td>
+</tr>
+<tr>
+<td style="text-align: left;">10</td>
+<td style="text-align: left;">2 アカウント構成（本番とステージングを分ける）とステージングの常設を、運用の手間でどう決めるか</td>
+<td style="text-align: left;">手間と費用を見て決める。常設しない場合は、リリース前に一時的に作る。本番リリースまでに必須の部品は 11.1</td>
+<td style="text-align: left;">運用担当（技術）・社長。インフラ設計の確定時（非機能要件 未決事項 13 と同じ）</td>
+</tr>
+<tr>
+<td style="text-align: left;">11</td>
+<td style="text-align: left;">Excel 併用の移行期間（期間・正・切替の基準）と、実績の入力率の目標値</td>
+<td style="text-align: left;">9.2 の仮置き：4 週間、システムを正、4 回連続の月曜確定・照合の差なし・入力率が目標以上で切替。入力率の目標値は未定</td>
+<td style="text-align: left;">生産管理課長・社長。導入計画</td>
+</tr>
+<tr>
+<td style="text-align: left;">12</td>
+<td style="text-align: left;">追記のみの表の一覧と、保持期間を過ぎた記録の削除の運用</td>
+<td style="text-align: left;">一覧は<a href="../data-model/">データモデル設計</a> 9.5 を正とし、運用要件は表名を持たない。削除はマイグレーション用の DB 利用者の専用タスク（9 章）</td>
+<td style="text-align: left;">データモデル設計の確定時</td>
 </tr>
 </tbody>
 </table>
@@ -6027,8 +6215,13 @@
 </tr>
 <tr>
 <td style="text-align: left;">OP-H4</td>
-<td style="text-align: left;">後入力（実績の発生時刻の指定、後入力の印）、ログイン失敗やロック解除、共用利用者の担当者選択の機能を設計に反映する</td>
-<td style="text-align: left;">データモデル設計・UI 設計の更新、US-37、39 の詳細化</td>
+<td style="text-align: left;">後入力（生産管理課の代理入力だけが使える「作業日・時刻」の欄、発生日時・入力日時・後入力かの項目、後入力の印）、ログイン失敗やロック解除、共用利用者の担当者選択の機能を設計に反映する（反映済みであることを確かめる）</td>
+<td style="text-align: left;">データモデル設計・UI 設計、US-37、39 の詳細化</td>
+</tr>
+<tr>
+<td style="text-align: left;">OP-H9</td>
+<td style="text-align: left;">導入時の移行（製品の CSV、移行用ロット、受注残、仕掛の後入力。9.1）を、手順書のタスクとして用意し、ステージングで一度通す</td>
+<td style="text-align: left;">運用手順書、<code>operating-script</code></td>
 </tr>
 <tr>
 <td style="text-align: left;">OP-H5</td>
