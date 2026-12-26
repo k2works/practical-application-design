@@ -1,6 +1,9 @@
 package com.example.salesmanagement.ecorder.domain;
 
+import com.example.salesmanagement.shared.商品コード;
 import com.example.salesmanagement.shared.業務ルール違反;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import org.jmolecules.ddd.annotation.AggregateRoot;
 import org.jmolecules.ddd.annotation.Identity;
 
@@ -37,6 +40,43 @@ public record EC注文(@Identity EC注文番号 番号, EC注文の内容 内容
         if (状態 == EC注文の状態.保留 || 状態 == EC注文の状態.キャンセル) {
             throw new 業務ルール違反("顧客を結べるのは、保留とキャンセルを除く注文だけです（いまは「" + 状態 + "」）");
         }
+    }
+
+    /**
+     * 引当の行を求める。取込済か引当待ちで、顧客を結んでいる注文だけ。明細の EC 商品を自社の商品に直し、
+     * 同じ商品は数量を足す（並びは、最初に出た順）。
+     */
+    public EC引当の行の一覧 引当の行(EC商品対応の一覧 対応, boolean 顧客を結んだ) {
+        if (状態 != EC注文の状態.取込済 && 状態 != EC注文の状態.引当待ち) {
+            throw new 業務ルール違反("引き当てられるのは、取込済か引当待ちの注文だけです（いまは「" + 状態 + "」）");
+        }
+        if (!顧客を結んだ) {
+            throw new 業務ルール違反("顧客を結んでから引き当ててください");
+        }
+        Map<商品コード, Integer> 数量 = new LinkedHashMap<>();
+        内容.明細().明細().forEach(行 -> 数量.merge(
+                対応.商品(行.商品()).orElseThrow(() -> new 業務ルール違反("対応表に無い商品があります")), 行.数量(), Integer::sum));
+        return new EC引当の行の一覧(数量.entrySet().stream().map(組 -> new EC引当の行(組.getKey(), 組.getValue())).toList());
+    }
+
+    /** 在庫が足りなかったので、引当待ちにする。 */
+    public EC注文 引当待ちにする() {
+        return 進める(EC注文の状態.引当待ち, "引当待ちにできるのは、取込済の注文だけです");
+    }
+
+    /** 全明細を引き当てた。 */
+    public EC注文 引き当てる() {
+        return 進める(EC注文の状態.引当済, "引き当てられるのは、取込済か引当待ちの注文だけです");
+    }
+
+    /** 梱包・出荷を指示する。引き当てた注文だけ。 */
+    public EC注文 出荷を指示する() {
+        return 進める(EC注文の状態.出荷指示済, "出荷を指示できるのは、引当済の注文だけです");
+    }
+
+    /** キャンセルするとき、引当を戻す必要があるか（引当済と出荷指示済。出荷前のキャンセル。G6）。 */
+    public boolean 引当を戻す必要がある() {
+        return 状態 == EC注文の状態.引当済 || 状態 == EC注文の状態.出荷指示済;
     }
 
     /** EC 側のキャンセルを反映する。キャンセル済みでなければ、どの状態からもできる。 */

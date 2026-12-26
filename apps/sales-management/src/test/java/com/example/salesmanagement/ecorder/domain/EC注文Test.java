@@ -91,6 +91,63 @@ class EC注文Test {
                 .isInstanceOf(業務ルール違反.class).hasMessageContaining("キャンセルできるのは");
     }
 
+    private static EC注文 取込済() {
+        return 取り込む(対応("SKU-A", "P-001", "SKU-B", "P-002"));
+    }
+
+    @Test
+    void 引当の行は_明細を自社の商品に直し_同じ商品は数量を足す() {
+        EC注文の内容 内容 = EC注文の内容.作る(日時, "東京都千代田区1-1", 顧客,
+                List.of(EC注文明細.作る("SKU-A", 2, 1000), EC注文明細.作る("SKU-B", 1, 500),
+                        EC注文明細.作る("SKU-C", 3, 300)));
+        EC商品対応の一覧 対応 = 対応("SKU-A", "P-001", "SKU-B", "P-002", "SKU-C", "P-001");
+        EC注文 注文 = EC注文.取り込む(new EC注文番号("EC-2001"), 内容, 対応);
+
+        assertThat(注文.引当の行(対応, true).行()).containsExactly(
+                new EC引当の行(new 商品コード("P-001"), 5), new EC引当の行(new 商品コード("P-002"), 1));
+    }
+
+    @Test
+    void 顧客を結んでいない注文は_引当に進めない() {
+        EC注文 注文 = 取込済();
+
+        assertThatThrownBy(() -> 注文.引当の行(対応("SKU-A", "P-001", "SKU-B", "P-002"), false))
+                .isInstanceOf(業務ルール違反.class).hasMessageContaining("顧客を結んでから");
+    }
+
+    @Test
+    void 引当に進めるのは_取込済と引当待ちだけ() {
+        EC商品対応の一覧 対応 = 対応("SKU-A", "P-001", "SKU-B", "P-002");
+        EC注文 保留 = 取り込む(対応("SKU-A", "P-001"));
+        EC注文 引当済 = 取込済().引き当てる();
+
+        assertThatThrownBy(() -> 保留.引当の行(対応, true)).isInstanceOf(業務ルール違反.class);
+        assertThatThrownBy(() -> 引当済.引当の行(対応, true)).isInstanceOf(業務ルール違反.class);
+        assertThat(取込済().引当待ちにする().引当の行(対応, true).件数()).isEqualTo(2);
+    }
+
+    @Test
+    void 引当の状態は_引当待ちから引当済へ進み_出荷指示済までキャンセルできる() {
+        EC注文 待ち = 取込済().引当待ちにする();
+
+        assertThat(待ち.状態()).isEqualTo(EC注文の状態.引当待ち);
+        assertThat(待ち.引き当てる().状態()).isEqualTo(EC注文の状態.引当済);
+        assertThat(待ち.引き当てる().出荷を指示する().状態()).isEqualTo(EC注文の状態.出荷指示済);
+        assertThat(待ち.引き当てる().出荷を指示する().キャンセルする().状態()).isEqualTo(EC注文の状態.キャンセル);
+        EC注文 まだ引き当てていない = 取込済();
+        assertThatThrownBy(まだ引き当てていない::出荷を指示する).isInstanceOf(業務ルール違反.class);
+        assertThatThrownBy(待ち::出荷を指示する).isInstanceOf(業務ルール違反.class);
+    }
+
+    @Test
+    void 引当を戻すのは_引当済と出荷指示済をキャンセルするときだけ() {
+        EC注文 引当済 = 取込済().引き当てる();
+
+        assertThat(取込済().引当を戻す必要がある()).isFalse();
+        assertThat(取込済().引当待ちにする().引当を戻す必要がある()).isFalse();
+        assertThat(引当済.引当を戻す必要がある()).isTrue();
+        assertThat(引当済.出荷を指示する().引当を戻す必要がある()).isTrue();
+    }
     @Test
     void 文字列表現に_個人情報を出さない() {
         EC注文 注文 = 取り込む(対応("SKU-A", "P-001", "SKU-B", "P-002"));
