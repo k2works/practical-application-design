@@ -3572,6 +3572,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        結果
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -7079,10 +7090,42 @@
 </table>
 <h2 id="_3">ステップ<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
 <ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 1. 赤伝の中身、元帳・試算表・残高が打ち消し合うこと、二重の訂正、同時の訂正を、H2 と PostgreSQL のテストに先に書き、失敗を確かめる</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 2. 移行と権限を足し、実装する</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 3. 全テストと解析を通して記録する</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 1. 赤伝の中身、元帳・試算表・残高が打ち消し合うこと、二重の訂正、同時の訂正を、H2 と PostgreSQL のテストに先に書き、失敗を確かめる</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 2. 移行と権限を足し、実装する</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 3. 全テストと解析を通して記録する</li>
 </ul>
+<h2 id="_4">結果<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
+<p>2026-12-28 に完了した。全テスト（H2・PostgreSQL・E2E）と静的解析、SonarQube の品質ゲートを通した。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">項目</th>
+<th style="text-align: left;">内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">できるようになったこと</td>
+<td style="text-align: left;">確定した仕訳を、理由と日付を付けて赤伝で打ち消せる（<code>仕訳の訂正</code>）。画面は Bolt 25-2 で付ける</td>
+</tr>
+<tr>
+<td style="text-align: left;">表と守り</td>
+<td style="text-align: left;"><code>仕訳訂正データ</code> を追記専用で足した。PostgreSQL のトリガーは、元が赤伝でない確定した仕訳であること、赤伝・黒伝の赤伝フラグ、赤伝の明細が元の貸借だけを逆にしたものであることを検査する</td>
+</tr>
+<tr>
+<td style="text-align: left;">赤伝の作り方</td>
+<td style="text-align: left;">摘要、行の内容、金額、税区分、税率、控除割合を元の仕訳から写す。税区分の設定が後で変わっても、打ち消す内容は変わらない</td>
+</tr>
+<tr>
+<td style="text-align: left;">科目の検査</td>
+<td style="text-align: left;">赤伝では行わない。科目が使えなくなった後でも、記帳したとおりに打ち消せるようにするため</td>
+</tr>
+<tr>
+<td style="text-align: left;">確かめていないこと</td>
+<td style="text-align: left;">元帳と試算表の打ち消しは、元になる月次の残高が差し引きゼロになることで確かめた。画面に出る形は Bolt 25-2 で確かめる</td>
+</tr>
+</tbody>
+</table>
 
 
 
