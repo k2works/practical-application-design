@@ -103,13 +103,29 @@ $env:PRODUCTION_IMAGE_TAG = '<6 のコミットの SHA>'; $env:PRODUCTION_DESIRE
 
 自動の配備（Bolt 19-4）は、まだありません。手で入れ替えるときは、サービス時間の外に、月曜を避けて行います。止まる時間があります。
 
-1. `npx gulp infra:production:db:restorable` で、戻せる時刻を記録する
-2. `npx gulp infra:production:image` でイメージを置く
-3. 新しい版で、タスクの数を 0 にした計画を承認して適用する
-4. `npx gulp infra:production:db:migrate`
-5. タスクの数を 1 にした計画を承認して適用し、`status` で確かめる
+`PRODUCTION_IMAGE_TAG` と `PRODUCTION_DESIRED_COUNT` は、同じシェルに残ります。前の操作の値を使わないように、次のとおり毎回指定します。
 
-切り戻しは、前の版のコミットの SHA を `PRODUCTION_IMAGE_TAG` に指定して、5 を行います。表の変更は戻りません。
+1. `npx gulp infra:production:db:restorable` で、戻せる時刻を記録する
+2. 版の指定を外して、イメージを置く（いまのコミットが版になる）
+
+   ```powershell
+   Remove-Item Env:PRODUCTION_IMAGE_TAG -ErrorAction SilentlyContinue; npx gulp infra:production:image
+   ```
+
+3. 新しい版で、タスクの数を 0 にした計画を読み、承認して適用する
+
+   ```powershell
+   $env:PRODUCTION_IMAGE_TAG = '<新しい版の SHA>'; $env:PRODUCTION_DESIRED_COUNT = '0'; npx gulp infra:production:plan
+   ```
+
+4. `npx gulp infra:production:db:migrate`
+5. タスクの数を 1 にした計画を読み、承認して適用し、`npx gulp infra:production:status` で確かめる
+
+   ```powershell
+   $env:PRODUCTION_IMAGE_TAG = '<新しい版の SHA>'; $env:PRODUCTION_DESIRED_COUNT = '1'; npx gulp infra:production:plan
+   ```
+
+切り戻しは、5 の版に、前の版のコミットの SHA を指定して行います。表の変更は戻りません。
 
 ## 5. 監視と通知
 
@@ -159,10 +175,21 @@ $env:RESTORE_TARGET = 'prodmgmt-production-restore-20270301'; $env:RESTORE_TIME 
 
 ### 復元した DB への切り替え
 
-1. アプリケーションを止める（タスクの数を 0 にした計画を適用する）
-2. `terraform.tfvars` に `database_host_override = "<復元した DB の接続先>"` を足す
-3. タスクの数を 1 にした計画を読み、接続先の名前だけが変わることを確かめて、適用する
-4. 下の「復旧の後に確かめること」を行う
+1. 稼働中の版のコミットの SHA を控える（`npx gulp infra:production:status`）。指定を忘れると、手元のコミットが版になる
+2. アプリケーションを止める（稼働中の版を指定し、タスクの数を 0 にした計画を適用する）
+
+   ```powershell
+   $env:PRODUCTION_IMAGE_TAG = '<稼働中の版の SHA>'; $env:PRODUCTION_DESIRED_COUNT = '0'; npx gulp infra:production:plan
+   ```
+
+3. `terraform.tfvars` に `database_host_override = "<復元した DB の接続先>"` を足す
+4. タスクの数を 1 にした計画を読み、変わるのが接続先の名前とタスクの数（0 から 1）の 2 つだけであることを確かめて、適用する
+
+   ```powershell
+   $env:PRODUCTION_IMAGE_TAG = '<稼働中の版の SHA>'; $env:PRODUCTION_DESIRED_COUNT = '1'; npx gulp infra:production:plan
+   ```
+
+5. 下の「復旧の後に確かめること」を行う
 
 復元した DB は、Terraform の管理の外です。切り替えた後は、監視とバックアップの対象が元の DB のままなので、早めに取り込みます（`terraform import`）。この取り込みの手順は、復旧訓練で確かめて、ここに足します。
 
@@ -185,7 +212,7 @@ $env:RESTORE_TARGET = 'prodmgmt-production-restore-20270301'; $env:RESTORE_TIME 
 | 1 | 1 分ごとに、時刻の分かる実績を入力する | 始めた時刻 |
 | 2 | 障害を想定する時刻を決める | 想定の時刻 |
 | 3 | その時刻の直前を指定して `infra:staging:db:restore` を実行する | 復元が終わるまでの時間 |
-| 4 | 接続先を切り替え、画面が開くことを確かめる | RTO の実測（目標 4 時間、月曜は 2 時間） |
+| 4 | 「復元した DB への切り替え」を `production` を `staging`（変数は `STAGING_`）に読み替えて行い、画面が開くことを確かめる | RTO の実測（目標 4 時間、月曜は 2 時間） |
 | 5 | 残った最後の実績の時刻を見る | RPO の実測（目標 15 分） |
 | 6 | 復旧の後の確認を行う | 手順の不備 |
 

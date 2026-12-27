@@ -18,6 +18,12 @@ variable "budget_email" {
   type        = string
 }
 
+variable "database_host_override" {
+  description = "復元した DB に切り替えたときの接続先（インフラ設計 8.6）"
+  type        = string
+  default     = null
+}
+
 variable "image_tag" {
   description = "使うイメージの版（コミットの SHA）"
   type        = string

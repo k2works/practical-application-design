@@ -20,6 +20,7 @@ module "database" {
   allocated_storage     = 20
   max_allocated_storage = 50
   backup_retention_days = 7
+  host_override         = var.database_host_override
 }
 
 module "app" {
