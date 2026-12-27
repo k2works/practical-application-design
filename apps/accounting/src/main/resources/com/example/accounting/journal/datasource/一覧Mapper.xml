@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.accounting.journal.datasource.一覧Mapper">
+
+  <select id="一覧" resultType="com.example.accounting.journal.datasource.一覧の行">
+    SELECT j."ID" AS "id", j."仕訳番号" AS "journalNumber", j."起票日" AS "entryDate", j."摘要" AS "description",
+           COALESCE(SUM(CASE WHEN CAST(m."仕訳行貸借区分" AS VARCHAR) = '借方' THEN m."仕訳金額" END), 0) AS "debit",
+           COALESCE(SUM(CASE WHEN CAST(m."仕訳行貸借区分" AS VARCHAR) = '貸方' THEN m."仕訳金額" END), 0) AS "credit"
+    FROM "仕訳" j
+    LEFT JOIN "仕訳貸借明細" m ON m."仕訳ID" = j."ID"
+    <where>
+      <if test="from != null">AND j."起票日" &gt;= #{from}</if>
+      <if test="to != null">AND j."起票日" &lt;= #{to}</if>
+      <if test="status != null">AND CAST(j."仕訳状態" AS VARCHAR) = #{status}</if>
+    </where>
+    GROUP BY j."ID", j."仕訳番号", j."起票日", j."摘要"
+    ORDER BY j."起票日", j."ID"
+  </select>
+
+</mapper>

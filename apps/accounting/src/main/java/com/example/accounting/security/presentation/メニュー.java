@@ -11,6 +11,7 @@ import java.util.stream.Stream;
  */
 enum メニュー {
     仕訳入力("仕訳入力", "/journals/new", 操作.仕訳の記帳),
+    仕訳一覧("仕訳一覧", "/journals", 操作.仕訳の記帳),
     試算表("試算表", "/trial-balance", 操作.試算表の照会),
     勘定科目("勘定科目", "/accounts", 操作.勘定科目の照会),
     製品("製品", "/products", 操作.製品と取引先の照会),

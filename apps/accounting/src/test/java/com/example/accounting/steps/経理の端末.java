@@ -104,6 +104,22 @@ final class 経理の端末 implements AutoCloseable {
         ボタン("保存（下書き）").click();
     }
 
+    /** 次の操作で画面を移る前に、保存の応答を待つ。 */
+    void 下書きの保存を待つ() {
+        page.getByText("下書きを保存しました。").waitFor();
+    }
+
+    void 一覧の下書きをすべて選んでまとめて確定する() {
+        画面を開く("/journals?month=");
+        page.getByRole(AriaRole.CHECKBOX).all().forEach(Locator::check);
+        ボタン("まとめて確定").click();
+        ボタン("確定を実行する").click();
+    }
+
+    String 本文() {
+        return page.getByRole(AriaRole.MAIN).innerText();
+    }
+
     /** 画面から確定して、表示された仕訳番号を返す。 */
     String 確定する(仕訳の入力 仕訳) {
         仕訳を入力する(仕訳);

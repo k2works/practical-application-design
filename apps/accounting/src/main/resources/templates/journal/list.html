@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{fragments/layout :: head}"></th:block>
+  <title>仕訳一覧 - D 社 会計システム</title>
+</head>
+<body>
+  <header th:replace="~{fragments/layout :: header(${loginId})}"></header>
+  <main>
+    <h1>仕訳一覧</h1>
+    <p><a th:href="@{/journals/new}">新しい仕訳</a></p>
+    <form th:action="@{/journals}" method="get">
+      <div class="field">
+        <label for="month">月</label>
+        <select id="month" name="month">
+          <option value="">すべて</option>
+          <option th:each="month : ${months}" th:value="${month}" th:text="${month}"
+                  th:selected="${month == filter.month()}"></option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="status">状態</label>
+        <select id="status" name="status">
+          <option value="">すべて</option>
+          <option th:each="value : ${ {'下書き', '確定'} }" th:value="${value}" th:text="${value}"
+                  th:selected="${value == filter.status()}"></option>
+        </select>
+      </div>
+      <div class="field"><button type="submit">絞り込む</button></div>
+    </form>
+    <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
+    <p th:text="${#lists.size(rows)} + ' 件'"></p>
+
+    <form th:action="@{/journals/confirm-check}" method="post">
+      <table>
+        <thead>
+          <tr><th>選ぶ</th><th>仕訳番号</th><th>起票日</th><th>摘要</th><th class="number">借方合計</th><th>状態</th><th>操作</th></tr>
+        </thead>
+        <tbody>
+          <tr th:each="row : ${rows}">
+            <td><input type="checkbox" name="id" th:if="${row.draft()}" th:value="${row.id()}"
+                       th:attr="aria-label=${row.entryDate() + ' ' + row.description() + ' を選ぶ'}"></td>
+            <td th:text="${row.journalNumber()}"></td>
+            <td th:text="${row.entryDate()}"></td>
+            <td th:text="${row.description()}"></td>
+            <td class="number" th:text="${row.amount()}"></td>
+            <td th:text="${row.status()}"></td>
+            <td>
+              <a th:if="${row.draft()}" th:href="@{/journals/{id}/edit(id=${row.id()})}">修正・削除</a>
+              <a th:href="@{/journals/{id}/copy(id=${row.id()})}">複製</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <button type="submit">まとめて確定</button>
+    </form>
+  </main>
+</body>
+</html>
