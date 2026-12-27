@@ -63,17 +63,30 @@ class 仕訳一覧画面Test {
     }
 
     @Test
-    void 月と状態で絞り_起票日の順に_差額のある下書きが分かる() throws Exception {
+    void 期間と状態で絞り_起票日の順に_差額のある下書きが分かる() throws Exception {
         下書き(税込の売上("2027-05-10", 2_000));
         下書き(仕訳("2027-04-20", 行(1, 貸借区分.借方, "11410", 300, "99")));
         下書き(税込の売上("2027-04-10", 1_000));
 
-        assertThat(画面(get("/journals").param("month", "2027-04")))
+        assertThat(画面(get("/journals").param("from", "2027-04-01").param("to", "2027-04-30")))
                 .contains("2027-04-10", "2027-04-20", "下書き（差額あり）", "1,100", "2 件")
-                .doesNotContain("2027-05-10");
-        assertThat(画面(get("/journals").param("month", ""))).containsSubsequence(
+                .doesNotContain("<td>2027-05-10</td>");
+        assertThat(画面(get("/journals"))).containsSubsequence(
                 "<td>2027-04-10</td>", "<td>2027-04-20</td>", "<td>2027-05-10</td>");
-        assertThat(画面(get("/journals").param("month", "").param("status", "確定"))).contains("0 件");
+        assertThat(画面(get("/journals").param("status", "確定"))).contains("0 件");
+    }
+
+    @Test
+    void 五十件ずつ出し_条件を保ったまま次のページへ進める() throws Exception {
+        for (int 回 = 0; 回 < 51; 回++) {
+            下書き(税込の売上("2027-04-10", 1_000));
+        }
+
+        assertThat(画面(get("/journals").param("status", "下書き")))
+                .contains("51 件", "1 / 2 ページ", "次の 50 件", "status=%E4%B8%8B%E6%9B%B8%E3%81%8D&amp;")
+                .doesNotContain("前の 50 件");
+        assertThat(画面(get("/journals").param("status", "下書き").param("page", "2")))
+                .contains("51 件", "2 / 2 ページ", "前の 50 件").doesNotContain("次の 50 件");
     }
 
     @Test

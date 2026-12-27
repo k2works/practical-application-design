@@ -118,7 +118,7 @@ final class 経理の端末 implements AutoCloseable {
     }
 
     void 一覧の下書きをすべて選んでまとめて確定する() {
-        画面を開く("/journals?month=");
+        画面を開く("/journals");
         page.getByRole(AriaRole.CHECKBOX).all().forEach(Locator::check);
         ボタン("まとめて確定").click();
         ボタン("確定を実行する").click();

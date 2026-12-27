@@ -2,21 +2,33 @@ package com.example.accounting.journal.presentation;
 
 import com.example.accounting.journal.application.一括の確定;
 import com.example.accounting.journal.application.一括確定の結果;
+import com.example.accounting.journal.application.仕訳に使う科目の照会;
 import com.example.accounting.journal.application.仕訳一覧の照会;
 import com.example.accounting.journal.application.確定の指示;
+import com.example.accounting.journal.domain.一覧の期間;
 import com.example.accounting.journal.domain.一覧の条件;
 import com.example.accounting.journal.domain.仕訳ID;
+import com.example.accounting.journal.domain.仕訳の条件;
 import com.example.accounting.journal.domain.仕訳の状態;
+import com.example.accounting.journal.domain.仕訳区分;
+import com.example.accounting.journal.domain.内訳;
+import com.example.accounting.journal.domain.明細の条件;
 import com.example.accounting.journal.domain.確定要求ID;
+import com.example.accounting.journal.domain.金額の範囲;
+import com.example.accounting.master.domain.集計区分;
 import com.example.accounting.shared.必要な操作;
 import com.example.accounting.shared.操作;
 import com.example.accounting.shared.操作者;
 import java.security.Principal;
-import java.time.YearMonth;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -31,11 +43,15 @@ public class 仕訳一覧画面 {
 
     private static final String 利用者の欄 = "loginId";
 
+    private static final int 一ページの件数 = 50;
+
     private final 仕訳一覧の照会 照会;
     private final 一括の確定 確定;
     private final 確認の内容の組み立て 確認;
+    private final 仕訳に使う科目の照会 選択肢;
 
-    仕訳一覧画面(仕訳一覧の照会 照会, 一括の確定 確定, 確認の内容の組み立て 確認) {
+    仕訳一覧画面(仕訳一覧の照会 照会, 一括の確定 確定, 確認の内容の組み立て 確認, 仕訳に使う科目の照会 選択肢) {
+        this.選択肢 = 選択肢;
         this.照会 = 照会;
         this.確定 = 確定;
         this.確認 = 確認;
@@ -43,13 +59,47 @@ public class 仕訳一覧画面 {
 
     @必要な操作(操作.仕訳の記帳)
     @GetMapping("/journals")
-    String 表示する(一覧の絞り込み 絞り込み, Principal principal, Model model) {
+    String 表示する(@RequestParam Map<String, String> 指定, Principal principal, Model model) {
+        一覧の絞り込み 絞り込み = new 一覧の絞り込み(指定);
+        一覧の条件 条件 = 絞り込み.条件(照会.今日());
+        int 件数 = 照会.件数を見る(条件);
+        int ページ = Math.min(絞り込み.ページ(), ページ数(件数));
         model.addAttribute("filter", 絞り込み);
-        model.addAttribute("months", 照会.会計期間を見る().値().stream()
-                .map(期間 -> YearMonth.from(期間.範囲().開始日()).toString()).toList());
-        model.addAttribute("rows", 行(絞り込み.条件()));
+        選択肢を足す(model);
+        ページを足す(model, 絞り込み, 件数, ページ);
+        model.addAttribute("rows", 照会.一覧を見る(条件, (ページ - 1) * 一ページの件数, 一ページの件数)
+                .値().stream().map(一覧の行の表示::仕訳から作る).toList());
         model.addAttribute(利用者の欄, principal.getName());
         return "journal/list";
+    }
+
+    private static int ページ数(int 件数) {
+        return Math.max(1, Math.ceilDiv(件数, 一ページの件数));
+    }
+
+    private static void ページを足す(Model model, 一覧の絞り込み 絞り込み, int 件数, int ページ) {
+        int 全ページ = ページ数(件数);
+        model.addAttribute("total", 件数);
+        model.addAttribute("page", ページ);
+        model.addAttribute("pages", 全ページ);
+        model.addAttribute("previous", ページ > 1 ? 絞り込み.問い合わせ(ページ - 1) : null);
+        model.addAttribute("next", ページ < 全ページ ? 絞り込み.問い合わせ(ページ + 1) : null);
+    }
+
+    private void 選択肢を足す(Model model) {
+        model.addAttribute("accounts", 名称の表(選択肢.すべての科目().値().stream()
+                .filter(科目 -> 科目.集計() == 集計区分.計上科目),
+                科目 -> 科目.コード().値(), 科目 -> 科目.コード().値() + " " + 科目.名称().値()));
+        model.addAttribute("partners", 名称の表(選択肢.すべての取引先().値().stream(),
+                取引先 -> 取引先.コード().値(), 取引先 -> 取引先.名称().値()));
+        model.addAttribute("products", 名称の表(選択肢.すべての製品().値().stream(),
+                製品 -> 製品.コード().値(), 製品 -> 製品.名称().値()));
+        model.addAttribute("categories", 仕訳区分.values());
+    }
+
+    private static <T> Map<String, String> 名称の表(
+            Stream<T> 並び, Function<T, String> コード, Function<T, String> 名称) {
+        return 並び.collect(Collectors.toMap(コード, 名称, (先, 後) -> 先, LinkedHashMap::new));
     }
 
     /** 確定は取り消せないので、件数と内容を見せてから確定する。 */
@@ -59,9 +109,9 @@ public class 仕訳一覧画面 {
             @RequestParam(name = "id", required = false) List<Integer> ids, Principal principal, Model model) {
         if (ids == null) {
             model.addAttribute("error", "確定する下書きを選んでください。");
-            return 表示する(new 一覧の絞り込み("", ""), principal, model);
+            return 表示する(Map.of(), principal, model);
         }
-        List<一覧の行の表示> 対象 = 行(下書きのすべて()).stream().filter(行 -> ids.contains(行.id())).toList();
+        List<一覧の行の表示> 対象 = 下書きの行().stream().filter(行 -> ids.contains(行.id())).toList();
         model.addAttribute("targets", 確認.組み立てる(対象));
         model.addAttribute("unbalanced", 対象.stream().filter(一覧の行の表示::unbalanced).count());
         model.addAttribute("gone", ids.size() - 対象.size());
@@ -80,16 +130,18 @@ public class 仕訳一覧画面 {
                 .toList();
         一括確定の結果 結果 = 確定.まとめて確定する(指示, new 操作者(principal.getName()));
         model.addAttribute("confirmed", 結果.確定した().stream().map(仕訳 -> 仕訳.通し番号().値()).toList());
-        model.addAttribute("failures", 失敗の表示.結果から作る(結果, 行(下書きのすべて())));
+        model.addAttribute("failures", 失敗の表示.結果から作る(結果, 下書きの行()));
         model.addAttribute(利用者の欄, principal.getName());
         return "journal/confirm-result";
     }
 
-    private List<一覧の行の表示> 行(一覧の条件 条件) {
-        return 照会.一覧を見る(条件).値().stream().map(一覧の行の表示::仕訳から作る).toList();
+    private List<一覧の行の表示> 下書きの行() {
+        return 照会.一覧を見る(下書きのすべて()).値().stream().map(一覧の行の表示::仕訳から作る).toList();
     }
 
     private static 一覧の条件 下書きのすべて() {
-        return new 一覧の条件(Optional.empty(), Optional.empty(), Optional.of(仕訳の状態.下書き));
+        return new 一覧の条件(new 一覧の期間(Optional.empty(), Optional.empty(), false),
+                new 仕訳の条件(Optional.of(仕訳の状態.下書き), Optional.empty(), ""),
+                new 明細の条件(Optional.empty(), 内訳.なし()), new 金額の範囲(Optional.empty(), Optional.empty()));
     }
 }

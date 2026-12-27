@@ -3,19 +3,44 @@
 <head>
   <th:block th:replace="~{fragments/layout :: head}"></th:block>
   <title>仕訳一覧 - D 社 会計システム</title>
+  <style>.search { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem; }</style>
 </head>
 <body>
   <header th:replace="~{fragments/layout :: header(${loginId})}"></header>
   <main>
     <h1>仕訳一覧</h1>
     <p><a th:href="@{/journals/new}">新しい仕訳</a></p>
-    <form th:action="@{/journals}" method="get">
+    <form class="search" th:action="@{/journals}" method="get">
       <div class="field">
-        <label for="month">月</label>
-        <select id="month" name="month">
+        <label for="from">起票日（始まり）</label>
+        <input type="date" id="from" name="from" th:value="${filter.値('from')}">
+      </div>
+      <div class="field">
+        <label for="to">起票日（終わり）</label>
+        <input type="date" id="to" name="to" th:value="${filter.値('to')}">
+      </div>
+      <div class="field">
+        <label for="account">勘定科目</label>
+        <select id="account" name="account">
           <option value="">すべて</option>
-          <option th:each="month : ${months}" th:value="${month}" th:text="${month}"
-                  th:selected="${month == filter.month()}"></option>
+          <option th:each="entry : ${accounts}" th:value="${entry.key}" th:text="${entry.value}"
+                  th:selected="${entry.key == filter.値('account')}"></option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="partner">取引先</label>
+        <select id="partner" name="partner">
+          <option value="">すべて</option>
+          <option th:each="entry : ${partners}" th:value="${entry.key}" th:text="${entry.value}"
+                  th:selected="${entry.key == filter.値('partner')}"></option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="product">製品</label>
+        <select id="product" name="product">
+          <option value="">すべて</option>
+          <option th:each="entry : ${products}" th:value="${entry.key}" th:text="${entry.value}"
+                  th:selected="${entry.key == filter.値('product')}"></option>
         </select>
       </div>
       <div class="field">
@@ -23,13 +48,39 @@
         <select id="status" name="status">
           <option value="">すべて</option>
           <option th:each="value : ${ {'下書き', '確定'} }" th:value="${value}" th:text="${value}"
-                  th:selected="${value == filter.status()}"></option>
+                  th:selected="${#strings.toString(value) == filter.値('status')}"></option>
         </select>
       </div>
-      <div class="field"><button type="submit">絞り込む</button></div>
+      <div class="field">
+        <label for="category">区分</label>
+        <select id="category" name="category">
+          <option value="">すべて</option>
+          <option th:each="value : ${categories}" th:value="${value}" th:text="${value}"
+                  th:selected="${#strings.toString(value) == filter.値('category')}"></option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="description">摘要（一部）</label>
+        <input type="text" id="description" name="description" th:value="${filter.値('description')}">
+      </div>
+      <div class="field">
+        <label for="min">金額（下限）</label>
+        <input type="number" id="min" name="min" th:value="${filter.値('min')}">
+      </div>
+      <div class="field">
+        <label for="max">金額（上限）</label>
+        <input type="number" id="max" name="max" th:value="${filter.値('max')}">
+      </div>
+      <div class="field"><button type="submit">検索</button></div>
     </form>
+    <p th:if="${filter.指定().isEmpty()}">当月の仕訳と、すべての下書きを出しています。</p>
     <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
-    <p th:text="${#lists.size(rows)} + ' 件'"></p>
+    <p th:text="|${total} 件|"></p>
+    <nav aria-label="ページ" th:if="${pages > 1}">
+      <a th:if="${previous}" th:href="@{/journals} + ${previous}">前の 50 件</a>
+      <span th:text="|${page} / ${pages} ページ|"></span>
+      <a th:if="${next}" th:href="@{/journals} + ${next}">次の 50 件</a>
+    </nav>
 
     <form th:action="@{/journals/confirm-check}" method="post">
       <table>

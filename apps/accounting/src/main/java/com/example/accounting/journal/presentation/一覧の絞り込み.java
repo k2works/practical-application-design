@@ -1,34 +1,90 @@
 package com.example.accounting.journal.presentation;
 
+import com.example.accounting.journal.domain.一覧の期間;
 import com.example.accounting.journal.domain.一覧の条件;
+import com.example.accounting.journal.domain.仕訳の条件;
 import com.example.accounting.journal.domain.仕訳の状態;
-import java.time.DateTimeException;
+import com.example.accounting.journal.domain.仕訳区分;
+import com.example.accounting.journal.domain.内訳;
+import com.example.accounting.journal.domain.明細の条件;
+import com.example.accounting.journal.domain.金額の範囲;
+import com.example.accounting.master.domain.取引先コード;
+import com.example.accounting.master.domain.製品コード;
+import com.example.accounting.shared.勘定科目コード;
+import com.example.accounting.shared.業務ルール違反;
+import com.example.accounting.shared.金額;
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.YearMonth;
+import java.time.format.DateTimeParseException;
 import java.util.Arrays;
+import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
+import org.springframework.web.util.UriComponentsBuilder;
 
 /**
  * 一覧の絞り込み。
- * 月と状態の指定。空や読めない指定は、絞らない。
+ * 画面の指定。空や読めない指定は、絞らない。
  */
-public record 一覧の絞り込み(String month, String status) {
+public record 一覧の絞り込み(Map<String, String> 指定) {
+
+    private static final String ページの欄 = "page";
 
     public 一覧の絞り込み {
-        month = month == null ? "" : month;
-        status = status == null ? "" : status;
+        指定 = Map.copyOf(指定);
     }
 
-    一覧の条件 条件() {
-        Optional<YearMonth> 月 = 月を読む();
-        return new 一覧の条件(月.map(値 -> 値.atDay(1)), 月.map(YearMonth::atEndOfMonth),
-                Arrays.stream(仕訳の状態.values()).filter(値 -> 値.name().equals(status)).findFirst());
+    public String 値(String 欄) {
+        return 指定.getOrDefault(欄, "").strip();
     }
 
-    private Optional<YearMonth> 月を読む() {
+    /** 何も指定せずに開いたときは、当月の仕訳とすべての下書きを出す。 */
+    boolean 初めの表示() {
+        return 指定.keySet().stream().allMatch(ページの欄::equals);
+    }
+
+    int ページ() {
+        return 読む(ページの欄, Integer::valueOf).filter(番号 -> 番号 > 0).orElse(1);
+    }
+
+    /** 条件を保ったまま、別のページを開くための問い合わせ文字列。 */
+    String 問い合わせ(int ページ) {
+        UriComponentsBuilder 組み立て = UriComponentsBuilder.newInstance();
+        指定.entrySet().stream().filter(欄 -> !ページの欄.equals(欄.getKey())).sorted(Map.Entry.comparingByKey())
+                .forEach(欄 -> 組み立て.queryParam(欄.getKey(), 欄.getValue()));
+        return 組み立て.queryParam(ページの欄, ページ).build().encode().toUriString();
+    }
+
+    一覧の条件 条件(LocalDate 今日) {
+        return new 一覧の条件(期間(今日),
+                new 仕訳の条件(列挙(仕訳の状態.values(), "status"), 列挙(仕訳区分.values(), "category"), 値("description")),
+                new 明細の条件(読む("account", 勘定科目コード::new),
+                        new 内訳(読む("partner", 取引先コード::new), 読む("product", 製品コード::new))),
+                new 金額の範囲(読む("min", 一覧の絞り込み::金額を読む), 読む("max", 一覧の絞り込み::金額を読む)));
+    }
+
+    private 一覧の期間 期間(LocalDate 今日) {
+        if (初めの表示()) {
+            YearMonth 当月 = YearMonth.from(今日);
+            return new 一覧の期間(Optional.of(当月.atDay(1)), Optional.of(当月.atEndOfMonth()), true);
+        }
+        return new 一覧の期間(読む("from", LocalDate::parse), 読む("to", LocalDate::parse), false);
+    }
+
+    private <T extends Enum<T>> Optional<T> 列挙(T[] 値の一覧, String 欄) {
+        return Arrays.stream(値の一覧).filter(一つ -> 一つ.name().equals(値(欄))).findFirst();
+    }
+
+    private <T> Optional<T> 読む(String 欄, Function<String, T> 変換) {
         try {
-            return month.isEmpty() ? Optional.empty() : Optional.of(YearMonth.parse(month));
-        } catch (DateTimeException _) {
+            return Optional.of(値(欄)).filter(文字 -> !文字.isEmpty()).map(変換);
+        } catch (IllegalArgumentException | DateTimeParseException | 業務ルール違反 _) {
             return Optional.empty();
         }
+    }
+
+    private static 金額 金額を読む(String 文字) {
+        return new 金額(new BigDecimal(文字.replace(",", "")));
     }
 }

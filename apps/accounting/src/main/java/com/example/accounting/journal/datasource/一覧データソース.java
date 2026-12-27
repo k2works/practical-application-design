@@ -3,7 +3,6 @@ package com.example.accounting.journal.datasource;
 import com.example.accounting.journal.domain.一覧の仕訳;
 import com.example.accounting.journal.domain.一覧の条件;
 import com.example.accounting.journal.domain.仕訳ID;
-import com.example.accounting.journal.domain.仕訳の状態;
 import com.example.accounting.journal.domain.仕訳一覧;
 import com.example.accounting.journal.domain.仕訳一覧の参照;
 import java.util.Optional;
@@ -23,8 +22,21 @@ public class 一覧データソース implements 仕訳一覧の参照 {
 
     @Override
     public 仕訳一覧 一覧(一覧の条件 条件) {
-        return new 仕訳一覧(mapper.一覧(条件.開始日().orElse(null), 条件.終了日().orElse(null),
-                        条件.状態().map(仕訳の状態::name).orElse(null))
+        return 読む(条件, 0, null);
+    }
+
+    @Override
+    public 仕訳一覧 一覧(一覧の条件 条件, int 飛ばす数, int 件数) {
+        return 読む(条件, 飛ばす数, 件数);
+    }
+
+    @Override
+    public int 件数(一覧の条件 条件) {
+        return mapper.件数(一覧の抽出条件.条件から作る(条件));
+    }
+
+    private 仕訳一覧 読む(一覧の条件 条件, int 飛ばす数, Integer 件数) {
+        return new 仕訳一覧(mapper.一覧(一覧の抽出条件.条件から作る(条件), 飛ばす数, 件数)
                 .stream().map(一覧データソース::仕訳にする).toList());
     }
 

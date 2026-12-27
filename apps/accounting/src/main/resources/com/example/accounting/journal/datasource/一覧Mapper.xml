@@ -2,19 +2,54 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.example.accounting.journal.datasource.一覧Mapper">
 
-  <select id="一覧" resultType="com.example.accounting.journal.datasource.一覧の行">
+  <!-- 一覧と件数が同じ条件になるように、まとめて書く。合計は仕訳の全部の明細の分を出す。 -->
+  <sql id="検索">
     SELECT j."ID" AS "id", j."仕訳番号" AS "journalNumber", j."起票日" AS "entryDate", j."摘要" AS "description",
            COALESCE(SUM(CASE WHEN CAST(m."仕訳行貸借区分" AS VARCHAR) = '借方' THEN m."仕訳金額" END), 0) AS "debit",
            COALESCE(SUM(CASE WHEN CAST(m."仕訳行貸借区分" AS VARCHAR) = '貸方' THEN m."仕訳金額" END), 0) AS "credit"
     FROM "仕訳" j
     LEFT JOIN "仕訳貸借明細" m ON m."仕訳ID" = j."ID"
     <where>
-      <if test="from != null">AND j."起票日" &gt;= #{from}</if>
-      <if test="to != null">AND j."起票日" &lt;= #{to}</if>
-      <if test="status != null">AND CAST(j."仕訳状態" AS VARCHAR) = #{status}</if>
+      <if test="filter.from != null or filter.to != null">
+        AND ((1 = 1
+        <if test="filter.from != null">AND j."起票日" &gt;= #{filter.from}</if>
+        <if test="filter.to != null">AND j."起票日" &lt;= #{filter.to}</if>
+        )
+        <if test="filter.drafts">OR CAST(j."仕訳状態" AS VARCHAR) = '下書き'</if>
+        )
+      </if>
+      <if test="filter.status != null">AND CAST(j."仕訳状態" AS VARCHAR) = #{filter.status}</if>
+      <if test="filter.category != null">AND CAST(j."仕訳区分" AS VARCHAR) = #{filter.category}</if>
+      <if test="filter.pattern != null">AND j."摘要" LIKE #{filter.pattern} ESCAPE '!'</if>
+      <if test="filter.accountCode != null">
+        AND EXISTS (SELECT 1 FROM "仕訳貸借明細" a WHERE a."仕訳ID" = j."ID" AND a."勘定科目コード" = #{filter.accountCode})
+      </if>
+      <if test="filter.partnerCode != null">
+        AND EXISTS (SELECT 1 FROM "仕訳貸借明細" t WHERE t."仕訳ID" = j."ID" AND t."取引先コード" = #{filter.partnerCode})
+      </if>
+      <if test="filter.productCode != null">
+        AND EXISTS (SELECT 1 FROM "仕訳貸借明細" p WHERE p."仕訳ID" = j."ID" AND p."製品コード" = #{filter.productCode})
+      </if>
     </where>
     GROUP BY j."ID", j."仕訳番号", j."起票日", j."摘要"
+    <trim prefix="HAVING" prefixOverrides="AND">
+      <if test="filter.min != null">
+        AND COALESCE(SUM(CASE WHEN CAST(m."仕訳行貸借区分" AS VARCHAR) = '借方' THEN m."仕訳金額" END), 0) &gt;= #{filter.min}
+      </if>
+      <if test="filter.max != null">
+        AND COALESCE(SUM(CASE WHEN CAST(m."仕訳行貸借区分" AS VARCHAR) = '借方' THEN m."仕訳金額" END), 0) &lt;= #{filter.max}
+      </if>
+    </trim>
+  </sql>
+
+  <select id="一覧" resultType="com.example.accounting.journal.datasource.一覧の行">
+    <include refid="検索"/>
     ORDER BY j."起票日", j."ID"
+    <if test="limit != null">LIMIT #{limit} OFFSET #{offset}</if>
+  </select>
+
+  <select id="件数" resultType="int">
+    SELECT COUNT(*) FROM (<include refid="検索"/>) found
   </select>
 
 </mapper>

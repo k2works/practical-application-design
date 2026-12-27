@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-27
+* **Update**: [Bolt 24-1](/development/bolt_24-1_plan.md) の結果を記録（claude-code）
 * **Creation**: [Bolt 24-1 ステップ計画](/development/bolt_24-1_plan.md) を作成（claude-code）
 * **Creation**: [Bolt 27-1 ステップ計画](/development/bolt_27-1_plan.md)（CSV 出力と監査の記録）を作成し、承認を待つ（claude-code）
 * **Creation**: [Bolt 27-3](/development/bolt_27-3_plan.md) で元帳と試算表の印刷用の表示を足した（claude-code）
