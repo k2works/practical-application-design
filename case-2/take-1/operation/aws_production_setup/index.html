@@ -7022,14 +7022,25 @@
 </ul>
 <h2 id="4">4. 版の入れ替え<a class="headerlink" href="#4" title="Permanent link">&para;</a></h2>
 <p>自動の配備（Bolt 19-4）は、まだありません。手で入れ替えるときは、サービス時間の外に、月曜を避けて行います。止まる時間があります。</p>
+<p><code>PRODUCTION_IMAGE_TAG</code> と <code>PRODUCTION_DESIRED_COUNT</code> は、同じシェルに残ります。前の操作の値を使わないように、次のとおり毎回指定します。</p>
 <ol>
 <li><code>npx gulp infra:production:db:restorable</code> で、戻せる時刻を記録する</li>
-<li><code>npx gulp infra:production:image</code> でイメージを置く</li>
-<li>新しい版で、タスクの数を 0 にした計画を承認して適用する</li>
-<li><code>npx gulp infra:production:db:migrate</code></li>
-<li>タスクの数を 1 にした計画を承認して適用し、<code>status</code> で確かめる</li>
+<li>版の指定を外して、イメージを置く（いまのコミットが版になる）</li>
 </ol>
-<p>切り戻しは、前の版のコミットの SHA を <code>PRODUCTION_IMAGE_TAG</code> に指定して、5 を行います。表の変更は戻りません。</p>
+<div class="highlight"><pre><span></span><code><span class="nb">Remove-Item</span> <span class="n">Env</span><span class="p">:</span><span class="n">PRODUCTION_IMAGE_TAG</span> <span class="n">-ErrorAction</span> <span class="n">SilentlyContinue</span><span class="p">;</span> <span class="n">npx</span> <span class="n">gulp</span> <span class="n">infra</span><span class="p">:</span><span class="n">production</span><span class="p">:</span><span class="n">image</span>
+</code></pre></div>
+<ol>
+<li>新しい版で、タスクの数を 0 にした計画を読み、承認して適用する</li>
+</ol>
+<div class="highlight"><pre><span></span><code><span class="nv">$env:PRODUCTION_IMAGE_TAG</span> <span class="p">=</span> <span class="s1">'&lt;新しい版の SHA&gt;'</span><span class="p">;</span> <span class="nv">$env:PRODUCTION_DESIRED_COUNT</span> <span class="p">=</span> <span class="s1">'0'</span><span class="p">;</span> <span class="n">npx</span> <span class="n">gulp</span> <span class="n">infra</span><span class="p">:</span><span class="n">production</span><span class="p">:</span><span class="n">plan</span>
+</code></pre></div>
+<ol>
+<li><code>npx gulp infra:production:db:migrate</code></li>
+<li>タスクの数を 1 にした計画を読み、承認して適用し、<code>npx gulp infra:production:status</code> で確かめる</li>
+</ol>
+<div class="highlight"><pre><span></span><code><span class="nv">$env:PRODUCTION_IMAGE_TAG</span> <span class="p">=</span> <span class="s1">'&lt;新しい版の SHA&gt;'</span><span class="p">;</span> <span class="nv">$env:PRODUCTION_DESIRED_COUNT</span> <span class="p">=</span> <span class="s1">'1'</span><span class="p">;</span> <span class="n">npx</span> <span class="n">gulp</span> <span class="n">infra</span><span class="p">:</span><span class="n">production</span><span class="p">:</span><span class="n">plan</span>
+</code></pre></div>
+<p>切り戻しは、5 の版に、前の版のコミットの SHA を指定して行います。表の変更は戻りません。</p>
 <h2 id="5">5. 監視と通知<a class="headerlink" href="#5" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -7167,9 +7178,18 @@
 <p>直近の状態に戻すときは、<code>RESTORE_TIME</code> に <code>latest</code> を入れます。復元した DB は費用がかかります。</p>
 <h3 id="db">復元した DB への切り替え<a class="headerlink" href="#db" title="Permanent link">&para;</a></h3>
 <ol>
-<li>アプリケーションを止める（タスクの数を 0 にした計画を適用する）</li>
+<li>稼働中の版のコミットの SHA を控える（<code>npx gulp infra:production:status</code>）。指定を忘れると、手元のコミットが版になる</li>
+<li>アプリケーションを止める（稼働中の版を指定し、タスクの数を 0 にした計画を適用する）</li>
+</ol>
+<div class="highlight"><pre><span></span><code><span class="nv">$env:PRODUCTION_IMAGE_TAG</span> <span class="p">=</span> <span class="s1">'&lt;稼働中の版の SHA&gt;'</span><span class="p">;</span> <span class="nv">$env:PRODUCTION_DESIRED_COUNT</span> <span class="p">=</span> <span class="s1">'0'</span><span class="p">;</span> <span class="n">npx</span> <span class="n">gulp</span> <span class="n">infra</span><span class="p">:</span><span class="n">production</span><span class="p">:</span><span class="n">plan</span>
+</code></pre></div>
+<ol>
 <li><code>terraform.tfvars</code> に <code>database_host_override = "&lt;復元した DB の接続先&gt;"</code> を足す</li>
-<li>タスクの数を 1 にした計画を読み、接続先の名前だけが変わることを確かめて、適用する</li>
+<li>タスクの数を 1 にした計画を読み、変わるのが接続先の名前とタスクの数（0 から 1）の 2 つだけであることを確かめて、適用する</li>
+</ol>
+<div class="highlight"><pre><span></span><code><span class="nv">$env:PRODUCTION_IMAGE_TAG</span> <span class="p">=</span> <span class="s1">'&lt;稼働中の版の SHA&gt;'</span><span class="p">;</span> <span class="nv">$env:PRODUCTION_DESIRED_COUNT</span> <span class="p">=</span> <span class="s1">'1'</span><span class="p">;</span> <span class="n">npx</span> <span class="n">gulp</span> <span class="n">infra</span><span class="p">:</span><span class="n">production</span><span class="p">:</span><span class="n">plan</span>
+</code></pre></div>
+<ol>
 <li>下の「復旧の後に確かめること」を行う</li>
 </ol>
 <p>復元した DB は、Terraform の管理の外です。切り替えた後は、監視とバックアップの対象が元の DB のままなので、早めに取り込みます（<code>terraform import</code>）。この取り込みの手順は、復旧訓練で確かめて、ここに足します。</p>
@@ -7209,7 +7229,7 @@
 </tr>
 <tr>
 <td style="text-align: left;">4</td>
-<td style="text-align: left;">接続先を切り替え、画面が開くことを確かめる</td>
+<td style="text-align: left;">「復元した DB への切り替え」を <code>production</code> を <code>staging</code>（変数は <code>STAGING_</code>）に読み替えて行い、画面が開くことを確かめる</td>
 <td style="text-align: left;">RTO の実測（目標 4 時間、月曜は 2 時間）</td>
 </tr>
 <tr>
