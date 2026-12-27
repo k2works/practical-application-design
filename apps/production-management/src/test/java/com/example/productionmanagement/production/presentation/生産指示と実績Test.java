@@ -544,6 +544,9 @@ class 生産指示と実績Test {
         assertThat(jdbcTemplate.queryForList("""
                 SELECT "加工数"::int FROM "現行工程実績" WHERE "作業指示番号" = ? AND "工順" = 1""", Integer.class, ロット))
                 .containsExactly(90);
+        assertThat(jdbcTemplate.queryForList("""
+                SELECT "備考" FROM "監査ログデータ" WHERE "テーブル名" = '工程実績データ' AND "備考" LIKE ?""",
+                String.class, ロット + "%")).containsExactly(ロット + " 工順 1 を 100 個から 90 個に訂正");
         assertThat(mvc.perform(get(実績の画面(1))).andReturn().getResponse().getContentAsString())
                 .contains("訂正済", "数え違い", "90 個");
         訂正する(元, "80", "材料不足", "二度目", "製造課").andExpect(status().isConflict())

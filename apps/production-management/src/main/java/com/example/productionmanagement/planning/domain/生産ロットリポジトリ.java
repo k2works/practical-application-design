@@ -3,6 +3,7 @@ package com.example.productionmanagement.planning.domain;
 import com.example.productionmanagement.master.domain.製品コード;
 import com.example.productionmanagement.shared.確定要求ID;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 import org.jmolecules.ddd.annotation.Repository;
 
@@ -30,6 +31,8 @@ public interface 生産ロットリポジトリ {
     ロット一覧 未完成のロット();
 
     Optional<生産ロット> 読む(ロット番号 番号);
+
+    ロット一覧 まとめて読む(List<ロット番号> 番号);
 
     /** 1 つでも工程が対象週に入るロット。 */
     ロット一覧 週のロット(対象週 週);

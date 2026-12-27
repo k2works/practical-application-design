@@ -62,6 +62,7 @@ public class 受注データソース implements 受注リポジトリ, 受注�
 
     @Override
     public Optional<受注明細> 押さえて読む(受注明細番号 番号) {
+        mapper.行を押さえる(番号);
         return Optional.ofNullable(mapper.押さえて読む(番号)).map(受注データソース::明細にする);
     }
 

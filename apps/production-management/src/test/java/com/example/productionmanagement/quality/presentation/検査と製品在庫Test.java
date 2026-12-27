@@ -13,6 +13,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.example.productionmanagement.sales.domain.受注番号;
+import com.example.productionmanagement.sales.domain.受注明細番号;
+import com.example.productionmanagement.sales.domain.受注リポジトリ;
+import com.example.productionmanagement.sales.domain.割り当て済みの数;
 import com.example.productionmanagement.database.ProductionDatabase;
 import com.example.productionmanagement.database.確定したロットの用意;
 import com.example.productionmanagement.master.domain.担当者コード;
@@ -63,6 +67,9 @@ class 検査と製品在庫Test {
     private final String ロット = "LT-" + 目印;
     private final String 検査の画面 = "/production-lots/" + ロット + "/inspection";
     private final String 今日 = LocalDate.now(ZoneId.of("Asia/Tokyo")).toString();
+
+    @Autowired
+    private 受注リポジトリ 受注;
 
     @Autowired
     private MockMvc mvc;
@@ -256,6 +263,14 @@ class 検査と製品在庫Test {
         assertThat(画面("/dispositions")).contains(ロット, "合格 90 個、不合格 10 個");
         assertThat(画面(検査の画面)).contains("IN-").doesNotContain("name=\"passed\"");
         登録する("90", "10").andExpect(status().isConflict());
+    }
+
+    @Test
+    void 処置待ちの分は_受注の側でも計画中の数に数える() throws Exception {
+        登録する("90", "10");
+
+        assertThat(受注.割り当て済みの数(new 受注明細番号(new 受注番号("SO-" + 目印), 1)))
+                .isEqualTo(new 割り当て済みの数(90, 10));
     }
 
     @Test

@@ -12,8 +12,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.example.productionmanagement.shared.業務ルール違反;
+import com.example.productionmanagement.planning.application.在庫の引当;
+import com.example.productionmanagement.master.domain.製品コード;
 import com.example.productionmanagement.database.ProductionDatabase;
 import com.example.productionmanagement.database.出荷待ちの用意;
+import com.example.productionmanagement.sales.domain.受注リポジトリ;
 import com.example.productionmanagement.sales.domain.受注明細番号;
 import com.example.productionmanagement.sales.domain.受注番号;
 import com.example.productionmanagement.shared.登録済み;
@@ -48,6 +52,7 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /** 引当済の受注明細に、出荷を指示する（S-12、US-29）。 */
 @SpringBootTest
@@ -70,6 +75,15 @@ class 出荷指示Test {
 
     @Autowired
     private 出荷の指示 指示;
+
+    @Autowired
+    private 受注リポジトリ 受注の保管庫;
+
+    @Autowired
+    private 在庫の引当 引当;
+
+    @Autowired
+    private TransactionTemplate 取引;
 
     @DynamicPropertySource
     static void database(DynamicPropertyRegistry registry) {
@@ -183,6 +197,66 @@ class 出荷指示Test {
                     .containsExactlyInAnyOrder("指示した", "この受注明細は、すでに出荷を指示しています");
         }
         assertThat(出荷()).hasSize(1);
+    }
+
+    @Test
+    void 出荷の指示と引当の取消を同時に行っても_片方だけが通る() throws SQLException {
+        try (ExecutorService 並行 = Executors.newFixedThreadPool(2);
+                Connection 先客 = ProductionDatabase.connectAsApp();
+                PreparedStatement 文 = 先客.prepareStatement("""
+                        SELECT 1 FROM "受注明細データ" WHERE "受注番号" = ? FOR UPDATE""")) {
+            先客.setAutoCommit(false);
+            文.setString(1, 受注);
+            文.execute();
+            Executor ログインしたまま = new DelegatingSecurityContextExecutor(並行, TestSecurityContextHolder.getContext());
+            CompletableFuture<String> 指示する人 = CompletableFuture.supplyAsync(this::指示の結果, ログインしたまま);
+            CompletableFuture<String> 取り消す人 = CompletableFuture.supplyAsync(this::引当の取消の結果, ログインしたまま);
+            await().untilAsserted(() -> assertThat(jdbcTemplate.queryForObject("""
+                    SELECT count(*) FROM pg_stat_activity
+                    WHERE wait_event_type = 'Lock' AND datname = current_database()""", Integer.class)).isEqualTo(2));
+            先客.rollback();
+            assertThat(List.of(指示する人.join(), 取り消す人.join())).containsAnyOf("指示した", "取り消した")
+                    .doesNotContainSequence("指示した", "取り消した");
+        }
+        int 引当残 = jdbcTemplate.queryForList("""
+                SELECT SUM("引当増減数")::int FROM "在庫受払データ" u JOIN "在庫情報" z ON z."ID" = u."在庫ID"
+                WHERE z."品目コード" = ?""", Integer.class, 目印).getFirst();
+        assertThat(引当残).isEqualTo(出荷().size() * 100);
+    }
+
+    private String 引当の取消の結果() {
+        try {
+            引当.取り消す(new 製品コード(目印), new 受注明細番号(new 受注番号(受注), 1));
+            return "取り消した";
+        } catch (業務ルール違反 断り) {
+            return 断り.getMessage();
+        }
+    }
+
+    @Test
+    void 受注明細を押さえるのを待った後は_その間に記録した出荷済の数を読む() throws Exception {
+        指示する("2039-12-26");
+        try (ExecutorService 並行 = Executors.newSingleThreadExecutor();
+                Connection 先客 = ProductionDatabase.connectAsApp();
+                PreparedStatement 押さえる = 先客.prepareStatement("""
+                        SELECT 1 FROM "受注明細データ" WHERE "受注番号" = ? FOR UPDATE""");
+                PreparedStatement 出荷する = 先客.prepareStatement("""
+                        UPDATE "出荷明細データ" SET "実績数量" = "指示数量" WHERE "受注明細ID" IN
+                            (SELECT "ID" FROM "受注明細データ" WHERE "受注番号" = ?)""")) {
+            先客.setAutoCommit(false);
+            押さえる.setString(1, 受注);
+            押さえる.execute();
+            CompletableFuture<Integer> 出荷済数 = CompletableFuture.supplyAsync(
+                    () -> 取引.execute(状況 -> 受注の保管庫.押さえて読む(new 受注明細番号(new 受注番号(受注), 1))
+                            .orElseThrow().出荷済数()), 並行);
+            await().untilAsserted(() -> assertThat(jdbcTemplate.queryForObject("""
+                    SELECT count(*) FROM pg_stat_activity
+                    WHERE wait_event_type = 'Lock' AND datname = current_database()""", Integer.class)).isEqualTo(1));
+            出荷する.setString(1, 受注);
+            assertThat(出荷する.executeUpdate()).isEqualTo(1);
+            先客.commit();
+            assertThat(出荷済数.join()).isEqualTo(100);
+        }
     }
 
     @Test

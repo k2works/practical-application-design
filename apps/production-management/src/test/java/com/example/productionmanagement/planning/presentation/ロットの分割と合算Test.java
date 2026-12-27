@@ -161,6 +161,9 @@ class ロットの分割と合算Test {
         取り消す(番号, "cancel", 1).andExpect(flash().attribute("message", 番号 + " を取り消しました。"));
 
         assertThat(状態(2)).isEqualTo("受注済");
+        assertThat(jdbcTemplate.queryForList("""
+                SELECT "備考" FROM "監査ログデータ" WHERE "テーブル名" = '作業指示データ' AND "レコードID" = ?""",
+                String.class, 番号)).containsExactly("ロットの取消");
         assertThat(ロット()).containsExactly("60 2:60");
         assertThat(計画の画面()).doesNotContain(番号);
         取り消す(番号, "cancel", 2).andExpect(flash().attribute("error", "作り始めたロットは、取り消せません"));

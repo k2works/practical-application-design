@@ -38,12 +38,17 @@
     ORDER BY "納期", "受注番号", "受注行番号"
   </select>
 
-  <!-- 行を押さえるので、同じ処理の中でも結果を使い回さない。 -->
+  <!-- 出荷済の数は別の表の集計なので、先に行を押さえてから読む。1 つの文にすると、待つ前の数を読む。 -->
+  <select id="行を押さえる" resultType="long" flushCache="true" useCache="false">
+    SELECT "ID" FROM "受注明細データ"
+    WHERE "受注番号" = #{番号.受注番号.値} AND "受注行番号" = #{番号.行番号}
+    FOR UPDATE
+  </select>
+
   <select id="押さえて読む" resultType="com.example.productionmanagement.sales.datasource.受注明細の行" flushCache="true" useCache="false">
     SELECT <include refid="明細の列"/>
     FROM "受注明細データ"
     WHERE "受注番号" = #{番号.受注番号.値} AND "受注行番号" = #{番号.行番号}
-    FOR UPDATE
   </select>
 
   <update id="状態を保存する">
@@ -58,9 +63,12 @@
       (SELECT CAST(COALESCE(SUM(u."引当増減数"), 0) AS INTEGER)
        FROM "受注引当データ" a JOIN "在庫受払データ" u ON u."受注引当ID" = a."ID"
        WHERE a."受注明細ID" = m."ID") AS "引当数",
-      (SELECT CAST(COALESCE(SUM(c."対応数量"), 0) AS INTEGER)
+      (SELECT CAST(COALESCE(SUM(GREATEST(c."対応数量" - COALESCE((
+                SELECT SUM(h."引当数量") FROM "受注引当データ" h JOIN "在庫情報" z ON z."ID" = h."在庫ID"
+                WHERE h."受注明細ID" = m."ID" AND z."作業指示番号" = c."作業指示番号"), 0), 0)), 0) AS INTEGER)
        FROM "作業指示受注対応データ" c JOIN "作業指示データ" w ON w."作業指示番号" = c."作業指示番号"
-       WHERE c."受注明細ID" = m."ID" AND w."ステータス" IN ('計画', '指示済', '仕掛', '仕上完了')) AS "計画中の数"
+       WHERE c."受注明細ID" = m."ID"
+         AND w."ステータス" IN ('計画', '指示済', '仕掛', '仕上完了', '処置待ち')) AS "計画中の数"
     FROM "受注明細データ" m
     WHERE m."受注番号" = #{番号.受注番号.値} AND m."受注行番号" = #{番号.行番号}
   </select>

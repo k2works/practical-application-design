@@ -63,6 +63,17 @@ class 進捗と指標Test {
     }
 
     @Test
+    void 残りを分けたロットは_後の工程の予定の数もロット数量までになる() throws Exception {
+        確定したロットの用意.三つの工程のロット(jdbcTemplate, 目印, LocalDate.of(2039, 2, 7));
+        完了(1, 100);
+        完了(2, 90);
+        jdbcTemplate.update("UPDATE \"作業指示データ\" SET \"作業指示数\" = 90 WHERE \"作業指示番号\" = ?", ロット);
+
+        assertThat(文字だけ(画面(ボード("2039-02-07")))).contains("90 個 90 個 完了", "遅れなし")
+                .doesNotContain("一部完了");
+    }
+
+    @Test
     void 工程実績日報は_その日に完了した加工数と段取時間を出す() throws Exception {
         確定したロットの用意.三つの工程のロット(jdbcTemplate, 目印, LocalDate.of(2039, 2, 7));
         完了(1, 90);
@@ -94,6 +105,27 @@ class 進捗と指標Test {
     }
 
     @Test
+    @WithMockUser(username = "president", roles = "社長")
+    void 分けて納品した明細は_最後の納品日で遅れを判定する() throws Exception {
+        出荷待ちの用意.引当済の受注明細(jdbcTemplate, 目印);
+        String 出荷 = 出荷待ちの用意.出荷を指示する(jdbcTemplate, 目印);
+        納品を記録する(出荷, "2039-12-27", 40);
+        jdbcTemplate.update("""
+                INSERT INTO "出荷データ" ("出荷番号", "取引先コード", "納品先番号", "出荷予定日", "指示要求ID", "作成者", "更新者")
+                VALUES (?, ?, 1, '2039-12-29', gen_random_uuid(), 'test', 'test')""", 出荷 + "-2", 目印);
+        jdbcTemplate.update("""
+                INSERT INTO "出荷明細データ" ("出荷番号", "出荷行番号", "受注明細ID", "受注引当ID", "品目コード", "指示数量",
+                                              "作成者", "更新者")
+                SELECT ?, 1, "受注明細ID", "受注引当ID", "品目コード", 60, 'test', 'test'
+                FROM "出荷明細データ" WHERE "出荷番号" = ?""", 出荷 + "-2", 出荷);
+        納品を記録する(出荷 + "-2", "2039-12-30", 60);
+        jdbcTemplate.update("UPDATE \"受注明細データ\" SET \"ステータス\" = '納品済' WHERE \"受注番号\" = ?", "SO-" + 目印);
+
+        assertThat(文字だけ(画面("/indicators?date=2039-12-01&customer=" + 目印)))
+                .contains("0.0 %", "1 件中、遅延 1 件", "2039-12-28 2039-12-30");
+    }
+
+    @Test
     void 遅れロットを選ぶと_受注明細と不足数と後続工程が出て_間に合わなければ納期リスクにする() throws Exception {
         確定したロットの用意.三つの工程のロット(jdbcTemplate, 目印, LocalDate.of(2039, 2, 7));
         完了(1, 90);
@@ -109,9 +141,19 @@ class 進捗と指標Test {
     void 指標は_月末の在庫の推移と_段取時間の平均を出す() throws Exception {
         確定したロットの用意.三つの工程のロット(jdbcTemplate, 目印, LocalDate.of(2039, 2, 7));
         完了(1, 90);
+        完了(2, 90);
+        jdbcTemplate.update("""
+                INSERT INTO "在庫情報" ("場所コード", "品目コード", "作業指示番号", "在庫開始日", "作成者", "更新者")
+                VALUES ('WH-PRODUCT', ?, ?, CURRENT_DATE, 'test', 'test')""", 目印, ロット);
+        jdbcTemplate.update("""
+                INSERT INTO "在庫受払データ" ("在庫ID", "受払連番", "受払区分", "在庫増減数", "引当増減数", "受払日時",
+                                              "作成者", "更新者")
+                SELECT "ID", 1, '移行', 70, 0, now(), 'test', 'test' FROM "在庫情報" WHERE "品目コード" = ?""", 目印);
         String 今月 = YearMonth.now().toString();
 
-        assertThat(文字だけ(画面("/indicators"))).contains("製品在庫の推移", "段取時間の推移", 今月, 目印);
+        String 指標 = 文字だけ(画面("/indicators"));
+        assertThat(指標).contains("製品在庫の推移", "段取時間の推移", 今月, 目印, "製品 " + 目印 + " - - - - - 70",
+                "設備 " + 目印 + " PRESS / 製品 " + 目印 + " 5.0 - - - - - 5.0");
         assertThat(画面("/indicators?date=2001-01-15")).contains("この期間の段取時間の記録は、ありません");
     }
 
@@ -135,6 +177,13 @@ class 進捗と指標Test {
 
         assertThat(文字だけ(画面(ボード("2039-02-07")))).contains("100 個 80 個 一部完了");
         assertThat(文字だけ(画面("/orders/OD-A-" + 目印 + "/1"))).contains("80 個").doesNotContain("180 個");
+    }
+
+    private void 納品を記録する(String 出荷, String 納品日, int 数量) {
+        jdbcTemplate.update("""
+                UPDATE "出荷データ" SET "ステータス" = '納品済', "出荷日" = CAST(? AS DATE), "納品日" = CAST(? AS DATE),
+                                        "納品要求ID" = gen_random_uuid() WHERE "出荷番号" = ?""", 納品日, 納品日, 出荷);
+        jdbcTemplate.update("UPDATE \"出荷明細データ\" SET \"実績数量\" = ? WHERE \"出荷番号\" = ?", 数量, 出荷);
     }
 
     private void 受注を対応させる(LocalDate 納期, String 区別) {

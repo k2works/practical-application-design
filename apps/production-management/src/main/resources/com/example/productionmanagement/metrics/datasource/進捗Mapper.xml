@@ -16,7 +16,8 @@
     )
     SELECT l."作業指示番号" AS "ロット番号", l."品目コード", i."品名", k."工順", p."工程名",
            COALESCE(e."設備名", '') AS "設備名", k."予定日",
-           CAST(COALESCE(k."前の加工数", l."作業指示数") AS INTEGER) AS "期待数", k."加工数", k."着手済"
+           CAST(CASE WHEN k."加工数" &gt;= l."作業指示数" THEN LEAST(k."前の加工数", l."作業指示数")
+                     ELSE COALESCE(k."前の加工数", l."作業指示数") END AS INTEGER) AS "期待数", k."加工数", k."着手済"
     FROM "期待" k
     JOIN "作業指示データ" l ON l."作業指示番号" = k."作業指示番号" AND l."ステータス" != '取消'
     JOIN "品目マスタ" i ON i."品目コード" = l."品目コード"

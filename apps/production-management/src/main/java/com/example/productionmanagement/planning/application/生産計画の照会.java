@@ -1,9 +1,9 @@
 package com.example.productionmanagement.planning.application;
 
+import com.example.productionmanagement.planning.domain.完了工順一覧;
 import com.example.productionmanagement.planning.domain.計画の版;
 import java.util.stream.Stream;
 import com.example.productionmanagement.planning.domain.計画差分;
-import com.example.productionmanagement.planning.domain.完了工順;
 import com.example.productionmanagement.planning.domain.ロット番号;
 import com.example.productionmanagement.planning.domain.生産ロット;
 import com.example.productionmanagement.planning.domain.出来高一覧;
@@ -55,14 +55,17 @@ public class 生産計画の照会 {
     /** この週より前の予定のまま、作り終えていないロット。 */
     @Transactional(readOnly = true)
     public ロット一覧 持ち越しロット(対象週 週) {
-        return new ロット一覧(ロットの保管庫.未完成のロット().値().stream()
-                .filter(ロット -> ロット.持ち越している(週, 出来高.終わった工順(ロット.番号())))
+        ロット一覧 未完成 = ロットの保管庫.未完成のロット();
+        完了工順一覧 終わった = 出来高.終わった工順(
+                未完成.値().stream().map(生産ロット::番号).toList());
+        return new ロット一覧(未完成.値().stream()
+                .filter(ロット -> ロット.持ち越している(週, 終わった.ロットの(ロット.番号())))
                 .toList());
     }
 
     @Transactional(readOnly = true)
-    public 完了工順 終わった工順(ロット番号 番号) {
-        return 出来高.終わった工順(番号);
+    public 完了工順一覧 終わった工順(ロット一覧 ロット) {
+        return 出来高.終わった工順(ロット.値().stream().map(生産ロット::番号).toList());
     }
 
     @Transactional(readOnly = true)
@@ -80,10 +83,7 @@ public class 生産計画の照会 {
     private 版の中身 中身(計画の版 版, 計画差分 差分) {
         Stream<ロット番号> 載っている = 版.行().値().stream().map(計画行::ロット番号);
         Stream<ロット番号> 違う = 差分.値().stream().map(行 -> 行.対象().ロット番号());
-        return new 版の中身(版, 差分, new ロット一覧(Stream.concat(載っている, 違う)
-                .distinct()
-                .map(ロット番号 -> ロットの保管庫.読む(ロット番号).orElseThrow())
-                .toList()));
+        return new 版の中身(版, 差分, ロットの保管庫.まとめて読む(Stream.concat(載っている, 違う).distinct().toList()));
     }
 
     /** 予定に届かずに終わった工程のある、作りかけのロット。週を問わない。 */

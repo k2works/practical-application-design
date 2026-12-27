@@ -4,7 +4,7 @@ import com.example.productionmanagement.production.domain.工程実績リポジ�
 import com.example.productionmanagement.planning.domain.生産ロット;
 import java.util.Optional;
 import com.example.productionmanagement.planning.domain.完了工順;
-import java.util.Set;
+import com.example.productionmanagement.planning.domain.完了工順一覧;
 import com.example.productionmanagement.planning.domain.ロット番号;
 import com.example.productionmanagement.planning.domain.出来高の照会;
 import com.example.productionmanagement.planning.domain.出来高一覧;
@@ -31,8 +31,13 @@ public class 出来高データソース implements 出来高の照会 {
     }
 
     @Override
-    public 完了工順 終わった工順(ロット番号 ロット) {
-        return new 完了工順(Set.copyOf(mapper.終わった工順(ロット.値())));
+    public 完了工順一覧 終わった工順(List<ロット番号> ロット) {
+        if (ロット.isEmpty()) {
+            return new 完了工順一覧(Map.of());
+        }
+        return new 完了工順一覧(mapper.終わった工順(ロット.stream().map(ロット番号::値).toList()).stream()
+                .collect(Collectors.groupingBy(行 -> new ロット番号(行.作業指示番号()), Collectors.collectingAndThen(
+                        Collectors.mapping(終わった工順の行::工順, Collectors.toSet()), 完了工順::new))));
     }
 
     @Override

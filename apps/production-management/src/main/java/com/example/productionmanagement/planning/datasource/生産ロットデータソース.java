@@ -129,6 +129,11 @@ public class 生産ロットデータソース implements 生産ロットリポ�
     }
 
     @Override
+    public ロット一覧 まとめて読む(List<ロット番号> 番号) {
+        return 番号で読む(番号.stream().map(ロット番号::値).toList());
+    }
+
+    @Override
     public ロット一覧 週のロット(対象週 週) {
         return ロットにまとめる(mapper.週のロット(週));
     }

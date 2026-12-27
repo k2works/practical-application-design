@@ -1,5 +1,7 @@
 package com.example.productionmanagement.planning.application;
 
+import com.example.productionmanagement.shared.監査の記録;
+import com.example.productionmanagement.shared.監査の対象;
 import com.example.productionmanagement.planning.domain.ロット番号;
 import com.example.productionmanagement.planning.domain.出来高の照会;
 import com.example.productionmanagement.planning.domain.生産ロット;
@@ -20,11 +22,14 @@ public class ロットの分割 {
     private final 生産ロットリポジトリ ロットの保管庫;
     private final 出来高の照会 出来高;
     private final Clock 時計;
+    private final 監査の記録 監査;
 
-    public ロットの分割(生産ロットリポジトリ ロットの保管庫, 出来高の照会 出来高, Clock 時計) {
+    public ロットの分割(生産ロットリポジトリ ロットの保管庫, 出来高の照会 出来高, Clock 時計,
+            監査の記録 監査) {
         this.ロットの保管庫 = ロットの保管庫;
         this.出来高 = 出来高;
         this.時計 = 時計;
+        this.監査 = 監査;
     }
 
     /** 同じ画面からの送り直しは、元のロットの版が進んでいるので断る。 */
@@ -37,6 +42,8 @@ public class ロットの分割 {
         生産ロット 分けた先 = 元.残りのロット(ロットの保管庫.ロット番号を採番する(今日), 今日, 縮めた);
         ロットの保管庫.登録する(分けた先, new 確定要求ID(UUID.randomUUID()));
         ロットの保管庫.持越元を記録する(分けた先.番号(), 番号);
+        監査.訂正した(new 監査の対象("作業指示データ", 番号.値()), "残りを %s に分けて数量 %d から %d".formatted(
+                分けた先.番号().値(), 元.数量(), 縮めた.数量()));
         return 分けた先.番号();
     }
 }

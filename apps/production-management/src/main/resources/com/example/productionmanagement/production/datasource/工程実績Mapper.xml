@@ -78,10 +78,11 @@
     ORDER BY "ID"
   </select>
 
-  <select id="終わった工順" resultType="int">
-    SELECT DISTINCT r."工順" FROM "現行工程実績" r
+  <select id="終わった工順" resultType="com.example.productionmanagement.production.datasource.終わった工順の行">
+    SELECT DISTINCT r."作業指示番号", r."工順" FROM "現行工程実績" r
     JOIN "作業指示明細データ" d ON d."作業指示番号" = r."作業指示番号" AND d."工順" = r."工順"
-    WHERE r."実績区分" = '完了' AND r."作業指示番号" = #{番号} AND NOT d."残数続行"
+    WHERE r."実績区分" = '完了' AND NOT d."残数続行" AND r."作業指示番号" IN
+      <foreach collection="番号" item="値" open="(" separator="," close=")">#{値}</foreach>
   </select>
 
   <!-- 続行すると 1 つの工程に完了が 2 つ以上になるので、工程ごとに足してから、いちばん少ない数を取る。 -->

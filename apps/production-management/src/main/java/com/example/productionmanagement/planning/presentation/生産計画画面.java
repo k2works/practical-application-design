@@ -1,5 +1,6 @@
 package com.example.productionmanagement.planning.presentation;
 
+import com.example.productionmanagement.planning.domain.完了工順一覧;
 import com.example.productionmanagement.planning.domain.計画行;
 import com.example.productionmanagement.planning.domain.版一覧;
 import java.util.Objects;
@@ -170,8 +171,9 @@ public class 生産計画画面 {
 
     private List<ロットの予定の表示> 表示にする(
             ロット一覧 ロット, 出荷期限一覧 期限, 予定の選択肢 選択肢, UnaryOperator<ロットの予定の表示> 直し方) {
+        完了工順一覧 終わった = 照会.終わった工順(ロット);
         return ロット.値().stream().map(一つ -> 直し方.apply(
-                ロットの予定の表示.作る(一つ, 期限, 選択肢, 照会.終わった工順(一つ.番号())))).toList();
+                ロットの予定の表示.作る(一つ, 期限, 選択肢, 終わった.ロットの(一つ.番号())))).toList();
     }
 
     private static ModelAndView 断る(ModelAndView 画面, 業務ルール違反 違反) {
