@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.productionmanagement.inventory.datasource.移行在庫Mapper">
+
+  <!-- 同じファイルの二重の送信で、同じ製品を 2 度受け入れないようにする。トランザクションの終わりで解ける。 -->
+  <select id="移行を待たせる" resultType="string">
+    SELECT CAST(pg_advisory_xact_lock(hashtext('移行在庫')) AS VARCHAR)
+  </select>
+
+  <select id="在庫のある製品" resultType="string" flushCache="true" useCache="false">
+    SELECT DISTINCT "品目コード" FROM "在庫情報" WHERE "場所コード" = 'WH-PRODUCT'
+  </select>
+
+  <!-- 在庫は必ずロットを持つので、工程を持たない検査済のロットを作る。計画と進捗には出ない。 -->
+  <insert id="ロットを登録する">
+    INSERT INTO "作業指示データ" (
+      "作業指示番号", "作業指示日", "品目コード", "作業指示数", "場所コード", "ステータス", "備考", "作成者", "更新者")
+    VALUES (#{ロット}, CAST(#{日時} AS DATE), #{在庫.製品.値}, #{在庫.数}, 'WH-PRODUCT', '検査済', '導入時の移行在庫',
+            #{操作者}, #{操作者})
+  </insert>
+
+  <insert id="受払を記録する">
+    INSERT INTO "在庫受払データ" (
+      "在庫ID", "受払連番", "受払区分", "在庫増減数", "引当増減数", "受払日時", "作成者", "更新者")
+    SELECT z."ID", 1, '移行', #{在庫.数}, 0, #{日時}, #{操作者}, #{操作者}
+    FROM "在庫情報" z
+    WHERE z."場所コード" = 'WH-PRODUCT' AND z."品目コード" = #{在庫.製品.値} AND z."作業指示番号" = #{ロット}
+  </insert>
+</mapper>

@@ -141,7 +141,7 @@ jacoco {
 // ブラウザを使う検証は e2eTest で行う。
 // 未完成の受け入れシナリオには @wip を付け、junit-platform.properties で check と CI から除く。
 tasks.test {
-    useJUnitPlatform { excludeTags("e2e") }
+    useJUnitPlatform { excludeTags("e2e", "manual") }
     finalizedBy(tasks.jacocoTestReport)
 }
 
@@ -167,6 +167,23 @@ tasks.register<Test>("e2eTest") {
     // 既定では、使わないブラウザまで自動で取得する。取得は installBrowsers に限る。
     environment("PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD", "1")
     shouldRunAfter(tasks.test)
+}
+
+// 操作マニュアルの画像を、デモ環境を撮って作り直す。接続先は -PmanualUrl で変えられる。
+tasks.register<Test>("manualScreenshots") {
+    group = "documentation"
+    description = "操作マニュアル（docs/manual）の画面の画像を撮り直す"
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    useJUnitPlatform {
+        includeTags("manual")
+        excludeEngines("junit-platform-suite")
+    }
+    environment("PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD", "1")
+    systemProperty("manual.url", providers.gradleProperty("manualUrl")
+        .getOrElse("https://c-production-management-demo-5395fba0ae0c.herokuapp.com"))
+    systemProperty("manual.dir", rootDir.resolve("../../docs/manual/assets").canonicalPath)
+    outputs.upToDateWhen { false }
 }
 
 // ブラウザの取得。Linux の CI では -PwithDeps を付けて、OS のライブラリも入れる。

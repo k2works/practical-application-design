@@ -12,6 +12,7 @@ okf_version: "0.2"
 - [要件](./requirements/index.md) - RDRA 2.0 ベースで要件を定義します。
 - [設計](./design/index.md) - アーキテクチャ、モデル、品質方針を整理します。
 - [開発](./development/index.md) - リリース計画とイテレーション管理の入口です。
+- [マニュアル](./manual/index.md) - 利用者向けの操作マニュアルです。
 - [運用](./operation/index.md) - 環境構築、デプロイ、運用関連の入口です。
 - [記事](./article/index.md) - 学習用の記事シリーズの入口です。
 
@@ -23,6 +24,7 @@ okf_version: "0.2"
 | [要件](./requirements/index.md) | RDRA 2.0 とユースケース整理の入口               | 要件定義書・BUC・SUC・ユーザーストーリーの 4 件を配置 |
 | [設計](./design/index.md) | アーキテクチャ、モデル、テスト、非機能の整理              | 10 件の設計ドキュメントを draft で配置 |
 | [開発](./development/index.md) | リリース計画、イテレーション計画、進捗管理               | `index.md` を整備済み |
+| [マニュアル](./manual/index.md) | 利用者向けの操作手順                            | 役割ごとの章を配置 |
 | [運用](./operation/index.md) | 環境構築、デプロイ、運用手順の整理                   | `index.md` を整備済み |
 | [レビュー](./review/index.md) | 分析・開発レビュー結果の記録                      | `index.md` を整備済み |
 | [ADR](./adr/index.md) | Architecture Decision Records の管理   | ADR-001〜009 を提案中で配置 |

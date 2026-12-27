@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>導入時の在庫の登録 - C 社 生産管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <header>
+    <a th:href="@{/}">ホーム</a>
+    <form th:action="@{/logout}" method="post">
+      <button type="submit">ログアウト</button>
+    </form>
+  </header>
+  <main>
+    <h1>導入時の在庫の登録</h1>
+    <p><a th:href="@{/stocks}">製品在庫へ戻る</a></p>
+    <p th:if="${error}" role="alert" th:text="${error}"></p>
+    <table th:if="${errors}" aria-label="誤りのある行">
+      <thead><tr><th scope="col">行</th><th scope="col">理由</th></tr></thead>
+      <tbody>
+        <tr th:each="row : ${errors}"><td th:text="${row.行番号}"></td><td th:text="${row.理由}"></td></tr>
+      </tbody>
+    </table>
+    <p th:text="|1 行目に「${header}」の見出しを持つ CSV を選んでください。数量は導入の直前に数えた実数です。在庫の記録がまだない製品だけを登録できます。|"></p>
+    <form class="narrow" method="post" enctype="multipart/form-data" th:action="@{/stocks/opening}">
+      <label for="file">移行在庫の CSV ファイル</label>
+      <input id="file" type="file" name="file" accept=".csv" required>
+      <button type="submit">在庫を登録する</button>
+    </form>
+  </main>
+</body>
+</html>

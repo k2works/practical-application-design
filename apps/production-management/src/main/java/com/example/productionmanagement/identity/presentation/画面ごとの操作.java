@@ -39,6 +39,8 @@ record 画面ごとの操作(HttpMethod 方式, 操作 許す操作, List<String
             開く(操作.製品在庫の参照, "/stocks", "/stocks/print"),
             開く(操作.棚卸, "/stocktakings", "/stocktakings/*"),
             送る(操作.棚卸, "/stocktakings", "/stocktakings/*"),
+            開く(操作.導入時の移行, "/stocks/opening", "/orders/opening"),
+            送る(操作.導入時の移行, "/stocks/opening", "/orders/opening"),
             開く(操作.出荷の指示, "/shipping-instructions", "/shipping-instructions/*/*",
                     "/shipments/*/delivery-note"),
             送る(操作.出荷の指示, "/shipping-instructions/*/*", "/shipments/*/cancel"),
