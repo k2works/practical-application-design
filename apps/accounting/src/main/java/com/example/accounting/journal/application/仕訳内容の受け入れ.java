@@ -1,6 +1,7 @@
 package com.example.accounting.journal.application;
 
 import com.example.accounting.journal.domain.仕訳の内容;
+import com.example.accounting.journal.domain.起票日;
 import com.example.accounting.period.domain.会計期間リポジトリ;
 import com.example.accounting.shared.会計期間ID;
 import org.springframework.stereotype.Service;
@@ -22,8 +23,17 @@ public class 仕訳内容の受け入れ {
 
     /** 確かめた内容が属する期間を返す。 */
     public 会計期間ID 受け入れる(仕訳の内容 内容) {
-        会計期間ID 期間 = 内容.日付().属する期間(期間の記録.日付を含む期間(内容.日付().値()));
+        会計期間ID 期間 = 記帳する期間(内容.日付());
         科目.今の科目で確認する().確かめる(内容);
         return 期間;
+    }
+
+    /**
+     * 起票日が属する、記帳できる期間を返す。
+     *
+     * @throws com.example.accounting.journal.domain.起票日の誤り その日付に記帳できないとき
+     */
+    public 会計期間ID 記帳する期間(起票日 日付) {
+        return 日付.属する期間(期間の記録.日付を含む期間(日付.値()));
     }
 }

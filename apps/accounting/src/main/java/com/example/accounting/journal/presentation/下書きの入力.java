@@ -44,10 +44,10 @@ public record 下書きの入力(
         if (lines.isEmpty()) {
             throw new 業務ルール違反("明細を 1 行以上入力してください。");
         }
-        return new 仕訳の内容(日付を読む(), new 摘要(description), new 仕訳明細の集まり(明細にする()));
+        return new 仕訳の内容(起票日を読む(entryDate), new 摘要(description), new 仕訳明細の集まり(明細にする()));
     }
 
-    private 起票日 日付を読む() {
+    static 起票日 起票日を読む(String entryDate) {
         String 理由 = "起票日を入力してください。";
         if (entryDate == null || !日付の形式.matcher(entryDate).matches()) {
             throw new 起票日の誤り(理由);

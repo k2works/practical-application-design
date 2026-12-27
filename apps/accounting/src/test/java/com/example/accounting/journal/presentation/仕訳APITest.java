@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -203,6 +204,23 @@ class 仕訳APITest {
     private ResultActions 削除する(int 番号) throws Exception {
         return 画面の呼び出し.用意する(context).perform(
                 delete("/api/v1/journals/" + 番号).param("version", "1").with(user("keiri")).with(csrf()));
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', textBlock = """
+            2027-04-10 | true  | ''
+            2027-03-31 | false | 2027-03-31 の会計期間がありません。起票日を直すか、会計年度を作成してください。
+            2027-05-10 | false | 2027-05-10 の会計期間は「締め済」です。記帳できる期間の日付を選んでください。
+            ''         | false | 起票日を入力してください。
+            """)
+    void 起票日に記帳できるかを_保存の前に答える(String 日付, boolean 記帳できる, String 理由) throws Exception {
+        jdbcTemplate.update("UPDATE \"会計期間マスタ\" SET \"会計期間状態\" = '締め済' WHERE \"開始日\" = DATE '2027-05-01'");
+
+        画面の呼び出し.用意する(context)
+                .perform(get("/api/v1/journals/entry-date").param("date", 日付).with(user("keiri")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.open").value(記帳できる))
+                .andExpect(jsonPath("$.reason").value(理由));
     }
 
     @Test

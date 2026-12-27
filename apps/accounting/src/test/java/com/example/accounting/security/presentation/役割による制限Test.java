@@ -80,6 +80,7 @@ class 役割による制限Test {
         "GET,  /journals/new,             keiri sekinin",
         "POST, /api/v1/journals,          keiri sekinin",
         "POST, /api/v1/journals/1/confirm, keiri sekinin",
+        "GET,    /api/v1/journals/entry-date, keiri sekinin",
         "PUT,    /api/v1/journals/1,       keiri sekinin",
         "DELETE, /api/v1/journals/1,       keiri sekinin",
         "GET,  /journals/99999/edit,       keiri sekinin",

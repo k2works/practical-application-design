@@ -1,6 +1,6 @@
 // 仕訳入力の画面。行の追加と削除、合計の表示、保存と確定の結果の表示を行う。
 import { amountToSend, isBlank, totals } from './entry-form.js';
-import { confirmDraft, deleteDraft, saveDraft, updateDraft } from './journal-api.js';
+import { askEntryDate, confirmDraft, deleteDraft, saveDraft, updateDraft } from './journal-api.js';
 
 const byId = (id) => document.getElementById(id);
 const inputs = byId('inputs');
@@ -348,6 +348,24 @@ const save = async (wantsConfirm) => {
   }
 };
 
+/** 起票日を入れた時点で、記帳できるかを示す。 */
+const checkEntryDate = async () => {
+  const status = byId('entryDate-status');
+  const date = entryDate.value;
+  status.className = '';
+  status.textContent = date ? '確認中' : '';
+  if (!date) {
+    return;
+  }
+  const answer = await askEntryDate(date);
+  if (entryDate.value !== date) {
+    return;
+  }
+  status.className = answer?.open === false ? 'error' : '';
+  status.textContent = answer ? answer.reason || '記帳できる日付です。' : '';
+};
+
+entryDate.addEventListener('change', checkEntryDate);
 lines.addEventListener('input', refreshTotals);
 lines.addEventListener('change', (event) => {
   const row = event.target.closest('tr');
@@ -415,3 +433,4 @@ if (missed.length > 0) {
   result.replaceChildren(paragraph(`今は使えない ${[...new Set(missed)].join('、')} は、空にしています。選び直してください。`));
 }
 initialInput = snapshot();
+checkEntryDate();

@@ -56,3 +56,14 @@ export const deleteDraft = (id, version) => send('DELETE', `/api/v1/journals/${i
 
 /** 同じ requestId で送る限り、何度送っても確定は 1 回になる。 */
 export const confirmDraft = (id, requestId) => send('POST', `/api/v1/journals/${id}/confirm`, { requestId });
+
+/** その日付に記帳できるかを聞く。聞けなければ null。保存のときにも確かめるので、入力は止めない。 */
+export const askEntryDate = async (date) => {
+  try {
+    const response = await fetch(`/api/v1/journals/entry-date?date=${encodeURIComponent(date)}`,
+      { signal: AbortSignal.timeout(TIMEOUT_MS) });
+    return response.ok ? await response.json() : null;
+  } catch {
+    return null;
+  }
+};

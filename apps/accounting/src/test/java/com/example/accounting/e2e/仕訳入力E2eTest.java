@@ -149,6 +149,17 @@ class 仕訳入力E2eTest {
     }
 
     @Test
+    void 起票日を入れると_保存の前に記帳できるかが分かる() {
+        PCで開いて(page -> {
+            page.getByLabel("起票日").fill("2027-03-31");
+            assertThat(page.getByText("2027-03-31 の会計期間がありません。")).isVisible();
+            page.getByLabel("起票日").fill("2027-04-10");
+            assertThat(page.getByText("記帳できる日付です。")).isVisible();
+            assertThat(page.getByText("2027-03-31 の会計期間がありません。")).isHidden();
+        });
+    }
+
+    @Test
     void 製品は収益と費用の科目だけで選べ_製品の税区分が入る() {
         仕訳の例.内訳のマスタを用意する(jdbcTemplate);
         jdbcTemplate.update("UPDATE \"製品マスタ\" SET \"既定の課税取引コード\" = '10' WHERE \"製品コード\" = 'P-001'");

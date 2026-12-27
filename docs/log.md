@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-27
+* **Creation**: [Bolt 20-2 ステップ計画](/development/bolt_20-2_plan.md) を作成し、結果を記録（claude-code）
 * **Update**: [Bolt 20-1](/development/bolt_20-1_plan.md) の結果を記録し、[データモデル](/design/data-model.md) の監査操作に「削除」を追加（claude-code）
 * **Update**: [Bolt 19-2](/development/bolt_19-2_plan.md) の結果を記録（claude-code）
 * **Update**: [Bolt 19-1](/development/bolt_19-1_plan.md) の結果を記録（claude-code）
