@@ -60,14 +60,16 @@
       </tbody>
     </table>
     <h2>梱包一覧（出荷指示済）</h2>
+    <p>荷造りと配送の手配は、<a th:href="@{/ec-deliveries}">EC 配送</a>で進めます。</p>
     <p th:if="${lists.梱包().空か()}">出荷指示済の注文はありません</p>
     <table id="packing" th:unless="${lists.梱包().空か()}">
-      <thead><tr><th>EC 注文番号</th><th>注文日時</th><th>明細</th></tr></thead>
+      <thead><tr><th>EC 注文番号</th><th>注文日時</th><th>配送方法</th><th>品目</th></tr></thead>
       <tbody>
-        <tr th:each="o : ${lists.梱包().要約()}">
+        <tr th:each="o : ${lists.梱包().並び()}">
           <td th:text="${o.番号().値()}"></td>
           <td th:text="${#temporals.format(o.注文日時(), 'yyyy-MM-dd HH:mm')}"></td>
-          <td class="num" th:text="${o.明細数()}"></td>
+          <td th:text="${o.配送方法の名前()}"></td>
+          <td th:text="${o.品目()}"></td>
         </tr>
       </tbody>
     </table>
