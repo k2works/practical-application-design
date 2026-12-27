@@ -47,8 +47,7 @@ public class 総勘定元帳画面 {
     @GetMapping("/ledger")
     ModelAndView 表示する(元帳の入力 入力, Principal principal) {
         会計期間の一覧 一覧 = 照会.選べる期間();
-        List<勘定科目> 科目 = 選択肢.すべての科目().値().stream()
-                .filter(一つ -> 一つ.集計() == 集計区分.計上科目).toList();
+        List<勘定科目> 科目 = 計上科目(選択肢);
         ModelAndView 画面 = new ModelAndView("ledger/general-ledger")
                 .addObject("loginId", principal.getName())
                 .addObject("months", 一覧.値().stream().map(月の選択肢::期間から作る).toList())
@@ -70,14 +69,21 @@ public class 総勘定元帳画面 {
     private void 結果を足す(ModelAndView 画面, 照会する期間 期間, 元帳の入力 入力, Map<String, String> 科目の名称) {
         画面.addObject("from", 期間.範囲().開始日().toString()).addObject("to", 期間.範囲().終了日().toString());
         if (!入力.account().isEmpty()) {
-            元帳の条件 条件 = new 元帳の条件(new 勘定科目コード(入力.account()), new 内訳(
-                    Optional.of(入力.partner()).filter(値 -> !値.isEmpty()).map(取引先コード::new),
-                    Optional.of(入力.product()).filter(値 -> !値.isEmpty()).map(製品コード::new)));
-            画面.addObject("ledger", 元帳の表示.元帳から作る(照会.照会する(期間, 条件), 科目の名称));
+            画面.addObject("ledger", 元帳の表示.元帳から作る(照会.照会する(期間, 条件(入力)), 科目の名称));
         }
     }
 
-    private static Map<String, String> 名称の表(List<勘定科目> 科目) {
+    static 元帳の条件 条件(元帳の入力 入力) {
+        return new 元帳の条件(new 勘定科目コード(入力.account()), new 内訳(
+                Optional.of(入力.partner()).filter(値 -> !値.isEmpty()).map(取引先コード::new),
+                Optional.of(入力.product()).filter(値 -> !値.isEmpty()).map(製品コード::new)));
+    }
+
+    static List<勘定科目> 計上科目(元帳の選択肢の照会 選択肢) {
+        return 選択肢.すべての科目().値().stream().filter(一つ -> 一つ.集計() == 集計区分.計上科目).toList();
+    }
+
+    static Map<String, String> 名称の表(List<勘定科目> 科目) {
         return 科目.stream().collect(Collectors.toMap(
                 一つ -> 一つ.コード().値(), 一つ -> 一つ.名称().値(), (先, 後) -> 先, LinkedHashMap::new));
     }
