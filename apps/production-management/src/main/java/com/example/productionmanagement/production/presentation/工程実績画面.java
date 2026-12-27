@@ -8,7 +8,9 @@ import com.example.productionmanagement.production.domain.不足理由;
 import com.example.productionmanagement.production.domain.超過の確認待ち;
 import com.example.productionmanagement.master.domain.担当者;
 import com.example.productionmanagement.planning.domain.ロット番号;
+import com.example.productionmanagement.production.application.完了の受け付け方;
 import com.example.productionmanagement.production.application.完了の登録;
+import java.util.Map;
 import com.example.productionmanagement.production.application.現場の選択肢;
 import com.example.productionmanagement.production.application.現場の選択肢の照会;
 import com.example.productionmanagement.production.application.生産指示の照会;
@@ -62,17 +64,13 @@ public class 工程実績画面 {
     }
 
     @PostMapping("/production-lots/{number}/results/{sequence}")
-    ModelAndView 完了する(@PathVariable String number, @PathVariable String sequence, 実績の入力 入力,
+    ModelAndView 完了する(@PathVariable Map<String, String> 場所, 実績の入力 入力,
             HttpServletRequest 要求, RedirectAttributes 次の画面) {
+        String number = 場所.get("number");
+        String sequence = 場所.get("sequence");
         生産指示 指示 = 指示を探す(number, sequence);
         try {
-            if (!入力.workedAt().isBlank() && !要求.isUserInRole(後入力できる役割)) {
-                throw new 業務ルール違反("作業日・時刻を入れられるのは、生産管理課だけです");
-            }
-            工程実績 実績 = 登録.完了する(指示.ロット(), 指示.工順(), 入力.内容(), 入力.超過を承知(), 入力.作業日時());
-            端末.担当者を覚える(実績.内容().担当者().値());
-            次の画面.addFlashAttribute("message", number + " の" + 選択肢の照会.選択肢(照会.今日()).工程().名称(指示.工程()) + "を、"
-                    + 実績.内容().加工数().値() + " 個で完了しました。");
+            次の画面.addFlashAttribute("message", 完了させる(指示, 入力, 要求));
         } catch (不足理由の確認待ち 違反) {
             return 断る(指示を探す(number, sequence), 入力, 違反, HttpStatus.UNPROCESSABLE_CONTENT)
                     .addObject("shortage", true);
@@ -101,6 +99,21 @@ public class 工程実績画面 {
             return 断る(指示を探す(number, sequence), 入力, 違反, HttpStatus.UNPROCESSABLE_CONTENT);
         }
         return new ModelAndView("redirect:/work-instructions/" + 指示.予定().予定日());
+    }
+
+    /** 完了を登録して、知らせる文を返す。 */
+    private String 完了させる(生産指示 指示, 実績の入力 入力, HttpServletRequest 要求) {
+        工程実績 実績 = 登録.完了する(指示.ロット(), 指示.工順(), 入力.内容(), 受け付け方(入力, 要求));
+        端末.担当者を覚える(実績.内容().担当者().値());
+        return "%s の%sを、%d 個で完了しました。".formatted(指示.ロット().値(),
+                選択肢の照会.選択肢(照会.今日()).工程().名称(指示.工程()), 実績.内容().加工数().値());
+    }
+
+    private static 完了の受け付け方 受け付け方(実績の入力 入力, HttpServletRequest 要求) {
+        if (!入力.workedAt().isBlank() && !要求.isUserInRole(後入力できる役割)) {
+            throw new 業務ルール違反("作業日・時刻を入れられるのは、生産管理課だけです");
+        }
+        return new 完了の受け付け方(入力.超過を承知(), 入力.作業日時());
     }
 
     private ModelAndView 断る(生産指示 指示, 実績の入力 入力, 業務ルール違反 違反, HttpStatus 応答) {

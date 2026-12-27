@@ -11,12 +11,11 @@ import com.example.productionmanagement.database.ProductionDatabase;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 import org.springframework.security.test.context.TestSecurityContextHolder;
-import org.springframework.security.concurrent.DelegatingSecurityContextExecutor;
+import org.springframework.security.concurrent.DelegatingSecurityContextExecutorService;
+import java.util.concurrent.Future;
 import java.util.stream.Stream;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executor;
-import java.util.concurrent.CompletableFuture;
 import java.util.List;
 import java.sql.PreparedStatement;
 import java.sql.Connection;
@@ -145,33 +144,28 @@ class 発注ファイル取込Test {
     @Test
     void 同じ発注日の別のファイルを同時に確定しても_受注は二重にならない() throws Exception {
         try (ExecutorService 並行 = Executors.newFixedThreadPool(2);
+                ExecutorService ログインしたまま = new DelegatingSecurityContextExecutorService(並行,
+                        TestSecurityContextHolder.getContext());
                 Connection 先客 = ProductionDatabase.connectAsApp();
                 PreparedStatement 文 = 先客.prepareStatement(
                         "SELECT 1 FROM \"顧客マスタ\" WHERE \"取引先コード\" = ? FOR UPDATE")) {
             先客.setAutoCommit(false);
             文.setString(1, 目印);
             文.execute();
-            Executor ログインしたまま = new DelegatingSecurityContextExecutor(並行, TestSecurityContextHolder.getContext());
-            List<CompletableFuture<Integer>> 作業 = Stream.of("H1,100,2026-01-05", "H1,100,2026-01-05\nH2,5,2026-01-05")
-                    .map(内容 -> CompletableFuture.supplyAsync(() -> 確定の応答(内容), ログインしたまま)).toList();
+            List<Future<Integer>> 作業 = Stream.of("H1,100,2026-01-05", "H1,100,2026-01-05\nH2,5,2026-01-05")
+                    .map(内容 -> ログインしたまま.submit(() -> 確定する(内容, UUID.randomUUID().toString(), false)
+                            .andReturn().getResponse().getStatus()))
+                    .toList();
             await().untilAsserted(() -> assertThat(jdbcTemplate.queryForObject("""
                     SELECT count(*) FROM pg_stat_activity
                     WHERE wait_event_type = 'Lock' AND datname = current_database()""", Integer.class)).isEqualTo(2));
             先客.rollback();
 
-            assertThat(作業.stream().map(CompletableFuture::join)).containsExactlyInAnyOrder(302, 422);
+            assertThat(List.of(作業.getFirst().get(), 作業.getLast().get())).containsExactlyInAnyOrder(302, 422);
         }
         assertThat(jdbcTemplate.queryForList("""
                 SELECT "顧客側製品コード" FROM "受注明細データ" WHERE "取引先コード" = ? AND "顧客側製品コード" = 'H1'""",
                 String.class, 目印)).hasSize(1);
-    }
-
-    private int 確定の応答(String 内容) {
-        try {
-            return 確定する(内容, UUID.randomUUID().toString(), false).andReturn().getResponse().getStatus();
-        } catch (Exception 失敗) {
-            throw new IllegalStateException(失敗);
-        }
     }
 
     @Test

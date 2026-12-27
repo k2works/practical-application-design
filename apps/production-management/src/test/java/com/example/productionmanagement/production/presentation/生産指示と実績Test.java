@@ -17,6 +17,7 @@ import com.example.productionmanagement.database.ProductionDatabase;
 import com.example.productionmanagement.database.確定したロットの用意;
 import com.example.productionmanagement.master.domain.担当者コード;
 import com.example.productionmanagement.planning.domain.ロット番号;
+import com.example.productionmanagement.production.application.完了の受け付け方;
 import com.example.productionmanagement.production.application.完了の登録;
 import com.example.productionmanagement.production.domain.加工数;
 import com.example.productionmanagement.production.domain.完了の内容;
@@ -399,7 +400,7 @@ class 生産指示と実績Test {
 
     private String プレス加工を終える(UUID 要求) {
         登録.完了する(new ロット番号(ロット), 1, new 完了の内容(new 加工数(100), new 段取時間(30),
-                new 担当者コード("WK-" + 目印), new 確定要求ID(要求)), false, null);
+                new 担当者コード("WK-" + 目印), new 確定要求ID(要求)), new 完了の受け付け方(false, null));
         return "登録した";
     }
 
