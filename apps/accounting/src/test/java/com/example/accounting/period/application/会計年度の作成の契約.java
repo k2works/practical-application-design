@@ -46,8 +46,8 @@ interface 会計年度の作成の契約 {
 
     @Test
     default void 作った年度と期間を_日付の順に読み出せる() {
-        作成().作る(期首.plusYears(1), 経理);
         作成().作る(期首, 経理);
+        作成().作る(期首.plusYears(1), 経理);
 
         assertThat(作成().年度の一覧を見る().値())
                 .containsExactly(会計年度.始める(期首), 会計年度.始める(期首.plusYears(1)));
@@ -70,7 +70,7 @@ interface 会計年度の作成の契約 {
     }
 
     @Test
-    default void 期間が重なる年度は作れず_続きの年度は作れる() {
+    default void 期間が重なる年度と離れた年度は作れず_続きの年度は作れる() {
         作成().作る(期首, 経理);
 
         var 作成器 = 作成();
@@ -82,8 +82,12 @@ interface 会計年度の作成の契約 {
         assertThatThrownBy(() -> 作成器.作る(前の開始日, 経理)).isInstanceOf(業務ルール違反.class);
         assertThat(作成().期間の一覧を見る().値()).hasSize(12);
 
+        var 離れた開始日 = LocalDate.of(2029, 4, 1);
+        assertThatThrownBy(() -> 作成器.作る(離れた開始日, 経理))
+                .isInstanceOf(業務ルール違反.class)
+                .hasMessage("2028 年 3 月期に続くように、開始日は 2028-04-01 にしてください。");
+
         作成().作る(LocalDate.of(2028, 4, 1), 経理);
-        作成().作る(LocalDate.of(2026, 4, 1), 経理);
-        assertThat(作成().期間の一覧を見る().値()).hasSize(36);
+        assertThat(作成().期間の一覧を見る().値()).hasSize(24);
     }
 }

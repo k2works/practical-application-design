@@ -37,10 +37,36 @@ class 会計年度の一覧Test {
     }
 
     @Test
+    void 最後の年度の翌日から始まる年度は作れる() {
+        会計年度 次の年度 = 会計年度.始める(LocalDate.of(2028, 4, 1));
+
+        assertThatCode(() -> 年度.前の年度に続くことを確かめる(次の年度)).doesNotThrowAnyException();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"2028-05-01", "2029-04-01", "2026-04-01"})
+    void 最後の年度の翌日でない開始日は_その日を示して断る(LocalDate 開始日) {
+        会計年度 離れた年度 = 会計年度.始める(開始日);
+
+        assertThatThrownBy(() -> 年度.前の年度に続くことを確かめる(離れた年度))
+                .isInstanceOf(業務ルール違反.class)
+                .hasMessage("2028 年 3 月期に続くように、開始日は 2028-04-01 にしてください。");
+    }
+
+    @Test
+    void 最初の年度は_どの月からでも作れる() {
+        会計年度の一覧 なし = new 会計年度の一覧(List.of());
+
+        assertThatCode(() -> なし.前の年度に続くことを確かめる(会計年度.始める(LocalDate.of(2027, 7, 1))))
+                .doesNotThrowAnyException();
+    }
+
+    @Test
     void 同じ決算期は_保存のときに断るので_ここでは通す() {
         会計年度 同じ年度 = 会計年度.始める(LocalDate.of(2027, 4, 1));
 
         assertThatCode(() -> 年度.期間が重ならないことを確かめる(同じ年度)).doesNotThrowAnyException();
+        assertThatCode(() -> 年度.前の年度に続くことを確かめる(同じ年度)).doesNotThrowAnyException();
     }
 
     @ParameterizedTest
