@@ -1,6 +1,4 @@
-package com.example.accounting.master.domain;
-
-import com.example.accounting.shared.業務ルール違反;
+package com.example.accounting.shared;
 
 /**
  * 更新の競合。

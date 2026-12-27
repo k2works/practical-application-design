@@ -1,17 +1,17 @@
 package com.example.accounting.master.presentation;
 
-import com.example.accounting.master.application.版のある取引先;
 import com.example.accounting.master.application.取引先の変更;
+import com.example.accounting.master.application.版のある取引先;
 import com.example.accounting.master.domain.マスタ名;
+import com.example.accounting.master.domain.取引先;
 import com.example.accounting.master.domain.取引先の変更内容;
+import com.example.accounting.master.domain.取引先コード;
 import com.example.accounting.master.domain.取引先区分;
 import com.example.accounting.master.domain.登録番号;
-import com.example.accounting.master.domain.更新の競合;
-import com.example.accounting.master.domain.取引先;
-import com.example.accounting.master.domain.取引先コード;
 import com.example.accounting.shared.必要な操作;
 import com.example.accounting.shared.操作;
 import com.example.accounting.shared.操作者;
+import com.example.accounting.shared.更新の競合;
 import com.example.accounting.shared.業務ルール違反;
 import java.security.Principal;
 import java.util.Optional;

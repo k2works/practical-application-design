@@ -54,6 +54,9 @@ const applyAccount = (row) => {
   if (product.disabled) {
     product.value = '';
   }
+  // 費用の行で製品を選ばなければ、製品別の損益では共通費になる。
+  const expense = !product.disabled && account.dataset.revenue !== 'true';
+  product.options[0].textContent = expense ? '指定しない（共通費）' : '指定しない';
   const partner = fieldOf(row, 'partnerCode');
   const required = account?.dataset.partner === 'true';
   partner.required = required;

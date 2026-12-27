@@ -7,6 +7,7 @@ import com.microsoft.playwright.APIResponse;
 import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
+import com.microsoft.playwright.assertions.PlaywrightAssertions;
 import com.microsoft.playwright.Playwright;
 import com.microsoft.playwright.Response;
 import com.microsoft.playwright.options.AriaRole;
@@ -52,7 +53,7 @@ final class 経理の端末 implements AutoCloseable {
         page.getByLabel("名称").fill(科目.名称());
         page.getByLabel("区分", 完全に一致()).selectOption(科目.区分());
         ボタン("登録").click();
-        assertThat(page.getByRole(AriaRole.TABLE).textContent()).as("勘定科目の一覧").contains(科目.コード(), 科目.名称());
+        表に出るのを待つ(科目.コード(), 科目.名称());
     }
 
     void 取引先が必須の勘定科目を登録する(見本の科目 科目) {
@@ -62,7 +63,7 @@ final class 経理の端末 implements AutoCloseable {
         page.getByLabel("区分", 完全に一致()).selectOption(科目.区分());
         page.getByLabel("取引先が必須").check();
         ボタン("登録").click();
-        assertThat(page.getByRole(AriaRole.TABLE).textContent()).as("勘定科目の一覧").contains(科目.コード(), 科目.名称());
+        表に出るのを待つ(科目.コード(), 科目.名称());
     }
 
     void 製品を登録する(String コード, String 名称, String 系列名) {
@@ -71,7 +72,7 @@ final class 経理の端末 implements AutoCloseable {
         page.getByLabel("名称", 完全に一致()).fill(名称);
         page.getByLabel("新しい系列名").fill(系列名);
         ボタン("登録").click();
-        assertThat(page.getByRole(AriaRole.TABLE).textContent()).as("製品の一覧").contains(コード, 名称);
+        表に出るのを待つ(コード, 名称);
     }
 
     void 取引先を登録する(String コード, String 名称, String 区分) {
@@ -80,7 +81,14 @@ final class 経理の端末 implements AutoCloseable {
         page.getByLabel("名称").fill(名称);
         page.getByLabel("区分", 完全に一致()).selectOption(区分);
         ボタン("登録").click();
-        assertThat(page.getByRole(AriaRole.TABLE).textContent()).as("取引先の一覧").contains(コード, 名称);
+        表に出るのを待つ(コード, 名称);
+    }
+
+    /** クリックの直後は前の画面のことがあるので、表示されるまで待つ。 */
+    private void 表に出るのを待つ(String... 文) {
+        for (String 一つ : 文) {
+            PlaywrightAssertions.assertThat(page.getByRole(AriaRole.TABLE)).containsText(一つ);
+        }
     }
 
     /** 保存できなかった理由。 */
@@ -96,7 +104,7 @@ final class 経理の端末 implements AutoCloseable {
         画面を開く("/fiscal-periods");
         page.getByLabel("開始日").fill(開始日.toString());
         ボタン("作成").click();
-        assertThat(page.getByRole(AriaRole.TABLE).textContent()).as("会計期間の一覧").contains("記帳可");
+        表に出るのを待つ("記帳可");
     }
 
     void 下書きを保存する(仕訳の入力 仕訳) {

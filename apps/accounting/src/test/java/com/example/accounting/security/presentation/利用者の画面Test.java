@@ -1,6 +1,7 @@
 package com.example.accounting.security.presentation;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.allOf;
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
@@ -169,6 +170,24 @@ class 利用者の画面Test {
         mvc.perform(post("/users/sekinin/deactivate").with(user("sekinin")).with(csrf()))
                 .andExpect(redirectedUrl("/users"))
                 .andExpect(flash().attribute("error", containsString("最後の")));
+    }
+
+    /** 押し間違いで、本人が入れなくなったり、権限が変わったりしないようにする。 */
+    @Test
+    void 仮のパスワードの作り直しと役割の変更は_確かめてから行う() throws Exception {
+        登録する("zeirishi");
+
+        mvc.perform(get("/users").with(user("sekinin"))).andExpect(content().string(allOf(
+                containsString("action=\"/users/zeirishi/password\" method=\"get\""),
+                containsString("action=\"/users/zeirishi/role\" method=\"get\""))));
+        mvc.perform(get("/users/zeirishi/password").with(user("sekinin")))
+                .andExpect(content().string(allOf(
+                        containsString("zeirishi の仮のパスワードを作り直しますか？"),
+                        containsString("action=\"/users/zeirishi/password\" method=\"post\""))));
+        mvc.perform(get("/users/zeirishi/role").with(user("sekinin")).param("role", "社長"))
+                .andExpect(content().string(allOf(
+                        containsString("zeirishi の役割を「社長」に変えますか？"),
+                        containsString("name=\"role\" value=\"社長\""))));
     }
 
     private MockHttpSession 使い始めた人(String loginId) throws Exception {

@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.example.accounting.master.domain.マスタ名;
 import com.example.accounting.master.domain.新しい製品;
-import com.example.accounting.master.domain.更新の競合;
 import com.example.accounting.master.domain.税区分コード;
 import com.example.accounting.master.domain.製品;
 import com.example.accounting.master.domain.製品の変更内容;
@@ -13,6 +12,7 @@ import com.example.accounting.master.domain.製品コード;
 import com.example.accounting.master.domain.製品系列の指定;
 import com.example.accounting.master.domain.製品系列コード;
 import com.example.accounting.shared.操作者;
+import com.example.accounting.shared.更新の競合;
 import com.example.accounting.testsupport.監査の読み取り;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;

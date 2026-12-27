@@ -15,6 +15,8 @@ public interface 利用者台帳Mapper {
 
     台帳の行 変えるために読む(@Param("loginId") String loginId);
 
+    Integer 版を読む(@Param("loginId") String loginId);
+
     List<String> 有効な責任者を押さえる();
 
     void 足す(@Param("row") 台帳の行 row, @Param("hash") String hash, @Param("operator") String operator);

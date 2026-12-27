@@ -1,6 +1,7 @@
 package com.example.accounting.master.domain;
 
 import com.example.accounting.shared.操作者;
+import com.example.accounting.shared.更新の競合;
 import java.util.Optional;
 import org.jmolecules.ddd.annotation.Repository;
 

@@ -78,14 +78,34 @@ class 利用者を戻す画面Test {
     void 氏名と連絡先を直し_誤りは理由を示す() throws Exception {
         assertThat(本文(get("/users/keiri/profile"))).contains("value=\"経理担当者\"");
 
-        呼ぶ(post("/users/keiri/profile").with(csrf()).param("name", "山田 花子").param("contact", "内線 12"));
+        呼ぶ(post("/users/keiri/profile").with(csrf()).param("name", "山田 花子").param("contact", "内線 12")
+                .param("version", 版()));
 
         assertThat(値("利用者名")).isEqualTo("山田 花子");
         assertThat(値("連絡先")).isEqualTo("内線 12");
         assertThat(監査の読み取り.すべて(jdbcTemplate)).contains("sekinin/変更/成功/利用者マスタ/keiri/UPDATE");
-        MvcResult 誤り = 呼ぶ(post("/users/keiri/profile").with(csrf()).param("name", " ").param("contact", ""));
+        MvcResult 誤り = 呼ぶ(post("/users/keiri/profile").with(csrf()).param("version", 版())
+                .param("name", " ").param("contact", ""));
         assertThat(誤り.getResponse().getStatus()).isEqualTo(422);
         assertThat(誤り.getResponse().getContentAsString()).contains("氏名を 100 文字までで入力してください");
+    }
+
+    @Test
+    void 画面を開いた後に直された利用者は_上書きしない() throws Exception {
+        String 古い版 = 版();
+        呼ぶ(post("/users/keiri/profile").with(csrf()).param("name", "山田 花子").param("contact", "")
+                .param("version", 古い版));
+
+        MvcResult 結果 = 呼ぶ(post("/users/keiri/profile").with(csrf()).param("name", "後の人").param("contact", "")
+                .param("version", 古い版));
+
+        assertThat(結果.getResponse().getStatus()).isEqualTo(409);
+        assertThat(結果.getResponse().getContentAsString()).contains("他の人が先に更新しました。", "value=\"山田 花子\"");
+        assertThat(値("利用者名")).isEqualTo("山田 花子");
+    }
+
+    private String 版() {
+        return 値("バージョン");
     }
 
     private MvcResult 呼ぶ(MockHttpServletRequestBuilder 要求) throws Exception {

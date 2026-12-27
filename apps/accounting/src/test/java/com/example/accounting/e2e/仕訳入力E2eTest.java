@@ -183,6 +183,7 @@ class 仕訳入力E2eTest {
         PCで開いて(page -> {
             page.getByLabel("1 行目の勘定科目").selectOption("62100");
             page.getByLabel("1 行目の税区分").selectOption("11");
+            assertThat(page.getByLabel("1 行目の製品").locator("option").first()).hasText("指定しない（共通費）");
             page.getByLabel("1 行目の製品").selectOption("P-001");
             assertThat(page.getByLabel("1 行目の税区分")).hasValue("11");
         });

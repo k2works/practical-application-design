@@ -116,6 +116,8 @@ class 役割による制限Test {
         "GET,  /users,                    sekinin",
         "POST, /users,                    sekinin",
         "POST, /users/nobody/password,    sekinin",
+        "GET,  /users/nobody/password,    sekinin",
+        "GET,  /users/nobody/role,        sekinin",
         "POST, /users/nobody/role,        sekinin",
         "GET,  /users/nobody/deactivate,  sekinin",
         "POST, /users/nobody/deactivate,  sekinin",

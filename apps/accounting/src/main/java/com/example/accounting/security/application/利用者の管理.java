@@ -11,6 +11,7 @@ import com.example.accounting.security.domain.役割;
 import com.example.accounting.security.domain.登録利用者;
 import com.example.accounting.shared.変更の前後;
 import com.example.accounting.shared.操作者;
+import com.example.accounting.shared.更新の競合;
 import com.example.accounting.shared.業務ルール違反;
 import com.example.accounting.shared.監査の対象;
 import com.example.accounting.shared.監査の記録;
@@ -100,10 +101,18 @@ public class 利用者の管理 {
         return 仮;
     }
 
+    @Transactional(readOnly = true)
+    public int 版を見る(ログインID ログインID) {
+        return 台帳.版を読む(ログインID).orElse(0);
+    }
+
     @Transactional
-    public void 氏名と連絡先を変える(ログインID ログインID, String 氏名, String 連絡先, 操作者 操作者) {
+    public void 氏名と連絡先を変える(ログインID ログインID, 利用者の名乗り 名乗り, int 版, 操作者 操作者) {
         登録利用者 前 = 有効な利用者を読む(ログインID);
-        利用者の情報 新しい = 利用者の情報.入力から(ログインID.値(), 氏名, 連絡先, 前.情報().役割());
+        if (台帳.版を読む(ログインID).orElse(0) != 版) {
+            throw new 更新の競合();
+        }
+        利用者の情報 新しい = 利用者の情報.入力から(ログインID.値(), 名乗り.氏名(), 名乗り.連絡先(), 前.情報().役割());
         台帳.氏名と連絡先を残す(新しい, 操作者);
         監査.残す(監査の記録.変更を含む(操作者, 監査操作.変更, 対象(ログインID),
                 変更の前後.変えた(前.記録の内容(), 前.情報を変えた(新しい).記録の内容())));

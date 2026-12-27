@@ -1,5 +1,6 @@
 package com.example.accounting.security.presentation;
 
+import com.example.accounting.security.application.利用者の名乗り;
 import com.example.accounting.security.application.利用者の管理;
 import com.example.accounting.security.domain.ログインID;
 import com.example.accounting.security.domain.初期パスワード;
@@ -8,6 +9,7 @@ import com.example.accounting.security.domain.役割;
 import com.example.accounting.shared.必要な操作;
 import com.example.accounting.shared.操作;
 import com.example.accounting.shared.操作者;
+import com.example.accounting.shared.更新の競合;
 import com.example.accounting.shared.業務ルール違反;
 import java.security.Principal;
 import java.util.List;
@@ -57,6 +59,25 @@ public class 利用者の画面 {
             return やり直し;
         }
         return new ModelAndView(一覧へ);
+    }
+
+    @必要な操作(操作.利用者の管理)
+    @GetMapping("/users/{loginId}/password")
+    ModelAndView 作り直す前に確かめる(@PathVariable("loginId") String loginId, Principal principal) {
+        return new ModelAndView("security/reissue")
+                .addObject(利用者の属性, principal.getName())
+                .addObject(対象の属性, loginId);
+    }
+
+    @必要な操作(操作.利用者の管理)
+    @GetMapping("/users/{loginId}/role")
+    ModelAndView 役割を変える前に確かめる(@PathVariable("loginId") String loginId,
+            @RequestParam(name = "role", defaultValue = "") String role, Principal principal) {
+        return new ModelAndView("security/role-check")
+                .addObject(利用者の属性, principal.getName())
+                .addObject(対象の属性, loginId)
+                // "role" はヘッダーの表示が使うので、別の名前にする。
+                .addObject("newRole", 利用者の入力.役割を読む(role).名称());
     }
 
     @必要な操作(操作.利用者の管理)
@@ -114,9 +135,11 @@ public class 利用者の画面 {
     @必要な操作(操作.利用者の管理)
     @GetMapping("/users/{loginId}/profile")
     ModelAndView 氏名と連絡先を表示する(@PathVariable("loginId") String loginId, Principal principal) {
+        // 版を先に読む。間にほかの人が更新した場合に、古い版で競合になるようにする（上書きしない）。
+        int 版 = 管理.版を見る(new ログインID(loginId));
         利用者の表示 今 = 利用者の一覧().stream().filter(利用者 -> 利用者.loginId().equals(loginId) && 利用者.active())
                 .findFirst().orElseThrow(() -> new 業務ルール違反("有効な利用者ではありません: " + loginId));
-        return 氏名の画面(loginId, 今.name(), 今.contact(), principal);
+        return 氏名の画面(loginId, new 氏名と連絡先の入力(今.name(), 今.contact(), 版), principal);
     }
 
     @必要な操作(操作.利用者の管理)
@@ -124,12 +147,12 @@ public class 利用者の画面 {
     ModelAndView 氏名と連絡先を変える(@PathVariable("loginId") String loginId,
             @ModelAttribute 氏名と連絡先の入力 入力, Principal principal, RedirectAttributes redirect) {
         try {
-            管理.氏名と連絡先を変える(new ログインID(loginId), 入力.name(), 入力.contact(), 操作する人(principal));
+            管理.氏名と連絡先を変える(new ログインID(loginId), new 利用者の名乗り(入力.name(), 入力.contact()),
+                    入力.version(), 操作する人(principal));
+        } catch (更新の競合 e) {
+            return やり直し(氏名と連絡先を表示する(loginId, principal), e, HttpStatus.CONFLICT);
         } catch (業務ルール違反 e) {
-            ModelAndView やり直し = 氏名の画面(loginId, 入力.name(), 入力.contact(), principal)
-                    .addObject("error", e.getMessage());
-            やり直し.setStatus(HttpStatus.UNPROCESSABLE_CONTENT);
-            return やり直し;
+            return やり直し(氏名の画面(loginId, 入力, principal), e, HttpStatus.UNPROCESSABLE_CONTENT);
         }
         redirect.addFlashAttribute(知らせの属性, "%s の氏名と連絡先を変更しました。".formatted(loginId));
         return new ModelAndView(一覧へ);
@@ -164,11 +187,17 @@ public class 利用者の画面 {
         return 管理.一覧を見る().値().stream().map(利用者の表示::利用者から作る).toList();
     }
 
-    private static ModelAndView 氏名の画面(String 対象, String 氏名, String 連絡先, Principal principal) {
+    private static ModelAndView 氏名の画面(String 対象, 氏名と連絡先の入力 入力, Principal principal) {
         return new ModelAndView("security/profile")
                 .addObject(利用者の属性, principal.getName())
                 .addObject(対象の属性, 対象)
-                .addObject("name", 氏名)
-                .addObject("contact", 連絡先);
+                .addObject("name", 入力.name())
+                .addObject("contact", 入力.contact())
+                .addObject("version", 入力.version());
+    }
+
+    private static ModelAndView やり直し(ModelAndView 画面, 業務ルール違反 理由, HttpStatus 状態) {
+        画面.addObject("error", 理由.getMessage()).setStatus(状態);
+        return 画面;
     }
 }

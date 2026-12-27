@@ -44,6 +44,11 @@ public class 利用者台帳データソース implements 利用者の台帳 {
     }
 
     @Override
+    public Optional<Integer> 版を読む(ログインID ログインID) {
+        return Optional.ofNullable(mapper.版を読む(ログインID.値()));
+    }
+
+    @Override
     public 有効な責任者 有効な責任者を押さえる() {
         return new 有効な責任者(mapper.有効な責任者を押さえる().stream().map(ログインID::new).toList());
     }

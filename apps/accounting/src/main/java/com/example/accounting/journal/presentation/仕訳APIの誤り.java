@@ -7,7 +7,7 @@ import com.example.accounting.journal.domain.明細の誤り;
 import com.example.accounting.journal.domain.確定できない仕訳;
 import com.example.accounting.journal.domain.確定要求の重複;
 import com.example.accounting.journal.domain.起票日の誤り;
-import com.example.accounting.master.domain.更新の競合;
+import com.example.accounting.shared.更新の競合;
 import com.example.accounting.shared.業務ルール違反;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
