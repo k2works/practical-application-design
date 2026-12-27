@@ -23,6 +23,7 @@ import com.example.accounting.shared.業務ルール違反;
 import com.example.accounting.testsupport.監査の読み取り;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
@@ -53,7 +54,7 @@ interface 仕訳の訂正の契約 {
                 内訳付き(行(2, 貸借区分.貸方, "41110", 300, "10"), 内訳("", "P-001"))));
         List<String> 元の内容 = 明細(元);
 
-        仕訳訂正 結果 = 訂正().打ち消す(指示(元, "2027-06-01", 新しい訂正要求()), 経理);
+        仕訳訂正 結果 = 訂正().訂正する(指示(元, "2027-06-01", 新しい訂正要求()), 経理);
 
         assertThat(明細(元)).isEqualTo(元の内容);
         assertThat(明細(結果.赤伝())).containsExactly("1/貸方/11410/300/99/C-001/", "2/借方/41110/300/10//P-001");
@@ -73,7 +74,7 @@ interface 仕訳の訂正の契約 {
     default void 訂正は1回だけで_赤伝と下書きは訂正できない() {
         仕訳ID 元 = 確定した仕訳を作る(税込の売上("2027-05-10", 1_000));
         仕訳ID 下書き = 下書き(税込の売上("2027-05-10", 1_000));
-        仕訳ID 赤伝 = 訂正().打ち消す(指示(元, "2027-06-01", 新しい訂正要求()), 経理).赤伝();
+        仕訳ID 赤伝 = 訂正().訂正する(指示(元, "2027-06-01", 新しい訂正要求()), 経理).赤伝();
 
         断る(元, "この仕訳は訂正済みです。");
         断る(赤伝, "赤伝は訂正できません。");
@@ -90,10 +91,10 @@ interface 仕訳の訂正の契約 {
         訂正の指示 同じ指示 = 指示(元, "2027-06-01", 要求);
         訂正の指示 ほかの指示 = 指示(ほか, "2027-06-01", 要求);
 
-        仕訳訂正 最初 = 訂正器.打ち消す(同じ指示, 経理);
+        仕訳訂正 最初 = 訂正器.訂正する(同じ指示, 経理);
 
-        assertThat(訂正器.打ち消す(同じ指示, 経理).赤伝()).isEqualTo(最初.赤伝());
-        assertThatThrownBy(() -> 訂正器.打ち消す(ほかの指示, 経理))
+        assertThat(訂正器.訂正する(同じ指示, 経理).赤伝()).isEqualTo(最初.赤伝());
+        assertThatThrownBy(() -> 訂正器.訂正する(ほかの指示, 経理))
                 .isInstanceOf(業務ルール違反.class).hasMessage("同じ訂正要求で、ほかの仕訳を訂正しています。");
         assertThat(訂正の件数()).isOne();
     }
@@ -104,7 +105,7 @@ interface 仕訳の訂正の契約 {
 
         try (ExecutorService 実行 = Executors.newFixedThreadPool(4)) {
             List<Callable<仕訳訂正>> 要求 = Stream.generate(() -> (Callable<仕訳訂正>) () ->
-                    訂正().打ち消す(指示(元, "2027-06-01", 新しい訂正要求()), 経理)).limit(4).toList();
+                    訂正().訂正する(指示(元, "2027-06-01", 新しい訂正要求()), 経理)).limit(4).toList();
             assertThat(実行.invokeAll(要求)).filteredOn(一つ -> 一つ.state() == Future.State.SUCCESS).hasSize(1);
         }
 
@@ -123,6 +124,66 @@ interface 仕訳の訂正の契約 {
         assertThat(jdbcTemplate().queryForObject("SELECT COUNT(*) FROM \"仕訳\"", Integer.class)).isOne();
     }
 
+    @Test
+    default void 黒伝を付けると_赤伝と黒伝が確定し_残高は直した金額になる() {
+        仕訳ID 元 = 確定した仕訳を作る(税込の売上("2027-05-10", 1_000));
+
+        仕訳訂正 結果 = 訂正().訂正する(指示(元, 税込の売上("2027-06-01", 1_100)), 経理);
+
+        assertThat(見出し(結果.赤伝())).isEqualTo("J-2027-000002/訂正/確定/1");
+        assertThat(見出し(結果.黒伝().orElseThrow())).isEqualTo("J-2027-000003/訂正/確定/0");
+        assertThat(jdbcTemplate().queryForObject(
+                "SELECT \"黒伝仕訳ID\" FROM \"仕訳訂正データ\"", Integer.class))
+                .isEqualTo(結果.黒伝().orElseThrow().値());
+        assertThat(科目の残高("11410")).isEqualTo("1210");
+    }
+
+    @Test
+    default void 黒伝が確定できなければ_赤伝も残らず_番号も使わない() {
+        仕訳ID 元 = 確定した仕訳を作る(税込の売上("2027-05-10", 1_000));
+        仕訳の訂正 訂正器 = 訂正();
+        訂正の指示 不一致 = 指示(元, 仕訳("2027-06-01", 行(1, 貸借区分.借方, "11410", 300, "99")));
+
+        assertThatThrownBy(() -> 訂正器.訂正する(不一致, 経理)).isInstanceOf(業務ルール違反.class)
+                .hasMessageContaining("貸借が一致していません");
+
+        assertThat(訂正の件数()).isZero();
+        assertThat(jdbcTemplate().queryForList("SELECT \"ID\" FROM \"仕訳\"", Integer.class)).hasSize(1);
+        assertThat(科目の残高("11410")).isEqualTo("1100");
+        仕訳ID 次 = 確定した仕訳を作る(税込の売上("2027-05-11", 1_000));
+        assertThat(見出し(次)).startsWith("J-2027-000002/");
+    }
+
+    @Test
+    default void 黒伝は訂正でき_黒伝の日付が赤伝と違えば断る() {
+        仕訳ID 元 = 確定した仕訳を作る(税込の売上("2027-05-10", 1_000));
+        仕訳ID 黒伝 = 訂正().訂正する(指示(元, 税込の売上("2027-06-01", 1_100)), 経理).黒伝().orElseThrow();
+        仕訳の内容 別の日 = 税込の売上("2027-06-02", 1_200);
+
+        assertThatThrownBy(() -> 指示(黒伝, 別の日)).hasMessage("黒伝の日付は、赤伝と同じにしてください。");
+
+        訂正().訂正する(指示(黒伝, 税込の売上("2027-06-01", 1_200)), 経理);
+        assertThat(訂正の件数()).isEqualTo(2);
+        assertThat(科目の残高("11410")).isEqualTo("1320");
+    }
+
+    default 訂正の指示 指示(仕訳ID 元, 仕訳の内容 黒伝) {
+        return new 訂正の指示(元, new 訂正の日付(LocalDate.parse("2027-06-01")), new 訂正理由("金額の誤り"), 新しい訂正要求(),
+                Optional.of(黒伝));
+    }
+
+    default String 見出し(仕訳ID 番号) {
+        return jdbcTemplate().queryForObject("""
+                SELECT CONCAT_WS('/', "仕訳番号", "仕訳区分", "仕訳状態", "赤伝フラグ") FROM "仕訳" WHERE "ID" = ?""",
+                String.class, 番号.値());
+    }
+
+    default String 科目の残高(String 科目) {
+        return jdbcTemplate().queryForObject("""
+                SELECT CAST(SUM("借方金額" - "貸方金額") AS VARCHAR(20)) FROM "月次勘定科目残高"
+                WHERE "勘定科目コード" = ?""", String.class, 科目);
+    }
+
     default void 断る(仕訳ID 元, String 理由) {
         断る(元, "2027-06-01", 理由);
     }
@@ -130,7 +191,7 @@ interface 仕訳の訂正の契約 {
     default void 断る(仕訳ID 元, String 日付, String 理由) {
         仕訳の訂正 訂正器 = 訂正();
         訂正の指示 指示 = 指示(元, 日付, 新しい訂正要求());
-        assertThatThrownBy(() -> 訂正器.打ち消す(指示, 経理))
+        assertThatThrownBy(() -> 訂正器.訂正する(指示, 経理))
                 .isInstanceOf(業務ルール違反.class).hasMessageContaining(理由);
     }
 
@@ -163,7 +224,7 @@ interface 仕訳の訂正の契約 {
     }
 
     default 訂正の指示 指示(仕訳ID 元, String 日付, 訂正要求ID 要求) {
-        return new 訂正の指示(元, new 訂正の日付(LocalDate.parse(日付)), new 訂正理由("金額の誤り"), 要求);
+        return new 訂正の指示(元, new 訂正の日付(LocalDate.parse(日付)), new 訂正理由("金額の誤り"), 要求, Optional.empty());
     }
 
     default 訂正要求ID 新しい訂正要求() {

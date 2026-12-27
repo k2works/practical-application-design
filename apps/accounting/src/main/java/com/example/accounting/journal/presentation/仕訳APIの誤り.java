@@ -1,5 +1,6 @@
 package com.example.accounting.journal.presentation;
 
+import com.example.accounting.journal.domain.訂正要求の重複;
 import com.example.accounting.journal.domain.仕訳の不在;
 import com.example.accounting.journal.domain.仕訳の確定済み;
 import com.example.accounting.journal.domain.保存要求の内容違い;
@@ -19,8 +20,10 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
  * 仕訳の API の誤り。
  * Problem Details の形で、業務の言葉の理由と、画面が示す場所を決めるコードを返す。
  */
-@RestControllerAdvice(assignableTypes = 仕訳API.class)
+@RestControllerAdvice(assignableTypes = {仕訳API.class, 訂正API.class})
 public class 仕訳APIの誤り extends ResponseEntityExceptionHandler {
+
+    private static final String 要求の食い違い = "REQUEST_ID_CONFLICT";
 
     @ExceptionHandler
     ProblemDetail 業務の規則に合わない(業務ルール違反 e) {
@@ -41,12 +44,17 @@ public class 仕訳APIの誤り extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler
     ProblemDetail 保存要求が食い違う(保存要求の内容違い e) {
-        return 誤り(HttpStatus.CONFLICT, "REQUEST_ID_CONFLICT", e);
+        return 誤り(HttpStatus.CONFLICT, 要求の食い違い, e);
     }
 
     @ExceptionHandler
     ProblemDetail 確定要求が食い違う(確定要求の重複 e) {
-        return 誤り(HttpStatus.CONFLICT, "REQUEST_ID_CONFLICT", e);
+        return 誤り(HttpStatus.CONFLICT, 要求の食い違い, e);
+    }
+
+    @ExceptionHandler
+    ProblemDetail 訂正要求が食い違う(訂正要求の重複 e) {
+        return 誤り(HttpStatus.CONFLICT, 要求の食い違い, e);
     }
 
     @ExceptionHandler

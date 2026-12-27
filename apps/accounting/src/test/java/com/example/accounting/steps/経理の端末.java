@@ -153,6 +153,31 @@ final class 経理の端末 implements AutoCloseable {
         return 合計の行.getByRole(AriaRole.CELL).allTextContents().stream().map(String::strip).limit(2).toList();
     }
 
+    /** 詳細から訂正の画面を開き、元の金額を行の順に直して、訂正を確定する。 */
+    void 金額を直して訂正する(int 仕訳ID, LocalDate 日付, String 理由, List<Integer> 金額) {
+        画面を開く("/journals/" + 仕訳ID);
+        page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("訂正する")).click();
+        for (int 行 = 0; 行 < 金額.size(); 行++) {
+            page.getByLabel((行 + 1) + " 行目の金額").fill(String.valueOf(金額.get(行)));
+        }
+        page.getByLabel("訂正の日付").fill(日付.toString());
+        page.getByLabel("訂正の理由").fill(理由);
+        ボタン("訂正を確定する").click();
+        page.getByText("を訂正しました。").waitFor();
+    }
+
+    String 詳細の本文(int 仕訳ID) {
+        画面を開く("/journals/" + 仕訳ID);
+        return 本文();
+    }
+
+    /** 試算表の、その科目の行。 */
+    List<String> 試算表の行(YearMonth 月, String 科目コード) {
+        画面を開く("/trial-balance?from=" + 月.atDay(1) + "&to=" + 月.atEndOfMonth());
+        Locator 行 = page.getByRole(AriaRole.ROW).filter(new Locator.FilterOptions().setHasText(科目コード));
+        return 行.getByRole(AriaRole.CELL).allTextContents().stream().map(String::strip).toList();
+    }
+
     /** API で下書きを保存し、その ID を返す。 */
     int 下書きを送る(String 保存要求ID, 仕訳の入力 仕訳) {
         List<Map<String, Object>> lines = 仕訳.行の一覧().stream()

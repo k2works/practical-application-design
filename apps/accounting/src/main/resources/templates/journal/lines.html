@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<body>
+  <!-- 明細を入力する画面の部品。仕訳の入力と訂正で使う。 -->
+  <th:block th:fragment="style">
+  <style>
+    fieldset { border: 0; margin: 0; padding: 0; }
+    #description { width: 100%; max-width: 40rem; }
+    #lines td { padding: 0.25rem 0.5rem 0.25rem 0; vertical-align: top; }
+    #lines [data-field="accountCode"] { width: 13rem; }
+    #lines [data-field="amount"] { width: 9rem; }
+    #lines [data-field="taxCode"], #lines [data-field="partnerCode"], #lines [data-field="productCode"] {
+      width: 11rem;
+    }
+    [aria-invalid="true"] { border: 2px solid #b00020; }
+    .totals { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; margin: 1rem 0; font-size: 1.125rem; }
+    .totals output { font-weight: bold; font-variant-numeric: tabular-nums; margin-left: 0.5rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1rem 0; }
+  </style>
+  </th:block>
+  <th:block th:fragment="table">
+        <table>
+          <thead>
+            <tr><th>行</th><th>貸借</th><th>勘定科目</th><th>金額（円）</th><th>税区分</th><th>取引先</th><th>製品</th><th></th></tr>
+          </thead>
+          <tbody id="lines"></tbody>
+        </table>
+        <div class="actions"><button type="button" id="add-line">行を追加</button></div>
+  </th:block>
+  <th:block th:fragment="totals">
+      <div class="totals">
+        <div><label for="debitTotal">借方合計</label><output id="debitTotal">0</output></div>
+        <div><label for="creditTotal">貸方合計</label><output id="creditTotal">0</output></div>
+        <div><label for="difference">差額</label><output id="difference">0</output>
+          <strong id="difference-note" class="error" hidden></strong></div>
+      </div>
+  </th:block>
+  <th:block th:fragment="source(sourceLines)">
+    <ul id="source-lines" hidden>
+      <li th:each="line : ${sourceLines}"
+          th:attr="data-side=${line.side},data-account-code=${line.accountCode},data-amount=${line.amount},data-tax-code=${line.taxCode},data-partner-code=${line.partnerCode},data-product-code=${line.productCode}"></li>
+    </ul>
+  </th:block>
+  <th:block th:fragment="template">
+    <template id="line-template">
+      <tr>
+        <td class="number" data-number></td>
+        <td>
+          <select data-field="side" data-label="貸借">
+            <option value="">選ぶ</option>
+            <option>借方</option>
+            <option>貸方</option>
+          </select>
+        </td>
+        <td>
+          <select data-field="accountCode" data-label="勘定科目">
+            <option value="">選んでください</option>
+            <option th:each="account : ${accounts}" th:value="${account.code()}" th:text="${account.label()}"
+                    th:attr="data-product=${account.productAllowed()},data-partner=${account.partnerRequired()},data-revenue=${account.revenue()}"></option>
+          </select>
+        </td>
+        <td><input class="number" data-field="amount" data-label="金額" inputmode="numeric"></td>
+        <td>
+          <select data-field="taxCode" data-label="税区分">
+            <option value="">選んでください</option>
+            <option th:each="tax : ${taxCategories}" th:value="${tax.code()}" th:text="${tax.label()}"></option>
+          </select>
+        </td>
+        <td>
+          <select data-field="partnerCode" data-label="取引先">
+            <option value="">指定しない</option>
+            <option th:each="partner : ${partners}" th:value="${partner.code()}" th:text="${partner.label()}"></option>
+          </select>
+        </td>
+        <td>
+          <select data-field="productCode" data-label="製品" disabled>
+            <option value="">指定しない</option>
+            <option th:each="product : ${products}" th:value="${product.code()}" th:text="${product.label()}"
+                    th:attr="data-tax=${product.taxCode()}"></option>
+          </select>
+        </td>
+        <td><button type="button" data-remove>削除</button></td>
+      </tr>
+    </template>
+  </th:block>
+</body>
+</html>

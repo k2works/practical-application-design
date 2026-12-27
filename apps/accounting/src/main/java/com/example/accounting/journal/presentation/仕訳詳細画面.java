@@ -2,6 +2,8 @@ package com.example.accounting.journal.presentation;
 
 import com.example.accounting.journal.application.仕訳の詳細;
 import com.example.accounting.journal.application.仕訳の詳細の照会;
+import com.example.accounting.journal.application.訂正の経緯;
+import com.example.accounting.journal.application.訂正の経緯の照会;
 import com.example.accounting.journal.domain.仕訳ID;
 import com.example.accounting.journal.domain.仕訳の不在;
 import com.example.accounting.shared.操作;
@@ -26,7 +28,10 @@ public class 仕訳詳細画面 {
     private final 仕訳の詳細の照会 照会;
     private final 確認の内容の組み立て 組み立て;
 
-    仕訳詳細画面(仕訳の詳細の照会 照会, 確認の内容の組み立て 組み立て) {
+    private final 訂正の経緯の照会 経緯の照会;
+
+    仕訳詳細画面(仕訳の詳細の照会 照会, 確認の内容の組み立て 組み立て, 訂正の経緯の照会 経緯の照会) {
+        this.経緯の照会 = 経緯の照会;
         this.照会 = 照会;
         this.組み立て = 組み立て;
     }
@@ -45,7 +50,14 @@ public class 仕訳詳細画面 {
         model.addAttribute("confirmedBy", 詳細.確定().map(仕訳 -> 仕訳.確定().確定者().ログインID()).orElse(""));
         model.addAttribute("confirmedAt", 詳細.確定().map(仕訳 -> 日時の形.format(仕訳.確定().日時())).orElse(""));
         model.addAttribute("loginId", principal.getName());
+        経緯を載せる(詳細, model);
         return "journal/detail";
+    }
+
+    private void 経緯を載せる(仕訳の詳細 詳細, Model model) {
+        訂正の経緯 経緯 = 経緯の照会.見る(詳細.番号());
+        model.addAttribute("correctable", 詳細.確定().isPresent() && 経緯.訂正できる());
+        model.addAttribute("corrections", 経緯.古い順().map(訂正の表示::説明から作る).toList());
     }
 
     @ExceptionHandler(仕訳の不在.class)

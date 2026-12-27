@@ -19,7 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 訂正の反映。
- * 打ち消した関係を残し、監査に残す。
+ * 訂正の関係を残し、監査に残す。
  */
 @Service
 @Transactional(propagation = Propagation.MANDATORY)
@@ -40,8 +40,8 @@ public class 訂正の反映 {
     }
 
     /** 訂正した人と日時は、赤伝を確定した人と日時。 */
-    public 仕訳訂正 残す(訂正の指示 指示, 確定仕訳 元, 確定仕訳 赤伝) {
-        仕訳訂正 訂正 = new 仕訳訂正(指示.元(), 赤伝.番号(), Optional.empty(),
+    public 仕訳訂正 残す(訂正の指示 指示, 確定仕訳 元, 確定仕訳 赤伝, Optional<確定仕訳> 黒伝) {
+        仕訳訂正 訂正 = new 仕訳訂正(指示.元(), 赤伝.番号(), 黒伝.map(確定仕訳::番号),
                 new 訂正の記録(指示.理由(), 赤伝.確定().確定者(), 赤伝.確定().日時(), 指示.要求()));
         訂正の記録先.残す(訂正);
         監査.残す(監査の記録.操作だけ(

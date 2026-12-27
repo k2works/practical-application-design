@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-28
+* **Update**: [Bolt 25-2](/development/bolt_25-2_plan.md) の結果を記録し、[UI 設計](/design/ui_design.md)に実装との差を追記（claude-code）
 * **Update**: [Bolt 25-1](/development/bolt_25-1_plan.md) の結果を記録し、[データモデル](/design/data-model.md)に赤伝の作り方を追記（claude-code）
 * **Update**: [Bolt 24-3](/development/bolt_24-3_plan.md) の結果を記録し、[UI 設計](/design/ui_design.md)と[データモデル](/design/data-model.md)を更新（claude-code）
 * **Update**: [Bolt 27-1](/development/bolt_27-1_plan.md) の結果を記録し、[UI 設計](/design/ui_design.md)に CSV の形式を追記（claude-code）

@@ -35,6 +35,16 @@ public class 仕訳訂正データソース implements 仕訳訂正リポジト�
     }
 
     @Override
+    public Optional<仕訳訂正> 作った訂正を探す(仕訳ID 番号) {
+        return mapper.作った訂正を探す(番号.値()).map(訂正の行::訂正にする);
+    }
+
+    @Override
+    public void 黒伝の下書きにする(仕訳ID 黒伝, 仕訳ID 元) {
+        mapper.黒伝にする(黒伝.値(), 元.値());
+    }
+
+    @Override
     public boolean 赤伝である(仕訳ID 番号) {
         return mapper.赤伝の件数(番号.値()) > 0;
     }

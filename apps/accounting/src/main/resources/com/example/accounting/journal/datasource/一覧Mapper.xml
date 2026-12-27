@@ -6,7 +6,10 @@
   <sql id="検索">
     SELECT j."ID" AS "id", j."仕訳番号" AS "journalNumber", j."起票日" AS "entryDate", j."摘要" AS "description",
            COALESCE(SUM(CASE WHEN CAST(m."仕訳行貸借区分" AS VARCHAR) = '借方' THEN m."仕訳金額" END), 0) AS "debit",
-           COALESCE(SUM(CASE WHEN CAST(m."仕訳行貸借区分" AS VARCHAR) = '貸方' THEN m."仕訳金額" END), 0) AS "credit"
+           COALESCE(SUM(CASE WHEN CAST(m."仕訳行貸借区分" AS VARCHAR) = '貸方' THEN m."仕訳金額" END), 0) AS "credit",
+           j."赤伝フラグ" = 1 AS "red",
+           EXISTS (SELECT 1 FROM "仕訳訂正データ" b WHERE b."黒伝仕訳ID" = j."ID") AS "black",
+           EXISTS (SELECT 1 FROM "仕訳訂正データ" o WHERE o."元仕訳ID" = j."ID") AS "corrected"
     FROM "仕訳" j
     LEFT JOIN "仕訳貸借明細" m ON m."仕訳ID" = j."ID"
     <where>
@@ -31,7 +34,7 @@
         AND EXISTS (SELECT 1 FROM "仕訳貸借明細" p WHERE p."仕訳ID" = j."ID" AND p."製品コード" = #{filter.productCode})
       </if>
     </where>
-    GROUP BY j."ID", j."仕訳番号", j."起票日", j."摘要"
+    GROUP BY j."ID", j."仕訳番号", j."起票日", j."摘要", j."赤伝フラグ"
     <trim prefix="HAVING" prefixOverrides="AND">
       <if test="filter.min != null">
         AND COALESCE(SUM(CASE WHEN CAST(m."仕訳行貸借区分" AS VARCHAR) = '借方' THEN m."仕訳金額" END), 0) &gt;= #{filter.min}

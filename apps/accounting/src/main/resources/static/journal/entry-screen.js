@@ -1,11 +1,16 @@
 // 仕訳入力の画面。行の追加と削除、合計の表示、保存と確定の結果の表示を行う。
-import { amountToSend, isBlank, totals } from './entry-form.js';
-import { askEntryDate, confirmDraft, deleteDraft, saveDraft, updateDraft } from './journal-api.js';
+import { amountToSend, isBlank } from './entry-form.js';
+import {
+  checkEntryDate, clearError, link, loginMessage, paragraph, showError, showRejected,
+} from './entry-feedback.js';
+import {
+  addLine, fillSourceLines, lines, readLine, removeBlankLines, showTotals,
+} from './entry-lines.js';
+import { confirmDraft, deleteDraft, saveDraft, updateDraft } from './journal-api.js';
 
 const byId = (id) => document.getElementById(id);
 const inputs = byId('inputs');
 const entryDate = byId('entryDate');
-const lines = byId('lines');
 const result = byId('result');
 const buttons = Object.fromEntries(
   ['save', 'save-confirm', 'confirm', 'retry', 'next'].map((id) => [id, byId(id)]));
@@ -22,76 +27,6 @@ let unknownCount = 0;
 /** 保存したと分かったら true。画面を離れても、入力は失われない。 */
 let saved = false;
 
-const fieldOf = (row, name) => row.querySelector(`[data-field=${name}]`);
-const readLine = (row) => Object.fromEntries(
-  [...row.querySelectorAll('[data-field]')].map((field) => [field.dataset.field, field.value]));
-
-const showTotals = ({ debitTotal, creditTotal, difference }) => {
-  const absolute = difference < 0 ? -difference : difference;
-  byId('debitTotal').textContent = debitTotal.toLocaleString('ja-JP');
-  byId('creditTotal').textContent = creditTotal.toLocaleString('ja-JP');
-  byId('difference').textContent = absolute.toLocaleString('ja-JP');
-  const note = byId('difference-note');
-  note.hidden = absolute.toString() === '0';
-  note.textContent = `差額あり（${difference < 0 ? '貸方' : '借方'}が多い）`;
-};
-const refreshTotals = () => showTotals(totals([...lines.rows].map(readLine)));
-
-const renumber = () => [...lines.rows].forEach((row, index) => {
-  const name = `${index + 1} 行目`;
-  row.querySelector('[data-number]').textContent = index + 1;
-  row.querySelectorAll('[data-field]').forEach((field) => {
-    field.setAttribute('aria-label', `${name}の${field.dataset.label}`);
-  });
-  row.querySelector('[data-remove]').setAttribute('aria-label', `${name}を削除`);
-});
-
-/** 科目に合わせて、製品の欄を開き、取引先が必須かを示す。判断はサーバーでも行う。 */
-const applyAccount = (row) => {
-  const account = fieldOf(row, 'accountCode').selectedOptions[0];
-  const product = fieldOf(row, 'productCode');
-  product.disabled = account?.dataset.product !== 'true';
-  if (product.disabled) {
-    product.value = '';
-  }
-  // 費用の行で製品を選ばなければ、製品別の損益では共通費になる。
-  const expense = !product.disabled && account.dataset.revenue !== 'true';
-  product.options[0].textContent = expense ? '指定しない（共通費）' : '指定しない';
-  const partner = fieldOf(row, 'partnerCode');
-  const required = account?.dataset.partner === 'true';
-  partner.required = required;
-  partner.options[0].textContent = required ? '選んでください' : '指定しない';
-};
-
-/** 製品に既定の税区分があれば、売上の行に入れる。利用者は選び直せる。 */
-const applyProduct = (row) => {
-  const tax = fieldOf(row, 'productCode').selectedOptions[0]?.dataset.tax;
-  if (tax && fieldOf(row, 'accountCode').selectedOptions[0]?.dataset.revenue === 'true') {
-    fieldOf(row, 'taxCode').value = tax;
-  }
-};
-
-const addLine = () => {
-  lines.append(byId('line-template').content.cloneNode(true));
-  renumber();
-  return lines.lastElementChild;
-};
-
-const removeLine = (row) => {
-  const next = row.nextElementSibling ?? row.previousElementSibling;
-  row.remove();
-  const target = next ?? addLine();
-  renumber();
-  refreshTotals();
-  fieldOf(target, 'side').focus();
-};
-
-/** 空の行を消してから送る。サーバーが示す行の番号と、画面の行の番号をそろえるため。 */
-const removeBlankLines = () => {
-  [...lines.rows].filter((row) => isBlank(readLine(row))).forEach((row) => row.remove());
-  renumber();
-};
-
 const readDraft = () => ({
   requestId,
   version: Number(version ?? 0),
@@ -107,56 +42,6 @@ const snapshot = () => JSON.stringify([entryDate.value, byId('description').valu
 let initialInput = '';
 
 const hasUnsavedInput = () => !saved && snapshot() !== initialInput;
-
-const clearError = () => {
-  byId('entry-error')?.remove();
-  document.querySelectorAll('[aria-invalid]').forEach((field) => {
-    field.removeAttribute('aria-invalid');
-    field.removeAttribute('aria-describedby');
-  });
-};
-
-/** 理由を place の後ろに出し、直す欄があれば、そこへ移る。 */
-const showError = (content, place, fields = []) => {
-  const error = document.createElement('p');
-  error.id = 'entry-error';
-  error.className = 'error';
-  error.setAttribute('role', 'alert');
-  error.append(...content);
-  place.after(error);
-  fields.forEach((field) => {
-    field.setAttribute('aria-invalid', 'true');
-    field.setAttribute('aria-describedby', error.id);
-  });
-  fields[0]?.focus();
-};
-
-const showRejected = ({ code, detail, line }) => {
-  const reason = [detail ?? '保存できませんでした。入力を確かめてください。'];
-  if (code === 'ENTRY_DATE') {
-    showError(reason, entryDate, [entryDate]);
-  } else if (code === 'LINE') {
-    const row = lines.rows[line - 1];
-    showError(reason, fieldOf(row, 'side').closest('table'), [...row.querySelectorAll('[data-field]')]);
-  } else {
-    showError(reason, result);
-  }
-};
-
-const loginMessage = () => {
-  const link = document.createElement('a');
-  link.href = '/login';
-  link.target = '_blank';
-  link.rel = 'noopener';
-  link.textContent = '別のタブでログイン';
-  return ['ログインの期限が切れました。入力は残っています。', link, 'してから、この画面でもう一度送ってください。'];
-};
-
-const paragraph = (text) => {
-  const element = document.createElement('p');
-  element.textContent = text;
-  return element;
-};
 
 /** 今できる操作のボタンだけを出し、最初のボタンへ移る。 */
 const offer = (...ids) => {
@@ -196,13 +81,6 @@ const showConfirmed = ({ id, journalNumber }, draftNumber = id) => {
     paragraph(`仕訳 ${journalNumber} を確定しました。`), number, paragraph('確定した仕訳は、変更も削除もできません。'),
     copyLink(draftNumber));
   offer('next');
-};
-
-const link = (href, text) => {
-  const element = document.createElement('a');
-  element.href = href;
-  element.textContent = text;
-  return element;
 };
 
 const copyLink = (id) => link(`/journals/${id}/copy`, '複製して入力');
@@ -354,49 +232,8 @@ const save = async (wantsConfirm) => {
   }
 };
 
-/** 起票日を入れた時点で、記帳できるかを示す。 */
-const checkEntryDate = async () => {
-  const status = byId('entryDate-status');
-  const date = entryDate.value;
-  status.className = '';
-  status.textContent = date ? '確認中' : '';
-  if (!date) {
-    return;
-  }
-  const answer = await askEntryDate(date);
-  if (entryDate.value !== date) {
-    return;
-  }
-  status.className = answer?.open === false ? 'error' : '';
-  status.textContent = answer ? answer.reason || '記帳できる日付です。' : '';
-};
-
-entryDate.addEventListener('change', checkEntryDate);
-lines.addEventListener('input', refreshTotals);
-lines.addEventListener('change', (event) => {
-  const row = event.target.closest('tr');
-  if (event.target.dataset.field === 'accountCode') {
-    applyAccount(row);
-  } else if (event.target.dataset.field === 'productCode') {
-    applyProduct(row);
-  }
-});
-lines.addEventListener('click', (event) => {
-  if (event.target.closest('[data-remove]')) {
-    removeLine(event.target.closest('tr'));
-  }
-});
-lines.addEventListener('keydown', (event) => {
-  const row = event.target.closest('tr');
-  if (event.key === 'Enter' && !event.isComposing
-      && event.target.dataset.field === 'amount' && row === lines.lastElementChild) {
-    event.preventDefault();
-    fieldOf(addLine(), 'side').focus();
-  }
-});
 // Enter を押しただけで保存しないようにする。
 byId('entry').addEventListener('submit', (event) => event.preventDefault());
-byId('add-line').addEventListener('click', () => fieldOf(addLine(), 'side').focus());
 buttons.save.addEventListener('click', () => save(false));
 buttons['save-confirm'].addEventListener('click', () => save(true));
 buttons.retry.addEventListener('click', () => resend());
@@ -412,31 +249,7 @@ window.addEventListener('beforeunload', (event) => {
   }
 });
 
-/** 修正と複製では、元の明細を行に入れる。今は使えない科目などは選べないので、空になる。 */
-const fill = (row, source) => {
-  const missed = [];
-  const set = (name) => {
-    const field = fieldOf(row, name);
-    // 値のない属性は、画面に出ない。
-    const value = source[name] ?? '';
-    field.value = value;
-    if (field.value !== value) {
-      field.value = '';
-      missed.push(value);
-    }
-  };
-  ['side', 'accountCode'].forEach(set);
-  applyAccount(row);
-  ['amount', 'taxCode', 'partnerCode', 'productCode'].forEach(set);
-  return missed;
-};
-
-const missed = [...byId('source-lines').children].flatMap((item) => fill(addLine(), item.dataset));
-if (lines.rows.length === 0) {
-  addLine();
-} else {
-  refreshTotals();
-}
+const missed = fillSourceLines();
 if (missed.length > 0) {
   result.replaceChildren(paragraph(`今は使えない ${[...new Set(missed)].join('、')} は、空にしています。選び直してください。`));
 }

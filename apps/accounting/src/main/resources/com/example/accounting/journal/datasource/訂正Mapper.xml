@@ -20,6 +20,18 @@
     WHERE c."元仕訳ID" = #{id}
   </select>
 
+  <select id="作った訂正を探す" resultType="com.example.accounting.journal.datasource.訂正の行">
+    <include refid="訂正の列"/>
+    WHERE c."赤伝仕訳ID" = #{id} OR c."黒伝仕訳ID" = #{id}
+  </select>
+
+  <update id="黒伝にする">
+    UPDATE "仕訳"
+    SET "仕訳区分" = CAST('訂正' AS "仕訳区分"),
+        "決算仕訳フラグ" = (SELECT o."決算仕訳フラグ" FROM "仕訳" o WHERE o."ID" = #{original})
+    WHERE "ID" = #{id} AND "仕訳状態" = '下書き'
+  </update>
+
   <select id="赤伝の件数" resultType="int">
     SELECT COUNT(*) FROM "仕訳" WHERE "ID" = #{id} AND "赤伝フラグ" = 1
   </select>

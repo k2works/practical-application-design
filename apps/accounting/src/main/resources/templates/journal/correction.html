@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{fragments/layout :: head}"></th:block>
+  <meta name="_csrf" th:content="${_csrf.token}">
+  <title>仕訳の訂正 - D 社 会計システム</title>
+  <th:block th:replace="~{journal/lines :: style}"></th:block>
+  <script type="module" th:src="@{/journal/correction-screen.js}"></script>
+</head>
+<body>
+  <header th:replace="~{fragments/layout :: header(${loginId})}"></header>
+  <main>
+    <h1>仕訳の訂正</h1>
+    <p th:text="|元の仕訳：${journalNumber}（確定）|"></p>
+    <noscript><p class="error">この画面を使うには、ブラウザの JavaScript を有効にしてください。</p></noscript>
+
+    <section>
+      <h2>元の仕訳（変更されません）</h2>
+      <p th:text="|起票日 ${originalDate}　摘要 ${description}|"></p>
+      <table>
+        <thead>
+          <tr><th>貸借</th><th>勘定科目</th><th class="number">金額</th><th>税区分</th><th>取引先</th><th>製品</th></tr>
+        </thead>
+        <tbody>
+          <tr th:each="line : ${originalLines}">
+            <td th:text="${line.side()}"></td>
+            <td th:text="${line.account()}"></td>
+            <td class="number" th:text="${line.amount()}"></td>
+            <td th:text="${line.tax()}"></td>
+            <td th:text="${line.partner()}"></td>
+            <td th:text="${line.product()}"></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <form id="correction" autocomplete="off" novalidate th:attr="data-id=${id}">
+      <fieldset id="inputs">
+        <h2>赤伝（打ち消しの仕訳。自動で作られます。貸借を逆にします）</h2>
+        <div class="field">
+          <label for="entryDate">訂正の日付</label>
+          <input id="entryDate" type="date" required th:value="${correctionDate}" aria-describedby="entryDate-status">
+          <p id="entryDate-status" role="status"></p>
+        </div>
+        <fieldset id="black">
+          <h2>黒伝（正しい仕訳。元の内容を引き継いでいます。直してください）</h2>
+          <div class="field">
+            <label for="description">摘要</label>
+            <input id="description" maxlength="200" required th:value="${description}">
+          </div>
+          <th:block th:replace="~{journal/lines :: table}"></th:block>
+          <th:block th:replace="~{journal/lines :: totals}"></th:block>
+        </fieldset>
+        <div class="field">
+          <label for="reason">訂正の理由</label>
+          <input id="reason" maxlength="200" required>
+        </div>
+        <p><label><input type="checkbox" id="red-only"> 黒伝を作らず、赤伝（打ち消し）だけを行う</label></p>
+      </fieldset>
+
+      <div id="result" role="status"></div>
+      <div class="actions">
+        <button type="button" id="correct">訂正を確定する</button>
+        <button type="button" id="retry" hidden>もう一度送る</button>
+        <a th:href="@{/journals/{id}(id=${id})}">戻る</a>
+      </div>
+    </form>
+
+    <th:block th:replace="~{journal/lines :: source(${sourceLines})}"></th:block>
+    <th:block th:replace="~{journal/lines :: template}"></th:block>
+  </main>
+</body>
+</html>

@@ -89,6 +89,8 @@ class 役割による制限Test {
         "POST, /journals/confirm,          keiri sekinin",
         "GET,  /journals/99999/edit,       keiri sekinin",
         "GET,  /journals/99999/copy,       keiri sekinin",
+        "GET,  /journals/99999/correction, keiri sekinin",
+        "POST, /api/v1/journals/99999/correction, keiri sekinin",
         "GET,  /trial-balance,            keiri sekinin 社長 税理士",
         "GET,  /ledger,                   keiri sekinin 社長 税理士",
         "GET,  /ledger.csv,               keiri sekinin 社長 税理士",
