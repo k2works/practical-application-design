@@ -1,6 +1,7 @@
 package com.example.salesmanagement.ecorder.datasource;
 
 import com.example.salesmanagement.ecorder.domain.EC注文番号;
+import com.example.salesmanagement.ecorder.domain.EC注文番号の一覧;
 import com.example.salesmanagement.ecorder.domain.名寄せの履歴;
 import com.example.salesmanagement.ecorder.domain.解除の理由;
 import com.example.salesmanagement.ecorder.domain.名寄せの種類;
@@ -36,6 +37,11 @@ public class 名寄せデータソース implements 名寄せリポジトリ {
     public void 追記する(名寄せの行 行) {
         mapper.追記する(new 名寄せの追記(行.注文().値(), 行.顧客().値(), 行.種類().name(),
                 行.理由().map(解除の理由::値).orElse(null), 操作者.ログインID()));
+    }
+
+    @Override
+    public EC注文番号の一覧 統合している注文(顧客番号 顧客) {
+        return new EC注文番号の一覧(mapper.統合している注文番号(顧客.値()).stream().map(EC注文番号::new).toList());
     }
 
     @Override

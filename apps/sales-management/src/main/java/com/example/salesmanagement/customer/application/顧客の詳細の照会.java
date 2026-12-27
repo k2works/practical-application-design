@@ -2,7 +2,6 @@ package com.example.salesmanagement.customer.application;
 
 import com.example.salesmanagement.customer.domain.顧客リポジトリ;
 import com.example.salesmanagement.shared.提案履歴の照会;
-import com.example.salesmanagement.shared.購買履歴の照会;
 import com.example.salesmanagement.shared.監査の記録;
 import com.example.salesmanagement.shared.監査操作;
 import com.example.salesmanagement.shared.記録の対象;
@@ -18,11 +17,11 @@ public class 顧客の詳細の照会 {
     private static final int 履歴の件数 = 10;
 
     private final 顧客リポジトリ 顧客一覧;
-    private final 購買履歴の照会 履歴;
+    private final 購買の履歴 履歴;
     private final 提案履歴の照会 提案;
     private final 監査の記録 監査;
 
-    public 顧客の詳細の照会(顧客リポジトリ 顧客一覧, 購買履歴の照会 履歴, 提案履歴の照会 提案, 監査の記録 監査) {
+    顧客の詳細の照会(顧客リポジトリ 顧客一覧, 購買の履歴 履歴, 提案履歴の照会 提案, 監査の記録 監査) {
         this.顧客一覧 = 顧客一覧;
         this.履歴 = 履歴;
         this.提案 = 提案;

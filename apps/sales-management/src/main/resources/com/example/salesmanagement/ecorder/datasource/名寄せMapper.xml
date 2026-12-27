@@ -26,6 +26,17 @@
     WHERE o."EC注文番号" = #{行.番号}
   </insert>
 
+  <!-- その顧客に、いま統合している注文（注文ごとの最後の行が、その顧客への統合） -->
+  <select id="統合している注文番号" resultType="string">
+    SELECT o."EC注文番号"
+    FROM "EC顧客名寄せデータ" n
+    JOIN "EC注文データ" o ON o."ID" = n."EC注文ID"
+    WHERE n."顧客番号" = #{顧客}
+      AND n."種類" = '統合'
+      AND n."ID" = (SELECT MAX(x."ID") FROM "EC顧客名寄せデータ" x WHERE x."EC注文ID" = n."EC注文ID")
+    ORDER BY n."ID" DESC
+  </select>
+
   <!-- 注文ごとの最後の行が「統合」のものだけ（解除したものは含まない） -->
   <select id="メールが一致する統合済みの顧客" resultType="string">
     SELECT DISTINCT n."顧客番号"

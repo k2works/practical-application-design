@@ -12,5 +12,7 @@ public interface 名寄せMapper {
 
     void 追記する(@Param("行") 名寄せの追記 行);
 
+    List<String> 統合している注文番号(@Param("顧客") String 顧客);
+
     List<String> メールが一致する統合済みの顧客(@Param("メール") String メール);
 }
