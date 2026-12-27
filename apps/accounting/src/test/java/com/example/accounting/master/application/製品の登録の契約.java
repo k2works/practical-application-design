@@ -114,7 +114,7 @@ interface 製品の登録の契約 {
                 new 製品系列の指定(Optional.of(new 製品系列コード("F-01")), Optional.empty()), Optional.empty());
 
         assertThat(二人で同時に(() -> 登録().登録する(同じ製品, 経理), () -> 登録().登録する(同じ製品, 経理)))
-                .hasSize(1).allMatch(理由 -> 理由 instanceof 製品コードの重複);
+                .hasSize(1).allMatch(製品コードの重複.class::isInstance);
         assertThat(登録().製品の一覧を見る().値()).hasSize(2);
     }
 

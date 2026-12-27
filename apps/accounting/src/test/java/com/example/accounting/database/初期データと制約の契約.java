@@ -136,6 +136,14 @@ interface 初期データと制約の契約 {
                 VALUES ('C-9999', '見本', '仕入先', '<番号>', 'test', 'test')""".replace("<番号>", 登録番号));
     }
 
+    @Test
+    default void 正しい登録番号の取引先は登録できる() throws SQLException {
+        assertThat(順に実行する("""
+                INSERT INTO "取引先マスタ" ("取引先コード", "取引先名", "取引先区分",
+                    "適格請求書発行事業者登録番号", "作成者", "更新者")
+                VALUES ('C-9999', '見本', '仕入先', 'T1234567890123', 'test', 'test')""")).isEqualTo(1);
+    }
+
     private static String 期間(int 月度) {
         return 会計期間.replace("<月度>", String.valueOf(月度));
     }

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.accounting.master.datasource.取引先Mapper">
+
+  <select id="すべての取引先" resultType="com.example.accounting.master.datasource.取引先の行">
+    SELECT "取引先コード", "取引先名", CAST("取引先区分" AS VARCHAR) AS "取引先区分",
+           "適格請求書発行事業者登録番号" AS "登録番号", "有効"
+    FROM "取引先マスタ"
+    ORDER BY "取引先コード"
+  </select>
+
+  <insert id="取引先を足す">
+    INSERT INTO "取引先マスタ" (
+      "取引先コード", "取引先名", "取引先区分", "適格請求書発行事業者登録番号", "有効", "作成者", "更新者")
+    VALUES (#{row.取引先コード}, #{row.取引先名}, CAST(#{row.取引先区分} AS "取引先区分"),
+            #{row.登録番号,jdbcType=VARCHAR}, #{row.有効}, #{operator}, #{operator})
+  </insert>
+</mapper>
