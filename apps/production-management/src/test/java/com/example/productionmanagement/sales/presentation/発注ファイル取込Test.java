@@ -1,6 +1,7 @@
 package com.example.productionmanagement.sales.presentation;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
@@ -9,6 +10,16 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.example.productionmanagement.database.ProductionDatabase;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
+import org.springframework.security.test.context.TestSecurityContextHolder;
+import org.springframework.security.concurrent.DelegatingSecurityContextExecutor;
+import java.util.stream.Stream;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executor;
+import java.util.concurrent.CompletableFuture;
+import java.util.List;
+import java.sql.PreparedStatement;
+import java.sql.Connection;
 import com.example.productionmanagement.sales.domain.取込リポジトリ;
 import java.time.LocalDateTime;
 import org.junit.jupiter.api.BeforeEach;
@@ -129,6 +140,47 @@ class 発注ファイル取込Test {
         assertThat(件数()).isEqualTo(2);
         確定する("H1,100,2026-01-05\nH2,30,2026-01-05\n", UUID.randomUUID().toString(), true)
                 .andExpect(status().isUnprocessableContent());
+    }
+
+    @Test
+    void 同じ発注日の別のファイルを同時に確定しても_受注は二重にならない() throws Exception {
+        try (ExecutorService 並行 = Executors.newFixedThreadPool(2);
+                Connection 先客 = ProductionDatabase.connectAsApp();
+                PreparedStatement 文 = 先客.prepareStatement(
+                        "SELECT 1 FROM \"顧客マスタ\" WHERE \"取引先コード\" = ? FOR UPDATE")) {
+            先客.setAutoCommit(false);
+            文.setString(1, 目印);
+            文.execute();
+            Executor ログインしたまま = new DelegatingSecurityContextExecutor(並行, TestSecurityContextHolder.getContext());
+            List<CompletableFuture<Integer>> 作業 = Stream.of("H1,100,2026-01-05", "H1,100,2026-01-05\nH2,5,2026-01-05")
+                    .map(内容 -> CompletableFuture.supplyAsync(() -> 確定の応答(内容), ログインしたまま)).toList();
+            await().untilAsserted(() -> assertThat(jdbcTemplate.queryForObject("""
+                    SELECT count(*) FROM pg_stat_activity
+                    WHERE wait_event_type = 'Lock' AND datname = current_database()""", Integer.class)).isEqualTo(2));
+            先客.rollback();
+
+            assertThat(作業.stream().map(CompletableFuture::join)).containsExactlyInAnyOrder(302, 422);
+        }
+        assertThat(jdbcTemplate.queryForList("""
+                SELECT "顧客側製品コード" FROM "受注明細データ" WHERE "取引先コード" = ? AND "顧客側製品コード" = 'H1'""",
+                String.class, 目印)).hasSize(1);
+    }
+
+    private int 確定の応答(String 内容) {
+        try {
+            return 確定する(内容, UUID.randomUUID().toString(), false).andReturn().getResponse().getStatus();
+        } catch (Exception 失敗) {
+            throw new IllegalStateException(失敗);
+        }
+    }
+
+    @Test
+    void 取り消した行は_取込済みに数えず_取り込み直せる() throws Exception {
+        確定する("H1,100,2026-01-05", UUID.randomUUID().toString(), false);
+        jdbcTemplate.update("UPDATE \"受注明細データ\" SET \"ステータス\" = '取消' WHERE \"取引先コード\" = ?", 目印);
+
+        確定する("H1,80,2026-01-05", UUID.randomUUID().toString(), true).andExpect(status().is3xxRedirection());
+        assertThat(件数()).isEqualTo(2);
     }
 
     @Test

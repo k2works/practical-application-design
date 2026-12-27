@@ -17,6 +17,8 @@ import org.apache.ibatis.annotations.Param;
 @Mapper
 public interface 取込Mapper {
 
+    String 顧客を押さえる(@Param("顧客") String 顧客);
+
     取込の結果 要求の取込(@Param("要求") UUID 要求);
 
     boolean 取込済み(@Param("顧客") String 顧客, @Param("ハッシュ") String ハッシュ);

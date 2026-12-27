@@ -43,6 +43,11 @@ public class 取込データソース implements 取込リポジトリ {
     }
 
     @Override
+    public void 顧客を押さえる(顧客コード 顧客) {
+        mapper.顧客を押さえる(顧客.値());
+    }
+
+    @Override
     public Optional<取込の結果> 要求の取込(確定要求ID 要求) {
         return Optional.ofNullable(mapper.要求の取込(要求.値()));
     }
