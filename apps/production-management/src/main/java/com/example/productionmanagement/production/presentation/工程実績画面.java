@@ -12,14 +12,17 @@ import com.example.productionmanagement.production.application.完了の登録;
 import com.example.productionmanagement.production.application.現場の選択肢;
 import com.example.productionmanagement.production.application.現場の選択肢の照会;
 import com.example.productionmanagement.production.application.生産指示の照会;
+import com.example.productionmanagement.production.domain.実績の履歴;
 import com.example.productionmanagement.production.domain.工程実績;
 import com.example.productionmanagement.production.domain.生産指示;
 import com.example.productionmanagement.shared.業務ルール違反;
 import com.example.productionmanagement.shared.現場の端末;
 import com.example.productionmanagement.shared.登録済み;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.server.ResponseStatusException;
@@ -31,6 +34,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class 工程実績画面 {
 
     private static final DateTimeFormatter 日時の形 = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+
+    private static final String 後入力できる役割 = "生産管理課";
 
     private final 生産指示の照会 照会;
     private final 現場の選択肢の照会 選択肢の照会;
@@ -45,6 +50,12 @@ public class 工程実績画面 {
         this.端末 = 端末;
     }
 
+    /** 紙で続けた分を後から入れる欄を出すかどうか。現場の利用者には出さない。 */
+    @ModelAttribute("lateEntry")
+    boolean 後入力できる(HttpServletRequest 要求) {
+        return 要求.isUserInRole(後入力できる役割);
+    }
+
     @GetMapping("/production-lots/{number}/results/{sequence}")
     ModelAndView 表示する(@PathVariable String number, @PathVariable String sequence) {
         return 画面を作る(指示を探す(number, sequence), 実績の入力.空());
@@ -52,10 +63,13 @@ public class 工程実績画面 {
 
     @PostMapping("/production-lots/{number}/results/{sequence}")
     ModelAndView 完了する(@PathVariable String number, @PathVariable String sequence, 実績の入力 入力,
-            RedirectAttributes 次の画面) {
+            HttpServletRequest 要求, RedirectAttributes 次の画面) {
         生産指示 指示 = 指示を探す(number, sequence);
         try {
-            工程実績 実績 = 登録.完了する(指示.ロット(), 指示.工順(), 入力.内容(), 入力.超過を承知());
+            if (!入力.workedAt().isBlank() && !要求.isUserInRole(後入力できる役割)) {
+                throw new 業務ルール違反("作業日・時刻を入れられるのは、生産管理課だけです");
+            }
+            工程実績 実績 = 登録.完了する(指示.ロット(), 指示.工順(), 入力.内容(), 入力.超過を承知(), 入力.作業日時());
             端末.担当者を覚える(実績.内容().担当者().値());
             次の画面.addFlashAttribute("message", number + " の" + 選択肢の照会.選択肢(照会.今日()).工程().名称(指示.工程()) + "を、"
                     + 実績.内容().加工数().値() + " 個で完了しました。");
@@ -107,10 +121,14 @@ public class 工程実績画面 {
                 .addObject("input", 入力)
                 .addObject("history", 照会.実績の履歴(指示.ロット(), 指示.工順()).値().stream()
                         .map(行 -> new 履歴の表示(行.番号().値(), 行.加工数() + " 個", 行.担当者().値(), 行.不足理由(),
-                                行.入力日時().format(日時の形), 行.実行者(), 行.訂正理由(), 行.訂正済()))
+                                行.入力日時().format(日時の形) + 後入力の印(行), 行.実行者(), 行.訂正理由(), 行.訂正済()))
                         .toList())
                 .addObject("result", 照会.完了の実績(指示.ロット(), 指示.工順())
                         .map(実績 -> 実績の表示.作る(実績, 担当者の名前(実績, 選択肢))).orElse(null));
+    }
+
+    private static String 後入力の印(実績の履歴 行) {
+        return 行.後入力() ? "（後入力：作業 %s）".formatted(行.発生日時().format(日時の形)) : "";
     }
 
     /** 登録した後に止めた担当者は、コードで示す。 */

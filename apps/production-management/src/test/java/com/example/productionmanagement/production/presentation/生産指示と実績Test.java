@@ -399,7 +399,7 @@ class 生産指示と実績Test {
 
     private String プレス加工を終える(UUID 要求) {
         登録.完了する(new ロット番号(ロット), 1, new 完了の内容(new 加工数(100), new 段取時間(30),
-                new 担当者コード("WK-" + 目印), new 確定要求ID(要求)), false);
+                new 担当者コード("WK-" + 目印), new 確定要求ID(要求)), false, null);
         return "登録した";
     }
 
@@ -569,6 +569,36 @@ class 生産指示と実績Test {
         訂正する(元, "101", "", "数え直し", "生産管理課").andExpect(status().isUnprocessableContent())
                 .andExpect(content().string(containsString("name=\"acceptOver\"")));
         訂正する(元, "100", "", "担当の入力違い", "生産管理課").andExpect(redirectedUrl(実績の画面(1)));
+    }
+
+    @Test
+    void 紙で続けた分は_生産管理課だけが作業日時を指定して後から入れられる() throws Exception {
+        String 昨日 = LocalDate.now().minusDays(1) + "T17:30";
+
+        後から入れる(昨日, "製造課").andExpect(status().isUnprocessableContent())
+                .andExpect(content().string(containsString("作業日・時刻を入れられるのは、生産管理課だけです")));
+        後から入れる(LocalDate.now().plusDays(1) + "T08:00", "生産管理課").andExpect(status().isUnprocessableContent())
+                .andExpect(content().string(containsString("作業日・時刻は、いまより前にしてください")));
+        後から入れる("きのう", "生産管理課").andExpect(status().isUnprocessableContent())
+                .andExpect(content().string(containsString("作業日・時刻を、日付と時刻で入力してください")));
+        assertThat(実績()).isEmpty();
+        後から入れる(昨日, "生産管理課").andExpect(status().is3xxRedirection());
+
+        assertThat(jdbcTemplate.queryForObject("""
+                SELECT "発生日時" < "入力日時" AND CAST("発生日時" AS DATE) = ? FROM "工程実績データ"
+                WHERE "作業指示番号" = ? AND "工順" = 1""", Boolean.class, LocalDate.now().minusDays(1), ロット))
+                .isTrue();
+        assertThat(画面(実績の画面(1))).contains("後入力", " 17:30");
+        assertThat(mvc.perform(get(実績の画面(2)).with(user("p").roles("生産管理課"))).andReturn().getResponse()
+                .getContentAsString()).contains("name=\"workedAt\"");
+        assertThat(mvc.perform(get(実績の画面(2)).with(user("w").roles("製造課"))).andReturn().getResponse()
+                .getContentAsString()).doesNotContain("name=\"workedAt\"");
+    }
+
+    private ResultActions 後から入れる(String 作業日時, String 役割) throws Exception {
+        return mvc.perform(post(実績の画面(1)).with(csrf()).with(user("admin").roles(役割))
+                .param("request", UUID.randomUUID().toString()).param("quantity", "100").param("setup", "30")
+                .param("worker", "WK-" + 目印).param("workedAt", 作業日時));
     }
 
     private String 実績番号(int 工順) {

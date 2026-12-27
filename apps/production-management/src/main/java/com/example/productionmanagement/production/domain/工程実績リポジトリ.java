@@ -14,7 +14,8 @@ public interface 工程実績リポジトリ {
 
     実績番号 実績番号を採番する(LocalDate 作業日);
 
-    void 登録する(工程実績 実績);
+    /** 実績の日時は作業した日時。後から入れたときは、入力日時より前になる。 */
+    void 登録する(工程実績 実績, LocalDateTime 入力日時);
 
     void 訂正を登録する(工程実績 実績, 訂正の元 元, LocalDateTime 入力日時);
 

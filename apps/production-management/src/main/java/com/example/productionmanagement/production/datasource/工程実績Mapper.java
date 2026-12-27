@@ -14,7 +14,8 @@ import org.apache.ibatis.annotations.Param;
 @Mapper
 public interface 工程実績Mapper {
 
-    void 完了を登録する(@Param("実績") 工程実績 実績, @Param("操作者") String 操作者);
+    void 完了を登録する(@Param("実績") 工程実績 実績, @Param("入力日時") LocalDateTime 入力日時,
+            @Param("操作者") String 操作者);
 
     void 訂正を登録する(@Param("実績") 工程実績 実績, @Param("元") 訂正の元 元,
             @Param("入力日時") LocalDateTime 入力日時, @Param("操作者") String 操作者);

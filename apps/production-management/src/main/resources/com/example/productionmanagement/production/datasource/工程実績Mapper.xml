@@ -11,7 +11,7 @@
       #{実績.番号.値}, #{実績.ロット.値}, #{実績.工順},
       (SELECT COALESCE(MAX("実績連番"), 0) + 1 FROM "工程実績データ"
        WHERE "作業指示番号" = #{実績.ロット.値} AND "工順" = #{実績.工順}),
-      '完了', #{実績.内容.加工数.値}, #{実績.内容.段取時間.分,jdbcType=INTEGER}, #{実績.日時}, #{実績.日時},
+      '完了', #{実績.内容.加工数.値}, #{実績.内容.段取時間.分,jdbcType=INTEGER}, #{実績.日時}, #{入力日時},
       #{実績.内容.担当者.値}, #{実績.内容.要求.値,jdbcType=OTHER},
       CAST(#{実績.内容.理由,jdbcType=VARCHAR} AS "不足理由"), #{実績.手直し}, #{操作者}, #{操作者})
   </insert>
@@ -33,7 +33,8 @@
   <select id="履歴" resultType="com.example.productionmanagement.production.datasource.履歴の行">
     SELECT r."実績番号", CAST(r."加工数" AS INTEGER) AS "加工数", r."担当者コード",
            CAST(r."不足理由" AS VARCHAR) AS "不足理由", r."入力日時", r."作成者", r."訂正理由",
-           EXISTS (SELECT 1 FROM "工程実績データ" c WHERE c."訂正元実績ID" = r."ID") AS "訂正済"
+           EXISTS (SELECT 1 FROM "工程実績データ" c WHERE c."訂正元実績ID" = r."ID") AS "訂正済",
+           r."発生日時"
     FROM "工程実績データ" r
     WHERE r."実績区分" = '完了' AND r."作業指示番号" = #{番号} AND r."工順" = #{工順}
     ORDER BY r."ID"

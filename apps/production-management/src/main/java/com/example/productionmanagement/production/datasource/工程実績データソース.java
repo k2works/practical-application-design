@@ -51,9 +51,9 @@ public class 工程実績データソース implements 工程実績リポジト�
     }
 
     @Override
-    public void 登録する(工程実績 実績) {
+    public void 登録する(工程実績 実績, LocalDateTime 入力日時) {
         try {
-            mapper.完了を登録する(実績, 操作者.ログインID());
+            mapper.完了を登録する(実績, 入力日時, 操作者.ログインID());
         } catch (DuplicateKeyException 例外) {
             throw (登録済み) 登録済み.違う内容().initCause(例外);
         }
@@ -74,7 +74,7 @@ public class 工程実績データソース implements 工程実績リポジト�
         return new 実績の履歴一覧(mapper.履歴(ロット.値(), 工順).stream()
                 .map(行 -> new 実績の履歴(new 実績番号(行.実績番号()), 行.加工数(), new 担当者コード(行.担当者コード()),
                         Objects.toString(行.不足理由(), ""), 行.入力日時(), 行.作成者(), Objects.toString(行.訂正理由(), ""),
-                        行.訂正済()))
+                        行.訂正済(), 行.発生日時()))
                 .toList());
     }
 
