@@ -68,6 +68,9 @@ class EC出荷の記録Test {
     private EC出荷リポジトリ 出荷一覧;
 
     @Autowired
+    private 人が対応する注文の照会 人が対応;
+
+    @Autowired
     private EC顧客の統合 統合;
 
     @Autowired
@@ -204,5 +207,27 @@ class EC出荷の記録Test {
         assertThat(結果).isEqualTo(キャンセルの結果.出荷済のため人が対応);
         assertThat(状態(番号)).isEqualTo(EC注文の状態.出荷済);
         verify(窓口, never()).取り消す(anyString());
+    }
+
+    @Test
+    void 出荷済の注文にキャンセルが来たら_人が対応する注文として記録し_再送しても1行のまま() {
+        EC注文番号 番号 = 出荷指示済の注文();
+        操作者として実行(() -> 出荷.出荷する(番号, new 配送番号("TRK-006")));
+
+        操作者として(() -> キャンセル.取り消す(番号));
+        操作者として(() -> キャンセル.取り消す(番号));
+
+        assertThat(操作者として(() -> 人が対応.一覧()).並び().stream().filter(行 -> 行.番号().equals(番号)))
+                .hasSize(1);
+        assertThat(状態(番号)).isEqualTo(EC注文の状態.出荷済);
+    }
+
+    @Test
+    void 出荷前のキャンセルは_人が対応する注文に載らない() {
+        EC注文番号 番号 = 出荷指示済の注文();
+
+        操作者として(() -> キャンセル.取り消す(番号));
+
+        assertThat(操作者として(() -> 人が対応.一覧()).並び().stream().filter(行 -> 行.番号().equals(番号))).isEmpty();
     }
 }

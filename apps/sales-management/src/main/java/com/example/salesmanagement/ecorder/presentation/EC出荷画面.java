@@ -3,6 +3,7 @@ package com.example.salesmanagement.ecorder.presentation;
 import com.example.salesmanagement.ecorder.application.EC出荷の照会;
 import com.example.salesmanagement.ecorder.application.EC注文の一括引当;
 import com.example.salesmanagement.ecorder.application.EC注文の引当;
+import com.example.salesmanagement.ecorder.application.人が対応する注文の照会;
 import com.example.salesmanagement.ecorder.domain.EC注文番号;
 import com.example.salesmanagement.shared.業務ルール違反;
 import java.util.List;
@@ -28,16 +29,19 @@ public class EC出荷画面 {
     private final EC出荷の照会 照会;
     private final EC注文の一括引当 一括引当;
     private final EC注文の引当 引当;
+    private final 人が対応する注文の照会 人が対応;
 
-    public EC出荷画面(EC出荷の照会 照会, EC注文の一括引当 一括引当, EC注文の引当 引当) {
+    public EC出荷画面(EC出荷の照会 照会, EC注文の一括引当 一括引当, EC注文の引当 引当, 人が対応する注文の照会 人が対応) {
         this.照会 = 照会;
         this.一括引当 = 一括引当;
         this.引当 = 引当;
+        this.人が対応 = 人が対応;
     }
 
     @GetMapping
     public String 開く(Model model) {
         model.addAttribute("lists", 照会.一覧());
+        model.addAttribute("manual", 人が対応.一覧());
         return "ecorder/ec-shipments";
     }
 

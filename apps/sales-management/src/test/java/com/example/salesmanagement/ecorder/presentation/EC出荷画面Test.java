@@ -93,6 +93,12 @@ class EC出荷画面Test {
     }
 
     @Test
+    void 人が対応する注文の欄が出る() throws Exception {
+        mockMvc.perform(get("/ec-shipments")).andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("人が対応する注文")));
+    }
+
+    @Test
     void 引当の対象と_顧客を結んでいない注文が分かれて出る() throws Exception {
         EC注文番号 結んだ = 結んだ注文();
         EC注文番号 未統合 = 取込済の注文();

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.salesmanagement.ecorder.datasource.出荷後キャンセルMapper">
+
+  <!-- 再送は何もしない（すでにある注文は足さない） -->
+  <insert id="追記する">
+    INSERT INTO "EC出荷後キャンセルデータ" ("EC注文ID", "受信日時", "作成者", "更新者")
+    SELECT o."ID", #{行.受信日時}, #{行.操作者}, #{行.操作者}
+    FROM "EC注文データ" o
+    WHERE o."EC注文番号" = #{行.番号}
+      AND NOT EXISTS (SELECT 1 FROM "EC出荷後キャンセルデータ" c WHERE c."EC注文ID" = o."ID")
+  </insert>
+
+  <resultMap id="キャンセルの行" type="com.example.salesmanagement.ecorder.datasource.出荷後キャンセルの行">
+    <constructor>
+      <arg column="EC注文番号" javaType="string"/>
+      <arg column="受信日時" javaType="java.time.LocalDateTime"/>
+    </constructor>
+  </resultMap>
+
+  <select id="すべて" resultMap="キャンセルの行">
+    SELECT o."EC注文番号", c."受信日時"
+    FROM "EC出荷後キャンセルデータ" c
+    JOIN "EC注文データ" o ON o."ID" = c."EC注文ID"
+    ORDER BY c."ID"
+  </select>
+</mapper>
