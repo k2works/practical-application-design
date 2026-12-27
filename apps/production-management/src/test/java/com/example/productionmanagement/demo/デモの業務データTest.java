@@ -47,6 +47,8 @@ class デモの業務データTest {
             assertThat(件数(表, "\"ステータス\"", "受注明細データ")).isEqualTo(Map.of(
                     "受注済", 6L, "計画済", 9L, "引当済", 2L, "出荷指示済", 1L, "納品済", 3L));
             assertThat(今日の未完了の工程(表, 今日)).containsExactlyInAnyOrder("PRESS", "PRESS", "ASM", "FINISH");
+            // 進捗ボードで遅れを見つける操作のために、数が足りないままの工程を 1 つ残す。
+            assertThat(数が足りない工程(表)).containsExactly("FINISH");
             assertThat(矛盾(表, 今日)).isEmpty();
         }
     }
@@ -70,6 +72,15 @@ class デモの業務データTest {
                 WHERE d."予定日" = ? AND NOT EXISTS (
                   SELECT 1 FROM "工程実績データ" r WHERE r."作業指示番号" = d."作業指示番号" AND r."工順" = d."工順")""",
                 String.class, 今日);
+    }
+
+    private static List<String> 数が足りない工程(JdbcTemplate 表) {
+        return 表.queryForList("""
+                SELECT d."工程コード" FROM "作業指示明細データ" d
+                JOIN "作業指示データ" w USING ("作業指示番号")
+                JOIN "工程実績データ" r ON r."作業指示番号" = d."作業指示番号" AND r."工順" = d."工順"
+                WHERE r."加工数" < w."作業指示数"
+                """, String.class);
     }
 
     /** 業務の順番や数の決まりに反する行。画面からは作れない形になっていないかを見る。 */

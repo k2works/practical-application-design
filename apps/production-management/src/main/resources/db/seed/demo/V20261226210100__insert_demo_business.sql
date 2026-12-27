@@ -154,7 +154,9 @@ INSERT INTO "工程実績データ" ("実績番号", "作業指示番号", "工�
 SELECT 'PR-' || to_char(done, 'YYYYMM') || '-'
            || lpad((row_number() OVER (PARTITION BY to_char(done, 'YYYYMM') ORDER BY done, lot_code, step))::TEXT, 5, '0'),
        lot_code, step, 1, '完了', quantity, setup, done, done, worker, gen_random_uuid(), 'factory', 'factory'
-FROM (SELECT d."作業指示番号" AS lot_code, d."工順" AS step, n.quantity,
+FROM (SELECT d."作業指示番号" AS lot_code, d."工順" AS step,
+             -- 8 の製品仕上は 10 個足りないまま残し、進捗ボードに遅れとして出す。
+             n.quantity - CASE WHEN n.line_id = 8 AND d."工順" = 3 THEN 10 ELSE 0 END AS quantity,
              d."予定日" + TIME '09:30' + d."工順" * INTERVAL '2 hours' AS done,
              CASE d."工程コード" WHEN 'PRESS' THEN 50 + n.line_id % 4 * 10 END AS setup,
              CASE WHEN d."工程コード" <> 'PRESS' THEN 'WK-002' WHEN d."設備コード" = 'PRESS-01' THEN 'WK-001' ELSE 'WK-003' END AS worker
