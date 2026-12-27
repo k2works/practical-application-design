@@ -11,7 +11,7 @@ sources:
   - id: bolt-20
     resource: /development/bolt_20_plan.md
     title: "Bolt 20 ステップ計画"
-generated: { by: claude-code/2.1.352, at: 2026-12-27T00:18:09Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-27T00:25:26Z }
 ---
 
 # Bolt 20-3 ステップ計画 - ログ出力と、ログから作る監視
@@ -47,4 +47,5 @@ generated: { by: claude-code/2.1.352, at: 2026-12-27T00:18:09Z }
 | 項目 | 結果 |
 | :--- | :--- |
 | 検査 | テスト 1062 件と E2E 12 件が成功、静的解析と SonarQube の指摘 0、カバレッジ 97.1% |
-| CI | push の後に記録する |
+| CI | 全ジョブが成功した |
+| デモ環境 | 配備し、ログイン画面が開くことを確かめた |
