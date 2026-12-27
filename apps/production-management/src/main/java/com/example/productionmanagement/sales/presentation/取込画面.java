@@ -1,5 +1,7 @@
 package com.example.productionmanagement.sales.presentation;
 
+import com.example.productionmanagement.shared.監視の記録;
+import com.example.productionmanagement.shared.監視の出来事;
 import com.example.productionmanagement.master.domain.顧客コード;
 import com.example.productionmanagement.sales.application.発注ファイルの取込;
 import com.example.productionmanagement.sales.application.発注ファイルの確認;
@@ -29,9 +31,11 @@ public class 取込画面 {
     private static final String 確認 = "check";
 
     private final 発注ファイルの取込 取込;
+    private final 監視の記録 監視;
 
-    public 取込画面(発注ファイルの取込 取込) {
+    public 取込画面(発注ファイルの取込 取込, 監視の記録 監視) {
         this.取込 = 取込;
+        this.監視 = 監視;
     }
 
     @GetMapping("/imports")
@@ -62,9 +66,9 @@ public class 取込画面 {
             次の画面.addAttribute("customer", 入力.customer());
             return new ModelAndView("redirect:/imports");
         } catch (登録済み 違反) {
-            return 断る(画面を作る(入力.customer(), 入力.requestId()), 違反, HttpStatus.CONFLICT);
+            return 取込を断る(入力, 違反, HttpStatus.CONFLICT);
         } catch (業務ルール違反 違反) {
-            return 断る(画面を作る(入力.customer(), 入力.requestId()), 違反, HttpStatus.UNPROCESSABLE_CONTENT);
+            return 取込を断る(入力, 違反, HttpStatus.UNPROCESSABLE_CONTENT);
         }
     }
 
@@ -88,6 +92,11 @@ public class 取込画面 {
         } catch (IOException 例外) {
             throw new UncheckedIOException(例外);
         }
+    }
+
+    private ModelAndView 取込を断る(取込の入力 入力, 業務ルール違反 違反, HttpStatus 状態) {
+        監視.残す(監視の出来事.IMPORT_FAILURE);
+        return 断る(画面を作る(入力.customer(), 入力.requestId()), 違反, 状態);
     }
 
     private static ModelAndView 断る(ModelAndView 画面, 業務ルール違反 違反, HttpStatus 状態) {

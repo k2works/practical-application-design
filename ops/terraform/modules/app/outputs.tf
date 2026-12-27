@@ -27,6 +27,10 @@ output "certificate_arn" {
   value = aws_acm_certificate.this.arn
 }
 
+output "app_log_group_name" {
+  value = aws_cloudwatch_log_group.this["app"].name
+}
+
 output "task_families" {
   value = { for key, task in aws_ecs_task_definition.this : key => task.family }
 }

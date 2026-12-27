@@ -1,5 +1,7 @@
 package com.example.productionmanagement.identity.presentation;
 
+import com.example.productionmanagement.shared.監視の記録;
+import com.example.productionmanagement.shared.監視の出来事;
 import com.example.productionmanagement.identity.application.ログインの制限;
 import com.example.productionmanagement.identity.application.ログインの記録;
 import org.slf4j.Logger;
@@ -17,10 +19,12 @@ public class ログインの結果の受け付け {
 
     private final ログインの制限 制限;
     private final ログインの記録 記録;
+    private final 監視の記録 監視;
 
-    public ログインの結果の受け付け(ログインの制限 制限, ログインの記録 記録) {
+    public ログインの結果の受け付け(ログインの制限 制限, ログインの記録 記録, 監視の記録 監視) {
         this.制限 = 制限;
         this.記録 = 記録;
+        this.監視 = 監視;
     }
 
     @EventListener
@@ -34,16 +38,18 @@ public class ログインの結果の受け付け {
     void 失敗(AuthenticationFailureBadCredentialsEvent イベント) {
         String 入力 = イベント.getAuthentication().getName();
         String 理由 = 制限.失敗した(入力);
+        監視.残す(監視の出来事.LOGIN_FAILURE);
         渡す(() -> 記録.失敗した(入力, 理由));
     }
 
     /** 記録の失敗でログインを止めない（NFR-A-21）。失敗は、エラーのログで検知する。 */
     @SuppressWarnings("PMD.AvoidCatchingGenericException")
-    private static void 渡す(Runnable 記録する) {
+    private void 渡す(Runnable 記録する) {
         try {
             記録する.run();
         } catch (RuntimeException 例外) {
             LOG.error("監査ログの記録に失敗しました", 例外);
+            監視.残す(監視の出来事.AUDIT_FAILURE);
         }
     }
 }

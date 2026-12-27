@@ -11,7 +11,7 @@ sources:
   - id: operation
     resource: /design/operation.md
     title: "運用要件"
-generated: { by: claude-code/2.1.352, at: 2026-12-26T23:55:37Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-27T00:18:09Z }
 ---
 
 # Bolt 20 ステップ計画 - 本番環境の準備と構築
@@ -41,7 +41,7 @@ generated: { by: claude-code/2.1.352, at: 2026-12-26T23:55:37Z }
 ## 残ること
 
 - 20-2。ステージング（19-3-2）と自動配備（19-4）も未実施
-- アプリケーションの構造化ログと、そこから作る監視
+- アプリケーションの構造化ログと、そこから作る監視（[20-3](bolt_20-3_plan.md) で作成）
 - 時点復旧の遅れの監視、復旧の後の整合を確かめるタスク
 
 ## 結果

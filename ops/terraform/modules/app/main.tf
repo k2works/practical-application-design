@@ -26,9 +26,12 @@ locals {
       command = null
       cpu     = var.cpu
       memory  = var.memory
-      # ALB が HTTPS を受けるので、転送されたヘッダーを使う
-      environment = merge(local.url, local.app_user, { SERVER_FORWARD_HEADERS_STRATEGY = "native" })
-      secrets     = merge(local.app_key, { PRODMGMT_INITIAL_PASSWORD_ADMIN = local.secret_arn["initial_admin"] })
+      # ALB が HTTPS を受けるので、転送されたヘッダーを使う。ログは、監視で数えられるように JSON で出す
+      environment = merge(local.url, local.app_user, {
+        SERVER_FORWARD_HEADERS_STRATEGY   = "native"
+        LOGGING_STRUCTURED_FORMAT_CONSOLE = "logstash"
+      })
+      secrets = merge(local.app_key, { PRODMGMT_INITIAL_PASSWORD_ADMIN = local.secret_arn["initial_admin"] })
     }
     init = {
       command     = ["/app/migrate.sh", "init"]

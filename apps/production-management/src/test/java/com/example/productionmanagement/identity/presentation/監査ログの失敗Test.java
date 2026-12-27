@@ -45,6 +45,6 @@ class 監査ログの失敗Test {
         mvc.perform(formLogin().user("admin").password(ProductionDatabase.ADMIN_PASSWORD))
                 .andExpect(authenticated().withUsername("admin"));
 
-        assertThat(出力).contains("ERROR", "監査ログの記録に失敗しました");
+        assertThat(出力).contains("ERROR", "監査ログの記録に失敗しました", "event=AUDIT_FAILURE");
     }
 }

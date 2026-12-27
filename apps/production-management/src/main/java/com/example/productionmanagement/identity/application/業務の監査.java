@@ -1,5 +1,7 @@
 package com.example.productionmanagement.identity.application;
 
+import com.example.productionmanagement.shared.監視の記録;
+import com.example.productionmanagement.shared.監視の出来事;
 import com.example.productionmanagement.identity.domain.ログインID;
 import com.example.productionmanagement.identity.domain.入力されたログインID;
 import com.example.productionmanagement.identity.domain.監査操作;
@@ -25,11 +27,13 @@ public class 業務の監査 implements 監査の記録 {
     private final 監査記録リポジトリ 保管庫;
     private final 操作者の提供 操作者;
     private final Clock 時計;
+    private final 監視の記録 監視;
 
-    public 業務の監査(監査記録リポジトリ 保管庫, 操作者の提供 操作者, Clock 時計) {
+    public 業務の監査(監査記録リポジトリ 保管庫, 操作者の提供 操作者, Clock 時計, 監視の記録 監視) {
         this.保管庫 = 保管庫;
         this.操作者 = 操作者;
         this.時計 = 時計;
+        this.監視 = 監視;
     }
 
     @Override
@@ -76,6 +80,7 @@ public class 業務の監査 implements 監査の記録 {
             保管庫.記録する(記録);
         } catch (RuntimeException 例外) {
             LOG.error("監査ログの記録に失敗しました: {}", 記録, 例外);
+            監視.残す(監視の出来事.AUDIT_FAILURE);
         }
     }
 }

@@ -60,6 +60,7 @@ module "monitoring" {
   load_balancer_arn_suffix   = module.app.load_balancer_arn_suffix
   target_group_arn_suffix    = module.app.target_group_arn_suffix
   certificate_arn            = module.app.certificate_arn
+  app_log_group_name         = module.app.app_log_group_name
   database_identifier        = module.database.identifier
   database_arn               = module.database.arn
   database_allocated_storage = local.allocated_storage

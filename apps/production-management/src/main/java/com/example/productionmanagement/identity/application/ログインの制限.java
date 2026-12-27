@@ -1,5 +1,7 @@
 package com.example.productionmanagement.identity.application;
 
+import com.example.productionmanagement.shared.監視の記録;
+import com.example.productionmanagement.shared.監視の出来事;
 import com.example.productionmanagement.identity.domain.ログインID;
 import com.example.productionmanagement.identity.domain.ログインの失敗;
 import com.example.productionmanagement.identity.domain.ロックの決まり;
@@ -18,11 +20,13 @@ public class ログインの制限 {
     private final 利用者リポジトリ 保管庫;
     private final ロックの決まり 決まり;
     private final Clock 時計;
+    private final 監視の記録 監視;
 
-    public ログインの制限(利用者リポジトリ 保管庫, ロックの決まり 決まり, Clock 時計) {
+    public ログインの制限(利用者リポジトリ 保管庫, ロックの決まり 決まり, Clock 時計, 監視の記録 監視) {
         this.保管庫 = 保管庫;
         this.決まり = 決まり;
         this.時計 = 時計;
+        this.監視 = 監視;
     }
 
     @Transactional(readOnly = true)
@@ -53,6 +57,10 @@ public class ログインの制限 {
         }
         ログインの失敗 失敗 = 利用者.失敗().続ける(決まり, 今);
         保管庫.失敗を残す(利用者.ログインID(), 失敗);
-        return 失敗.ロック中(決まり, 今) ? "%s。%d 回続いたのでロック".formatted(理由, 失敗.回数()) : 理由;
+        if (!失敗.ロック中(決まり, 今)) {
+            return 理由;
+        }
+        監視.残す(監視の出来事.ACCOUNT_LOCKED);
+        return "%s。%d 回続いたのでロック".formatted(理由, 失敗.回数());
     }
 }

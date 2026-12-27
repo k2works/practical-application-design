@@ -10,6 +10,9 @@ import com.example.productionmanagement.database.ProductionDatabase;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -26,6 +29,7 @@ import org.springframework.test.web.servlet.ResultActions;
 @SpringBootTest
 @AutoConfigureMockMvc
 @WithMockUser(username = "sales", roles = "営業")
+@ExtendWith(OutputCaptureExtension.class)
 class 発注ファイル取込Test {
 
     private final String 目印 = UUID.randomUUID().toString().substring(0, 8);
@@ -87,7 +91,7 @@ class 発注ファイル取込Test {
     }
 
     @Test
-    void 誤りが1行でもあれば_理由を示して_何も登録しない() throws Exception {
+    void 誤りが1行でもあれば_理由を示して_何も登録しない(CapturedOutput 出力) throws Exception {
         String 内容 = """
                 H1,0,2026-01-05
                 ZZ,1,2026-01-05
@@ -99,6 +103,7 @@ class 発注ファイル取込Test {
         assertThat(本文(確かめる(内容))).contains("誤りが 5 行あります", "数量は、1〜999,999", "製品の対応がないか",
                 "発注日を入力してください", "同じ製品コードの行があります", "今日までの日付").doesNotContain("取込を確定する");
         確定する(内容, UUID.randomUUID().toString(), false).andExpect(status().isUnprocessableContent());
+        assertThat(出力).contains("event=IMPORT_FAILURE");
         assertThat(件数()).isZero();
     }
 

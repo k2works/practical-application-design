@@ -1,9 +1,11 @@
 package com.example.productionmanagement.identity.presentation;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.unauthenticated;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 
@@ -109,6 +111,34 @@ class ログインTest {
         失敗する(目印 + "\u0000" + "あ".repeat(100), PASSWORD);
 
         assertThat(最後の監査ログ(目印 + "?" + "あ".repeat(13))).containsEntry("備考", "利用者がいない");
+    }
+
+    @Test
+    void 失敗とロックは監視の出来事として残り_入力したIDは出さない(CapturedOutput 出力) throws Exception {
+        登録する("login-watched", "有効", encoder.encode(PASSWORD));
+
+        for (int 回 = 0; 回 < 5; 回++) {
+            失敗する("login-watched", "wrong-password");
+        }
+
+        assertThat(出力).contains("event=LOGIN_FAILURE", "event=ACCOUNT_LOCKED");
+        assertThat(出力.getOut().lines().filter(行 -> 行.contains("event="))).noneMatch(行 -> 行.contains("login-watched"));
+    }
+
+    @Test
+    void 要求ごとに番号を付けて結果を残し_クエリは出さない(CapturedOutput 出力) throws Exception {
+        String 番号 = mvc.perform(get("/login").param("secret", "hidden-value"))
+                .andReturn().getResponse().getHeader("X-Request-Id");
+
+        assertThat(番号).isNotBlank();
+        assertThat(出力).contains("要求を処理しました").doesNotContain("hidden-value");
+    }
+
+    @Test
+    void 権限のない要求は監視の出来事として残る(CapturedOutput 出力) throws Exception {
+        mvc.perform(get("/users").with(user("watched"))).andExpect(status().isForbidden());
+
+        assertThat(出力).contains("event=ACCESS_DENIED");
     }
 
     private void 失敗する(String loginId, String password) throws Exception {

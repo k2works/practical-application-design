@@ -34,6 +34,7 @@ variables {
   load_balancer_arn_suffix   = "app/test/0000000000000000"
   target_group_arn_suffix    = "targetgroup/test/0000000000000000"
   certificate_arn            = "arn:aws:acm:ap-northeast-1:123456789012:certificate/test"
+  app_log_group_name         = "/test/app"
   database_identifier        = "test"
   database_arn               = "arn:aws:rds:ap-northeast-1:123456789012:db:test"
   database_allocated_storage = 50
@@ -66,5 +67,13 @@ run "重大と警告を分けて知らせる" {
   assert {
     condition     = one(one(aws_backup_plan.monthly.rule).lifecycle).delete_after == 365
     error_message = "月次のバックアップは 12 か月残します"
+  }
+  assert {
+    condition     = aws_cloudwatch_log_metric_filter.this["AUDIT_FAILURE"].pattern == "{ $.event = \"AUDIT_FAILURE\" }"
+    error_message = "監査の記録の失敗を、ログから数えます"
+  }
+  assert {
+    condition     = length(aws_cloudwatch_log_metric_filter.this) == 5 && length(aws_cloudwatch_metric_alarm.log) == 6
+    error_message = "5 種類の出来事を数え、6 つの条件で知らせます"
   }
 }

@@ -25,6 +25,11 @@ variable "certificate_arn" {
   type = string
 }
 
+variable "app_log_group_name" {
+  description = "アプリケーションの構造化ログの保存先"
+  type        = string
+}
+
 variable "database_identifier" {
   type = string
 }
