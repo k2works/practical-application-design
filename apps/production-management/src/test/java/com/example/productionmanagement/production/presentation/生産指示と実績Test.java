@@ -453,6 +453,7 @@ class 生産指示と実績Test {
 
         assertThat(画面(指示の画面 + 初日)).contains("一部完了（残り 10 個）");
         assertThat(画面(実績の画面(2))).contains("<dd>90 個</dd>");
+        assertThat(画面(指示の画面 + 初日.plusDays(1))).contains("90（ロット 100）", "一部完了（90 個）");
 
         var 生産管理課 = user("planner").roles("生産管理課");
         assertThat(mvc.perform(get("/production-plans/" + 初日).with(生産管理課)).andReturn().getResponse()
