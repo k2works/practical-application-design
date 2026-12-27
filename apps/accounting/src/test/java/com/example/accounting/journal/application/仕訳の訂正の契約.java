@@ -1,0 +1,172 @@
+package com.example.accounting.journal.application;
+
+import static com.example.accounting.testsupport.仕訳の例.内訳;
+import static com.example.accounting.testsupport.仕訳の例.内訳付き;
+import static com.example.accounting.testsupport.仕訳の例.内訳のマスタを用意する;
+import static com.example.accounting.testsupport.仕訳の例.税込の売上;
+import static com.example.accounting.testsupport.仕訳の例.仕訳;
+import static com.example.accounting.testsupport.仕訳の例.行;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import com.example.accounting.journal.domain.仕訳ID;
+import com.example.accounting.journal.domain.仕訳の内容;
+import com.example.accounting.journal.domain.仕訳訂正;
+import com.example.accounting.journal.domain.保存要求ID;
+import com.example.accounting.journal.domain.確定要求ID;
+import com.example.accounting.journal.domain.訂正の日付;
+import com.example.accounting.journal.domain.訂正理由;
+import com.example.accounting.journal.domain.訂正要求ID;
+import com.example.accounting.master.domain.貸借区分;
+import com.example.accounting.shared.操作者;
+import com.example.accounting.shared.業務ルール違反;
+import com.example.accounting.testsupport.監査の読み取り;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.Test;
+import org.springframework.jdbc.core.JdbcTemplate;
+
+/** 確定した仕訳の打ち消しが、H2 と PostgreSQL で同じに動く（US-11）。 */
+interface 仕訳の訂正の契約 {
+
+    操作者 経理 = new 操作者("keiri");
+
+    下書きの保存 保存();
+
+    仕訳の確定 確定();
+
+    仕訳の訂正 訂正();
+
+    JdbcTemplate jdbcTemplate();
+
+    @Test
+    default void 打ち消すと_貸借を逆にした赤伝が確定し_元は変わらない() {
+        内訳のマスタを用意する(jdbcTemplate());
+        仕訳ID 元 = 確定した仕訳を作る(仕訳("2027-05-10",
+                内訳付き(行(1, 貸借区分.借方, "11410", 300, "99"), 内訳("C-001", "")),
+                内訳付き(行(2, 貸借区分.貸方, "41110", 300, "10"), 内訳("", "P-001"))));
+        List<String> 元の内容 = 明細(元);
+
+        仕訳訂正 結果 = 訂正().打ち消す(指示(元, "2027-06-01", 新しい訂正要求()), 経理);
+
+        assertThat(明細(元)).isEqualTo(元の内容);
+        assertThat(明細(結果.赤伝())).containsExactly("1/貸方/11410/300/99/C-001/", "2/借方/41110/300/10//P-001");
+        assertThat(jdbcTemplate().queryForObject("""
+                SELECT CONCAT_WS('/', "仕訳番号", "起票日", "仕訳区分", "仕訳状態", "赤伝フラグ", "決算仕訳フラグ")
+                FROM "仕訳" WHERE "ID" = ?""", String.class, 結果.赤伝().値()))
+                .isEqualTo("J-2027-000002/2027-06-01/訂正/確定/1/0");
+        assertThat(jdbcTemplate().queryForObject("""
+                SELECT CONCAT_WS('/', "元仕訳ID", "赤伝仕訳ID", "訂正理由") FROM "仕訳訂正データ\"""", String.class))
+                .isEqualTo(元.値() + "/" + 結果.赤伝().値() + "/金額の誤り");
+        assertThat(監査の読み取り.すべて(jdbcTemplate()))
+                .contains("keiri/訂正/成功/仕訳/J-2027-000001", "keiri/確定/成功/仕訳/J-2027-000002");
+        assertThat(残高の差引()).containsOnly("0");
+    }
+
+    @Test
+    default void 訂正は1回だけで_赤伝と下書きは訂正できない() {
+        仕訳ID 元 = 確定した仕訳を作る(税込の売上("2027-05-10", 1_000));
+        仕訳ID 下書き = 下書き(税込の売上("2027-05-10", 1_000));
+        仕訳ID 赤伝 = 訂正().打ち消す(指示(元, "2027-06-01", 新しい訂正要求()), 経理).赤伝();
+
+        断る(元, "この仕訳は訂正済みです。");
+        断る(赤伝, "赤伝は訂正できません。");
+        断る(下書き, "下書きは訂正せず、直してください。");
+        assertThat(訂正の件数()).isOne();
+    }
+
+    @Test
+    default void 同じ要求の再送は_記録した結果を返し_ほかの仕訳には使えない() {
+        仕訳ID 元 = 確定した仕訳を作る(税込の売上("2027-05-10", 1_000));
+        仕訳ID ほか = 確定した仕訳を作る(税込の売上("2027-05-11", 2_000));
+        訂正要求ID 要求 = 新しい訂正要求();
+        仕訳の訂正 訂正器 = 訂正();
+        訂正の指示 同じ指示 = 指示(元, "2027-06-01", 要求);
+        訂正の指示 ほかの指示 = 指示(ほか, "2027-06-01", 要求);
+
+        仕訳訂正 最初 = 訂正器.打ち消す(同じ指示, 経理);
+
+        assertThat(訂正器.打ち消す(同じ指示, 経理).赤伝()).isEqualTo(最初.赤伝());
+        assertThatThrownBy(() -> 訂正器.打ち消す(ほかの指示, 経理))
+                .isInstanceOf(業務ルール違反.class).hasMessage("同じ訂正要求で、ほかの仕訳を訂正しています。");
+        assertThat(訂正の件数()).isOne();
+    }
+
+    @Test
+    default void 同時に訂正しても_赤伝は1件だけ() throws InterruptedException {
+        仕訳ID 元 = 確定した仕訳を作る(税込の売上("2027-05-10", 1_000));
+
+        try (ExecutorService 実行 = Executors.newFixedThreadPool(4)) {
+            List<Callable<仕訳訂正>> 要求 = Stream.generate(() -> (Callable<仕訳訂正>) () ->
+                    訂正().打ち消す(指示(元, "2027-06-01", 新しい訂正要求()), 経理)).limit(4).toList();
+            assertThat(実行.invokeAll(要求)).filteredOn(一つ -> 一つ.state() == Future.State.SUCCESS).hasSize(1);
+        }
+
+        assertThat(訂正の件数()).isOne();
+        assertThat(残高の差引()).containsOnly("0");
+    }
+
+    @Test
+    default void 記帳できない日付では_何も残さない() {
+        仕訳ID 元 = 確定した仕訳を作る(税込の売上("2027-05-10", 1_000));
+        jdbcTemplate().update("UPDATE \"会計期間マスタ\" SET \"会計期間状態\" = '締め済' WHERE \"決算期\" = 2027 AND \"月度\" = 1");
+
+        断る(元, "2027-04-01", "締め済");
+
+        assertThat(訂正の件数()).isZero();
+        assertThat(jdbcTemplate().queryForObject("SELECT COUNT(*) FROM \"仕訳\"", Integer.class)).isOne();
+    }
+
+    default void 断る(仕訳ID 元, String 理由) {
+        断る(元, "2027-06-01", 理由);
+    }
+
+    default void 断る(仕訳ID 元, String 日付, String 理由) {
+        仕訳の訂正 訂正器 = 訂正();
+        訂正の指示 指示 = 指示(元, 日付, 新しい訂正要求());
+        assertThatThrownBy(() -> 訂正器.打ち消す(指示, 経理))
+                .isInstanceOf(業務ルール違反.class).hasMessageContaining(理由);
+    }
+
+    private List<String> 明細(仕訳ID 番号) {
+        return jdbcTemplate().queryForList("""
+                SELECT CONCAT("仕訳行番号", '/', "仕訳行貸借区分", '/', "勘定科目コード", '/', "仕訳金額", '/', "課税取引コード",
+                    '/', COALESCE("取引先コード", ''), '/', COALESCE("製品コード", ''))
+                FROM "仕訳貸借明細" WHERE "仕訳ID" = ? ORDER BY "仕訳行番号\"""", String.class, 番号.値());
+    }
+
+    /** 打ち消した仕訳と赤伝だけなら、どの科目も差し引きはゼロになる。 */
+    private List<String> 残高の差引() {
+        return jdbcTemplate().queryForList("""
+                SELECT CAST(SUM("借方金額" - "貸方金額") AS VARCHAR(20)) FROM "月次勘定科目残高"
+                GROUP BY "勘定科目コード", "取引先コード", "製品コード\"""", String.class);
+    }
+
+    private int 訂正の件数() {
+        return jdbcTemplate().queryForList("SELECT \"ID\" FROM \"仕訳訂正データ\"", Integer.class).size();
+    }
+
+    default 仕訳ID 下書き(仕訳の内容 内容) {
+        return 保存().保存する(new 保存要求ID(UUID.randomUUID().toString()), 内容, 経理).下書き().番号();
+    }
+
+    default 仕訳ID 確定した仕訳を作る(仕訳の内容 内容) {
+        仕訳ID 番号 = 下書き(内容);
+        確定().確定する(番号, 1, new 確定要求ID(UUID.randomUUID().toString()), 経理);
+        return 番号;
+    }
+
+    default 訂正の指示 指示(仕訳ID 元, String 日付, 訂正要求ID 要求) {
+        return new 訂正の指示(元, new 訂正の日付(LocalDate.parse(日付)), new 訂正理由("金額の誤り"), 要求);
+    }
+
+    default 訂正要求ID 新しい訂正要求() {
+        return new 訂正要求ID(UUID.randomUUID().toString());
+    }
+}

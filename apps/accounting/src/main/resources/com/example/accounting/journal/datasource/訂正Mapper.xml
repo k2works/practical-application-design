@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.accounting.journal.datasource.訂正Mapper">
+
+  <sql id="訂正の列">
+    SELECT c."元仕訳ID" AS "originalId", c."赤伝仕訳ID" AS "redId", c."黒伝仕訳ID" AS "blackId",
+           c."訂正理由" AS "reason", u."ログインID" AS "correctedBy", c."訂正日時" AS "correctedAt",
+           c."訂正要求ID" AS "requestId"
+    FROM "仕訳訂正データ" c
+    JOIN "利用者マスタ" u ON u."利用者ID" = c."訂正者ID"
+  </sql>
+
+  <select id="要求で探す" resultType="com.example.accounting.journal.datasource.訂正の行">
+    <include refid="訂正の列"/>
+    WHERE c."訂正要求ID" = #{requestId}
+  </select>
+
+  <select id="元で探す" resultType="com.example.accounting.journal.datasource.訂正の行">
+    <include refid="訂正の列"/>
+    WHERE c."元仕訳ID" = #{id}
+  </select>
+
+  <select id="赤伝の件数" resultType="int">
+    SELECT COUNT(*) FROM "仕訳" WHERE "ID" = #{id} AND "赤伝フラグ" = 1
+  </select>
+
+  <insert id="赤伝を足す">
+    INSERT INTO "仕訳" (
+      "起票日", "入力日", "決算期", "月度", "仕訳区分", "仕訳状態", "摘要", "赤伝フラグ", "決算仕訳フラグ",
+      "保存要求ID", "入力者ID", "作成者", "更新者")
+    SELECT #{row.entryDate}, #{row.inputDate}, #{row.year}, #{row.month},
+           CAST('訂正' AS "仕訳区分"), CAST('下書き' AS "仕訳状態"), o."摘要", 1, o."決算仕訳フラグ",
+           #{row.requestId}, u."利用者ID", #{row.operator}, #{row.operator}
+    FROM "仕訳" o
+    CROSS JOIN "利用者マスタ" u
+    WHERE o."ID" = #{original} AND u."ログインID" = #{row.operator}
+  </insert>
+
+  <select id="保存要求の仕訳ID" resultType="int">
+    SELECT "ID" FROM "仕訳" WHERE "保存要求ID" = #{requestId}
+  </select>
+
+  <insert id="明細を写す">
+    INSERT INTO "仕訳明細" ("仕訳ID", "仕訳行番号", "行摘要", "作成者", "更新者")
+    SELECT #{id}, "仕訳行番号", "行摘要", #{operator}, #{operator}
+    FROM "仕訳明細"
+    WHERE "仕訳ID" = #{original}
+  </insert>
+
+  <insert id="貸借を逆にして写す">
+    INSERT INTO "仕訳貸借明細" (
+      "仕訳ID", "仕訳行番号", "仕訳行貸借区分", "勘定科目コード", "仕訳金額",
+      "課税取引コード", "消費税率", "控除割合", "取引先コード", "製品コード", "作成者", "更新者")
+    SELECT #{id}, "仕訳行番号",
+           CAST(CASE "仕訳行貸借区分" WHEN '借方' THEN '貸方' ELSE '借方' END AS "仕訳行貸借区分"),
+           "勘定科目コード", "仕訳金額", "課税取引コード", "消費税率", "控除割合", "取引先コード", "製品コード",
+           #{operator}, #{operator}
+    FROM "仕訳貸借明細"
+    WHERE "仕訳ID" = #{original}
+  </insert>
+
+  <insert id="残す">
+    INSERT INTO "仕訳訂正データ" (
+      "元仕訳ID", "赤伝仕訳ID", "黒伝仕訳ID", "訂正理由", "訂正者ID", "訂正日時", "訂正要求ID")
+    SELECT #{originalId}, #{redId}, CAST(#{blackId,jdbcType=INTEGER} AS INTEGER), #{reason}, u."利用者ID",
+           #{correctedAt}, #{requestId}
+    FROM "利用者マスタ" u
+    WHERE u."ログインID" = #{correctedBy}
+  </insert>
+
+</mapper>
