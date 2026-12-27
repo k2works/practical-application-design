@@ -91,6 +91,13 @@ class 総勘定元帳画面Test {
                 .contains("href=\"/ledger?account=11410&amp;from=2027-04-01&amp;to=2027-04-30\"");
     }
 
+    /** 印刷した紙には選ぶ欄が出ないので、科目と期間を文で出す。 */
+    @Test
+    void 印刷する紙に_科目と期間が出る() throws Exception {
+        assertThat(画面(四月の売掛金, "keiri"))
+                .contains("勘定科目 11410 売掛金　期間 2027-04-01 ～ 2027-04-30", "印刷（PDF で保存）", "@media print");
+    }
+
     private String 画面(String 住所, String 利用者) throws Exception {
         return 画面の呼び出し.用意する(context).perform(get(住所).with(user(利用者)))
                 .andReturn().getResponse().getContentAsString();

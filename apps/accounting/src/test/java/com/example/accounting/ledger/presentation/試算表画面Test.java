@@ -77,6 +77,7 @@ class 試算表画面Test {
                 .andExpect(content().string(allOf(
                         containsString("売掛金"), containsString("110,000"), containsString("一致しています"),
                         containsString("下書きの仕訳が 1 件残っています。"),
+                        containsString("期間 2027-04-01 ～ 2027-04-30"), containsString("印刷（PDF で保存）"),
                         containsString("<option value=\"2027-04-30\" selected=\"selected\">2027 年 4 月</option>"))));
     }
 
