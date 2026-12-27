@@ -10,6 +10,8 @@ import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
 import com.microsoft.playwright.options.AriaRole;
 import java.nio.file.Path;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
@@ -29,7 +31,7 @@ import org.springframework.test.context.DynamicPropertySource;
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
 class ロットの作成E2eTest {
 
-    private static final String 納期 = "2027-02-26";
+    private static final String 納期 = LocalDate.now(ZoneId.of("Asia/Tokyo")).plusWeeks(8).toString();
 
     @LocalServerPort
     private int port;

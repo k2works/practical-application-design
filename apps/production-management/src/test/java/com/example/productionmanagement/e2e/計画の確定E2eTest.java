@@ -52,7 +52,7 @@ class 計画の確定E2eTest {
 
     @Test
     void 予定を決めて_週の計画を確定する() {
-        受注の用意.製品と受注(jdbcTemplate, 目印, "ブラケット F", "2027-02-26");
+        受注の用意.製品と受注(jdbcTemplate, 目印, "ブラケット F", 月曜.plusWeeks(8).plusDays(4).toString());
         設備の用意.工程ごとの設備(jdbcTemplate, 目印);
         List<String> 画面の誤り = new ArrayList<>();
         try (Playwright playwright = Playwright.create();
