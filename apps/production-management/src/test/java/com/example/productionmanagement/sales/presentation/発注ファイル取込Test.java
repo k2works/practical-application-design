@@ -177,7 +177,7 @@ class 発注ファイル取込Test {
     @Test
     void 取り消した行は_取込済みに数えず_取り込み直せる() throws Exception {
         確定する("H1,100,2026-01-05", UUID.randomUUID().toString(), false);
-        jdbcTemplate.update("UPDATE \"受注明細データ\" SET \"ステータス\" = '取消' WHERE \"取引先コード\" = ?", 目印);
+        jdbcTemplate.update("UPDATE \"受注明細データ\" SET \"ステータス\" = '取消', \"取消日時\" = now() WHERE \"取引先コード\" = ?", 目印);
 
         確定する("H1,80,2026-01-05", UUID.randomUUID().toString(), true).andExpect(status().is3xxRedirection());
         assertThat(件数()).isEqualTo(2);
