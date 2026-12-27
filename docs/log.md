@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-27
+* **Creation**: [Bolt 23-1](/development/bolt_23-1_plan.md) で IT4 のデモ項目を受け入れシナリオ（`@wip`）にした（claude-code）
 * **Update**: [Bolt 22-4](/development/bolt_22-4_plan.md) の結果を記録し、[UI 設計](/design/ui_design.md)を更新（claude-code）
 * **Creation**: [Bolt 22-4 ステップ計画](/development/bolt_22-4_plan.md) を作成（claude-code）
 * **Creation**: [Bolt 22-2](/development/bolt_22-2_plan.md)・[Bolt 22-3](/development/bolt_22-3_plan.md) の計画と結果を記録し、[UI 設計](/design/ui_design.md)を更新（claude-code）
