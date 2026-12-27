@@ -64,7 +64,7 @@
     <p th:if="${products.isEmpty()}">まだ登録がありません。</p>
     <table th:unless="${products.isEmpty()}">
       <thead>
-        <tr><th>コード</th><th>名称</th><th>製品系列</th><th>既定の税区分</th><th>状態</th></tr>
+        <tr><th>コード</th><th>名称</th><th>製品系列</th><th>既定の税区分</th><th>状態</th><th th:if="${#sets.contains(can, '製品と取引先の保守')}">操作</th></tr>
       </thead>
       <tbody>
         <tr th:each="product : ${products}">
@@ -78,6 +78,9 @@
           <td th:text="${product.line()}"></td>
           <td th:text="${product.tax()}"></td>
           <td th:text="${product.active()} ? '使う' : '無効'"></td>
+          <td th:if="${#sets.contains(can, '製品と取引先の保守')}">
+            <a th:unless="${product.active()}" th:href="@{/products/{code}/activate(code=${product.code()})}">有効に戻す</a>
+          </td>
         </tr>
       </tbody>
     </table>

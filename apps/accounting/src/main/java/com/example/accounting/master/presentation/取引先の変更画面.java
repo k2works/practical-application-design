@@ -34,6 +34,8 @@ public class 取引先の変更画面 {
     private static final String 一覧へ = "redirect:/partners";
     private static final String 誤りの属性 = "error";
 
+    private static final String 知らせの属性 = "message";
+    private static final String 利用者の属性 = "loginId";
     private final 取引先の変更 変更;
 
     public 取引先の変更画面(取引先の変更 変更) {
@@ -65,7 +67,7 @@ public class 取引先の変更画面 {
             return やり直し(画面(変更.読む(番号).相手(), 入力, e.getMessage(), principal),
                     HttpStatus.UNPROCESSABLE_CONTENT);
         }
-        redirect.addFlashAttribute("message", "%s を更新しました。".formatted(code));
+        redirect.addFlashAttribute(知らせの属性, "%s を更新しました。".formatted(code));
         return new ModelAndView(一覧へ);
     }
 
@@ -77,7 +79,7 @@ public class 取引先の変更画面 {
         // 無効のものは、確かめる画面を出さずに、理由を示して断る。
         対象.変えられることを確かめる();
         return new ModelAndView("master/partner-deactivate")
-                .addObject("loginId", principal.getName())
+                .addObject(利用者の属性, principal.getName())
                 .addObject("code", 対象.コード().値())
                 .addObject("name", 対象.名称().値())
                 .addObject("version", version);
@@ -89,7 +91,29 @@ public class 取引先の変更画面 {
             @PathVariable("code") String code, @RequestParam("version") int version, Principal principal,
             RedirectAttributes redirect) {
         変更.無効にする(new 取引先コード(code), version, new 操作者(principal.getName()));
-        redirect.addFlashAttribute("message", "%s を無効にしました。".formatted(code));
+        redirect.addFlashAttribute(知らせの属性, "%s を無効にしました。".formatted(code));
+        return 一覧へ;
+    }
+
+    @必要な操作(操作.製品と取引先の保守)
+    @GetMapping("/partners/{code}/activate")
+    ModelAndView 有効に戻す前に確かめる(@PathVariable("code") String code, Principal principal) {
+        版のある取引先 今 = 変更.読む(new 取引先コード(code));
+        今.相手().無効であることを確かめる();
+        return new ModelAndView("master/partner-activate")
+                .addObject(利用者の属性, principal.getName())
+                .addObject("code", 今.相手().コード().値())
+                .addObject("name", 今.相手().名称().値())
+                .addObject("version", 今.版());
+    }
+
+    @必要な操作(操作.製品と取引先の保守)
+    @PostMapping("/partners/{code}/activate")
+    String 有効に戻す(
+            @PathVariable("code") String code, @RequestParam("version") int version, Principal principal,
+            RedirectAttributes redirect) {
+        変更.有効に戻す(new 取引先コード(code), version, new 操作者(principal.getName()));
+        redirect.addFlashAttribute(知らせの属性, "%s を有効に戻しました。".formatted(code));
         return 一覧へ;
     }
 
@@ -114,7 +138,7 @@ public class 取引先の変更画面 {
 
     private ModelAndView 画面(取引先 対象, 取引先の変更の入力 入力, String 理由, Principal principal) {
         return new ModelAndView("master/partner")
-                .addObject("loginId", principal.getName())
+                .addObject(利用者の属性, principal.getName())
                 .addObject("code", 対象.コード().値())
                 .addObject("kinds", 取引先区分.values())
                 .addObject("form", 入力)

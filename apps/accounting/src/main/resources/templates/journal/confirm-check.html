@@ -9,21 +9,29 @@
   <main>
     <h1>まとめて確定の確認</h1>
     <p th:text="${#lists.size(targets)} + ' 件の下書きを確定します。'"></p>
+    <p th:if="${unbalanced > 0}" th:text="'このうち ' + ${unbalanced} + ' 件は差額があり、確定できずに下書きに残ります。'"></p>
+    <p th:if="${gone > 0}" class="error" th:text="'選んだうち ' + ${gone} + ' 件は、すでに確定または削除されています。'"></p>
     <p>確定した仕訳は、変更も削除もできません。</p>
-    <table>
-      <thead><tr><th>起票日</th><th>摘要</th><th class="number">借方合計</th><th>状態</th></tr></thead>
-      <tbody>
-        <tr th:each="row : ${targets}">
-          <td th:text="${row.entryDate()}"></td>
-          <td th:text="${row.description()}"></td>
-          <td class="number" th:text="${row.amount()}"></td>
-          <td th:text="${row.status()}"></td>
-        </tr>
-      </tbody>
-    </table>
+    <section th:each="target : ${targets}">
+      <h2 th:text="${target.row().entryDate()} + ' ' + ${target.row().description()}"></h2>
+      <p th:text="'借方合計 ' + ${target.row().amount()} + '（' + ${target.row().status()} + '）'"></p>
+      <table>
+        <thead><tr><th>貸借</th><th>勘定科目</th><th class="number">金額</th><th>税区分</th><th>取引先</th><th>製品</th></tr></thead>
+        <tbody>
+          <tr th:each="line : ${target.lines()}">
+            <td th:text="${line.side()}"></td>
+            <td th:text="${line.account()}"></td>
+            <td class="number" th:text="${line.amount()}"></td>
+            <td th:text="${line.tax()}"></td>
+            <td th:text="${line.partner()}"></td>
+            <td th:text="${line.product()}"></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
     <form th:action="@{/journals/confirm}" method="post">
-      <th:block th:each="row, state : ${targets}">
-        <input type="hidden" name="id" th:value="${row.id()}">
+      <th:block th:each="target, state : ${targets}">
+        <input type="hidden" name="id" th:value="${target.row().id()}">
         <input type="hidden" name="requestId" th:value="${requestIds[state.index]}">
       </th:block>
       <button type="submit" th:unless="${targets.isEmpty()}">確定を実行する</button>

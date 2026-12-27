@@ -33,10 +33,12 @@ public class 仕訳一覧画面 {
 
     private final 仕訳一覧の照会 照会;
     private final 一括の確定 確定;
+    private final 確認の内容の組み立て 確認;
 
-    public 仕訳一覧画面(仕訳一覧の照会 照会, 一括の確定 確定) {
+    仕訳一覧画面(仕訳一覧の照会 照会, 一括の確定 確定, 確認の内容の組み立て 確認) {
         this.照会 = 照会;
         this.確定 = 確定;
+        this.確認 = 確認;
     }
 
     @必要な操作(操作.仕訳の記帳)
@@ -60,7 +62,9 @@ public class 仕訳一覧画面 {
             return 表示する(new 一覧の絞り込み("", ""), principal, model);
         }
         List<一覧の行の表示> 対象 = 行(下書きのすべて()).stream().filter(行 -> ids.contains(行.id())).toList();
-        model.addAttribute("targets", 対象);
+        model.addAttribute("targets", 確認.組み立てる(対象));
+        model.addAttribute("unbalanced", 対象.stream().filter(一覧の行の表示::unbalanced).count());
+        model.addAttribute("gone", ids.size() - 対象.size());
         model.addAttribute("requestIds", 対象.stream().map(行 -> UUID.randomUUID().toString()).toList());
         model.addAttribute(利用者の欄, principal.getName());
         return "journal/confirm-check";

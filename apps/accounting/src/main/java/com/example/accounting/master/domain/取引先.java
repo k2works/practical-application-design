@@ -27,6 +27,17 @@ public record 取引先(@Identity 取引先コード コード, マスタ名 名
         return new 取引先(コード, 名称, 区分, 番号, false);
     }
 
+    public 取引先 有効に戻す() {
+        無効であることを確かめる();
+        return new 取引先(コード, 名称, 区分, 番号, true);
+    }
+
+    public void 無効であることを確かめる() {
+        if (有効) {
+            throw new 業務ルール違反("無効な取引先ではありません。");
+        }
+    }
+
     public void 変えられることを確かめる() {
         if (!有効) {
             throw new 業務ルール違反("無効にした取引先は変えられません。");

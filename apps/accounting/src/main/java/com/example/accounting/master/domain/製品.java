@@ -28,6 +28,17 @@ public record 製品(@Identity 製品コード コード, マスタ名 名称, �
         return new 製品(コード, 名称, 系列, 既定の税区分, false);
     }
 
+    public 製品 有効に戻す() {
+        無効であることを確かめる();
+        return new 製品(コード, 名称, 系列, 既定の税区分, true);
+    }
+
+    public void 無効であることを確かめる() {
+        if (有効) {
+            throw new 業務ルール違反("無効な製品ではありません。");
+        }
+    }
+
     public void 変えられることを確かめる() {
         if (!有効) {
             throw new 業務ルール違反("無効にした製品は変えられません。");

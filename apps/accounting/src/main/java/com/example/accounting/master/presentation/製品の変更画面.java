@@ -36,6 +36,8 @@ public class 製品の変更画面 {
     private static final String 一覧へ = "redirect:/products";
     private static final String 誤りの属性 = "error";
 
+    private static final String 知らせの属性 = "message";
+    private static final String 利用者の属性 = "loginId";
     private final 製品の変更 変更;
     private final 製品の登録 登録;
 
@@ -70,7 +72,7 @@ public class 製品の変更画面 {
             return やり直し(画面(変更.読む(番号).製品(), 入力, e.getMessage(), principal),
                     HttpStatus.UNPROCESSABLE_CONTENT);
         }
-        redirect.addFlashAttribute("message", "%s を更新しました。".formatted(code));
+        redirect.addFlashAttribute(知らせの属性, "%s を更新しました。".formatted(code));
         return new ModelAndView(一覧へ);
     }
 
@@ -82,7 +84,7 @@ public class 製品の変更画面 {
         // 無効のものは、確かめる画面を出さずに、理由を示して断る。
         対象.変えられることを確かめる();
         return new ModelAndView("master/product-deactivate")
-                .addObject("loginId", principal.getName())
+                .addObject(利用者の属性, principal.getName())
                 .addObject("code", 対象.コード().値())
                 .addObject("name", 対象.名称().値())
                 .addObject("version", version);
@@ -94,7 +96,29 @@ public class 製品の変更画面 {
             @PathVariable("code") String code, @RequestParam("version") int version, Principal principal,
             RedirectAttributes redirect) {
         変更.無効にする(new 製品コード(code), version, new 操作者(principal.getName()));
-        redirect.addFlashAttribute("message", "%s を無効にしました。".formatted(code));
+        redirect.addFlashAttribute(知らせの属性, "%s を無効にしました。".formatted(code));
+        return 一覧へ;
+    }
+
+    @必要な操作(操作.製品と取引先の保守)
+    @GetMapping("/products/{code}/activate")
+    ModelAndView 有効に戻す前に確かめる(@PathVariable("code") String code, Principal principal) {
+        版のある製品 今 = 変更.読む(new 製品コード(code));
+        今.製品().無効であることを確かめる();
+        return new ModelAndView("master/product-activate")
+                .addObject(利用者の属性, principal.getName())
+                .addObject("code", 今.製品().コード().値())
+                .addObject("name", 今.製品().名称().値())
+                .addObject("version", 今.版());
+    }
+
+    @必要な操作(操作.製品と取引先の保守)
+    @PostMapping("/products/{code}/activate")
+    String 有効に戻す(
+            @PathVariable("code") String code, @RequestParam("version") int version, Principal principal,
+            RedirectAttributes redirect) {
+        変更.有効に戻す(new 製品コード(code), version, new 操作者(principal.getName()));
+        redirect.addFlashAttribute(知らせの属性, "%s を有効に戻しました。".formatted(code));
         return 一覧へ;
     }
 
@@ -121,7 +145,7 @@ public class 製品の変更画面 {
 
     private ModelAndView 画面(製品 対象, 製品の変更の入力 入力, String 理由, Principal principal) {
         return new ModelAndView("master/product")
-                .addObject("loginId", principal.getName())
+                .addObject(利用者の属性, principal.getName())
                 .addObject("code", 対象.コード().値())
                 .addObject("lines", 登録.製品系列の一覧を見る().値())
                 .addObject("taxes", 登録.税区分の一覧を見る().値())

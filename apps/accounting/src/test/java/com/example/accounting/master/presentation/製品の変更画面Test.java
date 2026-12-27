@@ -102,6 +102,23 @@ class 製品の変更画面Test {
                 .andExpect(flash().attribute("error", "無効にした製品は変えられません。"));
     }
 
+    @Test
+    void 無効にした製品は_確かめてから有効に戻せる() throws Exception {
+        mvc.perform(post(住所 + "/deactivate").with(user("keiri")).with(csrf())
+                .param("version", String.valueOf(版())));
+        開く("/products").andExpect(content().string(containsString("href=\"" + 住所 + "/activate\"")));
+        開く(住所 + "/activate").andExpect(content().string(containsString("有効に戻します。")));
+        int 無効の版 = 版();
+
+        mvc.perform(post(住所 + "/activate").with(user("keiri")).with(csrf())
+                        .param("version", String.valueOf(無効の版)))
+                .andExpect(redirectedUrl("/products"));
+
+        開く(住所).andExpect(content().string(containsString("name=\"version\"")));
+        mvc.perform(get(住所 + "/activate").with(user("keiri")))
+                .andExpect(flash().attribute("error", "無効な製品ではありません。"));
+    }
+
     private ResultActions 開く(String 先) throws Exception {
         return mvc.perform(get(先).with(user("keiri"))).andExpect(status().isOk());
     }

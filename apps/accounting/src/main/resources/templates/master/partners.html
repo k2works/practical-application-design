@@ -56,7 +56,7 @@
     <p th:if="${partners.isEmpty()}">まだ登録がありません。</p>
     <table th:unless="${partners.isEmpty()}">
       <thead>
-        <tr><th>コード</th><th>名称</th><th>区分</th><th>登録番号</th><th>状態</th></tr>
+        <tr><th>コード</th><th>名称</th><th>区分</th><th>登録番号</th><th>状態</th><th th:if="${#sets.contains(can, '製品と取引先の保守')}">操作</th></tr>
       </thead>
       <tbody>
         <tr th:each="partner : ${partners}">
@@ -70,6 +70,9 @@
           <td th:text="${partner.kind()}"></td>
           <td th:text="${partner.registration()}"></td>
           <td th:text="${partner.active()} ? '使う' : '無効'"></td>
+          <td th:if="${#sets.contains(can, '製品と取引先の保守')}">
+            <a th:unless="${partner.active()}" th:href="@{/partners/{code}/activate(code=${partner.code()})}">有効に戻す</a>
+          </td>
         </tr>
       </tbody>
     </table>
