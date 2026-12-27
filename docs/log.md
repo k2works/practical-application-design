@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-27
+* **Creation**: [Bolt 24-3](/development/bolt_24-3_plan.md)・[25-1](/development/bolt_25-1_plan.md)・[25-2](/development/bolt_25-2_plan.md) のステップ計画を作成し、承認を待つ（claude-code）
 * **Update**: [Bolt 24-1](/development/bolt_24-1_plan.md) の結果を記録（claude-code）
 * **Creation**: [Bolt 24-1 ステップ計画](/development/bolt_24-1_plan.md) を作成（claude-code）
 * **Creation**: [Bolt 27-1 ステップ計画](/development/bolt_27-1_plan.md)（CSV 出力と監査の記録）を作成し、承認を待つ（claude-code）
