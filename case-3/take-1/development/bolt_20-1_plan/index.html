@@ -2999,6 +2999,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        結果
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -6411,10 +6422,10 @@
 <p>版が違う更新と削除は、競合として断り、今の内容を示します。削除した下書きの再送は、見つからないことを示します。</p>
 <h2 id="_4">ステップ<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
 <ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 1. 修正、削除、競合、確定した仕訳の拒否、監査のテストを書き、失敗を確かめる</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 2. 移行、ドメイン、保存を作る（H2 と PostgreSQL）</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 3. API と画面を作る</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 4. 全テストと解析を通して記録する</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 1. 修正、削除、競合、確定した仕訳の拒否、監査のテストを書き、失敗を確かめる</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 2. 移行、ドメイン、保存を作る（H2 と PostgreSQL）</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 3. API と画面を作る</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 4. 全テストと解析を通して記録する</li>
 </ul>
 <h2 id="ai-2026-12-27">AI の仮定（2026-12-27 に承認）<a class="headerlink" href="#ai-2026-12-27" title="Permanent link">&para;</a></h2>
 <table>
@@ -6438,6 +6449,47 @@
 </tr>
 </tbody>
 </table>
+<h2 id="_5">結果<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">確認</th>
+<th style="text-align: left;">結果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">テストの失敗の確認</td>
+<td style="text-align: left;">実装の前にテストを書き、下書きの変更の型と入口がないために失敗することを確かめた</td>
+</tr>
+<tr>
+<td style="text-align: left;">修正と削除</td>
+<td style="text-align: left;">下書きだけを直せる。版が古ければ競合、確定した仕訳は確定済み、削除した下書きは見つからないと示す。同じ内容の送り直しは、版が古くても成功にする</td>
+</tr>
+<tr>
+<td style="text-align: left;">確定との競合</td>
+<td style="text-align: left;">確定、修正、削除は、仕訳の行を最初に押さえる。確定と修正を同時に送っても、残高と明細が一致する</td>
+</tr>
+<tr>
+<td style="text-align: left;">監査</td>
+<td style="text-align: left;">修正は前後の内容、削除は消した内容を変更ログに残す。監査操作に「削除」を足す移行を H2 と PostgreSQL に追加した</td>
+</tr>
+<tr>
+<td style="text-align: left;">画面</td>
+<td style="text-align: left;">保存の後に「この下書きを直す」「複製して入力」を出す。削除は確認を出してから実行する。複製は起票日を空にする</td>
+</tr>
+<tr>
+<td style="text-align: left;">全体</td>
+<td style="text-align: left;">単体・結合 616（除外 1）、PostgreSQL 167、E2E 34 が成功。静的解析と SonarQube は合格</td>
+</tr>
+</tbody>
+</table>
+<p>残っていること:</p>
+<ul>
+<li>下書きの一覧はまだないので、修正と削除は保存の直後の画面か URL から開きます。一覧は Bolt 20-3 で作ります。</li>
+<li>確定は版を確かめません。保存してから確定するまでの間にほかの人が直すと、直した後の内容が確定します。</li>
+<li>削除した下書きに、保存の送り直しが後から届くと、新しい下書きになります。</li>
+</ul>
 
 
 
