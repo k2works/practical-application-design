@@ -4,7 +4,7 @@ title: "Heroku デモ環境セットアップ手順書"
 description: "C 社 生産管理システムのデモ環境を Heroku に作り、配備し、確かめ、止める手順。"
 tags: [operation, heroku, demo]
 status: draft
-generated: { by: claude-code/2.1.352, at: 2026-12-27T01:41:11Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-27T02:57:05Z }
 ---
 
 # Heroku デモ環境セットアップ手順書
@@ -19,7 +19,7 @@ generated: { by: claude-code/2.1.352, at: 2026-12-27T01:41:11Z }
 | :--- | :--- |
 | アプリ名 | `c-production-management-demo` |
 | プロファイル | `demo` |
-| DB | 同じコンテナの PostgreSQL 18。再起動で初期状態に戻る |
+| DB | 同じコンテナの PostgreSQL 18。再起動で初期状態に戻る。Eco の dyno は 30 分アクセスがないと停止し、次に開いたときは初めのデータに戻る |
 | dyno | Eco（512 MB）、web 1 つ、region `us`、stack `container` |
 | 配備 | 手元の Gulp タスク `deploy:demo` |
 | Config Vars | `SPRING_PROFILES_ACTIVE`、`PRODMGMT_INITIAL_PASSWORD_ADMIN`、`JAVA_TOOL_OPTIONS`、`DEMO_REVISION` |
@@ -97,13 +97,15 @@ npx gulp deploy:demo:status
 | `planner` | 生産管理課 | ロットの作成、計画の確定、出荷の指示、納品実績の登録 |
 | `factory` | 製造課 | 今日の生産指示と、工程の完了の登録 |
 | `inspector` | 品質管理課 | 検査の登録 |
-| `president` | 社長 | 使える画面はまだない（進捗と指標は、後の Bolt で作る） |
+| `president` | 社長 | 進捗ボードと指標（納期遵守率など）を見る |
+| `press-terminal` | 製造課の共用端末 | 担当者を選んで、工程の完了を登録する |
+| `inspection-terminal` | 品質管理課の共用端末 | 担当者を選んで、検査を登録する |
 
 `admin` のまま、次の順に開くと、受注から納品までを見せられます。
 
 | 順 | 画面 | 見るもの | 操作 |
 | :--- | :--- | :--- | :--- |
-| 1 | 受注残・不足数 | 5 つの製品が不足している。X 社の 2 つは小さな数量で納期が近い | ロットを作り、不足数が 0 になる |
+| 1 | 受注残・不足数 | 6 つの製品が不足している（板金の製品はロットを作らないので、残る）。X 社の 2 つは小さな数量で納期が近い | ロットを作り、不足数が 0 になる |
 | 2 | 生産計画 | 先週は第 2 版まである。X 社の割り込みで確定し直した | 来週を開き、計画を確定する |
 | 3 | 生産指示 | 今日の作業が 4 つある | 完了を登録する |
 | 4 | 検査 | 2 つのロットが検査を待っている | 合格数を登録し、製品在庫が増える |

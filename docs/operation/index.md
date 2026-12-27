@@ -8,6 +8,7 @@
 
 | ドキュメント | 概要 | 状況 |
 | :--- | :--- | :--- |
+| [アプリケーションの README](https://github.com/k2works/practical-application-design/blob/case-2/take-1/apps/production-management/README.md) | 手元で画面を動かす、テストを実行する | 利用できる |
 | [Heroku デモ環境セットアップ手順書](heroku_demo_setup.md) | デモ環境の作成、配備、停止 | 実施済み |
 | アプリケーション開発環境セットアップ手順書 | ローカルアプリケーション開発環境の構築手順 | 未作成 |
 | 開発環境セットアップ手順書 | 開発環境のインフラ構築手順 | 未作成 |
