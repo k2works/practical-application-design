@@ -35,6 +35,39 @@
       </select>
       <button type="submit">絞り込む</button>
     </form>
+    <section th:if="${!#lists.isEmpty(overdue)}" class="lot work" aria-label="前の日までの残り">
+      <h2>前の日までの残り（遅れ）</h2>
+      <div class="wide">
+      <table aria-label="前の日までの残りの作業">
+        <thead>
+          <tr>
+            <th scope="col">予定日</th>
+            <th scope="col">ロット</th>
+            <th scope="col">製品</th>
+            <th scope="col">数量（個）</th>
+            <th scope="col">工程</th>
+            <th scope="col">前工程</th>
+            <th scope="col">状態</th>
+            <th scope="col">実績</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="line : ${overdue}">
+            <td th:text="${line.date}"></td>
+            <td th:text="${line.lot}"></td>
+            <td th:text="${line.product}"></td>
+            <td th:text="${line.quantity}"></td>
+            <td th:text="${line.step}"></td>
+            <td th:text="${line.previousStep}"></td>
+            <td th:text="${line.status}"></td>
+            <td><a th:if="${line.ready and permission.can('実績の入力')}"
+                   th:href="@{/production-lots/{lot}/results/{sequence}(lot=${line.lot},sequence=${line.sequence})}"
+                   th:attr="aria-label=|${line.lot} ${line.step}の実績を入力する|">入力する</a></td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
     <p th:if="${#lists.isEmpty(machines)}">この日の生産指示は、ありません。</p>
 
     <section th:each="machine : ${machines}" class="lot work" th:attr="aria-label=${machine.code}">

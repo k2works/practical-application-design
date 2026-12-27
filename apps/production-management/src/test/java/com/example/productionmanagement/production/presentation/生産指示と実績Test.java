@@ -601,6 +601,15 @@ class 生産指示と実績Test {
                 .param("worker", "WK-" + 目印).param("workedAt", 作業日時));
     }
 
+    @Test
+    void 今日の生産指示には_前の日までに終わっていない工程も並べる() throws Exception {
+        String 残り = 目印 + "-OLD";
+        確定したロットの用意.三つの工程のロット(jdbcTemplate, 残り, LocalDate.of(2020, 1, 6));
+
+        assertThat(画面(指示の画面 + LocalDate.now())).contains("前の日までの残り", "LT-" + 残り, "2020-01-06");
+        assertThat(画面(指示の画面 + 初日)).doesNotContain("前の日までの残り");
+    }
+
     private String 実績番号(int 工順) {
         return jdbcTemplate.queryForObject("""
                 SELECT "実績番号" FROM "現行工程実績" WHERE "作業指示番号" = ? AND "工順" = ? AND "実績区分" = '完了'""",

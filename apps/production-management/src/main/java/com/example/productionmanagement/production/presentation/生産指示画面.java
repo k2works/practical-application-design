@@ -54,12 +54,21 @@ public class 生産指示画面 {
                     .addObject("selected", machine)
                     .addObject("machines", すべて.stream()
                             .filter(設備 -> machine.isEmpty() || 設備.code().equals(machine)).toList())
+                    .addObject("overdue", 日.equals(照会.今日()) ? 残りの表示(日, machine) : List.of())
                     .addObject("date", 日)
                     .addObject("previous", 日.minusDays(1))
                     .addObject("next", 日.plusDays(1));
         } catch (DateTimeException | 業務ルール違反 例外) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, null, 例外);
         }
+    }
+
+    private List<指示の表示> 残りの表示(LocalDate 今日, String 設備コード) {
+        現場の選択肢 選択肢 = 選択肢の照会.選択肢(今日);
+        return 照会.残っている指示(今日).値().stream()
+                .filter(一つ -> 設備コード.isEmpty() || 一つ.予定().設備().値().equals(設備コード))
+                .map(一つ -> 指示の表示.作る(一つ, 選択肢, 付帯.使用金型(一つ.製品(), 一つ.工程()), false))
+                .toList();
     }
 
     /** 紙で渡す生産指示書（US-21）。week を指定すると、全設備の 1 週分。 */

@@ -13,7 +13,6 @@ import com.example.productionmanagement.shipping.domain.出荷リポジトリ;
 import com.example.productionmanagement.shipping.domain.出荷番号;
 import com.example.productionmanagement.shipping.domain.納品;
 import java.time.LocalDateTime;
-import java.util.Comparator;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,14 +30,14 @@ public class 納品の記録 {
         this.監査 = 監査;
     }
 
-    /** 在庫は、いつもロットの番号の順に押さえて、互いに待ち合わないようにする。 */
+    /** 在庫は、引当や棚卸と同じ順に先にまとめて押さえて、互いに待ち合わないようにする。 */
     @Transactional
     public void 残す(出荷 出荷, 納品 納品, LocalDateTime 今) {
         出荷明細の実績一覧 実績 = 出荷.割り振り(納品.実績());
         出荷の保管庫.納品を記録する(納品, 実績);
+        実績.値().stream().map(一つ -> 一つ.明細().引当().鍵().製品()).distinct().forEach(在庫の保管庫::押さえて探す);
         実績.値().stream()
                 .filter(一つ -> 一つ.数() > 0)
-                .sorted(Comparator.comparing(一つ -> 一つ.明細().引当().鍵().ロット().値()))
                 .forEach(一つ -> 払い出す(出荷.番号(), 一つ, 今));
         監査.確定した(new 監査の対象("出荷データ", 出荷.番号().値()),
                 "%s %d 個 納品".formatted(出荷.受注明細().表記(), 納品.実績().合計()));

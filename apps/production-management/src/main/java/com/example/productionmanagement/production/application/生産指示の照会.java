@@ -45,6 +45,13 @@ public class 生産指示の照会 {
         return 実績の保管庫.完了の実績(ロット.値().stream().map(生産ロット::番号).toList()).生産指示(ロット, 日);
     }
 
+    /** その日より前の予定で、まだ終わっていない工程。 */
+    @Transactional(readOnly = true)
+    public 生産指示一覧 残っている指示(LocalDate 日) {
+        ロット一覧 ロット = ロットの保管庫.未完成のロット();
+        return 実績の保管庫.完了の実績(ロット.値().stream().map(生産ロット::番号).toList()).残っている指示(ロット, 日);
+    }
+
     /** 確定したロットの 1 つの工程。確定前のロットや、ない工程は空にする。 */
     @Transactional(readOnly = true)
     public Optional<生産指示> 工程の指示(ロット番号 番号, int 工順) {

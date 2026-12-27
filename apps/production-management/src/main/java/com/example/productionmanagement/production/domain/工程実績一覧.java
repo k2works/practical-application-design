@@ -134,6 +134,19 @@ public record 工程実績一覧(List<工程の記録> 値) {
                 .toList());
     }
 
+    /** その日より前の予定で、まだ終わっていない工程。手直し中は、その日の指示に出るので含めない。 */
+    public 生産指示一覧 残っている指示(ロット一覧 ロット, LocalDate 日) {
+        return new 生産指示一覧(ロット.確定済().値().stream()
+                .flatMap(一つ -> 一つ.工程().値().stream()
+                        .filter(工程 -> 工程.予定().予定日() != null && 工程.予定().予定日().isBefore(日))
+                        .filter(工程 -> !一つ.手直し中(工程.工順()) && !進み(一つ, 工程.工順()).終わった())
+                        .map(工程 -> 指示を作る(一つ, 工程)))
+                .sorted(Comparator.comparing((生産指示 指示) -> 指示.予定().予定日())
+                        .thenComparing(指示 -> 指示.予定().設備().値())
+                        .thenComparing(指示 -> 指示.予定().段取順()))
+                .toList());
+    }
+
     /** 確定済みのロットの、1 つの工程。 */
     public Optional<生産指示> 工程の指示(生産ロット ロット, int 工順) {
         return new ロット一覧(List.of(ロット)).確定済().値().stream()
