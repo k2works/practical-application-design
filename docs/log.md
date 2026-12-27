@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-27
+* **Update**: 出荷の納品先は受注の納品先に固定すると決め、[ユーザーストーリー](/requirements/user_story.md)、[システムユースケース](/requirements/system_usecase.md)、[UI 設計](/design/ui_design.md) を直した（claude-code/2.1.352）
 * **Creation**: [ユーザーマニュアル](/manual/index.md) を作成した（claude-code/2.1.352）
 * **Creation**: [IT4 Bolt 計画](/development/iteration_plan-4.md) と [Bolt 30 ステップ計画](/development/bolt_30_plan.md) を作成した（claude-code/2.1.352）
 * **Update**: [開発成果物のレビュー](/review/development_review_20261227.md) の高と中の指摘を直し、[IT3 完了報告書](/development/iteration_report-3.md)、[デモ環境の手順書](/operation/heroku_demo_setup.md)、[本番環境の手順書](/operation/aws_production_setup.md) を直した（claude-code/2.1.352）

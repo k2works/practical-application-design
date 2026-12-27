@@ -11,7 +11,7 @@ sources:
   - id: operation
     resource: /design/operation.md
     title: "運用設計"
-generated: { by: claude-code/2.1.352, at: 2026-12-27T06:34:54Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-27T06:41:11Z }
 ---
 
 # IT4 Bolt 計画 - 導入の準備
@@ -32,8 +32,8 @@ generated: { by: claude-code/2.1.352, at: 2026-12-27T06:34:54Z }
 
 | 順 | Bolt | 内容 | 状態 |
 | :--- | :--- | :--- | :--- |
-| 1 | [30](bolt_30_plan.md) | 導入時のデータ移行（在庫、受注残） | 進行中 |
-| 2 | 31 | 利用者向けの操作マニュアル | 未着手 |
+| 1 | [30](bolt_30_plan.md) | 導入時のデータ移行（在庫、受注残） | 完了 |
+| 2 | 31 | 利用者向けの操作マニュアル（`./gradlew manualScreenshots` で画像を撮り直せる） | 完了 |
 
 ## この計画の外に残るもの
 
