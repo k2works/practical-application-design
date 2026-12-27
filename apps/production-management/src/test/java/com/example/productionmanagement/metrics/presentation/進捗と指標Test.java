@@ -10,6 +10,7 @@ import com.example.productionmanagement.database.確定したロットの用意;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.UUID;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -40,6 +41,8 @@ class 進捗と指標Test {
         ProductionDatabase.register(registry);
     }
 
+    @Tag("US-24-AC3")
+    @Tag("US-32-AC2")
     @Test
     void 予定日を過ぎた工程は_遅れと示し_完了すれば消える() throws Exception {
         確定したロットの用意.三つの工程のロット(jdbcTemplate, 目印, LocalDate.of(2020, 1, 6));
@@ -54,6 +57,7 @@ class 進捗と指標Test {
                 .doesNotContain("1 プレス加工");
     }
 
+    @Tag("US-18-AC2")
     @Test
     void 加工数が足りない完了は_一部完了の遅れで_次の工程の期待数は前の加工数になる() throws Exception {
         確定したロットの用意.三つの工程のロット(jdbcTemplate, 目印, LocalDate.of(2039, 2, 7));
@@ -62,6 +66,7 @@ class 進捗と指標Test {
         assertThat(文字だけ(画面(ボード("2039-02-07")))).contains("100 個 90 個 一部完了 （遅れ）", "90 個 未着手", "遅れ 1 件");
     }
 
+    @Tag("US-32-AC4")
     @Test
     void 残りを分けたロットは_後の工程の予定の数もロット数量までになる() throws Exception {
         確定したロットの用意.三つの工程のロット(jdbcTemplate, 目印, LocalDate.of(2039, 2, 7));
@@ -73,6 +78,8 @@ class 進捗と指標Test {
                 .doesNotContain("一部完了");
     }
 
+    @Tag("US-34-AC1")
+    @Tag("US-34-AC2")
     @Test
     void 工程実績日報は_その日に完了した加工数と段取時間を出す() throws Exception {
         確定したロットの用意.三つの工程のロット(jdbcTemplate, 目印, LocalDate.of(2039, 2, 7));
@@ -125,6 +132,7 @@ class 進捗と指標Test {
                 .contains("0.0 %", "1 件中、遅延 1 件", "2039-12-28 2039-12-30");
     }
 
+    @Tag("US-22-AC5")
     @Test
     void 遅れロットを選ぶと_受注明細と不足数と後続工程が出て_間に合わなければ納期リスクにする() throws Exception {
         確定したロットの用意.三つの工程のロット(jdbcTemplate, 目印, LocalDate.of(2039, 2, 7));

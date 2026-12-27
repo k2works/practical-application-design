@@ -19,6 +19,7 @@ import com.example.productionmanagement.shared.登録済み;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.IntStream;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -53,6 +54,7 @@ class 受注Test {
         assertThat(登録する(顧客(倉庫), "2027-01-04").明細().値()).hasSize(1);
     }
 
+    @Tag("US-06-AC3")
     @Test
     void 過去の納品指定日では登録できない() {
         顧客 顧客 = 顧客(倉庫);

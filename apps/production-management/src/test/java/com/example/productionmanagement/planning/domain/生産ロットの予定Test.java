@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.function.Supplier;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -33,6 +34,7 @@ class 生産ロットの予定Test {
     private static final 設備一覧 設備 = new 設備一覧(工程の並び.stream()
             .map(コード -> 工程と設備の用意.設備(コード.値() + "-1", コード)).toList());
 
+    @Tag("US-04-AC3")
     @Test
     void 三つの工程に_予定日と設備と段取順を決める() {
         生産ロット ロット = 計画中のロット().予定する(1, 予定("2027-01-05", "2027-01-06", "2027-01-07"), 工程, 設備);
@@ -61,6 +63,7 @@ class 生産ロットの予定Test {
         断られる(() -> 新しいロット.予定する(1, 予定, 工程, 無効にした後), "プレス加工の設備を選び直してください");
     }
 
+    @Tag("US-14-AC3")
     @Test
     void 同じ日に続けて行う予定も_途中までの予定も決められる() {
         assertThat(計画中のロット().予定する(1, 予定("2027-01-05", "2027-01-05", "2027-01-05"), 工程, 設備)
@@ -69,6 +72,7 @@ class 生産ロットの予定Test {
                 .工程().予定がそろっている()).isFalse();
     }
 
+    @Tag("US-14-AC1")
     @ParameterizedTest
     @CsvSource(textBlock = """
             2027-01-05, 2027-01-04, 2027-01-06, 組付の予定日は、プレス加工の予定日より前にできません

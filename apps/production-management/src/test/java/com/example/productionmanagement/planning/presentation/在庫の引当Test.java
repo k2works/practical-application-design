@@ -30,6 +30,7 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.stream.Stream;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -76,6 +77,8 @@ class 在庫の引当Test {
         明細を足す(3, 70, "2039-03-10");
     }
 
+    @Tag("US-12-AC2")
+    @Tag("US-12-AC3")
     @Test
     void 製品を開くと_受注明細が納期の順に並び_引当の状況が分かる() throws Exception {
         String 本文 = 画面();
@@ -88,6 +91,8 @@ class 在庫の引当Test {
         mvc.perform(get("/order-balance/PROD-NONE")).andExpect(status().isNotFound());
     }
 
+    @Tag("US-12-AC1")
+    @Tag("US-12-AC4")
     @Test
     void 引当を取り消すと_在庫が戻り_納期の早い明細から候補になる() throws Exception {
         取り消す(1).andExpect(redirectedUrl(場所()));
@@ -119,6 +124,7 @@ class 在庫の引当Test {
                 WHERE m."受注番号" = ? AND m."受注行番号" > 1""", String.class, 受注)).containsExactly("手動");
     }
 
+    @Tag("US-12-AC2")
     @Test
     void 一部だけ引き当てた明細からロットを作ると_残りの数だけを作る() throws Exception {
         取り消す(1);
@@ -177,6 +183,7 @@ class 在庫の引当Test {
     }
 
     /** 受注明細は別の行なので、在庫の行を先に押さえておき、2 人が待つ形にそろえてから放す。 */
+    @Tag("US-11-AC3")
     @Test
     void 二人が同時に引き当てても_在庫の数を超えない() throws SQLException {
         引当.取り消す(new 製品コード(目印), 番号(1));

@@ -13,6 +13,7 @@ import com.example.productionmanagement.database.受注の用意;
 import com.example.productionmanagement.database.確定したロットの用意;
 import java.time.LocalDate;
 import java.util.UUID;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -47,6 +48,7 @@ class 受注一覧Test {
         ProductionDatabase.register(registry);
     }
 
+    @Tag("US-10-AC2")
     @Test
     void 計画していない明細は_一覧でも詳細でも未計画と出る() throws Exception {
         受注の用意.製品と受注(jdbcTemplate, 目印, "製品 " + 目印, "2039-12-28");
@@ -75,6 +77,7 @@ class 受注一覧Test {
         assertThat(文字だけ(画面("/orders/" + 受注 + "/1"))).contains("製品部品組付 未定 未定");
     }
 
+    @Tag("US-10-AC1")
     @Test
     void 引当から納品まで_引当数と出荷済数と見込みが変わる() throws Exception {
         出荷待ちの用意.引当済の受注明細(jdbcTemplate, 目印);
@@ -89,6 +92,7 @@ class 受注一覧Test {
         assertThat(画面("/orders?customer=" + 目印)).contains("条件に合う受注明細は、ありません");
     }
 
+    @Tag("US-10-AC1")
     @ParameterizedTest
     @CsvSource({
         "customer=%s, true", "product=%s, true", "customer=なし, false", "customer=%s&product=なし, false",
@@ -129,6 +133,10 @@ class 受注一覧Test {
         mvc.perform(get("/orders/SO-NONE/1")).andExpect(status().isNotFound());
     }
 
+    @Tag("US-14-AC4")
+    @Tag("US-32-AC1")
+    @Tag("US-32-AC2")
+    @Tag("US-32-AC3")
     @Test
     @WithAnonymousUser
     void 未ログインでは開けない() throws Exception {

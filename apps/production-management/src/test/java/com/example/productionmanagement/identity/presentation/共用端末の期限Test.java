@@ -12,6 +12,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -67,6 +68,7 @@ class 共用端末の期限Test {
         ログインが続いている(端末, 時刻(20, 29));
     }
 
+    @Tag("US-36-AC3")
     @Test
     void 共用端末は使っている途中でも_終業の時刻に切れる() throws Exception {
         MockHttpSession 端末 = ログインする(共用, 時刻(8, 30));

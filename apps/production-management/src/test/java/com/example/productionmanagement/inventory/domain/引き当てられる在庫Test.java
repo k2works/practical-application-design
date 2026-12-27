@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.example.productionmanagement.master.domain.製品コード;
 import com.example.productionmanagement.shared.業務ルール違反;
 import java.util.List;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 /** 引当方針：納期の早い受注明細から、古いロットの順に割り当てる（ドメインモデル 8.4）。 */
@@ -16,6 +17,7 @@ class 引き当てられる在庫Test {
     private static final 引き当てられる在庫 在庫 = new 引き当てられる在庫(List.of(
             new 製品在庫(鍵("LT-古い"), 150, 30), new 製品在庫(鍵("LT-新しい"), 50, 0)));
 
+    @Tag("US-12-AC2")
     @Test
     void 古いロットから割り当て_足りない分は次のロットから取る() {
         assertThat(在庫.割り当てる(希望(100, 60)).値()).containsExactly(

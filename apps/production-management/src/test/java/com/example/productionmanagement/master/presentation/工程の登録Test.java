@@ -13,6 +13,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.example.productionmanagement.database.ProductionDatabase;
 import java.util.Map;
 import java.util.UUID;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -60,6 +61,7 @@ class 工程の登録Test {
         assertThat(画面("/masters/products/" + 製品("板金加工製品") + "/routing")).doesNotContain(名前());
     }
 
+    @Tag("US-03-AC2")
     @ParameterizedTest
     @CsvSource({
         "' ', 5, MF-PRESS, 工程名を入力してください",
@@ -91,6 +93,7 @@ class 工程の登録Test {
                 String.class, コード)).isEqualTo("50");
     }
 
+    @Tag("US-01-AC5")
     @Test
     void ほかの人が先に変えていたら断り_いまの内容を示す() throws Exception {
         登録する(名前(), "50", "MF-PRESS");

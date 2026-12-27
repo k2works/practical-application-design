@@ -32,6 +32,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -119,6 +120,7 @@ class 生産計画Test {
                 .contains(目印 + "-PRESS").doesNotContain(目印 + "-ASM", 目印 + "-FINISH");
     }
 
+    @Tag("US-14-AC1")
     @Test
     void 無効な設備は選べないが_割り当ててあるロットでは残り_日を変えられる() throws Exception {
         ロットを足す("LT-" + 目印 + "-2", 2);
@@ -135,6 +137,7 @@ class 生産計画Test {
         assertThat(状態(ロット)).startsWith("指示済");
     }
 
+    @Tag("US-16-AC3")
     @Test
     void 三つの工程の予定を保存する() throws Exception {
         MvcResult 結果 = 予定する(ロット, 1, 0, 1, 2).andExpect(redirectedUrl(画面)).andReturn();
@@ -189,6 +192,8 @@ class 生産計画Test {
         assertThat(状態(ロット)).isEqualTo("計画 1 test");
     }
 
+    @Tag("US-17-AC1")
+    @Tag("US-17-AC2")
     @Test
     void 項目が送られなくても_ないロットを選んでも断る() throws Exception {
         mvc.perform(post("/production-lots/なし/schedule").with(csrf())).andExpect(status().isUnprocessableContent())
@@ -198,6 +203,8 @@ class 生産計画Test {
                 .andExpect(content().string(containsString("ロットを選び直してください")));
     }
 
+    @Tag("US-18-AC1")
+    @Tag("US-24-AC3")
     @Test
     void 確定すると第一版が残り_週のロットだけが指示済になる() throws Exception {
         String 予定なし = "LT-" + 目印 + "-2";
@@ -293,6 +300,7 @@ class 生産計画Test {
         assertThat(監査ログ()).isEmpty();
     }
 
+    @Tag("US-14-AC2")
     @Test
     @WithAnonymousUser
     void 未ログインでは開くことも変えることもできない() throws Exception {
@@ -355,6 +363,8 @@ class 生産計画Test {
     }
 
     /** 月曜から数えた日に、3 つの工程を予定する。 */
+    @Tag("US-16-AC1")
+    @Tag("US-16-AC2")
     @Test
     void 納期から逆算した出荷日と_工程ごとの予定日の上限を出す() throws Exception {
         jdbcTemplate.update("""
@@ -368,6 +378,9 @@ class 生産計画Test {
                 "<td>" + 月曜.plusDays(28) + "</td>");
     }
 
+    @Tag("US-15-AC1")
+    @Tag("US-15-AC2")
+    @Tag("US-15-AC3")
     @Test
     void 出荷日を超える予定は保存でき_承知して確定するまで警告する() throws Exception {
         jdbcTemplate.update("""
@@ -421,6 +434,7 @@ class 生産計画Test {
                 .andExpect(content().string(containsString("確定した計画に載ったロットの段取順は、変えられません")));
     }
 
+    @Tag("US-17-AC4")
     @Test
     void 設備を選ぶ前と_作業のない日は_表を出さない() throws Exception {
         mvc.perform(get("/setup-orders/" + 月曜)).andExpect(status().isOk())
@@ -446,6 +460,7 @@ class 生産計画Test {
                 VALUES (?, 1, 'PRESS', ?, 'test', 'test')""", "P-" + 目印, "D-" + 目印);
     }
 
+    @Tag("US-38-AC3")
     @Test
     void 過去の版は_後で予定を変えても_確定した時点の内容を示す() throws Exception {
         予定する(ロット, 1, 0, 1, 2);

@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.example.productionmanagement.shared.業務ルール違反;
 import java.util.function.Supplier;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -46,6 +47,7 @@ class 顧客の内容Test {
         assertThat(日数.読む("納期日数", 入力)).isEqualTo(new 日数(値));
     }
 
+    @Tag("US-04-AC1")
     @ParameterizedTest
     @ValueSource(strings = {"-1", "100", "七", "1.5"})
     void 範囲の外と整数でない日数は断る(String 入力) {

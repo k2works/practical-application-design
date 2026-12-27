@@ -43,6 +43,7 @@ class 受注の登録E2eTest {
         ProductionDatabase.register(registry);
     }
 
+    @Tag("US-22-AC1")
     @Test
     void 顧客を選び_誤りを直して受注を登録する() {
         顧客と製品を用意する();

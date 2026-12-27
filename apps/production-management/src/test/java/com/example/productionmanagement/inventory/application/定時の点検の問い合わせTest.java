@@ -6,6 +6,7 @@ import com.example.productionmanagement.database.ProductionDatabase;
 import com.example.productionmanagement.inventory.domain.製品在庫リポジトリ;
 import com.example.productionmanagement.planning.domain.生産計画リポジトリ;
 import java.time.LocalDateTime;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -27,6 +28,7 @@ class 定時の点検の問い合わせTest {
         ProductionDatabase.register(registry);
     }
 
+    @Tag("US-12-AC2")
     @Test
     void 在庫の点検と_確定の有無を読める() {
         assertThat(在庫の保管庫.点検する().数が負()).isNotNegative();

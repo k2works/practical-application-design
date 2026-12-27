@@ -36,6 +36,7 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Supplier;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -98,6 +99,8 @@ class 納品実績の画面Test {
         mvc.perform(get(一覧 + "/SH-NONE")).andExpect(status().isNotFound());
     }
 
+    @Tag("US-31-AC1")
+    @Tag("US-31-AC2")
     @Test
     void 登録すると_在庫と引当済が同じ数だけ減り_受注明細が納品済になる() throws Exception {
         登録する(今日.minusDays(1), 今日).andExpect(redirectedUrl(一覧 + "/" + 番号)).andExpect(flash().attribute("message",
@@ -113,6 +116,7 @@ class 納品実績の画面Test {
         assertThat(画面(一覧 + "/" + 番号)).contains("登録した納品実績").doesNotContain("納期遅延", "<form class");
     }
 
+    @Tag("US-31-AC4")
     @Test
     void 納期を過ぎた納品は_納期遅延と示す() throws Exception {
         jdbcTemplate.update("""
@@ -198,6 +202,7 @@ class 納品実績の画面Test {
         assertThat(受注明細()).isEqualTo("納品済 2 admin");
     }
 
+    @Tag("US-31-AC3")
     @Test
     void 一部だけ納品すると_残りは引当済のまま_次の出荷指示に回る() throws Exception {
         一部を納品する("60").andExpect(flash().attribute("message",
@@ -219,6 +224,7 @@ class 納品実績の画面Test {
         何も残っていない();
     }
 
+    @Tag("US-31-AC4")
     @Test
     void 納期に遅れた納品には_遅れた理由を登録できる() throws Exception {
         jdbcTemplate.update("""
@@ -239,6 +245,10 @@ class 納品実績の画面Test {
                 .param("lines", 受注 + "/1").param("quantities", 数));
     }
 
+    @Tag("US-14-AC4")
+    @Tag("US-32-AC1")
+    @Tag("US-32-AC2")
+    @Tag("US-32-AC3")
     @Test
     @WithAnonymousUser
     void 未ログインでは開けない() throws Exception {

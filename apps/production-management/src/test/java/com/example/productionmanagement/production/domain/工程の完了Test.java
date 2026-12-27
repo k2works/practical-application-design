@@ -28,6 +28,7 @@ import java.util.UUID;
 import java.util.function.Supplier;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -70,6 +71,7 @@ class 工程の完了Test {
         断られる(() -> ロット("LT-1", 状態, 1).検査を終える(), "検査待ちのロットではありません");
     }
 
+    @Tag("US-23-AC1")
     @Test
     void 検査済のロットは_もう一度検査できない() {
         断られる(() -> ロット("LT-1", 生産ロット状態.検査済, 1).検査を終える(), "このロットの検査は、すでに登録されています");
@@ -100,6 +102,7 @@ class 工程の完了Test {
         assertThat(記録(一, 二).残数(縮めた, 2)).isZero();
     }
 
+    @Tag("US-23-AC2")
     @Test
     void 当日の訂正かは_経った時間ではなく日付で決める() {
         生産ロット ロット = ロット("LT-1", 生産ロット状態.仕掛, 1);
@@ -154,6 +157,7 @@ class 工程の完了Test {
         断られる(() -> 実績なし.完了する(ロット, 4, 内容(100, null), 証("PR-1")), "工程を選び直してください");
     }
 
+    @Tag("US-22-AC4")
     @Test
     void 予定より少ない加工数は_理由があれば一部完了になり_次の工程はその数を予定にする() {
         生産ロット ロット = ロット("LT-1", 生産ロット状態.指示済, 1);

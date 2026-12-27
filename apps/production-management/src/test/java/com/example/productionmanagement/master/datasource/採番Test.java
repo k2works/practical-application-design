@@ -12,6 +12,7 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.stream.IntStream;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -109,6 +110,7 @@ class 採番Test {
         assertThat(発番.発番する(コード)).isEqualTo("TS-01");
     }
 
+    @Tag("US-02-AC2")
     @ParameterizedTest
     @ValueSource(strings = {"SEQUENTIAL", "MONTHLY"})
     void 同時に発番しても重複しない(String 形式) {

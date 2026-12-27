@@ -5,6 +5,7 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
 import com.example.productionmanagement.database.ProductionDatabase;
 import com.example.productionmanagement.database.確定したロットの用意;
 import com.microsoft.playwright.Browser;
+import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
 import com.microsoft.playwright.options.AriaRole;
@@ -45,6 +46,7 @@ class 実績の登録E2eTest {
         ProductionDatabase.register(registry);
     }
 
+    @Tag("US-22-AC2")
     @Test
     void 生産指示から_三つの工程の完了を登録する() {
         確定したロットの用意.三つの工程のロット(jdbcTemplate, 目印, 今日);
@@ -64,6 +66,7 @@ class 実績の登録E2eTest {
                 .isEqualTo("仕上完了");
     }
 
+    @Tag("US-20-AC4")
     @Test
     void 共用端末では_ログインすると生産指示が開き_担当者をボタンで選ぶ() {
         String 端末 = "e2e-terminal";
@@ -85,12 +88,20 @@ class 実績の登録E2eTest {
             page.getByLabel("加工数（個）").fill("100");
             page.getByLabel("段取時間（分）").fill("30");
             page.getByLabel("担当 " + 端末).check();
+            押せる大きさを確かめる(page);
             画面を残す(page, "process-result-shared");
             ボタンを押す(page, "完了を登録する");
             リンクを開く(page, "次の日");
             リンクを開く(page, "LT-" + 端末 + " 製品部品組付の実績を入力する");
             assertThat(page.getByLabel("担当 " + 端末)).isChecked();
         }
+    }
+
+    /** 手袋をした指でも押せるように、操作部品の高さは 48px 以上にする（NFR-U-13）。 */
+    private static void 押せる大きさを確かめる(Page page) {
+        Locator 部品 = page.locator("main button, main select, main input[type=text], main label.check");
+        Assertions.assertThat(部品.all()).isNotEmpty()
+                .allSatisfy(一つ -> Assertions.assertThat(一つ.boundingBox().height).isGreaterThanOrEqualTo(48));
     }
 
     private void 三つの工程を終える(Page page) {

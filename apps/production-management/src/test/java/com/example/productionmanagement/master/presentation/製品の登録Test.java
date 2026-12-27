@@ -14,6 +14,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.example.productionmanagement.database.ProductionDatabase;
 import java.util.UUID;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -51,6 +52,7 @@ class 製品の登録Test {
         ProductionDatabase.register(registry);
     }
 
+    @Tag("US-01-AC1")
     @Test
     void 入力の画面で製品区分を選べる() throws Exception {
         mvc.perform(get(入力の画面))
@@ -97,6 +99,7 @@ class 製品の登録Test {
         mvc.perform(get(一覧)).andExpect(content().string(containsString(製品名)));
     }
 
+    @Tag("US-01-AC3")
     @Test
     void 同じ名前の製品も_別の製品コードで登録できる() throws Exception {
         登録する(製品名, "プレス加工製品", "アルミ", "");
@@ -107,6 +110,7 @@ class 製品の登録Test {
                 .isEqualTo(2);
     }
 
+    @Tag("US-06-AC3")
     @ParameterizedTest
     @CsvSource({
         "'',   プレス加工製品, 入力した材質, 製品名を入力してください",
@@ -148,6 +152,7 @@ class 製品の登録Test {
                 .andExpect(content().string(not(containsString("<script>"))));
     }
 
+    @Tag("US-22-AC4")
     @Test
     @WithAnonymousUser
     void 未ログインでは開くことも登録することもできない() throws Exception {
@@ -156,6 +161,7 @@ class 製品の登録Test {
         登録する(製品名, "プレス加工製品", "アルミ", "").andExpect(redirectedUrl("/login"));
     }
 
+    @Tag("US-04-AC2")
     @Test
     void ホームから製品の一覧へ移れる() throws Exception {
         mvc.perform(get("/")).andExpect(content().string(containsString("href=\"" + 一覧 + "\"")));

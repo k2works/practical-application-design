@@ -23,7 +23,7 @@
 ./gradlew check
 ```
 
-E2E は、最初の 1 回だけ `./gradlew installBrowsers` でブラウザを取得してから、`./gradlew e2eTest` を実行します。ほかのコマンドは、[開発戦略のコマンド表](../../docs/development/development_strategy.md#コマンド)にあります。
+E2E は、最初の 1 回だけ `./gradlew installBrowsers` でブラウザを取得してから、`./gradlew e2eTest` を実行します。画面の応答時間は、`./gradlew performanceTest` で 5 年分のデータ量を入れて測ります。ほかのコマンドは、[開発戦略のコマンド表](../../docs/development/development_strategy.md#コマンド)にあります。
 
 ## 関連する文書
 

@@ -16,6 +16,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -204,6 +205,8 @@ class 役割ごとの制限Test {
     }
 
     /** 画面を足したときに、役割を決め忘れない。 */
+    @Tag("US-36-AC2")
+    @Tag("US-38-AC1")
     @Test
     void すべての画面が_許可表に載っている() {
         Set<String> 作った画面 = 画面の一覧.getHandlerMethods().entrySet().stream()

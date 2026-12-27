@@ -16,6 +16,7 @@ import com.example.productionmanagement.database.設備の用意;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -62,6 +63,8 @@ class 標準工程の設定Test {
                 金型(), "金型 " + 目印);
     }
 
+    @Tag("US-02-AC1")
+    @Tag("US-02-AC2")
     @Test
     void 変更の画面から移ると_登録のときの順番が入っている() throws Exception {
         mvc.perform(get(一覧 + "/" + 製品 + "/edit"))
@@ -126,6 +129,7 @@ class 標準工程の設定Test {
         assertThat(工程()).containsExactly("1 PRESS", "2 ASM", "3 FINISH");
     }
 
+    @Tag("US-02-AC3")
     @Test
     void 標準段取時間は_一日を超えて設定できない() throws Exception {
         設定する(List.of("1", "2", "3"), List.of("", "", ""), "1441", 1)
@@ -145,6 +149,7 @@ class 標準工程の設定Test {
         assertThat(jdbcTemplate.queryForList("SELECT 1 FROM \"工程表\" WHERE \"品目コード\" = ?", 板金)).isEmpty();
     }
 
+    @Tag("US-01-AC5")
     @Test
     void ほかの人が先に変えていたら断り_いまの内容を示す() throws Exception {
         設定する(List.of("1", "2", "3"), List.of("600", "", ""), "45", 1);

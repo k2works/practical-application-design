@@ -66,7 +66,7 @@ public class 生産指示の照会 {
 
     @Transactional(readOnly = true)
     public String 使用金型(生産指示 指示) {
-        return 付帯の照会.使用金型(指示.製品(), 指示.工程());
+        return 付帯の照会.使用金型(List.of(指示.製品())).名称(指示.製品(), 指示.工程());
     }
 
     @Transactional(readOnly = true)

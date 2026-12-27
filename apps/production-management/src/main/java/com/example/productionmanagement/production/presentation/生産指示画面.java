@@ -1,5 +1,6 @@
 package com.example.productionmanagement.production.presentation;
 
+import com.example.productionmanagement.master.domain.使用金型一覧;
 import com.example.productionmanagement.planning.domain.対象週;
 import java.time.format.DateTimeFormatter;
 import com.example.productionmanagement.planning.domain.版一覧;
@@ -65,9 +66,12 @@ public class 生産指示画面 {
 
     private List<指示の表示> 残りの表示(LocalDate 今日, String 設備コード) {
         現場の選択肢 選択肢 = 選択肢の照会.選択肢(今日);
-        return 照会.残っている指示(今日).値().stream()
+        List<生産指示> 残り = 照会.残っている指示(今日).値().stream()
                 .filter(一つ -> 設備コード.isEmpty() || 一つ.予定().設備().値().equals(設備コード))
-                .map(一つ -> 指示の表示.作る(一つ, 選択肢, 付帯.使用金型(一つ.製品(), 一つ.工程()), false))
+                .toList();
+        使用金型一覧 金型 = 使用金型(残り);
+        return 残り.stream()
+                .map(一つ -> 指示の表示.作る(一つ, 選択肢, 金型.名称(一つ.製品(), 一つ.工程()), false))
                 .toList();
     }
 
@@ -101,15 +105,20 @@ public class 生産指示画面 {
     }
 
     private List<設備の指示> 設備ごとに分ける(生産指示一覧 指示, 現場の選択肢 選択肢, 版一覧 版) {
+        使用金型一覧 金型 = 使用金型(指示.値());
         return 指示.値().stream()
                 .collect(Collectors.groupingBy(一つ -> 一つ.予定().設備(), LinkedHashMap::new, Collectors.toList()))
                 .entrySet().stream()
-                .map(組 -> new 設備の指示(組.getKey().値(), 選択肢.設備().名称(組.getKey()), 表示にする(組.getValue(), 選択肢, 版)))
+                .map(組 -> new 設備の指示(組.getKey().値(), 選択肢.設備().名称(組.getKey()), 表示にする(組.getValue(), 選択肢, 金型, 版)))
                 .toList();
     }
 
-    private List<指示の表示> 表示にする(List<生産指示> 指示, 現場の選択肢 選択肢, 版一覧 版) {
-        return 指示.stream().map(一つ -> 指示の表示.作る(一つ, 選択肢, 付帯.使用金型(一つ.製品(), 一つ.工程()),
+    private 使用金型一覧 使用金型(List<生産指示> 指示) {
+        return 付帯.使用金型(指示.stream().map(生産指示::製品).toList());
+    }
+
+    private static List<指示の表示> 表示にする(List<生産指示> 指示, 現場の選択肢 選択肢, 使用金型一覧 金型, 版一覧 版) {
+        return 指示.stream().map(一つ -> 指示の表示.作る(一つ, 選択肢, 金型.名称(一つ.製品(), 一つ.工程()),
                 版.後から変わった(一つ.ロット(), 一つ.工順()))).toList();
     }
 }

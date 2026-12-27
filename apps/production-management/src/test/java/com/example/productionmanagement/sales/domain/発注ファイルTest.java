@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.example.productionmanagement.shared.業務ルール違反;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 /** 発注ファイル（仮の CSV 形式）の読み方。 */
@@ -13,6 +14,7 @@ class 発注ファイルTest {
 
     private static final String 内容 = "顧客側製品コード,数量,発注日\r\n\"品番-1\", 10 ,2027/02/22\r\n崩れた行\r\n\r\n";
 
+    @Tag("US-07-AC1")
     @Test
     void UTF8とShiftJISの_どちらも読める() {
         for (Charset 文字コード : new Charset[] {StandardCharsets.UTF_8, Charset.forName("windows-31j")}) {

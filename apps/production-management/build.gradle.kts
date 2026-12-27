@@ -141,7 +141,7 @@ jacoco {
 // ブラウザを使う検証は e2eTest で行う。
 // 未完成の受け入れシナリオには @wip を付け、junit-platform.properties で check と CI から除く。
 tasks.test {
-    useJUnitPlatform { excludeTags("e2e", "manual") }
+    useJUnitPlatform { excludeTags("e2e", "manual", "performance") }
     finalizedBy(tasks.jacocoTestReport)
 }
 
@@ -167,6 +167,19 @@ tasks.register<Test>("e2eTest") {
     // 既定では、使わないブラウザまで自動で取得する。取得は installBrowsers に限る。
     environment("PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD", "1")
     shouldRunAfter(tasks.test)
+}
+
+// 5 年分のデータ量で画面の応答時間を測る（NFR-P）。時間がかかるので、必要なときに動かす。
+tasks.register<Test>("performanceTest") {
+    group = "verification"
+    description = "5 年分のデータ量で、画面の応答時間が目標に収まることを確かめる"
+    testClassesDirs = sourceSets["test"].output.classesDirs
+    classpath = sourceSets["test"].runtimeClasspath
+    useJUnitPlatform {
+        includeTags("performance")
+        excludeEngines("junit-platform-suite")
+    }
+    testLogging.showStandardStreams = true
 }
 
 // 操作マニュアルの画像を、デモ環境を撮って作り直す。接続先は -PmanualUrl で変えられる。

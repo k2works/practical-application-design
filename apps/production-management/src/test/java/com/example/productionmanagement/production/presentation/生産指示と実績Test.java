@@ -38,6 +38,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -100,12 +101,19 @@ class 生産指示と実績Test {
         assertThat(画面(指示の画面 + "2000-01-01")).contains("この日の生産指示は、ありません");
     }
 
+    @Tag("US-13-AC5")
+    @Tag("US-14-AC4")
+    @Tag("US-15-AC4")
+    @Tag("US-17-AC2")
+    @Tag("US-17-AC3")
+    @Tag("US-20-AC1")
     @ParameterizedTest
     @CsvSource({"1999-12-31", "2100-01-01", "x"})
     void 扱わない日は見つからない(String 日) throws Exception {
         mvc.perform(get(指示の画面 + "{日}", 日)).andExpect(status().isNotFound());
     }
 
+    @Tag("US-20-AC1")
     @Test
     void 設備ごとに段取順で並び_確定前のロットは出ない() throws Exception {
         確定したロットの用意.ロットを足す(jdbcTemplate, 目印, ロット + "-B", "計画", 初日);
@@ -118,6 +126,7 @@ class 生産指示と実績Test {
         assertThat(設備の欄(初日.plusDays(1), "ASM")).contains("前工程未完了").doesNotContain("href=");
     }
 
+    @Tag("US-20-AC3")
     @Test
     void 使用金型と前工程の状態を出し_設備で絞り込める() throws Exception {
         jdbcTemplate.update("""
@@ -134,6 +143,9 @@ class 生産指示と実績Test {
         assertThat(画面(指示の画面 + 初日 + "?machine=none")).doesNotContain("<section");
     }
 
+    @Tag("US-22-AC1")
+    @Tag("US-22-AC3")
+    @Tag("US-23-AC3")
     @Test
     void 最初の版の後で計画に載った工程は_変更として目立たせる() throws Exception {
         String 後から = ロット + "-C";
@@ -188,6 +200,8 @@ class 生産指示と実績Test {
         assertThat(画面(実績の画面(2))).contains("name=\"quantity\"").doesNotContain("name=\"setup\"");
     }
 
+    @Tag("US-20-AC2")
+    @Tag("US-23-AC2")
     @Test
     void 段取の有無は_工程ではなく_設備の設定で決まる() throws Exception {
         段取の有無を変える("PRESS", false);
@@ -388,6 +402,7 @@ class 生産指示と実績Test {
         }
     }
 
+    @Tag("US-22-AC4")
     @Test
     @WithAnonymousUser
     void 未ログインでは開くことも登録することもできない() throws Exception {
@@ -415,6 +430,7 @@ class 生産指示と実績Test {
                 WHERE wait_event_type = 'Lock' AND datname = current_database()""", Integer.class);
     }
 
+    @Tag("US-24-AC1")
     @Test
     void 予定より多い加工数は_確認にチェックを付けると登録でき_次の工程の予定の数になる() throws Exception {
         登録する(1, "101", "30").andExpect(status().isUnprocessableContent()).andExpect(content().string(allOf(
@@ -429,6 +445,7 @@ class 生産指示と実績Test {
         assertThat(画面(実績の画面(2))).contains("<dd>101 個</dd>").doesNotContain("acceptOver");
     }
 
+    @Tag("US-24-AC2")
     @Test
     void 着手を記録すると仕掛になり_二度目は断り_同じ要求の送り直しは受け流す() throws Exception {
         String 要求 = UUID.randomUUID().toString();
@@ -443,6 +460,7 @@ class 生産指示と実績Test {
         登録する(1, "100", "30").andExpect(status().is3xxRedirection());
     }
 
+    @Tag("US-18-AC2")
     @Test
     void 理由を選んで少ない数を登録すると_一部完了と残りの数を示し_次の工程はその数を予定にする() throws Exception {
         登録する(1, "90", "30").andExpect(status().isUnprocessableContent()).andExpect(content().string(allOf(
@@ -528,6 +546,7 @@ class 生産指示と実績Test {
         return mvc.perform(段取 == null ? 送信 : 送信.param("setup", 段取));
     }
 
+    @Tag("US-38-AC2")
     @Test
     void 当日の実績は製造課が訂正でき_前の値が残り_出来高が変わる() throws Exception {
         登録する(1, "100", "0");

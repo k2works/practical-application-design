@@ -12,6 +12,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 class 月曜の取込の点検Test {
@@ -32,6 +33,7 @@ class 月曜の取込の点検Test {
         verifyNoInteractions(監視);
     }
 
+    @Tag("US-11-AC1")
     @Test
     void 今週の記録がなければ残す() {
         点検.確かめる();

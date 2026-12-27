@@ -26,6 +26,7 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -89,6 +90,7 @@ class 受注の登録Test {
         顧客を選ぶ(週次).andExpect(content().string(containsString("顧客を選んでください")));
     }
 
+    @Tag("US-06-AC1")
     @Test
     void 顧客を選ぶと_納期の決め方と既定の納品先が出る() throws Exception {
         顧客を選ぶ(顧客)
@@ -97,6 +99,7 @@ class 受注の登録Test {
                         containsString("月次依頼"), containsString("納品指定日"), containsString("倉庫 " + 目印))));
     }
 
+    @Tag("US-06-AC5")
     @Test
     void 登録すると受注番号が付き_明細が受注済になる() throws Exception {
         MvcResult 結果 = 登録する(製品, "100", 今日.toString()).andExpect(redirectedUrl(入力の画面)).andReturn();
@@ -120,6 +123,7 @@ class 受注の登録Test {
                         containsString("100 個"), containsString("倉庫 " + 目印))));
     }
 
+    @Tag("US-06-AC3")
     @ParameterizedTest
     @CsvSource({
         "なし, 100, 0,  製品を選んでください",
@@ -139,6 +143,7 @@ class 受注の登録Test {
         assertThat(jdbcTemplate.queryForList("SELECT 1 FROM \"受注データ\" WHERE \"取引先コード\" = ?", 顧客)).isEmpty();
     }
 
+    @Tag("US-06-AC2")
     @Test
     void 複数の明細を_選んだ納品先で一度に登録できる() throws Exception {
         String 別の製品 = 製品を足す();
@@ -199,6 +204,7 @@ class 受注の登録Test {
                         not(containsString("name=\"add\"")))));
     }
 
+    @Tag("US-06-AC4")
     @Test
     void 同じ製品と納品指定日の受注があると_確かめるまで登録しない() throws Exception {
         登録する(製品, "100", 今日.toString()).andExpect(redirectedUrl(入力の画面));
@@ -218,6 +224,7 @@ class 受注の登録Test {
         assertThat(明細()).hasSize(2);
     }
 
+    @Tag("US-06-AC4")
     @Test
     void 納品指定日か顧客が違うか_取り消した受注なら_重複とみなさない() throws Exception {
         登録する(製品, "100", 今日.toString());
@@ -262,6 +269,7 @@ class 受注の登録Test {
                 .andExpect(content().string(containsString("顧客を選んでください")));
     }
 
+    @Tag("US-22-AC4")
     @Test
     @WithAnonymousUser
     void 未ログインでは開くことも登録することもできない() throws Exception {

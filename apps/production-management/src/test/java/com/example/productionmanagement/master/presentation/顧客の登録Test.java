@@ -12,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.example.productionmanagement.database.ProductionDatabase;
 import java.util.Map;
 import java.util.UUID;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -68,6 +69,7 @@ class 顧客の登録Test {
         assertThat(画面("/orders/new?customer=" + コード())).contains(名前(), "納品指定日", "倉庫 " + 目印);
     }
 
+    @Tag("US-03-AC2")
     @ParameterizedTest
     @CsvSource({
         "'', 月次依頼, 納品指定日, '', 顧客区分を選んでください",
@@ -156,6 +158,7 @@ class 顧客の登録Test {
         assertThat(jdbcTemplate.queryForList("SELECT 1 FROM \"納品先マスタ\" WHERE \"納品先名\" = '後の倉庫'")).isEmpty();
     }
 
+    @Tag("US-03-AC3")
     @Test
     void 項目が送られなくても_ない顧客や納品先でも_理由を返す() throws Exception {
         assertThat(画面(一覧 + "/new")).contains("顧客の登録");

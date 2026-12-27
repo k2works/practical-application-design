@@ -16,6 +16,8 @@ public interface 標準工程Mapper {
 
     List<金型の行> すべての金型();
 
+    List<使用金型の行> 使用金型(@Param("製品") List<String> 製品);
+
     int 製品の版を進める(@Param("製品コード") 製品コード 製品コード, @Param("版") int 版, @Param("操作者") String 操作者);
 
     /** 削除した人は行に残らないので、変更履歴のために渡す。 */

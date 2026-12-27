@@ -13,6 +13,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.example.productionmanagement.database.ProductionDatabase;
 import java.util.Map;
 import java.util.UUID;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -64,6 +65,7 @@ class 設備の登録Test {
         assertThat(設備()).containsEntry("段取あり", false);
     }
 
+    @Tag("US-03-AC2")
     @ParameterizedTest
     @CsvSource({
         "'', 号機, PRESS, 設備コードを入力してください",
@@ -106,6 +108,7 @@ class 設備の登録Test {
                 String.class, コード())).isEqualTo("前の名前");
     }
 
+    @Tag("US-04-AC3")
     @Test
     void 変更の誤りと_ほかの人の変更は_理由を出して断る() throws Exception {
         登録する(コード(), "前の名前", "PRESS", true);
@@ -145,6 +148,7 @@ class 設備の登録Test {
         assertThat(設備()).isEqualTo(一度目);
     }
 
+    @Tag("US-03-AC1")
     @Test
     void 項目が送られなくても_ない設備でも_理由を返す() throws Exception {
         assertThat(画面(一覧 + "/new")).contains("設備の登録", "プレス加工");

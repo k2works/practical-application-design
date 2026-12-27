@@ -36,6 +36,7 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.stream.Stream;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -97,6 +98,7 @@ class 出荷指示Test {
                 UPDATE "納品先マスタ" SET "納品リードタイム日数" = 2 WHERE "取引先コード" = ?""", 目印);
     }
 
+    @Tag("US-29-AC1")
     @Test
     void 一覧には_引当済の受注明細が_出荷の期限とともに出る() throws Exception {
         assertThat(画面(一覧)).contains(受注, "製品 " + 目印, "卸売企業の倉庫", "2039-12-28", "2039-12-26");
@@ -114,6 +116,7 @@ class 出荷指示Test {
         assertThat(画面(指示の画面)).contains("value=\"2039-12-28\"", "未定");
     }
 
+    @Tag("US-29-AC2")
     @Test
     void 指示すると_出荷ができて出荷指示済になり_在庫は減らない() throws Exception {
         指示する("2039-12-26").andExpect(redirectedUrl(一覧)).andExpect(flash().attribute("message",
@@ -127,6 +130,7 @@ class 出荷指示Test {
         assertThat(画面("/order-balance")).doesNotContain(目印);
     }
 
+    @Tag("US-29-AC5")
     @Test
     void 納期に間に合わない日は_警告を出し_承知すると指示できる() throws Exception {
         指示する("2039-12-27").andExpect(status().isUnprocessableContent())
@@ -164,6 +168,7 @@ class 出荷指示Test {
         assertThat(監査ログ()).hasSize(1);
     }
 
+    @Tag("US-29-AC4")
     @Test
     void 引当済でない明細や_ない明細は指示できない() throws Exception {
         jdbcTemplate.update("""
@@ -271,6 +276,10 @@ class 出荷指示Test {
         何も残っていない();
     }
 
+    @Tag("US-29-AC3")
+    @Tag("US-30-AC1")
+    @Tag("US-30-AC2")
+    @Tag("US-30-AC3")
     @Test
     void 同じ納品先の明細は_一つの出荷にまとめ_納品書は一枚で出し直せる() throws Exception {
         二行目を引き当てる();
@@ -307,6 +316,7 @@ class 出荷指示Test {
         取り消す(番号).andExpect(flash().attribute("error", "納品した出荷は、取り消せません"));
     }
 
+    @Tag("US-29-AC7")
     @Test
     void 取り消すと_明細は引当済に戻り_納品書は出せず_もう一度指示できる() throws Exception {
         指示する("2039-12-26");
@@ -324,6 +334,8 @@ class 出荷指示Test {
         指示する("2039-12-26").andExpect(redirectedUrl(一覧));
     }
 
+    @Tag("US-29-AC1")
+    @Tag("US-29-AC6")
     @Test
     void 一覧は納期と顧客で絞り込め_納期が近い未引当の明細を知らせる() throws Exception {
         assertThat(画面(一覧 + "?from=2039-12-28&to=2039-12-28&customer=" + 目印)).contains(受注);
@@ -402,6 +414,10 @@ class 出荷指示Test {
                 String.class, 受注);
     }
 
+    @Tag("US-14-AC4")
+    @Tag("US-32-AC1")
+    @Tag("US-32-AC2")
+    @Tag("US-32-AC3")
     @Test
     @WithAnonymousUser
     void 未ログインでは開けない() throws Exception {

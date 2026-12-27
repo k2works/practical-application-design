@@ -17,6 +17,13 @@
     SELECT "金型コード", "金型名" FROM "金型マスタ" ORDER BY "金型コード"
   </select>
 
+  <select id="使用金型" resultType="com.example.productionmanagement.master.datasource.使用金型の行">
+    SELECT p."品目コード", p."工程コード", k."金型名"
+    FROM "工程表" p JOIN "金型マスタ" k ON k."金型コード" = p."金型コード"
+    WHERE p."品目コード" IN
+      <foreach collection="製品" item="値" open="(" separator="," close=")">#{値}</foreach>
+  </select>
+
   <update id="製品の版を進める">
     UPDATE "品目マスタ"
     SET "バージョン" = "バージョン" + 1,

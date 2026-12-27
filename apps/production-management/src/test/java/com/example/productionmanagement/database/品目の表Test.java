@@ -9,6 +9,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -35,6 +36,7 @@ class 品目の表Test {
         規則に反する("'TABLE-2', 'B', '製品', '板金加工製品', 'アルミ', 'PCS'", "UK_品目_品目コード");
     }
 
+    @Tag("US-38-AC3")
     @Test
     void 製品の単位と製品コードの採番の定義がある() throws SQLException {
         assertThat(アプリで読む("SELECT \"単位コード\" || ' ' || \"単位記号\" FROM \"単位マスタ\"")).containsExactly("PCS 個");

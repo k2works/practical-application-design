@@ -38,6 +38,7 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.stream.Stream;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -91,6 +92,9 @@ class 検査と製品在庫Test {
         確定したロットの用意.仕上まで完了する(jdbcTemplate, 目印, ロット);
     }
 
+    @Tag("US-23-AC3")
+    @Tag("US-26-AC1")
+    @Tag("US-26-AC6")
     @Test
     void 検査待ちには_仕上完了のロットだけが出る() throws Exception {
         確定したロットの用意.ロットを足す(jdbcTemplate, 目印, ロット + "-B", "仕掛", 初日.plusDays(7));
@@ -101,6 +105,11 @@ class 検査と製品在庫Test {
         assertThat(画面(検査の画面)).contains("100 個", "担当 " + 目印, "name=\"passed\"", "name=\"failed\"");
     }
 
+    @Tag("US-01-AC4")
+    @Tag("US-26-AC1")
+    @Tag("US-26-AC2")
+    @Tag("US-26-AC3")
+    @Tag("US-27-AC1")
     @Test
     void 全数を合格にすると_検査済になり_合格した数が在庫に載って引き当てられる() throws Exception {
         登録する("100", "0").andExpect(redirectedUrl("/inspections"))
@@ -117,6 +126,8 @@ class 検査と製品在庫Test {
                 .matches("IN-\\d{6}-\\d{4}");
     }
 
+    @Tag("US-27-AC2")
+    @Tag("US-27-AC3")
     @Test
     void 在庫は製品名_区分_顧客で絞り込め_一覧表に出せる() throws Exception {
         登録する("100", "0");
@@ -125,7 +136,7 @@ class 検査と製品在庫Test {
                 JOIN "品目マスタ" m ON m."品目コード" = d."品目コード" WHERE m."品名" = ?""", String.class, "製品 " + 目印);
         String 絞り込み = "?name=" + 目印 + "&category=プレス加工製品&customer=" + 顧客;
 
-        assertThat(画面("/stocks" + 絞り込み)).contains("製品 " + 目印, "在庫一覧表を印刷する");
+        assertThat(画面("/stocks" + 絞り込み)).contains("製品 " + 目印, "在庫一覧表を印刷する", "最終入出庫日", ">" + 今日 + "<");
         assertThat(画面("/stocks/print" + 絞り込み)).contains("在庫一覧表 " + 今日, "製品 " + 目印, "id=\"print\"");
         assertThat(画面("/stocks?name=" + 目印 + "&category=板金加工製品")).contains("製品在庫は、ありません");
         assertThat(画面("/stocks?name=" + 目印 + "&customer=NOBODY")).contains("製品在庫は、ありません");
@@ -250,6 +261,7 @@ class 検査と製品在庫Test {
         assertThat(受注明細()).isEqualTo("引当済 2 admin");
     }
 
+    @Tag("US-26-AC4")
     @Test
     void 不合格があると処置待ちになり_合格分を引き当てて_受注明細は計画済のまま() throws Exception {
         登録する("90", "10").andExpect(flash().attribute("message",
@@ -273,6 +285,7 @@ class 検査と製品在庫Test {
                 .isEqualTo(new 割り当て済みの数(90, 10));
     }
 
+    @Tag("US-26-AC5")
     @Test
     void 不合格の分を廃棄すると_検査済になり_足りない受注明細は不足に戻る() throws Exception {
         登録する("90", "10");
@@ -289,6 +302,7 @@ class 検査と製品在庫Test {
         assertThat(処置()).hasSize(1);
     }
 
+    @Tag("US-26-AC6")
     @Test
     void 全数が不合格なら_在庫には何も載せず_検査の前のロットは廃棄できない() throws Exception {
         廃棄する("").andExpect(flash().attribute("error", "処置を待つロットではありません"));
@@ -302,6 +316,7 @@ class 検査と製品在庫Test {
         assertThat(受注明細()).startsWith("受注済 ");
     }
 
+    @Tag("US-26-AC4")
     @Test
     void 手直しに戻すと_仕上の完了を受け直し_戻した分だけを再検査する() throws Exception {
         登録する("90", "10");

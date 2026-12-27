@@ -1,5 +1,8 @@
 package com.example.productionmanagement.master.datasource;
 
+import java.util.stream.Collectors;
+import java.util.Map;
+import com.example.productionmanagement.master.domain.使用金型一覧;
 import com.example.productionmanagement.master.domain.基準日程;
 import com.example.productionmanagement.master.domain.工程の基準;
 import com.example.productionmanagement.master.domain.工程コード;
@@ -57,6 +60,16 @@ public class 標準工程データソース implements 標準工程リポジト�
     public 金型一覧 すべての金型() {
         return new 金型一覧(mapper.すべての金型().stream()
                 .map(行 -> new 金型(new 金型コード(行.金型コード()), 行.金型名())).toList());
+    }
+
+    @Override
+    public 使用金型一覧 使用金型(List<製品コード> 製品) {
+        if (製品.isEmpty()) {
+            return new 使用金型一覧(Map.of());
+        }
+        return new 使用金型一覧(mapper.使用金型(製品.stream().map(製品コード::値).toList()).stream()
+                .collect(Collectors.groupingBy(行 -> new 製品コード(行.品目コード()),
+                        Collectors.toMap(行 -> new 工程コード(行.工程コード()), 使用金型の行::金型名, (前, 後) -> 前))));
     }
 
     private void 登録する(登録する工程 工程) {

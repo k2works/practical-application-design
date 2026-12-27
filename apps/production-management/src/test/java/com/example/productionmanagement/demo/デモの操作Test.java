@@ -42,6 +42,7 @@ import com.example.productionmanagement.shipping.domain.納品実績;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -70,6 +71,7 @@ class デモの操作Test {
         ProductionDatabase.デモの設定("demo_operations").forEach((名前, 値) -> registry.add(名前, () -> 値));
     }
 
+    @Tag("US-13-AC1")
     @ParameterizedTest
     @ValueSource(strings = {
         "sales", "planner", "factory", "inspector", "president", "press-terminal", "inspection-terminal"})

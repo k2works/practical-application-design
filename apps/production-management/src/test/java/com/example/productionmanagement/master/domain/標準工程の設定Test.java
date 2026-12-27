@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.example.productionmanagement.shared.業務ルール違反;
 import java.util.List;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 /** 画面からは送れない組合せを、設定が断る。 */
@@ -33,6 +34,7 @@ class 標準工程の設定Test {
                 .isInstanceOf(業務ルール違反.class).hasMessage("設備の候補を選び直してください");
     }
 
+    @Tag("US-02-AC2")
     @Test
     void 無効な設備は_候補にできない() {
         標準工程の設定 設定 = 設定する(プレス, "P-2", 段取の基準.なし);

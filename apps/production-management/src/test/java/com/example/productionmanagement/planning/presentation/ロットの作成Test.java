@@ -38,6 +38,7 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.stream.Stream;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -97,12 +98,15 @@ class ロットの作成Test {
         明細を足す(1, 製品, "受注済");
     }
 
+    @Tag("US-13-AC1")
     @Test
     void 製品を登録すると_製品区分に合う標準工程が付く() {
         assertThat(標準工程(製品)).containsExactly("1 PRESS admin", "2 ASM admin", "3 FINISH admin");
         assertThat(標準工程(製品を登録する(製品区分.板金加工製品))).isEmpty();
     }
 
+    @Tag("US-02-AC4")
+    @Tag("US-13-AC2")
     @Test
     void 受注の後は不足数が百になり_ロットを作ると零になる() throws Exception {
         assertThat(製品の行()).containsExactly("100", "0", "0", "100", 今日.toString(), "開く");
@@ -117,6 +121,8 @@ class ロットの作成Test {
                 containsString("1. プレス加工、2. 製品部品組付、3. 製品仕上"))));
     }
 
+    @Tag("US-13-AC2")
+    @Tag("US-13-AC5")
     @Test
     void 標準工程で決めた順番の工程になり_後から変えても変わらない() throws Exception {
         標準工程を設定する("1", "2", "1");
@@ -233,6 +239,7 @@ class ロットの作成Test {
         assertThat(ロット番号()).isEmpty();
     }
 
+    @Tag("US-13-AC3")
     @Test
     void ホームから受注残へ移れる() throws Exception {
         mvc.perform(get("/")).andExpect(content().string(containsString("href=\"" + 一覧 + "\"")));

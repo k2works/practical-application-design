@@ -14,6 +14,7 @@ import com.example.productionmanagement.database.顧客の用意;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -54,6 +55,7 @@ class 顧客別製品コードTest {
         製品を用意する(製品(), "鍋 " + 目印, null);
     }
 
+    @Tag("US-03-AC4")
     @Test
     void 対応づけると一覧に出て_外すと消え_どちらも履歴に残る() throws Exception {
         assertThat(画面()).contains("登録した対応は、まだありません");

@@ -21,6 +21,7 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -84,6 +85,7 @@ class 利用者の管理Test {
         mvc.perform(post(一覧 + 操作).with(user("sato").roles("生産管理課")).with(csrf())).andExpect(status().isForbidden());
     }
 
+    @Tag("US-37-AC1")
     @Test
     void ホームの入口は_管理者にだけ出す() throws Exception {
         mvc.perform(get("/").with(管理者())).andExpect(content().string(containsString("href=\"/users\"")));
@@ -108,6 +110,7 @@ class 利用者の管理Test {
                 WHERE concat("変更前データ", "変更後データ") LIKE '%' || ? || '%'""", Integer.class, 渡す値)).isZero();
     }
 
+    @Tag("US-37-AC1")
     @Test
     void 渡すパスワードは_一度だけ画面に出す() throws Exception {
         MockHttpSession 端末 = new MockHttpSession();
@@ -157,6 +160,7 @@ class 利用者の管理Test {
         assertThat(役割()).isEqualTo("営業");
     }
 
+    @Tag("US-37-AC3")
     @Test
     void 共用端末の利用者を登録できる() throws Exception {
         mvc.perform(登録の要求(対象, "製造課").param("shared", "true")).andExpect(redirectedUrl(一覧));
@@ -205,6 +209,7 @@ class 利用者の管理Test {
         assertThat(役割()).isEqualTo("営業");
     }
 
+    @Tag("US-37-AC2")
     @Test
     void ログインの失敗は_変更の衝突にしない() throws Exception {
         登録する("営業");
@@ -230,6 +235,7 @@ class 利用者の管理Test {
         assertThat(監査("更新")).isEqualTo("admin 成功 再開");
     }
 
+    @Tag("US-37-AC2")
     @Test
     void 役割を変えると_ほかの端末のログインを切る() throws Exception {
         MockHttpSession 端末 = ログインする(登録する("営業"));
@@ -307,6 +313,8 @@ class 利用者の管理Test {
         使えない(ほか);
     }
 
+    @Tag("US-38-AC1")
+    @Tag("US-38-AC2")
     @ParameterizedTest
     @ValueSource(strings = {"nobody-here", "NOT-VALID"})
     void いない利用者は_404(String ID) throws Exception {

@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 /** 在庫と段取時間の推移の表（US-35）。 */
@@ -19,6 +20,8 @@ class 推移の表Test {
         assertThat(月.次の月()).isEqualTo("2027-03-01");
     }
 
+    @Tag("US-06-AC5")
+    @Tag("US-10-AC3")
     @Test
     void まとめた値の大きい順に並べ_記録のない月は空にする() {
         推移の表 表 = 推移の表.まとめる(月, new 推移の点一覧(List.of(

@@ -14,6 +14,7 @@ import com.example.productionmanagement.database.ProductionDatabase;
 import com.example.productionmanagement.database.確定したロットの用意;
 import java.time.LocalDate;
 import java.util.UUID;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -67,6 +68,7 @@ class 共用端末の担当者Test {
         送る(get("/"), 共用("品質管理課")).andExpect(redirectedUrl("/inspections"));
     }
 
+    @Tag("US-22-AC2")
     @Test
     void 同じ課の人をボタンで出し_ほかの課の人は分ける() throws Exception {
         jdbcTemplate.update("""
@@ -132,6 +134,7 @@ class 共用端末の担当者Test {
         assertThat(画面(検査の画面(ロット + "-B"), 共用("品質管理課"))).contains(選んである(担当者));
     }
 
+    @Tag("US-36-AC3")
     @Test
     void 検査場の端末は_検査と生産指示を行き来できる() throws Exception {
         assertThat(画面("/inspections", 共用("品質管理課"))).contains("href=\"/work-instructions\"");

@@ -21,6 +21,7 @@ import java.sql.PreparedStatement;
 import java.sql.Connection;
 import com.example.productionmanagement.sales.domain.取込リポジトリ;
 import java.time.LocalDateTime;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.boot.test.system.CapturedOutput;
@@ -84,6 +85,23 @@ class 発注ファイル取込Test {
         }
     }
 
+    @Tag("US-08-AC3")
+    @Test
+    void 製品の対応を登録すると_同じファイルを取り込める() throws Exception {
+        String 内容 = "H9,10,2026-01-05";
+        assertThat(本文(確かめる(内容))).contains("製品の対応がないか").doesNotContain("取込を確定する");
+
+        jdbcTemplate.update("""
+                INSERT INTO "顧客別製品コード" ("取引先コード", "顧客側製品コード", "品目コード", "作成者", "更新者")
+                VALUES (?, 'H9', ?, 'test', 'test')""", 目印, 目印 + "-1");
+
+        assertThat(本文(確かめる(内容))).contains("読めた行 1 行", "取込を確定する");
+    }
+
+    @Tag("US-07-AC1")
+    @Tag("US-07-AC2")
+    @Tag("US-07-AC3")
+    @Tag("US-07-AC4")
     @Test
     void 確かめてから確定すると_受注と履歴が残り_再送しても増えない() throws Exception {
         String 内容 = "H1,100,2026-01-05\nH2,50,2026-01-05";
@@ -107,6 +125,8 @@ class 発注ファイル取込Test {
         確定する("H3,1,2026-01-05", 要求, false).andExpect(status().isConflict());
     }
 
+    @Tag("US-08-AC1")
+    @Tag("US-08-AC2")
     @Test
     void 誤りが1行でもあれば_理由を示して_何も登録しない(CapturedOutput 出力) throws Exception {
         String 内容 = """
@@ -124,6 +144,8 @@ class 発注ファイル取込Test {
         assertThat(件数()).isZero();
     }
 
+    @Tag("US-07-AC5")
+    @Tag("US-08-AC4")
     @Test
     void 同じファイルは断り_同じ発注日の別のファイルは_新しい行だけを取り込む() throws Exception {
         String 一回目 = "H1,100,2026-01-05";

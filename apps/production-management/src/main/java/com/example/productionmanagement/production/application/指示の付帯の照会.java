@@ -1,12 +1,13 @@
 package com.example.productionmanagement.production.application;
 
-import com.example.productionmanagement.master.domain.工程コード;
+import com.example.productionmanagement.master.domain.使用金型一覧;
 import com.example.productionmanagement.master.domain.標準工程リポジトリ;
 import com.example.productionmanagement.master.domain.製品コード;
 import com.example.productionmanagement.planning.domain.対象週;
 import com.example.productionmanagement.planning.domain.版一覧;
 import com.example.productionmanagement.planning.domain.生産計画リポジトリ;
 import java.time.LocalDate;
+import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,9 +29,9 @@ public class 指示の付帯の照会 {
         return 計画の保管庫.すべての版(new 対象週(日));
     }
 
-    /** いまの標準工程に決めてある使用金型の名称。決めていなければ空。 */
+    /** いまの標準工程に決めてある使用金型。製品をまとめて読む。 */
     @Transactional(readOnly = true)
-    public String 使用金型(製品コード 製品, 工程コード 工程) {
-        return 標準工程の保管庫.読む(製品).使用金型の名称(工程, 標準工程の保管庫.すべての金型());
+    public 使用金型一覧 使用金型(List<製品コード> 製品) {
+        return 標準工程の保管庫.使用金型(製品.stream().distinct().toList());
     }
 }

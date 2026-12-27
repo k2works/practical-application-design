@@ -17,6 +17,7 @@ import com.example.productionmanagement.database.顧客の用意;
 import java.time.LocalDate;
 import java.util.Map;
 import java.util.UUID;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -104,6 +105,7 @@ class 製品の変更Test {
         assertThat(製品()).containsEntry("材質", "アルミ");
     }
 
+    @Tag("US-01-AC5")
     @Test
     void ほかの人が先に変えていたら断り_いまの内容を示す() throws Exception {
         変更する(製品名, "先の人の材質", 1);
@@ -128,6 +130,7 @@ class 製品の変更Test {
         mvc.perform(get(場所 + "/edit")).andExpect(content().string(containsString("利用を再開する")));
     }
 
+    @Tag("US-01-AC4")
     @Test
     void 画面を開いた後に無効になった製品では_受注できない() throws Exception {
         String コード = (String) 製品().get("品目コード");
@@ -167,6 +170,7 @@ class 製品の変更Test {
         mvc.perform(post(一覧 + "/PROD-NONE/stop").with(csrf())).andExpect(status().isNotFound());
     }
 
+    @Tag("US-01-AC2")
     @Test
     @WithMockUser(roles = "営業")
     void 参照だけの役割には_変更への入口を出さない() throws Exception {

@@ -12,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.example.productionmanagement.database.ProductionDatabase;
 import java.util.Map;
 import java.util.UUID;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -64,12 +65,14 @@ class ログインTest {
         assertThat(画面).contains("id=\"password\"").doesNotContain("value=\"admin\"", ProductionDatabase.ADMIN_PASSWORD);
     }
 
+    @Tag("US-36-AC1")
     @Test
     void 最初の管理者は渡された初期パスワードでログインできる() throws Exception {
         mvc.perform(formLogin().user("admin").password(ProductionDatabase.ADMIN_PASSWORD))
                 .andExpect(authenticated().withUsername("admin"));
     }
 
+    @Tag("US-36-AC1")
     @Test
     void 有効な利用者はログインしてホームへ移り_成功が残る(CapturedOutput 出力) throws Exception {
         mvc.perform(formLogin().user("login-active").password(PASSWORD))

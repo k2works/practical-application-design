@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -77,6 +78,7 @@ class ロットの分割と合算Test {
         assertThat(画面()).contains("<dt>計画中</dt><dd>60 個</dd>", "<dt>不足数</dt><dd>70 個</dd>");
     }
 
+    @Tag("US-13-AC3")
     @Test
     void 分けた残りは_一覧のボタンでまとめて作れる() throws Exception {
         作る("", Map.of(2, "25"));
@@ -87,6 +89,7 @@ class ロットの分割と合算Test {
         assertThat(ロット()).containsExactly("25 2:25", "35 2:35");
     }
 
+    @Tag("US-13-AC4")
     @Test
     void 二つの受注明細と見込を_一つのロットにまとめる() throws Exception {
         作る(" 10 ", Map.of(2, "60", 3, "70")).andExpect(redirectedUrl(場所()));
@@ -98,6 +101,7 @@ class ロットの分割と合算Test {
                 "140 個（受注 " + 受注 + "-2 に 60 個、受注 " + 受注 + "-3 に 70 個、見込 10 個）");
     }
 
+    @Tag("US-18-AC4")
     @Test
     void 見込だけのロットは_不足数を変えない() throws Exception {
         作る("50", Map.of()).andExpect(redirectedUrl(場所()));
@@ -131,6 +135,9 @@ class ロットの分割と合算Test {
         assertThat(ロット()).hasSize(1);
     }
 
+    @Tag("US-18-AC2")
+    @Tag("US-18-AC3")
+    @Tag("US-18-AC4")
     @ParameterizedTest
     @CsvSource(delimiter = '|', textBlock = """
             2 | ''  | ロットで作る数の合計は、1〜999,999 個にしてください
@@ -174,6 +181,7 @@ class ロットの分割と合算Test {
                 .param("week", "2039-01-03").param("version", String.valueOf(版)));
     }
 
+    @Tag("US-26-AC3")
     @Test
     void ほかの製品の受注明細には_充てられない() throws Exception {
         String 別 = UUID.randomUUID().toString().substring(0, 12);
@@ -184,6 +192,7 @@ class ロットの分割と合算Test {
                 .andExpect(content().string(containsString("受注明細を選び直してください")));
     }
 
+    @Tag("US-11-AC2")
     @Test
     @WithMockUser(username = "admin", roles = {"生産管理課", "品質管理課"})
     void 合算したロットの合格数は_納期の早い受注明細から引き当て_見込は未引当に残る() throws Exception {

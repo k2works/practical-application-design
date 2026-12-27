@@ -16,6 +16,7 @@ import com.example.productionmanagement.sales.domain.受注番号;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -29,6 +30,7 @@ class 不足分一覧Test {
     private static final LocalDate 早い納期 = LocalDate.of(2027, 1, 20);
     private static final LocalDate 遅い納期 = LocalDate.of(2027, 2, 26);
 
+    @Tag("US-11-AC1")
     @Test
     void 製品ごとに受注残を合計し_最も早い納期の順に並べる() {
         受注残 残り = new 受注残(List.of(明細(1, 製品B, 30, 遅い納期), 明細(2, 製品A, 100, 遅い納期),
@@ -38,6 +40,7 @@ class 不足分一覧Test {
                 new 不足分(製品A, 150, 0, 0, 早い納期), new 不足分(製品B, 30, 0, 0, 遅い納期));
     }
 
+    @Tag("US-11-AC3")
     @ParameterizedTest
     @CsvSource({"0, 0, 100", "30, 0, 70", "0, 40, 60", "30, 40, 30", "0, 100, 0", "60, 60, 0"})
     void 在庫と計画中の数を差し引き_余るときは零にする(int 在庫, long 計画中, long 不足数) {
