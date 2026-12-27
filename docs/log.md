@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-27
+* **Creation**: [Bolt 16-2](/development/bolt_16-2_plan.md)・[Bolt 17-2](/development/bolt_17-2_plan.md) のステップ計画を作成（claude-code）
 * **Update**: [Bolt 17-1](/development/bolt_17-1_plan.md) の結果と、H2 の登録番号の制約の修正を記録（claude-code）
 * **Update**: [Bolt 16-1](/development/bolt_16-1_plan.md) の承認と結果を記録し、[データモデル](/design/data-model.md)の採番の記述を手入力のコードに合わせて更新（claude-code）
 * **Update**: [Bolt 18-1](/development/bolt_18-1_plan.md) の結果を記録（claude-code）
