@@ -4,7 +4,7 @@ title: "Bolt 17-1 ステップ計画 - 取引先の登録と一覧"
 description: "US-05 の登録と一覧（S-12）を作る計画。"
 tags: [plan, bolt]
 status: draft
-generated: { by: process:claude-code, at: 2026-12-26T23:53:00Z }
+generated: { by: process:claude-code, at: 2026-12-27T01:32:00Z }
 sources:
   - id: iteration-plan-3
     resource: /development/iteration_plan-3.md
@@ -24,7 +24,7 @@ sources:
 | :--- | :--- |
 | 時間 | 半日以内 |
 | ゲート | 密（認可） |
-| 承認 | 未。開発者の承認の後に着手する |
+| 承認 | 2026-12-27 に開発者が承認 |
 | 承認が必要な操作 | 操作「製品と取引先の照会」「製品と取引先の保守」の追加、画面の追加。表は作成済みで、移行は足さない |
 | UI 設計の該当の節 | 画面一覧の S-12、権限による表示の制御 |
 
