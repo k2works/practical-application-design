@@ -61,6 +61,16 @@ class 勘定科目画面Test {
     }
 
     @Test
+    void 取引先が必須の科目を登録できる() throws Exception {
+        mvc.perform(post("/accounts").with(user("keiri")).with(csrf())
+                .param("code", "11410").param("name", "売掛金").param("element", "資産")
+                .param("partnerRequired", "true")).andExpect(status().is3xxRedirection());
+
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT \"取引先必須\" FROM \"勘定科目マスタ\" WHERE \"勘定科目コード\" = '11410'", Boolean.class)).isTrue();
+    }
+
+    @Test
     void 表示順を空にするとコードと同じになる() throws Exception {
         登録する("11410", "売掛金", "資産", "", "").andExpect(redirectedUrl("/accounts"));
 

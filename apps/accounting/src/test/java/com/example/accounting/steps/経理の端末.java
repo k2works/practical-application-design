@@ -55,6 +55,43 @@ final class 経理の端末 implements AutoCloseable {
         assertThat(page.getByRole(AriaRole.TABLE).textContent()).as("勘定科目の一覧").contains(科目.コード(), 科目.名称());
     }
 
+    void 取引先が必須の勘定科目を登録する(見本の科目 科目) {
+        画面を開く("/accounts");
+        page.getByLabel("コード").fill(科目.コード());
+        page.getByLabel("名称").fill(科目.名称());
+        page.getByLabel("区分", 完全に一致()).selectOption(科目.区分());
+        page.getByLabel("取引先が必須").check();
+        ボタン("登録").click();
+        assertThat(page.getByRole(AriaRole.TABLE).textContent()).as("勘定科目の一覧").contains(科目.コード(), 科目.名称());
+    }
+
+    void 製品を登録する(String コード, String 名称, String 系列名) {
+        画面を開く("/products");
+        page.getByLabel("コード").fill(コード);
+        page.getByLabel("名称", 完全に一致()).fill(名称);
+        page.getByLabel("新しい系列名").fill(系列名);
+        ボタン("登録").click();
+        assertThat(page.getByRole(AriaRole.TABLE).textContent()).as("製品の一覧").contains(コード, 名称);
+    }
+
+    void 取引先を登録する(String コード, String 名称, String 区分) {
+        画面を開く("/partners");
+        page.getByLabel("コード").fill(コード);
+        page.getByLabel("名称").fill(名称);
+        page.getByLabel("区分", 完全に一致()).selectOption(区分);
+        ボタン("登録").click();
+        assertThat(page.getByRole(AriaRole.TABLE).textContent()).as("取引先の一覧").contains(コード, 名称);
+    }
+
+    /** 保存できなかった理由。 */
+    String 保存できない理由() {
+        return page.getByRole(AriaRole.ALERT).innerText().strip();
+    }
+
+    String 入力されている摘要() {
+        return page.getByLabel("摘要").inputValue();
+    }
+
     void 会計年度を作る(LocalDate 開始日) {
         画面を開く("/fiscal-periods");
         page.getByLabel("開始日").fill(開始日.toString());
@@ -148,6 +185,12 @@ final class 経理の端末 implements AutoCloseable {
         page.getByLabel("勘定科目").last().selectOption(行.科目().コード());
         page.getByLabel("金額").last().fill(String.valueOf(行.金額()));
         page.getByLabel("税区分").last().selectOption(行.科目().税区分());
+        if (!行.取引先().isEmpty()) {
+            page.getByLabel("取引先").last().selectOption(行.取引先());
+        }
+        if (!行.製品().isEmpty()) {
+            page.getByLabel("製品").last().selectOption(行.製品());
+        }
         ボタン("行を追加").click();
     }
 

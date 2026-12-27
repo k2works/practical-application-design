@@ -8,9 +8,11 @@
     fieldset { border: 0; margin: 0; padding: 0; }
     #description { width: 100%; max-width: 40rem; }
     #lines td { padding: 0.25rem 0.5rem 0.25rem 0; vertical-align: top; }
-    #lines [data-field="accountCode"] { width: 16rem; }
-    #lines [data-field="amount"] { width: 11rem; }
-    #lines [data-field="taxCode"] { width: 14rem; }
+    #lines [data-field="accountCode"] { width: 13rem; }
+    #lines [data-field="amount"] { width: 9rem; }
+    #lines [data-field="taxCode"], #lines [data-field="partnerCode"], #lines [data-field="productCode"] {
+      width: 11rem;
+    }
     [aria-invalid="true"] { border: 2px solid #b00020; }
     .totals { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; margin: 1rem 0; font-size: 1.125rem; }
     .totals output { font-weight: bold; font-variant-numeric: tabular-nums; margin-left: 0.5rem; }
@@ -37,7 +39,7 @@
         </div>
         <table>
           <thead>
-            <tr><th>行</th><th>貸借</th><th>勘定科目</th><th>金額（円）</th><th>税区分</th><th></th></tr>
+            <tr><th>行</th><th>貸借</th><th>勘定科目</th><th>金額（円）</th><th>税区分</th><th>取引先</th><th>製品</th><th></th></tr>
           </thead>
           <tbody id="lines"></tbody>
         </table>
@@ -74,7 +76,8 @@
         <td>
           <select data-field="accountCode" data-label="勘定科目">
             <option value="">選んでください</option>
-            <option th:each="account : ${accounts}" th:value="${account.code()}" th:text="${account.label()}"></option>
+            <option th:each="account : ${accounts}" th:value="${account.code()}" th:text="${account.label()}"
+                    th:attr="data-product=${account.productAllowed()},data-partner=${account.partnerRequired()}"></option>
           </select>
         </td>
         <td><input class="number" data-field="amount" data-label="金額" inputmode="numeric"></td>
@@ -82,6 +85,19 @@
           <select data-field="taxCode" data-label="税区分">
             <option value="">選んでください</option>
             <option th:each="tax : ${taxCategories}" th:value="${tax.code()}" th:text="${tax.label()}"></option>
+          </select>
+        </td>
+        <td>
+          <select data-field="partnerCode" data-label="取引先">
+            <option value="">指定しない</option>
+            <option th:each="partner : ${partners}" th:value="${partner.code()}" th:text="${partner.label()}"></option>
+          </select>
+        </td>
+        <td>
+          <select data-field="productCode" data-label="製品" disabled>
+            <option value="">指定しない</option>
+            <option th:each="product : ${products}" th:value="${product.code()}" th:text="${product.label()}"
+                    th:attr="data-tax=${product.taxCode()}"></option>
           </select>
         </td>
         <td><button type="button" data-remove>削除</button></td>

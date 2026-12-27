@@ -37,7 +37,8 @@ final class 勘定科目の読み取り {
         }
         勘定科目コード 番号 = コード.get();
         return 誤り.読む("code", () -> 勘定科目.新しく作る(
-                番号, 名称.get(), 分類.get(), 順.get().orElseGet(() -> 表示順.コードと同じ(番号))));
+                番号, 名称.get(), 分類.get(), 順.get().orElseGet(() -> 表示順.コードと同じ(番号)))
+                .取引先の要否(!入力.partnerRequired().isEmpty()));
     }
 
     private 取引要素区分 区分を読む() {

@@ -9,7 +9,8 @@
            CAST("集計区分" AS VARCHAR) AS "集計区分",
            CAST("費用区分" AS VARCHAR) AS "費用区分",
            "表示順",
-           "有効"
+           "有効",
+           "取引先必須"
     FROM "勘定科目マスタ"
   </sql>
 
@@ -26,6 +27,7 @@
     UPDATE "勘定科目マスタ"
     SET "勘定科目名" = #{row.name}, "勘定科目略名" = #{row.shortName},
         "費用区分" = CAST(#{row.costCategory,jdbcType=VARCHAR} AS "費用区分"), "表示順" = #{row.displayOrder},
+        "取引先必須" = #{row.partnerRequired},
         "有効" = #{valid}, "更新日時" = CURRENT_TIMESTAMP, "更新者" = #{row.operator}, "バージョン" = "バージョン" + 1
     WHERE "勘定科目コード" = #{row.code} AND "バージョン" = #{version}
   </update>
@@ -33,11 +35,11 @@
   <insert id="科目を足す">
     INSERT INTO "勘定科目マスタ" (
       "勘定科目コード", "勘定科目名", "勘定科目略名", "BSPL区分", "貸借区分",
-      "取引要素区分", "集計区分", "費用区分", "表示順", "作成者", "更新者")
+      "取引要素区分", "集計区分", "費用区分", "表示順", "取引先必須", "作成者", "更新者")
     VALUES (
       #{code}, #{name}, #{shortName}, CAST(#{bspl} AS "BSPL区分"), CAST(#{side} AS "貸借区分"),
       CAST(#{element} AS "取引要素区分"), CAST(#{level} AS "集計区分"),
-      CAST(#{costCategory,jdbcType=VARCHAR} AS "費用区分"), #{displayOrder}, #{operator}, #{operator})
+      CAST(#{costCategory,jdbcType=VARCHAR} AS "費用区分"), #{displayOrder}, #{partnerRequired}, #{operator}, #{operator})
   </insert>
 
   <insert id="階層を足す">

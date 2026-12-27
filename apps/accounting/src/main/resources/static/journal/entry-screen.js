@@ -44,6 +44,28 @@ const renumber = () => [...lines.rows].forEach((row, index) => {
   row.querySelector('[data-remove]').setAttribute('aria-label', `${name}を削除`);
 });
 
+/** 科目に合わせて、製品の欄を開き、取引先が必須かを示す。判断はサーバーでも行う。 */
+const applyAccount = (row) => {
+  const account = fieldOf(row, 'accountCode').selectedOptions[0];
+  const product = fieldOf(row, 'productCode');
+  product.disabled = account?.dataset.product !== 'true';
+  if (product.disabled) {
+    product.value = '';
+  }
+  const partner = fieldOf(row, 'partnerCode');
+  const required = account?.dataset.partner === 'true';
+  partner.required = required;
+  partner.options[0].textContent = required ? '選んでください' : '指定しない';
+};
+
+/** 製品に既定の税区分があれば入れる。利用者は選び直せる。 */
+const applyProduct = (row) => {
+  const tax = fieldOf(row, 'productCode').selectedOptions[0]?.dataset.tax;
+  if (tax) {
+    fieldOf(row, 'taxCode').value = tax;
+  }
+};
+
 const addLine = () => {
   lines.append(byId('line-template').content.cloneNode(true));
   renumber();
@@ -266,6 +288,14 @@ const save = async (wantsConfirm) => {
 };
 
 lines.addEventListener('input', refreshTotals);
+lines.addEventListener('change', (event) => {
+  const row = event.target.closest('tr');
+  if (event.target.dataset.field === 'accountCode') {
+    applyAccount(row);
+  } else if (event.target.dataset.field === 'productCode') {
+    applyProduct(row);
+  }
+});
 lines.addEventListener('click', (event) => {
   if (event.target.closest('[data-remove]')) {
     removeLine(event.target.closest('tr'));

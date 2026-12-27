@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
+import com.example.accounting.testsupport.仕訳の例;
 import com.example.accounting.testsupport.仕訳の準備;
 import com.example.accounting.testsupport.画面の呼び出し;
 import com.example.accounting.testsupport.記録の初期化;
@@ -45,6 +46,15 @@ class 仕訳入力画面Test {
         assertThat(画面()).containsSubsequence(">11410 売掛金<", ">21510 仮受消費税<", ">41110 売上高<",
                         ">課税売上 10 %<", ">課税売上 8 %（軽減）<", ">対象外<")
                 .doesNotContain("10000 資産", 科目がないときの案内);
+    }
+
+    @Test
+    void 有効な取引先と製品を選べる() throws Exception {
+        準備.用意する();
+        仕訳の例.内訳のマスタを用意する(jdbcTemplate);
+        jdbcTemplate.update("UPDATE \"製品マスタ\" SET \"有効\" = FALSE WHERE \"製品コード\" = 'P-002'");
+
+        assertThat(画面()).contains(">C-001 見本の取引先<", ">P-001 見本の製品<").doesNotContain("P-002");
     }
 
     @Test

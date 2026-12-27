@@ -101,15 +101,16 @@ interface 仕訳の確定の契約 {
         List<仕訳明細> 明細 = new ArrayList<>();
         IntStream.range(0, 1 + 乱数.nextInt(6)).forEach(組 -> {
             long 円 = 1 + 乱数.nextInt(100_000);
-            明細.add(内訳付き(行(明細.size() + 1, 貸借区分.借方, "11410", 円, "99"), 乱数の内訳(乱数)));
-            明細.add(内訳付き(行(明細.size() + 1, 貸借区分.貸方, "41110", 円, "10"), 乱数の内訳(乱数)));
+            明細.add(内訳付き(行(明細.size() + 1, 貸借区分.借方, "11410", 円, "99"), 内訳(乱数の取引先(乱数), "")));
+            明細.add(内訳付き(行(明細.size() + 1, 貸借区分.貸方, "41110", 円, "10"),
+                    内訳(乱数の取引先(乱数), List.of("", "P-001", "P-002").get(乱数.nextInt(3)))));
         });
         return 仕訳("2027-04-10", 明細.toArray(仕訳明細[]::new));
     }
 
-    private static com.example.accounting.journal.domain.内訳 乱数の内訳(Random 乱数) {
-        return 内訳(List.of("", "C-001", "C-002").get(乱数.nextInt(3)),
-                List.of("", "P-001", "P-002").get(乱数.nextInt(3)));
+    /** 製品を選べるのは収益と費用だけなので、製品は売上高の行だけに付ける。 */
+    private static String 乱数の取引先(Random 乱数) {
+        return List.of("", "C-001", "C-002").get(乱数.nextInt(3));
     }
 
     @Test

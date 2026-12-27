@@ -1,5 +1,6 @@
 package com.example.accounting.master.presentation;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -62,6 +63,16 @@ class 勘定科目の変更画面Test {
 
         mvc.perform(get("/accounts").with(user("keiri")))
                 .andExpect(content().string(containsString("販売促進費")));
+    }
+
+    @Test
+    void 取引先の要否を変えられる() throws Exception {
+        mvc.perform(post("/accounts/62100").with(user("keiri")).with(csrf())
+                .param("name", "広告宣伝費").param("costCategory", "固定費").param("displayOrder", "62100")
+                .param("partnerRequired", "true").param("version", "1")).andExpect(status().is3xxRedirection());
+
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT \"取引先必須\" FROM \"勘定科目マスタ\" WHERE \"勘定科目コード\" = '62100'", Boolean.class)).isTrue();
     }
 
     @Test

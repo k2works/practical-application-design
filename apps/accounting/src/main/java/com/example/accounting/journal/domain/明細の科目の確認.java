@@ -2,6 +2,8 @@ package com.example.accounting.journal.domain;
 
 import com.example.accounting.master.domain.勘定科目;
 import com.example.accounting.master.domain.勘定科目の一覧;
+import com.example.accounting.master.domain.取引先の一覧;
+import com.example.accounting.master.domain.製品の一覧;
 import com.example.accounting.master.domain.税区分の一覧;
 import org.jmolecules.ddd.annotation.Service;
 
@@ -15,7 +17,10 @@ public final class 明細の科目の確認 {
     private final 勘定科目の一覧 科目;
     private final 税区分の一覧 税区分;
 
-    public 明細の科目の確認(勘定科目の一覧 科目, 税区分の一覧 税区分) {
+    private final 明細の内訳の確認 内訳の確認;
+
+    public 明細の科目の確認(勘定科目の一覧 科目, 税区分の一覧 税区分, 取引先の一覧 取引先, 製品の一覧 製品) {
+        this.内訳の確認 = new 明細の内訳の確認(取引先, 製品);
         this.科目 = 科目;
         this.税区分 = 税区分;
     }
@@ -39,5 +44,6 @@ public final class 明細の科目の確認 {
         if (!税区分.含む(明細.税区分())) {
             throw new 明細の誤り(番号, "税区分 " + 明細.税区分().値() + " は登録されていません。");
         }
+        内訳の確認.確かめる(番号, 使う科目, 明細.内訳());
     }
 }

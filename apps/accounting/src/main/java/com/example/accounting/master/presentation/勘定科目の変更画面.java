@@ -48,7 +48,7 @@ public class 勘定科目の変更画面 {
         勘定科目 科目 = 今.科目();
         return 画面(科目, new 勘定科目の変更の入力(
                 科目.名称().値(), 科目.分類().費用の区分().map(費用区分::name).orElse(""),
-                String.valueOf(科目.表示順().値()), 今.版()), "", principal);
+                String.valueOf(科目.表示順().値()), 科目.取引先必須() ? "true" : "", 今.版()), "", principal);
     }
 
     @必要な操作(操作.勘定科目の保守)
@@ -112,7 +112,8 @@ public class 勘定科目の変更画面 {
         return new 科目の変更内容(
                 new 勘定科目名(入力.name()),
                 Stream.of(費用区分.values()).filter(区分 -> 区分.name().equals(入力.costCategory())).findFirst(),
-                new 表示順(数にする(入力.displayOrder())));
+                new 表示順(数にする(入力.displayOrder())),
+                !入力.partnerRequired().isEmpty());
     }
 
     private static int 数にする(String 文字) {

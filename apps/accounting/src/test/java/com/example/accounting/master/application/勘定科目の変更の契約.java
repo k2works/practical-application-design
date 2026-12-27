@@ -52,7 +52,7 @@ interface 勘定科目の変更の契約 {
 
     @Test
     default void 表示順の変更が残る() {
-        変更().変更する(広告費, new 科目の変更内容(new 勘定科目名("広告宣伝費"), Optional.of(費用区分.固定費), new 表示順(7)), 1, 経理);
+        変更().変更する(広告費, new 科目の変更内容(new 勘定科目名("広告宣伝費"), Optional.of(費用区分.固定費), new 表示順(7), false), 1, 経理);
 
         assertThat(変更().読む(広告費).科目().表示順().値()).isEqualTo(7);
     }
@@ -78,6 +78,6 @@ interface 勘定科目の変更の契約 {
     }
 
     private static 科目の変更内容 内容(String 名称, 費用区分 区分) {
-        return new 科目の変更内容(new 勘定科目名(名称), Optional.of(区分), new 表示順(62100));
+        return new 科目の変更内容(new 勘定科目名(名称), Optional.of(区分), new 表示順(62100), false);
     }
 }

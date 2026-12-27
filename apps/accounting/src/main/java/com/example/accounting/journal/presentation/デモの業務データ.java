@@ -3,6 +3,7 @@ package com.example.accounting.journal.presentation;
 import static com.example.accounting.master.domain.貸借区分.借方;
 import static com.example.accounting.master.domain.貸借区分.貸方;
 
+import com.example.accounting.master.domain.取引先区分;
 import com.example.accounting.master.domain.取引要素区分;
 import com.example.accounting.master.domain.費用区分;
 import com.example.accounting.master.domain.貸借区分;
@@ -33,6 +34,9 @@ final class デモの業務データ {
     private static final String 不課税 = "20";
     private static final String 対象外 = "99";
 
+    private static final String 取り扱い店 = "C-001";
+    private static final String 仕入先 = "S-001";
+
     private static final int 月の数 = 9;
     private static final long 給与の総額 = 4_200_000;
     private static final long 給与の天引き = 600_000;
@@ -60,8 +64,16 @@ final class デモの業務データ {
     record 科目(String コード, String 名称, 取引要素区分 区分, Optional<費用区分> 費用の区分) {
     }
 
-    /** 仕訳の 1 行。借方か貸方の 1 件。 */
-    record 行(貸借区分 側, String 科目のコード, long 円, String 税区分) {
+    /** 仕訳の 1 行。借方か貸方の 1 件。取引先がなければ空にする。 */
+    record 行(貸借区分 側, String 科目のコード, long 円, String 税区分, String 取引先) {
+
+        行 相手(String コード) {
+            return new 行(側, 科目のコード, 円, 税区分, コード);
+        }
+    }
+
+    /** 登録する取引先。 */
+    record 相手先(String コード, String 名称, 取引先区分 区分) {
     }
 
     /** 記帳する 1 件の取引。 */
@@ -81,6 +93,18 @@ final class デモの業務データ {
                 費用("61110", "給与手当", 費用区分.固定費), 費用("61210", "地代家賃", 費用区分.固定費),
                 費用("61310", "広告宣伝費", 費用区分.固定費), 費用("61410", "荷造運賃", 費用区分.変動費),
                 費用("61510", "研究開発費", 費用区分.固定費), 費用("81110", "支払利息", 費用区分.対象外));
+    }
+
+    /** 売掛金と買掛金の相手。名前は実在のものを使わない。 */
+    static List<相手先> 取引先の一覧() {
+        return List.of(
+                new 相手先(取り扱い店, "見本の取り扱い店", 取引先区分.取り扱い店),
+                new 相手先(仕入先, "見本の原料仕入先", 取引先区分.仕入先));
+    }
+
+    /** 取引先が必須の科目。売掛金と買掛金。 */
+    static boolean 取引先が必須(String コード) {
+        return "11410".equals(コード) || "21110".equals(コード);
     }
 
     /** 業務の流れの順に並べた取引。起票日の順ではない。 */
@@ -143,12 +167,12 @@ final class デモの業務データ {
 
     private static 取引 卸の売上(YearMonth 年月, int 表示の月, long 税抜) {
         return new 取引(年月.atEndOfMonth(), 表示の月 + " 月分の取り扱い店・百貨店・ドラッグストアへの卸売上", List.of(
-                借(11410, 税抜 + 税(税抜), 対象外), 貸(41110, 税抜, 課税売上), 貸(21510, 税(税抜), 対象外)));
+                借(11410, 税抜 + 税(税抜), 対象外).相手(取り扱い店), 貸(41110, 税抜, 課税売上), 貸(21510, 税(税抜), 対象外)));
     }
 
     private static 取引 仕入(LocalDate 日付, String 摘要, int 科目, long 税抜) {
         return new 取引(日付, 摘要, List.of(
-                借(科目, 税抜, 課税仕入), 借(11910, 税(税抜), 対象外), 貸(21110, 税抜 + 税(税抜), 対象外)));
+                借(科目, 税抜, 課税仕入), 借(11910, 税(税抜), 対象外), 貸(21110, 税抜 + 税(税抜), 対象外).相手(仕入先)));
     }
 
     private static 取引 給与(YearMonth 年月, int 表示の月) {
@@ -178,11 +202,11 @@ final class デモの業務データ {
                 new 取引(年月.atDay(10), 前の月 + " 月分の給与から預かった社会保険料・源泉所得税の納付", List.of(
                         借(21310, 給与の天引き, 対象外), 貸(11120, 給与の天引き, 対象外))),
                 new 取引(年月.atDay(25), 前の月 + " 月分の卸売上の入金", List.of(
-                        借(11120, 回収, 対象外), 貸(11410, 回収, 対象外))),
+                        借(11120, 回収, 対象外), 貸(11410, 回収, 対象外).相手(取り扱い店))),
                 new 取引(年月.atDay(27), 前の月 + " 月分のカード利用額の引き落とし", List.of(
                         借(21210, 未払, 対象外), 貸(11120, 未払, 対象外))),
                 new 取引(年月.atEndOfMonth(), 前の月 + " 月分の仕入・外注加工費の支払い", List.of(
-                        借(21110, 買掛, 対象外), 貸(11120, 買掛, 対象外))));
+                        借(21110, 買掛, 対象外).相手(仕入先), 貸(11120, 買掛, 対象外))));
     }
 
     /** 消費税 10 %。税抜は 10 円単位で渡す。 */
@@ -191,11 +215,11 @@ final class デモの業務データ {
     }
 
     private static 行 借(int 科目, long 円, String 税区分) {
-        return new 行(借方, String.valueOf(科目), 円, 税区分);
+        return new 行(借方, String.valueOf(科目), 円, 税区分, "");
     }
 
     private static 行 貸(int 科目, long 円, String 税区分) {
-        return new 行(貸方, String.valueOf(科目), 円, 税区分);
+        return new 行(貸方, String.valueOf(科目), 円, 税区分, "");
     }
 
     private static 科目 資産(String コード, String 名称) {

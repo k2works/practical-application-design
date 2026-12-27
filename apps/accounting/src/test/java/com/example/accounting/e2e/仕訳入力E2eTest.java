@@ -7,6 +7,7 @@ import static com.example.accounting.e2e.仕訳入力の操作.行を足して�
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.example.accounting.testsupport.仕訳の例;
 import com.example.accounting.testsupport.仕訳の準備;
 import com.example.accounting.testsupport.記録の初期化;
 import com.microsoft.playwright.BrowserType;
@@ -113,6 +114,21 @@ class 仕訳入力E2eTest {
             assertThat(件数("仕訳")).isEqualTo(1);
             assertThat(件数("仕訳貸借明細")).isEqualTo(3);
             次の仕訳へ進む(page);
+        });
+    }
+
+    @Test
+    void 製品は収益と費用の科目だけで選べ_製品の税区分が入る() {
+        仕訳の例.内訳のマスタを用意する(jdbcTemplate);
+        jdbcTemplate.update("UPDATE \"製品マスタ\" SET \"既定の課税取引コード\" = '10' WHERE \"製品コード\" = 'P-001'");
+        PCで開いて(page -> {
+            page.getByLabel("1 行目の勘定科目").selectOption("11410");
+            assertThat(page.getByLabel("1 行目の製品")).isDisabled();
+            page.getByLabel("1 行目の勘定科目").selectOption("41110");
+            page.getByLabel("1 行目の製品").selectOption("P-001");
+            assertThat(page.getByLabel("1 行目の税区分")).hasValue("10");
+            page.getByLabel("1 行目の勘定科目").selectOption("11410");
+            assertThat(page.getByLabel("1 行目の製品")).hasValue("");
         });
     }
 
@@ -312,7 +328,8 @@ class 仕訳入力E2eTest {
             page.keyboard().press("Shift+Tab");
             キーで行を入れる(page, "ArrowDown ArrowDown", 3, "100", 2);
             assertThat(page.getByLabel("差額")).hasText("0");
-            押す(page, "Tab", 3);
+            // 税区分の後は、取引先、製品、行の削除、行を追加、保存の順。
+            押す(page, "Tab", 5);
             assertThat(ボタン(page, 保存)).isFocused();
             page.keyboard().press("Enter");
             assertThat(page.getByText("この仕訳は確定できる状態です。")).isVisible();

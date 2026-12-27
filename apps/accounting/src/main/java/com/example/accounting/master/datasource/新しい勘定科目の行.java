@@ -11,7 +11,7 @@ import com.example.accounting.shared.操作者;
  */
 public record 新しい勘定科目の行(
         String code, String name, String shortName, String bspl, String side, String element,
-        String level, String costCategory, int displayOrder, String operator) {
+        String level, String costCategory, int displayOrder, boolean partnerRequired, String operator) {
 
     static 新しい勘定科目の行 科目から作る(勘定科目 科目, 操作者 操作者) {
         取引要素区分 要素 = 科目.分類().要素();
@@ -25,6 +25,7 @@ public record 新しい勘定科目の行(
                 科目.集計().name(),
                 科目.分類().費用の区分().map(費用区分::name).orElse(null),
                 科目.表示順().値(),
+                科目.取引先必須(),
                 操作者.ログインID());
     }
 }

@@ -1,6 +1,6 @@
 package com.example.accounting.journal.presentation;
 
-import com.example.accounting.master.domain.勘定科目;
+import com.example.accounting.master.domain.取引先;
 import com.example.accounting.master.domain.税区分;
 
 /**
@@ -9,8 +9,8 @@ import com.example.accounting.master.domain.税区分;
  */
 public record 選択肢(String code, String label) {
 
-    static 選択肢 科目から作る(勘定科目 科目) {
-        return new 選択肢(科目.コード().値(), 科目.コード().値() + " " + 科目.名称().値());
+    static 選択肢 取引先から作る(取引先 相手) {
+        return new 選択肢(相手.コード().値(), 相手.コード().値() + " " + 相手.名称().値());
     }
 
     static 選択肢 税区分から作る(税区分 区分) {

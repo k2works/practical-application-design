@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.example.accounting.testsupport.仕訳の例;
 import com.example.accounting.testsupport.仕訳の準備;
 import com.example.accounting.testsupport.画面の呼び出し;
 import com.example.accounting.testsupport.記録の初期化;
@@ -135,6 +136,32 @@ class 仕訳APITest {
         誤りになる(仕訳(新しい要求(), "2027-04-10"), "明細を 1 行以上入力してください。");
         誤りになる(正しい.replace("通常", "年次"), "仕訳の区分は「通常」だけを選べます。");
         誤りになる("{}", "保存要求 ID は、半角の英数字とハイフンの 36 文字以内にしてください。");
+    }
+
+    @Test
+    void 取引先と製品を指定して保存し_空の指定は_なしにする() throws Exception {
+        仕訳の例.内訳のマスタを用意する(jdbcTemplate);
+
+        送る(仕訳(新しい要求(), "2027-04-10",
+                内訳の行("借方", "11410", "99", "C-001", ""), 内訳の行("貸方", "41110", "10", "", "P-001")))
+                .andExpect(status().isCreated());
+
+        assertThat(jdbcTemplate.queryForList("""
+                SELECT CONCAT(COALESCE("取引先コード", 'なし'), '/', COALESCE("製品コード", 'なし'))
+                FROM "仕訳貸借明細" ORDER BY "仕訳行番号\"""", String.class)).containsExactly("C-001/なし", "なし/P-001");
+    }
+
+    @Test
+    void 使えない製品の明細は422で_行と理由を返す() throws Exception {
+        送る(仕訳(新しい要求(), "2027-04-10", 内訳の行("貸方", "41110", "10", "", "P-999")))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.code").value("LINE"))
+                .andExpect(jsonPath("$.detail").value("1 行目：製品 P-999 は登録されていません。"));
+    }
+
+    private static String 内訳の行(String 側, String 科目, String 税区分, String 取引先, String 製品) {
+        return ("{\"side\": \"%s\", \"accountCode\": \"%s\", \"amount\": 100, \"taxCode\": \"%s\","
+                + " \"partnerCode\": \"%s\", \"productCode\": \"%s\"}").formatted(側, 科目, 税区分, 取引先, 製品);
     }
 
     @Test

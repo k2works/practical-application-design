@@ -7,23 +7,21 @@ import com.example.accounting.journal.domain.仕訳の内容;
 import com.example.accounting.journal.domain.仕訳明細;
 import com.example.accounting.journal.domain.仕訳明細の集まり;
 import com.example.accounting.journal.domain.仕訳貸借明細;
+import com.example.accounting.journal.domain.内訳;
 import com.example.accounting.journal.domain.保存要求ID;
 import com.example.accounting.journal.domain.摘要;
 import com.example.accounting.journal.domain.確定要求ID;
 import com.example.accounting.journal.domain.行番号;
 import com.example.accounting.journal.domain.起票日;
-import com.example.accounting.master.application.勘定科目の登録;
-import com.example.accounting.master.domain.勘定科目;
-import com.example.accounting.master.domain.勘定科目名;
-import com.example.accounting.master.domain.科目の分類;
+import com.example.accounting.master.domain.取引先コード;
 import com.example.accounting.master.domain.税区分コード;
-import com.example.accounting.master.domain.表示順;
 import com.example.accounting.period.application.会計年度の作成;
 import com.example.accounting.shared.仕訳金額;
 import com.example.accounting.shared.勘定科目コード;
 import com.example.accounting.shared.操作者;
 import com.example.accounting.shared.金額;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.IntStream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -48,13 +46,13 @@ public class デモデータの登録 implements ApplicationRunner {
     private static final 操作者 経理担当者 = new 操作者("keiri");
     private static final 操作者 責任者 = new 操作者("sekinin");
 
-    private final 勘定科目の登録 科目の登録;
+    private final デモのマスタの登録 マスタの登録;
     private final 会計年度の作成 年度の作成;
     private final 下書きの保存 保存;
     private final 仕訳の確定 確定;
 
-    public デモデータの登録(勘定科目の登録 科目の登録, 会計年度の作成 年度の作成, 下書きの保存 保存, 仕訳の確定 確定) {
-        this.科目の登録 = 科目の登録;
+    public デモデータの登録(デモのマスタの登録 マスタの登録, 会計年度の作成 年度の作成, 下書きの保存 保存, 仕訳の確定 確定) {
+        this.マスタの登録 = マスタの登録;
         this.年度の作成 = 年度の作成;
         this.保存 = 保存;
         this.確定 = 確定;
@@ -64,7 +62,8 @@ public class デモデータの登録 implements ApplicationRunner {
     @Override
     public void run(ApplicationArguments args) {
         List<デモの業務データ.科目> 科目 = デモの業務データ.科目の一覧();
-        科目.forEach(this::科目を登録する);
+        科目.forEach(一件 -> マスタの登録.科目を登録する(一件, 経理担当者));
+        デモの業務データ.取引先の一覧().forEach(相手 -> マスタの登録.取引先を登録する(相手, 経理担当者));
         年度の作成.作る(デモの業務データ.最初の年度の開始日, 責任者);
         年度の作成.作る(デモの業務データ.次の年度の開始日, 責任者);
         List<デモの業務データ.取引> 取引 = デモの業務データ.取引の一覧();
@@ -72,13 +71,6 @@ public class デモデータの登録 implements ApplicationRunner {
         if (LOG.isInfoEnabled()) {
             LOG.info("デモデータを登録しました: 勘定科目 {} 件、確定した仕訳 {} 件", 科目.size(), 取引.size());
         }
-    }
-
-    private void 科目を登録する(デモの業務データ.科目 科目) {
-        科目の登録.登録する(勘定科目.新しく作る(
-                new 勘定科目コード(科目.コード()), new 勘定科目名(科目.名称()),
-                new 科目の分類(科目.区分(), 科目.費用の区分()), 表示順.コードと同じ(new 勘定科目コード(科目.コード()))),
-                経理担当者);
     }
 
     /** 要求 ID は、取引の通し番号から作る。同じ番号で再び登録しても、1 件のままにする。 */
@@ -96,6 +88,7 @@ public class デモデータの登録 implements ApplicationRunner {
 
     private static 仕訳明細 明細にする(int 行番号, デモの業務データ.行 行) {
         return 仕訳明細.片側(new 行番号(行番号), new 仕訳貸借明細(
-                行.側(), new 勘定科目コード(行.科目のコード()), new 仕訳金額(金額.円(行.円())), new 税区分コード(行.税区分())));
+                行.側(), new 勘定科目コード(行.科目のコード()), new 仕訳金額(金額.円(行.円())), new 税区分コード(行.税区分()),
+                new 内訳(Optional.of(行.取引先()).filter(コード -> !コード.isEmpty()).map(取引先コード::new), Optional.empty())));
     }
 }

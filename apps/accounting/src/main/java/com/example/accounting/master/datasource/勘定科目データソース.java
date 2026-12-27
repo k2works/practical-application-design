@@ -65,6 +65,7 @@ public class 勘定科目データソース implements 勘定科目リポジト�
                         Optional.ofNullable(行.費用区分()).map(費用区分::valueOf)),
                 集計区分.valueOf(行.集計区分()),
                 new 表示順(行.表示順()),
-                行.有効());
+                行.有効(),
+                行.取引先必須());
     }
 }

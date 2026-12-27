@@ -15,7 +15,8 @@ export const amountToSend = (text) => {
   return value === null ? null : Number(value);
 };
 
-export const isBlank = (line) => !line.side && !line.accountCode && !line.amount.trim() && !line.taxCode;
+export const isBlank = (line) => !line.side && !line.accountCode && !line.amount.trim() && !line.taxCode
+  && !line.partnerCode && !line.productCode;
 
 export const totals = (lines) => {
   const sum = (side) => lines
