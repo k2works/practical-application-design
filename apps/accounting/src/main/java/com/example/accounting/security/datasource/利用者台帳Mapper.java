@@ -29,4 +29,10 @@ public interface 利用者台帳Mapper {
 
     void 停止を残す(
             @Param("loginId") String loginId, @Param("at") LocalDateTime at, @Param("operator") String operator);
+
+    void 利用の再開を残す(
+            @Param("loginId") String loginId, @Param("hash") String hash, @Param("operator") String operator);
+
+    void 氏名と連絡先を残す(@Param("loginId") String loginId, @Param("name") String 氏名,
+            @Param("contact") String 連絡先, @Param("operator") String operator);
 }

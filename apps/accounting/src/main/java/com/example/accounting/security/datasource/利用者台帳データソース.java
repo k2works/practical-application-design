@@ -76,6 +76,16 @@ public class 利用者台帳データソース implements 利用者の台帳 {
     }
 
     @Override
+    public void 利用の再開を残す(ログインID ログインID, パスワードハッシュ 仮のハッシュ, 操作者 操作者) {
+        mapper.利用の再開を残す(ログインID.値(), 仮のハッシュ.値(), 操作者.ログインID());
+    }
+
+    @Override
+    public void 氏名と連絡先を残す(利用者の情報 情報, 操作者 操作者) {
+        mapper.氏名と連絡先を残す(情報.ログインID().値(), 情報.氏名(), 情報.連絡先().orElse(null), 操作者.ログインID());
+    }
+
+    @Override
     public void 停止を残す(ログインID ログインID, 操作者 操作者) {
         mapper.停止を残す(ログインID.値(), LocalDateTime.now(clock).truncatedTo(ChronoUnit.MICROS), 操作者.ログインID());
     }

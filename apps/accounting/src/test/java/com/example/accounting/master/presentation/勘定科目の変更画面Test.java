@@ -8,6 +8,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -93,7 +94,7 @@ class 勘定科目の変更画面Test {
         mvc.perform(get("/accounts/62100/deactivate").with(user("keiri")).param("version", "1"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("広告宣伝費")))
-                .andExpect(content().string(containsString("元に戻す操作はありません")))
+                .andExpect(content().string(containsString("後で有効に戻せます")))
                 .andExpect(content().string(containsString("method=\"post\"")));
 
         mvc.perform(get("/accounts").with(user("keiri"))).andExpect(content().string(not(containsString("無効"))));
@@ -107,6 +108,27 @@ class 勘定科目の変更画面Test {
         mvc.perform(get("/accounts").with(user("keiri"))).andExpect(content().string(containsString("無効")));
         mvc.perform(get("/journals/new").with(user("keiri")))
                 .andExpect(content().string(not(containsString("広告宣伝費"))));
+    }
+
+    @Test
+    void 無効にした科目は_確かめてから有効に戻せる() throws Exception {
+        mvc.perform(post("/accounts/62100/deactivate").with(user("keiri")).with(csrf()).param("version", "1"));
+        mvc.perform(get("/accounts").with(user("keiri")))
+                .andExpect(content().string(containsString("href=\"/accounts/62100/activate\"")));
+        mvc.perform(get("/accounts/62100/activate").with(user("keiri")))
+                .andExpect(content().string(containsString("広告宣伝費")))
+                .andExpect(content().string(containsString("name=\"version\" value=\"2\"")));
+
+        mvc.perform(post("/accounts/62100/activate").with(user("keiri")).with(csrf()).param("version", "1"))
+                .andExpect(redirectedUrl("/accounts"))
+                .andExpect(flash().attribute("error", containsString("先に更新")));
+        mvc.perform(post("/accounts/62100/activate").with(user("keiri")).with(csrf()).param("version", "2"))
+                .andExpect(redirectedUrl("/accounts"));
+
+        mvc.perform(get("/journals/new").with(user("keiri")))
+                .andExpect(content().string(containsString("広告宣伝費")));
+        mvc.perform(get("/accounts/62100/activate").with(user("keiri")))
+                .andExpect(flash().attribute("error", containsString("無効な科目ではありません")));
     }
 
     @Test

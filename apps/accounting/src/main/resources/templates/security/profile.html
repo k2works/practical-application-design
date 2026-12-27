@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{fragments/layout :: head}"></th:block>
+  <title>氏名と連絡先の変更 - D 社 会計システム</title>
+</head>
+<body>
+  <header th:replace="~{fragments/layout :: header(${loginId})}"></header>
+  <main>
+    <h1>氏名と連絡先の変更</h1>
+    <p th:text="|利用者 ID: ${target}|"></p>
+    <p th:if="${error}" class="error" role="alert" th:text="${error}"></p>
+    <form th:action="@{/users/{id}/profile(id=${target})}" method="post" novalidate>
+      <div class="field">
+        <label for="name">氏名</label>
+        <input id="name" name="name" maxlength="100" autocomplete="off" required th:value="${name}">
+      </div>
+      <div class="field">
+        <label for="contact">連絡先（任意）</label>
+        <input id="contact" name="contact" maxlength="255" autocomplete="off" th:value="${contact}">
+      </div>
+      <button type="submit">変更する</button>
+    </form>
+    <p><a th:href="@{/users}">やめる</a></p>
+  </main>
+</body>
+</html>

@@ -87,7 +87,11 @@
           <td th:text="${account.level()}"></td>
           <td class="number" th:text="${account.displayOrder()}"></td>
           <td th:text="${account.partnerRequired()} ? '必須' : '-'"></td>
-          <td th:text="${account.active()} ? '使う' : '無効'"></td>
+          <td>
+            <span th:text="${account.active()} ? '使う' : '無効'"></span>
+            <a th:if="${!account.active() and #sets.contains(can, '勘定科目の保守')}"
+               th:href="@{/accounts/{code}/activate(code=${account.code()})}">有効に戻す</a>
+          </td>
         </tr>
       </tbody>
     </table>

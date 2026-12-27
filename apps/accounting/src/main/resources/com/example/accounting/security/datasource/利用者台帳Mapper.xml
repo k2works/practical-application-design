@@ -59,6 +59,19 @@
     WHERE "ログインID" = #{loginId}
   </update>
 
+  <update id="利用の再開を残す">
+    UPDATE "利用者マスタ"
+    SET "利用者状態" = CAST('有効' AS "利用者状態"), "停止日時" = NULL, "パスワードハッシュ" = #{hash},
+        "初回設定済" = FALSE, "連続失敗回数" = 0, "ロック日時" = NULL, <include refid="更新の記録"/>
+    WHERE "ログインID" = #{loginId}
+  </update>
+
+  <update id="氏名と連絡先を残す">
+    UPDATE "利用者マスタ"
+    SET "利用者名" = #{name}, "連絡先" = #{contact,jdbcType=VARCHAR}, <include refid="更新の記録"/>
+    WHERE "ログインID" = #{loginId}
+  </update>
+
   <update id="停止を残す">
     UPDATE "利用者マスタ"
     SET "利用者状態" = CAST('停止' AS "利用者状態"), "停止日時" = #{at}, <include refid="更新の記録"/>

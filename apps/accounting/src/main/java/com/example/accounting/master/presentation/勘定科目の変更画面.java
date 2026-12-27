@@ -34,6 +34,9 @@ public class 勘定科目の変更画面 {
 
     private static final String 一覧へ = "redirect:/accounts";
     private static final String 誤りの属性 = "error";
+    private static final String 知らせの属性 = "message";
+    private static final String 利用者の属性 = "loginId";
+    private static final String 科目の属性 = "account";
 
     private final 勘定科目の変更 変更;
 
@@ -65,7 +68,7 @@ public class 勘定科目の変更画面 {
         } catch (業務ルール違反 e) {
             return やり直し(画面(番号, 入力, e, principal), HttpStatus.UNPROCESSABLE_CONTENT);
         }
-        redirect.addFlashAttribute("message", "%s を更新しました。".formatted(code));
+        redirect.addFlashAttribute(知らせの属性, "%s を更新しました。".formatted(code));
         return new ModelAndView(一覧へ);
     }
 
@@ -77,8 +80,8 @@ public class 勘定科目の変更画面 {
         // 見出しや無効の科目は、確かめる画面を出さずに、理由を示して断る。
         科目.変えられることを確かめる();
         return new ModelAndView("master/deactivate")
-                .addObject("loginId", principal.getName())
-                .addObject("account", 勘定科目の表示.科目から作る(科目))
+                .addObject(利用者の属性, principal.getName())
+                .addObject(科目の属性, 勘定科目の表示.科目から作る(科目))
                 .addObject("version", version);
     }
 
@@ -88,7 +91,28 @@ public class 勘定科目の変更画面 {
             @PathVariable("code") String code, @RequestParam("version") int version, Principal principal,
             RedirectAttributes redirect) {
         変更.無効にする(new 勘定科目コード(code), version, new 操作者(principal.getName()));
-        redirect.addFlashAttribute("message", "%s を無効にしました。".formatted(code));
+        redirect.addFlashAttribute(知らせの属性, "%s を無効にしました。".formatted(code));
+        return 一覧へ;
+    }
+
+    @必要な操作(操作.勘定科目の保守)
+    @GetMapping("/accounts/{code}/activate")
+    ModelAndView 有効に戻す前に確かめる(@PathVariable("code") String code, Principal principal) {
+        版のある勘定科目 今 = 変更.読む(new 勘定科目コード(code));
+        今.科目().無効であることを確かめる();
+        return new ModelAndView("master/activate")
+                .addObject(利用者の属性, principal.getName())
+                .addObject(科目の属性, 勘定科目の表示.科目から作る(今.科目()))
+                .addObject("version", 今.版());
+    }
+
+    @必要な操作(操作.勘定科目の保守)
+    @PostMapping("/accounts/{code}/activate")
+    String 有効に戻す(
+            @PathVariable("code") String code, @RequestParam("version") int version, Principal principal,
+            RedirectAttributes redirect) {
+        変更.有効に戻す(new 勘定科目コード(code), version, new 操作者(principal.getName()));
+        redirect.addFlashAttribute(知らせの属性, "%s を有効に戻しました。".formatted(code));
         return 一覧へ;
     }
 
@@ -127,8 +151,8 @@ public class 勘定科目の変更画面 {
     private static ModelAndView 画面(
             勘定科目 科目, 勘定科目の変更の入力 入力, String 理由, Principal principal) {
         return new ModelAndView("master/account")
-                .addObject("loginId", principal.getName())
-                .addObject("account", 勘定科目の表示.科目から作る(科目))
+                .addObject(利用者の属性, principal.getName())
+                .addObject(科目の属性, 勘定科目の表示.科目から作る(科目))
                 .addObject("form", 入力)
                 .addObject(誤りの属性, Optional.of(理由).filter(文 -> !文.isEmpty()).orElse(null))
                 .addObject("costCategories", 費用区分.values());

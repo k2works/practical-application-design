@@ -54,7 +54,11 @@
           <td th:text="${row.role()}"></td>
           <td th:text="${row.status()}"></td>
           <td>
+            <form th:unless="${row.active()}" th:action="@{/users/{id}/activate(id=${row.loginId()})}" method="get">
+              <button type="submit">有効に戻す</button>
+            </form>
             <th:block th:if="${row.active()}">
+              <a th:href="@{/users/{id}/profile(id=${row.loginId()})}">氏名と連絡先</a>
               <form th:action="@{/users/{id}/role(id=${row.loginId()})}" method="post">
                 <select name="role" th:attr="aria-label=|${row.loginId()} の新しい役割|">
                   <option th:each="option : ${roles}" th:value="${option.名称()}" th:text="${option.使える操作がある()} ? ${option.名称()} : |${option.名称()}（今は使える画面がありません）|"
