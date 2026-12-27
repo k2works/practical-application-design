@@ -152,7 +152,7 @@ class 役割による制限Test {
     void 操作を問わない入口は_決めたものだけ() {
         assertThat(自分の入口().filter(入口 -> 入口.hasMethodAnnotation(操作を問わない.class))
                         .map(入口 -> 入口.getBeanType().getSimpleName()).distinct())
-                .containsExactlyInAnyOrder("ログイン画面", "パスワード設定画面", "最初の画面");
+                .containsExactlyInAnyOrder("ログイン画面", "パスワード設定画面", "パスワード変更画面", "最初の画面");
     }
 
     private static String[] 役割ごとの表() throws NoSuchMethodException {

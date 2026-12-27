@@ -48,7 +48,7 @@ class 初期パスワードの設定Test {
         }
 
         @Override
-        public void パスワードのハッシュを残す(ログインID ログインID, パスワードハッシュ ハッシュ) {
+        public void 初期パスワードを残す(ログインID ログインID, パスワードハッシュ ハッシュ, boolean 初回の変更を求める) {
             残したハッシュ.put(ログインID, ハッシュ);
         }
     };
@@ -69,7 +69,7 @@ class 初期パスワードの設定Test {
     @Test
     void 値が渡された利用者にはハッシュを残し_渡されない利用者は未設定のままにする() {
         ログインIDの一覧 未設定のまま = service.設定する(
-                id -> Optional.of(id).filter(経理::equals).map(対象 -> new 初期パスワード(対象, "correct-horse")));
+                id -> Optional.of(id).filter(経理::equals).map(対象 -> new 初期パスワード(対象, "correct-horse")), true);
 
         assertThat(残したハッシュ).containsOnly(Map.entry(経理, new パスワードハッシュ("hashed:correct-horse")));
         assertThat(未設定のまま.値()).containsExactly(責任者);

@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.example.accounting.database.AccountingDatabase;
 import java.util.UUID;
 import org.apache.ibatis.session.SqlSessionFactory;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,6 +32,12 @@ class AccountingApplicationTests {
         registry.add("spring.datasource.username", () -> AccountingDatabase.APP_USER);
         registry.add("spring.datasource.password", () -> AccountingDatabase.APP_PASSWORD);
         registry.add("accounting.initial-passwords.sekinin", () -> PASSWORD);
+    }
+
+    /** 起動時の初期パスワードは初回の変更を求める。同じ DB を使うほかのテストには残さない。 */
+    @AfterEach
+    void 初回の設定を戻す() {
+        jdbcTemplate.update("UPDATE \"利用者マスタ\" SET \"初回設定済\" = TRUE WHERE \"ログインID\" = 'sekinin'");
     }
 
     @Test

@@ -45,10 +45,15 @@ public class 初期パスワードの起動時設定 implements ApplicationRunne
 
     @Override
     public void run(ApplicationArguments args) {
-        ログインIDの一覧 未設定 = 設定.設定する(this::渡された値);
+        ログインIDの一覧 未設定 = 設定.設定する(this::渡された値, 初回の変更を求める());
         if (!未設定.空である() && LOG.isWarnEnabled()) {
             LOG.warn("初期パスワードが未設定の利用者があり、ログインできません: {}", 未設定.値());
         }
+    }
+
+    /** 開発とデモの環境のほかは、初期パスワードのまま使い続けさせない。 */
+    private boolean 初回の変更を求める() {
+        return environment.getProperty("accounting.initial-passwords-require-change", Boolean.class, true);
     }
 
     private Optional<初期パスワード> 渡された値(ログインID ログインID) {

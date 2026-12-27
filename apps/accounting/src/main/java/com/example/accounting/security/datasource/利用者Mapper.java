@@ -20,5 +20,6 @@ public interface 利用者Mapper {
 
     List<String> パスワード未設定のログインID();
 
-    void パスワードハッシュを更新する(@Param("loginId") String loginId, @Param("hash") String hash);
+    void パスワードハッシュを更新する(
+            @Param("loginId") String loginId, @Param("hash") String hash, @Param("done") boolean 初回設定済);
 }

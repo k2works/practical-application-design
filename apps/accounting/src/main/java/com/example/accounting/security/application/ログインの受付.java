@@ -8,6 +8,7 @@ import com.example.accounting.security.domain.ログイン失敗の理由;
 import com.example.accounting.security.domain.利用者;
 import com.example.accounting.security.domain.利用者リポジトリ;
 import com.example.accounting.shared.操作者;
+import com.example.accounting.shared.業務ルール違反;
 import com.example.accounting.shared.監査の結果;
 import com.example.accounting.shared.監査の記録;
 import com.example.accounting.shared.監査ログ;
@@ -72,6 +73,19 @@ public class ログインの受付 {
                 対象 -> 失敗を残す(ログインID.値(), 数える(対象).name()),
                 // 入力された文字は残さない。パスワードを誤って打っていることがあるため。
                 () -> 失敗を残す(登録なし, 登録なし));
+    }
+
+    /** ロックされていれば、打ち直したパスワードも確かめない。 */
+    public void ロックされていないことを確かめる(利用者 対象) {
+        if (対象.失敗().ロックされている(今(), 規則)) {
+            throw new 業務ルール違反("続けて失敗したため、しばらく変更できません。時間をおいてから試してください。");
+        }
+    }
+
+    /** ログインした本人の打ち直しの誤りも、ログインの失敗と同じに数える。呼び出した側の処理の中で残す。 */
+    public void 打ち直しの失敗を数える(利用者 対象) {
+        数える(対象);
+        失敗を残す(対象.ログインID().値(), "パスワードの変更で今のパスワードの誤り");
     }
 
     private ログイン失敗の理由 数える(利用者 対象) {

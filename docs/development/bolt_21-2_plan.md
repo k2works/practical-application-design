@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 21-2 ステップ計画 - 無効にしたものを戻す、氏名と連絡先の変更"
 description: "利用者と勘定科目を戻す操作、氏名と連絡先の変更の計画。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: process:claude-code, at: 2026-12-27T07:30:00Z }
 sources:
   - id: iteration-plan-3
@@ -21,7 +21,7 @@ sources:
 | :--- | :--- |
 | 時間 | 半日以内 |
 | ゲート | 密 |
-| 承認 | 未 |
+| 承認 | 済（2026-12-27、開発者。計画の案のとおり） |
 | 承認が必要な操作 | 利用者を有効に戻す入口の追加（アクセス権の回復）、勘定科目を有効に戻す入口の追加。スキーマは変えない |
 
 ## 決まり
