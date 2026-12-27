@@ -2,6 +2,7 @@ package com.example.salesmanagement.ecorder.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.when;
 
 import com.example.salesmanagement.customer.application.顧客の登録;
 import com.example.salesmanagement.customer.domain.案内可否;
@@ -16,6 +17,7 @@ import com.example.salesmanagement.ecorder.domain.EC注文明細;
 import com.example.salesmanagement.ecorder.domain.EC注文番号;
 import com.example.salesmanagement.ecorder.domain.EC顧客;
 import com.example.salesmanagement.ecorder.domain.統合の候補;
+import com.example.salesmanagement.shared.出荷後の統合解除の権限;
 import com.example.salesmanagement.shared.業務ルール違反;
 import com.example.salesmanagement.shared.顧客番号;
 import java.time.LocalDateTime;
@@ -30,6 +32,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -66,6 +69,9 @@ class EC顧客の統合Test {
 
     @Autowired
     private JdbcTemplate jdbc;
+
+    @MockitoBean
+    private 出荷後の統合解除の権限 出荷後の権限;
 
     @Autowired
     private PlatformTransactionManager 取引管理;
@@ -294,5 +300,83 @@ class EC顧客の統合Test {
         顧客番号 既存 = 顧客を登録する(新しい電話());
         assertThatThrownBy(() -> 操作者として実行(() -> 統合.統合する(保留, 既存))).isInstanceOf(業務ルール違反.class);
         assertThatThrownBy(() -> 操作者として(() -> 統合.新規の顧客として登録する(保留))).isInstanceOf(業務ルール違反.class);
+    }
+
+    private EC注文番号 出荷済に統合した注文() {
+        顧客番号 既存 = 顧客を登録する(新しい電話());
+        EC注文番号 番号 = 取込済の注文(新しい電話(), メール(), true);
+        操作者として実行(() -> 統合.統合する(番号, 既存));
+        操作者として実行(() -> 注文.状態を記録する(番号, EC注文の状態.出荷済));
+        return 番号;
+    }
+
+    private String 理由の列(EC注文番号 番号) {
+        return jdbc.queryForObject("SELECT n.\"理由\" FROM \"EC顧客名寄せデータ\" n JOIN \"EC注文データ\" o ON o.\"ID\" = n.\"EC注文ID\""
+                + " WHERE o.\"EC注文番号\" = ? AND n.\"種類\" = '解除'", String.class, 番号.値());
+    }
+
+    @Test
+    void 出荷前は_権限が無くても解除でき_理由は省けて_書けば残る() {
+        顧客番号 既存 = 顧客を登録する(新しい電話());
+        EC注文番号 理由なし = 取込済の注文(新しい電話(), メール(), true);
+        EC注文番号 理由あり = 取込済の注文(新しい電話(), メール(), true);
+        操作者として実行(() -> 統合.統合する(理由なし, 既存));
+        操作者として実行(() -> 統合.統合する(理由あり, 既存));
+
+        操作者として実行(() -> 統合.解除する(理由なし, ""));
+        操作者として実行(() -> 統合.解除する(理由あり, " 別の人と取り違えた "));
+
+        assertThat(統合先(理由なし)).isEmpty();
+        assertThat(統合先(理由あり)).isEmpty();
+        assertThat(理由の列(理由なし)).isNull();
+        assertThat(理由の列(理由あり)).isEqualTo("別の人と取り違えた");
+    }
+
+    @Test
+    void 出荷後は_管理者でなければ解除できず_統合先は残る() {
+        when(出荷後の権限.持つ()).thenReturn(false);
+        EC注文番号 番号 = 出荷済に統合した注文();
+
+        assertThatThrownBy(() -> 操作者として実行(() -> 統合.解除する(番号, "誤り")))
+                .isInstanceOf(業務ルール違反.class).hasMessageContaining("管理者だけ");
+
+        assertThat(統合先(番号)).isPresent();
+    }
+
+    @Test
+    void 出荷後は_管理者でも理由が無ければ解除できない() {
+        when(出荷後の権限.持つ()).thenReturn(true);
+        EC注文番号 番号 = 出荷済に統合した注文();
+
+        assertThatThrownBy(() -> 操作者として実行(() -> 統合.解除する(番号, " ")))
+                .isInstanceOf(業務ルール違反.class).hasMessageContaining("理由");
+
+        assertThat(統合先(番号)).isPresent();
+    }
+
+    @Test
+    void 出荷後に管理者が理由を書いて解除すると_統合先が外れ_理由が残り_監査に理由は出ない() {
+        when(出荷後の権限.持つ()).thenReturn(true);
+        EC注文番号 番号 = 出荷済に統合した注文();
+
+        操作者として実行(() -> 統合.解除する(番号, "取り違え確認のため"));
+
+        assertThat(統合先(番号)).isEmpty();
+        assertThat(状態(番号)).isEqualTo(EC注文の状態.出荷済);
+        assertThat(理由の列(番号)).isEqualTo("取り違え確認のため");
+        List<String> 備考 = jdbc.queryForList("SELECT \"備考\" FROM \"監査ログデータ\" WHERE \"テーブル名\" = 'EC顧客名寄せデータ'"
+                + " AND \"レコードID\" = ? AND \"操作\" = '取消'", String.class, 番号.値());
+        assertThat(備考).hasSize(1);
+        assertThat(備考.get(0)).contains("出荷後").doesNotContain("取り違え確認のため");
+    }
+
+    @Test
+    void 理由が二百一文字なら_解除できない() {
+        顧客番号 既存 = 顧客を登録する(新しい電話());
+        EC注文番号 番号 = 取込済の注文(新しい電話(), メール(), true);
+        操作者として実行(() -> 統合.統合する(番号, 既存));
+
+        assertThatThrownBy(() -> 操作者として実行(() -> 統合.解除する(番号, "あ".repeat(201))))
+                .isInstanceOf(業務ルール違反.class).hasMessageContaining("200 文字");
     }
 }

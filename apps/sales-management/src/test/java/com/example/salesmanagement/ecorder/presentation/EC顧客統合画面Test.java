@@ -91,6 +91,14 @@ class EC顧客統合画面Test {
         return 顧客登録.登録する(new 顧客名("既存 太郎"), new 顧客識別(new 電話番号(電話), null)).顧客番号();
     }
 
+    /** MockMvc の実行で認証の情報が消えるので、操作者を入れ直してから状態を足す。 */
+    private void 出荷済にする(EC注文番号 番号) {
+        org.springframework.security.core.context.SecurityContextHolder.getContext().setAuthentication(
+                org.springframework.security.authentication.UsernamePasswordAuthenticationToken.authenticated(
+                        "senmu", "n/a", List.of()));
+        注文.状態を記録する(番号, EC注文の状態.出荷済);
+    }
+
     private EC注文の状態 状態(EC注文番号 番号) {
         return 注文.探す(番号).orElseThrow().状態();
     }
@@ -144,11 +152,43 @@ class EC顧客統合画面Test {
                 .andExpect(content().string(Matchers.containsString("統合しました")))
                 .andExpect(content().string(Matchers.containsString("統合を解除する")));
 
-        mockMvc.perform(post("/ec-customers/" + 番号.値() + "/unmatch").with(csrf()))
+        mockMvc.perform(post("/ec-customers/" + 番号.値() + "/unmatch").with(csrf()).param("reason", "取り違えたため"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/ec-customers/" + 番号.値() + "?done=unmatched"));
         assertThat(状態(番号)).isEqualTo(EC注文の状態.取込済);
         assertThat(統合先(番号)).isEmpty();
+    }
+
+    @Test
+    void 解除の画面には_理由の欄と_個人情報を書かない注意が出る_出荷後の案内は出荷済のときだけ() throws Exception {
+        String 電話 = 新しい電話();
+        顧客番号 既存 = 顧客を登録する(電話);
+        EC注文番号 番号 = 取込済の注文(電話);
+        mockMvc.perform(post("/ec-customers/" + 番号.値() + "/match").with(csrf()).param("customer", 既存.値()));
+
+        mockMvc.perform(get("/ec-customers/" + 番号.値()))
+                .andExpect(content().string(Matchers.containsString("name=\"reason\"")))
+                .andExpect(content().string(Matchers.containsString("個人情報は書かないでください")))
+                .andExpect(content().string(Matchers.not(Matchers.containsString("after-ship-note"))));
+
+        出荷済にする(番号);
+        mockMvc.perform(get("/ec-customers/" + 番号.値()))
+                .andExpect(content().string(Matchers.containsString("after-ship-note")))
+                .andExpect(content().string(Matchers.containsString("管理者だけが、理由を書いて")));
+    }
+
+    @Test
+    void 出荷後に理由なしで解除すると_誤りを出し_統合先は残る() throws Exception {
+        String 電話 = 新しい電話();
+        顧客番号 既存 = 顧客を登録する(電話);
+        EC注文番号 番号 = 取込済の注文(電話);
+        mockMvc.perform(post("/ec-customers/" + 番号.値() + "/match").with(csrf()).param("customer", 既存.値()));
+        出荷済にする(番号);
+
+        mockMvc.perform(post("/ec-customers/" + 番号.値() + "/unmatch").with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("出荷後の解除は")));
+        assertThat(統合先(番号)).contains(既存);
     }
 
     @Test

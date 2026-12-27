@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.example.salesmanagement.shared.業務ルール違反;
 import com.example.salesmanagement.shared.顧客番号;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
 class 名寄せの履歴Test {
@@ -39,7 +40,7 @@ class 名寄せの履歴Test {
     void 解除すると_解除の行ができ_統合先は無くなる() {
         名寄せの履歴 統合後 = new 名寄せの履歴(List.of(new 名寄せの行(注文, 花子, 名寄せの種類.統合)));
 
-        名寄せの行 解除 = 統合後.解除する(注文);
+        名寄せの行 解除 = 統合後.解除する(注文, Optional.empty());
 
         assertThat(解除).isEqualTo(new 名寄せの行(注文, 花子, 名寄せの種類.解除));
         assertThat(new 名寄せの履歴(List.of(統合後.行().get(0), 解除)).現在の統合先()).isEmpty();
@@ -49,7 +50,7 @@ class 名寄せの履歴Test {
     void 統合していない注文は_解除できない() {
         名寄せの履歴 空 = new 名寄せの履歴(List.of());
 
-        assertThatThrownBy(() -> 空.解除する(注文))
+        assertThatThrownBy(() -> 空.解除する(注文, Optional.empty()))
                 .isInstanceOf(業務ルール違反.class).hasMessageContaining("統合していません");
     }
 

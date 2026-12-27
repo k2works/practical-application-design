@@ -4,13 +4,8 @@ import com.example.salesmanagement.ecorder.domain.EC注文;
 import com.example.salesmanagement.ecorder.domain.EC注文リポジトリ;
 import com.example.salesmanagement.ecorder.domain.EC注文番号;
 import com.example.salesmanagement.ecorder.domain.EC顧客;
-import com.example.salesmanagement.ecorder.domain.名寄せの行;
-import com.example.salesmanagement.ecorder.domain.名寄せリポジトリ;
 import com.example.salesmanagement.shared.業務ルール違反;
-import com.example.salesmanagement.shared.監査の記録;
-import com.example.salesmanagement.shared.監査操作;
 import com.example.salesmanagement.shared.顧客の窓口;
-import com.example.salesmanagement.shared.記録の対象;
 import com.example.salesmanagement.shared.顧客番号;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,23 +13,19 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * EC 顧客を既存の顧客に結ぶ（US-37）。候補は人が確定し、自動では統合しない。統合・新規登録・解除は 1 つの取引で、
  * 注文番号の排他で直列にする。確定済みの販売の顧客は変えない（名寄せの行を足すだけ）。
- * 氏名・電話番号・メール・住所は、監査の備考に書かない（顧客番号と注文番号だけ）。
+ * 出荷前は EC 担当と管理者が解除でき、出荷後は管理者だけが、理由を書いて解除できる（名寄せの手続き）。
  */
 @Service
 public class EC顧客の統合 {
 
-    private static final String 対象表 = "EC顧客名寄せデータ";
-
     private final EC注文リポジトリ 注文一覧;
-    private final 名寄せリポジトリ 名寄せ;
+    private final 名寄せの手続き 手続き;
     private final 顧客の窓口 顧客登録;
-    private final 監査の記録 監査;
 
-    public EC顧客の統合(EC注文リポジトリ 注文一覧, 名寄せリポジトリ 名寄せ, 顧客の窓口 顧客登録, 監査の記録 監査) {
+    EC顧客の統合(EC注文リポジトリ 注文一覧, 名寄せの手続き 手続き, 顧客の窓口 顧客登録) {
         this.注文一覧 = 注文一覧;
-        this.名寄せ = 名寄せ;
+        this.手続き = 手続き;
         this.顧客登録 = 顧客登録;
-        this.監査 = 監査;
     }
 
     @Transactional
@@ -59,20 +50,22 @@ public class EC顧客の統合 {
         return 作った;
     }
 
+    /** 理由なしで解除する（出荷前）。出荷後は理由が要るので、理由つきの解除を使う。 */
     @Transactional
     public void 解除する(EC注文番号 番号) {
+        解除する(番号, null);
+    }
+
+    /** 解除する。出荷前は理由を省ける。出荷後は、管理者だけが、理由を書いてできる。 */
+    @Transactional
+    public void 解除する(EC注文番号 番号, String 理由の入力) {
         注文一覧.押さえる(番号);
-        注文(番号);
-        名寄せの行 行 = 名寄せ.履歴(番号).解除する(番号);
-        名寄せ.追記する(行);
-        監査.記録する(監査操作.取消, new 記録の対象(対象表, 番号.値()), "EC 顧客の統合を解除しました（顧客 " + 行.顧客().値() + "）");
+        手続き.解除する(注文(番号), 理由の入力);
     }
 
     private void 確定する(EC注文 注文, 顧客番号 顧客) {
         注文.顧客を結べるか確かめる();
-        名寄せの行 行 = 名寄せ.履歴(注文.番号()).統合する(注文.番号(), 顧客);
-        名寄せ.追記する(行);
-        監査.記録する(監査操作.更新, new 記録の対象(対象表, 注文.番号().値()), "EC 顧客を顧客 " + 顧客.値() + " に統合しました");
+        手続き.統合する(注文, 顧客);
     }
 
     private EC注文 注文(EC注文番号 番号) {

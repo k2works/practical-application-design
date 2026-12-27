@@ -28,7 +28,7 @@ public record 役割操作権限(Map<役割, Set<操作>> 対応) {
             throw new 業務ルール違反("管理者の操作は変えられません");
         }
         if (許す操作.値().stream().anyMatch(操作 -> 使わせない(対象, 操作))) {
-            throw new 業務ルール違反("この役割には許せません。利用者の管理は管理者だけ、店舗スタッフは商品の管理・監査ログの参照・前日以前の販売の取消・7 日より前の後入力も使えません");
+            throw new 業務ルール違反("この役割には許せません。利用者の管理と出荷後の統合解除は管理者だけ、店舗スタッフは商品の管理・監査ログの参照・前日以前の販売の取消・7 日より前の後入力も使えません");
         }
         Map<役割, Set<操作>> 変更後 = new EnumMap<>(役割.class);
         変更後.putAll(対応);
@@ -41,7 +41,8 @@ public record 役割操作権限(Map<役割, Set<操作>> 対応) {
      * 店舗スタッフには、価格の変更と監査ログも使わせない（NFR-S-11）。
      */
     private static boolean 使わせない(役割 対象, 操作 操作) {
-        if (操作 == com.example.salesmanagement.security.domain.操作.利用者の管理) {
+        if (操作 == com.example.salesmanagement.security.domain.操作.利用者の管理
+                || 操作 == com.example.salesmanagement.security.domain.操作.出荷後の統合解除) {
             return true;
         }
         return 対象 == 役割.店舗スタッフ

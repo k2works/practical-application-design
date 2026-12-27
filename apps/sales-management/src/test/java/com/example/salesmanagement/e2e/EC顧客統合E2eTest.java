@@ -108,6 +108,7 @@ class EC顧客統合E2eTest {
             assertThat(page.getByRole(AriaRole.STATUS)).containsText("統合しました");
             assertThat(page.locator("#matched")).containsText(既存.値());
 
+            page.locator("textarea[name=reason]").fill("取り違えたため");
             page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("統合を解除する")).click();
             assertThat(page.getByRole(AriaRole.STATUS)).containsText("統合を解除しました");
             assertThat(page.locator("#order")).containsText("取込済");

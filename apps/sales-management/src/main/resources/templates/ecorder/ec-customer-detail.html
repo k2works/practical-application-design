@@ -54,7 +54,11 @@
           <tr><th>電話番号</th><td th:text="${detail.統合先().電話の伏せた表示()}"></td></tr>
         </tbody>
       </table>
+      <p th:if="${detail.出荷後か()}" id="after-ship-note">この注文は出荷済です。出荷後の解除は、管理者だけが、理由を書いてできます。</p>
       <form th:action="@{/ec-customers/{n}/unmatch(n=${detail.番号().値()})}" method="post">
+        <label>理由（200 文字まで。氏名・電話番号・住所など、個人情報は書かないでください）
+          <textarea name="reason" rows="3" maxlength="200" th:required="${detail.出荷後か()}"></textarea>
+        </label>
         <button type="submit">統合を解除する</button>
       </form>
     </section>

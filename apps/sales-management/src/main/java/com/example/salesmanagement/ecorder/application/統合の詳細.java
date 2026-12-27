@@ -16,4 +16,9 @@ public record 統合の詳細(EC注文番号 番号, EC注文の状態 状態, S
         明細 = List.copyOf(明細);
         候補 = List.copyOf(候補);
     }
+
+    /** 出荷後か。出荷後の解除は、管理者だけが、理由を書いてできる。 */
+    public boolean 出荷後か() {
+        return 状態 == EC注文の状態.出荷済;
+    }
 }

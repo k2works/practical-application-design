@@ -75,8 +75,9 @@ public class EC顧客統合画面 {
     }
 
     @PostMapping("/{number}/unmatch")
-    public String 解除する(@PathVariable("number") String 番号, Model model) {
-        return 実行する(番号, "unmatched", model, () -> 統合.解除する(new EC注文番号(番号)));
+    public String 解除する(@PathVariable("number") String 番号,
+            @RequestParam(name = "reason", defaultValue = "") String 理由, Model model) {
+        return 実行する(番号, "unmatched", model, () -> 統合.解除する(new EC注文番号(番号), 理由));
     }
 
     private String 実行する(String 番号, String 完了, Model model, Runnable 操作) {

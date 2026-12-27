@@ -10,8 +10,7 @@ public interface 名寄せMapper {
 
     List<名寄せ記録の行> 履歴を探す(@Param("番号") String 番号);
 
-    void 追記する(@Param("番号") String 番号, @Param("顧客") String 顧客, @Param("種類") String 種類,
-            @Param("操作者") String 操作者);
+    void 追記する(@Param("行") 名寄せの追記 行);
 
     List<String> メールが一致する統合済みの顧客(@Param("メール") String メール);
 }

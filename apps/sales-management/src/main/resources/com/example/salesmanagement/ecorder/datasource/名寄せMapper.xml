@@ -7,11 +7,12 @@
       <arg column="注文番号" javaType="java.lang.String"/>
       <arg column="顧客番号" javaType="java.lang.String"/>
       <arg column="種類" javaType="java.lang.String"/>
+      <arg column="理由" javaType="java.lang.String"/>
     </constructor>
   </resultMap>
 
   <select id="履歴を探す" resultMap="名寄せの対応">
-    SELECT o."EC注文番号" AS 注文番号, n."顧客番号" AS 顧客番号, n."種類" AS 種類
+    SELECT o."EC注文番号" AS 注文番号, n."顧客番号" AS 顧客番号, n."種類" AS 種類, n."理由" AS 理由
     FROM "EC顧客名寄せデータ" n
     JOIN "EC注文データ" o ON o."ID" = n."EC注文ID"
     WHERE o."EC注文番号" = #{番号}
@@ -19,10 +20,10 @@
   </select>
 
   <insert id="追記する">
-    INSERT INTO "EC顧客名寄せデータ" ("EC注文ID", "顧客番号", "種類", "作成者", "更新者")
-    SELECT o."ID", #{顧客}, #{種類}, #{操作者}, #{操作者}
+    INSERT INTO "EC顧客名寄せデータ" ("EC注文ID", "顧客番号", "種類", "理由", "作成者", "更新者")
+    SELECT o."ID", #{行.顧客}, #{行.種類}, #{行.理由,jdbcType=VARCHAR}, #{行.操作者}, #{行.操作者}
     FROM "EC注文データ" o
-    WHERE o."EC注文番号" = #{番号}
+    WHERE o."EC注文番号" = #{行.番号}
   </insert>
 
   <!-- 注文ごとの最後の行が「統合」のものだけ（解除したものは含まない） -->
