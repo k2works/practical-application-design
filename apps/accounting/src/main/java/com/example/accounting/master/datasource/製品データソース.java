@@ -1,6 +1,7 @@
 package com.example.accounting.master.datasource;
 
 import com.example.accounting.master.domain.マスタ名;
+import com.example.accounting.master.domain.更新の競合;
 import com.example.accounting.master.domain.税区分コード;
 import com.example.accounting.master.domain.製品;
 import com.example.accounting.master.domain.製品の一覧;
@@ -52,11 +53,27 @@ public class 製品データソース implements 製品リポジトリ {
     @Override
     public void 新しい製品を残す(製品 製品, 操作者 操作者) {
         try {
-            mapper.製品を足す(new 製品の行(製品.コード().値(), 製品.名称().値(), 製品.系列().値(),
-                    製品.既定の税区分().map(税区分コード::値).orElse(null), 製品.有効()), 操作者.ログインID());
+            mapper.製品を足す(行にする(製品), 操作者.ログインID());
         } catch (DuplicateKeyException e) {
             throw new 製品コードの重複(製品.コード(), e);
         }
+    }
+
+    @Override
+    public Optional<Integer> 版を読む(製品コード コード) {
+        return Optional.ofNullable(mapper.版を読む(コード.値()));
+    }
+
+    @Override
+    public void 変更を残す(製品 対象, int 版, 操作者 操作者) {
+        if (mapper.製品を変える(行にする(対象), 版, 操作者.ログインID()) == 0) {
+            throw new 更新の競合();
+        }
+    }
+
+    private static 製品の行 行にする(製品 製品) {
+        return new 製品の行(製品.コード().値(), 製品.名称().値(), 製品.系列().値(),
+                製品.既定の税区分().map(税区分コード::値).orElse(null), 製品.有効());
     }
 
     private static 製品 製品にする(製品の行 行) {

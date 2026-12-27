@@ -15,4 +15,16 @@
     VALUES (#{row.取引先コード}, #{row.取引先名}, CAST(#{row.取引先区分} AS "取引先区分"),
             #{row.登録番号,jdbcType=VARCHAR}, #{row.有効}, #{operator}, #{operator})
   </insert>
+
+  <select id="版を読む" resultType="java.lang.Integer">
+    SELECT "バージョン" FROM "取引先マスタ" WHERE "取引先コード" = #{code}
+  </select>
+
+  <update id="取引先を変える">
+    UPDATE "取引先マスタ"
+    SET "取引先名" = #{row.取引先名}, "取引先区分" = CAST(#{row.取引先区分} AS "取引先区分"),
+        "適格請求書発行事業者登録番号" = #{row.登録番号,jdbcType=VARCHAR}, "有効" = #{row.有効},
+        "更新日時" = CURRENT_TIMESTAMP, "更新者" = #{operator}, "バージョン" = "バージョン" + 1
+    WHERE "取引先コード" = #{row.取引先コード} AND "バージョン" = #{version}
+  </update>
 </mapper>

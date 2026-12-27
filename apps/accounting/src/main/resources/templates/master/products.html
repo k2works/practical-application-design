@@ -9,6 +9,7 @@
   <main>
     <h1>製品</h1>
     <p th:if="${message}" role="status" th:text="${message}"></p>
+    <p th:if="${error}" class="error" role="alert" th:text="${error}"></p>
 
     <th:block th:if="${#sets.contains(can, '製品と取引先の保守')}">
     <h2>新しい製品</h2>
@@ -67,7 +68,12 @@
       </thead>
       <tbody>
         <tr th:each="product : ${products}">
-          <td th:text="${product.code()}"></td>
+          <td>
+            <a th:if="${product.active() and #sets.contains(can, '製品と取引先の保守')}"
+               th:href="@{/products/{code}(code=${product.code()})}" th:text="${product.code()}"></a>
+            <span th:unless="${product.active() and #sets.contains(can, '製品と取引先の保守')}"
+                  th:text="${product.code()}"></span>
+          </td>
           <td th:text="${product.name()}"></td>
           <td th:text="${product.line()}"></td>
           <td th:text="${product.tax()}"></td>

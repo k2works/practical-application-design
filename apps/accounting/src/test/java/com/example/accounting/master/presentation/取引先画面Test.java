@@ -53,7 +53,7 @@ class 取引先画面Test {
         登録する("C-002", "取り扱い店 A", "取り扱い店", "").andExpect(redirectedUrl("/partners"));
 
         画面を開く().andExpect(content().string(allOf(
-                containsString("<td>C-001</td>"), containsString("<td>仕入先 B</td>"), containsString("<td>仕入先</td>"),
+                containsString(">C-001</a>"), containsString("<td>仕入先 B</td>"), containsString("<td>仕入先</td>"),
                 containsString("<td>T1234567890123</td>"), containsString("<td>-</td>"),
                 not(containsString("カナ")))));
     }

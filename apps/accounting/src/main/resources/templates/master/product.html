@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{fragments/layout :: head}"></th:block>
+  <title>製品の変更 - D 社 会計システム</title>
+</head>
+<body>
+  <header th:replace="~{fragments/layout :: header(${loginId})}"></header>
+  <main>
+    <h1>製品の変更</h1>
+    <p th:text="${code}"></p>
+    <p th:if="${error}" class="error" role="alert" th:text="${error}"></p>
+    <form th:action="@{/products/{code}(code=${code})}" method="post" novalidate>
+      <input type="hidden" name="version" th:value="${form.version()}">
+      <div class="field">
+        <label for="name">名称</label>
+        <input id="name" name="name" maxlength="100" autocomplete="off" required th:value="${form.name()}">
+      </div>
+      <div class="field">
+        <label for="line">製品系列</label>
+        <select id="line" name="line">
+          <option value="">選んでください</option>
+          <option th:each="value : ${lines}" th:value="${value.コード().値()}" th:text="${value.名称().値()}"
+                  th:selected="${value.コード().値() == form.line()}"></option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="newLine">新しい系列名</label>
+        <input id="newLine" name="newLine" maxlength="100" autocomplete="off"
+               th:value="${form.newLine()}" aria-describedby="newLine-note">
+        <p id="newLine-note">一覧にない系列に変えるときは、製品系列を「選んでください」にして入力します。</p>
+      </div>
+      <div class="field">
+        <label for="tax">既定の税区分（任意）</label>
+        <select id="tax" name="tax">
+          <option value="">指定しない</option>
+          <option th:each="value : ${taxes}" th:value="${value.コード().値()}" th:text="${value.名称()}"
+                  th:selected="${value.コード().値() == form.tax()}"></option>
+        </select>
+      </div>
+      <button type="submit">更新</button>
+    </form>
+
+    <h2>この製品を使わないようにする</h2>
+    <form th:action="@{/products/{code}/deactivate(code=${code})}" method="get">
+      <input type="hidden" name="version" th:value="${form.version()}">
+      <button type="submit">無効にする</button>
+    </form>
+    <p><a th:href="@{/products}">一覧へ戻る</a></p>
+  </main>
+</body>
+</html>

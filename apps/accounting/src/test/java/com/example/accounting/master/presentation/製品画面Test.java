@@ -52,7 +52,7 @@ class 製品画面Test {
         登録する("P-001", "W 製品", "", "基礎化粧品", "10").andExpect(redirectedUrl("/products"));
 
         画面を開く().andExpect(content().string(allOf(
-                containsString("<td>P-001</td>"), containsString("<td>W 製品</td>"),
+                containsString(">P-001</a>"), containsString("<td>W 製品</td>"),
                 containsString("<td>基礎化粧品</td>"), containsString("<option value=\"F-01\">基礎化粧品</option>"),
                 not(containsString("<td>10</td>")))));
     }

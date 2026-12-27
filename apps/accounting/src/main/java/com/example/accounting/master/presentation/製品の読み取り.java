@@ -36,7 +36,7 @@ final class 製品の読み取り {
         return Optional.of(new 新しい製品(コード.get(), 名称.get(), 系列.get(), 税区分.get()));
     }
 
-    private static <T> Optional<T> あれば(String 文字, Function<String, T> 作り方) {
+    static <T> Optional<T> あれば(String 文字, Function<String, T> 作り方) {
         return Optional.of(文字.strip()).filter(値 -> !値.isEmpty()).map(作り方);
     }
 }

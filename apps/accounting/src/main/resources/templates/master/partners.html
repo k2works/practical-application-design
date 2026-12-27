@@ -9,6 +9,7 @@
   <main>
     <h1>取引先</h1>
     <p th:if="${message}" role="status" th:text="${message}"></p>
+    <p th:if="${error}" class="error" role="alert" th:text="${error}"></p>
 
     <th:block th:if="${#sets.contains(can, '製品と取引先の保守')}">
     <h2>新しい取引先</h2>
@@ -59,7 +60,12 @@
       </thead>
       <tbody>
         <tr th:each="partner : ${partners}">
-          <td th:text="${partner.code()}"></td>
+          <td>
+            <a th:if="${partner.active() and #sets.contains(can, '製品と取引先の保守')}"
+               th:href="@{/partners/{code}(code=${partner.code()})}" th:text="${partner.code()}"></a>
+            <span th:unless="${partner.active() and #sets.contains(can, '製品と取引先の保守')}"
+                  th:text="${partner.code()}"></span>
+          </td>
           <td th:text="${partner.name()}"></td>
           <td th:text="${partner.kind()}"></td>
           <td th:text="${partner.registration()}"></td>

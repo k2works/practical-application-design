@@ -17,4 +17,8 @@ interface 製品Mapper {
     void 系列を足す(@Param("code") String code, @Param("name") String name, @Param("operator") String operator);
 
     void 製品を足す(@Param("row") 製品の行 row, @Param("operator") String operator);
+
+    Integer 版を読む(@Param("code") String code);
+
+    int 製品を変える(@Param("row") 製品の行 row, @Param("version") int version, @Param("operator") String operator);
 }

@@ -1,6 +1,7 @@
 package com.example.accounting.master.domain;
 
 import com.example.accounting.shared.操作者;
+import java.util.Optional;
 import org.jmolecules.ddd.annotation.Repository;
 
 /**
@@ -25,4 +26,13 @@ public interface 製品リポジトリ {
      * @throws 製品コードの重複 同じコードの製品がすでにあるとき
      */
     void 新しい製品を残す(製品 製品, 操作者 操作者);
+
+    Optional<Integer> 版を読む(製品コード コード);
+
+    /**
+     * 読んだときの版と違えば、残さずに競合にする。
+     *
+     * @throws 更新の競合 ほかの人が先に変えたとき
+     */
+    void 変更を残す(製品 対象, int 版, 操作者 操作者);
 }

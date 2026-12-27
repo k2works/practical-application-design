@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{fragments/layout :: head}"></th:block>
+  <title>取引先の変更 - D 社 会計システム</title>
+</head>
+<body>
+  <header th:replace="~{fragments/layout :: header(${loginId})}"></header>
+  <main>
+    <h1>取引先の変更</h1>
+    <p th:text="${code}"></p>
+    <p th:if="${error}" class="error" role="alert" th:text="${error}"></p>
+    <form th:action="@{/partners/{code}(code=${code})}" method="post" novalidate>
+      <input type="hidden" name="version" th:value="${form.version()}">
+      <div class="field">
+        <label for="name">名称</label>
+        <input id="name" name="name" maxlength="100" autocomplete="off" required th:value="${form.name()}">
+      </div>
+      <div class="field">
+        <label for="kind">区分</label>
+        <select id="kind" name="kind" required>
+          <option th:each="value : ${kinds}" th:value="${value.名称()}" th:text="${value.名称()}"
+                  th:selected="${value.名称() == form.kind()}"></option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="registration">登録番号（任意）</label>
+        <input id="registration" name="registration" maxlength="14" autocomplete="off"
+               th:value="${form.registration()}">
+      </div>
+      <button type="submit">更新</button>
+    </form>
+
+    <h2>この取引先を使わないようにする</h2>
+    <form th:action="@{/partners/{code}/deactivate(code=${code})}" method="get">
+      <input type="hidden" name="version" th:value="${form.version()}">
+      <button type="submit">無効にする</button>
+    </form>
+    <p><a th:href="@{/partners}">一覧へ戻る</a></p>
+  </main>
+</body>
+</html>

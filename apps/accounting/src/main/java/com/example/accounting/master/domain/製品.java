@@ -1,5 +1,6 @@
 package com.example.accounting.master.domain;
 
+import com.example.accounting.shared.業務ルール違反;
 import com.example.accounting.shared.記録の内容;
 import java.util.HashMap;
 import java.util.Map;
@@ -14,6 +15,24 @@ import org.jmolecules.ddd.annotation.Identity;
 @AggregateRoot
 public record 製品(@Identity 製品コード コード, マスタ名 名称, 製品系列コード 系列, Optional<税区分コード> 既定の税区分,
                  boolean 有効) {
+
+    /** コードは変えない。仕訳で使われた製品を取り違えないようにする。 */
+    public 製品 変える(マスタ名 新しい名称, 製品系列コード 新しい系列, Optional<税区分コード> 新しい税区分) {
+        変えられることを確かめる();
+        return new 製品(コード, 新しい名称, 新しい系列, 新しい税区分, 有効);
+    }
+
+    /** 削除はしない。過去の仕訳に残るように、選べなくする。 */
+    public 製品 無効にする() {
+        変えられることを確かめる();
+        return new 製品(コード, 名称, 系列, 既定の税区分, false);
+    }
+
+    public void 変えられることを確かめる() {
+        if (!有効) {
+            throw new 業務ルール違反("無効にした製品は変えられません。");
+        }
+    }
 
     /** 監査に残す、今の値。既定の税区分がなければ含めない。 */
     public 記録の内容 記録の内容() {

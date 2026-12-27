@@ -22,4 +22,16 @@
     VALUES (#{row.製品コード}, #{row.製品名}, #{row.製品系列コード}, #{row.課税取引コード,jdbcType=VARCHAR}, #{row.有効},
             #{operator}, #{operator})
   </insert>
+
+  <select id="版を読む" resultType="java.lang.Integer">
+    SELECT "バージョン" FROM "製品マスタ" WHERE "製品コード" = #{code}
+  </select>
+
+  <update id="製品を変える">
+    UPDATE "製品マスタ"
+    SET "製品名" = #{row.製品名}, "製品系列コード" = #{row.製品系列コード},
+        "既定の課税取引コード" = #{row.課税取引コード,jdbcType=VARCHAR}, "有効" = #{row.有効},
+        "更新日時" = CURRENT_TIMESTAMP, "更新者" = #{operator}, "バージョン" = "バージョン" + 1
+    WHERE "製品コード" = #{row.製品コード} AND "バージョン" = #{version}
+  </update>
 </mapper>
