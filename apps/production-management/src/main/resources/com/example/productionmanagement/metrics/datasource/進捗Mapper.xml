@@ -5,7 +5,7 @@
   <sql id="工程の進捗">
     WITH "工程" AS (
       SELECT d."作業指示番号", d."工順", d."工程コード", d."設備コード", d."予定日",
-             CAST(SUM(r."加工数") FILTER (WHERE r."実績区分" = '完了') AS INTEGER) AS "加工数",
+             CAST(SUM(r."加工数") FILTER (WHERE r."実績区分" = '完了' AND NOT r."手直し") AS INTEGER) AS "加工数",
              COALESCE(BOOL_OR(r."実績区分" = '着手'), FALSE) AS "着手済"
       FROM "作業指示明細データ" d
       LEFT JOIN "現行工程実績" r ON r."作業指示番号" = d."作業指示番号" AND r."工順" = d."工順"

@@ -115,6 +115,28 @@ class 進捗と指標Test {
         assertThat(画面("/indicators?date=2001-01-15")).contains("この期間の段取時間の記録は、ありません");
     }
 
+    @Test
+    void 訂正や手直しの実績は_受注と進捗の加工数に二重に足さない() throws Exception {
+        確定したロットの用意.三つの工程のロット(jdbcTemplate, 目印, LocalDate.of(2039, 2, 7));
+        受注を対応させる(LocalDate.of(2039, 12, 1), "A");
+        完了(1, 90);
+        jdbcTemplate.update("""
+                INSERT INTO "工程実績データ" ("実績番号", "作業指示番号", "工順", "実績連番", "実績区分", "加工数",
+                        "発生日時", "入力日時", "担当者コード", "確定要求ID", "訂正元実績ID", "訂正理由", "作成者", "更新者")
+                SELECT "実績番号" || '-C', "作業指示番号", "工順", 2, "実績区分", 80, "発生日時", now(), "担当者コード",
+                       gen_random_uuid(), "ID", '数え違い', 'test', 'test'
+                FROM "工程実績データ" WHERE "実績番号" = ?""", ロット + "-1");
+        jdbcTemplate.update("""
+                INSERT INTO "工程実績データ" ("実績番号", "作業指示番号", "工順", "実績連番", "実績区分", "加工数",
+                        "発生日時", "入力日時", "担当者コード", "確定要求ID", "手直し", "作成者", "更新者")
+                SELECT "実績番号" || '-R', "作業指示番号", "工順", 3, "実績区分", 10, "発生日時", now(), "担当者コード",
+                       gen_random_uuid(), TRUE, 'test', 'test'
+                FROM "工程実績データ" WHERE "実績番号" = ?""", ロット + "-1");
+
+        assertThat(文字だけ(画面(ボード("2039-02-07")))).contains("100 個 80 個 一部完了");
+        assertThat(文字だけ(画面("/orders/OD-A-" + 目印 + "/1"))).contains("80 個").doesNotContain("180 個");
+    }
+
     private void 受注を対応させる(LocalDate 納期, String 区別) {
         String 顧客 = 区別 + 目印;
         jdbcTemplate.update("""

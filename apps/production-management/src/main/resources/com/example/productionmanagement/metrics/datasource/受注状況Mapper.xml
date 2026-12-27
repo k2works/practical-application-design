@@ -57,8 +57,8 @@
     LEFT JOIN "設備マスタ" e ON e."設備コード" = d."設備コード"
     CROSS JOIN LATERAL (
       SELECT CAST(MAX(x."発生日時") AS DATE) AS "完了日", CAST(SUM(x."加工数") AS INTEGER) AS "加工数"
-      FROM "工程実績データ" x
-      WHERE x."作業指示番号" = d."作業指示番号" AND x."工順" = d."工順" AND x."実績区分" = '完了') r
+      FROM "現行工程実績" x
+      WHERE x."作業指示番号" = d."作業指示番号" AND x."工順" = d."工順" AND x."実績区分" = '完了' AND NOT x."手直し") r
     WHERE m."受注番号" = #{番号.受注番号.値} AND m."受注行番号" = #{番号.行番号}
     ORDER BY l."作業指示番号", d."工順"
   </select>
