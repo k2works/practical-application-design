@@ -540,8 +540,14 @@ class マニュアルのキャプチャ {
         撮れている("21-ec-shipments.png", "22-ec-deliveries.png");
     }
 
+    /** 同じ DB を使う複数のキャプチャが、見本を二重に登録しないための印。 */
+    private static boolean 統合の見本を仕込み済み;
+
     /** 候補のある注文と、統合済みの注文を 1 件ずつ。氏名・電話・メールはダミー。候補のある注文の番号を返す。 */
     private String 統合の見本を仕込む() {
+        if (統合の見本を仕込み済み) {
+            return "EC-MANUAL-3";
+        }
         SecurityContextHolder.getContext().setAuthentication(
                 UsernamePasswordAuthenticationToken.authenticated("senmu", "n/a", List.of()));
         try {
@@ -557,6 +563,7 @@ class マニュアルのキャプチャ {
                     EC注文の見本(商品, "見本 花子", "09000008888"));
             EC統合.統合する(new com.example.salesmanagement.ecorder.domain.EC注文番号("EC-MANUAL-4"), 済み);
             assertThat(候補.値()).isNotBlank();
+            統合の見本を仕込み済み = true;
             return "EC-MANUAL-3";
         } finally {
             SecurityContextHolder.clearContext();
