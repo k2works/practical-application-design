@@ -55,7 +55,7 @@ public class 仕訳一覧画面 {
         this.確認 = 確認;
     }
 
-    @必要な操作(操作.仕訳の記帳)
+    @必要な操作(操作.仕訳の照会)
     @GetMapping("/journals")
     String 表示する(@RequestParam Map<String, String> 指定, Principal principal, Model model) {
         一覧の絞り込み 絞り込み = new 一覧の絞り込み(指定);
@@ -63,6 +63,7 @@ public class 仕訳一覧画面 {
         int 件数 = 照会.件数を見る(条件);
         int ページ = Math.min(絞り込み.ページ(), ページ数(件数));
         model.addAttribute("filter", 絞り込み);
+        model.addAttribute("csv", 絞り込み.問い合わせ(1));
         選択肢を足す(model);
         ページを足す(model, 絞り込み, 件数, ページ);
         model.addAttribute("rows", 照会.一覧を見る(条件, (ページ - 1) * 一ページの件数, 一ページの件数)

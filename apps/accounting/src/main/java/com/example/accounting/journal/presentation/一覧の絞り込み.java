@@ -21,6 +21,7 @@ import java.util.Arrays;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 import org.springframework.web.util.UriComponentsBuilder;
 
 /**
@@ -54,6 +55,18 @@ public record 一覧の絞り込み(Map<String, String> 指定) {
         指定.entrySet().stream().filter(欄 -> !ページの欄.equals(欄.getKey())).sorted(Map.Entry.comparingByKey())
                 .forEach(欄 -> 組み立て.queryParam(欄.getKey(), 欄.getValue()));
         return 組み立て.queryParam(ページの欄, ページ).build().encode().toUriString();
+    }
+
+    /** 監査に残す、画面で指定した絞り込み。ページと、空の欄は含めない。 */
+    String 指定の表記() {
+        String 表記 = 指定.keySet().stream().sorted()
+                .filter(欄 -> !ページの欄.equals(欄) && !値(欄).isEmpty())
+                .map(欄 -> 欄 + "=" + 値(欄))
+                .collect(Collectors.joining("、"));
+        if (初めの表示()) {
+            return "指定なし（当月の仕訳と、すべての下書き）";
+        }
+        return 表記.isEmpty() ? "指定なし（すべての仕訳）" : 表記;
     }
 
     一覧の条件 条件(LocalDate 今日) {

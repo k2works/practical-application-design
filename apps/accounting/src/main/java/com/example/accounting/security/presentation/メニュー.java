@@ -3,15 +3,17 @@ package com.example.accounting.security.presentation;
 import com.example.accounting.security.domain.利用者;
 import com.example.accounting.shared.操作;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 /**
  * メニュー。
  * 画面の名前と住所、開くために必要な操作。並び順の最初に使えるものを、最初の画面にする。
+ * 仕訳一覧は、記帳できない役割では最初の画面にしない（照会の入口は帳簿にする）。
  */
 enum メニュー {
     仕訳入力("仕訳入力", "/journals/new", 操作.仕訳の記帳),
-    仕訳一覧("仕訳一覧", "/journals", 操作.仕訳の記帳),
+    仕訳一覧("仕訳一覧", "/journals", 操作.仕訳の照会),
     試算表("試算表", "/trial-balance", 操作.試算表の照会),
     総勘定元帳("総勘定元帳", "/ledger", 操作.試算表の照会),
     勘定科目("勘定科目", "/accounts", 操作.勘定科目の照会),
@@ -32,6 +34,12 @@ enum メニュー {
 
     static List<メニュー> 使える画面(利用者 利用者) {
         return Stream.of(values()).filter(画面 -> 利用者.許す(画面.必要な操作)).toList();
+    }
+
+    static Optional<メニュー> 最初の画面(利用者 利用者) {
+        return 使える画面(利用者).stream()
+                .filter(画面 -> 画面 != 仕訳一覧 || 利用者.許す(操作.仕訳の記帳))
+                .findFirst();
     }
 
     public String 表示名() {

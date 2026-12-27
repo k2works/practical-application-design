@@ -9,7 +9,10 @@
   <header th:replace="~{fragments/layout :: header(${loginId})}"></header>
   <main>
     <h1>仕訳一覧</h1>
-    <p><a th:href="@{/journals/new}">新しい仕訳</a></p>
+    <p>
+      <a th:if="${#sets.contains(can, '仕訳の記帳')}" th:href="@{/journals/new}">新しい仕訳</a>
+      <a th:href="@{/journals.csv} + ${csv}">CSV 出力</a>
+    </p>
     <form class="search" th:action="@{/journals}" method="get">
       <div class="field">
         <label for="from">起票日（始まり）</label>
@@ -85,25 +88,31 @@
     <form th:action="@{/journals/confirm-check}" method="post">
       <table>
         <thead>
-          <tr><th>選ぶ</th><th>仕訳番号</th><th>起票日</th><th>摘要</th><th class="number">借方合計</th><th>状態</th><th>操作</th></tr>
+          <tr>
+            <th th:if="${#sets.contains(can, '仕訳の記帳')}">選ぶ</th>
+            <th>仕訳番号</th><th>起票日</th><th>摘要</th><th class="number">借方合計</th><th>状態</th>
+            <th th:if="${#sets.contains(can, '仕訳の記帳')}">操作</th>
+          </tr>
         </thead>
         <tbody>
           <tr th:each="row : ${rows}">
-            <td><input type="checkbox" name="id" th:if="${row.draft()}" th:value="${row.id()}"
-                       th:attr="aria-label=${row.entryDate() + ' ' + row.description() + ' を選ぶ'}"></td>
+            <td th:if="${#sets.contains(can, '仕訳の記帳')}">
+              <input type="checkbox" name="id" th:if="${row.draft()}" th:value="${row.id()}"
+                     th:attr="aria-label=${row.entryDate() + ' ' + row.description() + ' を選ぶ'}">
+            </td>
             <td th:text="${row.journalNumber()}"></td>
             <td th:text="${row.entryDate()}"></td>
             <td><a th:href="@{/journals/{id}(id=${row.id()})}" th:text="${row.description()}"></a></td>
             <td class="number" th:text="${row.amount()}"></td>
             <td th:text="${row.status()}"></td>
-            <td>
+            <td th:if="${#sets.contains(can, '仕訳の記帳')}">
               <a th:if="${row.draft()}" th:href="@{/journals/{id}/edit(id=${row.id()})}">修正・削除</a>
               <a th:href="@{/journals/{id}/copy(id=${row.id()})}">複製</a>
             </td>
           </tr>
         </tbody>
       </table>
-      <button type="submit">まとめて確定</button>
+      <button type="submit" th:if="${#sets.contains(can, '仕訳の記帳')}">まとめて確定</button>
     </form>
   </main>
 </body>

@@ -27,7 +27,7 @@ public class 最初の画面 {
     @GetMapping("/")
     ModelAndView 移す(Principal principal) {
         return 許可.今の利用者(new ログインID(principal.getName()))
-                .flatMap(利用者 -> メニュー.使える画面(利用者).stream().findFirst())
+                .flatMap(メニュー::最初の画面)
                 .map(画面 -> new ModelAndView("redirect:" + 画面.住所()))
                 .orElseGet(() -> new ModelAndView("security/no-screen", HttpStatus.FORBIDDEN));
     }

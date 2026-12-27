@@ -9,6 +9,7 @@ import org.jmolecules.ddd.annotation.ValueObject;
 @ValueObject
 public enum 操作 {
     仕訳の記帳,
+    仕訳の照会,
     試算表の照会,
     勘定科目の照会,
     勘定科目の保守,

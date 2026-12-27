@@ -80,9 +80,9 @@ class 総勘定元帳画面Test {
     }
 
     @Test
-    void 仕訳の詳細を見られない役割には_リンクを出さない() throws Exception {
+    void 照会だけの役割も_仕訳の詳細へたどれる() throws Exception {
         assertThat(画面(四月の売掛金, "税理士"))
-                .contains("J-2027-000001").doesNotContain("href=\"/journals/");
+                .contains("J-2027-000001", "href=\"/journals/" + 番号 + "\"");
     }
 
     @Test

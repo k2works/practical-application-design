@@ -31,7 +31,7 @@ public class 仕訳詳細画面 {
         this.組み立て = 組み立て;
     }
 
-    @必要な操作(操作.仕訳の記帳)
+    @必要な操作(操作.仕訳の照会)
     @GetMapping("/journals/{id}")
     String 表示する(@PathVariable("id") int id, Principal principal, Model model) {
         仕訳の詳細 詳細 = 照会.見る(new 仕訳ID(id));
