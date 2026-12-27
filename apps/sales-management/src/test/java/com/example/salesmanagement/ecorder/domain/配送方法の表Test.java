@@ -35,11 +35,25 @@ class 配送方法の表Test {
     }
 
     @Test
-    void 温度帯が混ざる注文は_いちばん厳しい便にする() {
+    void 常温と冷蔵が混ざる注文は_冷蔵便にまとめる() {
         配送方法の表 表 = 配送方法の表.仮の表();
 
         assertThat(表.決める(行(缶, 肉), 温度帯)).isEqualTo(配送方法.冷蔵便);
-        assertThat(表.決める(行(缶, 肉, 氷), 温度帯)).isEqualTo(配送方法.冷凍便);
+        assertThat(表.決める(行(肉, 缶), 温度帯)).isEqualTo(配送方法.冷蔵便);
+        assertThat(表.決める(行(缶, 氷), 温度帯)).isEqualTo(配送方法.冷凍便);
+    }
+
+    @Test
+    void 冷蔵と冷凍が混ざる注文は_黙って冷凍便にせず_決めずに断る() {
+        配送方法の表 表 = 配送方法の表.仮の表();
+        EC引当の行の一覧 肉と氷 = 行(肉, 氷);
+        EC引当の行の一覧 氷と肉 = 行(氷, 肉);
+        EC引当の行の一覧 三つ = 行(缶, 肉, 氷);
+
+        assertThatThrownBy(() -> 表.決める(肉と氷, 温度帯)).isInstanceOf(業務ルール違反.class)
+                .hasMessageContaining("冷蔵と冷凍");
+        assertThatThrownBy(() -> 表.決める(氷と肉, 温度帯)).isInstanceOf(業務ルール違反.class);
+        assertThatThrownBy(() -> 表.決める(三つ, 温度帯)).isInstanceOf(業務ルール違反.class);
     }
 
     @Test

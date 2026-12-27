@@ -1,6 +1,9 @@
 # Docs Update Log
 
 ## 2026-12-27
+* **Update**: [sales-management_it28_review_20261227](/review/sales-management_it28_review_20261227.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [21-EC出荷](/manual/21-EC出荷.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [20-顧客統合](/manual/20-顧客統合.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [iteration_plan-28](/development/iteration_plan-28.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [bolt_111-3b_plan](/development/bolt_111-3b_plan.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [付録B-トラブルシューティング](/manual/付録B-トラブルシューティング.md) を更新（claude-code/claude-sonnet-5-5）

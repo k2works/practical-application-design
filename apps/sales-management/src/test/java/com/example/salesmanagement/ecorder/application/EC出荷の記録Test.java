@@ -24,6 +24,7 @@ import com.example.salesmanagement.ecorder.domain.EC注文明細;
 import com.example.salesmanagement.ecorder.domain.EC注文番号;
 import com.example.salesmanagement.ecorder.domain.EC顧客;
 import com.example.salesmanagement.ecorder.domain.配送番号;
+import com.example.salesmanagement.shared.出荷後の統合解除の権限;
 import com.example.salesmanagement.shared.商品コード;
 import com.example.salesmanagement.shared.業務ルール違反;
 import com.example.salesmanagement.shared.EC売上の行の一覧;
@@ -99,6 +100,9 @@ class EC出荷の記録Test {
 
     @MockitoBean
     private 売上の計上の窓口 売上;
+
+    @MockitoBean
+    private 出荷後の統合解除の権限 解除の権限;
 
     private <T> T 操作者として(Supplier<T> 処理) {
         SecurityContextHolder.getContext().setAuthentication(
@@ -184,6 +188,24 @@ class EC出荷の記録Test {
         assertThat(状態(番号)).isEqualTo(EC注文の状態.引当済);
         verify(窓口, never()).出庫する(anyString());
         assertThat(出荷一覧.探す(番号)).isEmpty();
+    }
+
+    @Test
+    void 出荷済の注文を管理者が解除しても_出荷済のままで_再び引当も出荷もできない() {
+        when(解除の権限.持つ()).thenReturn(true);
+        EC注文番号 番号 = 出荷指示済の注文();
+        操作者として実行(() -> 出荷.出荷する(番号, new 配送番号("TRK-007")));
+        顧客番号 別の顧客 = 顧客();
+
+        操作者として実行(() -> 統合.解除する(番号, "取り違え"));
+        操作者として実行(() -> 統合.統合する(番号, 別の顧客));
+
+        assertThat(状態(番号)).isEqualTo(EC注文の状態.出荷済);
+        assertThatThrownBy(() -> 操作者として(() -> 引当.引き当てる(番号))).isInstanceOf(業務ルール違反.class);
+        assertThatThrownBy(() -> 操作者として実行(() -> 出荷.出荷する(番号, new 配送番号("TRK-008"))))
+                .isInstanceOf(業務ルール違反.class);
+        assertThat(出荷一覧.探す(番号).orElseThrow().配送番号().値()).isEqualTo("TRK-007");
+        verify(窓口).出庫する("AL-1");
     }
 
     @Test
