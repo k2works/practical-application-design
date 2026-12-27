@@ -73,7 +73,7 @@ run "重大と警告を分けて知らせる" {
     error_message = "監査の記録の失敗を、ログから数えます"
   }
   assert {
-    condition     = length(aws_cloudwatch_log_metric_filter.this) == 5 && length(aws_cloudwatch_metric_alarm.log) == 6
-    error_message = "5 種類の出来事を数え、6 つの条件で知らせます"
+    condition     = length(aws_cloudwatch_log_metric_filter.this) == 9 && length(aws_cloudwatch_metric_alarm.log) == 10
+    error_message = "9 種類の出来事を数え、10 の条件で知らせます"
   }
 }

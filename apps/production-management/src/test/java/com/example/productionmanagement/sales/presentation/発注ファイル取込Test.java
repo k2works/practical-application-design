@@ -9,6 +9,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.example.productionmanagement.database.ProductionDatabase;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
+import com.example.productionmanagement.sales.domain.取込リポジトリ;
+import java.time.LocalDateTime;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.boot.test.system.CapturedOutput;
@@ -31,6 +33,9 @@ import org.springframework.test.web.servlet.ResultActions;
 @WithMockUser(username = "sales", roles = "営業")
 @ExtendWith(OutputCaptureExtension.class)
 class 発注ファイル取込Test {
+
+    @Autowired
+    private 取込リポジトリ 取込の保管庫;
 
     private final String 目印 = UUID.randomUUID().toString().substring(0, 8);
 
@@ -79,6 +84,8 @@ class 発注ファイル取込Test {
         String 要求 = UUID.randomUUID().toString();
         確定する(内容, 要求, false).andExpect(status().is3xxRedirection());
         確定する(内容, 要求, false).andExpect(status().is3xxRedirection());
+        assertThat(取込の保管庫.取込がある(LocalDateTime.now().minusDays(2))).isTrue();
+        assertThat(取込の保管庫.取込がある(LocalDateTime.now().plusDays(2))).isFalse();
 
         assertThat(件数()).isEqualTo(2);
         assertThat(jdbcTemplate.queryForList("""

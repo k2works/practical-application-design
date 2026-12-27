@@ -1,5 +1,6 @@
 package com.example.productionmanagement.sales.datasource;
 
+import java.time.LocalDateTime;
 import com.example.productionmanagement.sales.domain.取込の履歴;
 import com.example.productionmanagement.sales.domain.取込の明細;
 import com.example.productionmanagement.sales.domain.取込の結果;
@@ -32,4 +33,6 @@ public interface 取込Mapper {
             @Param("操作者") String 操作者);
 
     List<取込の履歴> 履歴(@Param("顧客") String 顧客);
+
+    boolean 取込がある(LocalDateTime 以後);
 }

@@ -1,5 +1,6 @@
 package com.example.productionmanagement.sales.domain;
 
+import java.time.LocalDateTime;
 import com.example.productionmanagement.master.domain.顧客コード;
 import com.example.productionmanagement.shared.確定要求ID;
 import java.time.LocalDate;
@@ -25,4 +26,7 @@ public interface 取込リポジトリ {
     boolean 登録する(発注ファイル取込 取込, 受注 受注, List<取込の明細> 明細);
 
     取込の履歴一覧 履歴(顧客コード 顧客);
+
+    /** その日時より後の取込があるか。 */
+    boolean 取込がある(LocalDateTime 以後);
 }

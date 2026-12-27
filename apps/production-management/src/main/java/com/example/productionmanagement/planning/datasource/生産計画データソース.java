@@ -1,5 +1,6 @@
 package com.example.productionmanagement.planning.datasource;
 
+import java.time.LocalDateTime;
 import com.example.productionmanagement.master.domain.設備コード;
 import com.example.productionmanagement.planning.domain.ロット番号;
 import com.example.productionmanagement.planning.domain.対象週;
@@ -55,5 +56,10 @@ public class 生産計画データソース implements 生産計画リポジト�
     private static 計画行 計画行にする(版の行 行) {
         return new 計画行(new ロット番号(行.作業指示番号()), 行.工順(), 行.作業指示数(),
                 new 工程の予定(行.予定日(), new 設備コード(行.設備コード()), 行.段取順()));
+    }
+
+    @Override
+    public boolean 確定がある(LocalDateTime 以後) {
+        return mapper.確定がある(以後);
     }
 }

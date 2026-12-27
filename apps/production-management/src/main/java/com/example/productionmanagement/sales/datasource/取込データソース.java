@@ -1,5 +1,6 @@
 package com.example.productionmanagement.sales.datasource;
 
+import java.time.LocalDateTime;
 import com.example.productionmanagement.master.domain.顧客側製品コード;
 import com.example.productionmanagement.sales.domain.取込済みの行;
 import com.example.productionmanagement.master.domain.顧客コード;
@@ -78,5 +79,10 @@ public class 取込データソース implements 取込リポジトリ {
     @Override
     public 取込の履歴一覧 履歴(顧客コード 顧客) {
         return new 取込の履歴一覧(mapper.履歴(顧客.値()));
+    }
+
+    @Override
+    public boolean 取込がある(LocalDateTime 以後) {
+        return mapper.取込がある(以後);
     }
 }

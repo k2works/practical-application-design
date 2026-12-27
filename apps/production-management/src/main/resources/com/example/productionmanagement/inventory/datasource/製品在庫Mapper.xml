@@ -127,4 +127,11 @@
     GROUP BY "品目コード"
     ORDER BY "品目コード"
   </select>
+
+  <!-- 在庫の数は受払の合計から導くので、合計とのずれは起きない。数の正しさを確かめる -->
+  <select id="点検する" resultType="com.example.productionmanagement.inventory.domain.在庫の点検">
+    SELECT CAST(COUNT(*) FILTER (WHERE "在庫数量" &lt; 0 OR "引当済数" &lt; 0) AS INTEGER) AS "数が負",
+           CAST(COUNT(*) FILTER (WHERE "在庫数量" &gt;= 0 AND "未引当数" &lt; 0) AS INTEGER) AS "引当が超過"
+    FROM "在庫残高"
+  </select>
 </mapper>

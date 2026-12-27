@@ -20,6 +20,19 @@ locals {
     import-failure = {
       event = "IMPORT_FAILURE", severity = "warning", threshold = 1, period = 300
     }
+    # アプリケーションが定時に確かめる項目
+    stock-inconsistent = {
+      event = "STOCK_INCONSISTENT", severity = "critical", threshold = 1, period = 300
+    }
+    stock-short = {
+      event = "STOCK_SHORT", severity = "warning", threshold = 1, period = 300
+    }
+    import-missing = {
+      event = "IMPORT_MISSING", severity = "critical", threshold = 1, period = 300
+    }
+    plan-unconfirmed = {
+      event = "PLAN_UNCONFIRMED", severity = "critical", threshold = 1, period = 300
+    }
   }
 
   events = toset([for alarm in local.log_alarms : alarm.event])

@@ -1,5 +1,6 @@
 package com.example.productionmanagement.inventory.datasource;
 
+import com.example.productionmanagement.inventory.domain.在庫の点検;
 import com.example.productionmanagement.inventory.domain.在庫の鍵;
 import com.example.productionmanagement.inventory.domain.引当の残り;
 import com.example.productionmanagement.inventory.domain.引当先;
@@ -47,4 +48,6 @@ public interface 製品在庫Mapper {
     List<引当数の行> 受注明細ごとの引当数();
 
     List<製品別在庫の行> 製品別の在庫();
+
+    在庫の点検 点検する();
 }

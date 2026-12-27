@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-27
+* **Creation**: [Bolt 20-4 ステップ計画](/development/bolt_20-4_plan.md) を作成した（claude-code/2.1.352）
 * **Creation**: [Bolt 20-3 ステップ計画](/development/bolt_20-3_plan.md) を作成した（claude-code/2.1.352）
 * **Creation**: [Bolt 20 ステップ計画](/development/bolt_20_plan.md) と [AWS 本番環境セットアップ手順書](/operation/aws_production_setup.md) を作成した（claude-code/2.1.352）
 * **Creation**: [Bolt 29 ステップ計画](/development/bolt_29_plan.md) を作成した（claude-code/2.1.352）

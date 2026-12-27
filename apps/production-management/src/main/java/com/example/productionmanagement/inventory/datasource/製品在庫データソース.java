@@ -1,5 +1,6 @@
 package com.example.productionmanagement.inventory.datasource;
 
+import com.example.productionmanagement.inventory.domain.在庫の点検;
 import com.example.productionmanagement.inventory.domain.在庫のロット;
 import com.example.productionmanagement.inventory.domain.在庫の鍵;
 import com.example.productionmanagement.inventory.domain.引き当てられる在庫;
@@ -107,5 +108,10 @@ public class 製品在庫データソース implements 製品在庫リポジト�
         return new 製品別在庫一覧(mapper.製品別の在庫().stream()
                 .map(行 -> new 製品別在庫(new 製品コード(行.品目コード()), 行.在庫数(), 行.引当済数(), 行.最終入出庫日()))
                 .toList());
+    }
+
+    @Override
+    public 在庫の点検 点検する() {
+        return mapper.点検する();
     }
 }
