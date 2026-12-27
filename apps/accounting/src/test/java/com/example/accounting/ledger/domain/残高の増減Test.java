@@ -1,5 +1,7 @@
 package com.example.accounting.ledger.domain;
 
+import static com.example.accounting.testsupport.仕訳の例.内訳;
+import static com.example.accounting.testsupport.仕訳の例.内訳付き;
 import static com.example.accounting.testsupport.仕訳の例.行;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -32,11 +34,27 @@ class 残高の増減Test {
                 行(3, 貸借区分.貸方, "41110", 400, "10"), 行(4, 貸借区分.借方, "41110", 200, "10"))));
 
         assertThat(増減.期間()).isEqualTo(四月);
-        assertThat(増減.科目ごと().値()).containsExactly(増減("11410", 500, 0), 増減("41110", 200, 700));
+        assertThat(増減.内訳ごと().値()).containsExactly(増減("11410", 500, 0), 増減("41110", 200, 700));
     }
 
-    private static 科目の増減 増減(String 科目, long 借方, long 貸方) {
-        return new 科目の増減(new 勘定科目コード(科目), 金額.円(借方), 金額.円(貸方));
+    @Test
+    void 同じ科目でも_取引先か製品が違えば分けて合計し_指定なしを先に並べる() {
+        残高の増減 増減 = 残高の増減.仕訳から求める(確定した(仕訳の例.仕訳("2027-04-10",
+                内訳付き(行(1, 貸借区分.貸方, "41110", 300, "10"), 内訳("C-001", "P-002")),
+                内訳付き(行(2, 貸借区分.貸方, "41110", 400, "10"), 内訳("C-001", "P-001")),
+                行(3, 貸借区分.貸方, "41110", 100, "10"),
+                内訳付き(行(4, 貸借区分.貸方, "41110", 200, "10"), 内訳("C-001", "P-001")))));
+
+        assertThat(増減.内訳ごと().値()).containsExactly(
+                増減("41110", 0, 100), 増減("41110", "C-001", "P-001", 0, 600), 増減("41110", "C-001", "P-002", 0, 300));
+    }
+
+    private static 内訳の増減 増減(String 科目, long 借方, long 貸方) {
+        return 増減(科目, "", "", 借方, 貸方);
+    }
+
+    private static 内訳の増減 増減(String 科目, String 取引先, String 製品, long 借方, long 貸方) {
+        return new 内訳の増減(new 勘定科目コード(科目), 内訳(取引先, 製品), 金額.円(借方), 金額.円(貸方));
     }
 
     private static 確定仕訳 確定した(仕訳の内容 内容) {

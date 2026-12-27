@@ -1,6 +1,9 @@
 package com.example.accounting.ledger.application;
 
 import static com.example.accounting.testsupport.仕訳の例.仕訳;
+import static com.example.accounting.testsupport.仕訳の例.内訳;
+import static com.example.accounting.testsupport.仕訳の例.内訳付き;
+import static com.example.accounting.testsupport.仕訳の例.内訳のマスタを用意する;
 import static com.example.accounting.testsupport.仕訳の例.税込の売上;
 import static com.example.accounting.testsupport.仕訳の例.行;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -48,6 +51,17 @@ interface 試算表の照会の契約 {
                 "11410/110000/25300/500/134800", "21510/10000/0/2300/12300", "41110/100000/500/23000/122500");
         assertThat(残高の並び(結果)).isEqualTo(仕訳から計算し直した並び("2027-05-01", "2027-06-30"));
         assertThat(結果.試算表().貸借が一致する()).isTrue();
+    }
+
+    @Test
+    default void 取引先や製品が違う明細は_科目ごとにまとめる() {
+        内訳のマスタを用意する(jdbcTemplate());
+        確定(仕訳("2027-05-10", 内訳付き(行(1, 貸借区分.借方, "11410", 300, "99"), 内訳("C-001", "")),
+                内訳付き(行(2, 貸借区分.貸方, "41110", 100, "10"), 内訳("", "P-001")),
+                内訳付き(行(3, 貸借区分.貸方, "41110", 200, "10"), 内訳("", "P-002"))));
+
+        assertThat(残高の並び(照会する("2027-05-01", "2027-05-31")))
+                .containsExactly("11410/0/300/0/300", "41110/0/0/300/300");
     }
 
     @Test

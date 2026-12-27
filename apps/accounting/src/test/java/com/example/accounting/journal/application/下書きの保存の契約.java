@@ -1,5 +1,8 @@
 package com.example.accounting.journal.application;
 
+import static com.example.accounting.testsupport.仕訳の例.内訳;
+import static com.example.accounting.testsupport.仕訳の例.内訳付き;
+import static com.example.accounting.testsupport.仕訳の例.内訳のマスタを用意する;
 import static com.example.accounting.testsupport.仕訳の例.仕訳;
 import static com.example.accounting.testsupport.仕訳の例.行;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -62,6 +65,28 @@ interface 下書きの保存の契約 {
                        "消費税率", COALESCE(CAST("控除割合" AS VARCHAR), 'なし'), "作成者")
                 FROM "仕訳貸借明細" ORDER BY "仕訳行番号\"""", String.class))
                 .containsExactly("1/借方/11410/110000/99/0/なし/keiri", "2/貸方/41110/100000/13/10/50/keiri");
+    }
+
+    @Test
+    default void 明細の取引先と製品を残し_読み直しても同じになる() {
+        内訳のマスタを用意する(jdbcTemplate());
+        保存要求ID 要求 = 新しい要求();
+        仕訳の内容 内容 = 仕訳("2027-04-10", 内訳付き(行(1, 貸借区分.借方, "11410", 100, "99"), 内訳("C-001", "")),
+                内訳付き(行(2, 貸借区分.貸方, "41110", 100, "10"), 内訳("", "P-001")));
+        保存().保存する(要求, 内容, 経理);
+
+        assertThat(保存().保存する(要求, 内容, 経理).下書き().内容()).isEqualTo(内容);
+    }
+
+    @Test
+    default void 同じ保存要求で取引先が違えば_内容違いとして断る() {
+        内訳のマスタを用意する(jdbcTemplate());
+        保存要求ID 要求 = 新しい要求();
+        保存().保存する(要求, 仕訳("2027-04-10", 内訳付き(行(1, 貸借区分.借方, "11410", 100, "99"), 内訳("C-001", ""))), 経理);
+        var 保存器 = 保存();
+        var 違う内容 = 仕訳("2027-04-10", 内訳付き(行(1, 貸借区分.借方, "11410", 100, "99"), 内訳("C-002", "")));
+
+        assertThatThrownBy(() -> 保存器.保存する(要求, 違う内容, 経理)).isInstanceOf(保存要求の内容違い.class);
     }
 
     @Test

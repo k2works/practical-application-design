@@ -25,7 +25,8 @@
 
   <select id="貸借明細" resultType="com.example.accounting.journal.datasource.貸借明細の行">
     SELECT "仕訳行番号" AS "line", CAST("仕訳行貸借区分" AS VARCHAR) AS "side",
-           "勘定科目コード" AS "accountCode", "仕訳金額" AS "amount", "課税取引コード" AS "taxCode"
+           "勘定科目コード" AS "accountCode", "仕訳金額" AS "amount", "課税取引コード" AS "taxCode",
+           "取引先コード" AS "partnerCode", "製品コード" AS "productCode"
     FROM "仕訳貸借明細"
     WHERE "仕訳ID" = #{id}
     ORDER BY "仕訳行番号", "仕訳行貸借区分"
@@ -53,9 +54,10 @@
   <insert id="貸借明細を足す">
     INSERT INTO "仕訳貸借明細" (
       "仕訳ID", "仕訳行番号", "仕訳行貸借区分", "勘定科目コード", "仕訳金額",
-      "課税取引コード", "消費税率", "控除割合", "作成者", "更新者")
+      "課税取引コード", "消費税率", "控除割合", "取引先コード", "製品コード", "作成者", "更新者")
     SELECT #{id}, #{row.line}, CAST(#{row.side} AS "仕訳行貸借区分"), #{row.accountCode}, #{row.amount},
-           t."課税取引コード", t."税率", t."控除割合", #{operator}, #{operator}
+           t."課税取引コード", t."税率", t."控除割合",
+           #{row.partnerCode,jdbcType=VARCHAR}, #{row.productCode,jdbcType=VARCHAR}, #{operator}, #{operator}
     FROM "課税取引マスタ" t
     WHERE t."課税取引コード" = #{row.taxCode}
   </insert>

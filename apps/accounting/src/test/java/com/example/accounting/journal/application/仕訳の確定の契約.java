@@ -1,6 +1,9 @@
 package com.example.accounting.journal.application;
 
 import static com.example.accounting.testsupport.仕訳の例.仕訳;
+import static com.example.accounting.testsupport.仕訳の例.内訳;
+import static com.example.accounting.testsupport.仕訳の例.内訳付き;
+import static com.example.accounting.testsupport.仕訳の例.内訳のマスタを用意する;
 import static com.example.accounting.testsupport.仕訳の例.税込の売上;
 import static com.example.accounting.testsupport.仕訳の例.行;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -23,7 +26,9 @@ import com.example.accounting.shared.操作者;
 import com.example.accounting.shared.業務ルール違反;
 import com.example.accounting.testsupport.監査の読み取り;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
@@ -62,6 +67,49 @@ interface 仕訳の確定の契約 {
                 WHERE j."確定日時" IS NOT NULL AND j."ID" = ?""", String.class, 番号.値()))
                 .isEqualTo("確定/J-2027-000001/sekinin/keiri/sekinin/2");
         assertThat(残高()).containsExactly("2027/1/11410/110000/0", "2027/1/21510/0/10000", "2027/1/41110/0/100000");
+    }
+
+    @Test
+    default void 確定すると_取引先と製品ごとの残高に分かれる() {
+        内訳のマスタを用意する(jdbcTemplate());
+
+        確定().確定する(下書き(仕訳("2027-04-10",
+                内訳付き(行(1, 貸借区分.借方, "11410", 300, "99"), 内訳("C-001", "")),
+                内訳付き(行(2, 貸借区分.貸方, "41110", 100, "10"), 内訳("", "P-001")),
+                内訳付き(行(3, 貸借区分.貸方, "41110", 200, "10"), 内訳("C-002", "P-002")))), 新しい要求(), 経理);
+
+        assertThat(内訳の残高()).containsExactly("2027/1/11410/C-001//300/0",
+                "2027/1/41110//P-001/0/100", "2027/1/41110/C-002/P-002/0/200");
+        残高が仕訳と一致する();
+    }
+
+    /** 恒等式：どの科目・取引先・製品を混ぜても、残高は仕訳と一致し、借方と貸方の合計が等しい。 */
+    @ParameterizedTest
+    @ValueSource(longs = {1, 2, 3, 4, 5})
+    default void 取引先と製品を混ぜて確定しても_残高の恒等式が保たれる(long 種) {
+        内訳のマスタを用意する(jdbcTemplate());
+        Random 乱数 = new Random(種);
+
+        IntStream.range(0, 4).forEach(件 -> 確定().確定する(下書き(乱数の仕訳(乱数)), 新しい要求(), 経理));
+
+        残高が仕訳と一致する();
+        assertThat(jdbcTemplate().queryForObject(
+                "SELECT SUM(\"借方金額\") - SUM(\"貸方金額\") FROM \"月次勘定科目残高\"", Long.class)).isZero();
+    }
+
+    private static 仕訳の内容 乱数の仕訳(Random 乱数) {
+        List<仕訳明細> 明細 = new ArrayList<>();
+        IntStream.range(0, 1 + 乱数.nextInt(6)).forEach(組 -> {
+            long 円 = 1 + 乱数.nextInt(100_000);
+            明細.add(内訳付き(行(明細.size() + 1, 貸借区分.借方, "11410", 円, "99"), 乱数の内訳(乱数)));
+            明細.add(内訳付き(行(明細.size() + 1, 貸借区分.貸方, "41110", 円, "10"), 乱数の内訳(乱数)));
+        });
+        return 仕訳("2027-04-10", 明細.toArray(仕訳明細[]::new));
+    }
+
+    private static com.example.accounting.journal.domain.内訳 乱数の内訳(Random 乱数) {
+        return 内訳(List.of("", "C-001", "C-002").get(乱数.nextInt(3)),
+                List.of("", "P-001", "P-002").get(乱数.nextInt(3)));
     }
 
     @Test
@@ -266,16 +314,28 @@ interface 仕訳の確定の契約 {
                 FROM "月次勘定科目残高" ORDER BY "決算期", "月度", "勘定科目コード\"""", String.class);
     }
 
-    /** 確定した仕訳だけから計算し直した残高と比べる。 */
+    /** 確定した仕訳だけから、科目・取引先・製品ごとに計算し直した残高と比べる。 */
     private void 残高が仕訳と一致する() {
-        assertThat(残高()).isNotEmpty().isEqualTo(jdbcTemplate().queryForList("""
-                SELECT CONCAT_WS('/', j."決算期", j."月度", d."勘定科目コード",
-                       SUM(CASE WHEN d."仕訳行貸借区分" = '借方' THEN d."仕訳金額" ELSE 0 END),
-                       SUM(CASE WHEN d."仕訳行貸借区分" = '貸方' THEN d."仕訳金額" ELSE 0 END))
-                FROM "仕訳" j JOIN "仕訳貸借明細" d ON d."仕訳ID" = j."ID"
-                WHERE j."仕訳状態" = '確定'
-                GROUP BY j."決算期", j."月度", d."勘定科目コード"
-                ORDER BY j."決算期", j."月度", d."勘定科目コード\"""", String.class));
+        assertThat(内訳の残高()).isNotEmpty().isEqualTo(jdbcTemplate().queryForList("""
+                SELECT CONCAT("決算期", '/', "月度", '/', "勘定科目コード", '/', "取引先", '/', "製品", '/',
+                       "借", '/', "貸")
+                FROM (SELECT j."決算期", j."月度", d."勘定科目コード",
+                        COALESCE(d."取引先コード", '') AS "取引先", COALESCE(d."製品コード", '') AS "製品",
+                        SUM(CASE WHEN d."仕訳行貸借区分" = '借方' THEN d."仕訳金額" ELSE 0 END) AS "借",
+                        SUM(CASE WHEN d."仕訳行貸借区分" = '貸方' THEN d."仕訳金額" ELSE 0 END) AS "貸"
+                      FROM "仕訳" j JOIN "仕訳貸借明細" d ON d."仕訳ID" = j."ID"
+                      WHERE j."仕訳状態" = '確定'
+                      GROUP BY j."決算期", j."月度", d."勘定科目コード",
+                        COALESCE(d."取引先コード", ''), COALESCE(d."製品コード", '')) m
+                ORDER BY "決算期", "月度", "勘定科目コード", "取引先", "製品\"""", String.class));
+    }
+
+    private List<String> 内訳の残高() {
+        return jdbcTemplate().queryForList("""
+                SELECT CONCAT("決算期", '/', "月度", '/', "勘定科目コード", '/', "取引先コード", '/', "製品コード", '/',
+                       "借方金額", '/', "貸方金額")
+                FROM "月次勘定科目残高"
+                ORDER BY "決算期", "月度", "勘定科目コード", "取引先コード", "製品コード\"""", String.class);
     }
 
     private static 確定要求ID 新しい要求() {
