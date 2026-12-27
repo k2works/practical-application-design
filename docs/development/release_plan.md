@@ -14,7 +14,7 @@ sources:
   - id: test-strategy
     resource: /design/test_strategy.md
     title: "テスト戦略"
-generated: { by: claude-code/2.1.352, at: 2026-12-25T06:53:24Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-27T01:54:33Z }
 ---
 
 # リリース計画 - C 社 生産管理システム Phase 1（MVP）
@@ -249,6 +249,8 @@ F --> G
 - [ ] 紙の生産指示書での運用を、現場に説明した
 
 ## 10. 進捗の測り方
+
+2026-12-27 の時点で、IT1〜IT3 の Bolt は終わっています（[IT3 完了報告書](iteration_report-3.md)）。AWS の構築と本番は、作ると決めるまで保留です。第 9 節のリリースの条件のうち、受け入れ、時点復旧の訓練、現場への説明は、まだです。
 
 | 指標 | 目安 |
 | :--- | :--- |
