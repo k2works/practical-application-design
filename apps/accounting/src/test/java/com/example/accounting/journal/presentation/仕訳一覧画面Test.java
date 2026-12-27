@@ -100,7 +100,7 @@ class 仕訳一覧画面Test {
 
         List<String> 要求 = List.of(UUID.randomUUID().toString(), UUID.randomUUID().toString());
         for (int 回 = 0; 回 < 2; 回++) {
-            assertThat(画面(送る("/journals/confirm").param("id", "" + 正しい, "" + 不一致)
+            assertThat(画面(送る("/journals/confirm").param("id", "" + 正しい, "" + 不一致).param("version", "1", "1")
                     .param("requestId", 要求.toArray(String[]::new))))
                     .contains("1 件を確定しました。", "J-2027-000001", "1 件は確定できませんでした。下書きに残っています。", "貸借が一致していません。");
         }
@@ -120,6 +120,20 @@ class 仕訳一覧画面Test {
                         "選んだうち 1 件は、すでに確定または削除されています。");
     }
 
+    @Test
+    void 確認の後に直された下書きは_理由を示して下書きに残し_ほかは確定する() throws Exception {
+        int 直される = 下書き(税込の売上("2027-04-10", 1_000));
+        int そのまま = 下書き(税込の売上("2027-04-11", 1_000));
+        assertThat(画面(送る("/journals/confirm-check").param("id", "" + 直される, "" + そのまま)))
+                .contains("name=\"version\" value=\"1\"");
+        jdbcTemplate.update("UPDATE \"仕訳\" SET \"バージョン\" = 2 WHERE \"ID\" = ?", 直される);
+
+        assertThat(画面(送る("/journals/confirm").param("id", "" + 直される, "" + そのまま).param("version", "1", "1")
+                .param("requestId", UUID.randomUUID().toString(), UUID.randomUUID().toString())))
+                .contains("1 件を確定しました。", "ほかの人が直しました。開き直して確かめてください。");
+        assertThat(確定した件数()).isEqualTo(1);
+    }
+
     /** 一覧の金額だけでは、どの科目に入った仕訳か分からない。 */
     @Test
     void 詳細は明細と_入力した人と_確定した人を出す() throws Exception {
@@ -129,7 +143,8 @@ class 仕訳一覧画面Test {
                 .contains("下書き", "2027-04-10", "11410 売掛金", "1,100", "課税売上 10 %", "入力した人", "keiri")
                 .doesNotContain("確定した人");
 
-        画面(送る("/journals/confirm").param("id", "" + 番号).param("requestId", UUID.randomUUID().toString()));
+        画面(送る("/journals/confirm").param("id", "" + 番号).param("version", "1")
+                .param("requestId", UUID.randomUUID().toString()));
 
         assertThat(画面(get("/journals/" + 番号))).contains("J-2027-000001", "確定した人", "確定した日時", "複製");
     }
@@ -144,8 +159,10 @@ class 仕訳一覧画面Test {
     @Test
     void 選ばずに確定しようとすれば_一覧で理由を示し_ない仕訳は理由を返す() throws Exception {
         assertThat(画面(送る("/journals/confirm-check"))).contains("確定する下書きを選んでください。");
+        assertThat(画面(送る("/journals/confirm").param("id", "99999").param("version", "1")
+                .param("requestId", UUID.randomUUID().toString()))).contains("仕訳が見つかりません。");
         assertThat(画面(送る("/journals/confirm").param("id", "99999").param("requestId", UUID.randomUUID().toString())))
-                .contains("仕訳が見つかりません。");
+                .contains("確定する内容が足りません。");
     }
 
     private MockHttpServletRequestBuilder 送る(String 住所) {

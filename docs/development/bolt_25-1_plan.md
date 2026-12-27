@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 25-1 ステップ計画 - 仕訳訂正データと打ち消しだけの訂正"
 description: "確定した仕訳を赤伝で打ち消し、関係を追記専用の表に残す計画。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: process:claude-code, at: 2026-12-27T13:00:00Z }
 sources:
   - id: iteration-plan-4
@@ -23,7 +23,7 @@ sources:
 | 項目 | 内容 |
 | :--- | :--- |
 | 時間 | 半日以内 |
-| 承認 | **待ち**（スキーマ、確定、監査の変更） |
+| 承認 | 2026-12-28、開発者 |
 
 ## 決まり
 

@@ -109,7 +109,7 @@ abstract class 監査の失敗の取り消しの契約 {
         仕訳ID 番号 = 保存.保存する(new 保存要求ID("save-1"), 仕訳の例.税込の売上("2027-04-10", 1_000), 経理)
                 .下書き().番号();
 
-        監査に失敗する(() -> 確定.確定する(番号, new 確定要求ID("confirm-1"), 経理));
+        監査に失敗する(() -> 確定.確定する(番号, 1, new 確定要求ID("confirm-1"), 経理));
 
         assertThat(確定.確定した仕訳(番号)).isEmpty();
         assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM \"月次勘定科目残高\"", Integer.class)).isZero();

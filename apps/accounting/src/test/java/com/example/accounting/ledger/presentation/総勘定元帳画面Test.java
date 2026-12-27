@@ -59,7 +59,7 @@ class 総勘定元帳画面Test {
         役割の見本.足す(jdbcTemplate);
         番号 = 保存.保存する(new 保存要求ID(UUID.randomUUID().toString()),
                 仕訳の例.税込の売上("2027-04-10", 100_000), 経理).下書き().番号().値();
-        確定.確定する(new 仕訳ID(番号), new 確定要求ID("ledger-1"), 経理);
+        確定.確定する(new 仕訳ID(番号), 1, new 確定要求ID("ledger-1"), 経理);
     }
 
     @AfterEach

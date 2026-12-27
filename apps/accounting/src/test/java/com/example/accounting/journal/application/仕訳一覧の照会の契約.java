@@ -133,6 +133,6 @@ interface 仕訳一覧の照会の契約 {
     }
 
     private void 確定(仕訳の内容 内容) {
-        確定().確定する(下書き(内容), new 確定要求ID(UUID.randomUUID().toString()), 経理);
+        確定().確定する(下書き(内容), 1, new 確定要求ID(UUID.randomUUID().toString()), 経理);
     }
 }

@@ -1,5 +1,6 @@
 package com.example.accounting.journal.presentation;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -61,7 +62,7 @@ class 仕訳の確定APITest {
     void 確定すると仕訳番号を返し_再送にも同じ応答を返す() throws Exception {
         int 番号 = 下書き(仕訳の例.税込の売上("2027-04-10", 100_000));
 
-        String 最初 = 送る(番号, "{\"requestId\": \"confirm-1\"}").andExpect(status().isOk())
+        String 最初 = 送る(番号, "{\"requestId\": \"confirm-1\", \"version\": 1}").andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(番号))
                 .andExpect(jsonPath("$.status").value("確定"))
                 .andExpect(jsonPath("$.journalNumber").value("J-2027-000001"))
@@ -69,15 +70,16 @@ class 仕訳の確定APITest {
                 .andExpect(jsonPath("$.creditTotal").value(110_000))
                 .andReturn().getResponse().getContentAsString();
 
-        送る(番号, "{\"requestId\": \"confirm-1\"}").andExpect(status().isOk()).andExpect(content().json(最初));
+        送る(番号, "{\"requestId\": \"confirm-1\", \"version\": 1}").andExpect(status().isOk())
+                .andExpect(content().json(最初));
     }
 
     @Test
     void 確定済みは409で_付いている仕訳番号を返す() throws Exception {
         int 番号 = 下書き(仕訳の例.税込の売上("2027-04-10", 1_000));
-        送る(番号, "{\"requestId\": \"confirm-1\"}");
+        送る(番号, "{\"requestId\": \"confirm-1\", \"version\": 1}");
 
-        送る(番号, "{\"requestId\": \"confirm-2\"}").andExpect(status().isConflict())
+        送る(番号, "{\"requestId\": \"confirm-2\", \"version\": 1}").andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("ALREADY_CONFIRMED"))
                 .andExpect(jsonPath("$.journalNumber").value("J-2027-000001"));
     }
@@ -91,7 +93,7 @@ class 仕訳の確定APITest {
         送る("/api/v1/journals", 保存の要求).andExpect(jsonPath("$.status").value("下書き"))
                 .andExpect(jsonPath("$.journalNumber").isEmpty());
         int 番号 = jdbcTemplate.queryForList("SELECT \"ID\" FROM \"仕訳\"", Integer.class).getFirst();
-        送る(番号, "{\"requestId\": \"confirm-1\"}");
+        送る(番号, "{\"requestId\": \"confirm-1\", \"version\": 1}");
 
         送る("/api/v1/journals", 保存の要求).andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("確定"))
@@ -101,9 +103,9 @@ class 仕訳の確定APITest {
 
     @Test
     void 同じ要求でほかの仕訳を確定すると409にする() throws Exception {
-        送る(下書き(仕訳の例.税込の売上("2027-04-10", 1_000)), "{\"requestId\": \"confirm-1\"}");
+        送る(下書き(仕訳の例.税込の売上("2027-04-10", 1_000)), "{\"requestId\": \"confirm-1\", \"version\": 1}");
 
-        送る(下書き(仕訳の例.税込の売上("2027-04-10", 1_000)), "{\"requestId\": \"confirm-1\"}")
+        送る(下書き(仕訳の例.税込の売上("2027-04-10", 1_000)), "{\"requestId\": \"confirm-1\", \"version\": 1}")
                 .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("REQUEST_ID_CONFLICT"));
     }
 
@@ -111,7 +113,8 @@ class 仕訳の確定APITest {
     void 確定できない仕訳は422で理由を返す() throws Exception {
         int 番号 = 下書き(仕訳の例.仕訳("2027-04-10", 仕訳の例.行(1, 貸借区分.借方, "11410", 100, "99")));
 
-        送る(番号, "{\"requestId\": \"confirm-1\"}").andExpect(status().isUnprocessableContent())
+        送る(番号, "{\"requestId\": \"confirm-1\", \"version\": 1}")
+                .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.code").value("NOT_CONFIRMABLE"))
                 .andExpect(jsonPath("$.reasons.length()").value(2))
                 .andExpect(jsonPath("$.reasons[0]").value("貸借が一致していません。借方が 100 円多くなっています。"));
@@ -121,9 +124,24 @@ class 仕訳の確定APITest {
 
     @Test
     void ない仕訳は404_番号でなければ400にする() throws Exception {
-        送る(-1, "{\"requestId\": \"confirm-1\"}").andExpect(status().isNotFound())
+        送る(-1, "{\"requestId\": \"confirm-1\", \"version\": 1}").andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("NOT_FOUND"));
-        送る("/api/v1/journals/abc/confirm", "{\"requestId\": \"confirm-1\"}").andExpect(status().isBadRequest());
+        送る("/api/v1/journals/abc/confirm", "{\"requestId\": \"confirm-1\", \"version\": 1}")
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void 確かめた版と違えば409にし_版がない要求は422にする() throws Exception {
+        int 番号 = 下書き(仕訳の例.税込の売上("2027-04-10", 1_000));
+
+        送る(番号, "{\"requestId\": \"confirm-1\", \"version\": 0}")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("VERSION_CONFLICT"))
+                .andExpect(jsonPath("$.detail").value("ほかの人が直しました。開き直して確かめてください。"));
+        送る(番号, "{\"requestId\": \"confirm-1\"}").andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.code").value("BUSINESS_RULE"));
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM \"仕訳\" WHERE \"仕訳状態\" = '確定'", Integer.class)).isZero();
     }
 
     private int 下書き(仕訳の内容 内容) {

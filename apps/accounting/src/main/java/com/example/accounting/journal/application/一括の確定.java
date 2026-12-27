@@ -33,7 +33,7 @@ public class 一括の確定 {
         List<一括確定の結果.失敗> できなかった = new ArrayList<>();
         for (確定の指示 一件 : 指示) {
             try {
-                確定した.add(確定.確定する(一件.番号(), 一件.要求(), 操作者));
+                確定した.add(確定.確定する(一件.番号(), 一件.版(), 一件.要求(), 操作者));
             } catch (業務ルール違反 e) {
                 できなかった.add(new 一括確定の結果.失敗(一件.番号(), e.getMessage()));
             } catch (DataAccessException | TransactionException e) {

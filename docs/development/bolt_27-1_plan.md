@@ -1,9 +1,9 @@
 ---
 type: Plan
 title: "Bolt 27-1 ステップ計画 - 試算表と総勘定元帳の CSV 出力"
-description: "CSV の出力と、出力を監査ログに残す計画。開発者の承認を待つ。"
+description: "CSV の出力と、出力を監査ログに残す計画。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: process:claude-code, at: 2026-12-27T12:10:00Z }
 sources:
   - id: iteration-plan-4
@@ -25,7 +25,7 @@ sources:
 | 項目 | 内容 |
 | :--- | :--- |
 | 時間 | 半日以内 |
-| 承認 | **待ち**（監査ログに書く操作を足すため） |
+| 承認 | 2026-12-28、開発者 |
 
 ## 決まり
 

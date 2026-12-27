@@ -7,18 +7,17 @@ import com.example.accounting.journal.application.仕訳一覧の照会;
 import com.example.accounting.journal.application.確定の指示;
 import com.example.accounting.journal.domain.一覧の期間;
 import com.example.accounting.journal.domain.一覧の条件;
-import com.example.accounting.journal.domain.仕訳ID;
 import com.example.accounting.journal.domain.仕訳の条件;
 import com.example.accounting.journal.domain.仕訳の状態;
 import com.example.accounting.journal.domain.仕訳区分;
 import com.example.accounting.journal.domain.内訳;
 import com.example.accounting.journal.domain.明細の条件;
-import com.example.accounting.journal.domain.確定要求ID;
 import com.example.accounting.journal.domain.金額の範囲;
 import com.example.accounting.master.domain.集計区分;
 import com.example.accounting.shared.必要な操作;
 import com.example.accounting.shared.操作;
 import com.example.accounting.shared.操作者;
+import com.example.accounting.shared.業務ルール違反;
 import java.security.Principal;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -27,7 +26,6 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -123,11 +121,14 @@ public class 仕訳一覧画面 {
     /** 同じ確認の画面から送り直しても、要求 ID が同じなので、二重に確定しない。 */
     @必要な操作(操作.仕訳の記帳)
     @PostMapping("/journals/confirm")
-    String まとめて確定する(@RequestParam("id") List<Integer> ids,
-            @RequestParam("requestId") List<String> requestIds, Principal principal, Model model) {
-        List<確定の指示> 指示 = IntStream.range(0, Math.min(ids.size(), requestIds.size()))
-                .mapToObj(順 -> new 確定の指示(new 仕訳ID(ids.get(順)), new 確定要求ID(requestIds.get(順))))
-                .toList();
+    String まとめて確定する(一括確定の入力 入力, Principal principal, Model model) {
+        List<確定の指示> 指示;
+        try {
+            指示 = 入力.指示();
+        } catch (業務ルール違反 e) {
+            model.addAttribute("error", e.getMessage());
+            return 表示する(Map.of(), principal, model);
+        }
         一括確定の結果 結果 = 確定.まとめて確定する(指示, new 操作者(principal.getName()));
         model.addAttribute("confirmed", 結果.確定した().stream().map(仕訳 -> 仕訳.通し番号().値()).toList());
         model.addAttribute("failures", 失敗の表示.結果から作る(結果, 下書きの行()));

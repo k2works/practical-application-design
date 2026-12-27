@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import com.example.accounting.journal.application.下書きの変更;
+import com.example.accounting.journal.application.版のある下書き;
 import com.example.accounting.journal.application.下書きの保存;
 import com.example.accounting.journal.application.仕訳の確定;
 import com.example.accounting.journal.application.保存の結果;
@@ -45,7 +46,7 @@ public class 仕訳API {
     @PostMapping("/api/v1/journals")
     ResponseEntity<下書きの応答> 下書きを保存する(@RequestBody 下書きの入力 入力, Principal principal) {
         保存の結果 結果 = 保存.保存する(入力.要求(), 入力.内容にする(), new 操作者(principal.getName()));
-        下書きの応答 応答 = 下書きの応答.下書きから作る(結果.下書き());
+        下書きの応答 応答 = 下書きの応答.下書きから作る(結果.下書き(), 結果.版());
         return ResponseEntity.status(結果.新しく保存した() ? HttpStatus.CREATED : HttpStatus.OK)
                 .body(確定.確定した仕訳(結果.下書き().番号()).map(応答::確定済みにする).orElse(応答));
     }
@@ -55,14 +56,15 @@ public class 仕訳API {
     @PostMapping("/api/v1/journals/{id}/confirm")
     確定の応答 確定する(@PathVariable("id") int id, @RequestBody 確定の入力 入力, Principal principal) {
         return 確定の応答.仕訳から作る(
-                確定.確定する(new 仕訳ID(id), 入力.要求(), new 操作者(principal.getName())));
+                確定.確定する(new 仕訳ID(id), 入力.版(), 入力.要求(), new 操作者(principal.getName())));
     }
 
     @必要な操作(操作.仕訳の記帳)
     @PutMapping("/api/v1/journals/{id}")
     下書きの応答 下書きを直す(@PathVariable("id") int id, @RequestBody 下書きの入力 入力, Principal principal) {
-        return 下書きの応答.下書きから作る(変更.直す(
-                new 仕訳ID(id), 入力.version(), 入力.内容にする(), new 操作者(principal.getName())));
+        版のある下書き 直した = 変更.直す(
+                new 仕訳ID(id), 入力.version(), 入力.内容にする(), new 操作者(principal.getName()));
+        return 下書きの応答.下書きから作る(直した.下書き(), 直した.版());
     }
 
     @必要な操作(操作.仕訳の記帳)

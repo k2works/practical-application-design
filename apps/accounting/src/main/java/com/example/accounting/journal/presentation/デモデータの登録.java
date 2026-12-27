@@ -1,8 +1,8 @@
 package com.example.accounting.journal.presentation;
 
 import com.example.accounting.journal.application.下書きの保存;
+import com.example.accounting.journal.application.保存の結果;
 import com.example.accounting.journal.application.仕訳の確定;
-import com.example.accounting.journal.domain.仕訳ID;
 import com.example.accounting.journal.domain.仕訳の内容;
 import com.example.accounting.journal.domain.仕訳明細;
 import com.example.accounting.journal.domain.仕訳明細の集まり;
@@ -75,8 +75,8 @@ public class デモデータの登録 implements ApplicationRunner {
 
     /** 要求 ID は、取引の通し番号から作る。同じ番号で再び登録しても、1 件のままにする。 */
     private void 記帳する(int 通し番号, デモの業務データ.取引 取引) {
-        仕訳ID 番号 = 保存.保存する(new 保存要求ID("demo-save-" + 通し番号), 内容にする(取引), 経理担当者).下書き().番号();
-        確定.確定する(番号, new 確定要求ID("demo-confirm-" + 通し番号), 経理担当者);
+        保存の結果 保存した = 保存.保存する(new 保存要求ID("demo-save-" + 通し番号), 内容にする(取引), 経理担当者);
+        確定.確定する(保存した.下書き().番号(), 保存した.版(), new 確定要求ID("demo-confirm-" + 通し番号), 経理担当者);
     }
 
     private static 仕訳の内容 内容にする(デモの業務データ.取引 取引) {

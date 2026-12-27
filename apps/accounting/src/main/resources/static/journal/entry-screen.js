@@ -233,13 +233,16 @@ const showNotConfirmable = ({ reasons }, wantsConfirm) => {
   buttons.confirm.setAttribute('aria-describedby', reason.id);
 };
 
-const confirm = async (id) => {
+const confirm = async (id, savedVersion) => {
   stopWhileSending();
-  const answer = await confirmDraft(id, confirmRequestId);
+  const answer = await confirmDraft(id, savedVersion, confirmRequestId);
   if (answer.kind === 'done') {
     showConfirmed(answer.journal, id);
   } else if (answer.kind === 'unknown') {
-    askToResend(() => confirm(id), '確定');
+    askToResend(() => confirm(id, savedVersion), '確定');
+  } else if (answer.problem?.code === 'VERSION_CONFLICT') {
+    offer('next');
+    showError([answer.problem.detail, link(`/journals/${id}/edit`, '今の内容を読み込む')], result);
   } else {
     offer('confirm', 'next');
     showError(answer.kind === 'login'
@@ -255,11 +258,11 @@ const afterSave = async (draft, wantsConfirm) => {
     return;
   }
   showSaved(draft);
-  buttons.confirm.onclick = () => confirm(draft.id);
+  buttons.confirm.onclick = () => confirm(draft.id, draft.version);
   if (!draft.confirmable) {
     showNotConfirmable(draft, wantsConfirm);
   } else if (wantsConfirm) {
-    await confirm(draft.id);
+    await confirm(draft.id, draft.version);
   } else {
     result.append(paragraph('この仕訳は確定できる状態です。'));
   }

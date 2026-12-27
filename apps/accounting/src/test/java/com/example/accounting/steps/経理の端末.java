@@ -173,8 +173,8 @@ final class 経理の端末 implements AutoCloseable {
 
     /** API で確定し、仕訳番号を返す。同じ確定要求 ID で呼ぶと、再送になる。 */
     String 確定を送る(int 仕訳ID, String 確定要求ID) {
-        return 応答の値(
-                送る("/api/v1/journals/" + 仕訳ID + "/confirm", Map.of("requestId", 確定要求ID)), "journalNumber");
+        Map<String, Object> 確定の内容 = Map.of("requestId", 確定要求ID, "version", 1);
+        return 応答の値(送る("/api/v1/journals/" + 仕訳ID + "/confirm", 確定の内容), "journalNumber");
     }
 
     /** ログインの前でも開けるように、結果は確かめずに画面だけを開く。 */

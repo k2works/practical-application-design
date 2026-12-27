@@ -137,6 +137,21 @@ class 仕訳の確定E2eTest {
     }
 
     @Test
+    void 保存した後にほかの人が直せば_理由と開き直すリンクを出して確定しない() {
+        PCで開いて(page -> {
+            一致した仕訳を入れる(page);
+            ボタン(page, "保存（下書き）").click();
+            assertThat(ボタン(page, 確定する)).isEnabled();
+            jdbcTemplate.update("UPDATE \"仕訳\" SET \"バージョン\" = \"バージョン\" + 1");
+            ボタン(page, 確定する).click();
+
+            assertThat(page.getByRole(AriaRole.ALERT)).containsText("ほかの人が直しました。開き直して確かめてください。");
+            assertThat(page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("今の内容を読み込む"))).isVisible();
+            assertThat(確定した件数()).isZero();
+        });
+    }
+
+    @Test
     void 保存した後に期間が締まれば_理由を示し下書きのまま残す() {
         PCで開いて(page -> {
             一致した仕訳を入れる(page);

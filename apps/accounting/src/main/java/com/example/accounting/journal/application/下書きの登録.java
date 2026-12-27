@@ -2,6 +2,7 @@ package com.example.accounting.journal.application;
 
 import com.example.accounting.journal.domain.下書きリポジトリ;
 import com.example.accounting.journal.domain.下書き仕訳;
+import com.example.accounting.journal.domain.仕訳の不在;
 import com.example.accounting.journal.domain.仕訳の内容;
 import com.example.accounting.journal.domain.保存要求ID;
 import com.example.accounting.journal.domain.新しい下書き;
@@ -31,13 +32,17 @@ public class 下書きの登録 {
     }
 
     @Transactional(readOnly = true)
-    public Optional<下書き仕訳> 保存済みの下書き(保存要求ID 要求) {
-        return 下書きの記録.保存済みの下書き(要求);
+    public Optional<版のある下書き> 保存済みの下書き(保存要求ID 要求) {
+        return 下書きの記録.保存済みの下書き(要求).map(this::版を添える);
     }
 
     @Transactional
-    public 下書き仕訳 登録する(保存要求ID 要求, 仕訳の内容 内容, 操作者 操作者) {
+    public 版のある下書き 登録する(保存要求ID 要求, 仕訳の内容 内容, 操作者 操作者) {
         会計期間ID 期間 = 受け入れ.受け入れる(内容);
-        return 下書きの記録.新しい下書きを残す(new 新しい下書き(要求, 内容, 期間, LocalDate.now(clock)), 操作者);
+        return 版を添える(下書きの記録.新しい下書きを残す(new 新しい下書き(要求, 内容, 期間, LocalDate.now(clock)), 操作者));
+    }
+
+    private 版のある下書き 版を添える(下書き仕訳 下書き) {
+        return new 版のある下書き(下書き, 下書きの記録.版を読む(下書き.番号()).orElseThrow(仕訳の不在::new));
     }
 }

@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 24-3 ステップ計画 - 検索の結果の CSV と税理士の照会"
 description: "仕訳の検索の結果を CSV で出し、税理士が照会できるようにする計画。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: process:claude-code, at: 2026-12-27T13:00:00Z }
 sources:
   - id: iteration-plan-4
@@ -23,7 +23,7 @@ sources:
 | 項目 | 内容 |
 | :--- | :--- |
 | 時間 | 半日以内 |
-| 承認 | **待ち**（認可と監査の変更） |
+| 承認 | 2026-12-28、開発者 |
 
 ## 決まり
 

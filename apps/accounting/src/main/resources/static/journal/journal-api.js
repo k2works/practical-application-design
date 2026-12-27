@@ -55,7 +55,8 @@ export const updateDraft = (id, draft) => send('PUT', `/api/v1/journals/${id}`, 
 export const deleteDraft = (id, version) => send('DELETE', `/api/v1/journals/${id}?version=${version}`);
 
 /** 同じ requestId で送る限り、何度送っても確定は 1 回になる。 */
-export const confirmDraft = (id, requestId) => send('POST', `/api/v1/journals/${id}/confirm`, { requestId });
+export const confirmDraft = (id, version, requestId) =>
+  send('POST', `/api/v1/journals/${id}/confirm`, { version, requestId });
 
 /** その日付に記帳できるかを聞く。聞けなければ null。保存のときにも確かめるので、入力は止めない。 */
 export const askEntryDate = async (date) => {

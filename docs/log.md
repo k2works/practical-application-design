@@ -1,5 +1,8 @@
 # Docs Update Log
 
+## 2026-12-28
+* **Update**: [Bolt 22-1](/development/bolt_22-1_plan.md) の結果を記録し、[データモデル](/design/data-model.md)と [UI 設計](/design/ui_design.md)を更新。Bolt 27-1・24-3・25-1・25-2 の承認を記録（claude-code）
+
 ## 2026-12-27
 * **Creation**: [Bolt 24-3](/development/bolt_24-3_plan.md)・[25-1](/development/bolt_25-1_plan.md)・[25-2](/development/bolt_25-2_plan.md) のステップ計画を作成し、承認を待つ（claude-code）
 * **Update**: [Bolt 24-1](/development/bolt_24-1_plan.md) の結果を記録（claude-code）

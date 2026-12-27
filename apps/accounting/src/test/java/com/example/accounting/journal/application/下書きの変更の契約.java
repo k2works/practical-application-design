@@ -2,7 +2,6 @@ package com.example.accounting.journal.application;
 
 import static com.example.accounting.testsupport.仕訳の例.税込の売上;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.example.accounting.journal.domain.下書き仕訳;
@@ -46,7 +45,7 @@ interface 下書きの変更の契約 {
         仕訳ID 番号 = 下書き(税込の売上("2027-04-10", 1_000));
         仕訳の内容 直した内容 = 税込の売上("2027-05-20", 2_000);
 
-        下書き仕訳 結果 = 変更().直す(番号, 1, 直した内容, 責任者);
+        下書き仕訳 結果 = 変更().直す(番号, 1, 直した内容, 責任者).下書き();
 
         assertThat(結果.内容()).isEqualTo(直した内容);
         assertThat(結果.入力者()).isEqualTo(経理);
@@ -110,7 +109,7 @@ interface 下書きの変更の契約 {
     default void 確定した仕訳は直せず_削除できないが_複製の元にはできる() {
         仕訳の内容 内容 = 税込の売上("2027-04-10", 1_000);
         仕訳ID 番号 = 下書き(内容);
-        確定().確定する(番号, 新しい要求(), 経理);
+        確定().確定する(番号, 1, 新しい要求(), 経理);
         下書きの変更 確定後 = 変更();
 
         assertThatThrownBy(() -> 確定後.直す(番号, 2, 内容, 経理)).isInstanceOf(仕訳の確定済み.class);
@@ -136,17 +135,31 @@ interface 下書きの変更の契約 {
         }
     }
 
-    /** どちらが先でも、残高は確定した明細と一致する。 */
+    @Test
+    default void 確かめた後に直された下書きは_古い版では確定しない() {
+        仕訳ID 番号 = 下書き(税込の売上("2027-04-10", 1_000));
+        変更().直す(番号, 1, 税込の売上("2027-04-10", 2_000), 経理);
+        仕訳の確定 確定器 = 確定();
+        確定要求ID 要求 = 新しい要求();
+
+        assertThatThrownBy(() -> 確定器.確定する(番号, 1, 要求, 経理))
+                .isInstanceOf(更新の競合.class).hasMessage("ほかの人が直しました。開き直して確かめてください。");
+        assertThat(件数("月次勘定科目残高")).isZero();
+        assertThat(確定().確定する(番号, 2, 要求, 経理).通し番号().値()).isEqualTo("J-2027-000001");
+        // 確定できた要求の再送は、版を見ない。
+        assertThat(確定().確定する(番号, 1, 要求, 経理).通し番号().値()).isEqualTo("J-2027-000001");
+    }
+
+    /** どちらが先でも一方だけが通り、残高は確定した明細と一致する。 */
     @Test
     default void 確定と修正が同時に届いても_残高は明細と一致する() throws InterruptedException {
         try (ExecutorService 実行 = Executors.newFixedThreadPool(2)) {
             for (int 件 : IntStream.range(0, 10).toArray()) {
                 仕訳ID 番号 = 下書き(税込の売上("2027-04-10", 1_000));
-                Callable<Object> 確定する = () -> 確定().確定する(番号, 新しい要求(), 経理);
+                Callable<Object> 確定する = () -> 確定().確定する(番号, 1, 新しい要求(), 経理);
                 Callable<Object> 直す = () -> 変更().直す(番号, 1, 税込の売上("2027-04-10", 5_000 + 件 * 10), 経理);
                 List<Future<Object>> 結果 = 実行.invokeAll(List.of(確定する, 直す));
-                // 確定はどの順でも通る。失敗するのは、後になった修正だけ。
-                assertThatCode(結果.getFirst()::get).doesNotThrowAnyException();
+                assertThat(結果).filteredOn(一つ -> 一つ.state() == Future.State.SUCCESS).hasSize(1);
             }
         }
 

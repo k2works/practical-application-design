@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 25-2 ステップ計画 - 黒伝を付けた訂正の画面と相互の参照"
 description: "赤伝と黒伝を一度に確定し、元の仕訳との行き来ができるようにする計画。"
 tags: [plan, bolt]
-status: draft
+status: stable
 generated: { by: process:claude-code, at: 2026-12-27T13:00:00Z }
 sources:
   - id: iteration-plan-4
@@ -23,7 +23,7 @@ sources:
 | 項目 | 内容 |
 | :--- | :--- |
 | 時間 | 半日以内 |
-| 承認 | **待ち**（確定の変更。25-1 の後に行う） |
+| 承認 | 2026-12-28、開発者 |
 
 ## 決まり
 

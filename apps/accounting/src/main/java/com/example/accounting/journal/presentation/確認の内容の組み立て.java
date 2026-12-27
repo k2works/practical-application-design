@@ -1,6 +1,7 @@
 package com.example.accounting.journal.presentation;
 
 import com.example.accounting.journal.application.下書きの変更;
+import com.example.accounting.journal.application.版のある下書き;
 import com.example.accounting.journal.application.仕訳に使う科目の照会;
 import com.example.accounting.journal.domain.仕訳ID;
 import com.example.accounting.journal.domain.仕訳の内容;
@@ -30,8 +31,13 @@ class 確認の内容の組み立て {
     List<確認の下書き> 組み立てる(List<一覧の行の表示> 対象) {
         確認の名称 名称 = 名称();
         return 対象.stream()
-                .map(行 -> new 確認の下書き(行, 明細(下書き.読む(new 仕訳ID(行.id())).下書き().内容(), 名称)))
+                .map(行 -> 読む(行, 名称))
                 .toList();
+    }
+
+    private 確認の下書き 読む(一覧の行の表示 行, 確認の名称 名称) {
+        版のある下書き 読んだ = 下書き.読む(new 仕訳ID(行.id()));
+        return new 確認の下書き(行, 読んだ.版(), 明細(読んだ.下書き().内容(), 名称));
     }
 
     List<確認の明細> 明細(仕訳の内容 内容) {

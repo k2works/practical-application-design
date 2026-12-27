@@ -68,7 +68,7 @@ class 仕訳の確定の取り消しTest {
         準備.用意する();
         仕訳ID 番号 = 保存.保存する(new 保存要求ID("save-1"), 仕訳の例.税込の売上("2027-04-10", 1_000), 経理)
                 .下書き().番号();
-        assertThatThrownBy(() -> 確定.確定する(番号, new 確定要求ID("confirm-1"), 経理)).hasMessage("3 件の残高を書いた後の、見本の失敗");
+        assertThatThrownBy(() -> 確定.確定する(番号, 1, new 確定要求ID("confirm-1"), 経理)).hasMessage("3 件の残高を書いた後の、見本の失敗");
 
         assertThat(件数("月次勘定科目残高")).isZero();
         assertThat(件数("採番履歴データ")).isZero();
