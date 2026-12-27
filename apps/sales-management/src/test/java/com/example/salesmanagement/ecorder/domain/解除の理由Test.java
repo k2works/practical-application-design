@@ -28,7 +28,9 @@ class 解除の理由Test {
     @Test
     void 二百文字までで_二百一文字は作れない() {
         assertThat(new 解除の理由("あ".repeat(200)).値()).hasSize(200);
-        assertThatThrownBy(() -> new 解除の理由("あ".repeat(201)))
+        String 長すぎる = "あ".repeat(201);
+
+        assertThatThrownBy(() -> new 解除の理由(長すぎる))
                 .isInstanceOf(業務ルール違反.class).hasMessageContaining("200 文字");
     }
 }

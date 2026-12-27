@@ -27,6 +27,7 @@ import com.example.salesmanagement.sales.domain.顧客別の購入実績の一�
 import com.example.salesmanagement.shared.商品コード;
 import com.example.salesmanagement.shared.顧客番号;
 import java.time.LocalDate;
+import java.util.concurrent.atomic.AtomicBoolean;
 import com.example.salesmanagement.product.application.ギフトセットの内容;
 import com.example.salesmanagement.product.application.ギフトセットの構成の変更;
 import com.example.salesmanagement.product.application.ギフトセットの登録;
@@ -541,11 +542,11 @@ class マニュアルのキャプチャ {
     }
 
     /** 同じ DB を使う複数のキャプチャが、見本を二重に登録しないための印。 */
-    private static boolean 統合の見本を仕込み済み;
+    private static final AtomicBoolean 見本は仕込み済み = new AtomicBoolean();
 
     /** 候補のある注文と、統合済みの注文を 1 件ずつ。氏名・電話・メールはダミー。候補のある注文の番号を返す。 */
     private String 統合の見本を仕込む() {
-        if (統合の見本を仕込み済み) {
+        if (見本は仕込み済み.get()) {
             return "EC-MANUAL-3";
         }
         SecurityContextHolder.getContext().setAuthentication(
@@ -563,7 +564,7 @@ class マニュアルのキャプチャ {
                     EC注文の見本(商品, "見本 花子", "09000008888"));
             EC統合.統合する(new com.example.salesmanagement.ecorder.domain.EC注文番号("EC-MANUAL-4"), 済み);
             assertThat(候補.値()).isNotBlank();
-            統合の見本を仕込み済み = true;
+            見本は仕込み済み.set(true);
             return "EC-MANUAL-3";
         } finally {
             SecurityContextHolder.clearContext();

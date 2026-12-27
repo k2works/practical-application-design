@@ -23,7 +23,9 @@ class 配送番号Test {
     @Test
     void 三十文字までは良く_超えると断る() {
         assertThat(new 配送番号("1".repeat(30)).値()).hasSize(30);
-        assertThatThrownBy(() -> new 配送番号("1".repeat(31))).isInstanceOf(業務ルール違反.class)
+        String 長すぎる = "1".repeat(31);
+
+        assertThatThrownBy(() -> new 配送番号(長すぎる)).isInstanceOf(業務ルール違反.class)
                 .hasMessageContaining("30 文字以内");
     }
 }

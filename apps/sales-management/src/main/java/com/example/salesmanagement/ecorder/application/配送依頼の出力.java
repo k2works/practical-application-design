@@ -1,5 +1,6 @@
 package com.example.salesmanagement.ecorder.application;
 
+import com.example.salesmanagement.customer.domain.電話番号;
 import com.example.salesmanagement.ecorder.domain.EC商品対応の一覧;
 import com.example.salesmanagement.ecorder.domain.EC商品対応リポジトリ;
 import com.example.salesmanagement.ecorder.domain.EC注文;
@@ -47,6 +48,6 @@ public class 配送依頼の出力 {
     private 配送依頼の行 行にする(EC注文 注文, EC商品対応の一覧 対応) {
         梱包の注文 一件 = 梱包.梱包にする(注文, 対応);
         return new 配送依頼の行(注文.番号().値(), 一件.配送方法の名前(), 注文.内容().顧客().氏名(),
-                注文.内容().顧客().電話番号().map(電話 -> 電話.値()).orElse(""), 注文.内容().配送先(), 一件.品目());
+                注文.内容().顧客().電話番号().map(電話番号::値).orElse(""), 注文.内容().配送先(), 一件.品目());
     }
 }

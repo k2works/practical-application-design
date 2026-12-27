@@ -50,7 +50,7 @@ public class 梱包の照会 {
     private 配送方法 配送方法(EC引当の行の一覧 行) {
         try {
             return 配送.決める(行);
-        } catch (業務ルール違反 決められない) {
+        } catch (業務ルール違反 _) {
             return null;
         }
     }

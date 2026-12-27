@@ -17,6 +17,7 @@ import com.example.salesmanagement.ecorder.domain.EC商品コード;
 import com.example.salesmanagement.ecorder.domain.EC引当リポジトリ;
 import com.example.salesmanagement.ecorder.domain.EC注文の内容;
 import com.example.salesmanagement.ecorder.domain.EC注文の状態;
+import com.example.salesmanagement.ecorder.domain.EC注文の要約;
 import com.example.salesmanagement.ecorder.domain.EC注文リポジトリ;
 import com.example.salesmanagement.ecorder.domain.EC注文明細;
 import com.example.salesmanagement.ecorder.domain.EC注文番号;
@@ -251,7 +252,7 @@ class EC注文の引当Test {
 
         assertThat(状態(番号)).isEqualTo(EC注文の状態.引当済);
         assertThat(引当一覧.持っている引当(番号).番号の並び()).containsExactly("AL-1");
-        assertThat(照会.一覧().待ち().要約().map(要約 -> 要約.番号())).contains(番号);
+        assertThat(照会.一覧().待ち().要約().map(EC注文の要約::番号)).contains(番号);
         顧客番号 別の顧客 = 顧客();
         操作者として実行(() -> 統合.統合する(番号, 別の顧客));
         assertThat(状態(番号)).isEqualTo(EC注文の状態.引当済);

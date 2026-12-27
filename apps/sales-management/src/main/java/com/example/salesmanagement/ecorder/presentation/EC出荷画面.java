@@ -48,14 +48,18 @@ public class EC出荷画面 {
     @PostMapping("/allocate")
     public String 引き当てる(@RequestParam(name = "orders", required = false) List<String> 選んだ番号,
             RedirectAttributes 次の表示) {
+        選んだ注文を引き当てる(選んだ番号, 次の表示);
+        return 戻り先;
+    }
+
+    private void 選んだ注文を引き当てる(List<String> 選んだ番号, RedirectAttributes 次の表示) {
         if (選んだ番号 == null || 選んだ番号.isEmpty()) {
             次の表示.addFlashAttribute("error", "引き当てる注文を選んでください");
-            return 戻り先;
+            return;
         }
         List<EC注文番号> 番号 = 選んだ番号.stream().map(EC注文番号::new).toList();
         次の表示.addFlashAttribute("results", 一括引当.引き当てる(番号).結果()
                 .map(結果 -> 結果.番号().値() + "：" + 結果.結果()).toList());
-        return 戻り先;
     }
 
     @PostMapping("/{number}/instruct")

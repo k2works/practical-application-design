@@ -126,7 +126,9 @@ class EC注文Test {
     void 顧客を結んでいない注文は_引当に進めない() {
         EC注文 注文 = 取込済();
 
-        assertThatThrownBy(() -> 注文.引当の行(対応("SKU-A", "P-001", "SKU-B", "P-002"), false))
+        EC商品対応の一覧 対応 = 対応("SKU-A", "P-001", "SKU-B", "P-002");
+
+        assertThatThrownBy(() -> 注文.引当の行(対応, false))
                 .isInstanceOf(業務ルール違反.class).hasMessageContaining("顧客を結んでから");
     }
 
