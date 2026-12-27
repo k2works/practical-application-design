@@ -60,8 +60,8 @@ public class 下書きデータソース implements 下書きリポジトリ {
     }
 
     @Override
-    public int 版を読む(仕訳ID 番号) {
-        return mapper.版を読む(番号.値());
+    public Optional<Integer> 版を読む(仕訳ID 番号) {
+        return Optional.ofNullable(mapper.版を読む(番号.値()));
     }
 
     @Override

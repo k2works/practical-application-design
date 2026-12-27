@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-27
+* **Creation**: IT3 の[レビュー](/review/accounting_it3_review_20261227.md)、[ふりかえり](/development/retrospective-3.md)、[完了報告書](/development/iteration_report-3.md)を作成し、IT3 の完了条件とリリース計画の進捗、データモデルの変更ログと UI 設計の記述を更新（claude-code）
 * **Update**: [Bolt 21-2](/development/bolt_21-2_plan.md) の結果を記録（claude-code）
 * **Update**: [Bolt 21-1](/development/bolt_21-1_plan.md) の承認と結果を記録（claude-code）
 * **Creation**: [Bolt 21-1 ステップ計画](/development/bolt_21-1_plan.md) と [Bolt 21-2 ステップ計画](/development/bolt_21-2_plan.md) の案を作成（claude-code）

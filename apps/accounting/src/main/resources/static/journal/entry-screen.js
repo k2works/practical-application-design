@@ -60,10 +60,10 @@ const applyAccount = (row) => {
   partner.options[0].textContent = required ? '選んでください' : '指定しない';
 };
 
-/** 製品に既定の税区分があれば入れる。利用者は選び直せる。 */
+/** 製品に既定の税区分があれば、売上の行に入れる。利用者は選び直せる。 */
 const applyProduct = (row) => {
   const tax = fieldOf(row, 'productCode').selectedOptions[0]?.dataset.tax;
-  if (tax) {
+  if (tax && fieldOf(row, 'accountCode').selectedOptions[0]?.dataset.revenue === 'true') {
     fieldOf(row, 'taxCode').value = tax;
   }
 };
@@ -411,10 +411,12 @@ const fill = (row, source) => {
   const missed = [];
   const set = (name) => {
     const field = fieldOf(row, name);
-    field.value = source[name];
-    if (field.value !== source[name]) {
+    // 値のない属性は、画面に出ない。
+    const value = source[name] ?? '';
+    field.value = value;
+    if (field.value !== value) {
       field.value = '';
-      missed.push(source[name]);
+      missed.push(value);
     }
   };
   ['side', 'accountCode'].forEach(set);

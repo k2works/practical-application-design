@@ -80,6 +80,13 @@ jobs:
           key: playwright-${{ runner.os }}-${{ hashFiles('apps/accounting/gradle/libs.versions.toml') }}
       - run: ./gradlew installBrowsers -PwithDeps --no-daemon
       - run: ./gradlew e2eTest --no-daemon
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: e2e-reports
+          path: |
+            apps/accounting/build/reports/
+            apps/accounting/build/test-results/
 
   docs:
     name: 設計ドキュメントの生成

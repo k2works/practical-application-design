@@ -16,6 +16,7 @@ import com.example.accounting.shared.監査ログ;
 import com.example.accounting.shared.監査操作;
 import com.example.accounting.shared.変更の前後;
 import com.example.accounting.shared.会計期間ID;
+import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -41,8 +42,9 @@ public class 下書きの変更 {
     @Transactional(readOnly = true)
     public 版のある下書き 読む(仕訳ID 番号) {
         // 版を先に読む。間にほかの人が更新した場合に、古い版で競合になるようにする（上書きしない）。
+        Optional<Integer> 版 = 下書きの記録.版を読む(番号);
         下書き仕訳 下書き = 探す(番号);
-        return new 版のある下書き(下書き, 下書きの記録.版を読む(番号));
+        return new 版のある下書き(下書き, 版.orElseThrow(仕訳の不在::new));
     }
 
     /** 複製の元は、下書きでも確定した仕訳でもよい。 */
@@ -58,7 +60,7 @@ public class 下書きの変更 {
     public 下書き仕訳 直す(仕訳ID 番号, int 版, 仕訳の内容 内容, 操作者 操作者) {
         下書きの記録.押さえる(番号);
         下書き仕訳 前 = 探す(番号);
-        if (下書きの記録.版を読む(番号) != 版 && 前.内容().equals(内容)) {
+        if (今の版(番号) != 版 && 前.内容().equals(内容)) {
             return 前;
         }
         版を確かめる(番号, 版);
@@ -78,8 +80,12 @@ public class 下書きの変更 {
         残す(番号, 監査操作.削除, 操作者, 変更の前後.削除した(前.内容().記録の内容()));
     }
 
+    private int 今の版(仕訳ID 番号) {
+        return 下書きの記録.版を読む(番号).orElseThrow(仕訳の不在::new);
+    }
+
     private void 版を確かめる(仕訳ID 番号, int 版) {
-        if (下書きの記録.版を読む(番号) != 版) {
+        if (今の版(番号) != 版) {
             throw new 更新の競合();
         }
     }

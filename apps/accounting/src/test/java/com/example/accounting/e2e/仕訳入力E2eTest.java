@@ -174,6 +174,20 @@ class 仕訳入力E2eTest {
         });
     }
 
+    /** 製品の既定の税区分は売上の行のもの。仕入や経費で選んだ税区分を、売上の区分に変えない。 */
+    @Test
+    void 費用の行で製品を選んでも_選んだ税区分は変わらない() {
+        準備.費用の科目を足す();
+        仕訳の例.内訳のマスタを用意する(jdbcTemplate);
+        jdbcTemplate.update("UPDATE \"製品マスタ\" SET \"既定の課税取引コード\" = '10' WHERE \"製品コード\" = 'P-001'");
+        PCで開いて(page -> {
+            page.getByLabel("1 行目の勘定科目").selectOption("62100");
+            page.getByLabel("1 行目の税区分").selectOption("11");
+            page.getByLabel("1 行目の製品").selectOption("P-001");
+            assertThat(page.getByLabel("1 行目の税区分")).hasValue("11");
+        });
+    }
+
     @Test
     void 貸借が一致しなくても保存でき_確定できない理由が出る() {
         PCで開いて(page -> {

@@ -13,7 +13,7 @@
       <li th:each="number : ${confirmed}" th:text="${number}"></li>
     </ul>
     <th:block th:unless="${failures.isEmpty()}">
-      <p class="error" role="alert" th:text="${#lists.size(failures)} + ' 件は確定できませんでした。下書きに残っています。'"></p>
+      <p class="error" role="alert" th:text="${#lists.size(failures)} + ' 件は確定できませんでした。' + (${failures.?[!draft].isEmpty()} ? '下書きに残っています。' : '')"></p>
       <table>
         <thead><tr><th>起票日</th><th>摘要</th><th>理由</th><th>操作</th></tr></thead>
         <tbody>
@@ -21,7 +21,7 @@
             <td th:text="${failure.entryDate()}"></td>
             <td th:text="${failure.description()}"></td>
             <td th:text="${failure.reason()}"></td>
-            <td><a th:href="@{/journals/{id}/edit(id=${failure.id()})}">修正・削除</a></td>
+            <td><a th:if="${failure.draft()}" th:href="@{/journals/{id}/edit(id=${failure.id()})}">修正・削除</a></td>
           </tr>
         </tbody>
       </table>

@@ -2,6 +2,7 @@ package com.example.accounting.journal.application;
 
 import static com.example.accounting.testsupport.仕訳の例.税込の売上;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.example.accounting.journal.domain.下書き仕訳;
@@ -21,6 +22,7 @@ import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -117,6 +119,23 @@ interface 下書きの変更の契約 {
         assertThat(変更().複製元(番号)).isEqualTo(内容);
     }
 
+    /** 内容と版がずれると、ほかの人の修正を黙って上書きする。版を先に読めば、間の修正は競合になる。 */
+    @Test
+    default void 直している間に読んでも_内容は版より古くならない() throws Exception {
+        仕訳ID 番号 = 下書き(税込の売上("2027-04-10", 1_001));
+        try (ExecutorService 実行 = Executors.newSingleThreadExecutor()) {
+            Future<?> 直す = 実行.submit(() -> IntStream.rangeClosed(1, 30)
+                    .forEach(版 -> 変更().直す(番号, 版, 税込の売上("2027-04-10", 1_001 + 版), 経理)));
+            while (!直す.isDone()) {
+                版のある下書き 読んだ = 変更().読む(番号);
+                assertThat(IntStream.rangeClosed(読んだ.版(), 31)
+                        .mapToObj(版 -> 税込の売上("2027-04-10", 1_000 + 版)))
+                        .contains(読んだ.下書き().内容());
+            }
+            直す.get();
+        }
+    }
+
     /** どちらが先でも、残高は確定した明細と一致する。 */
     @Test
     default void 確定と修正が同時に届いても_残高は明細と一致する() throws InterruptedException {
@@ -125,7 +144,9 @@ interface 下書きの変更の契約 {
                 仕訳ID 番号 = 下書き(税込の売上("2027-04-10", 1_000));
                 Callable<Object> 確定する = () -> 確定().確定する(番号, 新しい要求(), 経理);
                 Callable<Object> 直す = () -> 変更().直す(番号, 1, 税込の売上("2027-04-10", 5_000 + 件 * 10), 経理);
-                実行.invokeAll(List.of(確定する, 直す));
+                List<Future<Object>> 結果 = 実行.invokeAll(List.of(確定する, 直す));
+                // 確定はどの順でも通る。失敗するのは、後になった修正だけ。
+                assertThatCode(結果.getFirst()::get).doesNotThrowAnyException();
             }
         }
 

@@ -22,7 +22,7 @@ public interface 下書きMapper {
 
     Optional<Integer> 押さえる(@Param("id") int 仕訳ID);
 
-    int 版を読む(@Param("id") int 仕訳ID);
+    Integer 版を読む(@Param("id") int 仕訳ID);
 
     void 仕訳を足す(新しい仕訳の行 行);
 

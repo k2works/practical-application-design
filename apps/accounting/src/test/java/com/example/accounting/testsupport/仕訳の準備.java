@@ -1,6 +1,7 @@
 package com.example.accounting.testsupport;
 
 import com.example.accounting.master.application.勘定科目の登録;
+import com.example.accounting.master.domain.費用区分;
 import com.example.accounting.master.domain.勘定科目;
 import com.example.accounting.master.domain.勘定科目名;
 import com.example.accounting.master.domain.取引要素区分;
@@ -31,6 +32,12 @@ public class 仕訳の準備 {
         科目を作る("41110", "売上高", 取引要素区分.収益);
         年度の作成.作る(LocalDate.of(2027, 4, 1), 経理);
         年度の作成.作る(LocalDate.of(2028, 4, 1), 経理);
+    }
+
+    /** 製品を選べる費用の科目を足す。 */
+    public void 費用の科目を足す() {
+        科目の登録.登録する(勘定科目.新しく作る(new 勘定科目コード("62100"), new 勘定科目名("広告宣伝費"),
+                new 科目の分類(取引要素区分.費用, Optional.of(費用区分.固定費)), new 表示順(62100)), 経理);
     }
 
     private void 科目を作る(String コード, String 名称, 取引要素区分 区分) {

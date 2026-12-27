@@ -45,6 +45,8 @@ class 利用者を戻す画面Test {
     void 記録を戻す() {
         役割の見本.消す(jdbcTemplate);
         記録の初期化.戻す(jdbcTemplate);
+        jdbcTemplate.update("UPDATE \"利用者マスタ\" SET \"利用者名\" = '経理担当者', \"連絡先\" = NULL"
+                + " WHERE \"ログインID\" = 'keiri'");
         // 同じ DB を使うほかのテストは、起動時のパスワードでログインする。
         jdbcTemplate.update("UPDATE \"利用者マスタ\" SET \"パスワードハッシュ\" = ? WHERE \"ログインID\" = 'keiri'", 元のハッシュ);
     }
@@ -84,8 +86,6 @@ class 利用者を戻す画面Test {
         MvcResult 誤り = 呼ぶ(post("/users/keiri/profile").with(csrf()).param("name", " ").param("contact", ""));
         assertThat(誤り.getResponse().getStatus()).isEqualTo(422);
         assertThat(誤り.getResponse().getContentAsString()).contains("氏名を 100 文字までで入力してください");
-        jdbcTemplate.update("UPDATE \"利用者マスタ\" SET \"利用者名\" = '経理担当者', \"連絡先\" = NULL"
-                + " WHERE \"ログインID\" = 'keiri'");
     }
 
     private MvcResult 呼ぶ(MockHttpServletRequestBuilder 要求) throws Exception {
