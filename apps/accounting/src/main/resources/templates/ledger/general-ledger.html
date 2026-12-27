@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{fragments/layout :: head}"></th:block>
+  <title>総勘定元帳 - D 社 会計システム</title>
+  <style>
+    .period { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem; }
+    tfoot th, tfoot td { border-top: 2px solid #333; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <header th:replace="~{fragments/layout :: header(${loginId})}"></header>
+  <main>
+    <h1>総勘定元帳</h1>
+    <p th:if="${months.isEmpty()}">会計年度がありません。</p>
+
+    <form class="period" th:unless="${months.isEmpty()}" th:action="@{/ledger}" method="get">
+      <div class="field">
+        <label for="account">勘定科目</label>
+        <select id="account" name="account">
+          <option value="">勘定科目を選んでください</option>
+          <option th:each="entry : ${accounts}" th:value="${entry.key}" th:text="|${entry.key} ${entry.value}|"
+                  th:selected="${entry.key == form.account()}"></option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="from">始まりの月</label>
+        <select id="from" name="from">
+          <option th:each="month : ${months}" th:value="${month.startDate()}" th:text="${month.label()}"
+                  th:selected="${month.startDate().toString() == from}"></option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="to">終わりの月</label>
+        <select id="to" name="to">
+          <option th:each="month : ${months}" th:value="${month.endDate()}" th:text="${month.label()}"
+                  th:selected="${month.endDate().toString() == to}"></option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="partner">取引先</label>
+        <select id="partner" name="partner">
+          <option value="">すべて</option>
+          <option th:each="entry : ${partners}" th:value="${entry.key}" th:text="${entry.value}"
+                  th:selected="${entry.key == form.partner()}"></option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="product">製品</label>
+        <select id="product" name="product">
+          <option value="">すべて</option>
+          <option th:each="entry : ${products}" th:value="${entry.key}" th:text="${entry.value}"
+                  th:selected="${entry.key == form.product()}"></option>
+        </select>
+      </div>
+      <div class="field"><button type="submit">表示</button></div>
+    </form>
+    <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
+
+    <th:block th:if="${ledger}">
+      <table>
+        <thead>
+          <tr>
+            <th>日付</th><th>仕訳番号</th><th>摘要</th><th>相手科目</th>
+            <th class="number">借方</th><th class="number">貸方</th><th class="number">残高</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th colspan="6" scope="row">前月繰越</th>
+            <td class="number" th:text="${ledger.opening()}"></td>
+          </tr>
+          <tr th:each="row : ${ledger.rows()}">
+            <td th:text="${row.entryDate()}"></td>
+            <td>
+              <a th:if="${#sets.contains(can, '仕訳の記帳')}" th:href="@{/journals/{id}(id=${row.journalId()})}"
+                 th:text="${row.journalNumber()}"></a>
+              <span th:unless="${#sets.contains(can, '仕訳の記帳')}" th:text="${row.journalNumber()}"></span>
+            </td>
+            <td th:text="${row.description()}"></td>
+            <td th:text="${row.counter()}"></td>
+            <td class="number" th:text="${row.debit()}"></td>
+            <td class="number" th:text="${row.credit()}"></td>
+            <td class="number" th:text="${row.balance()}"></td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr>
+            <th colspan="4" scope="row">期間の計と終了残高</th>
+            <td class="number" th:text="${ledger.debitTotal()}"></td>
+            <td class="number" th:text="${ledger.creditTotal()}"></td>
+            <td class="number" th:text="${ledger.closing()}"></td>
+          </tr>
+        </tfoot>
+      </table>
+      <p>確定した仕訳だけを出します。残高は、科目の通常の側にあるときに正の数で表します。開始残高は、同じ会計年度の記帳だけから求めます。</p>
+    </th:block>
+  </main>
+</body>
+</html>

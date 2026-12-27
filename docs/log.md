@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-27
+* **Update**: [Bolt 27-2](/development/bolt_27-2_plan.md) の結果を記録し、[UI 設計](/design/ui_design.md)を更新（claude-code）
 * **Creation**: [Bolt 27-2 ステップ計画](/development/bolt_27-2_plan.md) を作成（claude-code）
 * **Creation**: [Bolt 24-2](/development/bolt_24-2_plan.md) で仕訳の詳細の画面を足した（claude-code）
 * **Creation**: [Bolt 23-1](/development/bolt_23-1_plan.md) で IT4 のデモ項目を受け入れシナリオ（`@wip`）にした（claude-code）
