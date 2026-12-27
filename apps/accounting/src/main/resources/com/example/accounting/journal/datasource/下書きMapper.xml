@@ -18,6 +18,30 @@
     WHERE j."ID" = #{id} AND j."仕訳状態" = '下書き'
   </select>
 
+  <select id="押さえる" resultType="java.lang.Integer">
+    SELECT "ID" FROM "仕訳" WHERE "ID" = #{id} FOR UPDATE
+  </select>
+
+  <select id="版を読む" resultType="int">
+    SELECT "バージョン" FROM "仕訳" WHERE "ID" = #{id}
+  </select>
+
+  <update id="見出しを変える">
+    UPDATE "仕訳"
+    SET "起票日" = #{row.entryDate}, "決算期" = #{row.year}, "月度" = #{row.month}, "摘要" = #{row.description},
+        "バージョン" = "バージョン" + 1, "更新日時" = CURRENT_TIMESTAMP, "更新者" = #{row.operator}
+    WHERE "ID" = #{id} AND "仕訳状態" = '下書き'
+  </update>
+
+  <!-- 貸借明細は、明細と一緒に消える。 -->
+  <delete id="明細を消す">
+    DELETE FROM "仕訳明細" WHERE "仕訳ID" = #{id}
+  </delete>
+
+  <delete id="仕訳を消す">
+    DELETE FROM "仕訳" WHERE "ID" = #{id} AND "仕訳状態" = '下書き'
+  </delete>
+
   <select id="下書きの件数" resultType="int">
     SELECT COUNT(*) FROM "仕訳"
     WHERE "仕訳状態" = '下書き' AND "起票日" BETWEEN #{from} AND #{to}

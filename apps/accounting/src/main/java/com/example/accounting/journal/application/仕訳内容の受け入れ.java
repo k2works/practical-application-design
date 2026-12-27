@@ -1,0 +1,29 @@
+package com.example.accounting.journal.application;
+
+import com.example.accounting.journal.domain.仕訳の内容;
+import com.example.accounting.period.domain.会計期間リポジトリ;
+import com.example.accounting.shared.会計期間ID;
+import org.springframework.stereotype.Service;
+
+/**
+ * 仕訳内容の受け入れ。
+ * 下書きに残せる内容かを、起票日の会計期間と明細の科目で確かめる。
+ */
+@Service
+public class 仕訳内容の受け入れ {
+
+    private final 会計期間リポジトリ 期間の記録;
+    private final 仕訳に使う科目の照会 科目;
+
+    public 仕訳内容の受け入れ(会計期間リポジトリ 期間の記録, 仕訳に使う科目の照会 科目) {
+        this.期間の記録 = 期間の記録;
+        this.科目 = 科目;
+    }
+
+    /** 確かめた内容が属する期間を返す。 */
+    public 会計期間ID 受け入れる(仕訳の内容 内容) {
+        会計期間ID 期間 = 内容.日付().属する期間(期間の記録.日付を含む期間(内容.日付().値()));
+        科目.今の科目で確認する().確かめる(内容);
+        return 期間;
+    }
+}

@@ -12,6 +12,7 @@ import com.example.accounting.shared.業務ルール違反;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.List;
+import java.util.Objects;
 import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -20,12 +21,14 @@ import java.util.stream.Stream;
  * 下書きの入力。
  * 保存の API が受け取る内容。業務の値に直し、直せないときは理由を示す。
  */
-public record 下書きの入力(String requestId, String entryDate, String type, String description, List<明細の入力> lines) {
+public record 下書きの入力(
+        String requestId, String entryDate, String type, String description, List<明細の入力> lines, Integer version) {
 
     private static final String 選べる区分 = "通常";
     private static final Pattern 日付の形式 = Pattern.compile("\\d{4}-\\d{2}-\\d{2}");
 
     public 下書きの入力 {
+        version = Objects.requireNonNullElse(version, 0);
         lines = List.copyOf(Stream.ofNullable(lines).flatMap(List::stream)
                 .map(行 -> 行 == null ? 明細の入力.空() : 行).toList());
     }

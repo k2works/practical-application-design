@@ -3,7 +3,9 @@ package com.example.accounting.journal.presentation;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -12,6 +14,7 @@ import com.example.accounting.testsupport.仕訳の例;
 import com.example.accounting.testsupport.仕訳の準備;
 import com.example.accounting.testsupport.画面の呼び出し;
 import com.example.accounting.testsupport.記録の初期化;
+import com.jayway.jsonpath.JsonPath;
 import java.util.Collections;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
@@ -162,6 +165,44 @@ class 仕訳APITest {
     private static String 内訳の行(String 側, String 科目, String 税区分, String 取引先, String 製品) {
         return ("{\"side\": \"%s\", \"accountCode\": \"%s\", \"amount\": 100, \"taxCode\": \"%s\","
                 + " \"partnerCode\": \"%s\", \"productCode\": \"%s\"}").formatted(側, 科目, 税区分, 取引先, 製品);
+    }
+
+    @Test
+    void 下書きを直すと200で合計を返し_古い版は409にする() throws Exception {
+        int 番号 = 保存した番号();
+
+        直す(番号, 仕訳(新しい要求(), "2027-04-11", 借方の行, 貸方の行, 消費税の行).replaceFirst("\\{", "{\"version\": 1,"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(番号))
+                .andExpect(jsonPath("$.confirmable").value(true));
+        直す(番号, 仕訳(新しい要求(), "2027-04-12", 借方の行).replaceFirst("\\{", "{\"version\": 1,"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("VERSION_CONFLICT"));
+    }
+
+    @Test
+    void 下書きを削除すると204を返し_もう一度は404にする() throws Exception {
+        int 番号 = 保存した番号();
+
+        削除する(番号).andExpect(status().isNoContent());
+
+        削除する(番号).andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("NOT_FOUND"));
+        assertThat(仕訳の件数()).isZero();
+    }
+
+    private int 保存した番号() throws Exception {
+        String 応答 = 送る(仕訳(新しい要求(), "2027-04-10", 借方の行)).andReturn().getResponse().getContentAsString();
+        return JsonPath.read(応答, "$.id");
+    }
+
+    private ResultActions 直す(int 番号, String 内容) throws Exception {
+        return 画面の呼び出し.用意する(context).perform(put("/api/v1/journals/" + 番号).with(user("keiri")).with(csrf())
+                .contentType(MediaType.APPLICATION_JSON).content(内容));
+    }
+
+    private ResultActions 削除する(int 番号) throws Exception {
+        return 画面の呼び出し.用意する(context).perform(
+                delete("/api/v1/journals/" + 番号).param("version", "1").with(user("keiri")).with(csrf()));
     }
 
     @Test

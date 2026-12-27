@@ -42,6 +42,9 @@ class 変更ログの行 {
     }
 
     public String getType() {
+        if (変更.後().isEmpty()) {
+            return "DELETE";
+        }
         return 変更.前().isPresent() ? "UPDATE" : "INSERT";
     }
 
@@ -50,8 +53,9 @@ class 変更ログの行 {
         return 変更.前().map(記録の内容::項目).orElse(null);
     }
 
+    /** 削除したときは null。 */
     public Map<String, String> getAfter() {
-        return 変更.後().項目();
+        return 変更.後().map(記録の内容::項目).orElse(null);
     }
 
     public LocalDateTime getAt() {

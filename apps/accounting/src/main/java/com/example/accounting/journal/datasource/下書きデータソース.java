@@ -3,6 +3,7 @@ package com.example.accounting.journal.datasource;
 import com.example.accounting.journal.domain.下書きリポジトリ;
 import com.example.accounting.journal.domain.下書き仕訳;
 import com.example.accounting.journal.domain.仕訳ID;
+import com.example.accounting.journal.domain.仕訳の内容;
 import com.example.accounting.journal.domain.仕訳明細;
 import com.example.accounting.journal.domain.保存要求ID;
 import com.example.accounting.journal.domain.保存要求の重複;
@@ -49,11 +50,39 @@ public class 下書きデータソース implements 下書きリポジトリ {
             throw new 保存要求の重複(e);
         }
         int 番号 = mapper.要求で探す(下書き.要求().値()).orElseThrow().id();
-        List<仕訳明細> 明細 = 下書き.内容().明細().値();
+        明細を残す(番号, 下書き.内容(), 操作者);
+        return new 下書き仕訳(new 仕訳ID(番号), 下書き.期間(), 下書き.内容(), 操作者);
+    }
+
+    @Override
+    public void 押さえる(仕訳ID 番号) {
+        mapper.押さえる(番号.値());
+    }
+
+    @Override
+    public int 版を読む(仕訳ID 番号) {
+        return mapper.版を読む(番号.値());
+    }
+
+    @Override
+    public void 書き換える(下書き仕訳 下書き, 操作者 操作者) {
+        int 番号 = 下書き.番号().値();
+        mapper.見出しを変える(番号, 新しい仕訳の行.書き換える内容から作る(下書き, 操作者));
+        mapper.明細を消す(番号);
+        明細を残す(番号, 下書き.内容(), 操作者);
+    }
+
+    @Override
+    public void 削除する(仕訳ID 番号) {
+        mapper.明細を消す(番号.値());
+        mapper.仕訳を消す(番号.値());
+    }
+
+    private void 明細を残す(int 番号, 仕訳の内容 内容, 操作者 操作者) {
+        List<仕訳明細> 明細 = 内容.明細().値();
         mapper.明細を足す(番号, 明細.stream().map(行 -> 行.番号().値()).toList(), 操作者.ログインID());
         明細.stream().flatMap(貸借明細の行::明細から作る)
                 .forEach(行 -> mapper.貸借明細を足す(番号, 行, 操作者.ログインID()));
-        return new 下書き仕訳(new 仕訳ID(番号), 下書き.期間(), 下書き.内容(), 操作者);
     }
 
     private 下書き仕訳 下書きにする(仕訳の行 行) {

@@ -7,6 +7,7 @@ import com.example.accounting.journal.domain.明細の誤り;
 import com.example.accounting.journal.domain.確定できない仕訳;
 import com.example.accounting.journal.domain.確定要求の重複;
 import com.example.accounting.journal.domain.起票日の誤り;
+import com.example.accounting.master.domain.更新の競合;
 import com.example.accounting.shared.業務ルール違反;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -46,6 +47,11 @@ public class 仕訳APIの誤り extends ResponseEntityExceptionHandler {
     @ExceptionHandler
     ProblemDetail 確定要求が食い違う(確定要求の重複 e) {
         return 誤り(HttpStatus.CONFLICT, "REQUEST_ID_CONFLICT", e);
+    }
+
+    @ExceptionHandler
+    ProblemDetail 版が古い(更新の競合 e) {
+        return 誤り(HttpStatus.CONFLICT, "VERSION_CONFLICT", e);
     }
 
     @ExceptionHandler

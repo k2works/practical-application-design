@@ -5,10 +5,10 @@ const PAGE = '/journals/new';
 
 let token = document.querySelector('meta[name=_csrf]').content;
 
-const post = (path, body) => fetch(path, {
-  method: 'POST',
+const request = (method, path, body) => fetch(path, {
+  method,
   headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': token },
-  body: JSON.stringify(body),
+  body: body && JSON.stringify(body),
   signal: AbortSignal.timeout(TIMEOUT_MS),
 });
 
@@ -29,17 +29,17 @@ const needsLogin = (response) => response.status === 401
   || (response.status === 403 && !response.headers.get('Content-Type')?.startsWith('application/problem+json'));
 
 /** 応答の種類は、done（journal つき）、rejected（problem つき）、login、unknown（届いたか分からない）。 */
-const send = async (path, body) => {
+const send = async (method, path, body) => {
   try {
-    let response = await post(path, body);
+    let response = await request(method, path, body);
     if (needsLogin(response) && await renewToken()) {
-      response = await post(path, body);
+      response = await request(method, path, body);
     }
     if (needsLogin(response)) {
       return { kind: 'login' };
     }
     if (response.ok) {
-      return { kind: 'done', journal: await response.json() };
+      return { kind: 'done', journal: response.status === 204 ? null : await response.json() };
     }
     return response.status < 500
       ? { kind: 'rejected', problem: await response.json() }
@@ -50,7 +50,9 @@ const send = async (path, body) => {
 };
 
 /** 同じ requestId で送る限り、何度送っても下書きは 1 件になる。 */
-export const saveDraft = (draft) => send('/api/v1/journals', draft);
+export const saveDraft = (draft) => send('POST', '/api/v1/journals', draft);
+export const updateDraft = (id, draft) => send('PUT', `/api/v1/journals/${id}`, draft);
+export const deleteDraft = (id, version) => send('DELETE', `/api/v1/journals/${id}?version=${version}`);
 
 /** 同じ requestId で送る限り、何度送っても確定は 1 回になる。 */
-export const confirmDraft = (id, requestId) => send(`/api/v1/journals/${id}/confirm`, { requestId });
+export const confirmDraft = (id, requestId) => send('POST', `/api/v1/journals/${id}/confirm`, { requestId });

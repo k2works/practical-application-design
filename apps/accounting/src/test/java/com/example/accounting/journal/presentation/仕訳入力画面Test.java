@@ -1,5 +1,9 @@
 package com.example.accounting.journal.presentation;
 
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.hamcrest.Matchers.containsString;
+import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -55,6 +59,17 @@ class 仕訳入力画面Test {
         jdbcTemplate.update("UPDATE \"製品マスタ\" SET \"有効\" = FALSE WHERE \"製品コード\" = 'P-002'");
 
         assertThat(画面()).contains(">C-001 見本の取引先<", ">P-001 見本の製品<").doesNotContain("P-002");
+    }
+
+    @Test
+    void ない仕訳の修正と複製は404で理由を示す() throws Exception {
+        準備.用意する();
+
+        for (String 住所 : List.of("/journals/99999/edit", "/journals/99999/copy")) {
+            画面の呼び出し.用意する(context).perform(get(住所).with(user("keiri")))
+                    .andExpect(status().isNotFound())
+                    .andExpect(content().string(containsString("仕訳が見つかりません。")));
+        }
     }
 
     @Test

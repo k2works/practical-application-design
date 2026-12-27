@@ -3,7 +3,7 @@
 <head>
   <th:block th:replace="~{fragments/layout :: head}"></th:block>
   <meta name="_csrf" th:content="${_csrf.token}">
-  <title>仕訳入力 - D 社 会計システム</title>
+  <title th:text="${source.id == null} ? '仕訳入力 - D 社 会計システム' : '仕訳の修正 - D 社 会計システム'"></title>
   <style>
     fieldset { border: 0; margin: 0; padding: 0; }
     #description { width: 100%; max-width: 40rem; }
@@ -23,19 +23,19 @@
 <body>
   <header th:replace="~{fragments/layout :: header(${loginId})}"></header>
   <main>
-    <h1>仕訳入力</h1>
+    <h1 th:text="${source.id == null} ? '仕訳入力' : '仕訳の修正'"></h1>
     <p th:if="${accounts.isEmpty()}">仕訳に使える勘定科目がありません。先に<a th:href="@{/accounts}">科目を登録</a>してください。</p>
     <noscript><p class="error">この画面を使うには、ブラウザの JavaScript を有効にしてください。</p></noscript>
 
-    <form id="entry" autocomplete="off" novalidate>
+    <form id="entry" autocomplete="off" novalidate th:attr="data-id=${source.id},data-version=${source.version}">
       <fieldset id="inputs">
         <div class="field">
           <label for="entryDate">起票日</label>
-          <input id="entryDate" type="date" required>
+          <input id="entryDate" type="date" required th:value="${source.entryDate}">
         </div>
         <div class="field">
           <label for="description">摘要</label>
-          <input id="description" maxlength="200" required>
+          <input id="description" maxlength="200" required th:value="${source.description}">
         </div>
         <table>
           <thead>
@@ -60,8 +60,21 @@
         <button type="button" id="confirm" hidden>確定する</button>
         <button type="button" id="retry" hidden>もう一度送る</button>
         <button type="button" id="next" hidden>次の仕訳を入力する</button>
+        <button type="button" id="delete" th:if="${source.id != null}">削除する</button>
+      </div>
+      <div id="delete-confirm" th:if="${source.id != null}" hidden>
+        <p>この下書きを削除します。削除すると元に戻せません。</p>
+        <div class="actions">
+          <button type="button" id="delete-run">削除を実行する</button>
+          <button type="button" id="delete-cancel">削除をやめる</button>
+        </div>
       </div>
     </form>
+
+    <ul id="source-lines" hidden>
+      <li th:each="line : ${source.lines}"
+          th:attr="data-side=${line.side},data-account-code=${line.accountCode},data-amount=${line.amount},data-tax-code=${line.taxCode},data-partner-code=${line.partnerCode},data-product-code=${line.productCode}"></li>
+    </ul>
 
     <template id="line-template">
       <tr>

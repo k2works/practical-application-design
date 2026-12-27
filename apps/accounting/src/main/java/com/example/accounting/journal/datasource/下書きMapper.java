@@ -20,7 +20,17 @@ public interface 下書きMapper {
 
     List<貸借明細の行> 貸借明細(@Param("id") int 仕訳ID);
 
+    Optional<Integer> 押さえる(@Param("id") int 仕訳ID);
+
+    int 版を読む(@Param("id") int 仕訳ID);
+
     void 仕訳を足す(新しい仕訳の行 行);
+
+    void 見出しを変える(@Param("id") int 仕訳ID, @Param("row") 新しい仕訳の行 行);
+
+    void 明細を消す(@Param("id") int 仕訳ID);
+
+    void 仕訳を消す(@Param("id") int 仕訳ID);
 
     void 明細を足す(@Param("id") int 仕訳ID, @Param("lines") List<Integer> 行番号, @Param("operator") String 操作者);
 

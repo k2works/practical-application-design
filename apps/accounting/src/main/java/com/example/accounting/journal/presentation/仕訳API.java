@@ -1,5 +1,9 @@
 package com.example.accounting.journal.presentation;
 
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import com.example.accounting.journal.application.下書きの変更;
 import com.example.accounting.journal.application.下書きの保存;
 import com.example.accounting.journal.application.仕訳の確定;
 import com.example.accounting.journal.application.保存の結果;
@@ -23,8 +27,10 @@ public class 仕訳API {
 
     private final 下書きの保存 保存;
     private final 仕訳の確定 確定;
+    private final 下書きの変更 変更;
 
-    public 仕訳API(下書きの保存 保存, 仕訳の確定 確定) {
+    public 仕訳API(下書きの保存 保存, 仕訳の確定 確定, 下書きの変更 変更) {
+        this.変更 = 変更;
         this.保存 = 保存;
         this.確定 = 確定;
     }
@@ -45,5 +51,20 @@ public class 仕訳API {
     確定の応答 確定する(@PathVariable("id") int id, @RequestBody 確定の入力 入力, Principal principal) {
         return 確定の応答.仕訳から作る(
                 確定.確定する(new 仕訳ID(id), 入力.要求(), new 操作者(principal.getName())));
+    }
+
+    @必要な操作(操作.仕訳の記帳)
+    @PutMapping("/api/v1/journals/{id}")
+    下書きの応答 下書きを直す(@PathVariable("id") int id, @RequestBody 下書きの入力 入力, Principal principal) {
+        return 下書きの応答.下書きから作る(変更.直す(
+                new 仕訳ID(id), 入力.version(), 入力.内容にする(), new 操作者(principal.getName())));
+    }
+
+    @必要な操作(操作.仕訳の記帳)
+    @DeleteMapping("/api/v1/journals/{id}")
+    ResponseEntity<Void> 下書きを削除する(
+            @PathVariable("id") int id, @RequestParam("version") int version, Principal principal) {
+        変更.削除する(new 仕訳ID(id), version, new 操作者(principal.getName()));
+        return ResponseEntity.noContent().build();
     }
 }

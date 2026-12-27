@@ -118,6 +118,37 @@ class 仕訳入力E2eTest {
     }
 
     @Test
+    void 下書きを直して保存し_複製は日付を空にし_削除は確認してから行う() {
+        PCで開いて(page -> {
+            見出しを入れる(page, "2027-04-10");
+            行を入れる(page, 1, "借方", "11410", "100", "99");
+            ボタン(page, 保存).click();
+            page.getByRole(AriaRole.LINK, 名前("この下書きを直す")).click();
+
+            String 修正の住所 = page.url();
+            assertThat(page.getByLabel("起票日")).hasValue("2027-04-10");
+            assertThat(page.getByLabel("1 行目の勘定科目")).hasValue("11410");
+            page.getByLabel("1 行目の金額").fill("300");
+            ボタン(page, 保存).click();
+            assertThat(page.getByText("下書きを保存しました。")).isVisible();
+
+            page.getByRole(AriaRole.LINK, 名前("複製して入力")).click();
+            assertThat(page.getByLabel("起票日")).hasValue("");
+            assertThat(page.getByLabel("1 行目の金額")).hasValue("300");
+            page.navigate(修正の住所);
+            ボタン(page, "削除する").click();
+            assertThat(page.getByText("削除すると元に戻せません。")).isVisible();
+            ボタン(page, "削除を実行する").click();
+            assertThat(page.getByText("下書きを削除しました。")).isVisible();
+        });
+        assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM \"仕訳\"", Integer.class)).isZero();
+    }
+
+    private static Page.GetByRoleOptions 名前(String 名前) {
+        return new Page.GetByRoleOptions().setName(名前);
+    }
+
+    @Test
     void 製品は収益と費用の科目だけで選べ_製品の税区分が入る() {
         仕訳の例.内訳のマスタを用意する(jdbcTemplate);
         jdbcTemplate.update("UPDATE \"製品マスタ\" SET \"既定の課税取引コード\" = '10' WHERE \"製品コード\" = 'P-001'");
@@ -142,7 +173,7 @@ class 仕訳入力E2eTest {
 
             assertThat(page.getByText("貸借が一致していません。貸方が 100,000 円多くなっています。")).isVisible();
             assertThat(page.getByText("借方と貸方の明細を、合わせて 2 件以上入力してください。")).isVisible();
-            assertThat(page.getByText("保存した下書きは、まだ画面から直せません。")).isVisible();
+            assertThat(page.getByRole(AriaRole.LINK, 名前("この下書きを直す"))).isVisible();
             assertThat(件数("仕訳")).isEqualTo(1);
         });
     }

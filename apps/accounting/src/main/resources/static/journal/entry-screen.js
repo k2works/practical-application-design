@@ -1,6 +1,6 @@
 // 仕訳入力の画面。行の追加と削除、合計の表示、保存と確定の結果の表示を行う。
 import { amountToSend, isBlank, totals } from './entry-form.js';
-import { confirmDraft, saveDraft } from './journal-api.js';
+import { confirmDraft, deleteDraft, saveDraft, updateDraft } from './journal-api.js';
 
 const byId = (id) => document.getElementById(id);
 const inputs = byId('inputs');
@@ -10,6 +10,8 @@ const result = byId('result');
 const buttons = Object.fromEntries(
   ['save', 'save-confirm', 'confirm', 'retry', 'next'].map((id) => [id, byId(id)]));
 
+/** 下書きを直すときは、その番号と、画面を開いたときの版がある。 */
+const { id: draftId, version } = byId('entry').dataset;
 /** この入力の番号と、確定の番号。送り直しても同じ番号を使う。 */
 const requestId = crypto.randomUUID();
 const confirmRequestId = crypto.randomUUID();
@@ -89,14 +91,19 @@ const removeBlankLines = () => {
 
 const readDraft = () => ({
   requestId,
+  version: Number(version ?? 0),
   entryDate: entryDate.value,
   type: '通常',
   description: byId('description').value,
   lines: [...lines.rows].map(readLine).map((line) => ({ ...line, amount: amountToSend(line.amount) })),
 });
 
-const hasUnsavedInput = () => !saved && (entryDate.value !== '' || byId('description').value.trim() !== ''
-  || [...lines.rows].some((row) => !isBlank(readLine(row))));
+/** 画面を開いたときの入力。変えていなければ、離れるときに確かめない。 */
+const snapshot = () => JSON.stringify([entryDate.value, byId('description').value.trim(),
+  [...lines.rows].map(readLine).filter((line) => !isBlank(line))]);
+let initialInput = '';
+
+const hasUnsavedInput = () => !saved && snapshot() !== initialInput;
 
 const clearError = () => {
   byId('entry-error')?.remove();
@@ -178,18 +185,30 @@ const askToResend = (action, target) => {
   }
 };
 
-const showConfirmed = ({ journalNumber }) => {
+const showConfirmed = ({ id, journalNumber }, draftNumber = id) => {
   const number = document.createElement('p');
   number.innerHTML = '<label for="journalNumber">仕訳番号</label> <output id="journalNumber"></output>';
   number.querySelector('output').textContent = journalNumber;
   result.replaceChildren(
-    paragraph(`仕訳 ${journalNumber} を確定しました。`), number, paragraph('確定した仕訳は、変更も削除もできません。'));
+    paragraph(`仕訳 ${journalNumber} を確定しました。`), number, paragraph('確定した仕訳は、変更も削除もできません。'),
+    copyLink(draftNumber));
   offer('next');
 };
 
+const link = (href, text) => {
+  const element = document.createElement('a');
+  element.href = href;
+  element.textContent = text;
+  return element;
+};
+
+const copyLink = (id) => link(`/journals/${id}/copy`, '複製して入力');
+
 const showSaved = (draft) => {
   showTotals(draft);
-  result.replaceChildren(paragraph('下書きを保存しました。まだ確定していないので、残高には入っていません。'));
+  const next = paragraph('');
+  next.append(link(`/journals/${draft.id}/edit`, 'この下書きを直す'), ' ', copyLink(draft.id));
+  result.replaceChildren(paragraph('下書きを保存しました。まだ確定していないので、残高には入っていません。'), next);
   // Enter の押し続けで確定しないように、確定のボタンへは移らない。
   offer('next', 'confirm');
 };
@@ -206,8 +225,7 @@ const showNotConfirmable = ({ reasons }, wantsConfirm) => {
     item.append(reason);
     result.append(item);
   }
-  // 下書きの修正（IT3）ができたら、この案内を外す。
-  result.append(paragraph('保存した下書きは、まだ画面から直せません。「次の仕訳を入力する」を押して、正しい内容で入力し直してください。この下書きは残りますが、残高には入りません。'));
+  result.append(paragraph('「この下書きを直す」から、内容を直せます。'));
   buttons.confirm.disabled = true;
   buttons.confirm.setAttribute('aria-describedby', reason.id);
 };
@@ -216,7 +234,7 @@ const confirm = async (id) => {
   stopWhileSending();
   const answer = await confirmDraft(id, confirmRequestId);
   if (answer.kind === 'done') {
-    showConfirmed(answer.journal);
+    showConfirmed(answer.journal, id);
   } else if (answer.kind === 'unknown') {
     askToResend(() => confirm(id), '確定');
   } else {
@@ -244,13 +262,49 @@ const afterSave = async (draft, wantsConfirm) => {
   }
 };
 
+/** ほかの人の操作が先にあったときは、今の内容を読み直してもらう。 */
+const showStale = ({ detail }) => {
+  offer('next');
+  showError([detail, link(`/journals/${draftId}/edit`, '今の内容を読み込む')], result);
+};
+
+const askToDelete = (asking) => {
+  byId('delete-confirm').hidden = !asking;
+  byId('delete').hidden = asking;
+  byId(asking ? 'delete-cancel' : 'delete').focus();
+};
+
+const remove = async () => {
+  stopWhileSending();
+  byId('delete-confirm').hidden = true;
+  const answer = await deleteDraft(draftId, version);
+  // 結果が分からずに送り直して「見つからない」なら、削除できている。
+  if (answer.kind === 'done' || answer.problem?.code === 'NOT_FOUND') {
+    saved = true;
+    result.replaceChildren(paragraph('下書きを削除しました。'));
+    offer('next');
+  } else if (answer.problem) {
+    showStale(answer.problem);
+  } else {
+    inputs.disabled = false;
+    offer('save', 'save-confirm');
+    byId('delete').hidden = false;
+    showError(answer.kind === 'login' ? loginMessage()
+      : ['削除できたか確認できません。もう一度「削除する」を押して確かめてください。'], result);
+  }
+};
+
 const save = async (wantsConfirm) => {
   if (!resend) {
     removeBlankLines();
   }
   const draft = readDraft();
   stopWhileSending();
-  const answer = await saveDraft(draft);
+  if (byId('delete')) {
+    byId('delete').hidden = true;
+    byId('delete-confirm').hidden = true;
+  }
+  const answer = draftId ? await updateDraft(draftId, draft) : await saveDraft(draft);
   if (answer.kind === 'done') {
     saved = true;
     unknownCount = 0;
@@ -270,6 +324,10 @@ const save = async (wantsConfirm) => {
     showError(loginMessage(), result);
     return;
   }
+  if (draftId && ['VERSION_CONFLICT', 'ALREADY_CONFIRMED', 'NOT_FOUND'].includes(answer.problem?.code)) {
+    showStale(answer.problem);
+    return;
+  }
   if (answer.problem?.code === 'REQUEST_ID_CONFLICT') {
     // 番号を作り直して送ると、同じ仕訳が 2 件になりうる。この画面からは送らせない。
     offer('next');
@@ -280,6 +338,9 @@ const save = async (wantsConfirm) => {
   unknownCount = 0;
   inputs.disabled = false;
   offer('save', 'save-confirm');
+  if (byId('delete')) {
+    byId('delete').hidden = false;
+  }
   if (answer.kind === 'login') {
     showError(loginMessage(), result);
   } else {
@@ -317,10 +378,40 @@ buttons['save-confirm'].addEventListener('click', () => save(true));
 buttons.retry.addEventListener('click', () => resend());
 buttons.next.addEventListener('click', () => location.assign('/journals/new'));
 
+byId('delete')?.addEventListener('click', () => askToDelete(true));
+byId('delete-cancel')?.addEventListener('click', () => askToDelete(false));
+byId('delete-run')?.addEventListener('click', remove);
+
 window.addEventListener('beforeunload', (event) => {
   if (hasUnsavedInput()) {
     event.preventDefault();
   }
 });
 
-addLine();
+/** 修正と複製では、元の明細を行に入れる。今は使えない科目などは選べないので、空になる。 */
+const fill = (row, source) => {
+  const missed = [];
+  const set = (name) => {
+    const field = fieldOf(row, name);
+    field.value = source[name];
+    if (field.value !== source[name]) {
+      field.value = '';
+      missed.push(source[name]);
+    }
+  };
+  ['side', 'accountCode'].forEach(set);
+  applyAccount(row);
+  ['amount', 'taxCode', 'partnerCode', 'productCode'].forEach(set);
+  return missed;
+};
+
+const missed = [...byId('source-lines').children].flatMap((item) => fill(addLine(), item.dataset));
+if (lines.rows.length === 0) {
+  addLine();
+} else {
+  refreshTotals();
+}
+if (missed.length > 0) {
+  result.replaceChildren(paragraph(`今は使えない ${[...new Set(missed)].join('、')} は、空にしています。選び直してください。`));
+}
+initialInput = snapshot();
