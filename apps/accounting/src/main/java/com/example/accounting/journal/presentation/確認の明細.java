@@ -20,7 +20,7 @@ public record 確認の明細(
                 名称.製品().apply(明細.productCode()));
     }
 
-    /** コードから画面の名称を引く。無効にしたものは名称がないので、コードのまま出す。 */
+    /** コードから画面の名称を引く。名称がなければ、コードのまま出す。 */
     record 確認の名称(UnaryOperator<String> 科目, UnaryOperator<String> 税区分,
             UnaryOperator<String> 取引先, UnaryOperator<String> 製品) {
 

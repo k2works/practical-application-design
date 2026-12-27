@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{fragments/layout :: head}"></th:block>
+  <title>仕訳の詳細 - D 社 会計システム</title>
+</head>
+<body>
+  <header th:replace="~{fragments/layout :: header(${loginId})}"></header>
+  <main>
+    <h1>仕訳の詳細</h1>
+    <p th:text="${draft} ? '下書き' : |確定（仕訳番号 ${journalNumber}）|"></p>
+    <p th:text="|起票日 ${entryDate}　摘要 ${description}|"></p>
+    <table>
+      <thead>
+        <tr><th>貸借</th><th>勘定科目</th><th class="number">金額</th><th>税区分</th><th>取引先</th><th>製品</th></tr>
+      </thead>
+      <tbody>
+        <tr th:each="line : ${lines}">
+          <td th:text="${line.side()}"></td>
+          <td th:text="${line.account()}"></td>
+          <td class="number" th:text="${line.amount()}"></td>
+          <td th:text="${line.tax()}"></td>
+          <td th:text="${line.partner()}"></td>
+          <td th:text="${line.product()}"></td>
+        </tr>
+      </tbody>
+    </table>
+    <dl>
+      <dt>入力した人</dt>
+      <dd th:text="${inputBy}"></dd>
+      <th:block th:unless="${draft}">
+        <dt>確定した人</dt>
+        <dd th:text="${confirmedBy}"></dd>
+        <dt>確定した日時</dt>
+        <dd th:text="${confirmedAt}"></dd>
+      </th:block>
+    </dl>
+    <p>
+      <a th:if="${draft}" th:href="@{/journals/{id}/edit(id=${id})}">修正・削除</a>
+      <a th:href="@{/journals/{id}/copy(id=${id})}">複製</a>
+      <a th:href="@{/journals}">一覧へ戻る</a>
+    </p>
+  </main>
+</body>
+</html>

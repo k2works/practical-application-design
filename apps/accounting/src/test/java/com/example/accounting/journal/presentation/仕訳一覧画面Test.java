@@ -8,6 +8,8 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.example.accounting.journal.application.下書きの保存;
@@ -103,6 +105,27 @@ class 仕訳一覧画面Test {
                 .contains("11410 売掛金", "41110 売上高", "21510 仮受消費税", "課税売上 10 %",
                         "このうち 1 件は差額があり、確定できずに下書きに残ります。",
                         "選んだうち 1 件は、すでに確定または削除されています。");
+    }
+
+    /** 一覧の金額だけでは、どの科目に入った仕訳か分からない。 */
+    @Test
+    void 詳細は明細と_入力した人と_確定した人を出す() throws Exception {
+        int 番号 = 下書き(税込の売上("2027-04-10", 1_000));
+        assertThat(画面(get("/journals"))).contains("href=\"/journals/" + 番号 + "\"");
+        assertThat(画面(get("/journals/" + 番号)))
+                .contains("下書き", "2027-04-10", "11410 売掛金", "1,100", "課税売上 10 %", "入力した人", "keiri")
+                .doesNotContain("確定した人");
+
+        画面(送る("/journals/confirm").param("id", "" + 番号).param("requestId", UUID.randomUUID().toString()));
+
+        assertThat(画面(get("/journals/" + 番号))).contains("J-2027-000001", "確定した人", "確定した日時", "複製");
+    }
+
+    @Test
+    void ない仕訳の詳細は_一覧で理由を示す() throws Exception {
+        画面の呼び出し.用意する(context).perform(get("/journals/99999").with(user("keiri")))
+                .andExpect(redirectedUrl("/journals"))
+                .andExpect(flash().attribute("error", "仕訳が見つかりません。"));
     }
 
     @Test

@@ -53,6 +53,22 @@ public class 仕訳に使う科目の照会 {
         return 製品の記録.すべての製品().使える();
     }
 
+    /** 過去の仕訳の表示に使う。無効にしたものの名称も引けるように、すべてを返す。 */
+    @Transactional(readOnly = true)
+    public 勘定科目の一覧 すべての科目() {
+        return 科目の記録.すべての科目();
+    }
+
+    @Transactional(readOnly = true)
+    public 取引先の一覧 すべての取引先() {
+        return 取引先の記録.すべての取引先();
+    }
+
+    @Transactional(readOnly = true)
+    public 製品の一覧 すべての製品() {
+        return 製品の記録.すべての製品();
+    }
+
     @Transactional(readOnly = true)
     public 明細の科目の確認 今の科目で確認する() {
         return new 明細の科目の確認(科目の記録.すべての科目(), 税区分の記録.有効な税区分(),

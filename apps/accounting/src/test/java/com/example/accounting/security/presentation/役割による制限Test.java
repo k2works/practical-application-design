@@ -110,6 +110,7 @@ class 役割による制限Test {
         "GET, /partners/99999/deactivate, keiri sekinin",
         "POST, /partners/99999/deactivate, keiri sekinin",
         "GET, /partners/99999/activate, keiri sekinin",
+        "GET,  /journals/99999,           keiri sekinin",
         "POST, /partners/99999/activate, keiri sekinin",
         "GET,  /fiscal-periods,           sekinin 社長",
         "POST, /fiscal-periods,           sekinin",

@@ -7,6 +7,7 @@ import com.example.accounting.journal.domain.確定仕訳リポジトリ;
 import com.example.accounting.journal.domain.確定要求の重複;
 import com.example.accounting.journal.domain.起票日;
 import java.util.Optional;
+import com.example.accounting.shared.操作者;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Repository;
 
@@ -34,6 +35,11 @@ public class 確定データソース implements 確定仕訳リポジトリ {
     @Override
     public Optional<確定仕訳> 確定した仕訳(仕訳ID 番号) {
         return mapper.確定した仕訳(番号.値()).map(行 -> 仕訳にする(行, mapper.確定の記録(行.id())));
+    }
+
+    @Override
+    public Optional<操作者> 入力者(仕訳ID 番号) {
+        return mapper.確定した仕訳(番号.値()).map(行 -> new 操作者(行.inputBy()));
     }
 
     @Override
