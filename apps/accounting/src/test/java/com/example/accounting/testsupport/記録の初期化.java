@@ -16,6 +16,8 @@ public final class 記録の初期化 {
             "DELETE FROM \"変更ログ\"",
             "DELETE FROM \"月次勘定科目残高\"",
             "DELETE FROM \"仕訳\"",
+            "DELETE FROM \"製品マスタ\"",
+            "DELETE FROM \"製品系列マスタ\"",
             "DELETE FROM \"会計期間マスタ\"",
             "DELETE FROM \"会計年度マスタ\"",
             "DELETE FROM \"勘定科目構成マスタ\" WHERE \"勘定科目コード\" NOT LIKE '%0000'"

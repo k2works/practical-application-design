@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-27
+* **Update**: [Bolt 16-1](/development/bolt_16-1_plan.md) の承認と結果を記録し、[データモデル](/design/data-model.md)の採番の記述を手入力のコードに合わせて更新（claude-code）
 * **Update**: [Bolt 18-1](/development/bolt_18-1_plan.md) の結果を記録（claude-code）
 * **Creation**: [Bolt 16-1](/development/bolt_16-1_plan.md)・[Bolt 17-1](/development/bolt_17-1_plan.md) のステップ計画の案を作成（claude-code）
 * **Creation**: [Bolt 15-2](/development/bolt_15-2_plan.md) の計画と結果を記録（claude-code）

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.accounting.master.datasource.製品Mapper">
+
+  <select id="すべての製品" resultType="com.example.accounting.master.datasource.製品の行">
+    SELECT "製品コード", "製品名", "製品系列コード", "既定の課税取引コード" AS "課税取引コード", "有効"
+    FROM "製品マスタ"
+    ORDER BY "製品コード"
+  </select>
+
+  <select id="すべての系列" resultType="com.example.accounting.master.datasource.製品系列の行">
+    SELECT "製品系列コード", "製品系列名" FROM "製品系列マスタ" ORDER BY "製品系列コード"
+  </select>
+
+  <insert id="系列を足す">
+    INSERT INTO "製品系列マスタ" ("製品系列コード", "製品系列名", "作成者", "更新者")
+    VALUES (#{code}, #{name}, #{operator}, #{operator})
+  </insert>
+
+  <insert id="製品を足す">
+    INSERT INTO "製品マスタ" ("製品コード", "製品名", "製品系列コード", "既定の課税取引コード", "有効", "作成者", "更新者")
+    VALUES (#{row.製品コード}, #{row.製品名}, #{row.製品系列コード}, #{row.課税取引コード,jdbcType=VARCHAR}, #{row.有効},
+            #{operator}, #{operator})
+  </insert>
+</mapper>
