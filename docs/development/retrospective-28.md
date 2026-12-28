@@ -4,7 +4,7 @@ title: "IT28 ふりかえり"
 description: "IT28（EC 注文の引当 US-38、出荷・配送依頼 US-39、H21 の改修、Bolt 109-1〜112-2）の Keep・Problem・Try と、次への引き継ぎ。"
 tags: [retrospective, it28]
 status: stable
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-27T20:31:34Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-28T00:55:29Z }
 sources:
   - id: iteration-plan-28
     resource: /development/iteration_plan-28.md
@@ -14,6 +14,7 @@ sources:
     title: "IT28 コードレビュー"
 verified:
   - { by: human:k2works, at: 2026-12-28T00:26:49Z }
+  - { by: human:k2works, at: 2026-12-28T00:55:30Z }
 ---
 
 # IT28 ふりかえり
@@ -47,9 +48,11 @@ verified:
 | T127 | 運用の穴（二重依頼・知らせの欠落・取り違え）は、機能を足す前に、現場の運用の決まりを専務・EC 担当と決める | IT29 開始前 |
 | T128 | 枝番は、ハイフンと数字だけにする（111-2-1） | 全 Bolt |
 | T129 | Sonar のホットスポットは、IT の途中で人に見せる（T122 の継続） | 認証・暗号・依存を触る Bolt |
+| T130 | 依存の検証ファイルや依存の設定を変えたら、空の Gradle キャッシュで `check` を流してから push する | ビルドを触る Bolt |
 
 ## 次への引き継ぎ
 
 - IT29 の候補：G9（人が対応する注文を対応済みにする）、G10（混在の注文を分けて出荷する）、配送依頼 CSV の二重出力の防止、出荷指示済のキャンセルの知らせ、配送番号の取り違えの防止と訂正、レビューの「中」（状態判定の重複、一括引当の例外、購買履歴の N+1、ADR-023 のずれ、解除と引当・出荷の同時実行のテスト、監査のテスト）。
 - 現場の確認：H21（専務・EC 担当）、H22（配送方法の表。冷蔵・冷凍の混在が実際にあるか）、H19、H20。
-- 人の作業（承認ゲート）：ADR-023 の追記、認可の追加、名寄せ解除の理由の列、引当・出荷の記録の表、ecorder から stock・sales への依存、Sonar ホットスポット 2 件、verify、push、GitHub 同期、Heroku 配備。
+- 承認ゲートの項目は 2026-12-28 に承認され、実施済み。
+- 初回の push で CI が赤になった（依存の検証ファイルが手元のキャッシュに頼っていた）。T130：検証ファイルや依存の設定を変えたら、空の Gradle キャッシュで `check` を流してから push する。
