@@ -15715,7 +15715,7 @@
 <h1 id="it28">IT28 完了報告書<a class="headerlink" href="#it28" title="Permanent link">&para;</a></h1>
 <h2 id="_1">エグゼクティブサマリー<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
 <p>Phase 2 の 6 つ目の IT として、(1) EC 注文の引当（US-38、5SP：一括引当、再引当、キャンセル時の戻し、出荷指示）と、(2) 配送依頼と出荷の記録（US-39、5SP：梱包一覧、温度帯からの配送方法、配送依頼 CSV、配送番号の入力、EC の売上の計上）を作った。あわせて、IT27 の顧客統合を H21 の決定どおりに改め（詳細の見せ方、手入力の確認、出荷前後の解除、購買履歴）、出荷後に EC のキャンセルが来た注文を「人が対応する注文」として示した。</p>
-<p><strong>承認ゲートの項目は、まだ承認されていない</strong>（ADR-023 の追記、認可の追加、記録の表の確定、依存の追加、verify、push、GitHub 同期、Heroku 配備）。コミットはすべてローカルのみ。引当データと売上データの番号の桁を 64 に広げること、EC 出荷後キャンセルの表を足すことは、2026-12-27 に承認された。<strong>Sonar の Quality Gate は赤</strong>（コードの指摘は 0 だが、セキュリティホットスポット 2 件が人の確認待ち）。</p>
+<p>承認ゲートの項目は、IT28 の終わりに、2026-12-28 に k2works が「全部承認します」と入力して承認された。ADR-023 の追記を実装に合わせ、<code>verify --by human:k2works</code>、push（CI 緑）、GitHub 同期（Issue #41・#42 をクローズ、Project を Done、マイルストーン IT28 をクローズ）、Heroku のデモ環境への配備（マイグレーション 67 本、最後は V20270714090500、稼働の確認 200）を行った。引当データと売上データの番号の桁を 64 に広げること、EC 出荷後キャンセルの表を足すことは、2026-12-27 に承認された。Sonar の Quality Gate は OK（S6474 は依存の検証ファイルで解消、S4502 は EC の受信口だけの除外で安全として確認済み）。</p>
 <h2 id="_2">達成状況<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -15785,12 +15785,12 @@
 <tr>
 <td style="text-align: left;">US-38 EC 注文を引き当て出荷指示する</td>
 <td style="text-align: left;">5</td>
-<td style="text-align: left;">完了（未配備）</td>
+<td style="text-align: left;">完了（配備済み）</td>
 </tr>
 <tr>
 <td style="text-align: left;">US-39 配送依頼を出し出荷を記録する</td>
 <td style="text-align: left;">5</td>
-<td style="text-align: left;">完了（未配備。EC への出荷通知は契約まで）</td>
+<td style="text-align: left;">完了（配備済み。EC への出荷通知は契約まで）</td>
 </tr>
 </tbody>
 </table>
@@ -15825,7 +15825,7 @@
 </tr>
 <tr>
 <td style="text-align: left;">Sonar</td>
-<td style="text-align: left;">バグ 0、脆弱性 0、Code Smell 0、カバレッジ 94.4%、重複 0.1%。<strong>Quality Gate は赤</strong>（セキュリティホットスポット 2 件が未確認）</td>
+<td style="text-align: left;">バグ 0、脆弱性 0、Code Smell 0、カバレッジ 94.4%、重複 0.06%。Quality Gate は OK</td>
 </tr>
 <tr>
 <td style="text-align: left;">変更量（<code>3189c2d21f^..HEAD</code>、main）</td>
@@ -15837,10 +15837,9 @@
 <p>5 視点のレビューの統合結果は<a href="../../review/sales-management_it28_review_20261227/">レビュー</a>。高 7 件のうち、解除後の再出荷のテスト、マニュアルの食い違い 2 件、冷蔵・冷凍の混在（ただし、混在の注文が出荷済にできなくなる副作用つき。G10）を対応した。配送依頼 CSV の二重出力、出荷指示済のキャンセルの知らせ、配送番号の取り違えと訂正は、表の追加が要るため IT29 へ。</p>
 <h2 id="_5">課題と残作業<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
 <ul>
-<li>承認ゲートの項目（ADR-023 の追記、認可、記録の表と依存の確定、verify、push、GitHub 同期、Heroku 配備）</li>
-<li>Sonar のセキュリティホットスポット 2 件の確認（CSRF の無効化は EC の受信口だけで、署名で守る。依存の検証ファイルは新規ファイルのため承認が要る）</li>
 <li>現場の確認：H19〜H22。H22 は、冷蔵・冷凍の混在が実際にあるか</li>
-<li>CI（GitHub Actions）の結果は、push 後に確認する</li>
+<li>初回の push で CI が赤になった（依存の検証ファイルに、手元のキャッシュにあった 2 件が記録されていなかった）。空のキャッシュで再生成して直し、再 push で緑</li>
+<li>本番の PostgreSQL で状態履歴の件数を数える運用タスクが無い（本番の前に、operating-script で正式に足す）</li>
 <li>運用の穴（CSV の二重依頼、出荷指示済のキャンセル、配送番号の取り違え、混在の注文）は、21 章の運用の決まりで当面しのぐ</li>
 </ul>
 <h2 id="_6">ユーザーマニュアル<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>
