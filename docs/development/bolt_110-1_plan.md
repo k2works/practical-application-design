@@ -3,12 +3,14 @@ type: Plan
 title: "Bolt 110-1 計画 - 状態を顧客の結びと引当・出荷に分ける"
 description: "EC 注文の状態から「顧客確定」を外し、顧客の結び（統合・解除）は名寄せの履歴から導く。解除しても、引当・出荷の状態を動かさない。"
 tags: [plan, bolt, it28, ecorder]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-26T13:00:00Z }
 sources:
   - id: iteration-plan-28
     resource: /development/iteration_plan-28.md
     title: "IT28 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-28T00:26:49Z }
 ---
 
 # Bolt 110-1 計画 - 状態を 2 つの軸に分ける

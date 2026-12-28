@@ -3,12 +3,14 @@ type: Plan
 title: "Bolt 111-2b 計画 - 売上の EC での計上"
 description: "出荷の記録のとき、EC の販路で売上を計上する。金額と税の仮の決め（H23）を、例つきで示し、EC 担当と k2works さんの確認を待つ。"
 tags: [plan, bolt, it28, ecorder, sales]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-26T23:42:10Z }
 sources:
   - id: iteration-plan-28
     resource: /development/iteration_plan-28.md
     title: "IT28 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-28T00:26:49Z }
 ---
 
 # Bolt 111-2b 計画 - 売上の EC での計上

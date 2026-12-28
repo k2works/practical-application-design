@@ -1,6 +1,29 @@
 # Docs Update Log
 
 ## 2026-12-28
+* **Verification**: [sales-management_it28_review_20261227](/review/sales-management_it28_review_20261227.md) を human:k2works が検証
+* **Verification**: [21-EC出荷](/manual/21-EC出荷.md) を human:k2works が検証
+* **Verification**: [20-顧客統合](/manual/20-顧客統合.md) を human:k2works が検証
+* **Verification**: [19-EC注文](/manual/19-EC注文.md) を human:k2works が検証
+* **Verification**: [18-販売反応](/manual/18-販売反応.md) を human:k2works が検証
+* **Verification**: [retrospective-28](/development/retrospective-28.md) を human:k2works が検証
+* **Verification**: [iteration_report-28](/development/iteration_report-28.md) を human:k2works が検証
+* **Verification**: [iteration_plan-28](/development/iteration_plan-28.md) を human:k2works が検証
+* **Verification**: [bolt_112-2_plan](/development/bolt_112-2_plan.md) を human:k2works が検証
+* **Verification**: [bolt_112-1_plan](/development/bolt_112-1_plan.md) を human:k2works が検証
+* **Verification**: [bolt_111-4_plan](/development/bolt_111-4_plan.md) を human:k2works が検証
+* **Verification**: [bolt_111-3b_plan](/development/bolt_111-3b_plan.md) を human:k2works が検証
+* **Verification**: [bolt_111-3_plan](/development/bolt_111-3_plan.md) を human:k2works が検証
+* **Verification**: [bolt_111-2b_plan](/development/bolt_111-2b_plan.md) を human:k2works が検証
+* **Verification**: [bolt_111-2_plan](/development/bolt_111-2_plan.md) を human:k2works が検証
+* **Verification**: [bolt_111-1_plan](/development/bolt_111-1_plan.md) を human:k2works が検証
+* **Verification**: [bolt_110-4_plan](/development/bolt_110-4_plan.md) を human:k2works が検証
+* **Verification**: [bolt_110-3_plan](/development/bolt_110-3_plan.md) を human:k2works が検証
+* **Verification**: [bolt_110-2_plan](/development/bolt_110-2_plan.md) を human:k2works が検証
+* **Verification**: [bolt_110-1_plan](/development/bolt_110-1_plan.md) を human:k2works が検証
+* **Verification**: [bolt_109-3_plan](/development/bolt_109-3_plan.md) を human:k2works が検証
+* **Verification**: [bolt_109-1_plan](/development/bolt_109-1_plan.md) を human:k2works が検証
+* **Update**: [iteration_plan-28](/development/iteration_plan-28.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [023-ec-order-is-a-separate-context](/adr/023-ec-order-is-a-separate-context.md) を更新（claude-code/claude-sonnet-5-5）
 
 ## 2026-12-27

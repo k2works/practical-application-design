@@ -3,7 +3,7 @@ type: Report
 title: "IT28 ふりかえり"
 description: "IT28（EC 注文の引当 US-38、出荷・配送依頼 US-39、H21 の改修、Bolt 109-1〜112-2）の Keep・Problem・Try と、次への引き継ぎ。"
 tags: [retrospective, it28]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-27T20:31:34Z }
 sources:
   - id: iteration-plan-28
@@ -12,6 +12,8 @@ sources:
   - id: it28-review
     resource: /review/sales-management_it28_review_20261227.md
     title: "IT28 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-28T00:26:49Z }
 ---
 
 # IT28 ふりかえり

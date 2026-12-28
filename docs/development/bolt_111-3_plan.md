@@ -3,12 +3,14 @@ type: Plan
 title: "Bolt 111-3 計画 - 梱包一覧の品目、配送依頼の出力、S-26（配送番号の入力と出荷の記録）"
 description: "梱包一覧に自社の商品名と数量・配送方法を出し、配送依頼のデータ（CSV）を出力し、S-26 で配送番号を入れて出荷を記録する。出荷後キャンセルの表示は、表の承認待ち。"
 tags: [plan, bolt, it28, ecorder, ui]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-27T00:03:50Z }
 sources:
   - id: iteration-plan-28
     resource: /development/iteration_plan-28.md
     title: "IT28 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-28T00:26:49Z }
 ---
 
 # Bolt 111-3 計画

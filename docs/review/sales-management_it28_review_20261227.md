@@ -3,12 +3,14 @@ type: Report
 title: "IT28 コードレビュー - EC 注文の引当・出荷と顧客統合の解除・購買履歴"
 description: "IT28（Bolt 109-1〜112-2、111-3b）の 5 視点のレビューの統合結果と、重要度「高」への対応の方針。"
 tags: [review, it28, ecorder]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-27T09:38:45Z }
 sources:
   - id: iteration-plan-28
     resource: /development/iteration_plan-28.md
     title: "IT28 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-28T00:26:49Z }
 ---
 
 # IT28 コードレビュー（2026-12-27）

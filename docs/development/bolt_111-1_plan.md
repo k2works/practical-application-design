@@ -3,12 +3,14 @@ type: Plan
 title: "Bolt 111-1 計画 - 配送方法・出荷済・配送番号のドメイン"
 description: "温度帯から配送方法を決める表（仮）、配送番号、出荷済の状態。商品の温度帯の窓口。売上の計上の窓口は 111-2 で足す。"
 tags: [plan, bolt, it28, ecorder, domain]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-26T13:47:57Z }
 sources:
   - id: iteration-plan-28
     resource: /development/iteration_plan-28.md
     title: "IT28 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-28T00:26:49Z }
 ---
 
 # Bolt 111-1 計画 - 配送方法・出荷済・配送番号のドメイン

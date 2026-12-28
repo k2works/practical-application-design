@@ -3,12 +3,14 @@ type: Plan
 title: "Bolt 111-2 計画 - 出荷の記録と出庫（売上の計上は 111-2b）"
 description: "出荷の記録の表と、配送番号を入れて出荷済にする応用層、在庫の出庫。競合のテスト。売上の計上は、税の扱いの確認が要るので別に切る。"
 tags: [plan, bolt, it28, ecorder, database]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-26T14:28:17Z }
 sources:
   - id: iteration-plan-28
     resource: /development/iteration_plan-28.md
     title: "IT28 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-28T00:26:49Z }
 ---
 
 # Bolt 111-2 計画 - 出荷の記録と出庫

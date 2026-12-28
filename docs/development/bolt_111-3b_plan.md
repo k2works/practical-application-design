@@ -3,12 +3,14 @@ type: Plan
 title: "Bolt 111-3b 計画 - EC 出荷後キャンセルの記録と「人が対応する注文」の表示"
 description: "出荷済の注文に EC 側のキャンセルが来たとき、自動で反映せず、記録を残して S-25 に「人が対応する注文」として示す（G6）。新しい表の追加は k2works さん本人が承認した。"
 tags: [plan, bolt, it28, ecorder]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-27T02:57:06Z }
 sources:
   - id: iteration-plan-28
     resource: /development/iteration_plan-28.md
     title: "IT28 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-28T00:26:49Z }
 ---
 
 # Bolt 111-3b 計画

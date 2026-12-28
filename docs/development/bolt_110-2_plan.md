@@ -3,12 +3,14 @@ type: Plan
 title: "Bolt 110-2 計画 - EC 注文の引当のドメインと在庫への窓口"
 description: "EC 注文の状態に引当待ち・引当済・出荷指示済を足し、引当の行を導く。在庫への窓口（shared）と、その受け口（stock）を作る。表は変えない。"
 tags: [plan, bolt, it28, ecorder, stock]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-26T11:45:25Z }
 sources:
   - id: iteration-plan-28
     resource: /development/iteration_plan-28.md
     title: "IT28 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-28T00:26:49Z }
 ---
 
 # Bolt 110-2 計画 - 引当のドメインと窓口

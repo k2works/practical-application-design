@@ -3,12 +3,14 @@ type: Plan
 title: "Bolt 110-3 計画 - 引当の永続化と、一括引当・再引当・キャンセル時の戻し"
 description: "EC 注文の状態の CHECK を広げ、EC 注文の引当の記録の表を足す。引当・出荷指示・キャンセル時の引当の戻しの応用層と、競合のテスト。"
 tags: [plan, bolt, it28, ecorder, database]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-26T12:36:32Z }
 sources:
   - id: iteration-plan-28
     resource: /development/iteration_plan-28.md
     title: "IT28 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-28T00:26:49Z }
 ---
 
 # Bolt 110-3 計画 - 永続化と応用層

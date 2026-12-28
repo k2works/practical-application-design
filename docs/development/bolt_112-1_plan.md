@@ -3,12 +3,14 @@ type: Plan
 title: "Bolt 112-1 計画 - 顧客統合の解除の権限と理由（S-24）"
 description: "出荷前は EC 担当と管理者が解除でき、出荷後は管理者だけが理由つきで解除できる。理由は名寄せの行の理由の列に残す。"
 tags: [plan, bolt, it28, ecorder]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-27T01:56:35Z }
 sources:
   - id: iteration-plan-28
     resource: /development/iteration_plan-28.md
     title: "IT28 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-28T00:26:49Z }
 ---
 
 # Bolt 112-1 計画

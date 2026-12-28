@@ -3,12 +3,14 @@ type: Plan
 title: "Bolt 112-2 計画 - 顧客の購買履歴に EC の購買を出す（名寄せをたどる）"
 description: "顧客の詳細（S-04）の購買履歴に、名寄せで結んだ EC 注文の出荷済の購買を出す。解除したら別の人の履歴から外れる。EC の売上に顧客番号は書かない（G5）。"
 tags: [plan, bolt, it28, ecorder, customer]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-27T02:11:50Z }
 sources:
   - id: iteration-plan-28
     resource: /development/iteration_plan-28.md
     title: "IT28 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-28T00:26:49Z }
 ---
 
 # Bolt 112-2 計画

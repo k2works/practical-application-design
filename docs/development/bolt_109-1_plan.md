@@ -3,12 +3,14 @@ type: Plan
 title: "Bolt 109-1 計画 - S-24 の詳細に注文の中身と候補の見分けを出し、顧客番号の手入力は確認してから確定する"
 description: "H21 の決定 1 と、IT27 レビューの高 7。統合の詳細に、注文の商品・数量・金額と、候補のフリガナ・最終来店日を足し、伏せていない連絡先と住所は出さない。顧客番号の手入力は、相手を見せてから確定する。"
 tags: [plan, bolt, it28, ecorder]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-26T10:25:04Z }
 sources:
   - id: iteration-plan-28
     resource: /development/iteration_plan-28.md
     title: "IT28 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-28T00:26:49Z }
 ---
 
 # Bolt 109-1 計画 - S-24 の見分けと、手入力の確認

@@ -3,12 +3,14 @@ type: Plan
 title: "Bolt 111-4 計画 - EC への出荷通知の契約（形）"
 description: "EC への出荷通知の中身（出荷通知）と送り口（出荷通知の窓口）を、形だけ決める。送信と配送アダプターは IT28 の範囲外（H19・G7）。"
 tags: [plan, bolt, it28, ecorder]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-27T01:31:10Z }
 sources:
   - id: iteration-plan-28
     resource: /development/iteration_plan-28.md
     title: "IT28 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-28T00:26:49Z }
 ---
 
 # Bolt 111-4 計画

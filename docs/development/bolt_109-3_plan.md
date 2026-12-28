@@ -3,12 +3,14 @@ type: Plan
 title: "Bolt 109-3 計画 - 販売反応レビュー 4 件の返済"
 description: "Bolt 103-1・103-2 の販売反応へのレビュー 4 件を返す。改良の企画の入口は企画番号だけを渡す、名称の上限、366 日の切り詰めの案内、期間を保った判断の記録。"
 tags: [plan, bolt, it28, productplan]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-26T10:50:25Z }
 sources:
   - id: iteration-plan-28
     resource: /development/iteration_plan-28.md
     title: "IT28 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-28T00:26:49Z }
 ---
 
 # Bolt 109-3 計画 - 販売反応レビュー 4 件の返済

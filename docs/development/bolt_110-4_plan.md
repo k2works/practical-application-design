@@ -3,12 +3,14 @@ type: Plan
 title: "Bolt 110-4 計画 - S-25 EC 出荷（引当・出荷指示）の画面と権限"
 description: "操作「EC出荷」（EC 担当と管理者）を足し、複数の注文を選んで一括引当、引当済の出荷指示、梱包一覧を出す画面。"
 tags: [plan, bolt, it28, ecorder, presentation]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-26T13:29:31Z }
 sources:
   - id: iteration-plan-28
     resource: /development/iteration_plan-28.md
     title: "IT28 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-28T00:26:49Z }
 ---
 
 # Bolt 110-4 計画 - S-25 EC 出荷の画面と権限
