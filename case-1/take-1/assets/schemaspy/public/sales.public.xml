@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <database name="sales" schema="public" type="PostgreSQL - 18.7 (Debian 18.7-1.pgdg13+5)">
    <sequences>
+      <sequence increment="1" name="EC出荷データ_ID_seq" startValue="1"/>
+      <sequence increment="1" name="EC出荷後キャンセルデータ_ID_seq" startValue="1"/>
       <sequence increment="1" name="EC商品対応データ_ID_seq" startValue="1"/>
       <sequence increment="1" name="EC注文データ_ID_seq" startValue="1"/>
+      <sequence increment="1" name="EC注文引当データ_ID_seq" startValue="1"/>
       <sequence increment="1" name="EC注文明細データ_ID_seq" startValue="1"/>
-      <sequence increment="1" name="EC注文状態履歴データ_ID_seq" startValue="1"/>
+      <sequence increment="1" name="EC注文状態履歴データ新_ID_seq" startValue="1"/>
       <sequence increment="1" name="EC顧客データ_ID_seq" startValue="1"/>
       <sequence increment="1" name="EC顧客名寄せデータ_ID_seq" startValue="1"/>
       <sequence increment="1" name="ギフトセット構成データ_ID_seq" startValue="1"/>
@@ -41,6 +44,45 @@
       <sequence increment="1" name="監査ログデータ_ID_seq" startValue="1"/>
    </sequences>
    <tables>
+      <table name="EC出荷データ" numRows="0" remarks="EC 注文の出荷の記録。1 注文に 1 行（配送業者の配送番号と、決めた配送方法） [append-only]" schema="public" type="TABLE">
+         <column autoUpdated="true" defaultValue="nextval('&quot;EC出荷データ_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="EC注文ID" nullable="false" remarks="出荷した注文" size="10" type="int4" typeCode="4">
+            <parent column="ID" foreignKey="EC出荷データ_EC注文ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="EC注文データ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="配送方法" nullable="false" remarks="常温便、冷蔵便、冷凍便（温度帯から決めた。表は仮）" size="10" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="配送番号" nullable="false" remarks="配送業者が付けた番号" size="30" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="6" id="4" name="出荷日時" nullable="false" remarks="出荷を記録した日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="5" name="作成日時" nullable="false" remarks="作成日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="7" name="更新日時" nullable="false" remarks="最終更新日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="8" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <primaryKey column="ID" sequenceNumberInPK="1"/>
+         <index name="EC出荷データ_pkey" unique="true">
+            <column ascending="true" name="ID"/>
+         </index>
+         <index name="EC出荷データ_EC注文ID_key" unique="true">
+            <column ascending="true" name="EC注文ID"/>
+         </index>
+         <checkConstraint constraint="((&quot;配送方法&quot;)::text = ANY ((ARRAY['常温便'::character varying, '冷蔵便'::character varying, '冷凍便'::character varying])::text[]))" name="EC出荷データ_配送方法_check"/>
+      </table>
+      <table name="EC出荷後キャンセルデータ" numRows="0" remarks="出荷済の EC 注文に EC 側のキャンセルが来た記録。1 注文に 1 行 [append-only]" schema="public" type="TABLE">
+         <column autoUpdated="true" defaultValue="nextval('&quot;EC出荷後キャンセルデータ_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="EC注文ID" nullable="false" remarks="キャンセルが来た注文" size="10" type="int4" typeCode="4">
+            <parent column="ID" foreignKey="EC出荷後キャンセルデータ_EC注文ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="EC注文データ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="6" id="2" name="受信日時" nullable="false" remarks="キャンセルを受けた日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="3" name="作成日時" nullable="false" remarks="作成日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="5" name="更新日時" nullable="false" remarks="最終更新日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <primaryKey column="ID" sequenceNumberInPK="1"/>
+         <index name="EC出荷後キャンセルデータ_pkey" unique="true">
+            <column ascending="true" name="ID"/>
+         </index>
+         <index name="EC出荷後キャンセルデータ_EC注文ID_key" unique="true">
+            <column ascending="true" name="EC注文ID"/>
+         </index>
+      </table>
       <table name="EC商品対応データ" numRows="0" remarks="EC の商品コードから、本システムの商品コードへの対応。EC 商品コードごとに、いちばん新しい行が現在の対応 [append-only]" schema="public" type="TABLE">
          <column autoUpdated="true" defaultValue="nextval('&quot;EC商品対応データ_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="EC商品コード" nullable="false" remarks="EC 側の商品コード" size="64" type="varchar" typeCode="12"/>
@@ -62,8 +104,11 @@
       </table>
       <table name="EC注文データ" numRows="0" remarks="EC から取り込んだ注文。同じ EC 注文番号は 1 件だけ（冪等の鍵）。状態は、EC 注文状態履歴データから導く [append-only]" schema="public" type="TABLE">
          <column autoUpdated="true" defaultValue="nextval('&quot;EC注文データ_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4">
+            <child column="EC注文ID" foreignKey="EC出荷データ_EC注文ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="EC出荷データ"/>
+            <child column="EC注文ID" foreignKey="EC出荷後キャンセルデータ_EC注文ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="EC出荷後キャンセルデータ"/>
+            <child column="EC注文ID" foreignKey="EC注文引当データ_EC注文ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="EC注文引当データ"/>
             <child column="EC注文ID" foreignKey="EC注文明細データ_EC注文ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="EC注文明細データ"/>
-            <child column="EC注文ID" foreignKey="EC注文状態履歴データ_EC注文ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="EC注文状態履歴データ"/>
+            <child column="EC注文ID" foreignKey="EC注文状態履歴データ新_EC注文ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="EC注文状態履歴データ"/>
             <child column="EC注文ID" foreignKey="EC顧客データ_EC注文ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="EC顧客データ"/>
             <child column="EC注文ID" foreignKey="EC顧客名寄せデータ_EC注文ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="EC顧客名寄せデータ"/>
          </column>
@@ -81,6 +126,32 @@
          <index name="EC注文データ_EC注文番号_key" unique="true">
             <column ascending="true" name="EC注文番号"/>
          </index>
+      </table>
+      <table name="EC注文引当データ" numRows="0" remarks="EC 注文が持つ在庫の引当。引当と取消を行で足す。引当番号ごとの最後の行が「引当」なら、いま持っている [append-only]" schema="public" type="TABLE">
+         <column autoUpdated="true" defaultValue="nextval('&quot;EC注文引当データ_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="EC注文ID" nullable="false" remarks="引当の注文" size="10" type="int4" typeCode="4">
+            <parent column="ID" foreignKey="EC注文引当データ_EC注文ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="EC注文データ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="引当番号" nullable="false" remarks="在庫の引当番号（stock の引当を、値で指す）" size="30" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="種類" nullable="false" remarks="引当、取消（キャンセルで戻した）" size="10" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="4" name="作成日時" nullable="false" remarks="作成日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="6" name="更新日時" nullable="false" remarks="最終更新日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <primaryKey column="ID" sequenceNumberInPK="1"/>
+         <index name="EC注文引当データ_pkey" unique="true">
+            <column ascending="true" name="ID"/>
+         </index>
+         <index name="EC注文引当データ_EC注文ID_引当番号_種類_key" unique="true">
+            <column ascending="true" name="EC注文ID"/>
+            <column ascending="true" name="引当番号"/>
+            <column ascending="true" name="種類"/>
+         </index>
+         <index name="EC注文引当データ_注文" unique="false">
+            <column ascending="true" name="EC注文ID"/>
+            <column ascending="true" name="ID"/>
+         </index>
+         <checkConstraint constraint="((&quot;種類&quot;)::text = ANY ((ARRAY['引当'::character varying, '取消'::character varying])::text[]))" name="EC注文引当データ_種類_check"/>
       </table>
       <table name="EC注文明細データ" numRows="0" remarks="EC 注文の明細 1 行 [append-only]" schema="public" type="TABLE">
          <column autoUpdated="true" defaultValue="nextval('&quot;EC注文明細データ_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4"/>
@@ -107,25 +178,25 @@
          <checkConstraint constraint="(&quot;行番号&quot; &gt;= 1)" name="EC注文明細データ_行番号_check"/>
          <checkConstraint constraint="(&quot;金額&quot; &gt;= 0)" name="EC注文明細データ_金額_check"/>
       </table>
-      <table name="EC注文状態履歴データ" numRows="0" remarks="EC 注文の状態の履歴。最後の行が現在の状態。顧客確定と取込済は、統合の解除で行き来する [append-only]" schema="public" type="TABLE">
-         <column autoUpdated="true" defaultValue="nextval('&quot;EC注文状態履歴データ_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4"/>
+      <table name="EC注文状態履歴データ" numRows="0" remarks="EC 注文の状態（引当・出荷の軸）の履歴。最後の行が現在の状態。顧客の結びは含めない（名寄せの行が正。昔の顧客確定の行は読み飛ばす） [append-only]" schema="public" type="TABLE">
+         <column autoUpdated="true" defaultValue="nextval('&quot;EC注文状態履歴データ新_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="EC注文ID" nullable="false" remarks="状態の注文" size="10" type="int4" typeCode="4">
-            <parent column="ID" foreignKey="EC注文状態履歴データ_EC注文ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="EC注文データ"/>
+            <parent column="ID" foreignKey="EC注文状態履歴データ新_EC注文ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="EC注文データ"/>
          </column>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="状態" nullable="false" remarks="保留、取込済、顧客確定、キャンセル" size="10" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="状態" nullable="false" remarks="保留、取込済、引当待ち、引当済、出荷指示済、出荷済、キャンセル（顧客確定は昔の値）" size="10" type="varchar" typeCode="12"/>
          <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="3" name="作成日時" nullable="false" remarks="作成日時" size="29" type="timestamp" typeCode="93"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="作成者" nullable="false" remarks="作成した利用者のログイン ID（受信は、受信口の利用者）" size="50" type="varchar" typeCode="12"/>
          <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="5" name="更新日時" nullable="false" remarks="最終更新日時" size="29" type="timestamp" typeCode="93"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
          <primaryKey column="ID" sequenceNumberInPK="1"/>
-         <index name="EC注文状態履歴データ_pkey" unique="true">
+         <index name="EC注文状態履歴データ新_pkey" unique="true">
             <column ascending="true" name="ID"/>
          </index>
          <index name="EC注文状態履歴データ_注文" unique="false">
             <column ascending="true" name="EC注文ID"/>
             <column ascending="true" name="ID"/>
          </index>
-         <checkConstraint constraint="((&quot;状態&quot;)::text = ANY ((ARRAY['保留'::character varying, '取込済'::character varying, '顧客確定'::character varying, 'キャンセル'::character varying])::text[]))" name="EC注文状態履歴データ_状態_check"/>
+         <checkConstraint constraint="((&quot;状態&quot;)::text = ANY ((ARRAY['保留'::character varying, '取込済'::character varying, '顧客確定'::character varying, '引当待ち'::character varying, '引当済'::character varying, '出荷指示済'::character varying, '出荷済'::character varying, 'キャンセル'::character varying])::text[]))" name="EC注文状態履歴データ_状態の値"/>
       </table>
       <table name="EC顧客データ" numRows="0" remarks="注文に付いてきた EC の顧客（個人情報）。注文ごとに 1 行 [append-only]" schema="public" type="TABLE">
          <column autoUpdated="true" defaultValue="nextval('&quot;EC顧客データ_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4"/>
@@ -162,6 +233,7 @@
          <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
          <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="6" name="更新日時" nullable="false" remarks="最終更新日時" size="29" type="timestamp" typeCode="93"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="8" name="理由" nullable="true" remarks="解除の理由（200 文字まで。個人情報を書かない。出荷後の解除では必須）" size="200" type="varchar" typeCode="12"/>
          <primaryKey column="ID" sequenceNumberInPK="1"/>
          <index name="EC顧客名寄せデータ_pkey" unique="true">
             <column ascending="true" name="ID"/>
@@ -737,7 +809,7 @@
          <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="16" name="更新日時" nullable="false" remarks="最終更新日時" size="29" type="timestamp" typeCode="93"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="17" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="18" name="発生元の伝票種別" nullable="true" remarks="売上の発生元の伝票の種別（店頭販売、受注、出荷）。赤伝は空" size="2147483647" type="発生元の伝票種別" typeCode="12"/>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="19" name="発生元の伝票番号" nullable="true" remarks="発生元の伝票の業務の番号（店頭販売番号など）。赤伝は空" size="20" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="19" name="発生元の伝票番号" nullable="true" remarks="発生元の伝票の業務の番号（店頭販売番号など）。赤伝は空" size="64" type="varchar" typeCode="12"/>
          <primaryKey column="ID" sequenceNumberInPK="1"/>
          <index name="売上データ_pkey" unique="true">
             <column ascending="true" name="ID"/>
@@ -971,7 +1043,7 @@
             <parent column="商品コード" foreignKey="引当データ_商品コード_fkey" implied="false" onDeleteCascade="false" schema="public" table="商品マスタ"/>
          </column>
          <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="呼び出し元の種別" nullable="false" remarks="引当を求めた伝票の種別（出庫指示、製造など）" size="20" type="varchar" typeCode="12"/>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="呼び出し元の番号" nullable="false" remarks="引当を求めた伝票の番号" size="30" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="呼び出し元の番号" nullable="false" remarks="引当を求めた伝票の番号" size="64" type="varchar" typeCode="12"/>
          <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="5" name="作成日時" nullable="false" remarks="作成日時" size="29" type="timestamp" typeCode="93"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
          <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="7" name="更新日時" nullable="false" remarks="最終更新日時" size="29" type="timestamp" typeCode="93"/>
