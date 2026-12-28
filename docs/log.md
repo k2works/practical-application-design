@@ -1,5 +1,8 @@
 # Docs Update Log
 
+## 2026-12-28
+* **Update**: [023-ec-order-is-a-separate-context](/adr/023-ec-order-is-a-separate-context.md) を更新（claude-code/claude-sonnet-5-5）
+
 ## 2026-12-27
 * **Update**: [retrospective-28](/development/retrospective-28.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [iteration_report-28](/development/iteration_report-28.md) を更新（claude-code/claude-sonnet-5-5）
