@@ -53,11 +53,17 @@
           <td th:text="|${order.quantity} ${order.material.unit}|"></td>
           <td th:text="${order.supplier}"></td>
           <td th:text="${order.due}"></td>
-          <td th:text="${order.status}"></td>
+          <td th:text="${order.progress.receivable} and ${order.progress.received != '0'} ? |${order.progress.status}（${order.progress.received} ${order.material.unit}）| : ${order.progress.status}"></td>
           <td>
             <a th:href="@{/materials/orders/{n}/print(n=${order.number})}"
                 th:attr="aria-label=|${order.number}の発注書|">発注書</a>
-            <form th:if="${order.cancelable}" th:action="@{/materials/orders/{n}/cancel(n=${order.number})}"
+            <form th:if="${order.progress.receivable}" th:action="@{/materials/orders/{n}/receipts(n=${order.number})}"
+                method="post">
+              <input type="hidden" name="version" th:value="${order.version}">
+              <input name="quantity" inputmode="decimal" required th:attr="aria-label=|${order.number}の入荷数量|">
+              <button type="submit" th:attr="aria-label=|${order.number}の入荷を登録する|">入荷を登録</button>
+            </form>
+            <form th:if="${order.progress.cancelable}" th:action="@{/materials/orders/{n}/cancel(n=${order.number})}"
                 method="post">
               <input type="hidden" name="version" th:value="${order.version}">
               <button type="submit" th:attr="aria-label=|${order.number}を取り消す|">取り消す</button>

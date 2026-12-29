@@ -3,6 +3,9 @@ package com.example.productionmanagement.material.application;
 import com.example.productionmanagement.material.domain.発注の内容;
 import com.example.productionmanagement.material.domain.発注の期日;
 import com.example.productionmanagement.material.domain.発注番号;
+import com.example.productionmanagement.material.domain.発注数量;
+import com.example.productionmanagement.material.domain.資材発注;
+import com.example.productionmanagement.shared.業務ルール違反;
 import com.example.productionmanagement.material.domain.資材;
 import com.example.productionmanagement.material.domain.資材リポジトリ;
 import com.example.productionmanagement.material.domain.資材発注リポジトリ;
@@ -44,6 +47,17 @@ public class 資材の発注 {
         boolean 登録した = 保管庫.登録する(番号, new 発注の内容(
                 資材.コード(), 依頼.数量(), new 発注の期日(今日, 納期), 資材.内容().調達().仕入先名()), 要求);
         return Optional.of(番号).filter(一つ -> 登録した);
+    }
+
+    /** 版が変わっていれば断るので、同じ画面から 2 度届いても、入荷は 1 度だけ記録する。 */
+    @Transactional
+    public void 入荷する(発注番号 番号, 発注数量 入荷, int 開いたときの版) {
+        資材発注 発注 = 保管庫.すべての発注().探す(番号)
+                .orElseThrow(() -> new 業務ルール違反("発注を選び直してください"));
+        資材発注 開いた発注 = new 資材発注(番号, 発注.内容(), 発注.進み(), 開いたときの版);
+        if (!保管庫.入荷する(開いた発注, 入荷, 発注.入荷後の状態(入荷))) {
+            throw new 登録済み("ほかの人が先に変えました。いまの内容を確かめてください");
+        }
     }
 
     @Transactional

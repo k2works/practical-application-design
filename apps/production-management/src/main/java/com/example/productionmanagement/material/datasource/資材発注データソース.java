@@ -3,6 +3,9 @@ package com.example.productionmanagement.material.datasource;
 import com.example.productionmanagement.material.domain.発注の内容;
 import com.example.productionmanagement.material.domain.発注の期日;
 import com.example.productionmanagement.material.domain.発注の状態;
+import com.example.productionmanagement.material.domain.発注の進み;
+import java.time.Clock;
+import java.time.LocalDateTime;
 import com.example.productionmanagement.material.domain.発注数量;
 import com.example.productionmanagement.material.domain.発注番号;
 import com.example.productionmanagement.material.domain.資材コード;
@@ -25,7 +28,10 @@ public class 資材発注データソース implements 資材発注リポジト�
     private final 採番 発番;
     private final 操作者の提供 操作者;
 
-    public 資材発注データソース(資材発注Mapper mapper, 採番 発番, 操作者の提供 操作者) {
+    private final Clock clock;
+
+    public 資材発注データソース(資材発注Mapper mapper, 採番 発番, 操作者の提供 操作者, Clock clock) {
+        this.clock = clock;
         this.mapper = mapper;
         this.発番 = 発番;
         this.操作者 = 操作者;
@@ -51,12 +57,24 @@ public class 資材発注データソース implements 資材発注リポジト�
         return mapper.取り消す(番号, 開いたときの版, 操作者.ログインID()) == 1;
     }
 
+    @Override
+    public boolean 入荷する(資材発注 発注, 発注数量 入荷, 発注の状態 次の状態) {
+        String 登録者 = 操作者.ログインID();
+        if (mapper.状態を進める(発注, 次の状態.name(), 登録者) == 0) {
+            return false;
+        }
+        mapper.資材の在庫を作る(発注.内容().資材(), 登録者);
+        mapper.資材の在庫を押さえる(発注.内容().資材());
+        mapper.入荷を記録する(new 入荷の記録(発注.番号(), 入荷.値(), LocalDateTime.now(clock), 登録者));
+        return true;
+    }
+
     private static 資材発注 発注にする(発注の行 行) {
         return new 資材発注(new 発注番号(行.発注番号()), new 発注の内容(
                 new 資材コード(行.資材コード()),
                 new 発注数量(行.発注数量()),
                 new 発注の期日(行.発注日(), 行.納期()),
                 行.仕入先名()),
-                発注の状態.valueOf(行.状態()), 行.版());
+                new 発注の進み(発注の状態.valueOf(行.状態()), 行.入荷済()), 行.版());
     }
 }

@@ -12,10 +12,38 @@
 
   <select id="すべての発注" resultType="com.example.productionmanagement.material.datasource.発注の行">
     SELECT "発注番号", "資材品目コード" AS "資材コード", "仕入先名", "発注数量", "発注日", "納期",
-           CAST("ステータス" AS VARCHAR) AS "状態", "バージョン" AS "版"
-    FROM "資材発注データ"
+           CAST("ステータス" AS VARCHAR) AS "状態", "バージョン" AS "版",
+           COALESCE((SELECT SUM(u."在庫増減数") FROM "在庫受払データ" u WHERE u."資材発注ID" = o."ID"), 0) AS "入荷済"
+    FROM "資材発注データ" o
     ORDER BY "ID" DESC
   </select>
+
+  <update id="状態を進める">
+    UPDATE "資材発注データ"
+    SET "ステータス" = CAST(#{状態} AS "資材発注ステータス"), "バージョン" = "バージョン" + 1,
+        "更新日時" = CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo', "更新者" = #{操作者}
+    WHERE "発注番号" = #{発注.番号.値} AND "バージョン" = #{発注.版} AND "ステータス" IN ('発注済', '一部入荷')
+  </update>
+
+  <insert id="資材の在庫を作る">
+    INSERT INTO "在庫情報" ("場所コード", "品目コード", "在庫開始日", "作成者", "更新者")
+    VALUES ('WH-MATERIAL', #{資材.値}, CAST(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo' AS DATE), #{操作者}, #{操作者})
+    ON CONFLICT DO NOTHING
+  </insert>
+
+  <!-- 受払連番が重ならないように、在庫の行を押さえてから記録する。 -->
+  <select id="資材の在庫を押さえる" resultType="int" flushCache="true" useCache="false">
+    SELECT "ID" FROM "在庫情報" WHERE "場所コード" = 'WH-MATERIAL' AND "品目コード" = #{資材.値} FOR UPDATE
+  </select>
+
+  <insert id="入荷を記録する">
+    INSERT INTO "在庫受払データ" (
+      "在庫ID", "受払連番", "受払区分", "在庫増減数", "引当増減数", "受払日時", "資材発注ID", "作成者", "更新者")
+    SELECT z."ID", (SELECT COALESCE(MAX(u."受払連番"), 0) + 1 FROM "在庫受払データ" u WHERE u."在庫ID" = z."ID"),
+           '入荷', #{数量}, 0, #{日時}, o."ID", #{操作者}, #{操作者}
+    FROM "在庫情報" z, "資材発注データ" o
+    WHERE o."発注番号" = #{番号.値} AND z."場所コード" = 'WH-MATERIAL' AND z."品目コード" = o."資材品目コード"
+  </insert>
 
   <update id="取り消す">
     UPDATE "資材発注データ"

@@ -26,7 +26,10 @@
   </select>
 
   <select id="発注残" resultType="com.example.productionmanagement.material.datasource.量の行">
-    SELECT "資材品目コード" AS "資材コード", "納期" AS "日付", "発注数量" AS "量"
-    FROM "資材発注データ" WHERE "ステータス" = '発注済'
+    SELECT o."資材品目コード" AS "資材コード", o."納期" AS "日付",
+           GREATEST(o."発注数量" - COALESCE(SUM(u."在庫増減数"), 0), 0) AS "量"
+    FROM "資材発注データ" o LEFT JOIN "在庫受払データ" u ON u."資材発注ID" = o."ID"
+    WHERE o."ステータス" IN ('発注済', '一部入荷')
+    GROUP BY o."ID"
   </select>
 </mapper>

@@ -110,7 +110,7 @@ final class ArchitectureRules {
     private static final Map<String, List<String>> 許す向き = Map.of(
             "sales", List.of("master"),
             "inventory", List.of("master"),
-            "material", List.of("master"),
+            "material", List.of("master", "production"),
             "planning", List.of("sales", "inventory", "master"),
             "production", List.of("planning", "master"),
             "quality", List.of("production", "planning", "inventory", "sales", "master"),

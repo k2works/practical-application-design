@@ -13,4 +13,8 @@ public enum 発注の状態 {
     public boolean 取り消せる() {
         return this == 発注済;
     }
+
+    public boolean 入荷を待つ() {
+        return this == 発注済 || this == 一部入荷;
+    }
 }

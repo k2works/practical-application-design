@@ -13,6 +13,7 @@ import com.example.productionmanagement.master.domain.担当者コード;
 import com.example.productionmanagement.planning.domain.ロット番号;
 import com.example.productionmanagement.production.domain.加工数;
 import com.example.productionmanagement.production.domain.完了の内容;
+import com.example.productionmanagement.production.domain.完了が記録された;
 import com.example.productionmanagement.production.domain.実績番号;
 import com.example.productionmanagement.production.domain.工程実績;
 import com.example.productionmanagement.production.domain.工程実績リポジトリ;
@@ -27,6 +28,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.dao.DuplicateKeyException;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Repository;
 
 /** 工程実績のデータソース。 */
@@ -39,7 +41,10 @@ public class 工程実績データソース implements 工程実績リポジト�
     private final 採番 発番;
     private final 操作者の提供 操作者;
 
-    public 工程実績データソース(工程実績Mapper mapper, 採番 発番, 操作者の提供 操作者) {
+    private final ApplicationEventPublisher 知らせ先;
+
+    public 工程実績データソース(工程実績Mapper mapper, 採番 発番, 操作者の提供 操作者, ApplicationEventPublisher 知らせ先) {
+        this.知らせ先 = 知らせ先;
         this.mapper = mapper;
         this.発番 = 発番;
         this.操作者 = 操作者;
@@ -54,6 +59,7 @@ public class 工程実績データソース implements 工程実績リポジト�
     public void 登録する(工程実績 実績, LocalDateTime 入力日時) {
         try {
             mapper.完了を登録する(実績, 入力日時, 操作者.ログインID());
+            知らせ先.publishEvent(new 完了が記録された(実績.番号(), Optional.empty()));
         } catch (DuplicateKeyException 例外) {
             throw (登録済み) 登録済み.違う内容().initCause(例外);
         }
@@ -64,6 +70,7 @@ public class 工程実績データソース implements 工程実績リポジト�
     public void 訂正を登録する(工程実績 実績, 訂正の元 元, LocalDateTime 入力日時) {
         try {
             mapper.訂正を登録する(実績, 元, 入力日時, 操作者.ログインID());
+            知らせ先.publishEvent(new 完了が記録された(実績.番号(), Optional.of(元.番号())));
         } catch (DuplicateKeyException 例外) {
             throw (登録済み) new 登録済み("この実績は、すでに訂正されています。画面を開き直してください").initCause(例外);
         }

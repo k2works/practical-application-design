@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.productionmanagement.material.datasource.資材在庫Mapper">
+
+  <insert id="資材の在庫を作る">
+    INSERT INTO "在庫情報" ("場所コード", "品目コード", "在庫開始日", "作成者", "更新者")
+    VALUES ('WH-MATERIAL', #{資材.値}, CAST(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo' AS DATE), #{操作者}, #{操作者})
+    ON CONFLICT DO NOTHING
+  </insert>
+
+  <select id="資材の在庫を押さえる" resultType="int" flushCache="true" useCache="false">
+    SELECT "ID" FROM "在庫情報" WHERE "場所コード" = 'WH-MATERIAL' AND "品目コード" = #{資材.値} FOR UPDATE
+  </select>
+
+  <select id="在庫数" resultType="java.math.BigDecimal" flushCache="true" useCache="false">
+    SELECT COALESCE(SUM("在庫数量"), 0) FROM "在庫残高"
+    WHERE "場所コード" = 'WH-MATERIAL' AND "品目コード" = #{資材.値}
+  </select>
+
+  <select id="在庫" resultType="com.example.productionmanagement.material.datasource.量の行">
+    SELECT "品目コード" AS "資材コード", CAST(NULL AS DATE) AS "日付", SUM("在庫数量") AS "量"
+    FROM "在庫残高" WHERE "場所コード" = 'WH-MATERIAL'
+    GROUP BY "品目コード"
+  </select>
+
+  <insert id="調整を登録する">
+    INSERT INTO "資材調整データ" (
+      "品目コード", "調整日時", "帳簿数量", "実棚数量", "理由", "確定要求ID", "作成者", "更新者")
+    VALUES (#{数え直し.資材.値}, #{日時}, #{数え直し.帳簿数}, #{数え直し.実数}, #{数え直し.理由},
+            CAST(#{要求.値} AS UUID), #{操作者}, #{操作者})
+  </insert>
+
+  <insert id="調整を受払に記録する">
+    INSERT INTO "在庫受払データ" (
+      "在庫ID", "受払連番", "受払区分", "在庫増減数", "引当増減数", "受払日時", "資材調整ID", "作成者", "更新者")
+    SELECT z."ID", (SELECT COALESCE(MAX(u."受払連番"), 0) + 1 FROM "在庫受払データ" u WHERE u."在庫ID" = z."ID"),
+           '資材調整', a."実棚数量" - a."帳簿数量", 0, a."調整日時", a."ID", #{操作者}, #{操作者}
+    FROM "資材調整データ" a
+    JOIN "在庫情報" z ON z."場所コード" = 'WH-MATERIAL' AND z."品目コード" = a."品目コード"
+    WHERE a."確定要求ID" = CAST(#{要求.値} AS UUID)
+  </insert>
+</mapper>

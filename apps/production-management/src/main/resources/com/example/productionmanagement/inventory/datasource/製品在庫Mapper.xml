@@ -123,7 +123,7 @@
     SELECT "品目コード", CAST(SUM("在庫数量") AS INTEGER) AS "在庫数", CAST(SUM("引当済数") AS INTEGER) AS "引当済数",
            MAX("最終入出庫日") AS "最終入出庫日"
     FROM "在庫残高"
-    WHERE "最終入出庫日" IS NOT NULL
+    WHERE "場所コード" = 'WH-PRODUCT' AND "最終入出庫日" IS NOT NULL
     GROUP BY "品目コード"
     ORDER BY "品目コード"
   </select>
@@ -133,5 +133,6 @@
     SELECT CAST(COUNT(*) FILTER (WHERE "在庫数量" &lt; 0 OR "引当済数" &lt; 0) AS INTEGER) AS "数が負",
            CAST(COUNT(*) FILTER (WHERE "在庫数量" &gt;= 0 AND "未引当数" &lt; 0) AS INTEGER) AS "引当が超過"
     FROM "在庫残高"
+    WHERE "場所コード" = 'WH-PRODUCT'
   </select>
 </mapper>

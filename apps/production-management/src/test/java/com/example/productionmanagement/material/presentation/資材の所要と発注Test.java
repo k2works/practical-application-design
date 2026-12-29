@@ -94,6 +94,85 @@ class 資材の所要と発注Test {
         assertThat(画面("/materials/requirements")).contains(不足の発注());
     }
 
+    @Tag("US-45-AC1")
+    @Test
+    void 入荷を登録すると_発注が進んで在庫が増え_同じ画面からは2度足せない() throws Exception {
+        発注する("25", "2039-06-01", UUID.randomUUID());
+        String 番号 = 発注番号();
+
+        入荷する(番号, "10", 1).andExpect(redirectedUrl("/materials/orders"));
+        入荷する(番号, "10", 1).andExpect(status().isConflict());
+
+        assertThat(画面("/materials/orders")).contains("一部入荷（10 kg）");
+        assertThat(画面("/materials/requirements")).contains("在庫 10 kg、発注残 15 kg");
+
+        入荷する(番号, "15", 2);
+
+        assertThat(在庫()).isEqualByComparingTo("25");
+        assertThat(画面("/materials/orders")).contains("入荷完了");
+        入荷する(番号, "1", 3).andExpect(status().isUnprocessableContent());
+    }
+
+    @Tag("US-45-AC2")
+    @Tag("US-45-AC3")
+    @WithMockUser(username = "admin", roles = "製造課")
+    @Test
+    void 工程の完了で資材が払い出され_訂正すると差の分が直り_マイナスでも登録できる() throws Exception {
+        String ロット = "LT-" + 目印;
+
+        mvc.perform(post("/production-lots/" + ロット + "/results/1").with(csrf())
+                        .param("quantity", "100").param("setup", "30").param("worker", "WK-" + 目印)
+                        .param("request", UUID.randomUUID().toString()))
+                .andExpect(status().is3xxRedirection());
+
+        assertThat(在庫()).isEqualByComparingTo("-25");
+
+        String 実績 = jdbcTemplate.queryForObject(
+                "SELECT \"実績番号\" FROM \"工程実績データ\" WHERE \"作業指示番号\" = ?", String.class, ロット);
+        mvc.perform(post("/production-lots/" + ロット + "/results/1/corrections/" + 実績).with(csrf())
+                        .param("quantity", "96").param("setup", "30").param("worker", "WK-" + 目印)
+                        .param("correction", "数え間違い").param("reason", "材料不足")
+                        .param("request", UUID.randomUUID().toString()))
+                .andExpect(status().is3xxRedirection());
+
+        assertThat(在庫()).isEqualByComparingTo("-24");
+    }
+
+    @Tag("US-45-AC4")
+    @Test
+    void 実在庫を入力すると_差を理由とともに記録して在庫を合わせる() throws Exception {
+        数える("0", "12.5", "").andExpect(status().isUnprocessableContent())
+                .andExpect(content().string(containsString("差があるときは、理由を入力してください")));
+        数える("0", "12.5", "数え直し").andExpect(redirectedUrl("/materials/stocks"));
+        数える("0", "3", "古い画面").andExpect(status().isConflict());
+
+        assertThat(在庫()).isEqualByComparingTo("12.5");
+        assertThat(画面("/materials/stocks")).contains("12.5 kg");
+        assertThat(jdbcTemplate.queryForObject("SELECT \"理由\" FROM \"資材調整データ\" WHERE \"品目コード\" = ?",
+                String.class, 資材)).isEqualTo("数え直し");
+    }
+
+    private String 発注番号() {
+        return jdbcTemplate.queryForObject(
+                "SELECT \"発注番号\" FROM \"資材発注データ\" WHERE \"資材品目コード\" = ?", String.class, 資材);
+    }
+
+    private java.math.BigDecimal 在庫() {
+        return jdbcTemplate.queryForObject(
+                "SELECT COALESCE(SUM(\"在庫数量\"), 0) FROM \"在庫残高\" WHERE \"品目コード\" = ?",
+                java.math.BigDecimal.class, 資材);
+    }
+
+    private ResultActions 入荷する(String 番号, String 数量, int 版) throws Exception {
+        return mvc.perform(post("/materials/orders/" + 番号 + "/receipts").with(csrf()).param("quantity", 数量)
+                .param("version", String.valueOf(版)));
+    }
+
+    private ResultActions 数える(String 帳簿, String 実数, String 理由) throws Exception {
+        return mvc.perform(post("/materials/stocks/" + 資材).with(csrf()).param("book", 帳簿).param("counted", 実数)
+                .param("reason", 理由).param("requestId", UUID.randomUUID().toString()));
+    }
+
     @Test
     void 納期が過去や数量の誤りは断る() throws Exception {
         発注する("0", "", UUID.randomUUID()).andExpect(status().isUnprocessableContent())

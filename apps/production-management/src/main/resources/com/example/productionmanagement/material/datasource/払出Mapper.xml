@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.productionmanagement.material.datasource.払出Mapper">
+
+  <!-- 完了した工程で使う資材。手直しと 0 個の完了は、資材を使わない。 -->
+  <sql id="使う資材">
+    FROM "工程実績データ" r
+    JOIN "作業指示データ" w ON w."作業指示番号" = r."作業指示番号"
+    JOIN "作業指示明細データ" d ON d."作業指示番号" = r."作業指示番号" AND d."工順" = r."工順"
+    JOIN "部品構成表" b ON b."品目コード" = w."品目コード" AND b."工程コード" = d."工程コード"
+  </sql>
+
+  <sql id="対象の実績">
+    r."実績番号" = #{番号} AND NOT r."手直し" AND r."加工数" > 0
+  </sql>
+
+  <insert id="資材の在庫を作る">
+    INSERT INTO "在庫情報" ("場所コード", "品目コード", "在庫開始日", "作成者", "更新者")
+    SELECT 'WH-MATERIAL', b."資材品目コード", CAST(r."発生日時" AS DATE), #{操作者}, #{操作者}
+    <include refid="使う資材"/>
+    WHERE <include refid="対象の実績"/>
+    ON CONFLICT DO NOTHING
+  </insert>
+
+  <!-- 受払連番が重ならないように、在庫の行を同じ順に押さえる。 -->
+  <select id="資材の在庫を押さえる" resultType="int" flushCache="true" useCache="false">
+    SELECT z."ID" FROM "在庫情報" z
+    WHERE z."場所コード" = 'WH-MATERIAL' AND z."品目コード" IN (
+      SELECT b."資材品目コード" <include refid="使う資材"/> WHERE <include refid="対象の実績"/>)
+    ORDER BY z."ID" FOR UPDATE
+  </select>
+
+  <insert id="払い出す">
+    INSERT INTO "在庫受払データ" (
+      "在庫ID", "受払連番", "受払区分", "在庫増減数", "引当増減数", "受払日時", "工程実績ID", "作成者", "更新者")
+    SELECT z."ID", (SELECT COALESCE(MAX(u."受払連番"), 0) + 1 FROM "在庫受払データ" u WHERE u."在庫ID" = z."ID"),
+           '払出', -ROUND(r."加工数" * b."使用量", 4), 0, #{日時}, r."ID", #{操作者}, #{操作者}
+    <include refid="使う資材"/>
+    JOIN "在庫情報" z ON z."場所コード" = 'WH-MATERIAL' AND z."品目コード" = b."資材品目コード"
+    WHERE <include refid="対象の実績"/>
+  </insert>
+
+  <select id="払い出した在庫を押さえる" resultType="int" flushCache="true" useCache="false">
+    SELECT z."ID" FROM "在庫情報" z
+    WHERE z."ID" IN (
+      SELECT u."在庫ID" FROM "在庫受払データ" u JOIN "工程実績データ" r ON r."ID" = u."工程実績ID"
+      WHERE r."実績番号" = #{番号})
+    ORDER BY z."ID" FOR UPDATE
+  </select>
+
+  <!-- 元の実績の払出を打ち消す。打ち消す行も元の実績に結ぶので、元の実績の合計は 0 になる。 -->
+  <insert id="戻す">
+    INSERT INTO "在庫受払データ" (
+      "在庫ID", "受払連番", "受払区分", "在庫増減数", "引当増減数", "受払日時", "工程実績ID", "作成者", "更新者")
+    SELECT s."在庫ID", (SELECT COALESCE(MAX(u."受払連番"), 0) + 1 FROM "在庫受払データ" u WHERE u."在庫ID" = s."在庫ID"),
+           '払出', -s."合計", 0, #{日時}, s."工程実績ID", #{操作者}, #{操作者}
+    FROM (
+      SELECT u."在庫ID", u."工程実績ID", SUM(u."在庫増減数") AS "合計"
+      FROM "在庫受払データ" u JOIN "工程実績データ" r ON r."ID" = u."工程実績ID"
+      WHERE r."実績番号" = #{番号}
+      GROUP BY u."在庫ID", u."工程実績ID") s
+    WHERE s."合計" != 0
+  </insert>
+</mapper>

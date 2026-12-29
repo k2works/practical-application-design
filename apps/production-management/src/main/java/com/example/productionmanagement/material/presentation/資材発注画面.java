@@ -3,6 +3,7 @@ package com.example.productionmanagement.material.presentation;
 import com.example.productionmanagement.material.application.資材の照会;
 import com.example.productionmanagement.material.application.資材の発注;
 import com.example.productionmanagement.material.domain.発注番号;
+import com.example.productionmanagement.material.domain.発注数量;
 import com.example.productionmanagement.material.domain.資材一覧;
 import com.example.productionmanagement.shared.業務ルール違反;
 import com.example.productionmanagement.shared.登録済み;
@@ -50,6 +51,21 @@ public class 資材発注画面 {
         } catch (業務ルール違反 違反) {
             return 断る(入力, 違反, HttpStatus.UNPROCESSABLE_CONTENT);
         }
+    }
+
+    @PostMapping("/{number}/receipts")
+    ModelAndView 入荷する(@PathVariable String number, @RequestParam String quantity, @RequestParam int version,
+            RedirectAttributes 次の画面) {
+        発注の入力 空 = new 発注の入力("", "", "", UUID.randomUUID().toString());
+        try {
+            発注.入荷する(new 発注番号(number), 発注数量.読む(quantity), version);
+        } catch (登録済み 違反) {
+            return 断る(空, 違反, HttpStatus.CONFLICT);
+        } catch (業務ルール違反 違反) {
+            return 断る(空, 違反, HttpStatus.UNPROCESSABLE_CONTENT);
+        }
+        次の画面.addFlashAttribute("message", number + " の入荷を登録しました。");
+        return new ModelAndView("redirect:/materials/orders");
     }
 
     @PostMapping("/{number}/cancel")

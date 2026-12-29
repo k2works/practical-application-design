@@ -160,6 +160,9 @@ class 役割ごとの制限Test {
             Map.entry("POST /materials/orders", "生産管理課 資材課"),
             Map.entry("POST /materials/orders/{number}/cancel", "生産管理課 資材課"),
             Map.entry("GET /materials/orders/{number}/print", "生産管理課 資材課"),
+            Map.entry("GET /materials/stocks", "生産管理課 資材課"),
+            Map.entry("POST /materials/stocks/{code}", "生産管理課 資材課"),
+            Map.entry("POST /materials/orders/{number}/receipts", "生産管理課 資材課"),
             Map.entry("GET /users", "管理者"),
             Map.entry("GET /users/new", "管理者"),
             Map.entry("POST /users", "管理者"),
@@ -236,8 +239,8 @@ class 役割ごとの制限Test {
     @ParameterizedTest
     @CsvSource({
         "営業, 受注登録 発注ファイル取込 受注一覧 製品 顧客",
-        "生産管理課, 受注一覧 受注残・不足数 生産計画 生産指示 製品在庫 出荷指示 納品実績 進捗ボード 指標 製品 工程 設備 導入時の在庫の登録 導入時の受注残の登録 資材 資材構成 資材所要 資材の発注",
-        "資材課, 資材 資材構成 資材所要 資材の発注",
+        "生産管理課, 受注一覧 受注残・不足数 生産計画 生産指示 製品在庫 出荷指示 納品実績 進捗ボード 指標 製品 工程 設備 導入時の在庫の登録 導入時の受注残の登録 資材 資材構成 資材所要 資材の発注 資材の在庫",
+        "資材課, 資材 資材構成 資材所要 資材の発注 資材の在庫",
         "社長, 進捗ボード 指標",
         "製造課, 生産指示",
         "品質管理課, 生産指示 検査",
