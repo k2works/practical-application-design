@@ -48,6 +48,24 @@
     ORDER BY z."ID" FOR UPDATE
   </select>
 
+  <select id="加工数がない" resultType="boolean" flushCache="true" useCache="false">
+    SELECT "加工数" = 0 FROM "工程実績データ" WHERE "実績番号" = #{番号}
+  </select>
+
+  <insert id="比で払い出す">
+    INSERT INTO "在庫受払データ" (
+      "在庫ID", "受払連番", "受払区分", "在庫増減数", "引当増減数", "受払日時", "工程実績ID", "作成者", "更新者")
+    SELECT s."在庫ID", (SELECT COALESCE(MAX(u."受払連番"), 0) + 1 FROM "在庫受払データ" u WHERE u."在庫ID" = s."在庫ID"),
+           '払出', ROUND(s."合計" * n."加工数" / s."元の数", 4), 0, #{日時}, n."ID", #{操作者}, #{操作者}
+    FROM (
+      SELECT u."在庫ID", r."加工数" AS "元の数", SUM(u."在庫増減数") AS "合計"
+      FROM "在庫受払データ" u JOIN "工程実績データ" r ON r."ID" = u."工程実績ID"
+      WHERE r."実績番号" = #{元} AND r."加工数" > 0
+      GROUP BY u."在庫ID", r."加工数") s
+    JOIN "工程実績データ" n ON n."実績番号" = #{番号}
+    WHERE ROUND(s."合計" * n."加工数" / s."元の数", 4) != 0
+  </insert>
+
   <!-- 元の実績の払出を打ち消す。打ち消す行も元の実績に結ぶので、元の実績の合計は 0 になる。 -->
   <insert id="戻す">
     INSERT INTO "在庫受払データ" (

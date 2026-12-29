@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.example.productionmanagement.database.ProductionDatabase;
 import com.example.productionmanagement.database.確定したロットの用意;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -70,6 +71,40 @@ class 資材の所要と発注Test {
         発注する("25", "2039-06-01", UUID.randomUUID()).andExpect(redirectedUrl("/materials/orders"));
 
         assertThat(画面("/materials/requirements")).contains("発注残 25 kg").doesNotContain(不足の発注());
+    }
+
+    @Tag("US-44-AC1")
+    @Test
+    void 過ぎた週に予定したロットの分は_今週の所要にして_発注で足りる() throws Exception {
+        jdbcTemplate.update("UPDATE \"作業指示明細データ\" SET \"予定日\" = ? WHERE \"作業指示番号\" = ?",
+                LocalDate.of(2020, 1, 6), "LT-" + 目印);
+        LocalDate 今週 = LocalDate.now().with(DayOfWeek.MONDAY);
+        assertThat(画面("/materials/requirements")).contains(今週.toString(), 不足の発注()).doesNotContain("2020-01-06");
+
+        発注する("25", "", UUID.randomUUID());
+
+        assertThat(画面("/materials/requirements")).doesNotContain(不足の発注());
+    }
+
+    @Tag("US-44-AC1")
+    @WithMockUser(username = "admin", roles = {"製造課", "資材課"})
+    @Test
+    void 次の工程の所要は_前の工程でできた数で数え_終わった工程は数えない() throws Exception {
+        jdbcTemplate.update("""
+                INSERT INTO "部品構成表" ("品目コード", "工程コード", "資材品目コード", "使用量", "作成者", "更新者")
+                VALUES (?, 'ASM', ?, 1, 'test', 'test')""", 目印, 資材);
+        mvc.perform(post("/production-lots/LT-" + 目印 + "/results/1").with(csrf())
+                        .param("quantity", "95").param("setup", "30").param("worker", "WK-" + 目印)
+                        .param("reason", "材料不足").param("request", UUID.randomUUID().toString()))
+                .andExpect(status().is3xxRedirection());
+        jdbcTemplate.update("UPDATE \"作業指示明細データ\" SET \"残数続行\" = FALSE WHERE \"作業指示番号\" = ?",
+                "LT-" + 目印);
+
+        // プレスは終わったので、残りは組付の 95 個分だけ。払出の 23.75 kg が引かれ、在庫は -23.75 kg。
+        String 画面 = 画面("/materials/requirements");
+        String この資材 = 画面.substring(画面.indexOf("板 " + 目印));
+        assertThat(この資材.substring(0, この資材.indexOf("</section>")))
+                .contains("<td>95</td>", "不足の 118.75 kg を発注する").doesNotContain("<td>100</td>", "<td>105</td>");
     }
 
     @Tag("US-44-AC3")
@@ -136,6 +171,36 @@ class 資材の所要と発注Test {
                 .andExpect(status().is3xxRedirection());
 
         assertThat(在庫()).isEqualByComparingTo("-24");
+    }
+
+    @Tag("US-45-AC3")
+    @WithMockUser(username = "admin", roles = "製造課")
+    @Test
+    void 資材構成を変えた後の訂正も_元の使用量で差の分だけ直る() throws Exception {
+        String ロット = "LT-" + 目印;
+        mvc.perform(post("/production-lots/" + ロット + "/results/1").with(csrf())
+                        .param("quantity", "100").param("setup", "30").param("worker", "WK-" + 目印)
+                        .param("request", UUID.randomUUID().toString()))
+                .andExpect(status().is3xxRedirection());
+        jdbcTemplate.update("UPDATE \"部品構成表\" SET \"使用量\" = 1 WHERE \"資材品目コード\" = ?", 資材);
+        String 実績 = jdbcTemplate.queryForObject(
+                "SELECT \"実績番号\" FROM \"工程実績データ\" WHERE \"作業指示番号\" = ?", String.class, ロット);
+
+        mvc.perform(post("/production-lots/" + ロット + "/results/1/corrections/" + 実績).with(csrf())
+                        .param("quantity", "96").param("setup", "30").param("worker", "WK-" + 目印)
+                        .param("correction", "数え間違い").param("reason", "材料不足")
+                        .param("request", UUID.randomUUID().toString()))
+                .andExpect(status().is3xxRedirection());
+
+        assertThat(在庫()).isEqualByComparingTo("-24");
+    }
+
+    @Test
+    void 画面にない値を送っても_理由を示して断る() throws Exception {
+        数える("abc", "1", "理由").andExpect(status().isUnprocessableContent());
+        mvc.perform(post("/materials/stocks/NONE").with(csrf()).param("book", "0").param("counted", "1")
+                        .param("reason", "理由").param("requestId", UUID.randomUUID().toString()))
+                .andExpect(status().isUnprocessableContent());
     }
 
     @Tag("US-45-AC4")

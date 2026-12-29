@@ -22,7 +22,7 @@ public class 完了の払出 {
     @EventListener
     public void 払い出す(完了が記録された 出来事) {
         LocalDateTime 今 = LocalDateTime.now(clock);
-        出来事.訂正元().ifPresent(元 -> 払出.戻す(元.値(), 今));
-        払出.払い出す(出来事.実績().値(), 今);
+        String 実績 = 出来事.実績().値();
+        出来事.訂正元().ifPresentOrElse(元 -> 払出.払い直す(元.値(), 実績, 今), () -> 払出.払い出す(実績, 今));
     }
 }

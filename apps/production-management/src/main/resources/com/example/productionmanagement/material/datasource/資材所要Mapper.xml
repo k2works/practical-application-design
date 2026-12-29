@@ -2,20 +2,36 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.example.productionmanagement.material.datasource.資材所要Mapper">
 
-  <!-- ロットの工程ごとに、指示数から完了の数を引いた残りに、使用量を掛ける。週は、予定日の週の月曜。 -->
+  <!--
+    ロットの工程ごとに、残りの数に使用量を掛ける。残りは、工程実績の期待数量と同じ考え方で、
+    前の工程が終わっていればその加工数、そうでなければ指示数から、完了の数を引く。完了して続行しない工程は、残らない。
+    週は予定日の週の月曜で、過ぎた週の分は今週に入れる（これから使うので、いま届く発注で足りるようにする）。
+  -->
   <select id="所要" resultType="com.example.productionmanagement.material.datasource.量の行">
-    SELECT b."資材品目コード" AS "資材コード",
-           COALESCE(CAST(date_trunc('week', d."予定日") AS DATE), CAST(#{今週} AS DATE)) AS "日付",
-           SUM((w."作業指示数" - COALESCE(r."完了数", 0)) * b."使用量") AS "量"
-    FROM "作業指示データ" w
-    JOIN "作業指示明細データ" d ON d."作業指示番号" = w."作業指示番号"
-    JOIN "部品構成表" b ON b."品目コード" = w."品目コード" AND b."工程コード" = d."工程コード"
-    LEFT JOIN (
+    WITH "完了" AS (
       SELECT "作業指示番号", "工順", SUM("加工数") AS "完了数"
-      FROM "現行工程実績" WHERE "実績区分" = '完了'
+      FROM "現行工程実績" WHERE "実績区分" = '完了' AND NOT "手直し"
       GROUP BY "作業指示番号", "工順"
-    ) r ON r."作業指示番号" = d."作業指示番号" AND r."工順" = d."工順"
-    WHERE w."ステータス" IN ('指示済', '仕掛') AND w."作業指示数" > COALESCE(r."完了数", 0)
+    ), "残り" AS (
+      SELECT w."品目コード", d."工程コード", d."予定日",
+             CASE
+               WHEN c."完了数" IS NOT NULL AND NOT d."残数続行" THEN 0
+               WHEN p."完了数" IS NOT NULL AND NOT pd."残数続行" THEN p."完了数" - COALESCE(c."完了数", 0)
+               ELSE w."作業指示数" - COALESCE(c."完了数", 0)
+             END AS "数"
+      FROM "作業指示データ" w
+      JOIN "作業指示明細データ" d ON d."作業指示番号" = w."作業指示番号"
+      LEFT JOIN "完了" c ON c."作業指示番号" = d."作業指示番号" AND c."工順" = d."工順"
+      LEFT JOIN "作業指示明細データ" pd ON pd."作業指示番号" = d."作業指示番号" AND pd."工順" = d."工順" - 1
+      LEFT JOIN "完了" p ON p."作業指示番号" = pd."作業指示番号" AND p."工順" = pd."工順"
+      WHERE w."ステータス" IN ('指示済', '仕掛')
+    )
+    SELECT b."資材品目コード" AS "資材コード",
+           GREATEST(CAST(date_trunc('week', r."予定日") AS DATE), CAST(#{今週} AS DATE)) AS "日付",
+           SUM(r."数" * b."使用量") AS "量"
+    FROM "残り" r
+    JOIN "部品構成表" b ON b."品目コード" = r."品目コード" AND b."工程コード" = r."工程コード"
+    WHERE r."数" > 0
     GROUP BY 1, 2
   </select>
 

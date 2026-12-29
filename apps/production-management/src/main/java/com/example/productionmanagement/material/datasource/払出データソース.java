@@ -26,8 +26,17 @@ public class 払出データソース implements 資材の払出 {
     }
 
     @Override
-    public void 戻す(String 元の実績番号, LocalDateTime 日時) {
+    public void 払い直す(String 元の実績番号, String 実績番号, LocalDateTime 日時) {
         mapper.払い出した在庫を押さえる(元の実績番号);
+        新しい分を払い出す(元の実績番号, 実績番号, 日時);
         mapper.戻す(元の実績番号, 日時, 操作者.ログインID());
+    }
+
+    private void 新しい分を払い出す(String 元の実績番号, String 実績番号, LocalDateTime 日時) {
+        if (mapper.加工数がない(元の実績番号)) {
+            払い出す(実績番号, 日時);
+            return;
+        }
+        mapper.比で払い出す(元の実績番号, 実績番号, 日時, 操作者.ログインID());
     }
 }

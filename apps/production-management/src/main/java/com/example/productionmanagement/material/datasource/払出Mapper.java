@@ -17,5 +17,10 @@ public interface 払出Mapper {
 
     List<Integer> 払い出した在庫を押さえる(@Param("番号") String 実績番号);
 
+    boolean 加工数がない(@Param("番号") String 実績番号);
+
+    void 比で払い出す(@Param("元") String 元の実績番号, @Param("番号") String 実績番号, @Param("日時") LocalDateTime 日時,
+            @Param("操作者") String 操作者);
+
     void 戻す(@Param("番号") String 実績番号, @Param("日時") LocalDateTime 日時, @Param("操作者") String 操作者);
 }

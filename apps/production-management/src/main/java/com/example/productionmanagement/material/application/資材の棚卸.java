@@ -16,9 +16,11 @@ import org.springframework.transaction.annotation.Transactional;
 public class 資材の棚卸 {
 
     private final 資材在庫リポジトリ 保管庫;
+    private final 資材の照会 資材の照会;
     private final Clock clock;
 
-    public 資材の棚卸(資材在庫リポジトリ 保管庫, Clock clock) {
+    public 資材の棚卸(資材在庫リポジトリ 保管庫, 資材の照会 資材の照会, Clock clock) {
+        this.資材の照会 = 資材の照会;
         this.保管庫 = 保管庫;
         this.clock = clock;
     }
@@ -31,6 +33,7 @@ public class 資材の棚卸 {
     /** 画面に出した後で在庫が動いていれば、数え直してもらう。差がなければ、何も記録しない。 */
     @Transactional
     public boolean 確定する(資材の数え直し 数え直し, 確定要求ID 要求) {
+        資材の照会.すべての資材().選ぶ(数え直し.資材());
         BigDecimal いま = 保管庫.押さえて数える(数え直し.資材());
         if (いま.compareTo(数え直し.帳簿数()) != 0) {
             throw new 登録済み("数えている間に在庫が動きました。もう一度数えて入力してください");
