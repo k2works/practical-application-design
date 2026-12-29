@@ -4,7 +4,7 @@ title: "IT29 完了報告書"
 description: "IT29（EC 出荷の運用の穴：G9 対応済み、G11 CSV の二重出力、G12 取り消された出荷指示、G13 配送番号の訂正、G14 運用タスク、レビュー「中」の返済、Bolt 113-1〜118-1）の実績と品質。"
 tags: [report, iteration, it29]
 status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-29T07:43:37Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-29T07:48:43Z }
 sources:
   - id: iteration-plan-29
     resource: /development/iteration_plan-29.md
@@ -50,12 +50,12 @@ G10（冷蔵・冷凍の混在）は、現場の確認 H22 の回答が無く、
 | 全ゲート（`clean check postgresTest e2eTest`） | 緑（14 分 59 秒） |
 | 静的解析（Checkstyle・PMD・SpotBugs、main と test） | 指摘 0 |
 | 行カバレッジ（JaCoCo） | 96.6% |
-| Sonar | 本文「Sonar の再スキャン」を参照 |
+| Sonar | バグ 0、脆弱性 0、Code Smell 0、新しいコードのカバレッジ 94.4%、重複 0.06%、ホットスポットは確認済み 100%。Quality Gate は OK |
 | 変更量（`f3645f02fe^..a7d703ef8c`） | 96 ファイル、+3,098 / −82、コミット 13 |
 
 ### Sonar の再スキャン
 
-最初のスキャンで、新しいコードの Code Smell が 8 件（未使用の例外の変数、トランザクションの自己呼び出し、ラムダのメソッド参照、定数の重複）あり、Quality Gate は赤だった。すべて直して（a7d703ef8c）、再スキャンした。結果は、この節に追記する。
+最初のスキャンで、新しいコードの Code Smell が 8 件（未使用の例外の変数、トランザクションの自己呼び出し、ラムダのメソッド参照、定数の重複）あり、Quality Gate は赤だった。すべて直して（a7d703ef8c）、再スキャンし、Quality Gate は OK になった（新しい違反 0）。
 
 ## レビュー結果
 
