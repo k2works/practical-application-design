@@ -13,6 +13,7 @@ import com.example.salesmanagement.ecorder.domain.EC注文番号;
 import com.example.salesmanagement.customer.domain.電話番号;
 import com.example.salesmanagement.ecorder.domain.EC顧客;
 import com.example.salesmanagement.ecorder.domain.保留の注文の番号;
+import com.example.salesmanagement.ecorder.domain.取り消された出荷指示;
 import com.example.salesmanagement.shared.排他の空間;
 import com.example.salesmanagement.shared.操作者の提供;
 import com.example.salesmanagement.shared.金額;
@@ -34,6 +35,13 @@ public class EC注文データソース implements EC注文リポジトリ {
     public EC注文データソース(EC注文Mapper mapper, 操作者の提供 操作者) {
         this.mapper = mapper;
         this.操作者 = 操作者;
+    }
+
+    @Override
+    public List<取り消された出荷指示> 取り消された出荷指示(int 件数) {
+        return mapper.取り消された指示を探す(件数).stream()
+                .map(行 -> new 取り消された出荷指示(new EC注文番号(行.番号()), 行.取り消した日時()))
+                .toList();
     }
 
     @Override

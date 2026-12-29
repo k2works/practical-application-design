@@ -96,6 +96,28 @@ class PostgresEcHandledTest {
     }
 
     @Test
+    void 取り消された出荷指示は_状態の履歴から導け_出荷指示の前のキャンセルは入らない() {
+        EC注文番号 指示後 = new EC注文番号("EC-" + UUID.randomUUID());
+        EC注文番号 指示前 = new EC注文番号("EC-" + UUID.randomUUID());
+        EC注文の内容 内容 = EC注文の内容.作る(LocalDateTime.of(2030, 4, 1, 10, 0), "東京都千代田区1-1",
+                EC顧客.作る("山田 太郎", "taro@example.com", "09012345678", true),
+                List.of(EC注文明細.作る("SKU-" + UUID.randomUUID(), 1, 500)));
+        取引で実行(() -> {
+            注文.取り込む(new EC注文(指示後, 内容, EC注文の状態.取込済));
+            注文.状態を記録する(指示後, EC注文の状態.引当済);
+            注文.状態を記録する(指示後, EC注文の状態.出荷指示済);
+            注文.状態を記録する(指示後, EC注文の状態.キャンセル);
+            注文.取り込む(new EC注文(指示前, 内容, EC注文の状態.取込済));
+            注文.状態を記録する(指示前, EC注文の状態.引当済);
+            注文.状態を記録する(指示前, EC注文の状態.キャンセル);
+        });
+
+        var 取消 = 取引で(() -> 注文.取り消された出荷指示(20));
+
+        assertThat(取消).extracting(c -> c.注文()).contains(指示後).doesNotContain(指示前);
+    }
+
+    @Test
     void 同じ注文を同時に対応済みにしても_対応の記録は1行だけで_一覧から外れる() throws InterruptedException {
         for (int i = 0; i < 5; i++) {
             EC注文番号 番号 = 人が対応する注文();

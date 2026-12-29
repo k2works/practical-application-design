@@ -198,6 +198,41 @@ class EC出荷画面Test {
     }
 
     @Test
+    void 出荷指示のあとで取り消された注文は_梱包を止める注文として出る() throws Exception {
+        在庫は足りる();
+        EC注文番号 指示後 = 結んだ注文();
+        引当.引き当てる(指示後);
+        引当.出荷を指示する(指示後);
+        キャンセル.取り消す(指示後);
+        EC注文番号 指示前 = 結んだ注文();
+        引当.引き当てる(指示前);
+        キャンセル.取り消す(指示前);
+
+        String 本文 = mockMvc.perform(get("/ec-shipments")).andReturn().getResponse().getContentAsString();
+
+        assertThat(本文).contains("取り消された出荷指示").contains("梱包");
+        assertThat(取り消された指示の表(本文)).contains(指示後.値()).doesNotContain(指示前.値());
+    }
+
+    /** 「取り消された出荷指示」の表だけ（共有の DB には、ほかのテストの注文も出るので、表の中だけを見る）。 */
+    private static String 取り消された指示の表(String 本文) {
+        int 始め = 本文.indexOf("id=\"cancelled\"");
+        return 始め < 0 ? "" : 本文.substring(始め, 本文.indexOf("</table>", 始め));
+    }
+
+    @Test
+    void 取り消された出荷指示が無い注文は_欄に出ない() throws Exception {
+        在庫は足りる();
+        EC注文番号 番号 = 結んだ注文();
+        引当.引き当てる(番号);
+        引当.出荷を指示する(番号);
+
+        String 本文 = mockMvc.perform(get("/ec-shipments")).andReturn().getResponse().getContentAsString();
+
+        assertThat(取り消された指示の表(本文)).doesNotContain(番号.値());
+    }
+
+    @Test
     void 人が対応する注文でない番号を対応済みにすると_誤りを出す() throws Exception {
         mockMvc.perform(post("/ec-shipments/EC-NONE/handled").with(csrf()))
                 .andExpect(status().is3xxRedirection())

@@ -27,6 +27,9 @@ public interface EC注文Mapper {
 
     List<EC要約の行> 要約を探す();
 
+    /** 出荷指示済のあとにキャンセルになった注文を、新しい順に、件数まで。 */
+    List<取り消された指示の行> 取り消された指示を探す(@Param("件数") int 件数);
+
     List<String> 未対応の商品コード();
 
     List<EC注文の行> 注文を探す(@Param("番号") String 番号);

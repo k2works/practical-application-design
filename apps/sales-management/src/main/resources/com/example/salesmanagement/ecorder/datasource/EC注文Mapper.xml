@@ -91,6 +91,25 @@
     ORDER BY CASE WHEN x.状態 = '保留' THEN 0 ELSE 1 END, x.id DESC
   </select>
 
+  <resultMap id="取り消された指示の対応" type="com.example.salesmanagement.ecorder.datasource.取り消された指示の行">
+    <constructor>
+      <arg column="番号" javaType="java.lang.String"/>
+      <arg column="取消日時" javaType="java.time.LocalDateTime"/>
+    </constructor>
+  </resultMap>
+
+  <!-- 状態の履歴から導く（表は足さない）。キャンセルの行より前に、出荷指示済の行がある注文 -->
+  <select id="取り消された指示を探す" resultMap="取り消された指示の対応">
+    SELECT o."EC注文番号" AS 番号, c."作成日時" AS 取消日時
+    FROM "EC注文状態履歴データ" c
+    JOIN "EC注文データ" o ON o."ID" = c."EC注文ID"
+    WHERE c."状態" = 'キャンセル'
+      AND EXISTS (SELECT 1 FROM "EC注文状態履歴データ" i
+                  WHERE i."EC注文ID" = c."EC注文ID" AND i."状態" = '出荷指示済' AND i."ID" &lt; c."ID")
+    ORDER BY c."ID" DESC
+    LIMIT #{件数}
+  </select>
+
   <!-- 対応の行は消さないので、1 行でもあれば対応づいている -->
   <select id="未対応の商品コード" resultType="string">
     SELECT DISTINCT d."EC商品コード"
