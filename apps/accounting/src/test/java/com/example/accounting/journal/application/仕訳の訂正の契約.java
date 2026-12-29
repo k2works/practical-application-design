@@ -139,12 +139,21 @@ interface 仕訳の訂正の契約 {
     @Test
     default void 記帳できない日付では_何も残さない() {
         仕訳ID 元 = 確定した仕訳を作る(税込の売上("2027-05-10", 1_000));
-        jdbcTemplate().update("UPDATE \"会計期間マスタ\" SET \"会計期間状態\" = '締め済' WHERE \"決算期\" = 2027 AND \"月度\" = 1");
+        jdbcTemplate().update("UPDATE \"会計期間マスタ\" SET \"会計期間状態\" = '締め済' WHERE \"決算期\" = 2027 AND \"月度\" = 3");
 
-        断る(元, "2027-04-01", "締め済");
+        断る(元, "2027-06-01", "締め済");
 
         assertThat(訂正の件数()).isZero();
         assertThat(jdbcTemplate().queryForObject("SELECT COUNT(*) FROM \"仕訳\"", Integer.class)).isOne();
+    }
+
+    @Test
+    default void 元の仕訳より前の日付では訂正できない() {
+        仕訳ID 元 = 確定した仕訳を作る(税込の売上("2027-05-10", 1_000));
+
+        断る(元, "2027-05-09", "より前にできません");
+
+        assertThat(訂正の件数()).isZero();
     }
 
     @Test
