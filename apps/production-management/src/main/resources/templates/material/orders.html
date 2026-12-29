@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>資材の発注 - C 社 生産管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <header>
+    <a th:href="@{/}">ホーム</a>
+    <form th:action="@{/logout}" method="post">
+      <button type="submit">ログアウト</button>
+    </form>
+  </header>
+  <main>
+    <h1>資材の発注</h1>
+    <p th:if="${message}" role="status" th:text="${message}"></p>
+    <p th:if="${error}" role="alert" th:text="${error}"></p>
+    <h2>発注する</h2>
+    <form class="narrow" th:action="@{/materials/orders}" method="post">
+      <input type="hidden" name="requestId" th:value="${input.requestId}">
+      <label for="material">資材</label>
+      <select id="material" name="material" required>
+        <option value="">選んでください</option>
+        <option th:each="item : ${materials}" th:value="${item.code}" th:selected="${item.code == input.material}"
+            th:text="|${item.code} ${item.name}（${item.unit}、調達 ${item.leadDays} 日）|"></option>
+      </select>
+      <label for="quantity">発注数量</label>
+      <input id="quantity" name="quantity" th:value="${input.quantity}" inputmode="decimal" required>
+      <label for="due">納期（空なら、今日に調達日数を足した日）</label>
+      <input id="due" name="due" type="date" th:value="${input.due}">
+      <button type="submit">発注</button>
+    </form>
+    <h2>発注の一覧</h2>
+    <p th:if="${#lists.isEmpty(orders)}">発注は、まだありません。</p>
+    <table th:unless="${#lists.isEmpty(orders)}">
+      <thead>
+        <tr>
+          <th scope="col">発注番号</th>
+          <th scope="col">資材</th>
+          <th scope="col">数量</th>
+          <th scope="col">仕入先</th>
+          <th scope="col">納期</th>
+          <th scope="col">状態</th>
+          <th scope="col">操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="order : ${orders}">
+          <td th:text="${order.number}"></td>
+          <td th:text="|${order.material.code} ${order.material.name}|"></td>
+          <td th:text="|${order.quantity} ${order.material.unit}|"></td>
+          <td th:text="${order.supplier}"></td>
+          <td th:text="${order.due}"></td>
+          <td th:text="${order.status}"></td>
+          <td>
+            <a th:href="@{/materials/orders/{n}/print(n=${order.number})}"
+                th:attr="aria-label=|${order.number}の発注書|">発注書</a>
+            <form th:if="${order.cancelable}" th:action="@{/materials/orders/{n}/cancel(n=${order.number})}"
+                method="post">
+              <input type="hidden" name="version" th:value="${order.version}">
+              <button type="submit" th:attr="aria-label=|${order.number}を取り消す|">取り消す</button>
+            </form>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </main>
+</body>
+</html>

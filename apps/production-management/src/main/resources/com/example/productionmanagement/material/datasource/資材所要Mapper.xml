@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.productionmanagement.material.datasource.資材所要Mapper">
+
+  <!-- ロットの工程ごとに、指示数から完了の数を引いた残りに、使用量を掛ける。週は、予定日の週の月曜。 -->
+  <select id="所要" resultType="com.example.productionmanagement.material.datasource.量の行">
+    SELECT b."資材品目コード" AS "資材コード",
+           COALESCE(CAST(date_trunc('week', d."予定日") AS DATE), CAST(#{今週} AS DATE)) AS "日付",
+           SUM((w."作業指示数" - COALESCE(r."完了数", 0)) * b."使用量") AS "量"
+    FROM "作業指示データ" w
+    JOIN "作業指示明細データ" d ON d."作業指示番号" = w."作業指示番号"
+    JOIN "部品構成表" b ON b."品目コード" = w."品目コード" AND b."工程コード" = d."工程コード"
+    LEFT JOIN (
+      SELECT "作業指示番号", "工順", SUM("加工数") AS "完了数"
+      FROM "現行工程実績" WHERE "実績区分" = '完了'
+      GROUP BY "作業指示番号", "工順"
+    ) r ON r."作業指示番号" = d."作業指示番号" AND r."工順" = d."工順"
+    WHERE w."ステータス" IN ('指示済', '仕掛') AND w."作業指示数" > COALESCE(r."完了数", 0)
+    GROUP BY 1, 2
+  </select>
+
+  <select id="在庫" resultType="com.example.productionmanagement.material.datasource.量の行">
+    SELECT z."品目コード" AS "資材コード", CAST(NULL AS DATE) AS "日付", SUM(z."在庫数量") AS "量"
+    FROM "在庫残高" z JOIN "資材マスタ" m ON m."品目コード" = z."品目コード"
+    GROUP BY z."品目コード"
+  </select>
+
+  <select id="発注残" resultType="com.example.productionmanagement.material.datasource.量の行">
+    SELECT "資材品目コード" AS "資材コード", "納期" AS "日付", "発注数量" AS "量"
+    FROM "資材発注データ" WHERE "ステータス" = '発注済'
+  </select>
+</mapper>

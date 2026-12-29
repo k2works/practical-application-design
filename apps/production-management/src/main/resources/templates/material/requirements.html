@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>資材所要 - C 社 生産管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <header>
+    <a th:href="@{/}">ホーム</a>
+    <form th:action="@{/logout}" method="post">
+      <button type="submit">ログアウト</button>
+    </form>
+  </header>
+  <main>
+    <h1>資材所要</h1>
+    <p th:if="${message}" role="status" th:text="${message}"></p>
+    <p th:if="${error}" role="alert" th:text="${error}"></p>
+    <p>指示済と仕掛のロットの、まだ終わっていない数から計算しています。不足は、在庫と、その週までに入る発注を引いた残りです。</p>
+    <p th:if="${#lists.isEmpty(materials)}">いま要る資材はありません。資材構成を登録した製品のロットがあると、ここに出ます。</p>
+    <section th:each="item : ${materials}">
+      <h2 th:text="|${item.material.code} ${item.material.name}|"></h2>
+      <p th:text="|在庫 ${item.stock} ${item.material.unit}、発注残 ${item.ordered} ${item.material.unit}|"></p>
+      <table th:aria-label="|${item.material.name}の週ごとの所要|">
+        <thead>
+          <tr>
+            <th scope="col">週（月曜）</th>
+            <th scope="col">所要</th>
+            <th scope="col">入る予定</th>
+            <th scope="col">不足</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="week : ${item.weeks}">
+            <td th:text="${week.week}"></td>
+            <td th:text="${week.required}"></td>
+            <td th:text="${week.arriving}"></td>
+            <td th:text="${week.shortage}"></td>
+          </tr>
+        </tbody>
+      </table>
+      <p th:if="${item.shortage != ''}">
+        <a th:href="@{/materials/orders(material=${item.material.code},quantity=${item.shortage})}"
+            th:text="|不足の ${item.shortage} ${item.material.unit} を発注する|"></a>
+      </p>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>発注書 - C 社 生産管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+  <script th:src="@{/js/print.js}" defer></script>
+</head>
+<body class="sheets">
+  <main>
+    <nav class="screen-only" aria-label="印刷">
+      <button type="button" id="print">印刷する</button>
+      <a th:href="@{/materials/orders}">資材の発注へ戻る</a>
+    </nav>
+    <div class="sheet">
+      <h1>発注書</h1>
+      <p th:if="${order.status == '取消'}" role="alert">この発注は取り消されています。</p>
+      <p th:text="|${order.supplier} 御中|"></p>
+      <dl>
+        <dt>発注番号</dt>
+        <dd th:text="${order.number}"></dd>
+        <dt>発注日</dt>
+        <dd th:text="${order.orderedOn}"></dd>
+        <dt>納期</dt>
+        <dd th:text="${order.due}"></dd>
+      </dl>
+      <table aria-label="発注する資材">
+        <thead>
+          <tr>
+            <th scope="col">資材コード</th>
+            <th scope="col">資材名</th>
+            <th scope="col">数量</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td th:text="${order.material.code}"></td>
+            <td th:text="${order.material.name}"></td>
+            <td th:text="|${order.quantity} ${order.material.unit}|"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</body>
+</html>

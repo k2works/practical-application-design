@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.productionmanagement.material.datasource.資材発注Mapper">
+
+  <insert id="登録する">
+    INSERT INTO "資材発注データ" (
+      "発注番号", "資材品目コード", "仕入先名", "発注数量", "発注日", "納期", "確定要求ID", "作成者", "更新者")
+    VALUES (#{番号.値}, #{内容.資材.値}, #{内容.仕入先名}, #{内容.数量.値}, #{内容.期日.発注日}, #{内容.期日.納期},
+            CAST(#{要求.値} AS UUID), #{操作者}, #{操作者})
+    ON CONFLICT ("確定要求ID") DO NOTHING
+  </insert>
+
+  <select id="すべての発注" resultType="com.example.productionmanagement.material.datasource.発注の行">
+    SELECT "発注番号", "資材品目コード" AS "資材コード", "仕入先名", "発注数量", "発注日", "納期",
+           CAST("ステータス" AS VARCHAR) AS "状態", "バージョン" AS "版"
+    FROM "資材発注データ"
+    ORDER BY "ID" DESC
+  </select>
+
+  <update id="取り消す">
+    UPDATE "資材発注データ"
+    SET "ステータス" = '取消', "バージョン" = "バージョン" + 1,
+        "更新日時" = CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo', "更新者" = #{操作者}
+    WHERE "発注番号" = #{番号.値} AND "バージョン" = #{版} AND "ステータス" = '発注済'
+  </update>
+</mapper>
