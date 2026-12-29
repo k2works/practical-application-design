@@ -3,6 +3,7 @@ package com.example.salesmanagement.ecorder.application;
 import com.example.salesmanagement.customer.domain.電話番号;
 import com.example.salesmanagement.ecorder.domain.EC注文;
 import com.example.salesmanagement.ecorder.domain.EC注文の状態;
+import com.example.salesmanagement.ecorder.domain.EC注文の要約;
 import com.example.salesmanagement.ecorder.domain.EC注文リポジトリ;
 import com.example.salesmanagement.ecorder.domain.EC注文番号;
 import com.example.salesmanagement.ecorder.domain.配送依頼出力リポジトリ;
@@ -41,12 +42,16 @@ public class 配送依頼の出力 {
     /** まだ出力していない出荷指示済の注文だけを出す。 */
     @Transactional
     public 配送依頼の一覧 出力する() {
-        return 出力する(false);
+        return 出して記録する(false);
     }
 
     /** 再出力（すでに出した注文も入れる）を明示したときは、出荷指示済のすべてを出す。 */
     @Transactional
     public 配送依頼の一覧 出力する(boolean 再出力) {
+        return 出して記録する(再出力);
+    }
+
+    private 配送依頼の一覧 出して記録する(boolean 再出力) {
         // 同時に出しても、同じ注文を二重に出さないよう、出力を直列にしてから、出力済みを読む
         注文一覧.配送依頼の出力を押さえる();
         List<EC注文番号> 対象 = 出荷指示済の番号();
@@ -73,7 +78,7 @@ public class 配送依頼の出力 {
     }
 
     private List<EC注文番号> 出荷指示済の番号() {
-        return 注文一覧.要約の一覧().絞る(EC注文の状態.出荷指示済).要約().map(要約 -> 要約.番号()).toList();
+        return 注文一覧.要約の一覧().絞る(EC注文の状態.出荷指示済).要約().map(EC注文の要約::番号).toList();
     }
 
     private 配送依頼の行 行にする(EC注文 注文, 梱包の注文 一件) {

@@ -214,7 +214,7 @@ class PostgresEcOrderLockTest {
     private static void 待つ(CountDownLatch 放す) {
         try {
             放す.await(20, TimeUnit.SECONDS);
-        } catch (InterruptedException 中断) {
+        } catch (InterruptedException _) {
             Thread.currentThread().interrupt();
         }
     }

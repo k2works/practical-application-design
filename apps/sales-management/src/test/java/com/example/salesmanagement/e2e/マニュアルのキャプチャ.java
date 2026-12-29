@@ -53,6 +53,7 @@ import com.example.salesmanagement.productplan.domain.試作の写真;
 import com.example.salesmanagement.shared.金額;
 import com.example.salesmanagement.testsupport.販売の仕込み;
 import com.microsoft.playwright.Browser;
+import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
 import com.microsoft.playwright.options.AriaRole;
@@ -150,6 +151,12 @@ class マニュアルのキャプチャ {
 
     @Autowired
     private com.example.salesmanagement.ecorder.domain.出荷後キャンセルリポジトリ 出荷後キャンセル一覧;
+
+    @Autowired
+    private com.example.salesmanagement.ecorder.domain.配送依頼出力リポジトリ 配送依頼の出力一覧;
+
+    @Autowired
+    private com.example.salesmanagement.ecorder.domain.EC出荷リポジトリ EC出荷一覧;
 
     @Autowired
     private Clock 時計;
@@ -541,9 +548,10 @@ class マニュアルのキャプチャ {
     void EC出荷の画面を撮る() throws Exception {
         統合の見本を仕込む();
         出荷後キャンセルの見本を仕込む();
+        配送の見本を仕込む();
         撮る("senmu", page -> {
             撮影(page, "/ec-shipments", "21-ec-shipments.png");
-            撮影(page, "/ec-deliveries", "22-ec-deliveries.png");
+            配送の画面を撮る(page);
         });
         撮れている("21-ec-shipments.png", "22-ec-deliveries.png");
     }
@@ -564,6 +572,56 @@ class マニュアルのキャプチャ {
         } finally {
             SecurityContextHolder.clearContext();
         }
+    }
+
+    /**
+     * S-26 に写す注文：出荷指示済で未出力・出力済の各 1 件、出荷済（配送番号つき）1 件と、S-25 に写す、出荷指示のあとに取り消された 1 件。
+     * 氏名・連絡先はダミー。
+     */
+    private void 配送の見本を仕込む() {
+        SecurityContextHolder.getContext().setAuthentication(
+                UsernamePasswordAuthenticationToken.authenticated("senmu", "n/a", List.of()));
+        try {
+            var 未出力 = 見本の注文("EC-MANUAL-6");
+            if (EC注文一覧.探す(未出力).isPresent()) {
+                return;
+            }
+            見本を取り込む(未出力, "見本 三郎", "09000006666", com.example.salesmanagement.ecorder.domain.EC注文の状態.出荷指示済);
+            var 出力済 = 見本の注文("EC-MANUAL-7");
+            見本を取り込む(出力済, "見本 四郎", "09000005555", com.example.salesmanagement.ecorder.domain.EC注文の状態.出荷指示済);
+            配送依頼の出力一覧.記録する(List.of(出力済));
+            var 出荷済 = 見本の注文("EC-MANUAL-8");
+            見本を取り込む(出荷済, "見本 五郎", "09000004444", com.example.salesmanagement.ecorder.domain.EC注文の状態.出荷済);
+            EC出荷一覧.記録する(new com.example.salesmanagement.ecorder.domain.EC出荷(出荷済,
+                    com.example.salesmanagement.ecorder.domain.配送方法.常温便,
+                    new com.example.salesmanagement.ecorder.domain.配送番号("TRK-見本-0001"),
+                    LocalDateTime.parse("2030-04-01T15:00:00")));
+            var 取消 = 見本の注文("EC-MANUAL-9");
+            見本を取り込む(取消, "見本 六郎", "09000003333", com.example.salesmanagement.ecorder.domain.EC注文の状態.出荷指示済);
+            EC注文一覧.状態を記録する(取消, com.example.salesmanagement.ecorder.domain.EC注文の状態.キャンセル);
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+    }
+
+    private void 見本を取り込む(com.example.salesmanagement.ecorder.domain.EC注文番号 番号, String 氏名, String 電話,
+            com.example.salesmanagement.ecorder.domain.EC注文の状態 状態) {
+        EC注文一覧.取り込む(new com.example.salesmanagement.ecorder.domain.EC注文(番号,
+                EC注文の見本("SKU-見本-統合", 氏名, 電話), 状態));
+    }
+
+    private com.example.salesmanagement.ecorder.domain.EC注文番号 見本の注文(String 番号) {
+        return new com.example.salesmanagement.ecorder.domain.EC注文番号(番号);
+    }
+
+    /** 未出力の行に配送番号を入れて「確認する」を押し、確認の欄まで写す（出荷はまだ記録しない）。 */
+    private void 配送の画面を撮る(Page page) {
+        Objects.requireNonNull(page.navigate("http://localhost:" + port + "/ec-deliveries"));
+        page.getByLabel("EC-MANUAL-6の配送番号").fill("TRK-見本-0002");
+        page.locator("#deliveries tr", new Page.LocatorOptions().setHasText("EC-MANUAL-6"))
+                .getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("確認する")).click();
+        page.locator("#confirm-number").waitFor();
+        撮る(page, "22-ec-deliveries.png");
     }
 
     /** 同じ DB を使う複数のキャプチャが、見本を二重に登録しないための印。 */

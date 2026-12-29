@@ -30,11 +30,11 @@ public class EC注文の一括引当 {
     private 引当の行結果 一件(EC注文番号 番号) {
         try {
             return new 引当の行結果(番号, 引当.引き当てる(番号).name());
-        } catch (在庫不足 不足) {
+        } catch (在庫不足 _) {
             return 引当待ちにする(番号);
         } catch (業務ルール違反 断り) {
             return new 引当の行結果(番号, "対象外：" + 断り.getMessage());
-        } catch (ConcurrencyFailureException 衝突) {
+        } catch (ConcurrencyFailureException _) {
             return 重なった(番号);
         }
     }
@@ -43,7 +43,7 @@ public class EC注文の一括引当 {
     private 引当の行結果 引当待ちにする(EC注文番号 番号) {
         try {
             return new 引当の行結果(番号, 引当.引当待ちにする(番号).name());
-        } catch (ConcurrencyFailureException 衝突) {
+        } catch (ConcurrencyFailureException _) {
             return 重なった(番号);
         }
     }

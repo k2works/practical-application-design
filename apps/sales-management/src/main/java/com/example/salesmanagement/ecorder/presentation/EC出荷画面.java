@@ -25,6 +25,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequestMapping("/ec-shipments")
 public class EC出荷画面 {
 
+    private static final String 誤り = "error";
     private static final String 戻り先 = "redirect:/ec-shipments";
 
     private final EC出荷の照会 照会;
@@ -61,7 +62,7 @@ public class EC出荷画面 {
 
     private void 選んだ注文を引き当てる(List<String> 選んだ番号, RedirectAttributes 次の表示) {
         if (選んだ番号 == null || 選んだ番号.isEmpty()) {
-            次の表示.addFlashAttribute("error", "引き当てる注文を選んでください");
+            次の表示.addFlashAttribute(誤り, "引き当てる注文を選んでください");
             return;
         }
         List<EC注文番号> 番号 = 選んだ番号.stream().map(EC注文番号::new).toList();
@@ -75,7 +76,7 @@ public class EC出荷画面 {
             引当.出荷を指示する(new EC注文番号(番号));
             次の表示.addFlashAttribute("message", "出荷を指示しました（" + 番号 + "）");
         } catch (業務ルール違反 違反) {
-            次の表示.addFlashAttribute("error", 違反.getMessage());
+            次の表示.addFlashAttribute(誤り, 違反.getMessage());
         }
         return 戻り先;
     }
@@ -86,7 +87,7 @@ public class EC出荷画面 {
             対応.対応済みにする(new EC注文番号(番号));
             次の表示.addFlashAttribute("message", "対応済みにしました（" + 番号 + "）");
         } catch (業務ルール違反 違反) {
-            次の表示.addFlashAttribute("error", 違反.getMessage());
+            次の表示.addFlashAttribute(誤り, 違反.getMessage());
         }
         return 戻り先;
     }

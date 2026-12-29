@@ -27,6 +27,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequestMapping("/ec-deliveries")
 public class EC配送画面 {
 
+    private static final String 誤り = "error";
     private static final String 戻り先 = "redirect:/ec-deliveries";
 
     private final 梱包の照会 梱包;
@@ -62,7 +63,7 @@ public class EC配送画面 {
             new EC注文番号(番号);
             次の表示.addFlashAttribute("confirm", new 配送番号の確認(番号, 入力.値()));
         } catch (業務ルール違反 違反) {
-            次の表示.addFlashAttribute("error", 違反.getMessage());
+            次の表示.addFlashAttribute(誤り, 違反.getMessage());
         }
         return 戻り先;
     }
@@ -75,7 +76,7 @@ public class EC配送画面 {
             訂正.訂正する(new EC注文番号(番号), new 配送番号(配送番号の入力));
             次の表示.addFlashAttribute("message", "配送番号を訂正しました（" + 番号 + "）");
         } catch (業務ルール違反 違反) {
-            次の表示.addFlashAttribute("error", 違反.getMessage());
+            次の表示.addFlashAttribute(誤り, 違反.getMessage());
         }
         return 戻り先;
     }
@@ -97,7 +98,7 @@ public class EC配送画面 {
             記録.出荷する(new EC注文番号(番号), new 配送番号(配送番号の入力));
             次の表示.addFlashAttribute("message", "出荷を記録しました（" + 番号 + "）");
         } catch (業務ルール違反 違反) {
-            次の表示.addFlashAttribute("error", 違反.getMessage());
+            次の表示.addFlashAttribute(誤り, 違反.getMessage());
         }
         return 戻り先;
     }
