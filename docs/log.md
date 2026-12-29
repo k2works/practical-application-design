@@ -1,6 +1,8 @@
 # Docs Update Log
 
 ## 2026-12-29
+
+- **Update**: IT5（資材）の実装に合わせて、操作マニュアルに資材の章（`manual/09-資材.md`）を足し、用語集、ドメインモデル、データモデル、UI 設計を更新した。
 * **Creation**: Phase 2 を始め、[IT5 Bolt 計画](/development/iteration_plan-5.md) を作成した。[リリース計画](/development/release_plan.md) に Phase 2 を足し、[ユーザーストーリー](/requirements/user_story.md) の US-43〜45 の受入条件を詳細化した（claude-code/2.1.352）
 * **Creation**: [IT4 完了報告書](/development/iteration_report-4.md) と [ふりかえり - IT4](/development/retrospective-4.md) を作成し、[リリース計画](/development/release_plan.md) の実績を反映した（claude-code/2.1.352）
 * **Update**: [開発成果物のレビュー](/review/development_review_20261227.md) の業務の判断が要る指摘を推奨案で直し、[データモデル設計](/design/data-model.md) と [ユーザーマニュアル](/manual/index.md) を合わせた（claude-code/2.1.352）

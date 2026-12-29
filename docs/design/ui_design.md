@@ -4,7 +4,7 @@ title: "UI 設計 - C 社 生産管理システム"
 description: "C 社 生産管理システム Phase 1 の画面一覧（S-01〜S-16）、帳票、画面遷移、画面イメージ、インタラクション設計。現場の工程実績入力と生産指示を中心に、数項目・大きなボタンで入力を終える画面にし、画面項目をドメインモデルの構成と用語に合わせる。"
 tags: [design, ui, object-oriented]
 status: draft
-generated: { by: claude-code/2.1.352, at: 2026-12-27T06:40:33Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-29T07:44:01Z }
 sources:
   - id: requirements
     resource: /requirements/requirements_definition.md
@@ -895,6 +895,16 @@ stop
 - [ ] リリースノート・利用者ガイド・ドメインオブジェクトの用語の整合（マニュアル作成時に確認）
 
 ## 11. Phase 2・3 の画面の拡張
+
+IT5 で実装した資材の画面は次のとおりです。役割は生産管理課と資材課です。
+
+| 画面 | URL |
+| :--- | :--- |
+| 資材、資材構成 | `/materials`、`/materials/structures` |
+| 資材所要 | `/materials/requirements` |
+| 資材の発注（入荷の登録を含む）、発注書 | `/materials/orders`、`/materials/orders/{number}/print` |
+| 資材の在庫と棚卸 | `/materials/stocks` |
+
 
 画面の構成は変えず、画面を足して受けます。メニューは、業務のまとまり（5.1）に足します。画面 ID は、Phase 2 以降の画面に S-17 以降を付けます（Phase 1 の ID は変えない）。
 
