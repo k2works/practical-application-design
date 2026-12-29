@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.salesmanagement.ecorder.datasource.配送依頼出力Mapper">
+
+  <select id="出力済み" resultType="string">
+    SELECT DISTINCT o."EC注文番号"
+    FROM "EC配送依頼出力データ" d
+    JOIN "EC注文データ" o ON o."ID" = d."EC注文ID"
+    WHERE o."EC注文番号" IN
+    <foreach collection="番号" item="n" open="(" separator="," close=")">#{n}</foreach>
+  </select>
+
+  <insert id="追記する">
+    INSERT INTO "EC配送依頼出力データ" ("EC注文ID", "出力日時", "作成者", "更新者")
+    SELECT o."ID", #{日時}, #{操作者}, #{操作者}
+    FROM "EC注文データ" o
+    WHERE o."EC注文番号" = #{番号}
+  </insert>
+</mapper>

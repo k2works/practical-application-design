@@ -20,12 +20,15 @@
     <p>配送依頼のデータの列と形は、配送業者が決まるまでの仮のものです。届け先の個人情報を含むので、取り扱いに気をつけてください。</p>
     <p th:if="${packing.空か()}">出荷指示済の注文はありません</p>
     <th:block th:unless="${packing.空か()}">
-      <p><a id="download" th:href="@{/ec-deliveries/requests.csv}">配送依頼のデータ（CSV）をダウンロード</a></p>
+      <p><a id="download" th:href="@{/ec-deliveries/requests.csv}">配送依頼のデータ（CSV）をダウンロード</a>（まだ出していない注文だけ）</p>
+      <p th:unless="${exported.isEmpty()}">配送業者への二重の依頼を防ぐため、「出力済」の注文は、ダウンロードには入りません。
+        出し直す必要があるときだけ、<a id="download-all" th:href="@{/ec-deliveries/requests.csv(all=true)}">すべての配送依頼（再出力）</a>を使ってください。</p>
       <table id="deliveries">
-        <thead><tr><th>EC 注文番号</th><th>配送方法</th><th>品目</th><th>配送番号</th></tr></thead>
+        <thead><tr><th>EC 注文番号</th><th>配送依頼</th><th>配送方法</th><th>品目</th><th>配送番号</th></tr></thead>
         <tbody>
           <tr th:each="o : ${packing.並び()}">
             <td th:text="${o.番号().値()}"></td>
+            <td th:text="${exported.contains(o.番号().値())} ? '出力済' : '未出力'"></td>
             <td th:text="${o.配送方法の名前()}"></td>
             <td th:text="${o.品目()}"></td>
             <td>

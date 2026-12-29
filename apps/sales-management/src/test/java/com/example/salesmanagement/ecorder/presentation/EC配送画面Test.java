@@ -111,6 +111,46 @@ class EC配送画面Test {
                 .contains(番号.値()).contains("配送 太郎").contains("東京都千代田区1-1");
     }
 
+    private String CSVを出す(String 経路) throws Exception {
+        return mockMvc.perform(get(経路)).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+    }
+
+    @Test
+    void 一度出した注文は_次のCSVには入らない() throws Exception {
+        EC注文番号 番号 = 出荷指示済の注文();
+
+        assertThat(CSVを出す("/ec-deliveries/requests.csv")).contains(番号.値());
+        assertThat(CSVを出す("/ec-deliveries/requests.csv")).doesNotContain(番号.値());
+    }
+
+    @Test
+    void 再出力を明示すると_出した注文もCSVに入る() throws Exception {
+        EC注文番号 番号 = 出荷指示済の注文();
+        CSVを出す("/ec-deliveries/requests.csv");
+
+        assertThat(CSVを出す("/ec-deliveries/requests.csv?all=true")).contains(番号.値());
+    }
+
+    @Test
+    void 出した注文は_一覧で出力済と分かり_再出力の案内が出る() throws Exception {
+        EC注文番号 番号 = 出荷指示済の注文();
+        String 前 = mockMvc.perform(get("/ec-deliveries")).andReturn().getResponse().getContentAsString();
+        assertThat(注文の行(前, 番号)).contains("未出力").doesNotContain("出力済");
+
+        CSVを出す("/ec-deliveries/requests.csv");
+
+        String 後 = mockMvc.perform(get("/ec-deliveries")).andReturn().getResponse().getContentAsString();
+        assertThat(注文の行(後, 番号)).contains("出力済");
+        assertThat(後).contains("/ec-deliveries/requests.csv?all=true");
+    }
+
+    /** 一覧の中の、注文 1 件の行（共有の DB には、ほかのテストの注文も出るので、行だけを見る）。 */
+    private static String 注文の行(String 本文, EC注文番号 番号) {
+        int 始め = 本文.indexOf(番号.値());
+        return 本文.substring(始め, 本文.indexOf("</tr>", 始め));
+    }
+
     @Test
     void 配送番号を入れて出荷を記録すると_梱包の一覧から消える() throws Exception {
         EC注文番号 番号 = 出荷指示済の注文();

@@ -41,12 +41,14 @@ public class EC配送画面 {
     @GetMapping
     public String 開く(Model model) {
         model.addAttribute("packing", 梱包.梱包());
+        model.addAttribute("exported", 出力.出力済みの注文());
         return "ecorder/ec-deliveries";
     }
 
+    /** 既定は、まだ出していない注文だけ。`all=true`（再出力）を明示したときだけ、出した注文も入れる。 */
     @GetMapping("/requests.csv")
-    public ResponseEntity<byte[]> 配送依頼のCSVを出す() {
-        String csv = 配送依頼のCSV.作る(出力.出力する());
+    public ResponseEntity<byte[]> 配送依頼のCSVを出す(@RequestParam(name = "all", defaultValue = "false") boolean 再出力) {
+        String csv = 配送依頼のCSV.作る(出力.出力する(再出力));
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_TYPE, "text/csv;charset=UTF-8")
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"delivery_requests.csv\"")
