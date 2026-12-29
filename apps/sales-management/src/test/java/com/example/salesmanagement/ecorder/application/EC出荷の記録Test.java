@@ -201,7 +201,8 @@ class EC出荷の記録Test {
             assertThat(記録.レコードID()).isEqualTo(番号.値());
         });
         assertThat(備考.getAllValues()).contains("EC 注文の出荷を記録した");
-        assertThat(備考.getAllValues()).noneMatch(文 -> 文.contains("TRK-AUDIT") || 文.contains("引当 太郎") || 文.contains("東京都"));
+        assertThat(備考.getAllValues())
+                .noneMatch(文 -> 文.contains("TRK-AUDIT") || 文.contains("引当 太郎") || 文.contains("東京都"));
     }
 
     @Test

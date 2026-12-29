@@ -31,11 +31,24 @@ public class EC注文の一括引当 {
         try {
             return new 引当の行結果(番号, 引当.引き当てる(番号).name());
         } catch (在庫不足 不足) {
-            return new 引当の行結果(番号, 引当.引当待ちにする(番号).name());
+            return 引当待ちにする(番号);
         } catch (業務ルール違反 断り) {
             return new 引当の行結果(番号, "対象外：" + 断り.getMessage());
         } catch (ConcurrencyFailureException 衝突) {
-            return new 引当の行結果(番号, "対象外：ほかの操作と重なりました。もう一度お試しください");
+            return 重なった(番号);
         }
+    }
+
+    /** 足りると見たあとで足りなくなった注文。引当待ちにする側でも、同時の操作と重なることがあるので、その注文だけ「もう一度」にする。 */
+    private 引当の行結果 引当待ちにする(EC注文番号 番号) {
+        try {
+            return new 引当の行結果(番号, 引当.引当待ちにする(番号).name());
+        } catch (ConcurrencyFailureException 衝突) {
+            return 重なった(番号);
+        }
+    }
+
+    private 引当の行結果 重なった(EC注文番号 番号) {
+        return new 引当の行結果(番号, "対象外：ほかの操作と重なりました。もう一度お試しください");
     }
 }

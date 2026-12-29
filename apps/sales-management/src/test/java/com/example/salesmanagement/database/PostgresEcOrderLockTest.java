@@ -85,6 +85,12 @@ class PostgresEcOrderLockTest {
     private EC顧客の統合 統合;
 
     @Autowired
+    private com.example.salesmanagement.ecorder.application.配送依頼の出力 出力;
+
+    @Autowired
+    private com.example.salesmanagement.ecorder.application.配送番号の訂正 訂正;
+
+    @Autowired
     private EC注文リポジトリ 注文;
 
     @Autowired
@@ -164,26 +170,25 @@ class PostgresEcOrderLockTest {
      * 別の取引が注文の鍵を持っている間、操作が待たされ、鍵が放されたあとで終わる（業務上の断りで終わってもよい）。
      */
     private void 鍵を持たれている間は待つ(EC注文番号 番号, Consumer<EC注文番号> 操作) throws Exception {
+        鍵を持たれている間は待つ(() -> 注文.押さえる(番号), () -> 操作.accept(番号));
+    }
+
+    // 待ちが終わらないときも、shutdownNow で残さず止める（finally）。try-with-resources だと、終わりを待ってしまう
+    @SuppressWarnings("PMD.CloseResource")
+    private void 鍵を持たれている間は待つ(Runnable 鍵を取る, Runnable 操作) throws Exception {
         var 認証 = SecurityContextHolder.getContext().getAuthentication();
         CountDownLatch 押さえた = new CountDownLatch(1);
         CountDownLatch 放す = new CountDownLatch(1);
         ExecutorService 実行者 = Executors.newFixedThreadPool(2);
         try {
             Future<?> 鍵の持ち主 = 実行者.submit(() -> 取引で実行(() -> {
-                注文.押さえる(番号);
+                鍵を取る.run();
                 押さえた.countDown();
                 待つ(放す);
             }));
             assertThat(押さえた.await(10, TimeUnit.SECONDS)).as("鍵を取れた").isTrue();
 
-            Future<?> 待たされる側 = 実行者.submit(() -> {
-                SecurityContextHolder.getContext().setAuthentication(認証);
-                try {
-                    取引で実行(() -> 操作.accept(番号));
-                } finally {
-                    SecurityContextHolder.clearContext();
-                }
-            });
+            Future<?> 待たされる側 = 実行者.submit(() -> 認証つきで実行(認証, 操作));
             assertThatThrownBy(() -> 待たされる側.get(待つ時間のミリ秒, TimeUnit.MILLISECONDS))
                     .as("鍵を持たれている間は、操作が終わらない")
                     .isInstanceOf(TimeoutException.class);
@@ -194,6 +199,15 @@ class PostgresEcOrderLockTest {
         } finally {
             放す.countDown();
             実行者.shutdownNow();
+        }
+    }
+
+    private void 認証つきで実行(org.springframework.security.core.Authentication 認証, Runnable 操作) {
+        SecurityContextHolder.getContext().setAuthentication(認証);
+        try {
+            取引で実行(操作);
+        } finally {
+            SecurityContextHolder.clearContext();
         }
     }
 
@@ -211,6 +225,19 @@ class PostgresEcOrderLockTest {
         } catch (ExecutionException 失敗) {
             assertThat(失敗.getCause()).as("鍵が放されたあとの断りは、業務上のもの").isInstanceOf(業務ルール違反.class);
         }
+    }
+
+    @Test
+    void 配送依頼の出力は_出力の鍵を待つ() throws Exception {
+        鍵を持たれている間は待つ(() -> 注文.配送依頼の出力を押さえる(), () -> 出力.出力する());
+    }
+
+    @Test
+    void 配送番号の訂正は_同じ注文の鍵を待つ() throws Exception {
+        在庫は足りる();
+        EC注文番号 番号 = 引当済の注文();
+
+        鍵を持たれている間は待つ(番号, n -> 訂正.訂正する(n, new com.example.salesmanagement.ecorder.domain.配送番号("TRK-LOCK")));
     }
 
     @Test

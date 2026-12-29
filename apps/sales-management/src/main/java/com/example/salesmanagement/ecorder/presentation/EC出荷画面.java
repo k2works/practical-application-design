@@ -5,7 +5,6 @@ import com.example.salesmanagement.ecorder.application.EC注文の一括引当;
 import com.example.salesmanagement.ecorder.application.EC注文の引当;
 import com.example.salesmanagement.ecorder.application.人が対応する注文の対応;
 import com.example.salesmanagement.ecorder.application.人が対応する注文の照会;
-import com.example.salesmanagement.ecorder.application.取り消された出荷指示の照会;
 import com.example.salesmanagement.ecorder.domain.EC注文番号;
 import com.example.salesmanagement.shared.業務ルール違反;
 import java.util.List;
@@ -33,11 +32,11 @@ public class EC出荷画面 {
     private final EC注文の引当 引当;
     private final 人が対応する注文の照会 人が対応;
     private final 人が対応する注文の対応 対応;
-    private final 取り消された出荷指示の照会 取り消された指示;
 
+    // 画面が使う処理（照会 2・引当 2・対応 1）を、コンストラクタで受けるだけ。値の引数ではないので、数の上限は当てない
+    @SuppressWarnings("PMD.ExcessiveParameterList")
     public EC出荷画面(EC出荷の照会 照会, EC注文の一括引当 一括引当, EC注文の引当 引当, 人が対応する注文の照会 人が対応,
-            人が対応する注文の対応 対応, 取り消された出荷指示の照会 取り消された指示) {
-        this.取り消された指示 = 取り消された指示;
+            人が対応する注文の対応 対応) {
         this.照会 = 照会;
         this.一括引当 = 一括引当;
         this.引当 = 引当;
@@ -49,7 +48,7 @@ public class EC出荷画面 {
     public String 開く(Model model) {
         model.addAttribute("lists", 照会.一覧());
         model.addAttribute("manual", 人が対応.一覧());
-        model.addAttribute("cancelled", 取り消された指示.一覧());
+        model.addAttribute("cancelled", 人が対応.取り消された出荷指示().並び());
         return "ecorder/ec-shipments";
     }
 

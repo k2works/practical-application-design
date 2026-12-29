@@ -104,7 +104,8 @@ class EC出荷画面Test {
         EC注文番号 番号 = 結んだ注文();
         引当.引き当てる(番号);
         引当.出荷を指示する(番号);
-        出荷.出荷する(番号, new com.example.salesmanagement.ecorder.domain.配送番号("TRK-" + UUID.randomUUID().toString().substring(0, 8)));
+        String 配送 = "TRK-" + UUID.randomUUID().toString().substring(0, 8);
+        出荷.出荷する(番号, new com.example.salesmanagement.ecorder.domain.配送番号(配送));
         キャンセル.取り消す(番号);
         return 番号;
     }

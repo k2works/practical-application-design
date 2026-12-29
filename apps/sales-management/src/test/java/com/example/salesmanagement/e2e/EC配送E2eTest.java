@@ -95,20 +95,14 @@ class EC配送E2eTest {
     @ParameterizedTest
     @MethodSource("browsers")
     void 配送番号を入れて出荷を記録すると_配送の一覧から消える(Function<Playwright, BrowserType> browserType) {
-        when(窓口.足りる(any(必要な商品の一覧.class))).thenReturn(true);
-        when(窓口.引き当てる(any(商品コード.class), anyInt(), anyString()))
-                .thenAnswer(呼び出し -> new 引当番号の一覧(List.of("AL-" + Integer.toHexString(呼び出し.getArgument(2).hashCode()))));
+        在庫は足りる();
         EC注文番号 番号 = 準備する(this::結んだ注文を作る);
         try (Playwright playwright = Playwright.create();
                 Browser browser = browserType.apply(playwright).launch();
                 Page page = browser.newPage(new Browser.NewPageOptions().setViewportSize(768, 1024))) {
             page.setDefaultTimeout(5_000);
             ログインする(page);
-            Objects.requireNonNull(page.navigate("http://localhost:" + port + "/ec-shipments"));
-            page.getByLabel(番号.値() + "を選ぶ").check();
-            page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("引き当てる").setExact(true)).click();
-            page.locator("#allocated tr", new Page.LocatorOptions().setHasText(番号.値()))
-                    .getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("出荷を指示する")).click();
+            引当して出荷を指示する(page, 番号);
 
             page.getByRole(AriaRole.NAVIGATION).getByRole(AriaRole.LINK,
                     new Locator.GetByRoleOptions().setName("EC 配送").setExact(true)).click();
@@ -127,42 +121,58 @@ class EC配送E2eTest {
             assertThat(page.getByRole(AriaRole.STATUS)).containsText("出荷を記録しました");
             assertThat(page.locator("#deliveries tr", new Page.LocatorOptions().setHasText(番号.値()))).hasCount(0);
 
-            // 取り違えていたので、訂正する（元の番号は記録に残る）
-            assertThat(page.locator("#shipped tr", new Page.LocatorOptions().setHasText(番号.値()))).containsText("TRK-E2E-0001");
-            page.getByLabel(番号.値() + "の正しい配送番号").fill("TRK-E2E-0002");
-            page.locator("#shipped tr", new Page.LocatorOptions().setHasText(番号.値()))
-                    .getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("訂正する")).click();
-
-            assertThat(page.getByRole(AriaRole.STATUS)).containsText("配送番号を訂正しました");
-            assertThat(page.locator("#shipped tr", new Page.LocatorOptions().setHasText(番号.値()))).containsText("TRK-E2E-0002");
+            訂正する(page, 番号);
         }
+    }
+
+    private void 在庫は足りる() {
+        when(窓口.足りる(any(必要な商品の一覧.class))).thenReturn(true);
+        when(窓口.引き当てる(any(商品コード.class), anyInt(), anyString()))
+                .thenAnswer(呼び出し -> new 引当番号の一覧(List.of("AL-" + Integer.toHexString(呼び出し.getArgument(2).hashCode()))));
+    }
+
+    private void 引当して出荷を指示する(Page page, EC注文番号 番号) {
+        Objects.requireNonNull(page.navigate("http://localhost:" + port + "/ec-shipments"));
+        page.getByLabel(番号.値() + "を選ぶ").check();
+        page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("引き当てる").setExact(true)).click();
+        page.locator("#allocated tr", new Page.LocatorOptions().setHasText(番号.値()))
+                .getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("出荷を指示する")).click();
+    }
+
+    /** 取り違えていたので、訂正する（元の番号は記録に残る）。 */
+    private void 訂正する(Page page, EC注文番号 番号) {
+        assertThat(page.locator("#shipped tr", new Page.LocatorOptions().setHasText(番号.値())))
+                .containsText("TRK-E2E-0001");
+        page.getByLabel(番号.値() + "の正しい配送番号").fill("TRK-E2E-0002");
+        page.locator("#shipped tr", new Page.LocatorOptions().setHasText(番号.値()))
+                .getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("訂正する")).click();
+
+        assertThat(page.getByRole(AriaRole.STATUS)).containsText("配送番号を訂正しました");
+        assertThat(page.locator("#shipped tr", new Page.LocatorOptions().setHasText(番号.値())))
+                .containsText("TRK-E2E-0002");
     }
 
     @ParameterizedTest
     @MethodSource("browsers")
     void 配送依頼のデータを出すと_注文が出力済になり_再出力の案内が出る(Function<Playwright, BrowserType> browserType) {
-        when(窓口.足りる(any(必要な商品の一覧.class))).thenReturn(true);
-        when(窓口.引き当てる(any(商品コード.class), anyInt(), anyString()))
-                .thenAnswer(呼び出し -> new 引当番号の一覧(List.of("AL-" + Integer.toHexString(呼び出し.getArgument(2).hashCode()))));
+        在庫は足りる();
         EC注文番号 番号 = 準備する(this::結んだ注文を作る);
         try (Playwright playwright = Playwright.create();
                 Browser browser = browserType.apply(playwright).launch();
                 Page page = browser.newPage(new Browser.NewPageOptions().setViewportSize(768, 1024))) {
             page.setDefaultTimeout(5_000);
             ログインする(page);
-            Objects.requireNonNull(page.navigate("http://localhost:" + port + "/ec-shipments"));
-            page.getByLabel(番号.値() + "を選ぶ").check();
-            page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("引き当てる").setExact(true)).click();
-            page.locator("#allocated tr", new Page.LocatorOptions().setHasText(番号.値()))
-                    .getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("出荷を指示する")).click();
+            引当して出荷を指示する(page, 番号);
             assertThat(page.getByRole(AriaRole.STATUS)).containsText("出荷を指示しました");
             Objects.requireNonNull(page.navigate("http://localhost:" + port + "/ec-deliveries"));
-            assertThat(page.locator("#deliveries tr", new Page.LocatorOptions().setHasText(番号.値()))).containsText("未出力");
+            assertThat(page.locator("#deliveries tr", new Page.LocatorOptions().setHasText(番号.値())))
+                    .containsText("未出力");
 
             page.waitForDownload(() -> page.locator("#download").click());
 
             Objects.requireNonNull(page.navigate("http://localhost:" + port + "/ec-deliveries"));
-            assertThat(page.locator("#deliveries tr", new Page.LocatorOptions().setHasText(番号.値()))).containsText("出力済");
+            assertThat(page.locator("#deliveries tr", new Page.LocatorOptions().setHasText(番号.値())))
+                    .containsText("出力済");
             assertThat(page.locator("#download-all")).isVisible();
         }
     }

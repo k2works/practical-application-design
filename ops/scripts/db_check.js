@@ -13,7 +13,7 @@ const HISTORY_COUNT_SQL = path.join(SQL_DIR, 'ec_status_history_count.sql');
 
 /** 接続の文字列を伏せた、表示用のコマンド。 */
 function describe(sqlFile) {
-  return `psql <CHECK_DB_URL> -v ON_ERROR_STOP=1 -f ${sqlFile}`;
+  return `psql（接続は環境変数で渡す） -v ON_ERROR_STOP=1 -f ${sqlFile}`;
 }
 
 function runReadOnly(sqlFile, done) {
@@ -28,15 +28,31 @@ function runReadOnly(sqlFile, done) {
     return;
   }
   // 接続の文字列を引数に載せるが、コマンドラインを表示しない。セッションを読み取り専用にして、書き込みを DB 側でも防ぐ
-  const result = spawnSync('psql', [url, '-v', 'ON_ERROR_STOP=1', '-f', sqlFile], {
+  // 接続の秘密（パスワード）をコマンドライン引数に載せない（引数は、同じ端末のプロセス一覧から見える）。環境変数で渡す
+  let conn;
+  try {
+    conn = new URL(url);
+  } catch {
+    done(new Error('CHECK_DB_URL の形が正しくありません（postgresql://ユーザー:パスワード@ホスト:ポート/DB 名。記号は URL エンコード）'));
+    return;
+  }
+  const result = spawnSync('psql', ['-v', 'ON_ERROR_STOP=1', '-f', sqlFile], {
     stdio: 'inherit',
-    env: { ...process.env, PGOPTIONS: '-c default_transaction_read_only=on' },
+    env: {
+      ...process.env,
+      PGHOST: conn.hostname,
+      PGPORT: conn.port || '5432',
+      PGUSER: decodeURIComponent(conn.username),
+      PGPASSWORD: decodeURIComponent(conn.password),
+      PGDATABASE: decodeURIComponent(conn.pathname.replace(/^\//, '')),
+      PGOPTIONS: '-c default_transaction_read_only=on -c statement_timeout=60000',
+    },
   });
   if (result.error) {
     done(new Error('psql を起動できません。PostgreSQL のクライアント（psql）を入れ、PATH に通してください'));
     return;
   }
-  done(result.status ? new Error(`psql が失敗しました（終了コード ${result.status}）`) : undefined);
+  done(result.status !== 0 ? new Error(`psql が失敗しました（終了コード ${result.status}）`) : undefined);
 }
 
 export default function (gulp) {

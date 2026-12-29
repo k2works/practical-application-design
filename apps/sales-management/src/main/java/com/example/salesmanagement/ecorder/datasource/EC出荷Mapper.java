@@ -17,6 +17,5 @@ public interface EC出荷Mapper {
 
     List<EC注文別の出荷の行> 直近の出荷(@Param("件数") int 件数);
 
-    void 訂正を追記する(@Param("番号") String 番号, @Param("元") String 元, @Param("後") String 後,
-            @Param("日時") java.time.LocalDateTime 日時, @Param("操作者") String 操作者);
+    void 訂正を追記する(@Param("行") EC配送番号訂正の追記 行);
 }

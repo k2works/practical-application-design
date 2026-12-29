@@ -7,6 +7,7 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.clearInvocations;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -343,6 +344,26 @@ class EC注文の引当Test {
         assertThat(結果.get(0).結果()).startsWith("対象外：").contains("もう一度");
         assertThat(結果.get(1).結果()).isEqualTo("引当済");
         assertThat(状態(失敗)).isEqualTo(EC注文の状態.取込済);
+        assertThat(状態(良い)).isEqualTo(EC注文の状態.引当済);
+    }
+
+    @Test
+    void 一括引当は_引当待ちにする側で同時の操作と重なっても_ほかの注文を続ける() {
+        EC注文番号 不足 = 結んだ注文();
+        EC注文番号 良い = 結んだ注文();
+        when(窓口.足りる(any(必要な商品の一覧.class))).thenReturn(true);
+        // 1 件目は、足りると見たあとで足りなくなる（在庫不足）。2 件目は引き当てられる
+        when(窓口.引き当てる(any(商品コード.class), anyInt(), anyString()))
+                .thenThrow(new com.example.salesmanagement.shared.在庫不足("足りない"))
+                .thenReturn(new 引当番号の一覧(List.of("AL-8")));
+        // 引当待ちにする取引が、同時の操作と重なる
+        doThrow(new CannotAcquireLockException("lock")).when(監査)
+                .記録する(any(), any(), eq("EC 注文は、在庫が足りず引当待ち"));
+
+        List<引当の行結果> 結果 = 取引なしで操作者として(() -> 一括.引き当てる(List.of(不足, 良い)).結果().toList());
+
+        assertThat(結果.get(0).結果()).startsWith("対象外：").contains("もう一度");
+        assertThat(結果.get(1).結果()).isEqualTo("引当済");
         assertThat(状態(良い)).isEqualTo(EC注文の状態.引当済);
     }
 }

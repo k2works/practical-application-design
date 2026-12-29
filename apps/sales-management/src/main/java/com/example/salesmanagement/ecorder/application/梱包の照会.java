@@ -47,6 +47,13 @@ public class 梱包の照会 {
         return new 梱包の注文(注文.番号(), 注文.内容().注文日時(), 配送方法(行), 品);
     }
 
+    /** 出荷指示済の注文を、対応表を 1 回だけ読んで、梱包にする（配送依頼の出力が使う）。 */
+    @Transactional(readOnly = true)
+    public List<梱包の注文> 梱包にする(List<EC注文> 注文) {
+        EC商品対応の一覧 対応 = 対応表.現在の対応();
+        return 注文.stream().map(一件 -> 梱包にする(一件, 対応)).toList();
+    }
+
     private 配送方法 配送方法(EC引当の行の一覧 行) {
         try {
             return 配送.決める(行);

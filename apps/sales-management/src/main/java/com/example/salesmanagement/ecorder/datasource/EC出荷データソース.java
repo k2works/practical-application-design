@@ -1,6 +1,7 @@
 package com.example.salesmanagement.ecorder.datasource;
 
 import com.example.salesmanagement.ecorder.domain.EC出荷;
+import com.example.salesmanagement.ecorder.domain.EC出荷の一覧;
 import com.example.salesmanagement.ecorder.domain.EC出荷リポジトリ;
 import com.example.salesmanagement.ecorder.domain.EC注文番号;
 import com.example.salesmanagement.ecorder.domain.配送方法;
@@ -35,24 +36,24 @@ public class EC出荷データソース implements EC出荷リポジトリ {
     }
 
     @Override
-    public List<EC出荷> 直近の出荷(int 件数) {
-        return mapper.直近の出荷(件数).stream()
+    public EC出荷の一覧 直近の出荷(int 件数) {
+        return new EC出荷の一覧(mapper.直近の出荷(件数).stream()
                 .map(行 -> new EC出荷(new EC注文番号(行.番号()), 配送方法.valueOf(行.配送方法()), new 配送番号(行.配送番号()), 行.出荷日時()))
-                .toList();
+                .toList());
     }
 
     @Override
     public void 配送番号を訂正する(EC注文番号 注文, 配送番号 元, 配送番号 後, java.time.LocalDateTime 訂正日時) {
-        mapper.訂正を追記する(注文.値(), 元.値(), 後.値(), 訂正日時, 操作者.ログインID());
+        mapper.訂正を追記する(new EC配送番号訂正の追記(注文.値(), 元.値(), 後.値(), 訂正日時, 操作者.ログインID()));
     }
 
     @Override
-    public List<EC出荷> まとめて探す(List<EC注文番号> 注文) {
+    public EC出荷の一覧 まとめて探す(List<EC注文番号> 注文) {
         if (注文.isEmpty()) {
-            return List.of();
+            return new EC出荷の一覧(List.of());
         }
-        return mapper.まとめて探す(注文.stream().map(EC注文番号::値).toList()).stream()
+        return new EC出荷の一覧(mapper.まとめて探す(注文.stream().map(EC注文番号::値).toList()).stream()
                 .map(行 -> new EC出荷(new EC注文番号(行.番号()), 配送方法.valueOf(行.配送方法()), new 配送番号(行.配送番号()), 行.出荷日時()))
-                .toList();
+                .toList());
     }
 }

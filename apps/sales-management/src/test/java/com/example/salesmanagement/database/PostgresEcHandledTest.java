@@ -16,6 +16,7 @@ import com.example.salesmanagement.ecorder.domain.出荷後キャンセルリポ
 import com.example.salesmanagement.testsupport.同時に実行する;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Supplier;
 import org.junit.jupiter.api.Tag;
@@ -88,11 +89,12 @@ class PostgresEcHandledTest {
     }
 
     private long 対応の行数(EC注文番号 番号) {
-        return jdbc.queryForObject("""
+        Long 行数 = jdbc.queryForObject("""
                 SELECT count(*) FROM "EC出荷後キャンセル対応データ" h
                 JOIN "EC出荷後キャンセルデータ" c ON c."ID" = h."EC出荷後キャンセルID"
                 JOIN "EC注文データ" o ON o."ID" = c."EC注文ID"
                 WHERE o."EC注文番号" = ?""", Long.class, 番号.値());
+        return Objects.requireNonNull(行数);
     }
 
     @Test
@@ -114,7 +116,7 @@ class PostgresEcHandledTest {
 
         var 取消 = 取引で(() -> 注文.取り消された出荷指示(20));
 
-        assertThat(取消).extracting(c -> c.注文()).contains(指示後).doesNotContain(指示前);
+        assertThat(取消.並び()).extracting(c -> c.注文()).contains(指示後).doesNotContain(指示前);
     }
 
     @Test

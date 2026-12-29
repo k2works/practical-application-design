@@ -1,7 +1,6 @@
 package com.example.salesmanagement.ecorder.presentation;
 
 import com.example.salesmanagement.ecorder.application.EC出荷の記録;
-import com.example.salesmanagement.ecorder.application.出荷済の配送番号の照会;
 import com.example.salesmanagement.ecorder.application.配送番号の訂正;
 import com.example.salesmanagement.ecorder.application.配送依頼の出力;
 import com.example.salesmanagement.ecorder.application.梱包の照会;
@@ -34,14 +33,12 @@ public class EC配送画面 {
     private final 配送依頼の出力 出力;
     private final EC出荷の記録 記録;
     private final 配送番号の訂正 訂正;
-    private final 出荷済の配送番号の照会 出荷済;
 
-    public EC配送画面(梱包の照会 梱包, 配送依頼の出力 出力, EC出荷の記録 記録, 配送番号の訂正 訂正, 出荷済の配送番号の照会 出荷済) {
+    public EC配送画面(梱包の照会 梱包, 配送依頼の出力 出力, EC出荷の記録 記録, 配送番号の訂正 訂正) {
         this.梱包 = 梱包;
         this.出力 = 出力;
         this.記録 = 記録;
         this.訂正 = 訂正;
-        this.出荷済 = 出荷済;
     }
 
     /** 出荷を記録する前の、配送番号の見比べ（まだ記録していない）。フラッシュ属性で次の表示に渡すので、直列化できる形にする。 */
@@ -52,7 +49,7 @@ public class EC配送画面 {
     public String 開く(Model model) {
         model.addAttribute("packing", 梱包.梱包());
         model.addAttribute("exported", 出力.出力済みの注文());
-        model.addAttribute("shipped", 出荷済.一覧());
+        model.addAttribute("shipped", 訂正.出荷済の配送番号().並び());
         return "ecorder/ec-deliveries";
     }
 

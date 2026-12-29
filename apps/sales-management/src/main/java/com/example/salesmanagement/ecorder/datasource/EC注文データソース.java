@@ -8,6 +8,8 @@ import com.example.salesmanagement.ecorder.domain.EC注文の内容;
 import com.example.salesmanagement.ecorder.domain.EC注文の要約;
 import com.example.salesmanagement.ecorder.domain.EC注文の要約の一覧;
 import com.example.salesmanagement.ecorder.domain.EC注文リポジトリ;
+import com.example.salesmanagement.ecorder.domain.EC注文の一覧;
+import com.example.salesmanagement.ecorder.domain.取り消された出荷指示の一覧;
 import com.example.salesmanagement.ecorder.domain.EC注文明細;
 import com.example.salesmanagement.ecorder.domain.EC注文番号;
 import com.example.salesmanagement.customer.domain.電話番号;
@@ -38,10 +40,15 @@ public class EC注文データソース implements EC注文リポジトリ {
     }
 
     @Override
-    public List<取り消された出荷指示> 取り消された出荷指示(int 件数) {
-        return mapper.取り消された指示を探す(件数).stream()
+    public 取り消された出荷指示の一覧 取り消された出荷指示(int 件数) {
+        return new 取り消された出荷指示の一覧(mapper.取り消された指示を探す(件数).stream()
                 .map(行 -> new 取り消された出荷指示(new EC注文番号(行.番号()), 行.取り消した日時()))
-                .toList();
+                .toList());
+    }
+
+    @Override
+    public void 配送依頼の出力を押さえる() {
+        mapper.押さえる(排他の空間.EC注文.値(), "EC配送依頼の出力");
     }
 
     @Override
@@ -77,20 +84,20 @@ public class EC注文データソース implements EC注文リポジトリ {
     }
 
     @Override
-    public List<EC注文> まとめて探す(List<EC注文番号> 番号) {
+    public EC注文の一覧 まとめて探す(List<EC注文番号> 番号) {
         if (番号.isEmpty()) {
-            return List.of();
+            return new EC注文の一覧(List.of());
         }
         List<String> 値 = 番号.stream().map(EC注文番号::値).toList();
         Map<String, List<EC注文明細>> 明細 = new HashMap<>();
         mapper.明細をまとめて探す(値).forEach(行 -> 明細.computeIfAbsent(行.番号(), k -> new ArrayList<>())
                 .add(new EC注文明細(new EC商品コード(行.EC商品コード()), 行.数量(), new 金額(行.金額()))));
-        return mapper.注文をまとめて探す(値).stream()
+        return new EC注文の一覧(mapper.注文をまとめて探す(値).stream()
                 .map(行 -> new EC注文(new EC注文番号(行.番号()),
                         EC注文の内容.作る(行.日時(), 行.配送先(), EC顧客.作る(行.氏名(), 行.メール(), 行.電話(), 行.案内の同意()),
                                 明細.getOrDefault(行.番号(), List.of())),
                         EC注文の状態.valueOf(行.状態())))
-                .toList();
+                .toList());
     }
 
     @Override

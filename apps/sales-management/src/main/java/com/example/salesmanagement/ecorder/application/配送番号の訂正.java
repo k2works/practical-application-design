@@ -1,6 +1,7 @@
 package com.example.salesmanagement.ecorder.application;
 
 import com.example.salesmanagement.ecorder.domain.EC出荷;
+import com.example.salesmanagement.ecorder.domain.EC出荷の一覧;
 import com.example.salesmanagement.ecorder.domain.EC出荷リポジトリ;
 import com.example.salesmanagement.ecorder.domain.EC注文リポジトリ;
 import com.example.salesmanagement.ecorder.domain.EC注文番号;
@@ -21,6 +22,9 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class 配送番号の訂正 {
 
+    /** 画面に出す件数。古い出荷は出ないが、記録には残る。 */
+    public static final int 出荷済の件数 = 20;
+
     private static final String 対象表 = "EC注文データ";
 
     private final EC注文リポジトリ 注文一覧;
@@ -33,6 +37,12 @@ public class 配送番号の訂正 {
         this.出荷一覧 = 出荷一覧;
         this.監査 = 監査;
         this.時計 = 時計;
+    }
+
+    /** 出荷を記録した注文の直近の出荷を新しい順に（取り違えた番号を見つけて訂正できるように）。配送番号は、訂正があればいまの番号。顧客の情報は出さない。 */
+    @Transactional(readOnly = true)
+    public EC出荷の一覧 出荷済の配送番号() {
+        return 出荷一覧.直近の出荷(出荷済の件数);
     }
 
     @Transactional
