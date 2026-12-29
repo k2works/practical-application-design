@@ -1,5 +1,7 @@
 package com.example.accounting.journal.application;
 
+import com.example.accounting.ledger.application.総勘定元帳の照会;
+import com.example.accounting.ledger.application.試算表の照会;
 import com.example.accounting.testsupport.仕訳の準備;
 import com.example.accounting.testsupport.記録の初期化;
 import org.junit.jupiter.api.AfterEach;
@@ -31,6 +33,12 @@ class 仕訳の訂正H2Test implements 仕訳の訂正の契約 {
     @Autowired
     private 仕訳の準備 準備;
 
+    @Autowired
+    private 試算表の照会 試算表の窓口;
+
+    @Autowired
+    private 総勘定元帳の照会 元帳の窓口;
+
     @BeforeEach
     void 用意する() {
         準備.用意する();
@@ -59,5 +67,15 @@ class 仕訳の訂正H2Test implements 仕訳の訂正の契約 {
     @Override
     public 仕訳の訂正 訂正() {
         return 訂正の窓口;
+    }
+
+    @Override
+    public 試算表の照会 試算表() {
+        return 試算表の窓口;
+    }
+
+    @Override
+    public 総勘定元帳の照会 元帳() {
+        return 元帳の窓口;
     }
 }

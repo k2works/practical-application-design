@@ -18,12 +18,18 @@ import com.example.accounting.shared.操作者;
 import com.example.accounting.testsupport.仕訳の準備;
 import com.example.accounting.testsupport.役割の見本;
 import com.example.accounting.testsupport.画面の呼び出し;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneId;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Primary;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -41,6 +47,17 @@ class 訂正画面Test {
             [{"side":"借方","accountCode":"11410","amount":2200,"taxCode":"99"},
              {"side":"貸方","accountCode":"41110","amount":2000,"taxCode":"10"},
              {"side":"貸方","accountCode":"21510","amount":200,"taxCode":"99"}]""";
+
+    /** 会計年度の前の日に固定する。実行する日で、訂正の日付の既定が変わらないようにする。 */
+    @TestConfiguration
+    static class 固定の時計 {
+
+        @Bean
+        @Primary
+        Clock 固定した時計() {
+            return Clock.fixed(Instant.parse("2027-03-01T00:00:00Z"), ZoneId.of("Asia/Tokyo"));
+        }
+    }
 
     @Autowired
     private WebApplicationContext context;

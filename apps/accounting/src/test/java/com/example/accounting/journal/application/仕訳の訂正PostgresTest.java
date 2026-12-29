@@ -3,6 +3,8 @@ package com.example.accounting.journal.application;
 import static com.example.accounting.testsupport.仕訳の例.税込の売上;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.example.accounting.ledger.application.総勘定元帳の照会;
+import com.example.accounting.ledger.application.試算表の照会;
 import com.example.accounting.database.AccountingDatabase;
 import com.example.accounting.journal.domain.仕訳ID;
 import com.example.accounting.testsupport.仕訳の準備;
@@ -38,6 +40,12 @@ class 仕訳の訂正PostgresTest implements 仕訳の訂正の契約 {
 
     @Autowired
     private 仕訳の準備 準備;
+
+    @Autowired
+    private 試算表の照会 試算表の窓口;
+
+    @Autowired
+    private 総勘定元帳の照会 元帳の窓口;
 
     @BeforeEach
     void 用意する() {
@@ -93,5 +101,15 @@ class 仕訳の訂正PostgresTest implements 仕訳の訂正の契約 {
                 INSERT INTO "仕訳訂正データ" ("元仕訳ID", "赤伝仕訳ID", "訂正理由", "訂正者ID", "訂正日時")
                 SELECT ?, ?, '直接', "利用者ID", CURRENT_TIMESTAMP FROM "利用者マスタ" WHERE "ログインID" = 'keiri'""",
                 元.値(), 赤伝.値());
+    }
+
+    @Override
+    public 試算表の照会 試算表() {
+        return 試算表の窓口;
+    }
+
+    @Override
+    public 総勘定元帳の照会 元帳() {
+        return 元帳の窓口;
     }
 }

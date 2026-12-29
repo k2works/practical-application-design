@@ -68,7 +68,9 @@ class 期首残高画面Test {
         assertThat(画面("/opening-balance"))
                 .contains("期首残高は登録済みです", "href=\"/journals/" + 番号 + "\"")
                 .doesNotContain("期首残高を確定する");
-        assertThat(画面("/journals/" + 番号)).doesNotContain("/correction\"");
+        assertThat(画面("/journals/" + 番号)).doesNotContain("/correction\"", "/copy\"");
+        画面の呼び出し.用意する(context).perform(get("/journals/" + 番号 + "/copy").with(user("keiri")))
+                .andExpect(status().isConflict());
     }
 
     @Test
@@ -83,7 +85,7 @@ class 期首残高画面Test {
         int 元 = jdbcTemplate.queryForList("SELECT \"ID\" FROM \"仕訳\"", Integer.class).getFirst();
 
         assertThat(画面("/opening-balance"))
-                .contains("全件取り消して登録し直す", "data-replaces=\"" + 元 + "\"", "value=\"1000\"");
+                .contains("期首残高を登録し直す", "data-replaces=\"" + 元 + "\"", "value=\"1000\"");
 
         送る("""
                 {"requestId":"%s","replaces":%d,"lines":[{"side":"借方","accountCode":"11410","amount":2000},\

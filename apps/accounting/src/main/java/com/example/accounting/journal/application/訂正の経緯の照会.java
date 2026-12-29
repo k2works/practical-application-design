@@ -1,5 +1,6 @@
 package com.example.accounting.journal.application;
 
+import com.example.accounting.shared.業務ルール違反;
 import com.example.accounting.journal.domain.期首残高リポジトリ;
 import com.example.accounting.journal.domain.仕訳ID;
 import com.example.accounting.journal.domain.仕訳の不在;
@@ -32,7 +33,16 @@ public class 訂正の経緯の照会 {
     @Transactional(readOnly = true)
     public 訂正の経緯 見る(仕訳ID 番号) {
         return new 訂正の経緯(訂正の記録先.作った訂正を探す(番号).map(this::説明にする),
-                訂正の記録先.元で探す(番号).map(this::説明にする), 訂正の記録先.赤伝である(番号) || 期首の記録.期首残高である(番号));
+                訂正の記録先.元で探す(番号).map(this::説明にする), 訂正の記録先.赤伝である(番号),
+                期首の記録.期首残高である(番号));
+    }
+
+    /** 期首残高は、複製すると通常の仕訳になり、残高に二重に入るので断る。 */
+    @Transactional(readOnly = true)
+    public void 複製できることを確かめる(仕訳ID 番号) {
+        if (期首の記録.期首残高である(番号)) {
+            throw new 業務ルール違反("期首残高の仕訳は複製できません。直すときは、期首残高の画面で登録し直してください。");
+        }
     }
 
     private 訂正の説明 説明にする(仕訳訂正 訂正) {

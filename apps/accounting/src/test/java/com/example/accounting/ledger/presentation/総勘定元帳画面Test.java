@@ -70,13 +70,13 @@ class 総勘定元帳画面Test {
 
     @Test
     void 科目を選ばなければ_選ぶ欄だけを出す() throws Exception {
-        assertThat(画面("/ledger", "keiri")).contains("11410 売掛金", "勘定科目を選んでください").doesNotContain("前月繰越");
+        assertThat(画面("/ledger", "keiri")).contains("11410 売掛金", "勘定科目を選んでください").doesNotContain("開始残高");
     }
 
     @Test
     void 明細と相手科目と残高を出し_仕訳の詳細へたどれる() throws Exception {
         assertThat(画面(四月の売掛金, "keiri")).contains(
-                "前月繰越", "2027-04-10", "J-2027-000001", "諸口", "110,000", "href=\"/journals/" + 番号 + "\"");
+                "開始残高", "2027-04-10", "J-2027-000001", "諸口", "110,000", "href=\"/journals/" + 番号 + "\"");
     }
 
     @Test

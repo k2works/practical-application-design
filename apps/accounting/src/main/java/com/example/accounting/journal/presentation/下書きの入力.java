@@ -37,7 +37,12 @@ public record 下書きの入力(
         return new 保存要求ID(requestId);
     }
 
+    private static final int 明細の行数の上限 = 200;
+
     仕訳の内容 内容にする() {
+        if (lines.size() > 明細の行数の上限) {
+            throw new 業務ルール違反("明細は %d 行以内にしてください。".formatted(明細の行数の上限));
+        }
         if (!選べる区分.equals(type)) {
             throw new 業務ルール違反("仕訳の区分は「通常」だけを選べます。");
         }

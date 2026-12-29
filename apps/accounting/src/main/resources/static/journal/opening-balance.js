@@ -75,10 +75,12 @@ const showRegistered = ({ id, journalNumber }) => {
   button.hidden = true;
 };
 
+let unsure = false;
+
 const register = async () => {
   const question = replaces === null
     ? '期首残高を確定します。確定した仕訳は、書き換えられません。よろしいですか。'
-    : '今の期首残高の仕訳 1 件を赤伝で取り消して、登録し直します。よろしいですか。';
+    : '今の期首残高の仕訳 1 件を赤伝で取り消して、登録し直します。ほかの仕訳は変わりません。よろしいですか。';
   if (!window.confirm(question)) {
     return;
   }
@@ -94,7 +96,9 @@ const register = async () => {
     showRegistered(answer.journal);
     return;
   }
-  byId('inputs').disabled = false;
+  // 結果が分からない間は内容を変えさせない。変えて送ると、前の登録と食い違う。
+  unsure = unsure || answer.kind === 'unknown';
+  byId('inputs').disabled = unsure;
   button.disabled = false;
   if (answer.kind === 'unknown') {
     showError(['確定できたか確認できません。もう一度確定を押してください。同じ登録が 2 回になることはありません。']);

@@ -57,6 +57,7 @@ public class 仕訳詳細画面 {
     private void 経緯を載せる(仕訳の詳細 詳細, Model model) {
         訂正の経緯 経緯 = 経緯の照会.見る(詳細.番号());
         model.addAttribute("correctable", 詳細.確定().isPresent() && 経緯.訂正できる());
+        model.addAttribute("copyable", 経緯.複製できる());
         model.addAttribute("corrections", 経緯.古い順().map(訂正の表示::説明から作る).toList());
     }
 

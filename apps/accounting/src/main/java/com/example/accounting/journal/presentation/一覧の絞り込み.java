@@ -14,15 +14,18 @@ import com.example.accounting.shared.勘定科目コード;
 import com.example.accounting.shared.業務ルール違反;
 import com.example.accounting.shared.金額;
 import java.math.BigDecimal;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.DateTimeParseException;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import org.springframework.web.util.UriComponentsBuilder;
+import java.util.stream.Stream;
 
 /**
  * 一覧の絞り込み。
@@ -31,9 +34,14 @@ import org.springframework.web.util.UriComponentsBuilder;
 public record 一覧の絞り込み(Map<String, String> 指定) {
 
     private static final String ページの欄 = "page";
+    private static final Set<String> 知っている欄 = Set.of(
+            "from", "to", "status", "category", "description", "account", "partner", "product", "min", "max",
+            ページの欄);
 
     public 一覧の絞り込み {
-        指定 = Map.copyOf(指定);
+        // ログインし直した後の "continue" などは、絞り込みの指定ではない。
+        指定 = Map.copyOf(指定.entrySet().stream().filter(欄 -> 知っている欄.contains(欄.getKey()))
+                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue)));
     }
 
     public String 値(String 欄) {
@@ -51,10 +59,10 @@ public record 一覧の絞り込み(Map<String, String> 指定) {
 
     /** 条件を保ったまま、別のページを開くための問い合わせ文字列。 */
     String 問い合わせ(int ページ) {
-        UriComponentsBuilder 組み立て = UriComponentsBuilder.newInstance();
-        指定.entrySet().stream().filter(欄 -> !ページの欄.equals(欄.getKey())).sorted(Map.Entry.comparingByKey())
-                .forEach(欄 -> 組み立て.queryParam(欄.getKey(), 欄.getValue()));
-        return 組み立て.queryParam(ページの欄, ページ).build().encode().toUriString();
+        Stream<String> 条件の欄 = 指定.entrySet().stream()
+                .filter(欄 -> !ページの欄.equals(欄.getKey())).sorted(Map.Entry.comparingByKey())
+                .map(欄 -> 欄.getKey() + "=" + URLEncoder.encode(欄.getValue(), StandardCharsets.UTF_8));
+        return "?" + Stream.concat(条件の欄, Stream.of(ページの欄 + "=" + ページ)).collect(Collectors.joining("&"));
     }
 
     /** 監査に残す、画面で指定した絞り込み。ページと、空の欄は含めない。 */

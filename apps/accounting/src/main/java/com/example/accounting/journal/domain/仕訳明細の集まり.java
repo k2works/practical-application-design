@@ -13,7 +13,7 @@ import org.jmolecules.ddd.annotation.ValueObject;
 @ValueObject
 public record 仕訳明細の集まり(List<仕訳明細> 値) {
 
-    private static final int 行数の上限 = 200;
+    private static final int 行数の上限 = 1000;
 
     public 仕訳明細の集まり {
         値 = List.copyOf(値);

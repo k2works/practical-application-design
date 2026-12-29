@@ -12,6 +12,12 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.example.accounting.journal.domain.仕訳ID;
 import com.example.accounting.journal.domain.仕訳の内容;
 import com.example.accounting.journal.domain.仕訳訂正;
+import com.example.accounting.journal.domain.保存要求の内容違い;
+import com.example.accounting.ledger.application.総勘定元帳の照会;
+import com.example.accounting.ledger.application.試算表の照会;
+import com.example.accounting.ledger.domain.元帳の条件;
+import com.example.accounting.ledger.domain.照会する期間;
+import com.example.accounting.shared.勘定科目コード;
 import com.example.accounting.journal.domain.保存要求ID;
 import com.example.accounting.journal.domain.確定要求ID;
 import com.example.accounting.journal.domain.訂正の日付;
@@ -21,7 +27,14 @@ import com.example.accounting.master.domain.貸借区分;
 import com.example.accounting.shared.操作者;
 import com.example.accounting.shared.業務ルール違反;
 import com.example.accounting.testsupport.監査の読み取り;
+import com.example.accounting.journal.domain.内訳;
+import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Random;
+import java.util.stream.IntStream;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -38,11 +51,21 @@ interface 仕訳の訂正の契約 {
 
     操作者 経理 = new 操作者("keiri");
 
+    int 確定する = 0;
+
+    int 打ち消すだけ = 1;
+
+    int 操作の種類 = 3;
+
     下書きの保存 保存();
 
     仕訳の確定 確定();
 
     仕訳の訂正 訂正();
+
+    試算表の照会 試算表();
+
+    総勘定元帳の照会 元帳();
 
     JdbcTemplate jdbcTemplate();
 
@@ -165,6 +188,61 @@ interface 仕訳の訂正の契約 {
         訂正().訂正する(指示(黒伝, 税込の売上("2027-06-01", 1_200)), 経理);
         assertThat(訂正の件数()).isEqualTo(2);
         assertThat(科目の残高("11410")).isEqualTo("1320");
+    }
+
+    @Test
+    default void 同じ要求で内容を変えて送り直すと断る() {
+        仕訳ID 元 = 確定した仕訳を作る(税込の売上("2027-05-10", 1_000));
+        訂正要求ID 要求 = 新しい訂正要求();
+        仕訳の訂正 訂正器 = 訂正();
+        訂正器.訂正する(黒伝付きの指示(元, 要求, "金額の誤り", 1_100), 経理);
+
+        List.of(黒伝付きの指示(元, 要求, "金額の誤り", 1_200), 黒伝付きの指示(元, 要求, "科目の誤り", 1_100),
+                        指示(元, "2027-06-01", 要求))
+                .forEach(違う指示 -> assertThatThrownBy(() -> 訂正器.訂正する(違う指示, 経理))
+                        .isInstanceOf(保存要求の内容違い.class));
+        assertThat(科目の残高("11410")).isEqualTo("1210");
+    }
+
+    /** 乱数で確定と訂正を重ねても、試算表と元帳の終了残高は、有効な仕訳の合計と一致する。 */
+    @Test
+    default void 訂正を重ねても_元帳と試算表は有効な仕訳の合計になる() {
+        Random 乱数 = new Random(20_261_229L);
+        Map<仕訳ID, Long> 有効 = new LinkedHashMap<>();
+        IntStream.range(0, 30).forEach(回 -> 操作する(乱数, 有効));
+
+        long 期待 = 有効.values().stream().mapToLong(税抜 -> 税抜 + 税抜 / 10).sum();
+        照会する期間 期間 = 照会する期間.選ぶ(試算表().選べる期間(),
+                LocalDate.parse("2027-04-01"), LocalDate.parse("2027-06-30"));
+        assertThat(試算表().照会する(期間).試算表().行())
+                .filteredOn(行 -> "11410".equals(行.コード().値()))
+                .singleElement()
+                .satisfies(行 -> assertThat(行.終了残高().値()).isEqualByComparingTo(BigDecimal.valueOf(期待)));
+        assertThat(元帳().照会する(期間, new 元帳の条件(new 勘定科目コード("11410"), 内訳.なし())).終了残高().値())
+                .isEqualByComparingTo(BigDecimal.valueOf(期待));
+    }
+
+    /** 確定、打ち消しだけ、打ち消して直す、のどれかを 1 つ行う。 */
+    private void 操作する(Random 乱数, Map<仕訳ID, Long> 有効) {
+        long 税抜 = (乱数.nextInt(100) + 1) * 10L;
+        int 種類 = 有効.isEmpty() ? 確定する : 乱数.nextInt(操作の種類);
+        if (種類 == 確定する) {
+            有効.put(確定した仕訳を作る(税込の売上("2027-0" + (4 + 乱数.nextInt(2)) + "-10", 税抜)), 税抜);
+            return;
+        }
+        仕訳ID 元 = new ArrayList<>(有効.keySet()).get(乱数.nextInt(有効.size()));
+        有効.remove(元);
+        if (種類 == 打ち消すだけ) {
+            訂正().訂正する(指示(元, "2027-06-01", 新しい訂正要求()), 経理);
+            return;
+        }
+        仕訳訂正 結果 = 訂正().訂正する(指示(元, 税込の売上("2027-06-01", 税抜)), 経理);
+        有効.put(結果.黒伝().orElseThrow(), 税抜);
+    }
+
+    default 訂正の指示 黒伝付きの指示(仕訳ID 元, 訂正要求ID 要求, String 理由, long 税抜) {
+        return new 訂正の指示(元, new 訂正の日付(LocalDate.parse("2027-06-01")), new 訂正理由(理由), 要求,
+                Optional.of(税込の売上("2027-06-01", 税抜)));
     }
 
     default 訂正の指示 指示(仕訳ID 元, 仕訳の内容 黒伝) {

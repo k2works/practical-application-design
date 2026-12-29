@@ -163,6 +163,7 @@ final class 経理の端末 implements AutoCloseable {
         }
         page.getByLabel("訂正の日付").fill(日付.toString());
         page.getByLabel("訂正の理由").fill(理由);
+        page.onceDialog(Dialog::accept);
         ボタン("訂正を確定する").click();
         page.getByText("を訂正しました。").waitFor();
     }
@@ -199,7 +200,7 @@ final class 経理の端末 implements AutoCloseable {
         page.getByLabel(科目 + " の借方").fill(String.valueOf(残高));
         page.getByLabel(科目 + " の内訳の金額").fill(String.valueOf(残高));
         page.getByLabel(相手の科目 + " の貸方").fill(String.valueOf(残高));
-        期首残高を送る("全件取り消して登録し直す");
+        期首残高を送る("期首残高を登録し直す");
     }
 
     private void 期首残高を送る(String ボタン名) {
@@ -214,6 +215,21 @@ final class 経理の端末 implements AutoCloseable {
 
     String 理由() {
         return page.getByRole(AriaRole.ALERT).innerText().strip();
+    }
+
+    /** 帳簿をたどって見た内容。 */
+    record 帳簿の追跡(String 試算表の行, String 元帳の行, String 詳細の本文) {
+    }
+
+    /** 試算表の科目名から元帳を開き、明細の仕訳番号から詳細を開く。 */
+    帳簿の追跡 試算表から元帳と仕訳へたどる(YearMonth 月, String 科目コード, String 科目名) {
+        String 試算表の行 = String.join(" ", 試算表の行(月, 科目コード));
+        page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName(科目名).setExact(true)).click();
+        String 終了残高の行 = page.getByRole(AriaRole.ROW)
+                .filter(new Locator.FilterOptions().setHasText("期間の計と終了残高")).textContent();
+        page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("J-2027-000001")).click();
+        page.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setName("仕訳の詳細")).waitFor();
+        return new 帳簿の追跡(試算表の行, 終了残高の行, 本文());
     }
 
     /** 試算表の、その科目の行。 */

@@ -18,6 +18,8 @@ public class 訂正Steps {
 
     private int 元の仕訳;
 
+    private 経理の端末.帳簿の追跡 たどった先;
+
     public 訂正Steps(IT4の端末 端末の用意) {
         this.端末の用意 = 端末の用意;
     }
@@ -44,5 +46,18 @@ public class 訂正Steps {
                 .doesNotContain("訂正する");
         assertThat(端末の用意.端末().試算表の行(YearMonth.of(2027, 4), "11410")).contains("121,000");
         assertThat(端末の用意.端末().試算表の行(YearMonth.of(2027, 4), "41110")).contains("110,000");
+    }
+
+    @もし("試算表の売掛金から総勘定元帳を開き、明細の 1 行を選ぶ")
+    public void 試算表から元帳と仕訳へたどる() {
+        確定した売上の仕訳がある();
+        たどった先 = 端末の用意.端末().試算表から元帳と仕訳へたどる(YearMonth.of(2027, 4), "11410", "売掛金");
+    }
+
+    @ならば("元帳の終了残高は試算表と一致し、仕訳の詳細が表示される")
+    public void たどった結果を確かめる() {
+        assertThat(たどった先.元帳の行()).contains("110,000");
+        assertThat(たどった先.試算表の行()).contains("110,000");
+        assertThat(たどった先.詳細の本文()).contains("仕訳の詳細", "J-2027-000001");
     }
 }
