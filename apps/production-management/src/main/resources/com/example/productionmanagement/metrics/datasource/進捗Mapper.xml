@@ -6,7 +6,7 @@
     WITH "工程" AS (
       SELECT d."作業指示番号", d."工順", d."工程コード", d."設備コード", d."予定日",
              CAST(SUM(r."加工数") FILTER (WHERE r."実績区分" = '完了' AND NOT r."手直し") AS INTEGER) AS "加工数",
-             COALESCE(BOOL_OR(r."実績区分" = '着手'), FALSE) AS "着手済"
+             COALESCE(COUNT(*) FILTER (WHERE r."実績区分" = '着手') > COUNT(*) FILTER (WHERE r."実績区分" = '着手取消'), FALSE) AS "着手済"
       FROM "作業指示明細データ" d
       LEFT JOIN "現行工程実績" r ON r."作業指示番号" = d."作業指示番号" AND r."工順" = d."工順"
       GROUP BY d."作業指示番号", d."工順", d."工程コード", d."設備コード", d."予定日"
@@ -66,6 +66,16 @@
 
   <select id="設備の候補" resultType="com.example.productionmanagement.metrics.domain.絞り込みの候補">
     SELECT "設備コード" AS "コード", "設備名" AS "名称" FROM "設備マスタ" ORDER BY "設備コード"
+  </select>
+
+  <select id="超過した未納品" resultType="com.example.productionmanagement.metrics.domain.未納品の明細">
+    SELECT m."受注番号", m."受注行番号", t."取引先名" AS "顧客名", i."品名" AS "製品名", m."納期"
+    FROM "受注明細データ" m
+    JOIN "取引先マスタ" t ON t."取引先コード" = m."取引先コード"
+    JOIN "品目マスタ" i ON i."品目コード" = m."品目コード"
+    WHERE m."ステータス" NOT IN ('納品済', '取消') AND m."納期" &lt; #{今日}
+    <if test="顧客コード != ''">AND m."取引先コード" = #{顧客コード}</if>
+    ORDER BY m."納期", m."受注番号", m."受注行番号"
   </select>
 
   <select id="納品" resultType="com.example.productionmanagement.metrics.domain.納品した明細">

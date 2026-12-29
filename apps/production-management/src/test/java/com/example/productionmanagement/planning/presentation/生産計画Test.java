@@ -120,6 +120,13 @@ class 生産計画Test {
                 .contains(目印 + "-PRESS").doesNotContain(目印 + "-ASM", 目印 + "-FINISH");
     }
 
+    @Test
+    void 予定のないロットが残っていれば_確定の前に知らせる() throws Exception {
+        mvc.perform(get(画面)).andExpect(content().string(allOf(
+                containsString("件あります。確定しても、生産指示には出ません"),
+                containsString("src=\"/js/unsaved.js\""))));
+    }
+
     @Tag("US-14-AC1")
     @Test
     void 無効な設備は選べないが_割り当ててあるロットでは残り_日を変えられる() throws Exception {

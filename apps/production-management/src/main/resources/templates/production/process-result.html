@@ -17,6 +17,7 @@
   <main>
     <h1 th:text="|${work.step}の実績|"></h1>
     <p th:if="${error}" role="alert" th:text="${error}"></p>
+    <p th:if="${message} and ${#lists.isEmpty(history)}" role="status" th:text="${message}"></p>
     <dl>
       <dt>ロット</dt>
       <dd th:text="${work.lot}"></dd>
@@ -64,6 +65,10 @@
       <button th:if="${work.status == '着手できる'}" type="submit" class="sub"
               th:formaction="@{/production-lots/{lot}/results/{sequence}/start(lot=${work.lot},sequence=${work.sequence})}">
         着手だけ記録する
+      </button>
+      <button th:if="${work.status == '仕掛'}" type="submit" class="sub"
+              th:formaction="@{/production-lots/{lot}/results/{sequence}/start-cancel(lot=${work.lot},sequence=${work.sequence})}">
+        着手を取り消す
       </button>
     </form>
 

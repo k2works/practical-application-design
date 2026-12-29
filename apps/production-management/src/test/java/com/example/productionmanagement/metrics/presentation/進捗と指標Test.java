@@ -113,6 +113,20 @@ class 進捗と指標Test {
 
     @Test
     @WithMockUser(username = "president", roles = "社長")
+    void 納期を過ぎて納品していない明細も_指標に出る() throws Exception {
+        出荷待ちの用意.引当済の受注明細(jdbcTemplate, 目印);
+        String 条件 = "/indicators?date=2039-12-01&customer=" + 目印;
+        assertThat(画面(条件)).contains("納期を過ぎて納品していない受注明細は、ありません");
+
+        jdbcTemplate.update("UPDATE \"受注明細データ\" SET \"納期\" = DATE '2020-01-06' WHERE \"受注番号\" = ?",
+                "SO-" + 目印);
+
+        assertThat(文字だけ(画面(条件))).contains("SO-" + 目印 + "-1", "2020-01-06")
+                .doesNotContain("納期を過ぎて納品していない受注明細は、ありません");
+    }
+
+    @Test
+    @WithMockUser(username = "president", roles = "社長")
     void 分けて納品した明細は_最後の納品日で遅れを判定する() throws Exception {
         出荷待ちの用意.引当済の受注明細(jdbcTemplate, 目印);
         String 出荷 = 出荷待ちの用意.出荷を指示する(jdbcTemplate, 目印);

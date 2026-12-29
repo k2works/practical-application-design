@@ -19,6 +19,7 @@
     <p th:if="${message}" role="status" th:text="${message}"></p>
     <p th:if="${error}" role="alert" th:text="${error}"></p>
     <p th:text="|棚卸日 ${stocktaking.棚卸日()}、状態 ${stocktaking.状態()}|"></p>
+    <p>出荷の指示中の数は、納品を登録するまで帳簿数に含まれます。倉庫にない分を確かめるときに使います。</p>
     <p th:if="${#lists.isEmpty(rows)}">数える製品は、ありません。</p>
     <form th:action="@{/stocktakings/{number}(number=${stocktaking.番号()})}" method="post">
       <input type="hidden" name="version" th:value="${stocktaking.版()}">
@@ -38,7 +39,7 @@
               <td th:text="${row.difference}"></td>
               <td><input type="text" name="reason" maxlength="200" th:value="${row.reason}" th:disabled="${!open}"
                          th:attr="aria-label=|${row.name} の差異の理由|"></td>
-              <td><span th:text="|引当済 ${row.allocated} 個|"></span>
+              <td><span th:text="|引当済 ${row.allocated} 個、出荷の指示中 ${row.shipping} 個|"></span>
                   <strong th:if="${row.overAllocated}">引当が実在庫を超えています。
                     <a th:href="@{/order-balance/{code}(code=${row.code})}">引当を見直す</a></strong></td>
             </tr>

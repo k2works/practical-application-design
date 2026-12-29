@@ -1,5 +1,7 @@
 package com.example.productionmanagement.metrics.application;
 
+import java.time.LocalDate;
+import com.example.productionmanagement.metrics.domain.未納品の明細一覧;
 import com.example.productionmanagement.metrics.domain.受注状況の検索;
 import com.example.productionmanagement.metrics.domain.指標の期間;
 import com.example.productionmanagement.metrics.domain.納品した明細一覧;
@@ -23,6 +25,10 @@ public class 納期遵守の照会 {
 
     public 納品した明細一覧 探す(指標の期間 期間, String 顧客コード) {
         return 検索.探す(期間, 顧客コード);
+    }
+
+    public 未納品の明細一覧 超過した未納品(LocalDate 今日, String 顧客コード) {
+        return 検索.超過した未納品(今日, 顧客コード);
     }
 
     public 絞り込みの候補一覧 顧客の候補() {

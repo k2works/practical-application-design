@@ -1,5 +1,8 @@
 # Docs Update Log
 
+## 2026-12-29
+* **Update**: [開発成果物のレビュー](/review/development_review_20261227.md) の業務の判断が要る指摘を推奨案で直し、[データモデル設計](/design/data-model.md) と [ユーザーマニュアル](/manual/index.md) を合わせた（claude-code/2.1.352）
+
 ## 2026-12-27
 * **Update**: 受入条件とテストの対応チェックと性能の計測を追加し、[テスト戦略](/design/test_strategy.md)、[非機能要件](/design/non_functional.md)、[レビュー](/review/development_review_20261227.md) に記録した（claude-code/2.1.352）
 * **Update**: [開発成果物のレビュー](/review/development_review_20261227.md) の「後で直す」指摘に対応し、[データモデル設計](/design/data-model.md) の版の付け方を書き足した（claude-code/2.1.352）

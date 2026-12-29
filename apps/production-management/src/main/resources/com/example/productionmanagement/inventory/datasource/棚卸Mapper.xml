@@ -47,7 +47,7 @@
 
   <update id="明細を更新する">
     UPDATE "棚卸明細データ"
-    SET "実棚数量" = #{明細.実数,jdbcType=INTEGER}, "差異理由" = #{明細.理由},
+    SET "帳簿数量" = #{明細.帳簿数}, "実棚数量" = #{明細.実数,jdbcType=INTEGER}, "差異理由" = #{明細.理由},
         "更新日時" = CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo', "更新者" = #{操作者}
     WHERE "棚卸番号" = #{番号} AND "品目コード" = #{明細.製品.値}
   </update>
@@ -87,5 +87,16 @@
 
   <select id="引当済数" resultType="int" flushCache="true" useCache="false">
     SELECT CAST(COALESCE(SUM("引当済数"), 0) AS INTEGER) FROM "在庫残高" WHERE "品目コード" = #{製品.値}
+  </select>
+  <!-- 棚卸を始めるときに帳簿数を写すのと、同じ数え方。 -->
+  <select id="在庫数" resultType="int" flushCache="true" useCache="false">
+    SELECT CAST(COALESCE(SUM("在庫数量"), 0) AS INTEGER) FROM "在庫残高"
+    WHERE "場所コード" = 'WH-PRODUCT' AND "品目コード" = #{製品.値}
+  </select>
+
+  <select id="出荷の指示中の数" resultType="int" flushCache="true" useCache="false">
+    SELECT CAST(COALESCE(SUM(d."指示数量"), 0) AS INTEGER)
+    FROM "出荷明細データ" d JOIN "出荷データ" s ON s."出荷番号" = d."出荷番号"
+    WHERE d."品目コード" = #{製品.値} AND s."ステータス" IN ('出荷指示', '出荷済')
   </select>
 </mapper>

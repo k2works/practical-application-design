@@ -531,6 +531,70 @@ class 生産指示と実績Test {
                 WHERE "持越元作業指示番号" = ?""", String.class, ロット)).containsExactly("10 計画");
     }
 
+    @Test
+    void 良品が0個の工程は_理由を選んで完了でき_次の工程へ進めず_残りを取り消すとロットが取消になる() throws Exception {
+        登録する(1, "0", "0").andExpect(status().isUnprocessableContent())
+                .andExpect(content().string(containsString("name=\"reason\"")));
+        良品なしで完了する(1, "0").andExpect(status().is3xxRedirection());
+
+        assertThat(ロットの状態()).isEqualTo("仕掛");
+        登録する(2, "10", null).andExpect(status().isUnprocessableContent())
+                .andExpect(content().string(containsString("前の工程が完了していないので")));
+        残りを取り消す().andExpect(status().is3xxRedirection());
+        assertThat(ロットの状態()).isEqualTo("取消");
+    }
+
+    @Test
+    void 最後の工程の0個は検査に回さず_数を訂正すると仕上完了になる() throws Exception {
+        登録する(1, "100", "0");
+        登録する(2, "100", null);
+        良品なしで完了する(3, null).andExpect(status().is3xxRedirection());
+        assertThat(ロットの状態()).isEqualTo("仕掛");
+
+        mvc.perform(post(実績の画面(3) + "/corrections/" + 実績番号(3)).with(csrf())
+                .param("request", UUID.randomUUID().toString()).param("quantity", "100")
+                .param("worker", "WK-" + 目印).param("correction", "数え違い"))
+                .andExpect(status().is3xxRedirection());
+
+        assertThat(ロットの状態()).isEqualTo("仕上完了");
+    }
+
+    @Test
+    void 誤った着手は取り消せて_ロットは指示済に戻り_もう一度着手できる() throws Exception {
+        着手する(UUID.randomUUID().toString()).andExpect(status().is3xxRedirection());
+        assertThat(画面(実績の画面(1))).contains("着手を取り消す");
+
+        着手を取り消す().andExpect(status().is3xxRedirection());
+
+        assertThat(ロットの状態()).isEqualTo("指示済");
+        着手を取り消す().andExpect(flash().attribute("error", "この工程には、取り消せる着手がありません"));
+        着手する(UUID.randomUUID().toString()).andExpect(status().is3xxRedirection());
+        assertThat(ロットの状態()).isEqualTo("仕掛");
+    }
+
+    private ResultActions 着手を取り消す() throws Exception {
+        return mvc.perform(post(実績の画面(1) + "/start-cancel").with(csrf())
+                .param("request", UUID.randomUUID().toString()).param("worker", "WK-" + 目印));
+    }
+
+    private ResultActions 良品なしで完了する(int 工順, String 段取) throws Exception {
+        var 送信 = post(実績の画面(工順)).with(csrf()).param("request", UUID.randomUUID().toString())
+                .param("quantity", "0").param("reason", "不良").param("worker", "WK-" + 目印);
+        return mvc.perform(段取 == null ? 送信 : 送信.param("setup", 段取));
+    }
+
+    private ResultActions 残りを取り消す() throws Exception {
+        String 版 = jdbcTemplate.queryForObject("""
+                SELECT CAST("バージョン" AS VARCHAR) FROM "作業指示データ" WHERE "作業指示番号" = ?""", String.class, ロット);
+        return mvc.perform(post("/production-lots/{番号}/remainder-cancel", ロット).with(csrf())
+                .with(user("planner").roles("生産管理課")).param("week", 初日.toString()).param("version", 版));
+    }
+
+    private String ロットの状態() {
+        return jdbcTemplate.queryForObject("""
+                SELECT CAST("ステータス" AS VARCHAR) FROM "作業指示データ" WHERE "作業指示番号" = ?""", String.class, ロット);
+    }
+
     private ResultActions 着手する(String 要求) throws Exception {
         return mvc.perform(post(実績の画面(1) + "/start").with(csrf())
                 .param("request", 要求).param("worker", "WK-" + 目印));
@@ -572,6 +636,20 @@ class 生産指示と実績Test {
                 .andExpect(content().string(containsString("この実績は、すでに訂正されています")));
         // 画面はテストで共有するので、一部完了を残さない。
         訂正する(実績番号(1), "100", "", "元に戻す", "製造課").andExpect(redirectedUrl(実績の画面(1)));
+    }
+
+    @Test
+    void 後の工程の完了より少ない数には訂正できず_後の工程から先に直す() throws Exception {
+        登録する(1, "100", "0");
+        登録する(2, "100", "");
+        String 最初の実績 = 実績番号(1);
+
+        訂正する(最初の実績, "90", "材料不足", "数え違い", "製造課").andExpect(status().isUnprocessableContent())
+                .andExpect(content().string(containsString(
+                        "後の工程が 100 個で完了しているので、それより少なくは訂正できません。後の工程から先に訂正してください")));
+        assertThat(jdbcTemplate.queryForList("""
+                SELECT "加工数"::int FROM "現行工程実績" WHERE "作業指示番号" = ? AND "工順" = 1""", Integer.class, ロット))
+                .containsExactly(100);
     }
 
     @Test

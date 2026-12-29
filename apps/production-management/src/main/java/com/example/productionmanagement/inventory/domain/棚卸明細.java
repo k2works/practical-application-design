@@ -23,6 +23,11 @@ public record 棚卸明細(製品コード 製品, int 帳簿数, Integer 実数
         return 実数 == null ? 0 : 実数 - 帳簿数;
     }
 
+    /** 帳簿の数を取り直し、数える前に戻す。 */
+    棚卸明細 数え直す(int 今の数) {
+        return new 棚卸明細(製品, 今の数, null, "");
+    }
+
     boolean 理由がない() {
         return 差異() != 0 && 理由.isEmpty();
     }

@@ -26,6 +26,7 @@ import com.example.productionmanagement.quality.domain.検査;
 import com.example.productionmanagement.quality.domain.検査の内容;
 import com.example.productionmanagement.quality.domain.検査数;
 import com.example.productionmanagement.shared.確定要求ID;
+import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
@@ -273,6 +274,9 @@ class 検査と製品在庫Test {
         assertThat(不足数の列()).startsWith("10", "0", "0", "10");
         assertThat(画面("/stocks")).contains("href=\"/dispositions\"");
         assertThat(画面("/dispositions")).contains(ロット, "合格 90 個、不合格 10 個");
+        assertThat(mvc.perform(get("/production-plans/2030-01-07").with(user("p").roles("生産管理課")))
+                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8))
+                .contains("処置を決めていないロットが", "href=\"/dispositions\"");
         assertThat(画面(検査の画面)).contains("IN-").doesNotContain("name=\"passed\"");
         登録する("90", "10").andExpect(status().isConflict());
     }

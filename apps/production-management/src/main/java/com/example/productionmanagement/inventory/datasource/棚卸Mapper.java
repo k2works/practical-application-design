@@ -37,4 +37,8 @@ public interface 棚卸Mapper {
             @Param("日時") LocalDateTime 日時, @Param("操作者") String 操作者);
 
     int 引当済数(@Param("製品") 製品コード 製品);
+
+    int 在庫数(@Param("製品") 製品コード 製品);
+
+    int 出荷の指示中の数(@Param("製品") 製品コード 製品);
 }

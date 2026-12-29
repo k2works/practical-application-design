@@ -24,6 +24,8 @@ public interface 工程実績Mapper {
 
     void 着手を登録する(@Param("着手") 工程の着手 着手, @Param("操作者") String 操作者);
 
+    void 着手の取消を登録する(@Param("着手") 工程の着手 着手, @Param("操作者") String 操作者);
+
     Optional<実績の行> 要求の実績(@Param("要求") UUID 要求);
 
     List<実績の行> 完了の実績(@Param("番号") List<String> 番号);

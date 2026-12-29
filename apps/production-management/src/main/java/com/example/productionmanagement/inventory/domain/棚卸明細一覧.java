@@ -1,5 +1,8 @@
 package com.example.productionmanagement.inventory.domain;
 
+import java.util.function.ToIntFunction;
+import java.util.Map;
+import com.example.productionmanagement.master.domain.製品コード;
 import java.util.List;
 import org.jmolecules.ddd.annotation.ValueObject;
 
@@ -17,6 +20,23 @@ public record 棚卸明細一覧(List<棚卸明細> 値) {
                 .map(明細 -> 入力.値.stream()
                         .filter(一つ -> 一つ.製品().equals(明細.製品())).findFirst()
                         .map(一つ -> new 棚卸明細(明細.製品(), 明細.帳簿数(), 一つ.実数(), 一つ.理由()))
+                        .orElse(明細))
+                .toList());
+    }
+
+    /** 帳簿数がいまの在庫と違う明細を、いまの数を帳簿数にして返す。 */
+    public 棚卸明細一覧 動いた明細(ToIntFunction<製品コード> 今の在庫数) {
+        return new 棚卸明細一覧(値.stream()
+                .map(明細 -> Map.entry(明細, 今の在庫数.applyAsInt(明細.製品())))
+                .filter(組 -> 組.getKey().帳簿数() != 組.getValue())
+                .map(組 -> 組.getKey().数え直す(組.getValue()))
+                .toList());
+    }
+
+    棚卸明細一覧 数え直す(棚卸明細一覧 取り直した) {
+        return new 棚卸明細一覧(値.stream()
+                .map(明細 -> 取り直した.値.stream()
+                        .filter(一つ -> 一つ.製品().equals(明細.製品())).findFirst()
                         .orElse(明細))
                 .toList());
     }

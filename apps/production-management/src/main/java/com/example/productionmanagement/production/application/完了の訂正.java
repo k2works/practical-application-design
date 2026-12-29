@@ -5,6 +5,7 @@ import com.example.productionmanagement.planning.domain.生産ロット;
 import com.example.productionmanagement.planning.domain.生産ロットリポジトリ;
 import com.example.productionmanagement.production.domain.実績の訂正;
 import com.example.productionmanagement.production.domain.工程実績;
+import com.example.productionmanagement.production.domain.工程実績一覧;
 import com.example.productionmanagement.production.domain.訂正の依頼;
 import com.example.productionmanagement.shared.業務ルール違反;
 import com.example.productionmanagement.shared.登録済み;
@@ -45,9 +46,15 @@ public class 完了の訂正 {
         LocalDateTime 今 = LocalDateTime.now(時計);
         選択肢の照会.選択肢(今.toLocalDate()).担当者().選ぶ(依頼.内容().担当者());
         依頼.内容().段取時間を確かめる(段取のある設備で行う(ロット, 依頼.工順(), 今));
-        実績の訂正 訂正 = new 実績の訂正(記録.現行の実績(ロット.番号()));
+        工程実績一覧 現行 = 記録.現行の実績(ロット.番号());
+        実績の訂正 訂正 = new 実績の訂正(現行);
         工程実績 実績 = 訂正.訂正する(ロット, 依頼, 記録.番号を採番する(今), 今);
-        return 記録.残す(実績, 依頼.元(), 訂正.訂正前の数(ロット, 依頼), 今);
+        工程実績 残した実績 = 記録.残す(実績, 依頼.元(), 訂正.訂正前の数(ロット, 依頼), 今);
+        // 良品が 0 個で止まっていた工程に数が入ったら、ロットを先へ進める。
+        if (!現行.良品がある(ロット.番号(), 依頼.工順())) {
+            ロットの保管庫.状態を保存する(ロット.工程を終える(依頼.工順(), true));
+        }
+        return 残した実績;
     }
 
     private boolean 段取のある設備で行う(生産ロット ロット, int 工順, LocalDateTime 今) {

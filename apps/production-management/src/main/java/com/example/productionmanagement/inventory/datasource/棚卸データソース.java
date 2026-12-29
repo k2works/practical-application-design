@@ -66,6 +66,12 @@ public class 棚卸データソース implements 棚卸リポジトリ {
     }
 
     @Override
+    public int 押さえて数える(製品コード 製品) {
+        mapper.製品の在庫を押さえる(製品);
+        return mapper.在庫数(製品);
+    }
+
+    @Override
     public 調整する在庫 押さえて読む(製品コード 製品) {
         mapper.製品の在庫を押さえる(製品);
         return new 調整する在庫(mapper.製品の在庫(製品).stream()
@@ -84,6 +90,11 @@ public class 棚卸データソース implements 棚卸リポジトリ {
     @Override
     public int 引当済数(製品コード 製品) {
         return mapper.引当済数(製品);
+    }
+
+    @Override
+    public int 出荷の指示中の数(製品コード 製品) {
+        return mapper.出荷の指示中の数(製品);
     }
 
     private 棚卸 棚卸にする(棚卸の行 行) {

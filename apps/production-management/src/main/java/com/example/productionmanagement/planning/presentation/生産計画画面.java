@@ -166,7 +166,8 @@ public class 生産計画画面 {
                                 選択肢.製品().選ぶ(ロット.製品コード()).内容().名称().値(), ロット.数量(),
                                 String.valueOf(ロット.バージョン()), 照会.続行できる(ロット), ロット.工程().続行中()))
                         .toList())
-                .addObject("versions", 版の一覧(照会.版(週)));
+                .addObject("versions", 版の一覧(照会.版(週)))
+                .addObject("waiting", 照会.処置待ちの件数());
     }
 
     private List<ロットの予定の表示> 表示にする(

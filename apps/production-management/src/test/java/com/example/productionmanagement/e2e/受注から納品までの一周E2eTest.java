@@ -42,6 +42,9 @@ class 受注から納品までの一周E2eTest {
     private final LocalDate 今日 = LocalDate.now(ZoneId.of("Asia/Tokyo"));
     private final LocalDate 月曜 = 今日.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
 
+    /** 予定日（月曜から 3 日）が、どの曜日に動かしても出荷の期限を超えない納期にする。 */
+    private final LocalDate 納期 = 月曜.plusDays(11);
+
     @LocalServerPort
     private int port;
 
@@ -101,7 +104,7 @@ class 受注から納品までの一周E2eTest {
         ボタンを押す(page, "次へ");
         page.getByLabel("製品").selectOption(製品);
         page.getByLabel("数量").fill("100");
-        page.getByLabel("納品指定日").fill(今日.toString());
+        page.getByLabel("納品指定日").fill(納期.toString());
         ボタンを押す(page, "登録");
         return 知らせから探す(page, "(SO-\\d{6}-\\d{4}) を登録しました");
     }
@@ -157,10 +160,10 @@ class 受注から納品までの一周E2eTest {
         メニューを開く(page, "出荷指示");
         画面を残す(page, "shipping-instructions");
         リンクを開く(page, 受注番号 + " の 1 行目の出荷を指示する");
-        assertThat(page.getByLabel("出荷日")).hasValue(今日.toString());
-        page.getByLabel("出荷日").fill(今日.plusDays(1).toString());
+        assertThat(page.getByLabel("出荷日")).hasValue(納期.toString());
+        page.getByLabel("出荷日").fill(納期.plusDays(1).toString());
         ボタンを押す(page, "出荷を指示する");
-        assertThat(page.getByRole(AriaRole.ALERT)).containsText("納期 " + 今日 + " を過ぎます");
+        assertThat(page.getByRole(AriaRole.ALERT)).containsText("納期 " + 納期 + " を過ぎます");
         assertThat(page.getByLabel("納期に遅れることを承知して指示する")).not().isChecked();
         画面を残す(page, "shipping-instruction-late");
         page.getByLabel("出荷日").fill(今日.toString());

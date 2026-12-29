@@ -48,6 +48,11 @@ public class 生産計画の照会 {
     }
 
     @Transactional(readOnly = true)
+    public int 処置待ちの件数() {
+        return ロットの保管庫.処置待ちのロット().値().size();
+    }
+
+    @Transactional(readOnly = true)
     public ロット一覧 予定のないロット() {
         return ロットの保管庫.予定のないロット();
     }

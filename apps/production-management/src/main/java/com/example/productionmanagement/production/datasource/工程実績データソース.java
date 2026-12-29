@@ -88,6 +88,15 @@ public class 工程実績データソース implements 工程実績リポジト�
     }
 
     @Override
+    public void 着手の取消を登録する(工程の着手 取消) {
+        try {
+            mapper.着手の取消を登録する(取消, 操作者.ログインID());
+        } catch (DuplicateKeyException 例外) {
+            throw (登録済み) 登録済み.違う内容().initCause(例外);
+        }
+    }
+
+    @Override
     public Optional<工程実績> 要求の実績(確定要求ID 要求) {
         return mapper.要求の実績(要求.値()).map(工程実績データソース::実績にする);
     }

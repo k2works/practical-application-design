@@ -55,6 +55,7 @@ public class 指標画面 {
                 .addObject("customers", 照会.顧客の候補().値().stream().map(候補の表示::作る).toList())
                 .addObject("rate", 明細.遵守率().orElse(""))
                 .addObject("delivered", 明細.値().size())
-                .addObject("late", 明細.遅れた明細().値());
+                .addObject("late", 明細.遅れた明細().値())
+                .addObject("overdue", 照会.超過した未納品(LocalDate.now(時計), 入力.customer()).値());
     }
 }

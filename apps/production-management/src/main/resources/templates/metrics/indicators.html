@@ -59,6 +59,22 @@
         </tr>
       </tbody>
     </table>
+    <h2 id="overdue">納期を過ぎた未納品</h2>
+    <p>期間の選択に関わらず、今日より前の納期で、納品が済んでいない受注明細です。</p>
+    <p th:if="${overdue.isEmpty()}">納期を過ぎて納品していない受注明細は、ありません。</p>
+    <table th:unless="${overdue.isEmpty()}" aria-labelledby="overdue">
+      <thead>
+        <tr><th scope="col">受注番号と行</th><th scope="col">顧客</th><th scope="col">製品</th><th scope="col">納期</th></tr>
+      </thead>
+      <tbody>
+        <tr th:each="line : ${overdue}">
+          <td th:text="|${line.受注番号}-${line.受注行番号}|"></td>
+          <td th:text="${line.顧客名}"></td>
+          <td th:text="${line.製品名}"></td>
+          <td th:text="${line.納期}"></td>
+        </tr>
+      </tbody>
+    </table>
     <h2 id="stock-trend">製品在庫の推移</h2>
     <p>月末の未引当数（個）。今月は、いまの数です。在庫の多い製品から並べます。</p>
     <p th:if="${stocks.isEmpty()}">この期間の在庫は、ありません。</p>

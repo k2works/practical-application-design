@@ -51,6 +51,17 @@
       '着手', #{着手.日時}, #{着手.日時}, #{着手.担当者.値}, #{着手.要求.値,jdbcType=OTHER}, #{操作者}, #{操作者})
   </insert>
 
+  <insert id="着手の取消を登録する">
+    INSERT INTO "工程実績データ" (
+      "実績番号", "作業指示番号", "工順", "実績連番", "実績区分", "発生日時", "入力日時",
+      "担当者コード", "確定要求ID", "作成者", "更新者")
+    VALUES (
+      #{着手.番号.値}, #{着手.ロット.値}, #{着手.工順},
+      (SELECT COALESCE(MAX("実績連番"), 0) + 1 FROM "工程実績データ"
+       WHERE "作業指示番号" = #{着手.ロット.値} AND "工順" = #{着手.工順}),
+      '着手取消', #{着手.日時}, #{着手.日時}, #{着手.担当者.値}, #{着手.要求.値,jdbcType=OTHER}, #{操作者}, #{操作者})
+  </insert>
+
   <sql id="実績の列">
     "実績番号", "作業指示番号", "工順", "発生日時", CAST("加工数" AS INTEGER) AS "加工数", "段取時間",
     "担当者コード", CAST("確定要求ID" AS VARCHAR) AS "確定要求ID", CAST("不足理由" AS VARCHAR) AS "不足理由", "手直し"
@@ -72,8 +83,11 @@
 
   <select id="着手の実績" resultType="com.example.productionmanagement.production.datasource.着手の行">
     SELECT "実績番号", "作業指示番号", "工順", "発生日時", "担当者コード", CAST("確定要求ID" AS VARCHAR) AS "確定要求ID"
-    FROM "工程実績データ"
-    WHERE "実績区分" = '着手' AND "作業指示番号" IN
+    FROM "工程実績データ" s
+    WHERE "実績区分" = '着手' AND NOT EXISTS (
+        SELECT 1 FROM "工程実績データ" c
+        WHERE c."実績区分" = '着手取消' AND c."作業指示番号" = s."作業指示番号" AND c."工順" = s."工順"
+          AND c."実績連番" > s."実績連番") AND "作業指示番号" IN
       <foreach collection="番号" item="値" open="(" separator="," close=")">#{値}</foreach>
     ORDER BY "ID"
   </select>

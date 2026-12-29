@@ -31,6 +31,7 @@ record 画面ごとの操作(HttpMethod 方式, 操作 許す操作, List<String
             開く(操作.実績の入力, "/production-lots/*/results/*",
                     "/production-lots/*/results/*/corrections/*"),
             送る(操作.実績の入力, "/production-lots/*/results/*", "/production-lots/*/results/*/start",
+                    "/production-lots/*/results/*/start-cancel",
                     "/production-lots/*/results/*/corrections/*"),
             開く(操作.検査の登録, "/inspections", "/production-lots/*/inspection"),
             送る(操作.検査の登録, "/production-lots/*/inspection"),

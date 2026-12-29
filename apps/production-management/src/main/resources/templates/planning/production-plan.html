@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>生産計画 - C 社 生産管理システム</title>
   <link rel="stylesheet" th:href="@{/css/app.css}">
+  <script th:src="@{/js/unsaved.js}" defer></script>
 </head>
 <body>
   <header>
@@ -22,6 +23,9 @@
     <p><a th:href="@{/setup-orders/{date}(date=${week})}">段取順を並べ替える</a></p>
     <p th:if="${message}" role="status" th:text="${message}"></p>
     <p th:if="${error}" role="alert" th:text="${error}"></p>
+    <p th:if="${waiting > 0}" class="warning">
+      <a th:href="@{/dispositions}" th:text="|⚠ 不合格の処置を決めていないロットが ${waiting} 件あります。|"></a>
+    </p>
 
     <section th:unless="${#lists.isEmpty(partials)}" aria-labelledby="partials">
       <h2 id="partials">一部完了のロット</h2>
@@ -78,6 +82,8 @@
     </section>
     <form th:action="@{/production-plans/{week}/confirm(week=${week})}" method="post">
       <p>保存した予定だけを確定します。確定した後に変えた予定は、すぐに生産指示に出ます。確定し直すと、次の版に残ります。</p>
+      <p th:unless="${#lists.isEmpty(unscheduled)}" class="warning"
+         th:text="|⚠ 予定のないロットが ${#lists.size(unscheduled)} 件あります。確定しても、生産指示には出ません。|"></p>
       <p th:unless="${#lists.isEmpty(warnings)}">
         <label class="check"><input type="checkbox" name="acceptLate" value="true"> 納期超過を承知して確定する</label>
       </p>

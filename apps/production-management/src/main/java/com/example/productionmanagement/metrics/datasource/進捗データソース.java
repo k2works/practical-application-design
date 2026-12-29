@@ -1,5 +1,6 @@
 package com.example.productionmanagement.metrics.datasource;
 
+import com.example.productionmanagement.metrics.domain.未納品の明細一覧;
 import com.example.productionmanagement.metrics.domain.影響する受注明細一覧;
 import com.example.productionmanagement.metrics.domain.工程の進捗一覧;
 import com.example.productionmanagement.metrics.domain.工程実績日報;
@@ -50,5 +51,10 @@ public class 進捗データソース implements 進捗の検索, 納品の検�
     @Override
     public 納品した明細一覧 探す(指標の期間 期間, String 顧客コード) {
         return new 納品した明細一覧(mapper.納品(期間, 顧客コード));
+    }
+
+    @Override
+    public 未納品の明細一覧 超過した未納品(LocalDate 今日, String 顧客コード) {
+        return new 未納品の明細一覧(mapper.超過した未納品(今日, 顧客コード));
     }
 }
