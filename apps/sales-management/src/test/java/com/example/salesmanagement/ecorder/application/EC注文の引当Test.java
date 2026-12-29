@@ -5,7 +5,10 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -27,6 +30,9 @@ import com.example.salesmanagement.shared.在庫不足;
 import com.example.salesmanagement.shared.業務ルール違反;
 import com.example.salesmanagement.shared.在庫の引当の窓口;
 import com.example.salesmanagement.shared.引当番号の一覧;
+import com.example.salesmanagement.shared.監査の記録;
+import com.example.salesmanagement.shared.監査操作;
+import com.example.salesmanagement.shared.記録の対象;
 import com.example.salesmanagement.shared.必要な商品の一覧;
 import com.example.salesmanagement.shared.顧客番号;
 import java.time.LocalDateTime;
@@ -35,6 +41,7 @@ import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Supplier;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.dao.CannotAcquireLockException;
@@ -42,6 +49,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -85,6 +93,9 @@ class EC注文の引当Test {
 
     @MockitoBean
     private 在庫の引当の窓口 窓口;
+
+    @MockitoSpyBean
+    private 監査の記録 監査;
 
     private <T> T 操作者として(Supplier<T> 処理) {
         SecurityContextHolder.getContext().setAuthentication(
@@ -271,6 +282,39 @@ class EC注文の引当Test {
         assertThat(結果.get(0).結果()).startsWith("対象外：");
         assertThat(結果.get(1).結果()).isEqualTo("引当済");
         assertThat(状態(良い)).isEqualTo(EC注文の状態.引当済);
+    }
+
+    @Test
+    void 引当と出荷指示は_注文番号だけを監査に残し_個人情報を書かない() {
+        在庫は足りる("AL-1");
+        EC注文番号 番号 = 結んだ注文();
+        clearInvocations(監査);
+
+        操作者として(() -> 引当.引き当てる(番号));
+        操作者として実行(() -> 引当.出荷を指示する(番号));
+
+        ArgumentCaptor<記録の対象> 対象 = ArgumentCaptor.forClass(記録の対象.class);
+        ArgumentCaptor<String> 備考 = ArgumentCaptor.forClass(String.class);
+        verify(監査, times(2)).記録する(eq(監査操作.更新), 対象.capture(), 備考.capture());
+        assertThat(対象.getAllValues()).allSatisfy(記録 -> {
+            assertThat(記録.テーブル名()).isEqualTo("EC注文データ");
+            assertThat(記録.レコードID()).isEqualTo(番号.値());
+        });
+        assertThat(備考.getAllValues()).containsExactly("EC 注文を引き当てた", "EC 注文の出荷を指示した");
+        assertThat(備考.getAllValues()).noneMatch(文 -> 文.contains("引当 太郎") || 文.contains("東京都"));
+    }
+
+    @Test
+    void 在庫が足りず引当待ちになったときも_監査に残る() {
+        EC注文番号 番号 = 結んだ注文();
+        when(窓口.足りる(any(必要な商品の一覧.class))).thenReturn(false);
+        clearInvocations(監査);
+
+        操作者として(() -> 引当.引き当てる(番号));
+
+        ArgumentCaptor<String> 備考 = ArgumentCaptor.forClass(String.class);
+        verify(監査, times(1)).記録する(eq(監査操作.更新), any(記録の対象.class), 備考.capture());
+        assertThat(備考.getValue()).isEqualTo("EC 注文は、在庫が足りず引当待ち");
     }
 
     @Test

@@ -6,6 +6,8 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -32,6 +34,9 @@ import com.example.salesmanagement.shared.在庫の引当の窓口;
 import com.example.salesmanagement.shared.売上の計上の窓口;
 import com.example.salesmanagement.shared.引当番号の一覧;
 import com.example.salesmanagement.shared.必要な商品の一覧;
+import com.example.salesmanagement.shared.監査の記録;
+import com.example.salesmanagement.shared.監査操作;
+import com.example.salesmanagement.shared.記録の対象;
 import com.example.salesmanagement.shared.顧客番号;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -39,12 +44,14 @@ import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Supplier;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -103,6 +110,9 @@ class EC出荷の記録Test {
 
     @MockitoBean
     private 出荷後の統合解除の権限 解除の権限;
+
+    @MockitoSpyBean
+    private 監査の記録 監査;
 
     private <T> T 操作者として(Supplier<T> 処理) {
         SecurityContextHolder.getContext().setAuthentication(
@@ -174,6 +184,24 @@ class EC出荷の記録Test {
         var 記録 = 出荷一覧.探す(番号).orElseThrow();
         assertThat(記録.配送番号().値()).isEqualTo("TRK-001");
         assertThat(記録.配送方法()).isNotNull();
+    }
+
+    @Test
+    void 出荷の記録は_注文番号だけを監査に残し_配送番号や個人情報を書かない() {
+        EC注文番号 番号 = 出荷指示済の注文();
+        clearInvocations(監査);
+
+        操作者として実行(() -> 出荷.出荷する(番号, new 配送番号("TRK-AUDIT")));
+
+        ArgumentCaptor<記録の対象> 対象 = ArgumentCaptor.forClass(記録の対象.class);
+        ArgumentCaptor<String> 備考 = ArgumentCaptor.forClass(String.class);
+        verify(監査, atLeastOnce()).記録する(eq(監査操作.更新), 対象.capture(), 備考.capture());
+        assertThat(対象.getAllValues()).anySatisfy(記録 -> {
+            assertThat(記録.テーブル名()).isEqualTo("EC注文データ");
+            assertThat(記録.レコードID()).isEqualTo(番号.値());
+        });
+        assertThat(備考.getAllValues()).contains("EC 注文の出荷を記録した");
+        assertThat(備考.getAllValues()).noneMatch(文 -> 文.contains("TRK-AUDIT") || 文.contains("引当 太郎") || 文.contains("東京都"));
     }
 
     @Test
