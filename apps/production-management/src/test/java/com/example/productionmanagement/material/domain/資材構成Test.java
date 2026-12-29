@@ -23,7 +23,9 @@ class 資材構成Test {
     @Tag("US-43-AC3")
     @Test
     void 使う工程は_製品の標準工程の中から選ぶ() {
-        assertThatThrownBy(() -> 構成.足せるか確かめる(行("FINISH", "MAT-0001"), 工程))
+        構成の行 仕上の行 = 行("FINISH", "MAT-0001");
+
+        assertThatThrownBy(() -> 構成.足せるか確かめる(仕上の行, 工程))
                 .isInstanceOf(業務ルール違反.class).hasMessage("この製品の工程を選んでください");
     }
 

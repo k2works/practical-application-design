@@ -25,6 +25,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequestMapping("/materials/orders")
 public class 資材発注画面 {
 
+    private static final String 知らせ = "message";
+    private static final String 一覧へ戻る = "redirect:/materials/orders";
+
     private final 資材の照会 資材の照会;
     private final 資材の発注 発注;
 
@@ -43,11 +46,11 @@ public class 資材発注画面 {
     @PostMapping
     ModelAndView 発注する(発注の入力 入力, RedirectAttributes 次の画面) {
         try {
-            String 知らせ = 発注.発注する(入力.依頼(), 確定要求ID.読む(入力.requestId()))
+            String 結果 = 発注.発注する(入力.依頼(), 確定要求ID.読む(入力.requestId()))
                     .map(番号 -> 番号.値() + " を発注しました。")
                     .orElse("この発注は、すでに登録されています。");
-            次の画面.addFlashAttribute("message", 知らせ);
-            return new ModelAndView("redirect:/materials/orders");
+            次の画面.addFlashAttribute(知らせ, 結果);
+            return new ModelAndView(一覧へ戻る);
         } catch (業務ルール違反 違反) {
             return 断る(入力, 違反, HttpStatus.UNPROCESSABLE_CONTENT);
         }
@@ -64,8 +67,8 @@ public class 資材発注画面 {
         } catch (業務ルール違反 違反) {
             return 断る(空, 違反, HttpStatus.UNPROCESSABLE_CONTENT);
         }
-        次の画面.addFlashAttribute("message", number + " の入荷を登録しました。");
-        return new ModelAndView("redirect:/materials/orders");
+        次の画面.addFlashAttribute(知らせ, number + " の入荷を登録しました。");
+        return new ModelAndView(一覧へ戻る);
     }
 
     @PostMapping("/{number}/cancel")
@@ -75,8 +78,8 @@ public class 資材発注画面 {
         } catch (登録済み 違反) {
             return 断る(new 発注の入力("", "", "", UUID.randomUUID().toString()), 違反, HttpStatus.CONFLICT);
         }
-        次の画面.addFlashAttribute("message", number + " を取り消しました。");
-        return new ModelAndView("redirect:/materials/orders");
+        次の画面.addFlashAttribute(知らせ, number + " を取り消しました。");
+        return new ModelAndView(一覧へ戻る);
     }
 
     @GetMapping("/{number}/print")
