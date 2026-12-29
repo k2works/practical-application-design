@@ -3,6 +3,7 @@ package com.example.salesmanagement.ecorder.presentation;
 import com.example.salesmanagement.ecorder.application.EC出荷の照会;
 import com.example.salesmanagement.ecorder.application.EC注文の一括引当;
 import com.example.salesmanagement.ecorder.application.EC注文の引当;
+import com.example.salesmanagement.ecorder.application.人が対応する注文の対応;
 import com.example.salesmanagement.ecorder.application.人が対応する注文の照会;
 import com.example.salesmanagement.ecorder.domain.EC注文番号;
 import com.example.salesmanagement.shared.業務ルール違反;
@@ -30,12 +31,15 @@ public class EC出荷画面 {
     private final EC注文の一括引当 一括引当;
     private final EC注文の引当 引当;
     private final 人が対応する注文の照会 人が対応;
+    private final 人が対応する注文の対応 対応;
 
-    public EC出荷画面(EC出荷の照会 照会, EC注文の一括引当 一括引当, EC注文の引当 引当, 人が対応する注文の照会 人が対応) {
+    public EC出荷画面(EC出荷の照会 照会, EC注文の一括引当 一括引当, EC注文の引当 引当, 人が対応する注文の照会 人が対応,
+            人が対応する注文の対応 対応) {
         this.照会 = 照会;
         this.一括引当 = 一括引当;
         this.引当 = 引当;
         this.人が対応 = 人が対応;
+        this.対応 = 対応;
     }
 
     @GetMapping
@@ -67,6 +71,17 @@ public class EC出荷画面 {
         try {
             引当.出荷を指示する(new EC注文番号(番号));
             次の表示.addFlashAttribute("message", "出荷を指示しました（" + 番号 + "）");
+        } catch (業務ルール違反 違反) {
+            次の表示.addFlashAttribute("error", 違反.getMessage());
+        }
+        return 戻り先;
+    }
+
+    @PostMapping("/{number}/handled")
+    public String 対応済みにする(@PathVariable("number") String 番号, RedirectAttributes 次の表示) {
+        try {
+            対応.対応済みにする(new EC注文番号(番号));
+            次の表示.addFlashAttribute("message", "対応済みにしました（" + 番号 + "）");
         } catch (業務ルール違反 違反) {
             次の表示.addFlashAttribute("error", 違反.getMessage());
         }

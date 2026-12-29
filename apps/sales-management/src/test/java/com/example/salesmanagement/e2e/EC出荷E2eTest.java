@@ -74,8 +74,20 @@ class EC出荷E2eTest {
     @Autowired
     private 顧客の登録 顧客登録;
 
+    @Autowired
+    private com.example.salesmanagement.ecorder.application.EC注文の引当 引当;
+
+    @Autowired
+    private com.example.salesmanagement.ecorder.application.EC出荷の記録 出荷;
+
+    @Autowired
+    private com.example.salesmanagement.ecorder.application.EC注文のキャンセル キャンセル;
+
     @MockitoBean
     private 在庫の引当の窓口 窓口;
+
+    @MockitoBean
+    private com.example.salesmanagement.shared.売上の計上の窓口 売上;
 
     @DynamicPropertySource
     static void initialPassword(DynamicPropertyRegistry registry) {
@@ -132,6 +144,38 @@ class EC出荷E2eTest {
 
             assertThat(page.getByRole(AriaRole.ALERT)).containsText("引き当てる注文を選んでください");
         }
+    }
+
+    @ParameterizedTest
+    @MethodSource("browsers")
+    void 人が対応する注文を対応済みにすると_欄から消える(Function<Playwright, BrowserType> browserType) {
+        when(窓口.足りる(any(必要な商品の一覧.class))).thenReturn(true);
+        when(窓口.引き当てる(any(商品コード.class), anyInt(), anyString()))
+                .thenAnswer(呼び出し -> new 引当番号の一覧(List.of("AL-" + Integer.toHexString(呼び出し.getArgument(2).hashCode()))));
+        EC注文番号 番号 = 準備する(this::出荷後にキャンセルが来た注文を作る);
+        try (Playwright playwright = Playwright.create();
+                Browser browser = browserType.apply(playwright).launch();
+                Page page = browser.newPage(new Browser.NewPageOptions().setViewportSize(768, 1024))) {
+            page.setDefaultTimeout(5_000);
+            ログインする(page);
+            Objects.requireNonNull(page.navigate("http://localhost:" + port + "/ec-shipments"));
+            assertThat(page.locator("#manual")).containsText(番号.値());
+
+            page.locator("#manual tr", new Page.LocatorOptions().setHasText(番号.値()))
+                    .getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("対応済みにする")).click();
+
+            assertThat(page.getByRole(AriaRole.STATUS)).containsText("対応済みにしました");
+            assertThat(page.locator("#manual tr", new Page.LocatorOptions().setHasText(番号.値()))).hasCount(0);
+        }
+    }
+
+    private EC注文番号 出荷後にキャンセルが来た注文を作る() {
+        EC注文番号 番号 = 結んだ注文を作る();
+        引当.引き当てる(番号);
+        引当.出荷を指示する(番号);
+        出荷.出荷する(番号, new com.example.salesmanagement.ecorder.domain.配送番号("TRK-" + UUID.randomUUID().toString().substring(0, 8)));
+        キャンセル.取り消す(番号);
+        return 番号;
     }
 
     private EC注文番号 結んだ注文を作る() {

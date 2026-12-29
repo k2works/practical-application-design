@@ -146,6 +146,12 @@ class マニュアルのキャプチャ {
     private com.example.salesmanagement.productplan.application.企画の判断の記録 企画判断;
 
     @Autowired
+    private com.example.salesmanagement.ecorder.domain.EC注文リポジトリ EC注文一覧;
+
+    @Autowired
+    private com.example.salesmanagement.ecorder.domain.出荷後キャンセルリポジトリ 出荷後キャンセル一覧;
+
+    @Autowired
     private Clock 時計;
 
     @Autowired
@@ -534,11 +540,30 @@ class マニュアルのキャプチャ {
     @Test
     void EC出荷の画面を撮る() throws Exception {
         統合の見本を仕込む();
+        出荷後キャンセルの見本を仕込む();
         撮る("senmu", page -> {
             撮影(page, "/ec-shipments", "21-ec-shipments.png");
             撮影(page, "/ec-deliveries", "22-ec-deliveries.png");
         });
         撮れている("21-ec-shipments.png", "22-ec-deliveries.png");
+    }
+
+    /** 出荷後に EC 側のキャンセルが来た注文を 1 件（人が対応する注文の欄に写る）。氏名・連絡先はダミー。 */
+    private void 出荷後キャンセルの見本を仕込む() {
+        SecurityContextHolder.getContext().setAuthentication(
+                UsernamePasswordAuthenticationToken.authenticated("senmu", "n/a", List.of()));
+        try {
+            var 番号 = new com.example.salesmanagement.ecorder.domain.EC注文番号("EC-MANUAL-5");
+            if (EC注文一覧.探す(番号).isEmpty()) {
+                EC注文一覧.取り込む(new com.example.salesmanagement.ecorder.domain.EC注文(番号,
+                        EC注文の見本("SKU-見本-統合", "見本 次郎", "09000009999"),
+                        com.example.salesmanagement.ecorder.domain.EC注文の状態.出荷済));
+                出荷後キャンセル一覧.記録する(new com.example.salesmanagement.ecorder.domain.出荷後キャンセル(番号,
+                        LocalDateTime.parse("2030-04-02T09:30:00")));
+            }
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
     }
 
     /** 同じ DB を使う複数のキャプチャが、見本を二重に登録しないための印。 */

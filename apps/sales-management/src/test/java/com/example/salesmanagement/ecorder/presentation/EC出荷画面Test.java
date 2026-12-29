@@ -64,8 +64,20 @@ class EC出荷画面Test {
     @Autowired
     private 顧客の登録 顧客登録;
 
+    @Autowired
+    private com.example.salesmanagement.ecorder.application.EC注文の引当 引当;
+
+    @Autowired
+    private com.example.salesmanagement.ecorder.application.EC出荷の記録 出荷;
+
+    @Autowired
+    private com.example.salesmanagement.ecorder.application.EC注文のキャンセル キャンセル;
+
     @MockitoBean
     private 在庫の引当の窓口 窓口;
+
+    @MockitoBean
+    private com.example.salesmanagement.shared.売上の計上の窓口 売上;
 
     private EC注文番号 取込済の注文() {
         String 商品 = "SKU-" + UUID.randomUUID();
@@ -83,6 +95,17 @@ class EC出荷画面Test {
         String 電話 = "080" + String.format("%08d", ThreadLocalRandom.current().nextInt(100_000_000));
         顧客番号 相手 = 顧客登録.登録する(new 顧客名("既存 顧客"), new 顧客識別(new 電話番号(電話), null)).顧客番号();
         統合.統合する(番号, 相手);
+        return 番号;
+    }
+
+    /** 出荷まで終えた注文に、EC 側のキャンセルが来た。 */
+    private EC注文番号 人が対応する注文() {
+        在庫は足りる();
+        EC注文番号 番号 = 結んだ注文();
+        引当.引き当てる(番号);
+        引当.出荷を指示する(番号);
+        出荷.出荷する(番号, new com.example.salesmanagement.ecorder.domain.配送番号("TRK-" + UUID.randomUUID().toString().substring(0, 8)));
+        キャンセル.取り消す(番号);
         return 番号;
     }
 
@@ -156,6 +179,30 @@ class EC出荷画面Test {
 
         String 本文 = mockMvc.perform(get("/ec-shipments")).andReturn().getResponse().getContentAsString();
         assertThat(本文).contains("<table id=\"packing\"").contains(番号.値());
+    }
+
+    @Test
+    void 人が対応する注文は_対応済みにすると_欄から消える() throws Exception {
+        EC注文番号 番号 = 人が対応する注文();
+
+        String 前 = mockMvc.perform(get("/ec-shipments")).andReturn().getResponse().getContentAsString();
+        assertThat(前).contains("action=\"/ec-shipments/" + 番号.値() + "/handled\"");
+
+        mockMvc.perform(post("/ec-shipments/" + 番号.値() + "/handled").with(csrf()))
+                .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/ec-shipments"))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash()
+                        .attributeExists("message"));
+
+        String 後 = mockMvc.perform(get("/ec-shipments")).andReturn().getResponse().getContentAsString();
+        assertThat(後).doesNotContain("/ec-shipments/" + 番号.値() + "/handled");
+    }
+
+    @Test
+    void 人が対応する注文でない番号を対応済みにすると_誤りを出す() throws Exception {
+        mockMvc.perform(post("/ec-shipments/EC-NONE/handled").with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash()
+                        .attributeExists("error"));
     }
 
     @Test
