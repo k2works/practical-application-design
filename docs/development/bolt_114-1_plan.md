@@ -1,3 +1,12 @@
+---
+type: Plan
+title: "Bolt 114-1 計画"
+description: "G9：人が対応する注文（出荷後に EC 側のキャンセルが来た注文）を、対応済みにできる。"
+tags: [plan]
+status: draft
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-29T06:48:31Z }
+---
+
 # Bolt 114-1 計画
 
 G9：人が対応する注文（出荷後に EC 側のキャンセルが来た注文）を、対応済みにできる。ドメインと表と応用層まで（画面は 114-2）。

@@ -1,3 +1,12 @@
+---
+type: Plan
+title: "Bolt 116-1 計画"
+description: "G12：出荷指示済のキャンセル（取り消された出荷指示）を、S-25 に「梱包を止める」知らせとして示す。"
+tags: [plan]
+status: draft
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-29T06:48:31Z }
+---
+
 # Bolt 116-1 計画
 
 G12：出荷指示済のキャンセル（取り消された出荷指示）を、S-25 に「梱包を止める」知らせとして示す。**表を足さず、状態履歴から導けるか**を先に確かめる。

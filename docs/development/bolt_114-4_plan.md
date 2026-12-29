@@ -1,3 +1,12 @@
+---
+type: Plan
+title: "Bolt 114-4 計画"
+description: "G11 の画面：S-26 に「出力済・未出力」の表示と、再出力の操作。"
+tags: [plan]
+status: draft
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-29T06:48:31Z }
+---
+
 # Bolt 114-4 計画
 
 G11 の画面：S-26 に「出力済・未出力」の表示と、再出力の操作。E2E、マニュアル 21 章。

@@ -1,3 +1,12 @@
+---
+type: Plan
+title: "Bolt 113-4 計画"
+description: "設計書への反映（IT28 のレビュー「中」の返済）。"
+tags: [plan]
+status: draft
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-29T06:48:31Z }
+---
+
 # Bolt 113-4 計画
 
 設計書への反映（IT28 のレビュー「中」の返済）。`domain-model.md` に EC 注文のコンテキスト（`ecorder`）の要素が無く、`data-model.md` の EC の表は、第 11 章の表の 1 行に長く書かれていて読みにくい。

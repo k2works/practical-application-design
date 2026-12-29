@@ -15,6 +15,7 @@ import sonarLocalTasks from './ops/scripts/sonar_local.js';
 import okfTasks from './ops/scripts/okf.js';
 import deployDemoTasks from './ops/scripts/deploy_demo.js';
 import appTasks from './ops/scripts/app.js';
+import dbCheckTasks from './ops/scripts/db_check.js';
 
 // Load gulp tasks from script modules
 mkdocsTasks(gulp);
@@ -26,6 +27,7 @@ sonarLocalTasks(gulp);
 okfTasks(gulp);
 deployDemoTasks(gulp);
 appTasks(gulp);
+dbCheckTasks(gulp);
 
 export const spec = gulp.series('mkdocs:serve', 'mkdocs:open');
 

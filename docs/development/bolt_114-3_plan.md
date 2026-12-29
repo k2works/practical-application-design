@@ -1,3 +1,12 @@
+---
+type: Plan
+title: "Bolt 114-3 計画"
+description: "G11 のドメインと表：配送依頼 CSV の出力の記録。"
+tags: [plan]
+status: draft
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-29T06:48:31Z }
+---
+
 # Bolt 114-3 計画
 
 G11 のドメインと表：配送依頼 CSV の出力の記録。すでに出力した注文を既定で除き、再出力は明示の操作にする。

@@ -1,3 +1,12 @@
+---
+type: Plan
+title: "Bolt 113-1 計画"
+description: "IT28 のレビュー「中」の返済。"
+tags: [plan]
+status: draft
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-29T06:48:31Z }
+---
+
 # Bolt 113-1 計画
 
 IT28 のレビュー「中」の返済。EC 注文の状態の判定（顧客を結べる・引き当てられる・出荷後・引当を戻す）が、集約・要約・要約の一覧・画面・手続きに散っている。判定を状態（`EC注文の状態`）に 1 か所だけ置き、呼ぶ側はそれを使う。

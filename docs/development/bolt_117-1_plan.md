@@ -1,3 +1,12 @@
+---
+type: Plan
+title: "Bolt 117-1 計画"
+description: "G13 のドメインと表：配送番号の訂正の記録（元の番号は消さない）。"
+tags: [plan]
+status: draft
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-29T06:48:31Z }
+---
+
 # Bolt 117-1 計画
 
 G13 のドメインと表：配送番号の訂正の記録（元の番号は消さない）。

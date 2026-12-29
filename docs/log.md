@@ -1,6 +1,19 @@
 # Docs Update Log
 
 ## 2026-12-29
+* **Creation**: [bolt_117-2_plan](/development/bolt_117-2_plan.md) を作成（claude-code/claude-sonnet-5-5）
+* **Creation**: [bolt_117-1_plan](/development/bolt_117-1_plan.md) を作成（claude-code/claude-sonnet-5-5）
+* **Creation**: [bolt_116-1_plan](/development/bolt_116-1_plan.md) を作成（claude-code/claude-sonnet-5-5）
+* **Creation**: [bolt_114-4_plan](/development/bolt_114-4_plan.md) を作成（claude-code/claude-sonnet-5-5）
+* **Creation**: [bolt_114-3_plan](/development/bolt_114-3_plan.md) を作成（claude-code/claude-sonnet-5-5）
+* **Creation**: [bolt_114-2_plan](/development/bolt_114-2_plan.md) を作成（claude-code/claude-sonnet-5-5）
+* **Creation**: [bolt_114-1_plan](/development/bolt_114-1_plan.md) を作成（claude-code/claude-sonnet-5-5）
+* **Creation**: [bolt_113-4_plan](/development/bolt_113-4_plan.md) を作成（claude-code/claude-sonnet-5-5）
+* **Creation**: [bolt_113-3_plan](/development/bolt_113-3_plan.md) を作成（claude-code/claude-sonnet-5-5）
+* **Creation**: [bolt_113-2_plan](/development/bolt_113-2_plan.md) を作成（claude-code/claude-sonnet-5-5）
+* **Creation**: [bolt_113-1_plan](/development/bolt_113-1_plan.md) を作成（claude-code/claude-sonnet-5-5）
+* **Update**: [db_history_count](/operation/db_history_count.md) を更新（claude-code/claude-sonnet-5-5）
+* **Creation**: [bolt_118-1_plan](/development/bolt_118-1_plan.md) を作成（claude-code/claude-sonnet-5-5）
 * **Update**: [iteration_plan-29](/development/iteration_plan-29.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [iteration_plan-29](/development/iteration_plan-29.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [iteration_plan-29](/development/iteration_plan-29.md) を更新（claude-code/claude-sonnet-5-5）

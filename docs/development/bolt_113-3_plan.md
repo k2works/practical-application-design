@@ -1,3 +1,12 @@
+---
+type: Plan
+title: "Bolt 113-3 計画"
+description: "IT28 のレビュー「中」の返済（テスト）。"
+tags: [plan]
+status: draft
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-29T06:48:31Z }
+---
+
 # Bolt 113-3 計画
 
 IT28 のレビュー「中」の返済（テスト）。(1) 統合の解除と、引当・出荷の同時実行、(2) 引当・出荷指示・出荷の監査。

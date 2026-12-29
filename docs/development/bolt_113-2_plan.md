@@ -1,3 +1,12 @@
+---
+type: Plan
+title: "Bolt 113-2 計画"
+description: "IT28 のレビュー「中」の返済。"
+tags: [plan]
+status: draft
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-29T06:48:31Z }
+---
+
 # Bolt 113-2 計画
 
 IT28 のレビュー「中」の返済。(1) 一括引当が拾う例外の範囲、(2) 購買履歴の N+1。

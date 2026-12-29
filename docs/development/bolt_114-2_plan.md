@@ -1,3 +1,12 @@
+---
+type: Plan
+title: "Bolt 114-2 計画"
+description: "G9 の画面：S-25 の「人が対応する注文」に「対応済みにする」を足す。"
+tags: [plan]
+status: draft
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-29T06:48:31Z }
+---
+
 # Bolt 114-2 計画
 
 G9 の画面：S-25 の「人が対応する注文」に「対応済みにする」を足す。E2E、マニュアル 21 章（と付録 B）、`ui_design.md`。

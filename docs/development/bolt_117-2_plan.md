@@ -1,3 +1,12 @@
+---
+type: Plan
+title: "Bolt 117-2 計画"
+description: "G13 の画面：S-26 に、記録前の確認と、記録後の訂正を足す。"
+tags: [plan]
+status: draft
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-29T06:48:31Z }
+---
+
 # Bolt 117-2 計画
 
 G13 の画面：S-26 に、記録前の確認と、記録後の訂正を足す。
