@@ -26,6 +26,7 @@
       <sequence increment="1" name="発注ファイル取込履歴データ_ID_seq" startValue="1"/>
       <sequence increment="1" name="監査ログデータ_ID_seq" startValue="1"/>
       <sequence increment="1" name="計画版明細データ_ID_seq" startValue="1"/>
+      <sequence increment="1" name="資材発注データ_ID_seq" startValue="1"/>
    </sequences>
    <tables>
       <table name="flyway_schema_history" remarks="" schema="public" type="TABLE">
@@ -1220,6 +1221,7 @@
       <table name="資材マスタ" remarks="資材の調達の条件 [no-delete]" schema="public" type="TABLE">
          <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="品目コード" nullable="false" remarks="資材の品目コード" size="20" type="varchar" typeCode="12">
             <child column="品目コード" foreignKey="Implied Constraint" implied="true" onDeleteCascade="false" schema="public" table="在庫残高"/>
+            <child column="資材品目コード" foreignKey="FK_資材発注_資材" implied="false" onDeleteCascade="false" schema="public" table="資材発注データ"/>
             <child column="資材品目コード" foreignKey="FK_部品構成表_資材" implied="false" onDeleteCascade="false" schema="public" table="部品構成表"/>
             <parent column="品目コード" foreignKey="FK_資材_品目" implied="false" onDeleteCascade="false" schema="public" table="品目マスタ"/>
          </column>
@@ -1235,6 +1237,39 @@
          </index>
          <checkConstraint constraint="(btrim((&quot;仕入先名&quot;)::text) &lt;&gt; ''::text)" name="CK_資材_仕入先名"/>
          <checkConstraint constraint="((&quot;調達日数&quot; &gt;= 0) AND (&quot;調達日数&quot; &lt;= 365))" name="CK_資材_調達日数"/>
+      </table>
+      <table name="資材発注データ" remarks="資材の発注 [no-delete]" schema="public" type="TABLE">
+         <column autoUpdated="true" defaultValue="nextval('&quot;資材発注データ_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="発注番号" nullable="false" remarks="PO- と年月と連番" size="20" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="資材品目コード" nullable="false" remarks="発注する資材" size="20" type="varchar" typeCode="12">
+            <parent column="品目コード" foreignKey="FK_資材発注_資材" implied="false" onDeleteCascade="false" schema="public" table="資材マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="仕入先名" nullable="false" remarks="発注したときの仕入先の名称" size="100" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="4" id="4" name="発注数量" nullable="false" remarks="発注する量。単位は資材の単位" size="15" type="numeric" typeCode="2"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="発注日" nullable="false" remarks="発注した日" size="13" type="date" typeCode="91"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="納期" nullable="false" remarks="資材が入る予定の日" size="13" type="date" typeCode="91"/>
+         <column autoUpdated="false" defaultValue="'発注済'::&quot;資材発注ステータス&quot;" digits="0" id="7" name="ステータス" nullable="false" remarks="発注済、一部入荷、入荷完了、取消" size="2147483647" type="資材発注ステータス" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="8" name="確定要求ID" nullable="false" remarks="同じ画面からの 2 度の登録を防ぐ番号" size="2147483647" type="uuid" typeCode="1111"/>
+         <column autoUpdated="false" defaultValue="1" digits="0" id="9" name="バージョン" nullable="false" remarks="楽観ロックの版" size="10" type="int4" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo'::text)" digits="6" id="10" name="作成日時" nullable="false" remarks="作成日時（日本時間）" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="11" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo'::text)" digits="6" id="12" name="更新日時" nullable="false" remarks="最終更新日時（日本時間）" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="13" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <primaryKey column="ID" sequenceNumberInPK="1"/>
+         <index name="資材発注データ_pkey" unique="true">
+            <column ascending="true" name="ID"/>
+         </index>
+         <index name="IDX_資材発注_資材品目コード" unique="false">
+            <column ascending="true" name="資材品目コード"/>
+         </index>
+         <index name="UK_資材発注_発注番号" unique="true">
+            <column ascending="true" name="発注番号"/>
+         </index>
+         <index name="UK_資材発注_確定要求ID" unique="true">
+            <column ascending="true" name="確定要求ID"/>
+         </index>
+         <checkConstraint constraint="(&quot;発注数量&quot; &gt; (0)::numeric)" name="CK_資材発注_数量"/>
+         <checkConstraint constraint="(&quot;納期&quot; &gt;= &quot;発注日&quot;)" name="CK_資材発注_納期"/>
       </table>
       <table name="部品構成表" remarks="製品 1 個を作るのに使う資材。工程ごとに持つ" schema="public" type="TABLE">
          <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="品目コード" nullable="false" remarks="製品の品目コード" size="20" type="varchar" typeCode="12">
