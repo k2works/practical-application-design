@@ -3912,6 +3912,41 @@
   
   
     <li class="md-nav__item">
+      <a href="../../manual/09-%E8%B3%87%E6%9D%90/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    資材
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../manual/%E7%94%A8%E8%AA%9E%E9%9B%86/" class="md-nav__link">
         
   
@@ -9441,6 +9476,39 @@
 </tr>
 </tbody>
 </table>
+<h3 id="131-it5">13.1 資材（IT5 で実装）<a class="headerlink" href="#131-it5" title="Permanent link">&para;</a></h3>
+<p><code>material</code> コンテキストは、次の集約と出来事を持ちます。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">集約・出来事</th>
+<th style="text-align: left;">内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">資材、資材構成</td>
+<td style="text-align: left;">資材の内容と調達条件。製品ごとの、工程ごとの使用量</td>
+</tr>
+<tr>
+<td style="text-align: left;">資材所要、過不足</td>
+<td style="text-align: left;">指示済・仕掛のロットの残り数 × 使用量を週で合計し、在庫と発注残から不足を導く。保存しない</td>
+</tr>
+<tr>
+<td style="text-align: left;">資材発注</td>
+<td style="text-align: left;">1 件に 1 資材。発注済 → 一部入荷 → 入荷完了。取消は入荷前だけ</td>
+</tr>
+<tr>
+<td style="text-align: left;">完了が記録された</td>
+<td style="text-align: left;"><code>production</code> が出す出来事。<code>material</code> が同じトランザクションで資材を払い出す。訂正は元の払出を戻してから払い出す</td>
+</tr>
+<tr>
+<td style="text-align: left;">資材の数え直し</td>
+<td style="text-align: left;">帳簿数と実数の差を、理由とともに記録して在庫を合わせる</td>
+</tr>
+</tbody>
+</table>
+<p>依存の向きは <code>material</code> から <code>master</code> と <code>production</code> の出来事だけです。<code>production</code> は資材を知りません。</p>
 <p>Phase 1 の設計で、Phase 2・3 を受ける余地を残す点は次のとおりです。</p>
 <ul>
 <li>受注は、需要計画の根拠（予測 / 依頼）に使える形で、発注方式を区分で持つ。</li>
