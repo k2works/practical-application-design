@@ -20,7 +20,6 @@ import com.example.productionmanagement.database.出荷待ちの用意;
 import com.example.productionmanagement.sales.domain.受注リポジトリ;
 import com.example.productionmanagement.sales.domain.受注明細番号;
 import com.example.productionmanagement.sales.domain.受注番号;
-import com.example.productionmanagement.shared.登録済み;
 import com.example.productionmanagement.shared.確定要求ID;
 import com.example.productionmanagement.shipping.application.出荷の指示;
 import com.example.productionmanagement.shipping.domain.指示の内容;
@@ -430,7 +429,7 @@ class 出荷指示Test {
         try {
             指示.指示する(List.of(番号()), new 指示の内容(LocalDate.of(2039, 12, 26), false, new 確定要求ID(UUID.randomUUID())));
             return "指示した";
-        } catch (登録済み 違反) {
+        } catch (業務ルール違反 違反) {
             return 違反.getMessage();
         }
     }
