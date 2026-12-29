@@ -1,6 +1,7 @@
 package com.example.productionmanagement.production.application;
 
 import com.example.productionmanagement.planning.domain.ロット番号;
+import com.example.productionmanagement.production.domain.実績の履歴一覧;
 import com.example.productionmanagement.production.domain.実績番号;
 import com.example.productionmanagement.production.domain.工程実績;
 import com.example.productionmanagement.production.domain.工程実績リポジトリ;
@@ -30,6 +31,12 @@ public class 訂正の記録 {
     @Transactional(readOnly = true)
     public 工程実績一覧 現行の実績(ロット番号 番号) {
         return 実績の保管庫.完了の実績(List.of(番号));
+    }
+
+    /** 訂正した前の行も含めた記録。入力した日を知るのに使う。 */
+    @Transactional(readOnly = true)
+    public 実績の履歴一覧 履歴(ロット番号 番号, int 工順) {
+        return 実績の保管庫.履歴(番号, 工順);
     }
 
     @Transactional(readOnly = true)

@@ -538,6 +538,8 @@ class 生産指示と実績Test {
         良品なしで完了する(1, "0").andExpect(status().is3xxRedirection());
 
         assertThat(ロットの状態()).isEqualTo("仕掛");
+        assertThat(画面("/production-plans/" + 初日)).contains(ロット + " の残りを取り消す")
+                .doesNotContain(ロット + " の残りを別のロットに分ける");
         登録する(2, "10", null).andExpect(status().isUnprocessableContent())
                 .andExpect(content().string(containsString("前の工程が完了していないので")));
         残りを取り消す().andExpect(status().is3xxRedirection());

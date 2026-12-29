@@ -2,6 +2,7 @@ package com.example.productionmanagement.planning.application;
 
 import com.example.productionmanagement.planning.domain.完了工順一覧;
 import com.example.productionmanagement.planning.domain.計画の版;
+import java.util.List;
 import java.util.stream.Stream;
 import com.example.productionmanagement.planning.domain.計画差分;
 import com.example.productionmanagement.planning.domain.ロット番号;
@@ -97,6 +98,12 @@ public class 生産計画の照会 {
         ロット一覧 未完成 = ロットの保管庫.未完成のロット();
         出来高一覧 一覧 = 出来高.出来高(未完成.値().stream().map(生産ロット::番号).toList());
         return new ロット一覧(未完成.値().stream().filter(ロット -> 一覧.残数(ロット) > 0 && !ロット.工程().手直しがある()).toList());
+    }
+
+    /** 1 個もできていないロットは、分ける残りがないので、取り消すか続行する。 */
+    @Transactional(readOnly = true)
+    public boolean 分けられる(生産ロット ロット) {
+        return 出来高.出来高(List.of(ロット.番号())).できた数(ロット) > 0;
     }
 
     @Transactional(readOnly = true)

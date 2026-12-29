@@ -4,6 +4,7 @@ import com.example.productionmanagement.planning.domain.生産ロット;
 import com.example.productionmanagement.planning.domain.生産ロット状態;
 import com.example.productionmanagement.shared.業務ルール違反;
 import com.example.productionmanagement.shared.登録済み;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import org.jmolecules.ddd.annotation.Service;
 
@@ -12,19 +13,30 @@ import org.jmolecules.ddd.annotation.Service;
 public class 実績の訂正 {
 
     private final 工程実績一覧 記録;
+    private final 実績の履歴一覧 履歴;
 
-    public 実績の訂正(工程実績一覧 記録) {
+    public 実績の訂正(工程実績一覧 記録, 実績の履歴一覧 履歴) {
         this.記録 = 記録;
+        this.履歴 = 履歴;
     }
 
     public 工程実績 訂正する(生産ロット ロット, 訂正の依頼 依頼, 実績番号 新しい番号, LocalDateTime 今) {
         工程実績 元 = 元の実績(ロット, 依頼);
         直せることを確かめる(ロット, 元);
-        if (!依頼.前の日も直せる() && !元.日時().toLocalDate().equals(今.toLocalDate())) {
+        if (!依頼.前の日も直せる() && !入力日(元).equals(今.toLocalDate())) {
             throw new 業務ルール違反("前の日の実績は、生産管理課だけが訂正できます");
         }
         数を確かめる(ロット, 元, 依頼);
         return new 工程実績(新しい番号, ロット.番号(), 元.工順(), 元.日時(), 依頼.内容(), 元.手直し());
+    }
+
+    /** 当日かどうかは、作業した日ではなく入力した日で数える（画面設計）。後から入れた実績も、入力した日のうちは直せる。 */
+    private LocalDate 入力日(工程実績 元) {
+        return 履歴.値().stream()
+                .filter(行 -> 行.番号().equals(元.番号()))
+                .map(行 -> 行.入力日時().toLocalDate())
+                .findFirst()
+                .orElseThrow();
     }
 
     public int 訂正前の数(生産ロット ロット, 訂正の依頼 依頼) {
