@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-29
+* **Creation**: IT4 のクローズとして、[レビュー](/review/accounting_it4_review_20261229.md)・[ふりかえり](/development/retrospective-4.md)・[完了報告書](/development/iteration_report-4.md)を作成し、[リリース計画](/development/release_plan.md)に実績を反映した（claude-code）
 * **Update**: [Bolt 26-2](/development/bolt_26-2_plan.md) の承認と結果を記録し、[UI 設計](/design/ui_design.md) の期首残高の決まりを直した（claude-code）
 * **Update**: [Bolt 26-1](/development/bolt_26-1_plan.md) の承認と結果を記録（claude-code）
 
