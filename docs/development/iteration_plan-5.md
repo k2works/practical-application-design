@@ -3,7 +3,7 @@ type: Plan
 title: "IT5 Bolt 計画 - 月次の締めと財務諸表"
 description: "IT5（2027-04-26〜05-14）の Bolt の分割、デモ項目、決めること、設計、リスク、完了条件の案。"
 tags: [plan, iteration, bolt]
-status: draft
+status: stable
 generated: { by: process:claude-code, at: 2026-12-29T07:10:00Z }
 sources:
   - id: release-plan
@@ -22,7 +22,7 @@ sources:
 
 # IT5 Bolt 計画 - 月次の締めと財務諸表
 
-**承認前の案です。** 実装は、下の「決めること」への回答と、この計画の承認の後に始めます。
+2026-12-29 に開発者が承認しました。「決めること」は、すべておすすめ（1〜7 とも A）に決まりました。
 
 ## ゴール
 

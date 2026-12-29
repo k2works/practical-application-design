@@ -83,7 +83,17 @@ tasks.withType<Test>().configureEach {
 // 受け入れシナリオは画面を Chromium で操作する。手元では最初に 1 回 installBrowsers を実行する。
 // 未完成の受け入れシナリオには @wip を付け、junit-platform.properties で check と CI から除く。
 tasks.test {
-    useJUnitPlatform { excludeTags("postgres", "e2e") }
+    useJUnitPlatform { excludeTags("postgres", "e2e", "wip") }
+}
+
+// 先に書いた性質テストは @Tag("wip") で check から除き、実装する Bolt で外す。
+tasks.register<Test>("unitWip") {
+    group = "verification"
+    description = "未完成（wip）の性質テストだけを実行する"
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    useJUnitPlatform { includeTags("wip") }
+    exclude("**/AcceptanceTest.class")
 }
 
 tasks.register<Test>("acceptanceWip") {
@@ -246,7 +256,7 @@ pitest {
     targetTests = listOf("com.example.accounting.*.domain.*", "com.example.accounting.shared.*")
     threads = 4
     failWhenNoMutations = false
-    excludedGroups = listOf("postgres", "e2e")
+    excludedGroups = listOf("postgres", "e2e", "wip")
     timestampedReports = false
 }
 
