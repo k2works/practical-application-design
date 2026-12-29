@@ -22,6 +22,24 @@
     SELECT o."EC注文番号", c."受信日時"
     FROM "EC出荷後キャンセルデータ" c
     JOIN "EC注文データ" o ON o."ID" = c."EC注文ID"
+    WHERE NOT EXISTS (SELECT 1 FROM "EC出荷後キャンセル対応データ" h WHERE h."EC出荷後キャンセルID" = c."ID")
     ORDER BY c."ID"
   </select>
+
+  <select id="記録の件数" resultType="int">
+    SELECT COUNT(*)
+    FROM "EC出荷後キャンセルデータ" c
+    JOIN "EC注文データ" o ON o."ID" = c."EC注文ID"
+    WHERE o."EC注文番号" = #{番号}
+  </select>
+
+  <!-- 対応済みは 1 件のキャンセルに 1 行。すでにあれば何もしない（0 件） -->
+  <insert id="対応済みを追記する">
+    INSERT INTO "EC出荷後キャンセル対応データ" ("EC出荷後キャンセルID", "対応日時", "作成者", "更新者")
+    SELECT c."ID", #{行.対応日時}, #{行.操作者}, #{行.操作者}
+    FROM "EC出荷後キャンセルデータ" c
+    JOIN "EC注文データ" o ON o."ID" = c."EC注文ID"
+    WHERE o."EC注文番号" = #{行.番号}
+      AND NOT EXISTS (SELECT 1 FROM "EC出荷後キャンセル対応データ" h WHERE h."EC出荷後キャンセルID" = c."ID")
+  </insert>
 </mapper>
