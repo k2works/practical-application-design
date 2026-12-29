@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import io.cucumber.java.ja.ならば;
 import io.cucumber.java.ja.もし;
+import java.time.YearMonth;
 import java.util.stream.Stream;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -25,6 +26,22 @@ public class 期首残高Steps {
         端末の用意.会計年度と科目を用意する(Stream.of("売掛金", "仮受消費税"));
         端末の用意.端末().期首残高を確定しようとする("11410 売掛金", 1_000,
                 "21510 仮受消費税", 900);
+    }
+
+    @もし("取引先別の内訳を入れて期首残高を確定し、金額を直して登録し直す")
+    public void 内訳を入れて確定し_登録し直す() {
+        端末の用意.会計年度と科目を用意する(Stream.of("売掛金", "仮受消費税"));
+        端末の用意.端末().取引先を登録する("C-001", "見本の取り扱い店", "取り扱い店");
+        jdbcTemplate.update("UPDATE \"勘定科目マスタ\" SET \"取引先必須\" = TRUE WHERE \"勘定科目コード\" = '11410'");
+        端末の用意.端末().取引先別の期首残高を入れる("11410 売掛金", 1_000, "C-001", "21510 仮受消費税");
+        端末の用意.端末().期首残高を直して登録し直す("11410 売掛金", 2_000, "21510 仮受消費税");
+    }
+
+    @ならば("元の期首残高は打ち消され、試算表の開始残高は直した金額になる")
+    public void 打ち消しと開始残高を確かめる() {
+        assertThat(jdbcTemplate.queryForList(
+                "SELECT \"赤伝フラグ\" FROM \"仕訳\" ORDER BY \"ID\"", Integer.class)).containsExactly(0, 1, 0);
+        assertThat(端末の用意.端末().試算表の行(YearMonth.of(2027, 4), "11410")).contains("2,000");
     }
 
     @ならば("差額と理由が表示され、残高は変わらない")

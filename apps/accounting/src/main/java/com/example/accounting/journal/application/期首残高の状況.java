@@ -3,7 +3,6 @@ package com.example.accounting.journal.application;
 import com.example.accounting.journal.domain.仕訳ID;
 import com.example.accounting.journal.domain.保存要求ID;
 import com.example.accounting.journal.domain.期首残高リポジトリ;
-import com.example.accounting.journal.domain.起票日;
 import com.example.accounting.period.domain.会計期間;
 import com.example.accounting.period.domain.会計期間リポジトリ;
 import com.example.accounting.shared.業務ルール違反;
@@ -33,12 +32,12 @@ public class 期首残高の状況 {
         return 期間の記録.すべての期間().値().stream().min(Comparator.comparing(一つ -> 一つ.範囲().開始日()));
     }
 
-    /** 同時の登録を 1 件ずつ進めるために、最初の期間を押さえて、その初日を返す。 */
-    public 起票日 起票日を押さえる() {
-        起票日 日付 = 最初の期間().map(一つ -> new 起票日(一つ.範囲().開始日()))
+    /** 同時の登録を 1 件ずつ進めるために、最初の期間を押さえて返す。 */
+    public 会計期間 最初の期間を押さえる() {
+        会計期間 最初 = 最初の期間()
                 .orElseThrow(() -> new 業務ルール違反("会計年度がありません。先に会計年度を作成してください。"));
-        期間の記録.日付を含む期間を押さえる(日付.値());
-        return 日付;
+        期間の記録.日付を含む期間を押さえる(最初.範囲().開始日());
+        return 最初;
     }
 
     public Optional<仕訳ID> 有効な仕訳() {
@@ -49,9 +48,14 @@ public class 期首残高の状況 {
         return 期首の記録.要求で探す(要求);
     }
 
-    public void 未登録を確かめる() {
-        if (有効な仕訳().isPresent()) {
+    /** 打ち消す仕訳がなければ未登録であること、あればそれが今の期首残高であることを確かめる。 */
+    public void 今の状況を確かめる(Optional<仕訳ID> 打ち消す仕訳) {
+        Optional<仕訳ID> 今 = 有効な仕訳();
+        if (打ち消す仕訳.isEmpty() && 今.isPresent()) {
             throw new 業務ルール違反("期首残高は登録済みです。");
+        }
+        if (打ち消す仕訳.isPresent() && !打ち消す仕訳.equals(今)) {
+            throw new 業務ルール違反("期首残高は、ほかの操作で登録し直されています。画面を開き直してください。");
         }
     }
 }

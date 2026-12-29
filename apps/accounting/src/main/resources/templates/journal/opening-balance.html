@@ -15,28 +15,66 @@
       <a th:href="@{/journals/{id}(id=${registeredId})}" th:text="${registeredNumber}"></a></p>
     <p th:if="${openingDate == null}" class="error">会計年度がありません。先に会計年度を作成してください。</p>
 
-    <th:block th:if="${registeredId == null && openingDate != null}">
+    <p th:if="${openingDate != null && !postable}">最初の会計期間は記帳できないので、期首残高は変えられません。</p>
+
+    <th:block th:if="${postable}">
       <p th:text="|最初の会計期間の初日（${openingDate}）の残高を入力します。借方か貸方の、どちらかに入れてください。|"></p>
+      <p th:if="${registeredId != null}">登録し直すと、今の期首残高の仕訳を赤伝で打ち消してから、入力した内容を新しく確定します。</p>
       <noscript><p class="error">この画面を使うには、ブラウザの JavaScript を有効にしてください。</p></noscript>
-      <form id="opening" autocomplete="off" novalidate>
+      <form id="opening" autocomplete="off" novalidate th:attr="data-replaces=${registeredId}">
         <fieldset id="inputs">
           <table>
             <thead>
               <tr><th>勘定科目</th><th class="number">借方</th><th class="number">貸方</th></tr>
             </thead>
-            <tbody>
-              <tr th:each="row : ${rows}">
+            <tbody th:each="row : ${rows}" th:attr="data-partner-account=${row.partnerRequired()} ? ${row.code()}">
+              <tr>
                 <th scope="row" th:text="|${row.code()} ${row.name()}|"></th>
-                <td th:if="${row.partnerRequired()}" colspan="2">取引先別の入力は、まだできません</td>
-                <td th:unless="${row.partnerRequired()}">
-                  <input class="number" inputmode="numeric" data-side="借方" th:data-account="${row.code()}"
+                <td>
+                  <input class="number" inputmode="numeric" data-side="借方" th:value="${row.debit()}"
+                         th:attr="data-account=${row.partnerRequired()} ? null : ${row.code()},data-total-account=${row.partnerRequired()} ? ${row.code()} : null"
                          th:aria-label="|${row.code()} ${row.name()} の借方|">
                 </td>
-                <td th:unless="${row.partnerRequired()}">
-                  <input class="number" inputmode="numeric" data-side="貸方" th:data-account="${row.code()}"
+                <td>
+                  <input class="number" inputmode="numeric" data-side="貸方" th:value="${row.credit()}"
+                         th:attr="data-account=${row.partnerRequired()} ? null : ${row.code()},data-total-account=${row.partnerRequired()} ? ${row.code()} : null"
                          th:aria-label="|${row.code()} ${row.name()} の貸方|">
                 </td>
               </tr>
+              <tr th:if="${row.partnerRequired()}" th:each="detail : ${row.details()}" class="detail">
+                <td>
+                  <select th:aria-label="|${row.code()} ${row.name()} の取引先|">
+                    <option value="">取引先を選ぶ</option>
+                    <option th:each="partner : ${partners}" th:value="${partner.code()}" th:text="${partner.label()}"
+                            th:selected="${partner.code() == detail.partnerCode()}"></option>
+                  </select>
+                </td>
+                <td colspan="2">
+                  <input class="number" inputmode="numeric" data-detail th:value="${detail.amount()}"
+                         th:aria-label="|${row.code()} ${row.name()} の内訳の金額|">
+                </td>
+              </tr>
+              <tr th:if="${row.partnerRequired()}" class="add">
+                <td colspan="3">
+                  <button type="button" th:attr="data-add=${row.code()}"
+                          th:aria-label="|${row.code()} ${row.name()} の内訳を追加|">内訳を追加</button>
+                  内訳の差額 <output aria-label="内訳の差額">0</output>
+                </td>
+              </tr>
+              <template th:if="${row.partnerRequired()}">
+                <tr class="detail">
+                  <td>
+                    <select th:aria-label="|${row.code()} ${row.name()} の取引先|">
+                      <option value="">取引先を選ぶ</option>
+                      <option th:each="partner : ${partners}" th:value="${partner.code()}" th:text="${partner.label()}"></option>
+                    </select>
+                  </td>
+                  <td colspan="2">
+                    <input class="number" inputmode="numeric" data-detail
+                           th:aria-label="|${row.code()} ${row.name()} の内訳の金額|">
+                  </td>
+                </tr>
+              </template>
             </tbody>
           </table>
         </fieldset>
@@ -44,7 +82,8 @@
           貸方の合計 <output id="credit-total" aria-label="貸方の合計">0</output>　
           差額 <output id="difference" aria-label="差額">0</output></p>
         <div id="result" role="status"></div>
-        <p><button type="button" id="register">期首残高を確定する</button></p>
+        <p><button type="button" id="register"
+                   th:text="${registeredId == null} ? '期首残高を確定する' : '全件取り消して登録し直す'"></button></p>
       </form>
     </th:block>
   </main>

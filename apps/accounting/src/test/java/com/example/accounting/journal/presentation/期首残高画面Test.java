@@ -54,9 +54,9 @@ class 期首残高画面Test {
         jdbcTemplate.update("UPDATE \"勘定科目マスタ\" SET \"取引先必須\" = TRUE WHERE \"勘定科目コード\" = '11410'");
 
         assertThat(画面("/opening-balance"))
-                .contains("期首残高", "2027-04-01", "data-account=\"21510\"", "取引先別の入力は、まだできません",
+                .contains("期首残高", "2027-04-01", "data-account=\"21510\"", "data-partner-account=\"11410\"", "内訳を追加",
                         "借方の合計", "貸方の合計", "差額", "期首残高を確定する", ">期首残高</a>")
-                .doesNotContain("data-account=\"41110\"", "data-account=\"11410\"");
+                .doesNotContain("data-account=\"41110\"");
     }
 
     @Test
@@ -77,12 +77,44 @@ class 期首残高画面Test {
                 .andExpect(jsonPath("$.code").value("NOT_CONFIRMABLE"));
     }
 
+    @Test
+    void 登録済みなら_今の残高を入れた欄と_登録し直すを出し_登録し直せる() throws Exception {
+        登録を送る(1_000, 1_000).andExpect(status().isOk());
+        int 元 = jdbcTemplate.queryForList("SELECT \"ID\" FROM \"仕訳\"", Integer.class).getFirst();
+
+        assertThat(画面("/opening-balance"))
+                .contains("全件取り消して登録し直す", "data-replaces=\"" + 元 + "\"", "value=\"1000\"");
+
+        送る("""
+                {"requestId":"%s","replaces":%d,"lines":[{"side":"借方","accountCode":"11410","amount":2000},\
+                 {"side":"貸方","accountCode":"21510","amount":2000}]}""".formatted(UUID.randomUUID(), 元))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.journalNumber").value("J-2027-000003"));
+        assertThat(画面("/opening-balance")).contains("J-2027-000003", "value=\"2000\"");
+    }
+
+    @Test
+    void 内訳の合計が合わなければ_差額の理由を返す() throws Exception {
+        jdbcTemplate.update("UPDATE \"勘定科目マスタ\" SET \"取引先必須\" = TRUE WHERE \"勘定科目コード\" = '11410'");
+
+        送る("""
+                {"requestId":"%s","totals":[{"side":"借方","accountCode":"11410","amount":1000}],\
+                 "lines":[{"side":"貸方","accountCode":"21510","amount":1000}]}""".formatted(UUID.randomUUID()))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.detail")
+                        .value("科目 11410（売掛金）の内訳の合計が、科目の残高と合いません（差額 1,000 円）。"));
+    }
+
+    private ResultActions 送る(String 本文) throws Exception {
+        return 画面の呼び出し.用意する(context).perform(post("/api/v1/opening-balance")
+                .with(user("keiri")).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(本文));
+    }
+
     private ResultActions 登録を送る(int 借方, int 貸方) throws Exception {
         String 本文 = """
                 {"requestId":"%s","lines":[{"side":"借方","accountCode":"11410","amount":%d},\
                  {"side":"貸方","accountCode":"21510","amount":%d}]}""".formatted(UUID.randomUUID(), 借方, 貸方);
-        return 画面の呼び出し.用意する(context).perform(post("/api/v1/opening-balance")
-                .with(user("keiri")).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(本文));
+        return 送る(本文);
     }
 
     private String 画面(String 住所) throws Exception {

@@ -6,19 +6,55 @@ const byId = (id) => document.getElementById(id);
 const form = byId('opening');
 const button = byId('register');
 const result = byId('result');
-const fields = [...form?.querySelectorAll('input[data-account]') ?? []];
+const replaces = form?.dataset.replaces ? Number(form.dataset.replaces) : null;
 /** この入力の番号。送り直しても同じ番号を使う。 */
 const requestId = crypto.randomUUID();
 let done = false;
+let changed = false;
 
-const entered = () => fields.filter((field) => field.value.trim())
-  .map((field) => ({ side: field.dataset.side, accountCode: field.dataset.account, amount: field.value }));
+const inputs = (selector, root = form) => [...root?.querySelectorAll(selector) ?? []];
+
+const toLine = (accountCode) => (field) => ({ side: field.dataset.side, accountCode, amount: field.value });
+
+const filled = (field) => field.value.trim();
+
+/** 取引先別の科目は、科目の残高の欄と、取引先ごとの内訳の行を読む。 */
+const partnerAccount = (group) => {
+  const accountCode = group.dataset.partnerAccount;
+  const total = inputs('input[data-total-account]', group).filter(filled).map(toLine(accountCode));
+  const side = total[0]?.side ?? '借方';
+  const lines = inputs('tr.detail', group)
+    .map((row) => ({ partnerCode: row.querySelector('select').value, amount: row.querySelector('input').value }))
+    .filter((detail) => detail.partnerCode || detail.amount.trim())
+    .map((detail) => ({ side, accountCode, ...detail }));
+  return { group, total, lines };
+};
+
+const entered = () => {
+  const partners = inputs('tbody[data-partner-account]').map(partnerAccount);
+  const plain = inputs('input[data-account]').filter(filled).map((field) => toLine(field.dataset.account)(field));
+  return {
+    partners,
+    totals: partners.flatMap((account) => account.total),
+    lines: [...plain, ...partners.flatMap((account) => account.lines)],
+  };
+};
 
 const showTotals = () => {
-  const sum = totals(entered());
+  const { partners, lines } = entered();
+  const sum = totals(lines);
   byId('debit-total').value = sum.debitTotal.toLocaleString();
   byId('credit-total').value = sum.creditTotal.toLocaleString();
   byId('difference').value = sum.difference.toLocaleString();
+  partners.forEach((account) => {
+    const expected = totals(account.total).difference;
+    account.group.querySelector('output').value = (expected - totals(account.lines).difference).toLocaleString();
+  });
+};
+
+const addDetail = (button) => {
+  const group = button.closest('tbody');
+  group.querySelector('tr.add').before(group.querySelector('template').content.cloneNode(true));
 };
 
 const showError = (texts) => {
@@ -40,14 +76,19 @@ const showRegistered = ({ id, journalNumber }) => {
 };
 
 const register = async () => {
-  if (!window.confirm('期首残高を確定します。確定した仕訳は、書き換えられません。よろしいですか。')) {
+  const question = replaces === null
+    ? '期首残高を確定します。確定した仕訳は、書き換えられません。よろしいですか。'
+    : '今の期首残高の仕訳 1 件を赤伝で取り消して、登録し直します。よろしいですか。';
+  if (!window.confirm(question)) {
     return;
   }
   byId('inputs').disabled = true;
   button.disabled = true;
   result.replaceChildren();
-  const lines = entered().map((line) => ({ ...line, amount: amountToSend(line.amount) }));
-  const answer = await registerOpeningBalance({ requestId, lines });
+  const { totals: accountTotals, lines } = entered();
+  const toSend = (line) => ({ ...line, amount: amountToSend(line.amount) });
+  const answer = await registerOpeningBalance(
+    { requestId, replaces, totals: accountTotals.map(toSend), lines: lines.map(toSend) });
   if (answer.kind === 'done') {
     done = true;
     showRegistered(answer.journal);
@@ -66,11 +107,20 @@ const register = async () => {
 
 if (form) {
   form.addEventListener('submit', (event) => event.preventDefault());
-  form.addEventListener('input', showTotals);
+  form.addEventListener('input', () => {
+    changed = true;
+    showTotals();
+  });
+  form.addEventListener('click', (event) => {
+    if (event.target.dataset.add) {
+      addDetail(event.target);
+    }
+  });
   button.addEventListener('click', register);
   window.addEventListener('beforeunload', (event) => {
-    if (!done && entered().length > 0) {
+    if (!done && changed) {
       event.preventDefault();
     }
   });
+  showTotals();
 }

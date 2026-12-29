@@ -182,6 +182,32 @@ final class 経理の端末 implements AutoCloseable {
         page.getByRole(AriaRole.ALERT).waitFor();
     }
 
+    /** 取引先別の科目は、科目の残高を入れ、行を足して取引先ごとの金額を入れる。 */
+    void 取引先別の期首残高を入れる(String 科目, int 残高, String 取引先コード, String 相手の科目) {
+        画面を開く("/opening-balance");
+        page.getByLabel(科目 + " の借方").fill(String.valueOf(残高));
+        ボタン(科目 + " の内訳を追加").click();
+        page.getByLabel(科目 + " の取引先").selectOption(取引先コード);
+        page.getByLabel(科目 + " の内訳の金額").fill(String.valueOf(残高));
+        page.getByLabel(相手の科目 + " の貸方").fill(String.valueOf(残高));
+        期首残高を送る("期首残高を確定する");
+    }
+
+    /** 開き直すと、今の残高が入っている。 */
+    void 期首残高を直して登録し直す(String 科目, int 残高, String 相手の科目) {
+        画面を開く("/opening-balance");
+        page.getByLabel(科目 + " の借方").fill(String.valueOf(残高));
+        page.getByLabel(科目 + " の内訳の金額").fill(String.valueOf(残高));
+        page.getByLabel(相手の科目 + " の貸方").fill(String.valueOf(残高));
+        期首残高を送る("全件取り消して登録し直す");
+    }
+
+    private void 期首残高を送る(String ボタン名) {
+        page.onceDialog(Dialog::accept);
+        ボタン(ボタン名).click();
+        page.getByText("期首残高を確定しました").waitFor();
+    }
+
     String 期首残高の差額() {
         return page.getByLabel("差額").innerText().strip();
     }
