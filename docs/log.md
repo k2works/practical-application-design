@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-29
+* **Creation**: [IT4 完了報告書](/development/iteration_report-4.md) と [ふりかえり - IT4](/development/retrospective-4.md) を作成し、[リリース計画](/development/release_plan.md) の実績を反映した（claude-code/2.1.352）
 * **Update**: [開発成果物のレビュー](/review/development_review_20261227.md) の業務の判断が要る指摘を推奨案で直し、[データモデル設計](/design/data-model.md) と [ユーザーマニュアル](/manual/index.md) を合わせた（claude-code/2.1.352）
 
 ## 2026-12-27
