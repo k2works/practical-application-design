@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-29
+* **Creation**: [IT5 の Bolt 計画案](/development/iteration_plan-5.md)を追加した。GitHub Project の同期は行っていない（claude-code）
 * **Update**: 開発者の決定により、訂正の日付の決まりと US-06 の受入条件を改めた（[Bolt 28-1](/development/bolt_28-1_plan.md)）。[ADR-002](/adr/002-correct-confirmed-journals-by-reversal.md) と設計を更新（claude-code）
 * **Creation**: IT4 のクローズとして、[レビュー](/review/accounting_it4_review_20261229.md)・[ふりかえり](/development/retrospective-4.md)・[完了報告書](/development/iteration_report-4.md)を作成し、[リリース計画](/development/release_plan.md)に実績を反映した（claude-code）
 * **Update**: [Bolt 26-2](/development/bolt_26-2_plan.md) の承認と結果を記録し、[UI 設計](/design/ui_design.md) の期首残高の決まりを直した（claude-code）
