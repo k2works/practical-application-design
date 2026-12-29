@@ -3,6 +3,7 @@
 ## 2026-12-29
 * **Update**: [iteration_plan-29](/development/iteration_plan-29.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [iteration_plan-29](/development/iteration_plan-29.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [iteration_plan-29](/development/iteration_plan-29.md) を更新（claude-code/claude-sonnet-5-5）
 
 ## 2026-12-28
 * **Verification**: [retrospective-28](/development/retrospective-28.md) を human:k2works が検証
