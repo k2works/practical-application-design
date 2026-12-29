@@ -3,7 +3,6 @@ package com.example.salesmanagement.ecorder.application;
 import com.example.salesmanagement.ecorder.domain.EC出荷;
 import com.example.salesmanagement.ecorder.domain.EC出荷リポジトリ;
 import com.example.salesmanagement.ecorder.domain.EC注文;
-import com.example.salesmanagement.ecorder.domain.EC注文の状態;
 import com.example.salesmanagement.ecorder.domain.EC注文リポジトリ;
 import com.example.salesmanagement.ecorder.domain.EC注文番号;
 import com.example.salesmanagement.ecorder.domain.名寄せリポジトリ;
@@ -62,7 +61,7 @@ public class EC購買履歴の確認 implements EC購買履歴の照会 {
     }
 
     private boolean 出荷済か(EC注文番号 番号) {
-        return 注文一覧.探す(番号).filter(注文 -> 注文.状態() == EC注文の状態.出荷済).isPresent();
+        return 注文一覧.探す(番号).filter(注文 -> 注文.状態().出荷後()).isPresent();
     }
 
     private Stream<購買の記録> 行にする(EC注文 注文, EC出荷 出荷) {

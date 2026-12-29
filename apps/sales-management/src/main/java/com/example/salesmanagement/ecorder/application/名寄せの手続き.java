@@ -1,7 +1,6 @@
 package com.example.salesmanagement.ecorder.application;
 
 import com.example.salesmanagement.ecorder.domain.EC注文;
-import com.example.salesmanagement.ecorder.domain.EC注文の状態;
 import com.example.salesmanagement.ecorder.domain.名寄せの行;
 import com.example.salesmanagement.ecorder.domain.名寄せリポジトリ;
 import com.example.salesmanagement.ecorder.domain.解除の理由;
@@ -40,7 +39,7 @@ class 名寄せの手続き {
     }
 
     void 解除する(EC注文 注文, String 理由の入力) {
-        boolean 出荷後 = 注文.状態() == EC注文の状態.出荷済;
+        boolean 出荷後 = 注文.状態().出荷後();
         Optional<解除の理由> 理由 = 解除の理由.入力から(理由の入力);
         if (出荷後) {
             出荷後の解除を確かめる(理由);

@@ -9,6 +9,6 @@ public record EC注文の要約(EC注文番号 番号, LocalDateTime 注文日�
 
     /** 顧客を結べる状態か（保留とキャンセルは結べない）。 */
     public boolean 顧客を結べる() {
-        return 状態 != EC注文の状態.保留 && 状態 != EC注文の状態.キャンセル;
+        return 状態.顧客を結べる();
     }
 }
