@@ -1,0 +1,92 @@
+package com.example.accounting.journal.presentation;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.example.accounting.testsupport.仕訳の準備;
+import com.example.accounting.testsupport.画面の呼び出し;
+import com.example.accounting.testsupport.記録の初期化;
+import java.util.UUID;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.web.context.WebApplicationContext;
+
+/** 期首残高の画面と API（S-13、US-06）。 */
+@SpringBootTest
+@ActiveProfiles("dev")
+@Import(仕訳の準備.class)
+class 期首残高画面Test {
+
+    @Autowired
+    private WebApplicationContext context;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
+    @Autowired
+    private 仕訳の準備 準備;
+
+    @BeforeEach
+    void 用意する() {
+        準備.用意する();
+    }
+
+    @AfterEach
+    void 記録を戻す() {
+        記録の初期化.戻す(jdbcTemplate);
+    }
+
+    @Test
+    void 画面は_貸借対照表の科目だけを並べる() throws Exception {
+        jdbcTemplate.update("UPDATE \"勘定科目マスタ\" SET \"取引先必須\" = TRUE WHERE \"勘定科目コード\" = '11410'");
+
+        assertThat(画面("/opening-balance"))
+                .contains("期首残高", "2027-04-01", "data-account=\"21510\"", "取引先別の入力は、まだできません",
+                        "借方の合計", "貸方の合計", "差額", "期首残高を確定する", ">期首残高</a>")
+                .doesNotContain("data-account=\"41110\"", "data-account=\"11410\"");
+    }
+
+    @Test
+    void 確定すると番号を返し_画面は登録済みを示し_詳細に訂正するを出さない() throws Exception {
+        登録を送る(1_000, 1_000).andExpect(status().isOk())
+                .andExpect(jsonPath("$.journalNumber").value("J-2027-000001"));
+        int 番号 = jdbcTemplate.queryForList("SELECT \"ID\" FROM \"仕訳\"", Integer.class).getFirst();
+
+        assertThat(画面("/opening-balance"))
+                .contains("期首残高は登録済みです", "href=\"/journals/" + 番号 + "\"")
+                .doesNotContain("期首残高を確定する");
+        assertThat(画面("/journals/" + 番号)).doesNotContain("/correction\"");
+    }
+
+    @Test
+    void 貸借が一致しなければ_理由を返す() throws Exception {
+        登録を送る(1_000, 900).andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.code").value("NOT_CONFIRMABLE"));
+    }
+
+    private ResultActions 登録を送る(int 借方, int 貸方) throws Exception {
+        String 本文 = """
+                {"requestId":"%s","lines":[{"side":"借方","accountCode":"11410","amount":%d},\
+                 {"side":"貸方","accountCode":"21510","amount":%d}]}""".formatted(UUID.randomUUID(), 借方, 貸方);
+        return 画面の呼び出し.用意する(context).perform(post("/api/v1/opening-balance")
+                .with(user("keiri")).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(本文));
+    }
+
+    private String 画面(String 住所) throws Exception {
+        return 画面の呼び出し.用意する(context).perform(get(住所).with(user("keiri")))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+    }
+}

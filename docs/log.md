@@ -1,5 +1,8 @@
 # Docs Update Log
 
+## 2026-12-29
+* **Update**: [Bolt 26-1](/development/bolt_26-1_plan.md) の承認と結果を記録（claude-code）
+
 ## 2026-12-28
 * **Creation**: [Bolt 26-1](/development/bolt_26-1_plan.md)・[26-2](/development/bolt_26-2_plan.md) のステップ計画を作成し、承認を待つ（claude-code）
 * **Update**: [Bolt 25-2](/development/bolt_25-2_plan.md) の結果を記録し、[UI 設計](/design/ui_design.md)に実装との差を追記（claude-code）

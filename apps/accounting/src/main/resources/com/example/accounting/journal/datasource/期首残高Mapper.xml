@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.accounting.journal.datasource.期首残高Mapper">
+
+  <sql id="期首残高の仕訳">
+    FROM "仕訳" j
+    WHERE CAST(j."仕訳区分" AS VARCHAR) = '期首残高' AND CAST(j."仕訳状態" AS VARCHAR) = '確定'
+  </sql>
+
+  <select id="有効な仕訳" resultType="java.lang.Integer">
+    SELECT MAX(j."ID")
+    <include refid="期首残高の仕訳"/>
+      AND j."赤伝フラグ" = 0
+      AND NOT EXISTS (SELECT 1 FROM "仕訳訂正データ" c WHERE c."元仕訳ID" = j."ID")
+  </select>
+
+  <select id="要求で探す" resultType="java.lang.Integer">
+    SELECT j."ID"
+    <include refid="期首残高の仕訳"/>
+      AND j."保存要求ID" = #{requestId}
+  </select>
+
+  <select id="件数" resultType="int">
+    SELECT COUNT(*)
+    <include refid="期首残高の仕訳"/>
+      AND j."ID" = #{id}
+  </select>
+
+  <update id="期首残高にする">
+    UPDATE "仕訳" SET "仕訳区分" = CAST('期首残高' AS "仕訳区分")
+    WHERE "ID" = #{id} AND "仕訳状態" = '下書き'
+  </update>
+
+</mapper>

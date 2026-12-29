@@ -1,5 +1,6 @@
 package com.example.accounting.journal.application;
 
+import com.example.accounting.journal.domain.期首残高リポジトリ;
 import com.example.accounting.journal.domain.下書きリポジトリ;
 import com.example.accounting.journal.domain.仕訳ID;
 import com.example.accounting.journal.domain.仕訳の不在;
@@ -26,7 +27,11 @@ public class 訂正の対象 {
     private final 確定仕訳リポジトリ 確定の記録先;
     private final 仕訳訂正リポジトリ 訂正の記録先;
 
-    public 訂正の対象(下書きリポジトリ 下書きの記録, 確定仕訳リポジトリ 確定の記録先, 仕訳訂正リポジトリ 訂正の記録先) {
+    private final 期首残高リポジトリ 期首の記録;
+
+    public 訂正の対象(下書きリポジトリ 下書きの記録, 確定仕訳リポジトリ 確定の記録先, 仕訳訂正リポジトリ 訂正の記録先,
+            期首残高リポジトリ 期首の記録) {
+        this.期首の記録 = 期首の記録;
         this.下書きの記録 = 下書きの記録;
         this.確定の記録先 = 確定の記録先;
         this.訂正の記録先 = 訂正の記録先;
@@ -52,6 +57,9 @@ public class 訂正の対象 {
 
     public 確定仕訳 訂正できる仕訳(仕訳ID 元) {
         確定仕訳 仕訳 = 確定の記録先.確定した仕訳(元).orElseThrow(() -> 確定していない(元));
+        if (期首の記録.期首残高である(元)) {
+            throw new 業務ルール違反("期首残高の仕訳は訂正できません。");
+        }
         if (訂正の記録先.赤伝である(元)) {
             throw new 業務ルール違反("赤伝は訂正できません。");
         }

@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.google.gson.JsonParser;
 import com.microsoft.playwright.APIResponse;
+import com.microsoft.playwright.Dialog;
 import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
@@ -169,6 +170,24 @@ final class 経理の端末 implements AutoCloseable {
     String 詳細の本文(int 仕訳ID) {
         画面を開く("/journals/" + 仕訳ID);
         return 本文();
+    }
+
+    /** 期首残高の画面で、借方と貸方の金額を入れて、確定を押す。 */
+    void 期首残高を確定しようとする(String 借方の科目, int 借方, String 貸方の科目, int 貸方) {
+        画面を開く("/opening-balance");
+        page.getByLabel(借方の科目 + " の借方").fill(String.valueOf(借方));
+        page.getByLabel(貸方の科目 + " の貸方").fill(String.valueOf(貸方));
+        page.onceDialog(Dialog::accept);
+        ボタン("期首残高を確定する").click();
+        page.getByRole(AriaRole.ALERT).waitFor();
+    }
+
+    String 期首残高の差額() {
+        return page.getByLabel("差額").innerText().strip();
+    }
+
+    String 理由() {
+        return page.getByRole(AriaRole.ALERT).innerText().strip();
     }
 
     /** 試算表の、その科目の行。 */

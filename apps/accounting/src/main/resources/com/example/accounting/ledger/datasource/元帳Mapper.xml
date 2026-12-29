@@ -3,13 +3,28 @@
 <mapper namespace="com.example.accounting.ledger.datasource.元帳Mapper">
 
   <!-- 動きがなくても 1 行を返すように、科目コードは条件の値を使う。 -->
-  <select id="前の合計" resultType="com.example.accounting.ledger.datasource.科目の合計の行">
-    SELECT CAST(#{filter.accountCode} AS VARCHAR(5)) AS "accountCode",
-           COALESCE(SUM("借方金額"), 0) AS "debit", COALESCE(SUM("貸方金額"), 0) AS "credit"
-    FROM "月次勘定科目残高"
-    WHERE "決算期" = #{filter.year} AND "月度" &lt; #{filter.first} AND "勘定科目コード" = #{filter.accountCode}
+  <sql id="内訳の絞り込み">
     <if test="filter.partnerCode != null">AND "取引先コード" = #{filter.partnerCode}</if>
     <if test="filter.productCode != null">AND "製品コード" = #{filter.productCode}</if>
+  </sql>
+
+  <!-- 前の月の増減に、年度の月初残高（通常の側が正）を足す。 -->
+  <select id="前の合計" resultType="com.example.accounting.ledger.datasource.科目の合計の行">
+    SELECT CAST(#{filter.accountCode} AS VARCHAR(5)) AS "accountCode",
+           COALESCE(SUM(t."借方金額"), 0) AS "debit", COALESCE(SUM(t."貸方金額"), 0) AS "credit"
+    FROM (
+      SELECT "借方金額", "貸方金額" FROM "月次勘定科目残高"
+      WHERE "決算期" = #{filter.year} AND "月度" &lt; #{filter.first} AND "勘定科目コード" = #{filter.accountCode}
+      <include refid="内訳の絞り込み"/>
+      UNION ALL
+      SELECT CASE WHEN CAST(m."貸借区分" AS VARCHAR) = '借方' THEN b."月初残高" ELSE 0 END,
+             CASE WHEN CAST(m."貸借区分" AS VARCHAR) = '貸方' THEN b."月初残高" ELSE 0 END
+      FROM "月次勘定科目残高" b
+      JOIN "勘定科目マスタ" m ON m."勘定科目コード" = b."勘定科目コード"
+      WHERE b."月度" = 1 AND b."月初残高" IS NOT NULL
+        AND b."決算期" = #{filter.year} AND b."勘定科目コード" = #{filter.accountCode}
+      <include refid="内訳の絞り込み"/>
+    ) t
   </select>
 
   <select id="動き" resultType="com.example.accounting.ledger.datasource.元帳の動きの行">
@@ -24,6 +39,7 @@
     FROM "仕訳貸借明細" d
     JOIN "仕訳" j ON j."ID" = d."仕訳ID"
     WHERE CAST(j."仕訳状態" AS VARCHAR) = '確定'
+      AND CAST(j."仕訳区分" AS VARCHAR) &lt;&gt; '期首残高'
       AND j."決算期" = #{filter.year} AND j."月度" BETWEEN #{filter.first} AND #{filter.last}
       AND d."勘定科目コード" = #{filter.accountCode}
     <if test="filter.partnerCode != null">AND d."取引先コード" = #{filter.partnerCode}</if>

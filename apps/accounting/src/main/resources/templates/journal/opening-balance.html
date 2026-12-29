@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{fragments/layout :: head}"></th:block>
+  <meta name="_csrf" th:content="${_csrf.token}">
+  <title>期首残高 - D 社 会計システム</title>
+  <script type="module" th:src="@{/journal/opening-balance.js}"></script>
+</head>
+<body>
+  <header th:replace="~{fragments/layout :: header(${loginId})}"></header>
+  <main>
+    <h1>期首残高</h1>
+
+    <p th:if="${registeredId != null}">期首残高は登録済みです。
+      <a th:href="@{/journals/{id}(id=${registeredId})}" th:text="${registeredNumber}"></a></p>
+    <p th:if="${openingDate == null}" class="error">会計年度がありません。先に会計年度を作成してください。</p>
+
+    <th:block th:if="${registeredId == null && openingDate != null}">
+      <p th:text="|最初の会計期間の初日（${openingDate}）の残高を入力します。借方か貸方の、どちらかに入れてください。|"></p>
+      <noscript><p class="error">この画面を使うには、ブラウザの JavaScript を有効にしてください。</p></noscript>
+      <form id="opening" autocomplete="off" novalidate>
+        <fieldset id="inputs">
+          <table>
+            <thead>
+              <tr><th>勘定科目</th><th class="number">借方</th><th class="number">貸方</th></tr>
+            </thead>
+            <tbody>
+              <tr th:each="row : ${rows}">
+                <th scope="row" th:text="|${row.code()} ${row.name()}|"></th>
+                <td th:if="${row.partnerRequired()}" colspan="2">取引先別の入力は、まだできません</td>
+                <td th:unless="${row.partnerRequired()}">
+                  <input class="number" inputmode="numeric" data-side="借方" th:data-account="${row.code()}"
+                         th:aria-label="|${row.code()} ${row.name()} の借方|">
+                </td>
+                <td th:unless="${row.partnerRequired()}">
+                  <input class="number" inputmode="numeric" data-side="貸方" th:data-account="${row.code()}"
+                         th:aria-label="|${row.code()} ${row.name()} の貸方|">
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </fieldset>
+        <p>借方の合計 <output id="debit-total" aria-label="借方の合計">0</output>　
+          貸方の合計 <output id="credit-total" aria-label="貸方の合計">0</output>　
+          差額 <output id="difference" aria-label="差額">0</output></p>
+        <div id="result" role="status"></div>
+        <p><button type="button" id="register">期首残高を確定する</button></p>
+      </form>
+    </th:block>
+  </main>
+</body>
+</html>

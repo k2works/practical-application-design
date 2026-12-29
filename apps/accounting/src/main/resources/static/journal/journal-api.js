@@ -54,6 +54,8 @@ export const saveDraft = (draft) => send('POST', '/api/v1/journals', draft);
 export const updateDraft = (id, draft) => send('PUT', `/api/v1/journals/${id}`, draft);
 /** 同じ requestId で送る限り、何度送っても訂正は 1 回になる。 */
 export const correctJournal = (id, correction) => send('POST', `/api/v1/journals/${id}/correction`, correction);
+/** 同じ requestId で送る限り、何度送っても登録は 1 回になる。 */
+export const registerOpeningBalance = (balance) => send('POST', '/api/v1/opening-balance', balance);
 export const deleteDraft = (id, version) => send('DELETE', `/api/v1/journals/${id}?version=${version}`);
 
 /** 同じ requestId で送る限り、何度送っても確定は 1 回になる。 */

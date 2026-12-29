@@ -20,7 +20,7 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
  * 仕訳の API の誤り。
  * Problem Details の形で、業務の言葉の理由と、画面が示す場所を決めるコードを返す。
  */
-@RestControllerAdvice(assignableTypes = {仕訳API.class, 訂正API.class})
+@RestControllerAdvice(assignableTypes = {仕訳API.class, 訂正API.class, 期首残高API.class})
 public class 仕訳APIの誤り extends ResponseEntityExceptionHandler {
 
     private static final String 要求の食い違い = "REQUEST_ID_CONFLICT";
