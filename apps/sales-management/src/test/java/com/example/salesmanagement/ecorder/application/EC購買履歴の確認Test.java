@@ -1,6 +1,12 @@
 package com.example.salesmanagement.ecorder.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.Mockito.clearInvocations;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 
 import com.example.salesmanagement.customer.application.顧客の登録;
 import com.example.salesmanagement.customer.domain.電話番号;
@@ -31,6 +37,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -53,10 +60,10 @@ class EC購買履歴の確認Test {
     @Autowired
     private EC商品対応の登録 対応の登録;
 
-    @Autowired
+    @MockitoSpyBean
     private EC注文リポジトリ 注文;
 
-    @Autowired
+    @MockitoSpyBean
     private EC出荷リポジトリ 出荷;
 
     @Autowired
@@ -145,6 +152,31 @@ class EC購買履歴の確認Test {
         顧客番号 顧客 = 顧客を登録する();
         EC注文番号 番号 = 注文を取り込む();
         操作者として実行(() -> 統合.統合する(番号, 顧客));
+
+        assertThat(操作者として(() -> 履歴.照会する(顧客, 10)).記録()).isEmpty();
+        assertThat(履歴.購買がある(顧客)).isFalse();
+    }
+
+    @Test
+    void 注文が増えても_注文と出荷は注文ごとに読まず_まとめて読む() {
+        顧客番号 顧客 = 顧客を登録する();
+        出荷済に結んだ注文(顧客);
+        出荷済に結んだ注文(顧客);
+        出荷済に結んだ注文(顧客);
+        clearInvocations(注文, 出荷);
+
+        var 記録 = 操作者として(() -> 履歴.照会する(顧客, 10)).記録();
+
+        assertThat(記録).hasSize(3);
+        verify(注文, never()).探す(any(EC注文番号.class));
+        verify(出荷, never()).探す(any(EC注文番号.class));
+        verify(注文, times(1)).まとめて探す(anyList());
+        verify(出荷, times(1)).まとめて探す(anyList());
+    }
+
+    @Test
+    void 統合している注文が無い顧客でも_履歴は空で返る() {
+        顧客番号 顧客 = 顧客を登録する();
 
         assertThat(操作者として(() -> 履歴.照会する(顧客, 10)).記録()).isEmpty();
         assertThat(履歴.購買がある(顧客)).isFalse();

@@ -22,4 +22,22 @@
     JOIN "EC注文データ" o ON o."ID" = s."EC注文ID"
     WHERE o."EC注文番号" = #{番号}
   </select>
+
+  <resultMap id="注文別の出荷の行" type="com.example.salesmanagement.ecorder.datasource.EC注文別の出荷の行">
+    <constructor>
+      <arg column="番号" javaType="string"/>
+      <arg column="配送方法" javaType="string"/>
+      <arg column="配送番号" javaType="string"/>
+      <arg column="出荷日時" javaType="java.time.LocalDateTime"/>
+    </constructor>
+  </resultMap>
+
+  <select id="まとめて探す" resultMap="注文別の出荷の行">
+    SELECT o."EC注文番号" AS 番号, s."配送方法", s."配送番号", s."出荷日時"
+    FROM "EC出荷データ" s
+    JOIN "EC注文データ" o ON o."ID" = s."EC注文ID"
+    WHERE o."EC注文番号" IN
+    <foreach collection="番号" item="n" open="(" separator="," close=")">#{n}</foreach>
+    ORDER BY o."ID"
+  </select>
 </mapper>

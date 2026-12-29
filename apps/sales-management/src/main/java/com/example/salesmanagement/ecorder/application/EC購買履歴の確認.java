@@ -11,8 +11,9 @@ import com.example.salesmanagement.shared.購買の記録;
 import com.example.salesmanagement.shared.購買履歴;
 import com.example.salesmanagement.shared.顧客番号;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Optional;
+import java.util.Map;
 import java.util.stream.Stream;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -39,8 +40,9 @@ public class EC購買履歴の確認 implements EC購買履歴の照会 {
     @Override
     @Transactional(readOnly = true)
     public 購買履歴 照会する(顧客番号 顧客番号, int 件数) {
-        List<購買の記録> 記録 = 出荷済の注文(顧客番号).stream()
-                .flatMap(出荷 -> 注文一覧.探す(出荷.注文()).stream().flatMap(注文 -> 行にする(注文, 出荷)))
+        Map<EC注文番号, EC注文> 出荷済 = 出荷済の注文(顧客番号);
+        List<購買の記録> 記録 = 出荷一覧.まとめて探す(List.copyOf(出荷済.keySet())).stream()
+                .flatMap(出荷 -> 行にする(出荷済.get(出荷.注文()), 出荷))
                 .sorted(Comparator.comparing(購買の記録::販売日).reversed())
                 .limit(件数)
                 .toList();
@@ -50,18 +52,16 @@ public class EC購買履歴の確認 implements EC購買履歴の照会 {
     @Override
     @Transactional(readOnly = true)
     public boolean 購買がある(顧客番号 顧客番号) {
-        return !出荷済の注文(顧客番号).isEmpty();
+        Map<EC注文番号, EC注文> 出荷済 = 出荷済の注文(顧客番号);
+        return !出荷一覧.まとめて探す(List.copyOf(出荷済.keySet())).isEmpty();
     }
 
-    private List<EC出荷> 出荷済の注文(顧客番号 顧客) {
-        return 名寄せ.統合している注文(顧客).並び().stream()
-                .map(番号 -> 出荷一覧.探す(番号).filter(出荷 -> 出荷済か(番号)))
-                .flatMap(Optional::stream)
-                .toList();
-    }
-
-    private boolean 出荷済か(EC注文番号 番号) {
-        return 注文一覧.探す(番号).filter(注文 -> 注文.状態().出荷後()).isPresent();
+    /** いま結んでいる注文のうち、出荷済のもの。注文は、件数によらず、まとめて読む。 */
+    private Map<EC注文番号, EC注文> 出荷済の注文(顧客番号 顧客) {
+        List<EC注文番号> 番号 = 名寄せ.統合している注文(顧客).並び();
+        Map<EC注文番号, EC注文> 結果 = new LinkedHashMap<>();
+        注文一覧.まとめて探す(番号).stream().filter(注文 -> 注文.状態().出荷後()).forEach(注文 -> 結果.put(注文.番号(), 注文));
+        return 結果;
     }
 
     private Stream<購買の記録> 行にする(EC注文 注文, EC出荷 出荷) {

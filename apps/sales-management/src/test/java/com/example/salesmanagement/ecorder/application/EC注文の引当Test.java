@@ -23,6 +23,7 @@ import com.example.salesmanagement.ecorder.domain.EC注文明細;
 import com.example.salesmanagement.ecorder.domain.EC注文番号;
 import com.example.salesmanagement.ecorder.domain.EC顧客;
 import com.example.salesmanagement.shared.商品コード;
+import com.example.salesmanagement.shared.在庫不足;
 import com.example.salesmanagement.shared.業務ルール違反;
 import com.example.salesmanagement.shared.在庫の引当の窓口;
 import com.example.salesmanagement.shared.引当番号の一覧;
@@ -36,6 +37,7 @@ import java.util.function.Supplier;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.dao.CannotAcquireLockException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.ActiveProfiles;
@@ -268,6 +270,35 @@ class EC注文の引当Test {
 
         assertThat(結果.get(0).結果()).startsWith("対象外：");
         assertThat(結果.get(1).結果()).isEqualTo("引当済");
+        assertThat(状態(良い)).isEqualTo(EC注文の状態.引当済);
+    }
+
+    @Test
+    void 一括引当は_足りると見たあとで在庫が足りなくなった注文を_対象外でなく引当待ちにする() {
+        EC注文番号 番号 = 結んだ注文();
+        when(窓口.足りる(any(必要な商品の一覧.class))).thenReturn(true);
+        when(窓口.引き当てる(any(商品コード.class), anyInt(), anyString())).thenThrow(new 在庫不足("在庫が足りません。不足は 1 です"));
+
+        List<引当の行結果> 結果 = 取引なしで操作者として(() -> 一括.引き当てる(List.of(番号)).結果().toList());
+
+        assertThat(結果.get(0).結果()).isEqualTo("引当待ち");
+        assertThat(状態(番号)).isEqualTo(EC注文の状態.引当待ち);
+    }
+
+    @Test
+    void 一括引当は_同時の操作で失敗した注文があっても_ほかの注文を引き当てる() {
+        EC注文番号 失敗 = 結んだ注文();
+        EC注文番号 良い = 結んだ注文();
+        when(窓口.足りる(any(必要な商品の一覧.class))).thenReturn(true);
+        when(窓口.引き当てる(any(商品コード.class), anyInt(), anyString()))
+                .thenThrow(new CannotAcquireLockException("lock"))
+                .thenReturn(new 引当番号の一覧(List.of("AL-9")));
+
+        List<引当の行結果> 結果 = 取引なしで操作者として(() -> 一括.引き当てる(List.of(失敗, 良い)).結果().toList());
+
+        assertThat(結果.get(0).結果()).startsWith("対象外：").contains("もう一度");
+        assertThat(結果.get(1).結果()).isEqualTo("引当済");
+        assertThat(状態(失敗)).isEqualTo(EC注文の状態.取込済);
         assertThat(状態(良い)).isEqualTo(EC注文の状態.引当済);
     }
 }

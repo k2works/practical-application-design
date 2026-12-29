@@ -1,6 +1,7 @@
 package com.example.salesmanagement.stock.domain;
 
 import com.example.salesmanagement.shared.商品コード;
+import com.example.salesmanagement.shared.在庫不足;
 import com.example.salesmanagement.shared.業務ルール違反;
 import org.jmolecules.ddd.annotation.AggregateRoot;
 import org.jmolecules.ddd.annotation.Identity;
@@ -17,7 +18,7 @@ public record 引当(
     /** 計画を確定する。不足があるときは、確定しない。 */
     public static 引当 確定する(引当番号 番号, 商品コード 商品コード, 呼び出し元 呼び出し元, 引当の計画 計画) {
         if (!計画.確定できる()) {
-            throw new 業務ルール違反("在庫が足りません。不足は " + 計画.不足数量() + " です");
+            throw new 在庫不足("在庫が足りません。不足は " + 計画.不足数量() + " です");
         }
         return new 引当(番号, 商品コード, 呼び出し元, 計画.明細(), 引当の状態.引当済み);
     }

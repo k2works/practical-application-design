@@ -4,6 +4,7 @@ import com.example.salesmanagement.product.domain.入荷できる商品;
 import com.example.salesmanagement.product.domain.商品リポジトリ;
 import com.example.salesmanagement.product.domain.構成明細;
 import com.example.salesmanagement.shared.商品コード;
+import com.example.salesmanagement.shared.在庫不足;
 import com.example.salesmanagement.shared.業務ルール違反;
 import com.example.salesmanagement.shared.監査の記録;
 import com.example.salesmanagement.shared.監査操作;
@@ -149,7 +150,7 @@ public class 引当の記録 {
         }
         引当の計画 計画 = 引当ポリシー.引き当てる(先入先出の規則.候補を選ぶ(引当一覧.期限内の候補を探す(商品.商品コード(), 今日), 今日), 数量);
         if (!計画.確定できる()) {
-            throw new 業務ルール違反(商品.名称() + "の在庫が足りません。不足は " + 計画.不足数量() + " です");
+            throw new 在庫不足(商品.名称() + "の在庫が足りません。不足は " + 計画.不足数量() + " です");
         }
         引当 確定 = 引当.確定する(番号, 商品.商品コード(), 呼び出し元, 計画);
         引当一覧.記録する(確定, 識別子, LocalDateTime.now(時計));

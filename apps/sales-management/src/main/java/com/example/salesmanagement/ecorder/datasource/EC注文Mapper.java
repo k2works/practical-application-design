@@ -32,4 +32,10 @@ public interface EC注文Mapper {
     List<EC注文の行> 注文を探す(@Param("番号") String 番号);
 
     List<EC明細の行> 明細を探す(@Param("番号") String 番号);
+
+    /** 番号が空でないときだけ呼ぶ（IN の括弧が空になる）。 */
+    List<EC注文の行> 注文をまとめて探す(@Param("番号") List<String> 番号);
+
+    /** 番号が空でないときだけ呼ぶ。注文の順、行番号の順。 */
+    List<EC注文別の明細の行> 明細をまとめて探す(@Param("番号") List<String> 番号);
 }

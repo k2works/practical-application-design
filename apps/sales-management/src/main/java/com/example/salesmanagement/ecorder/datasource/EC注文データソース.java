@@ -16,7 +16,10 @@ import com.example.salesmanagement.ecorder.domain.保留の注文の番号;
 import com.example.salesmanagement.shared.排他の空間;
 import com.example.salesmanagement.shared.操作者の提供;
 import com.example.salesmanagement.shared.金額;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.IntStream;
 import org.springframework.stereotype.Repository;
@@ -63,6 +66,23 @@ public class EC注文データソース implements EC注文リポジトリ {
     @Override
     public Optional<EC注文> 探す(EC注文番号 番号) {
         return mapper.注文を探す(番号.値()).stream().findFirst().map(行 -> 注文にする(番号, 行));
+    }
+
+    @Override
+    public List<EC注文> まとめて探す(List<EC注文番号> 番号) {
+        if (番号.isEmpty()) {
+            return List.of();
+        }
+        List<String> 値 = 番号.stream().map(EC注文番号::値).toList();
+        Map<String, List<EC注文明細>> 明細 = new HashMap<>();
+        mapper.明細をまとめて探す(値).forEach(行 -> 明細.computeIfAbsent(行.番号(), k -> new ArrayList<>())
+                .add(new EC注文明細(new EC商品コード(行.EC商品コード()), 行.数量(), new 金額(行.金額()))));
+        return mapper.注文をまとめて探す(値).stream()
+                .map(行 -> new EC注文(new EC注文番号(行.番号()),
+                        EC注文の内容.作る(行.日時(), 行.配送先(), EC顧客.作る(行.氏名(), 行.メール(), 行.電話(), 行.案内の同意()),
+                                明細.getOrDefault(行.番号(), List.of())),
+                        EC注文の状態.valueOf(行.状態())))
+                .toList();
     }
 
     @Override

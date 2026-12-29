@@ -1,5 +1,6 @@
 package com.example.salesmanagement.ecorder.domain;
 
+import java.util.List;
 import java.util.Optional;
 import org.jmolecules.ddd.annotation.Repository;
 
@@ -20,6 +21,9 @@ public interface EC注文リポジトリ {
     boolean 取り込む(EC注文 注文);
 
     Optional<EC注文> 探す(EC注文番号 番号);
+
+    /** 番号の注文を、まとめて読む（注文の数によらず、読み込みの回数を一定にする。見つからない番号は、結果に出ない）。 */
+    List<EC注文> まとめて探す(List<EC注文番号> 番号);
 
     /** 一覧に出す要約（保留を先頭に、新しい順）。 */
     EC注文の要約の一覧 要約の一覧();

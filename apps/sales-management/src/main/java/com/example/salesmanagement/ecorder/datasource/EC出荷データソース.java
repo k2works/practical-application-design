@@ -6,6 +6,7 @@ import com.example.salesmanagement.ecorder.domain.EC注文番号;
 import com.example.salesmanagement.ecorder.domain.配送方法;
 import com.example.salesmanagement.ecorder.domain.配送番号;
 import com.example.salesmanagement.shared.操作者の提供;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Repository;
 
@@ -31,5 +32,15 @@ public class EC出荷データソース implements EC出荷リポジトリ {
     public Optional<EC出荷> 探す(EC注文番号 注文) {
         return Optional.ofNullable(mapper.探す(注文.値()))
                 .map(行 -> new EC出荷(注文, 配送方法.valueOf(行.配送方法()), new 配送番号(行.配送番号()), 行.出荷日時()));
+    }
+
+    @Override
+    public List<EC出荷> まとめて探す(List<EC注文番号> 注文) {
+        if (注文.isEmpty()) {
+            return List.of();
+        }
+        return mapper.まとめて探す(注文.stream().map(EC注文番号::値).toList()).stream()
+                .map(行 -> new EC出荷(new EC注文番号(行.番号()), 配送方法.valueOf(行.配送方法()), new 配送番号(行.配送番号()), 行.出荷日時()))
+                .toList();
     }
 }
