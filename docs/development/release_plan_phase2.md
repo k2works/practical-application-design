@@ -4,7 +4,7 @@ title: "リリース計画 - B 社 販売管理システム Phase 2（在庫・�
 description: "Phase 2（US-27〜39）を 3 つの Unit に分け、5 回のイテレーションと導入で進める計画案。EC 基盤と期限の閾値が未決のため、仮定を明記する。日付は Phase 1 と同じく目安。"
 tags: [plan, release, phase2]
 status: stable
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-26T08:21:11Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-29T07:43:37Z }
 sources:
   - id: user-story
     resource: /requirements/user_story.md
@@ -213,6 +213,8 @@ gantt
 | IT25 | 13 | 13 | 完了・承認済み（2026-12-25。[Bolt 計画](iteration_plan-25.md)、[完了報告書](iteration_report-25.md)）。US-33 棚卸、US-34 期限・冷凍在庫の照会、US-35 期限の通知、IT24 の返済、負荷試験（判断 8。接続の数 10 で引当が詰まることを確認し、IT26 で監査の接続を直す）を実装した。スキーマの移行・認可・ADR-020 を承認し、push・GitHub 同期（Issue #36・#37・#38 のクローズ、マイルストーン IT25）を行った |
 | IT26 | 13 | 13 | 完了・承認済み（2026-12-26。[Bolt 計画](iteration_plan-26.md)、[完了報告書](iteration_report-26.md)）。US-27 商品企画、US-28 企画から商品への登録、US-29 販売反応と、IT25 の返済（監査の接続の持ち方＝ADR-021、商品名の表示ほか）。商品開発は新しいコンテキスト `productplan`（ADR-022）に置く。Issue は #31（US-27）、#32（US-28）、#33（US-29） |
 | IT27 | 13 | 13 | 完了・承認済み（2026-12-26。[Bolt 計画](iteration_plan-27.md)、[完了報告書](iteration_report-27.md)）。US-36 EC 注文の取込、US-37 EC 顧客の統合。EC 基盤の製品が未定のため、受信の方式は製品に依存しない署名付き HTTP（アダプターで差し替える）。新しいコンテキスト `ecorder`（ADR-023）。デモ環境にマスタと EC の注文を入れた（Bolt 108-1、108-2）。ADR-023・スキーマと認可の移行・受信口の認証設定を承認し、push・GitHub 同期（Issue #39・#40 のクローズ、マイルストーン IT27）・Heroku への配備を行った。持ち越し：レビューの高 2 件（注文の中身の表示、手入力の確認）と Bolt 108-3（デモ用の在庫・販売・企画）は IT28 へ。Sonar のセキュリティホットスポット 2 件は人の確認待ち |
+| IT28 | 10 | 10 | 完了・承認済み（2026-12-28。[Bolt 計画](iteration_plan-28.md)、[完了報告書](iteration_report-28.md)）。US-38 EC 注文の引当、US-39 配送依頼と出荷の記録、H21 の顧客統合の改修。Issue #41・#42 をクローズ、マイルストーン IT28 をクローズ。持ち越し：運用の穴（G9〜G13）は IT29 へ |
+| IT29 | — | — | 実装・レビュー・品質ゲートは完了（2026-12-29。[Bolt 計画](iteration_plan-29.md)、[ふりかえり](retrospective-29.md)、[完了報告書](iteration_report-29.md)）。新しいストーリーは足さず、IT28 の運用の穴を塞いだ（G9 対応済み、G11 CSV の二重出力、G12 取り消された出荷指示、G13 配送番号の訂正、G14 運用タスク）。G10（冷蔵・冷凍の混在）は H22 待ちで落とした。**承認ゲート（表 3 つ・認可・verify・push・GitHub・配備）は承認待ち** |
 
 ## 次のステップ
 
@@ -227,6 +229,7 @@ gantt
 | 2026-12-24 | 初版（案） | claude-code/claude-sonnet-5-5 |
 | 2026-12-24 | 判断 3（案 A）と判断 4（棚卸で合わせる）を決定として記録 | claude-code/claude-sonnet-5-5 |
 | 2026-12-24 | 判断 1、2、5〜9 を決定として記録。US-31 から製造指示の一覧を外す | claude-code/claude-sonnet-5-5 |
+| 2026-12-29 | 進捗に IT28 の実績と IT29 の行を足す | claude-code/claude-sonnet-5-5 |
 | 2026-12-24 | IT23 の計画案を作成 | claude-code/claude-sonnet-5-5 |
 
 ## 関連文書

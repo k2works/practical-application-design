@@ -43,7 +43,7 @@
 | IT26 | [Bolt 計画](iteration_plan-26.md)、[Bolt 104-1](bolt_104-1_plan.md)、[Bolt 105-1](bolt_105-1_plan.md) | [IT26 ふりかえり](retrospective-26.md) | [IT26 完了報告書](iteration_report-26.md) | クローズ（2026-12-26 承認） |
 | IT27 | [Bolt 計画](iteration_plan-27.md)、[Bolt 105-2](bolt_105-2_plan.md)、[Bolt 106-1](bolt_106-1_plan.md)、[Bolt 106-2](bolt_106-2_plan.md)、[Bolt 106-3](bolt_106-3_plan.md)、[Bolt 106-4](bolt_106-4_plan.md)、[Bolt 106-5](bolt_106-5_plan.md)、[Bolt 107-1](bolt_107-1_plan.md)、[Bolt 107-2](bolt_107-2_plan.md)、[Bolt 107-3](bolt_107-3_plan.md)、[Bolt 107-4](bolt_107-4_plan.md)、[Bolt 108-2](bolt_108-2_plan.md)、[Bolt 108-1](bolt_108-1_plan.md)、[Bolt 108-1-1](bolt_108-1-1_plan.md) | [IT27 ふりかえり](retrospective-27.md) | [IT27 完了報告書](iteration_report-27.md) | クローズ（2026-12-26 承認） |
 | IT28 | [Bolt 計画](iteration_plan-28.md)、[Bolt 109-1](bolt_109-1_plan.md)、[Bolt 109-3](bolt_109-3_plan.md)、[Bolt 110-1](bolt_110-1_plan.md)、[Bolt 110-2](bolt_110-2_plan.md)、[Bolt 110-3](bolt_110-3_plan.md)、[Bolt 110-4](bolt_110-4_plan.md)、[Bolt 111-1](bolt_111-1_plan.md)、[Bolt 111-2](bolt_111-2_plan.md)、[Bolt 111-2b](bolt_111-2b_plan.md)、[Bolt 111-3](bolt_111-3_plan.md)、[Bolt 111-3b](bolt_111-3b_plan.md)、[Bolt 111-4](bolt_111-4_plan.md)、[Bolt 112-1](bolt_112-1_plan.md)、[Bolt 112-2](bolt_112-2_plan.md) | [IT28 ふりかえり](retrospective-28.md) | [IT28 完了報告書](iteration_report-28.md) | クローズ（2026-12-28 承認） |
-| IT29 | [Bolt 計画](iteration_plan-29.md) | — | — | 計画中（draft。範囲の承認待ち） |
+| IT29 | [Bolt 計画](iteration_plan-29.md)、[Bolt 113-1](bolt_113-1_plan.md)、[Bolt 113-2](bolt_113-2_plan.md)、[Bolt 113-3](bolt_113-3_plan.md)、[Bolt 113-4](bolt_113-4_plan.md)、[Bolt 114-1](bolt_114-1_plan.md)、[Bolt 114-2](bolt_114-2_plan.md)、[Bolt 114-3](bolt_114-3_plan.md)、[Bolt 114-4](bolt_114-4_plan.md)、[Bolt 116-1](bolt_116-1_plan.md)、[Bolt 117-1](bolt_117-1_plan.md)、[Bolt 117-2](bolt_117-2_plan.md)、[Bolt 118-1](bolt_118-1_plan.md) | [IT29 ふりかえり](retrospective-29.md) | [IT29 完了報告書](iteration_report-29.md) | 実装・レビュー・品質ゲートは完了（2026-12-29）。承認ゲート（表・認可・verify・push・GitHub・配備）は承認待ち |
 | IT16 | [Bolt 計画](iteration_plan-16.md)、[Bolt 69-1](bolt_69-1_plan.md)、[Bolt 69-2](bolt_69-2_plan.md)、[Bolt 70-1](bolt_70-1_plan.md)、[Bolt 71-1](bolt_71-1_plan.md) | [ふりかえり](retrospective-16.md) | [完了報告書](iteration_report-16.md) | クローズ（2026-12-18 承認） |
 | IT15 | [Bolt 計画](iteration_plan-15.md)、[Bolt 66-1](bolt_66-1_plan.md)、[Bolt 66-2](bolt_66-2_plan.md)、[Bolt 67-1](bolt_67-1_plan.md)、[Bolt 68-1](bolt_68-1_plan.md) | [ふりかえり](retrospective-15.md) | [完了報告書](iteration_report-15.md) | クローズ（2026-12-18 承認） |
 | IT14 | [Bolt 計画](iteration_plan-14.md)、[Bolt 63-1](bolt_63-1_plan.md)、[Bolt 63-2](bolt_63-2_plan.md)、[Bolt 64-1](bolt_64-1_plan.md)、[Bolt 65-1](bolt_65-1_plan.md) | [ふりかえり](retrospective-14.md) | [完了報告書](iteration_report-14.md) | クローズ（2026-12-18 承認） |
@@ -239,15 +239,15 @@
 * [Bolt 112-1 計画 - 顧客統合の解除の権限と理由（S-24）](./bolt_112-1_plan.md) - 出荷前は EC 担当と管理者が解除でき、出荷後は管理者だけが理由つきで解除できる。
 * [Bolt 112-2 計画 - 顧客の購買履歴に EC の購買を出す](./bolt_112-2_plan.md) - 名寄せをたどって、結んでいる出荷済の EC 注文を購買履歴に出す。解除したら外れる。
 * [Bolt 111-3b 計画 - EC 出荷後キャンセルの記録](./bolt_111-3b_plan.md) - 出荷後のキャンセルを記録し、S-25 に「人が対応する注文」として示す。理由は名寄せの行の理由の列に残す。
-* [Bolt 118-1 計画](./bolt_118-1_plan.md) - G14：本番の PostgreSQL で、EC 注文の状態履歴の件数を数える運用タスク。
-* [Bolt 113-1 計画](./bolt_113-1_plan.md) - IT28 のレビュー「中」の返済。
-* [Bolt 113-2 計画](./bolt_113-2_plan.md) - IT28 のレビュー「中」の返済。
-* [Bolt 113-3 計画](./bolt_113-3_plan.md) - IT28 のレビュー「中」の返済（テスト）。
-* [Bolt 113-4 計画](./bolt_113-4_plan.md) - 設計書への反映（IT28 のレビュー「中」の返済）。
-* [Bolt 114-1 計画](./bolt_114-1_plan.md) - G9：人が対応する注文（出荷後に EC 側のキャンセルが来た注文）を、対応済みにできる。
-* [Bolt 114-2 計画](./bolt_114-2_plan.md) - G9 の画面：S-25 の「人が対応する注文」に「対応済みにする」を足す。
-* [Bolt 114-3 計画](./bolt_114-3_plan.md) - G11 のドメインと表：配送依頼 CSV の出力の記録。
-* [Bolt 114-4 計画](./bolt_114-4_plan.md) - G11 の画面：S-26 に「出力済・未出力」の表示と、再出力の操作。
-* [Bolt 116-1 計画](./bolt_116-1_plan.md) - G12：出荷指示済のキャンセル（取り消された出荷指示）を、S-25 に「梱包を止める」知らせとして示す。
-* [Bolt 117-1 計画](./bolt_117-1_plan.md) - G13 のドメインと表：配送番号の訂正の記録（元の番号は消さない）。
-* [Bolt 117-2 計画](./bolt_117-2_plan.md) - G13 の画面：S-26 に、記録前の確認と、記録後の訂正を足す。
+* [Bolt 118-1 計画 - G14 状態履歴の件数を数える運用タスク](./bolt_118-1_plan.md) - G14：本番の PostgreSQL で、EC 注文の状態履歴の件数を数える運用タスク。
+* [Bolt 113-1 計画 - 引当・出荷の状態判定の重複を 1 か所に](./bolt_113-1_plan.md) - IT28 のレビュー「中」の返済。
+* [Bolt 113-2 計画 - 一括引当の例外の範囲と購買履歴の N+1](./bolt_113-2_plan.md) - IT28 のレビュー「中」の返済。
+* [Bolt 113-3 計画 - 解除と引当・出荷の同時実行テスト](./bolt_113-3_plan.md) - IT28 のレビュー「中」の返済（テスト）。
+* [Bolt 113-4 計画 - 設計書への反映](./bolt_113-4_plan.md) - 設計書への反映（IT28 のレビュー「中」の返済）。
+* [Bolt 114-1 計画 - G9 人が対応する注文の対応済み（ドメインと表）](./bolt_114-1_plan.md) - G9：人が対応する注文（出荷後に EC 側のキャンセルが来た注文）を、対応済みにできる。
+* [Bolt 114-2 計画 - G9 の画面（S-25）](./bolt_114-2_plan.md) - G9 の画面：S-25 の「人が対応する注文」に「対応済みにする」を足す。
+* [Bolt 114-3 計画 - G11 配送依頼 CSV の出力の記録（ドメインと表）](./bolt_114-3_plan.md) - G11 のドメインと表：配送依頼 CSV の出力の記録。
+* [Bolt 114-4 計画 - G11 の画面（S-26）](./bolt_114-4_plan.md) - G11 の画面：S-26 に「出力済・未出力」の表示と、再出力の操作。
+* [Bolt 116-1 計画 - G12 取り消された出荷指示を S-25 に示す](./bolt_116-1_plan.md) - G12：出荷指示済のキャンセル（取り消された出荷指示）を、S-25 に「梱包を止める」知らせとして示す。
+* [Bolt 117-1 計画 - G13 配送番号の訂正（ドメインと表）](./bolt_117-1_plan.md) - G13 のドメインと表：配送番号の訂正の記録（元の番号は消さない）。
+* [Bolt 117-2 計画 - G13 の画面（S-26）](./bolt_117-2_plan.md) - G13 の画面：S-26 に、記録前の確認と、記録後の訂正を足す。
