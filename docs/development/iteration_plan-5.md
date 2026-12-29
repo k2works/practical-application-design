@@ -11,7 +11,7 @@ sources:
   - id: user-story
     resource: /requirements/user_story.md
     title: "ユーザーストーリー"
-generated: { by: claude-code/2.1.352, at: 2026-12-29T06:59:04Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-29T08:07:35Z }
 ---
 
 # IT5 Bolt 計画 - 資材
@@ -50,6 +50,10 @@ generated: { by: claude-code/2.1.352, at: 2026-12-29T06:59:04Z }
 | 資材のロットは追跡しない | 追跡するなら、入荷ごとに在庫を分ける |
 | 不良で作り直した分の資材は、完了の加工数に含まれない | 不良の分も払い出すなら、投入数の入力を足す |
 | 単価と金額は扱わない | 原価の出力（US-54）で必要になれば足す |
+
+## 結果
+
+Bolt 32〜34 は 2026-12-29 に終わりました。[完了報告書](iteration_report-5.md)にまとめています。
 
 ## この計画の外に残るもの
 
