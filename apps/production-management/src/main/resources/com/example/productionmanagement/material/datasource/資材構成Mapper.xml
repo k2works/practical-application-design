@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.productionmanagement.material.datasource.資材構成Mapper">
+
+  <select id="構成" resultType="com.example.productionmanagement.material.datasource.構成表の行">
+    SELECT b."工程コード", b."資材品目コード" AS "資材コード", b."使用量"
+    FROM "部品構成表" b
+    LEFT JOIN "工程表" p ON p."品目コード" = b."品目コード" AND p."工程コード" = b."工程コード"
+    WHERE b."品目コード" = #{製品.値}
+    ORDER BY p."工順", b."資材品目コード"
+  </select>
+
+  <insert id="足す">
+    INSERT INTO "部品構成表" ("品目コード", "工程コード", "資材品目コード", "使用量", "作成者", "更新者")
+    VALUES (#{製品.値}, #{行.工程.値}, #{行.資材.値}, #{行.使用量.値}, #{操作者}, #{操作者})
+    ON CONFLICT DO NOTHING
+  </insert>
+
+  <select id="操作者を渡す" resultType="string" flushCache="true">
+    SELECT set_config('prodmgmt.operator', #{操作者}, TRUE)
+  </select>
+
+  <delete id="外す">
+    DELETE FROM "部品構成表"
+    WHERE "品目コード" = #{製品.値} AND "工程コード" = #{工程.値} AND "資材品目コード" = #{資材.値}
+  </delete>
+</mapper>

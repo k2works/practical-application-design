@@ -39,7 +39,8 @@ class 品目の表Test {
     @Tag("US-38-AC3")
     @Test
     void 製品の単位と製品コードの採番の定義がある() throws SQLException {
-        assertThat(アプリで読む("SELECT \"単位コード\" || ' ' || \"単位記号\" FROM \"単位マスタ\"")).containsExactly("PCS 個");
+        assertThat(アプリで読む("SELECT \"単位コード\" || ' ' || \"単位記号\" FROM \"単位マスタ\""))
+                .containsExactlyInAnyOrder("PCS 個", "KG kg", "M m", "SHT 枚");
         assertThat(アプリで読む("""
                 SELECT "プレフィックス" || ' ' || "採番形式" || ' ' || "桁数" FROM "採番マスタ" WHERE "採番コード" = 'ITEM'"""))
                 .containsExactly("PROD SEQUENTIAL 4");

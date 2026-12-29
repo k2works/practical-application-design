@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.productionmanagement.material.datasource.資材Mapper">
+
+  <insert id="品目に登録する">
+    INSERT INTO "品目マスタ" ("品目コード", "品名", "品目区分", "単位コード", "作成者", "更新者")
+    VALUES (#{資材.コード.値}, #{資材.内容.名称}, CAST(#{資材.内容.区分} AS "品目区分"),
+            #{単位コード}, #{操作者}, #{操作者})
+  </insert>
+
+  <insert id="調達条件を登録する">
+    INSERT INTO "資材マスタ" ("品目コード", "調達日数", "仕入先名", "作成者", "更新者")
+    VALUES (#{資材.コード.値}, #{資材.内容.調達.調達日数}, #{資材.内容.調達.仕入先名}, #{操作者}, #{操作者})
+  </insert>
+
+  <select id="すべての資材" resultType="com.example.productionmanagement.material.datasource.資材の行">
+    SELECT i."品目コード", i."品名", CAST(i."品目区分" AS VARCHAR) AS "区分", i."単位コード", m."調達日数", m."仕入先名"
+    FROM "資材マスタ" m JOIN "品目マスタ" i ON i."品目コード" = m."品目コード"
+    ORDER BY i."ID"
+  </select>
+</mapper>

@@ -63,6 +63,8 @@ record 画面ごとの操作(HttpMethod 方式, 操作 許す操作, List<String
             送る(操作.顧客の登録, "/masters/customers", "/masters/customers/*", "/masters/customers/*/destinations",
                     "/masters/customers/*/destinations/*", "/masters/customers/*/products",
                     "/masters/customers/*/products/remove"),
+            開く(操作.資材の管理, "/materials", "/materials/structures"),
+            送る(操作.資材の管理, "/materials", "/materials/structures/*", "/materials/structures/*/remove"),
             開く(操作.利用者の管理, "/users", "/users/new", "/users/*/edit"),
             送る(操作.利用者の管理, "/users", "/users/*", "/users/*/*"));
 

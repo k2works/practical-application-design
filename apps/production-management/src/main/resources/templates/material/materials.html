@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>資材 - C 社 生産管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <header>
+    <a th:href="@{/}">ホーム</a>
+    <form th:action="@{/logout}" method="post">
+      <button type="submit">ログアウト</button>
+    </form>
+  </header>
+  <main>
+    <h1>資材</h1>
+    <p th:if="${message}" role="status" th:text="${message}"></p>
+    <p th:if="${error}" role="alert" th:text="${error}"></p>
+    <p th:if="${#lists.isEmpty(materials)}">登録した資材は、まだありません。</p>
+    <table th:unless="${#lists.isEmpty(materials)}">
+      <thead>
+        <tr>
+          <th scope="col">資材コード</th>
+          <th scope="col">資材名</th>
+          <th scope="col">区分</th>
+          <th scope="col">単位</th>
+          <th scope="col">調達日数</th>
+          <th scope="col">仕入先</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="material : ${materials}">
+          <td th:text="${material.code}"></td>
+          <td th:text="${material.name}"></td>
+          <td th:text="${material.kind}"></td>
+          <td th:text="${material.unit}"></td>
+          <td th:text="|${material.leadDays} 日|"></td>
+          <td th:text="${material.supplier}"></td>
+        </tr>
+      </tbody>
+    </table>
+    <h2>資材を登録する</h2>
+    <form class="narrow" th:action="@{/materials}" method="post">
+      <label for="name">資材名</label>
+      <input id="name" name="name" th:value="${input.name}" maxlength="100" required>
+      <label for="kind">区分</label>
+      <select id="kind" name="kind" required>
+        <option value="">選んでください</option>
+        <option th:each="kind : ${kinds}" th:value="${kind.name()}" th:selected="${kind.name() == input.kind}"
+            th:text="${kind.name()}"></option>
+      </select>
+      <label for="unit">単位</label>
+      <select id="unit" name="unit" required>
+        <option value="">選んでください</option>
+        <option th:each="unit : ${units}" th:value="${unit.コード()}" th:selected="${unit.コード() == input.unit}"
+            th:text="${unit.記号()}"></option>
+      </select>
+      <label for="leadDays">調達日数（発注してから届くまでの日数）</label>
+      <input id="leadDays" name="leadDays" th:value="${input.leadDays}" inputmode="numeric" required>
+      <label for="supplier">仕入先</label>
+      <input id="supplier" name="supplier" th:value="${input.supplier}" maxlength="100" required>
+      <button type="submit">登録</button>
+    </form>
+  </main>
+</body>
+</html>

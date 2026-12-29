@@ -29,7 +29,7 @@ final class ArchitectureRules {
 
     private static final List<String> CONTEXTS =
             List.of("master", "sales", "planning", "production", "quality",
-                    "inventory", "shipping", "metrics", "identity");
+                    "inventory", "shipping", "metrics", "identity", "material");
 
     private static final List<String> LAYERS =
             List.of("domain", "application", "presentation", "datasource");
@@ -110,6 +110,7 @@ final class ArchitectureRules {
     private static final Map<String, List<String>> 許す向き = Map.of(
             "sales", List.of("master"),
             "inventory", List.of("master"),
+            "material", List.of("master"),
             "planning", List.of("sales", "inventory", "master"),
             "production", List.of("planning", "master"),
             "quality", List.of("production", "planning", "inventory", "sales", "master"),

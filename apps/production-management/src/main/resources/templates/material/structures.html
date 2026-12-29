@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>資材構成 - C 社 生産管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <header>
+    <a th:href="@{/}">ホーム</a>
+    <form th:action="@{/logout}" method="post">
+      <button type="submit">ログアウト</button>
+    </form>
+  </header>
+  <main>
+    <h1>資材構成</h1>
+    <p th:if="${message}" role="status" th:text="${message}"></p>
+    <p th:if="${error}" role="alert" th:text="${error}"></p>
+    <form class="narrow" th:action="@{/materials/structures}" method="get">
+      <label for="selected">製品</label>
+      <select id="selected" name="product" required>
+        <option value="">選んでください</option>
+        <option th:each="item : ${products}" th:value="${item.コード().値()}"
+            th:selected="${product != null and item.コード().値() == product.コード().値()}"
+            th:text="|${item.コード().値()} ${item.内容().名称().値()}|"></option>
+      </select>
+      <button type="submit">表示</button>
+    </form>
+    <th:block th:if="${product}">
+      <h2 th:text="|${product.コード().値()} ${product.内容().名称().値()}|"></h2>
+      <p th:if="${#lists.isEmpty(processes)}">この製品には標準工程がないので、資材構成は登録できません。</p>
+      <p th:if="${#lists.isEmpty(lines)}">登録した資材は、まだありません。</p>
+      <table th:unless="${#lists.isEmpty(lines)}">
+        <thead>
+          <tr>
+            <th scope="col">使う工程</th>
+            <th scope="col">資材</th>
+            <th scope="col">1 個あたりの使用量</th>
+            <th scope="col">操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="line : ${lines}">
+            <td th:text="${line.unused} ? |${line.process}（いまの標準工程にないので使いません）| : ${line.process}"></td>
+            <td th:text="|${line.materialCode} ${line.material}|"></td>
+            <td th:text="${line.quantity}"></td>
+            <td>
+              <form th:action="@{/materials/structures/{code}/remove(code=${product.コード().値()})}" method="post">
+                <input type="hidden" name="process" th:value="${line.processCode}">
+                <input type="hidden" name="material" th:value="${line.materialCode}">
+                <button type="submit" th:attr="aria-label=|${line.process}の${line.material}を外す|">外す</button>
+              </form>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <th:block th:unless="${#lists.isEmpty(processes)}">
+        <h3>資材を足す</h3>
+        <form class="narrow" th:action="@{/materials/structures/{code}(code=${product.コード().値()})}" method="post">
+          <label for="process">使う工程</label>
+          <select id="process" name="process" required>
+            <option value="">選んでください</option>
+            <option th:each="item : ${processes}" th:value="${item.コード().値()}"
+                th:selected="${item.コード().値() == input.process}" th:text="${item.名称()}"></option>
+          </select>
+          <label for="material">資材</label>
+          <select id="material" name="material" required>
+            <option value="">選んでください</option>
+            <option th:each="item : ${materials}" th:value="${item.code}" th:selected="${item.code == input.material}"
+                th:text="|${item.code} ${item.name}（${item.unit}）|"></option>
+          </select>
+          <label for="quantity">1 個あたりの使用量</label>
+          <input id="quantity" name="quantity" th:value="${input.quantity}" inputmode="decimal" required>
+          <button type="submit">足す</button>
+        </form>
+      </th:block>
+    </th:block>
+  </main>
+</body>
+</html>
