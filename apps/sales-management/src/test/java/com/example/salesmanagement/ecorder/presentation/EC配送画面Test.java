@@ -159,7 +159,72 @@ class EC配送画面Test {
                 .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/ec-deliveries"));
 
         String 本文 = mockMvc.perform(get("/ec-deliveries")).andReturn().getResponse().getContentAsString();
-        assertThat(本文).doesNotContain(番号.値());
+        int 待ちの表 = 本文.indexOf("<table id=\"deliveries\"");
+        String 待ち = 待ちの表 < 0 ? "" : 本文.substring(待ちの表, 本文.indexOf("</table>", 待ちの表));
+        assertThat(待ち).doesNotContain(番号.値());
+    }
+
+    @Test
+    void 配送番号を確認に回すと_まだ記録せず_注文番号と配送番号を見せる() throws Exception {
+        EC注文番号 番号 = 出荷指示済の注文();
+
+        mockMvc.perform(post("/ec-deliveries/" + 番号.値() + "/confirm").with(csrf()).param("trackingNumber", " TRK-CONF "))
+                .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/ec-deliveries"))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash()
+                        .attribute("confirm", new EC配送画面.配送番号の確認(番号.値(), "TRK-CONF")));
+
+        String 本文 = mockMvc.perform(get("/ec-deliveries").flashAttr("confirm", new EC配送画面.配送番号の確認(番号.値(), "TRK-CONF")))
+                .andReturn().getResponse().getContentAsString();
+        assertThat(本文).contains("id=\"confirm\"").contains("TRK-CONF").contains("送り状の控え")
+                .contains("action=\"/ec-deliveries/" + 番号.値() + "/ship\"").contains("この番号で出荷を記録");
+        // まだ記録していない（出荷待ちの一覧に残る）
+        assertThat(mockMvc.perform(get("/ec-deliveries")).andReturn().getResponse().getContentAsString())
+                .contains("<table id=\"deliveries\"").contains(番号.値());
+    }
+
+    @Test
+    void 空の配送番号は_確認に回さず_誤りを出す() throws Exception {
+        EC注文番号 番号 = 出荷指示済の注文();
+
+        var 結果 = mockMvc.perform(post("/ec-deliveries/" + 番号.値() + "/confirm").with(csrf()).param("trackingNumber", " "))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash().attributeExists("error"))
+                .andReturn();
+        java.util.Map<String, Object> フラッシュ = 結果.getFlashMap();
+        assertThat(フラッシュ).doesNotContainKey("confirm");
+    }
+
+    @Test
+    void 出荷済の注文の配送番号が一覧に出て_訂正すると新しい番号になる() throws Exception {
+        EC注文番号 番号 = 出荷指示済の注文();
+        mockMvc.perform(post("/ec-deliveries/" + 番号.値() + "/ship").with(csrf()).param("trackingNumber", "TRK-OLD"));
+        assertThat(出荷済の行(番号)).contains("TRK-OLD");
+
+        mockMvc.perform(post("/ec-deliveries/" + 番号.値() + "/correct").with(csrf()).param("trackingNumber", "TRK-NEW"))
+                .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/ec-deliveries"))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash().attributeExists("message"));
+
+        assertThat(出荷済の行(番号)).contains("TRK-NEW").doesNotContain("TRK-OLD");
+    }
+
+    @Test
+    void 同じ番号への訂正は_誤りを出す() throws Exception {
+        EC注文番号 番号 = 出荷指示済の注文();
+        mockMvc.perform(post("/ec-deliveries/" + 番号.値() + "/ship").with(csrf()).param("trackingNumber", "TRK-SAME"));
+
+        mockMvc.perform(post("/ec-deliveries/" + 番号.値() + "/correct").with(csrf()).param("trackingNumber", "TRK-SAME"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash().attributeExists("error"));
+    }
+
+    /** 「出荷済の配送番号」の表の中の、注文 1 件の行（共有の DB には、ほかのテストの注文も出る）。 */
+    private String 出荷済の行(EC注文番号 番号) throws Exception {
+        String 本文 = mockMvc.perform(get("/ec-deliveries")).andReturn().getResponse().getContentAsString();
+        int 表 = 本文.indexOf("id=\"shipped\"");
+        assertThat(表).as("出荷済の配送番号の表が出る").isGreaterThanOrEqualTo(0);
+        int 始め = 本文.indexOf(番号.値(), 表);
+        assertThat(始め).as("出荷済の表に、この注文が出る").isGreaterThanOrEqualTo(0);
+        return 本文.substring(始め, 本文.indexOf("</tr>", 始め));
     }
 
     @Test

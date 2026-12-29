@@ -18,6 +18,15 @@
     <p th:if="${message}" class="message" role="status" th:text="${message}"></p>
     <p>出荷を指示した注文の配送依頼です。配送依頼のデータ（CSV）を配送業者に渡し、配送番号が決まったら入力して「出荷を記録」を押します（在庫が出庫され、売上が計上されます）。</p>
     <p>配送依頼のデータの列と形は、配送業者が決まるまでの仮のものです。届け先の個人情報を含むので、取り扱いに気をつけてください。</p>
+    <section th:if="${confirm}" id="confirm">
+      <h2>配送番号の確認</h2>
+      <p>注文 <strong th:text="${confirm.注文番号()}"></strong> の配送番号は <strong id="confirm-number" th:text="${confirm.配送番号()}"></strong> です。
+        送り状の控えの番号と見比べて、合っていれば「この番号で出荷を記録」を押してください。まだ記録していません。</p>
+      <form th:action="@{/ec-deliveries/{n}/ship(n=${confirm.注文番号()})}" method="post">
+        <input type="hidden" name="trackingNumber" th:value="${confirm.配送番号()}">
+        <button type="submit">この番号で出荷を記録</button>
+      </form>
+    </section>
     <p th:if="${packing.空か()}">出荷指示済の注文はありません</p>
     <th:block th:unless="${packing.空か()}">
       <p><a id="download" th:href="@{/ec-deliveries/requests.csv}">配送依頼のデータ（CSV）をダウンロード</a>（まだ出していない注文だけ）</p>
@@ -32,15 +41,35 @@
             <td th:text="${o.配送方法の名前()}"></td>
             <td th:text="${o.品目()}"></td>
             <td>
-              <form th:action="@{/ec-deliveries/{n}/ship(n=${o.番号().値()})}" method="post">
+              <form th:action="@{/ec-deliveries/{n}/confirm(n=${o.番号().値()})}" method="post">
                 <label>配送番号 <input type="text" name="trackingNumber" maxlength="30" required th:attr="aria-label=${o.番号().値()} + 'の配送番号'"></label>
-                <button type="submit">出荷を記録</button>
+                <button type="submit">確認する</button>
               </form>
             </td>
           </tr>
         </tbody>
       </table>
     </th:block>
+    <h2>出荷済の配送番号</h2>
+    <p>出荷を記録した注文の配送番号です（新しい順に、直近 <span th:text="${T(com.example.salesmanagement.ecorder.application.出荷済の配送番号の照会).件数}"></span> 件）。取り違えて記録したときは、正しい番号に訂正してください。訂正しても、元の番号は記録に残ります。</p>
+    <p th:if="${shipped.isEmpty()}">出荷を記録した注文はありません</p>
+    <table id="shipped" th:unless="${shipped.isEmpty()}">
+      <thead><tr><th>EC 注文番号</th><th>配送方法</th><th>配送番号</th><th>出荷日時</th><th>訂正</th></tr></thead>
+      <tbody>
+        <tr th:each="s : ${shipped}">
+          <td th:text="${s.注文().値()}"></td>
+          <td th:text="${s.配送方法()}"></td>
+          <td th:text="${s.配送番号().値()}"></td>
+          <td th:text="${#temporals.format(s.出荷日時(), 'yyyy-MM-dd HH:mm')}"></td>
+          <td>
+            <form th:action="@{/ec-deliveries/{n}/correct(n=${s.注文().値()})}" method="post">
+              <label>正しい配送番号 <input type="text" name="trackingNumber" maxlength="30" required th:attr="aria-label=${s.注文().値()} + 'の正しい配送番号'"></label>
+              <button type="submit">訂正する</button>
+            </form>
+          </td>
+        </tr>
+      </tbody>
+    </table>
   </main>
 </body>
 </html>

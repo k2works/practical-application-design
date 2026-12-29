@@ -117,10 +117,24 @@ class EC配送E2eTest {
                     .isVisible();
             page.getByLabel(番号.値() + "の配送番号").fill("TRK-E2E-0001");
             page.locator("#deliveries tr", new Page.LocatorOptions().setHasText(番号.値()))
-                    .getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("出荷を記録")).click();
+                    .getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("確認する")).click();
+
+            // 記録の前に、入れた番号を見せる（送り状の控えと見比べる）。まだ記録していない
+            assertThat(page.locator("#confirm-number")).hasText("TRK-E2E-0001");
+            assertThat(page.locator("#deliveries tr", new Page.LocatorOptions().setHasText(番号.値()))).hasCount(1);
+            page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("この番号で出荷を記録")).click();
 
             assertThat(page.getByRole(AriaRole.STATUS)).containsText("出荷を記録しました");
             assertThat(page.locator("#deliveries tr", new Page.LocatorOptions().setHasText(番号.値()))).hasCount(0);
+
+            // 取り違えていたので、訂正する（元の番号は記録に残る）
+            assertThat(page.locator("#shipped tr", new Page.LocatorOptions().setHasText(番号.値()))).containsText("TRK-E2E-0001");
+            page.getByLabel(番号.値() + "の正しい配送番号").fill("TRK-E2E-0002");
+            page.locator("#shipped tr", new Page.LocatorOptions().setHasText(番号.値()))
+                    .getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("訂正する")).click();
+
+            assertThat(page.getByRole(AriaRole.STATUS)).containsText("配送番号を訂正しました");
+            assertThat(page.locator("#shipped tr", new Page.LocatorOptions().setHasText(番号.値()))).containsText("TRK-E2E-0002");
         }
     }
 

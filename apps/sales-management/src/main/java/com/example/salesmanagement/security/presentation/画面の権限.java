@@ -85,6 +85,8 @@ final class 画面の権限 {
             get("/ec-deliveries", 操作.EC出荷),
             get("/ec-deliveries/requests.csv", 操作.EC出荷),
             post("/ec-deliveries/*/ship", 操作.EC出荷),
+            post("/ec-deliveries/*/confirm", 操作.EC出荷),
+            post("/ec-deliveries/*/correct", 操作.EC出荷),
             get("/prototypes", 操作.試作の記録),
             post("/prototypes/*", 操作.試作の記録),
             get("/stock/stocktakes/**", 操作.棚卸),

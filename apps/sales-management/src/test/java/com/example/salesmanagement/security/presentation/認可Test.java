@@ -112,6 +112,8 @@ class 認可Test {
             new 要求("GET", "/ec-deliveries", "EC出荷"),
             new 要求("GET", "/ec-deliveries/requests.csv", "EC出荷"),
             new 要求("POST", "/ec-deliveries/EC-1/ship", "EC出荷"),
+            new 要求("POST", "/ec-deliveries/EC-1/confirm", "EC出荷"),
+            new 要求("POST", "/ec-deliveries/EC-1/correct", "EC出荷"),
             new 要求("GET", "/prototypes", "試作の記録"),
             new 要求("POST", "/prototypes/PLAN-1", "試作の記録"),
             new 要求("GET", "/stock/stocktakes/new", "棚卸"),
