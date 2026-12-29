@@ -35,6 +35,18 @@ public class EC出荷データソース implements EC出荷リポジトリ {
     }
 
     @Override
+    public List<EC出荷> 直近の出荷(int 件数) {
+        return mapper.直近の出荷(件数).stream()
+                .map(行 -> new EC出荷(new EC注文番号(行.番号()), 配送方法.valueOf(行.配送方法()), new 配送番号(行.配送番号()), 行.出荷日時()))
+                .toList();
+    }
+
+    @Override
+    public void 配送番号を訂正する(EC注文番号 注文, 配送番号 元, 配送番号 後, java.time.LocalDateTime 訂正日時) {
+        mapper.訂正を追記する(注文.値(), 元.値(), 後.値(), 訂正日時, 操作者.ログインID());
+    }
+
+    @Override
     public List<EC出荷> まとめて探す(List<EC注文番号> 注文) {
         if (注文.isEmpty()) {
             return List.of();

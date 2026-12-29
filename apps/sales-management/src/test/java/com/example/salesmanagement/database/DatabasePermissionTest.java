@@ -161,7 +161,8 @@ class DatabasePermissionTest {
                 Map.entry("EC出荷データ", "[append-only]"),
                 Map.entry("EC出荷後キャンセルデータ", "[append-only]"),
                 Map.entry("EC出荷後キャンセル対応データ", "[append-only]"),
-                Map.entry("EC配送依頼出力データ", "[append-only]"));
+                Map.entry("EC配送依頼出力データ", "[append-only]"),
+                Map.entry("EC配送番号訂正データ", "[append-only]"));
     }
 
     private Map<String, String> 表ごとの印() throws SQLException {
