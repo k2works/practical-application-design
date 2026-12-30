@@ -6,6 +6,8 @@ import com.example.accounting.shared.記録の内容;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.jmolecules.ddd.annotation.AggregateRoot;
 import org.jmolecules.ddd.annotation.Identity;
 
@@ -94,8 +96,14 @@ public record 勘定科目(@Identity 勘定科目コード コード, 勘定科�
         return new 記録の内容(項目);
     }
 
-    /** 見出しから自分までのコードの並び。中分類と小計を作るまでは、大分類のすぐ下に置く。 */
+    /** 見出しから自分までのコードの並び。流動と固定の科目は、大分類と中分類の見出しの下に置く。 */
     public String パス() {
-        return 大分類.コードから求める(コード).見出しのコード().値() + "~" + コード.値();
+        String 大見出し = 大分類.コードから求める(コード).見出しのコード().値();
+        Stream<String> 中見出し = 中分類.コードから求める(コード).stream()
+                .map(分類 -> 分類.見出しのコード().値())
+                .filter(見出し -> !見出し.equals(コード.値()));
+        return Stream.of(Stream.of(大見出し), 中見出し, Stream.of(コード.値()))
+                .flatMap(一部 -> 一部)
+                .collect(Collectors.joining("~"));
     }
 }

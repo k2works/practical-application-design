@@ -1,5 +1,7 @@
 package com.example.accounting.master.domain;
 
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.ParameterizedTest;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -47,4 +49,20 @@ class 勘定科目Test {
         assertThatThrownBy(() -> new 表示順(0))
                 .isInstanceOf(業務ルール違反.class).hasMessage("表示順は 1 以上の整数で入力してください。");
     }
+    @ParameterizedTest
+    @CsvSource({
+            "11410,資産,10000~11000~11410",
+            "12100,資産,10000~12000~12100",
+            "13100,資産,10000~13100",
+            "21110,負債,20000~21000~21110",
+            "22100,負債,20000~22000~22100",
+            "31110,純資産,30000~31110",
+            "41110,収益,40000~41110"})
+    void 流動と固定の科目は_中分類の見出しの下に置く(String コード, 取引要素区分 区分, String パス) {
+        var 科目 = 勘定科目.新しく作る(new 勘定科目コード(コード), new 勘定科目名("見本"),
+                new 科目の分類(区分, Optional.empty()), new 表示順(1));
+
+        assertThat(科目.パス()).isEqualTo(パス);
+    }
+
 }
