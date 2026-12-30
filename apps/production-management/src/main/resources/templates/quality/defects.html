@@ -18,8 +18,8 @@
     <p th:if="${error}" role="alert" th:text="${error}"></p>
     <th:block th:if="${permission.can('不良の記録')}">
       <h2>記録を待つ検査</h2>
-      <p th:if="${#lists.isEmpty(waiting)}">不良の記録を待つ検査は、ありません。</p>
-      <form class="narrow" method="post" th:action="@{/defects}" th:each="one : ${waiting}"
+      <p th:if="${#lists.isEmpty(waiting.値)}">不良の記録を待つ検査は、ありません。</p>
+      <form class="narrow" method="post" th:action="@{/defects}" th:each="one : ${waiting.値}"
             th:attr="aria-label=|${one.検査番号}の不良|">
         <h3 th:text="|${one.検査番号} ${one.製品名}（不合格 ${one.不合格数} 個、残り ${one.残り()} 個）|"></h3>
         <input type="hidden" name="request" th:value="${token}">
@@ -43,14 +43,14 @@
       </form>
     </th:block>
     <h2 id="trend">不良の傾向（直近 6 か月）</h2>
-    <p th:if="${#lists.isEmpty(trends)}">記録した不良は、ありません。</p>
-    <table th:unless="${#lists.isEmpty(trends)}" aria-labelledby="trend">
+    <p th:if="${#lists.isEmpty(trends.値)}">記録した不良は、ありません。</p>
+    <table th:unless="${#lists.isEmpty(trends.値)}" aria-labelledby="trend">
       <thead>
         <tr><th scope="col">製品</th><th scope="col">原因の工程</th><th scope="col">原因区分</th>
             <th scope="col">数量</th><th scope="col">内容</th></tr>
       </thead>
       <tbody>
-        <tr th:each="row : ${trends}">
+        <tr th:each="row : ${trends.値}">
           <td th:text="${row.分類.製品名}"></td>
           <td th:text="${row.分類.工程名}"></td>
           <td th:text="${row.分類.区分}"></td>

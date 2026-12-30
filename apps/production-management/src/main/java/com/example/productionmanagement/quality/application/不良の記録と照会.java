@@ -1,13 +1,13 @@
 package com.example.productionmanagement.quality.application;
 
 import com.example.productionmanagement.quality.domain.不良;
-import com.example.productionmanagement.quality.domain.不良の傾向;
+import com.example.productionmanagement.quality.domain.不良の傾向一覧;
+import com.example.productionmanagement.quality.domain.不良の残り一覧;
 import com.example.productionmanagement.quality.domain.不良の残り;
 import com.example.productionmanagement.quality.domain.不良リポジトリ;
 import com.example.productionmanagement.shared.業務ルール違反;
 import java.time.Clock;
 import java.time.LocalDate;
-import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,13 +24,13 @@ public class 不良の記録と照会 {
     }
 
     @Transactional(readOnly = true)
-    public List<不良の残り> 記録を待つ検査() {
+    public 不良の残り一覧 記録を待つ検査() {
         return 保管庫.記録を待つ検査();
     }
 
     /** 直近 6 か月に検査した不良。 */
     @Transactional(readOnly = true)
-    public List<不良の傾向> 傾向() {
+    public 不良の傾向一覧 傾向() {
         return 保管庫.傾向(LocalDate.now(時計).minusMonths(6));
     }
 

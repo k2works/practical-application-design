@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.productionmanagement.export.datasource.出力Mapper">
+
+  <select id="results" resultType="java.util.LinkedHashMap">
+    SELECT CAST(CAST(r."発生日時" AS DATE) AS TEXT) AS c1, r."作業指示番号" AS c2, s."品目コード" AS c3,
+           p."品名" AS c4, w."工程名" AS c5, CAST(CAST(r."加工数" AS INTEGER) AS TEXT) AS c6,
+           COALESCE(CAST(r."段取時間" AS TEXT), '') AS c7, t."担当者名" AS c8
+    FROM "現行工程実績" r
+    JOIN "作業指示データ" s ON s."作業指示番号" = r."作業指示番号"
+    JOIN "作業指示明細データ" m ON m."作業指示番号" = r."作業指示番号" AND m."工順" = r."工順"
+    JOIN "工程マスタ" w ON w."工程コード" = m."工程コード"
+    JOIN "品目マスタ" p ON p."品目コード" = s."品目コード"
+    JOIN "担当者マスタ" t ON t."担当者コード" = r."担当者コード"
+    WHERE r."実績区分" = '完了' AND r."発生日時" &gt;= #{開始} AND CAST(r."発生日時" AS DATE) &lt;= #{終了}
+    ORDER BY r."発生日時", r."作業指示番号", r."工順"
+  </select>
+
+  <select id="products" resultType="java.util.LinkedHashMap">
+    SELECT p."品目コード" AS c1, p."品名" AS c2, CAST(CAST(SUM(u."在庫増減数") AS INTEGER) AS TEXT) AS c3
+    FROM "在庫受払データ" u
+    JOIN "在庫情報" z ON z."ID" = u."在庫ID"
+    JOIN "品目マスタ" p ON p."品目コード" = z."品目コード"
+    WHERE z."場所コード" &lt;&gt; 'WH-MATERIAL' AND CAST(u."受払日時" AS DATE) &lt;= #{終了}
+    GROUP BY p."品目コード", p."品名"
+    HAVING SUM(u."在庫増減数") &lt;&gt; 0
+    ORDER BY p."品目コード"
+  </select>
+
+  <select id="materials" resultType="java.util.LinkedHashMap">
+    SELECT CAST(CAST(u."受払日時" AS DATE) AS TEXT) AS c1, CAST(u."受払区分" AS TEXT) AS c2,
+           p."品目コード" AS c3, p."品名" AS c4, CAST(u."在庫増減数" AS TEXT) AS c5
+    FROM "在庫受払データ" u
+    JOIN "在庫情報" z ON z."ID" = u."在庫ID"
+    JOIN "品目マスタ" p ON p."品目コード" = z."品目コード"
+    WHERE z."場所コード" = 'WH-MATERIAL' AND CAST(u."受払日時" AS DATE) BETWEEN #{開始} AND #{終了}
+    ORDER BY u."受払日時", u."ID"
+  </select>
+</mapper>

@@ -2,6 +2,8 @@ package com.example.productionmanagement.quality.datasource;
 
 import com.example.productionmanagement.quality.domain.不良;
 import com.example.productionmanagement.quality.domain.不良の傾向;
+import com.example.productionmanagement.quality.domain.不良の傾向一覧;
+import com.example.productionmanagement.quality.domain.不良の残り一覧;
 import com.example.productionmanagement.quality.domain.不良の分類;
 import com.example.productionmanagement.quality.domain.不良の残り;
 import com.example.productionmanagement.quality.domain.不良リポジトリ;
@@ -9,7 +11,6 @@ import com.example.productionmanagement.quality.domain.検査番号;
 import com.example.productionmanagement.shared.操作者の提供;
 import com.example.productionmanagement.shared.確定要求ID;
 import java.time.LocalDate;
-import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Repository;
 
@@ -26,8 +27,8 @@ public class 不良データソース implements 不良リポジトリ {
     }
 
     @Override
-    public List<不良の残り> 記録を待つ検査() {
-        return mapper.検査(null);
+    public 不良の残り一覧 記録を待つ検査() {
+        return new 不良の残り一覧(mapper.検査(null));
     }
 
     @Override
@@ -47,9 +48,9 @@ public class 不良データソース implements 不良リポジトリ {
     }
 
     @Override
-    public List<不良の傾向> 傾向(LocalDate から) {
-        return mapper.傾向(から).stream()
+    public 不良の傾向一覧 傾向(LocalDate から) {
+        return new 不良の傾向一覧(mapper.傾向(から).stream()
                 .map(行 -> new 不良の傾向(new 不良の分類(行.製品名(), 行.工程名(), 行.区分()), 行.数量(), 行.内容()))
-                .toList();
+                .toList());
     }
 }

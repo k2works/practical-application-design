@@ -29,7 +29,7 @@ final class ArchitectureRules {
 
     private static final List<String> CONTEXTS =
             List.of("master", "sales", "planning", "production", "quality",
-                    "inventory", "shipping", "metrics", "identity", "material", "demand", "diemaking");
+                    "inventory", "shipping", "metrics", "identity", "material", "demand", "diemaking", "export");
 
     private static final List<String> LAYERS =
             List.of("domain", "application", "presentation", "datasource");
@@ -107,17 +107,19 @@ final class ArchitectureRules {
     }
 
     /** 参照してよいコンテキスト（バックエンドアーキテクチャ 6.3）。向きを増やすときは、設計を直してからこの表に足す。 */
-    private static final Map<String, List<String>> 許す向き = Map.of(
-            "sales", List.of("master"),
-            "inventory", List.of("master"),
-            "material", List.of("master", "production"),
-            "demand", List.of("master", "sales"),
-            "diemaking", List.of("master"),
-            "planning", List.of("sales", "inventory", "master"),
-            "production", List.of("planning", "master"),
-            "quality", List.of("production", "planning", "inventory", "sales", "master"),
-            "shipping", List.of("sales", "inventory", "master"),
-            "metrics", List.of("master", "sales", "planning", "production", "quality", "inventory", "shipping"));
+    private static final Map<String, List<String>> 許す向き = Map.ofEntries(
+            Map.entry("sales", List.of("master")),
+            Map.entry("inventory", List.of("master")),
+            Map.entry("material", List.of("master", "production")),
+            Map.entry("demand", List.of("master", "sales")),
+            Map.entry("diemaking", List.of("master")),
+            Map.entry("export", List.of()),
+            Map.entry("planning", List.of("sales", "inventory", "master")),
+            Map.entry("production", List.of("planning", "master")),
+            Map.entry("quality", List.of("production", "planning", "inventory", "sales", "master")),
+            Map.entry("shipping", List.of("sales", "inventory", "master")),
+            Map.entry("metrics", List.of("master", "sales", "planning", "production", "quality",
+                    "inventory", "shipping")));
 
     static ArchRule コンテキストの依存は決めた向きだけ(String base) {
         return classes()

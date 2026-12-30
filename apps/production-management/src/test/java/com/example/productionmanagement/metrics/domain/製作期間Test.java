@@ -18,7 +18,7 @@ class 製作期間Test {
 
         assertThat(一覧.平均()).contains("50.0");
         assertThat(一覧.最長()).contains(100L);
-        assertThat(一覧.分布()).extracting(日数の帯::名前, 日数の帯::件数).containsExactly(
+        assertThat(一覧.分布().帯()).extracting(日数の帯::名前, 日数の帯::件数).containsExactly(
                 org.assertj.core.groups.Tuple.tuple("30 日まで", 2L), org.assertj.core.groups.Tuple.tuple("31〜60 日", 0L),
                 org.assertj.core.groups.Tuple.tuple("61〜90 日", 0L), org.assertj.core.groups.Tuple.tuple("91 日以上", 1L));
     }

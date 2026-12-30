@@ -1,0 +1,13 @@
+package com.example.productionmanagement.quality.domain;
+
+import java.util.List;
+import org.jmolecules.ddd.annotation.ValueObject;
+
+/** 不良の残りの一覧。 */
+@ValueObject
+public record 不良の残り一覧(List<不良の残り> 値) {
+
+    public 不良の残り一覧 {
+        値 = List.copyOf(値);
+    }
+}

@@ -25,12 +25,12 @@ public record 製作の案件一覧(List<製作の案件> 値) {
     }
 
     /** 30 日ごとの件数。90 日を超える案件は、まとめる。 */
-    public List<日数の帯> 分布() {
-        return List.of(
+    public 分布 分布() {
+        return new 分布(List.of(
                 帯("30 日まで", 0, 一区切り),
                 帯("31〜60 日", 一区切り + 1, 2 * 一区切り),
                 帯("61〜90 日", 2 * 一区切り + 1, 3 * 一区切り),
-                帯("91 日以上", 3 * 一区切り + 1, Long.MAX_VALUE));
+                帯("91 日以上", 3 * 一区切り + 1, Long.MAX_VALUE)));
     }
 
     private 日数の帯 帯(String 名前, long 下限, long 上限) {

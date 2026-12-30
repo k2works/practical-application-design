@@ -186,6 +186,8 @@ class 役割ごとの制限Test {
             Map.entry("POST /die-cases/{number}/production", "生産管理課"),
             Map.entry("GET /defects", "生産管理課 品質管理課 社長"),
             Map.entry("POST /defects", "品質管理課"),
+            Map.entry("GET /exports", "営業"),
+            Map.entry("POST /exports", "営業"),
             Map.entry("GET /users", "管理者"),
             Map.entry("GET /users/new", "管理者"),
             Map.entry("POST /users", "管理者"),
@@ -261,7 +263,7 @@ class 役割ごとの制限Test {
 
     @ParameterizedTest
     @CsvSource({
-        "営業, 受注登録 発注ファイル取込 受注一覧 製品 顧客 販売予測の取込 金型製作の案件",
+        "営業, 受注登録 発注ファイル取込 受注一覧 原価データの出力 製品 顧客 販売予測の取込 金型製作の案件",
         "生産管理課, 受注一覧 受注残・不足数 生産計画 生産指示 製品在庫 出荷指示 納品実績 進捗ボード 不良の傾向 指標 製品 工程 設備 導入時の在庫の登録 "
                 + "導入時の受注残の登録 資材 資材構成 資材所要 資材の発注 資材の在庫 需要計画 能力計画 金型製作の案件",
         "資材課, 資材 資材構成 資材所要 資材の発注 資材の在庫",
