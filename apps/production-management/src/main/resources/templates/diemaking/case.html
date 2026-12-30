@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>金型製作の案件 - C 社 生産管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <header>
+    <a th:href="@{/}">ホーム</a>
+    <form th:action="@{/logout}" method="post">
+      <button type="submit">ログアウト</button>
+    </form>
+  </header>
+  <main>
+    <h1 th:text="|案件 ${item.番号.値}|"></h1>
+    <p><a th:href="@{/die-cases}">案件の一覧に戻る</a></p>
+    <p th:if="${error}" role="alert" th:text="${error}"></p>
+    <dl>
+      <dt>状態</dt><dd th:text="${state}"></dd>
+      <dt>対象の製品</dt><dd th:text="${item.内容.製品名}"></dd>
+      <dt>デザイン図</dt><dd th:text="${item.内容.デザイン図}"></dd>
+      <dt>受領日</dt><dd th:text="${item.内容.納期.受領日}"></dd>
+      <dt>希望納期</dt><dd th:text="${item.内容.納期.希望納期}"></dd>
+      <dt>品質確認日</dt><dd th:text="${item.進み.結果.品質確認日 ?: 'まだ'}"></dd>
+      <dt>金型</dt><dd th:text="${item.進み.結果.金型 == null ? 'まだ' : item.進み.結果.金型.値}"></dd>
+    </dl>
+    <form class="narrow" method="post" th:if="${state == '受付' and permission.can('金型案件の受付')}"
+          th:action="@{/die-cases/{n}/specification-start(n=${item.番号.値})}">
+      <input type="hidden" name="version" th:value="${item.進み.版}">
+      <button type="submit">仕様確認を始める</button>
+    </form>
+    <form class="narrow" method="post" th:if="${state == '仕様確認中' and permission.can('仕様の確定')}"
+          th:action="@{/die-cases/{n}/specification(n=${item.番号.値})}">
+      <input type="hidden" name="version" th:value="${item.進み.版}">
+      <label for="specDate">確認日</label>
+      <input id="specDate" name="date" type="date" th:value="${today}" required>
+      <label for="specContent">確定した仕様</label>
+      <input id="specContent" name="content" type="text" maxlength="500" required>
+      <button type="submit">仕様を確定する</button>
+    </form>
+    <form class="narrow" method="post" th:if="${(state == '受付' or state == '仕様確認中') and permission.can('金型案件の受付')}"
+          th:action="@{/die-cases/{n}/cancel(n=${item.番号.値})}">
+      <input type="hidden" name="version" th:value="${item.進み.版}">
+      <button type="submit">案件を中止する</button>
+    </form>
+    <h2>工程の日程と実績</h2>
+    <table aria-label="工程の日程">
+      <thead><tr><th scope="col">工程</th><th scope="col">予定日</th><th scope="col">担当</th><th scope="col">実績日</th></tr></thead>
+      <tbody>
+        <tr th:each="row : ${processes}">
+          <td th:text="${row.process}"></td>
+          <td><span th:text="${row.planned ?: '未定'}"></span> <strong th:if="${row.late}">遅れ</strong></td>
+          <td th:text="${row.workerName}"></td>
+          <td th:text="${row.done ?: ''}"></td>
+        </tr>
+      </tbody>
+    </table>
+    <div th:each="row : ${processes}">
+      <form class="narrow" method="post" th:if="${(state == '設計中' or state == '製作中' or state == '試作確認中') and row.done == null and permission.can('工程の予定')}"
+            th:action="@{/die-cases/{n}/plans/{p}(n=${item.番号.値},p=${row.process})}">
+        <input type="hidden" name="version" th:value="${item.進み.版}">
+        <label th:for="|plans-date-${row.process}|" th:text="|${row.process}の予定日|"></label>
+        <input th:id="|plans-date-${row.process}|" name="date" type="date" required>
+        <label th:for="|plans-worker-${row.process}|" th:text="|${row.process}の担当|"></label>
+        <select th:id="|plans-worker-${row.process}|" name="worker">
+          <option th:each="one : ${workers}" th:value="${one.コード.値}" th:text="${one.氏名}"
+                  th:selected="${one.コード.値 == row.worker}"></option>
+        </select>
+        <button type="submit" th:text="|${row.process}の予定を登録する|"></button>
+      </form>
+    </div>
+    <div th:each="row : ${processes}">
+      <form class="narrow" method="post" th:if="${(state == '設計中' or state == '製作中') and row.done == null and row.process != '試作' and permission.can('工程の実績')}"
+            th:action="@{/die-cases/{n}/results/{p}(n=${item.番号.値},p=${row.process})}">
+        <input type="hidden" name="version" th:value="${item.進み.版}">
+        <label th:for="|results-date-${row.process}|" th:text="|${row.process}の実績日|"></label>
+        <input th:id="|results-date-${row.process}|" name="date" type="date" required>
+        <label th:for="|results-worker-${row.process}|" th:text="|${row.process}の担当|"></label>
+        <select th:id="|results-worker-${row.process}|" name="worker">
+          <option th:each="one : ${workers}" th:value="${one.コード.値}" th:text="${one.氏名}"
+                  th:selected="${one.コード.値 == row.worker}"></option>
+        </select>
+        <button type="submit" th:text="|${row.process}の実績を記録する|"></button>
+      </form>
+    </div>
+    <form class="narrow" method="post" th:if="${(state == '設計中' or state == '製作中' or state == '試作確認中') and permission.can('設計変更の記録')}"
+          th:action="@{/die-cases/{n}/changes(n=${item.番号.値})}">
+      <input type="hidden" name="version" th:value="${item.進み.版}">
+      <label for="changeDate">変更日</label>
+      <input id="changeDate" name="date" type="date" th:value="${today}" required>
+      <label for="changeContent">変更の内容</label>
+      <input id="changeContent" name="content" type="text" maxlength="500" required>
+      <label for="source">発生元</label>
+      <select id="source" name="source"><option>発注元</option><option>社内</option></select>
+      <label for="process">影響する工程</label>
+      <select id="process" name="process"><option th:each="name : ${ {'設計', '部品加工', '組立', '仕上', '試作'} }" th:value="${name}" th:text="${name}"></option></select>
+      <label for="days">追加日数</label>
+      <input id="days" name="days" type="text" inputmode="numeric" value="0" required>
+      <button type="submit">設計変更を記録する</button>
+    </form>
+    <form class="narrow" method="post" th:if="${state == '試作確認中' and item.進み.結果.品質確認日 == null and permission.can('試作の確認')}"
+          th:action="@{/die-cases/{n}/trial(n=${item.番号.値})}">
+      <input type="hidden" name="version" th:value="${item.進み.版}">
+      <label for="trialDate">確認日</label>
+      <input id="trialDate" name="date" type="date" th:value="${today}" required>
+      <label for="trialContent">確認した項目と指摘</label>
+      <input id="trialContent" name="content" type="text" maxlength="500" required>
+      <label for="approved">判定</label>
+      <select id="approved" name="approved"><option value="true">承認</option><option value="false">不承認</option></select>
+      <button type="submit">試作確認を記録する</button>
+    </form>
+    <form class="narrow" method="post" th:if="${item.進み.結果.品質確認日 != null and item.進み.結果.金型 == null and permission.can('金型の台帳登録')}"
+          th:action="@{/die-cases/{n}/die(n=${item.番号.値})}">
+      <input type="hidden" name="version" th:value="${item.進み.版}">
+      <label for="dieName">金型名</label>
+      <input id="dieName" name="name" type="text" maxlength="100" th:value="${item.内容.製品名}" required>
+      <label for="storage">保管場所</label>
+      <input id="storage" name="storage" type="text" maxlength="100" required>
+      <button type="submit">金型を台帳に登録する</button>
+    </form>
+    <form class="narrow" method="post" th:if="${state == '試作確認中' and item.進み.結果.金型 != null and permission.can('量産への移行')}"
+          th:action="@{/die-cases/{n}/production(n=${item.番号.値})}">
+      <input type="hidden" name="version" th:value="${item.進み.版}">
+      <label for="productCode">量産する製品（新しい製品は、先に製品を登録します）</label>
+      <select id="productCode" name="product">
+        <option th:each="one : ${products}" th:value="${one.コード.値}" th:text="${one.内容.名称.値}"></option>
+      </select>
+      <button type="submit">量産へ移行する</button>
+    </form>
+    <h2>仕様と変更の記録</h2>
+    <p th:if="${#lists.isEmpty(records)}">記録は、まだありません。</p>
+    <table th:unless="${#lists.isEmpty(records)}" aria-label="仕様と変更の記録">
+      <thead><tr><th scope="col">日付</th><th scope="col">区分</th><th scope="col">内容</th><th scope="col">発生元</th>
+                 <th scope="col">影響する工程</th><th scope="col">追加日数</th></tr></thead>
+      <tbody>
+        <tr th:each="row : ${records}">
+          <td th:text="${row.日付}"></td><td th:text="${row.区分}"></td><td th:text="${row.内容}"></td>
+          <td th:text="${row.影響.発生元}"></td><td th:text="${row.影響.工程}"></td><td th:text="${row.影響.追加日数}"></td>
+        </tr>
+      </tbody>
+    </table>
+  </main>
+</body>
+</html>

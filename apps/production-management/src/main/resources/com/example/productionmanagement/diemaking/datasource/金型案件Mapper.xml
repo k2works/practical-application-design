@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.productionmanagement.diemaking.datasource.金型案件Mapper">
+
+  <select id="案件" resultType="com.example.productionmanagement.diemaking.datasource.案件の行">
+    SELECT "案件番号", "取引先コード", "製品名", "デザイン図", "受領日", "希望納期", "状態", "品質確認日", "金型コード",
+           "品目コード" AS "製品コード", "バージョン" AS "版"
+    FROM "金型製作案件データ"
+    <if test="番号 != null">WHERE "案件番号" = #{番号}</if>
+    ORDER BY "受領日" DESC, "案件番号" DESC
+  </select>
+
+  <select id="日程" resultType="com.example.productionmanagement.diemaking.datasource.日程の行">
+    SELECT "案件番号", "工程", "予定日", "担当者コード", "実績日" FROM "案件工程データ"
+    <if test="番号 != null">WHERE "案件番号" = #{番号}</if>
+  </select>
+
+  <select id="記録" resultType="com.example.productionmanagement.diemaking.datasource.記録の行">
+    SELECT "区分", "日付", "内容", "発生元", "工程", "追加日数" FROM "案件記録データ"
+    WHERE "案件番号" = #{番号} ORDER BY "ID"
+  </select>
+
+  <insert id="案件を足す">
+    INSERT INTO "金型製作案件データ" ("案件番号", "取引先コード", "製品名", "デザイン図", "受領日", "希望納期",
+                                  "作成者", "更新者")
+    VALUES (#{案件.番号.値}, #{案件.内容.発注元.値}, #{案件.内容.製品名}, #{案件.内容.デザイン図},
+            #{案件.内容.納期.受領日}, #{案件.内容.納期.希望納期}, #{操作者}, #{操作者})
+  </insert>
+
+  <insert id="工程を足す">
+    INSERT INTO "案件工程データ" ("案件番号", "工程", "作成者", "更新者")
+    VALUES (#{番号}, #{工程}, #{操作者}, #{操作者})
+  </insert>
+
+  <update id="案件を直す">
+    UPDATE "金型製作案件データ"
+    SET "状態" = #{状態}, "品質確認日" = #{案件.進み.結果.品質確認日,jdbcType=DATE},
+        "金型コード" = #{案件.進み.結果.金型.値,jdbcType=VARCHAR},
+        "品目コード" = #{案件.進み.結果.製品.値,jdbcType=VARCHAR},
+        "バージョン" = "バージョン" + 1, "更新日時" = CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo', "更新者" = #{操作者}
+    WHERE "案件番号" = #{案件.番号.値} AND "バージョン" = #{案件.進み.版}
+  </update>
+
+  <update id="工程を直す">
+    UPDATE "案件工程データ"
+    SET "予定日" = #{日程.予定日,jdbcType=DATE}, "担当者コード" = #{日程.担当者コード,jdbcType=VARCHAR},
+        "実績日" = #{日程.実績日,jdbcType=DATE}, "更新日時" = CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo', "更新者" = #{操作者}
+    WHERE "案件番号" = #{番号} AND "工程" = #{日程.工程}
+      AND ("予定日" IS DISTINCT FROM #{日程.予定日,jdbcType=DATE}
+        OR "担当者コード" IS DISTINCT FROM #{日程.担当者コード,jdbcType=VARCHAR}
+        OR "実績日" IS DISTINCT FROM #{日程.実績日,jdbcType=DATE})
+  </update>
+
+  <insert id="記録を足す">
+    INSERT INTO "案件記録データ" ("案件番号", "区分", "日付", "内容", "発生元", "工程", "追加日数", "作成者", "更新者")
+    VALUES (#{番号}, #{記録.区分}, #{記録.日付}, #{記録.内容}, #{記録.発生元,jdbcType=VARCHAR},
+            #{記録.工程,jdbcType=VARCHAR}, #{記録.追加日数,jdbcType=INTEGER}, #{操作者}, #{操作者})
+  </insert>
+
+  <insert id="金型を足す">
+    INSERT INTO "金型マスタ" ("金型コード", "金型名", "製作日", "保管場所", "作成者", "更新者")
+    VALUES (#{金型.コード.値}, #{金型.名称}, #{金型.製作日}, #{金型.保管場所}, #{操作者}, #{操作者})
+  </insert>
+</mapper>

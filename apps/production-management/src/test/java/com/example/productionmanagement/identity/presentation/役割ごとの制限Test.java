@@ -41,7 +41,8 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
 @AutoConfigureMockMvc
 class 役割ごとの制限Test {
 
-    private static final List<String> すべての役割 = List.of("営業", "生産管理課", "製造課", "品質管理課", "資材課", "社長", "管理者");
+    private static final List<String> すべての役割 = List.of("営業", "生産管理課", "製造課", "品質管理課", "資材課",
+            "設計課", "金型製作課", "社長", "管理者");
     private static final String 全員 = String.join(" ", すべての役割);
 
     /** 方式と URL の形ごとに、使える役割。 */
@@ -168,6 +169,18 @@ class 役割ごとの制限Test {
             Map.entry("GET /demand/plans", "生産管理課"),
             Map.entry("POST /demand/plans/{product}/{month}", "生産管理課"),
             Map.entry("GET /demand/capacity", "生産管理課"),
+            Map.entry("GET /die-cases", "営業 生産管理課 品質管理課 設計課 金型製作課 社長"),
+            Map.entry("POST /die-cases", "営業"),
+            Map.entry("GET /die-cases/{number}", "営業 生産管理課 品質管理課 設計課 金型製作課 社長"),
+            Map.entry("POST /die-cases/{number}/specification-start", "営業"),
+            Map.entry("POST /die-cases/{number}/cancel", "営業"),
+            Map.entry("POST /die-cases/{number}/specification", "営業 設計課"),
+            Map.entry("POST /die-cases/{number}/changes", "設計課"),
+            Map.entry("POST /die-cases/{number}/plans/{process}", "金型製作課"),
+            Map.entry("POST /die-cases/{number}/results/{process}", "設計課 金型製作課"),
+            Map.entry("POST /die-cases/{number}/trial", "品質管理課"),
+            Map.entry("POST /die-cases/{number}/die", "金型製作課"),
+            Map.entry("POST /die-cases/{number}/production", "生産管理課"),
             Map.entry("GET /users", "管理者"),
             Map.entry("GET /users/new", "管理者"),
             Map.entry("POST /users", "管理者"),
@@ -243,13 +256,15 @@ class 役割ごとの制限Test {
 
     @ParameterizedTest
     @CsvSource({
-        "営業, 受注登録 発注ファイル取込 受注一覧 製品 顧客 販売予測の取込",
+        "営業, 受注登録 発注ファイル取込 受注一覧 製品 顧客 販売予測の取込 金型製作の案件",
         "生産管理課, 受注一覧 受注残・不足数 生産計画 生産指示 製品在庫 出荷指示 納品実績 進捗ボード 指標 製品 工程 設備 導入時の在庫の登録 "
-                + "導入時の受注残の登録 資材 資材構成 資材所要 資材の発注 資材の在庫 需要計画 能力計画",
+                + "導入時の受注残の登録 資材 資材構成 資材所要 資材の発注 資材の在庫 需要計画 能力計画 金型製作の案件",
         "資材課, 資材 資材構成 資材所要 資材の発注 資材の在庫",
-        "社長, 進捗ボード 指標",
+        "社長, 進捗ボード 指標 金型製作の案件",
+        "設計課, 金型製作の案件",
+        "金型製作課, 金型製作の案件",
         "製造課, 生産指示",
-        "品質管理課, 生産指示 検査",
+        "品質管理課, 生産指示 検査 金型製作の案件",
         "管理者, 製品 顧客 工程 設備 導入時の在庫の登録 導入時の受注残の登録 利用者"
     })
     void メニューには_使える画面だけが並ぶ(String 役割, String 項目) throws Exception {

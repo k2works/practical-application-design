@@ -73,6 +73,15 @@ record 画面ごとの操作(HttpMethod 方式, 操作 許す操作, List<String
             送る(操作.販売予測の取込, "/demand/forecasts"),
             開く(操作.需要計画の管理, "/demand/plans", "/demand/capacity"),
             送る(操作.需要計画の管理, "/demand/plans/*/*"),
+            開く(操作.金型案件の参照, "/die-cases", "/die-cases/*"),
+            送る(操作.金型案件の受付, "/die-cases", "/die-cases/*/specification-start", "/die-cases/*/cancel"),
+            送る(操作.仕様の確定, "/die-cases/*/specification"),
+            送る(操作.設計変更の記録, "/die-cases/*/changes"),
+            送る(操作.工程の予定, "/die-cases/*/plans/*"),
+            送る(操作.工程の実績, "/die-cases/*/results/*"),
+            送る(操作.試作の確認, "/die-cases/*/trial"),
+            送る(操作.金型の台帳登録, "/die-cases/*/die"),
+            送る(操作.量産への移行, "/die-cases/*/production"),
             開く(操作.利用者の管理, "/users", "/users/new", "/users/*/edit"),
             送る(操作.利用者の管理, "/users", "/users/*", "/users/*/*"));
 
