@@ -4,6 +4,7 @@ import com.example.salesmanagement.shared.商品コード;
 import com.example.salesmanagement.shared.商品の温度帯の照会;
 import com.example.salesmanagement.shared.業務ルール違反;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.jmolecules.ddd.annotation.ValueObject;
@@ -27,11 +28,26 @@ public record 配送方法の表(Map<String, 配送方法> 対応) {
 
     public 配送方法 決める(EC引当の行の一覧 行, 商品の温度帯の照会 温度帯) {
         Set<配送方法> 方法 = 行.行().map(一行 -> 一行の配送方法(一行.商品(), 温度帯)).collect(Collectors.toSet());
+        混在なら断る(方法);
+        return 方法.stream().reduce(配送方法::厳しい方)
+                .orElseThrow(() -> new 業務ルール違反("明細が無いので、配送方法を決められません"));
+    }
+
+    /**
+     * 引当の段で、冷蔵と冷凍の混在だけを断る（G10 案 B。仮：H22）。温度帯が分からない・表に無い商品は、ここでは断らず、
+     * 梱包・出荷の段（{@link #決める}）で断る。混在の判定は、出荷の段と同じ 1 か所。
+     */
+    public void 混在を断る(EC引当の行の一覧 行, 商品の温度帯の照会 温度帯) {
+        混在なら断る(行.行()
+                .map(一行 -> 温度帯.温度帯(一行.商品()).map(対応::get))
+                .flatMap(Optional::stream)
+                .collect(Collectors.toSet()));
+    }
+
+    private static void 混在なら断る(Set<配送方法> 方法) {
         if (方法.contains(配送方法.冷蔵便) && 方法.contains(配送方法.冷凍便)) {
             throw new 業務ルール違反("冷蔵と冷凍が混ざる注文は、1 個口にできません。人が分けて扱ってください");
         }
-        return 方法.stream().reduce(配送方法::厳しい方)
-                .orElseThrow(() -> new 業務ルール違反("明細が無いので、配送方法を決められません"));
     }
 
     private 配送方法 一行の配送方法(商品コード 商品, 商品の温度帯の照会 温度帯) {
