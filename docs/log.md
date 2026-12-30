@@ -2,6 +2,7 @@
 
 ## 2026-12-30
 
+- **Creation**: [IT7 Bolt 計画](/development/iteration_plan-7.md) と[金型製作のマニュアル](/manual/11-金型製作.md) を作成し、[ユーザーストーリー](/requirements/user_story.md) の US-46〜49 の受入条件を詳細化した（claude-code/2.1.352）
 - **Creation**: [IT6 完了報告書](/development/iteration_report-6.md)、[IT6 ふりかえり](/development/retrospective-6.md)、[開発レビュー](/review/development_review_20261230.md)、[需要計画のマニュアル](/manual/10-需要計画.md) を作成した（claude-code/2.1.352）
 - **Creation**: [IT6 Bolt 計画](/development/iteration_plan-6.md) を作成し、[ユーザーストーリー](/requirements/user_story.md) の US-40〜42 の受入条件を詳細化した（claude-code/2.1.352）
 
