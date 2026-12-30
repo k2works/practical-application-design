@@ -35,12 +35,12 @@ public class 技能の記録と照会 {
 
     @Transactional(readOnly = true)
     public 技能マップ 技能マップ() {
-        return 保管庫.技能マップ().在籍者に絞る(担当者());
+        return 保管庫.技能マップ().在籍者に絞る(在籍者());
     }
 
     @Transactional(readOnly = true)
     public 担当者一覧 担当者() {
-        return 担当者の保管庫.有効な担当者(LocalDate.now(時計));
+        return 在籍者();
     }
 
     @Transactional(readOnly = true)
@@ -73,7 +73,7 @@ public class 技能の記録と照会 {
     }
 
     public void 担当者を確かめる(担当者コード コード) {
-        if (担当者().値().stream().noneMatch(担当者 -> 担当者.コード().equals(コード))) {
+        if (在籍者().値().stream().noneMatch(担当者 -> 担当者.コード().equals(コード))) {
             throw new 業務ルール違反("担当者を選び直してください");
         }
     }
@@ -82,5 +82,9 @@ public class 技能の記録と照会 {
         if (保管庫.技能マップ().技能().探す(番号).isEmpty()) {
             throw new 業務ルール違反("技能を選び直してください");
         }
+    }
+
+    private 担当者一覧 在籍者() {
+        return 担当者の保管庫.有効な担当者(LocalDate.now(時計));
     }
 }

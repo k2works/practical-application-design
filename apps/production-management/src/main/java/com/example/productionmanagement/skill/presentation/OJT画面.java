@@ -86,8 +86,8 @@ public class OJT画面 {
     }
 
     @PostMapping("/ojt/{id}/records/{record}/cancel")
-    ModelAndView 実績を取り消す(@PathVariable int id, @PathVariable int record) {
-        ojt.実績を取り消す(new OJT番号(id), record);
+    ModelAndView 実績を取り消す(@PathVariable int id, @PathVariable("record") int recordNumber) {
+        ojt.実績を取り消す(new OJT番号(id), recordNumber);
         return new ModelAndView("redirect:/ojt/" + id);
     }
 
