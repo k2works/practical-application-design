@@ -106,6 +106,18 @@ class 仕訳入力画面Test {
                 .contains("value=\"2027-04-30\"", "value=\"決算整理\" selected=\"selected\"", "見本の売上");
     }
 
+    @Test
+    void 締めた月の決算整理を複製すると_締めていない月の末日が入る() throws Exception {
+        準備.用意する();
+        int 番号 = 保存.保存する(new 保存要求ID(UUID.randomUUID().toString()),
+                仕訳の例.税込の売上("2027-04-30", 1_000).決算整理にする(), new 操作者("keiri")).下書き().番号().値();
+        jdbcTemplate.update("UPDATE \"会計期間マスタ\" SET \"会計期間状態\" = CAST('締め済' AS \"会計期間状態\") "
+                + "WHERE \"月度\" = 1");
+
+        assertThat(画面("/journals/" + 番号 + "/copy"))
+                .contains("value=\"2027-05-31\"", "value=\"決算整理\" selected=\"selected\"");
+    }
+
     private String 画面() throws Exception {
         return 画面("/journals/new");
     }

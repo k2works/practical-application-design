@@ -89,6 +89,15 @@ class 仕訳一覧画面Test {
     }
 
     @Test
+    void 区分で絞れる() throws Exception {
+        下書き(税込の売上("2027-04-10", 1_000));
+        下書き(税込の売上("2027-04-30", 2_000).決算整理にする());
+
+        assertThat(画面(get("/journals").param("category", "決算整理")))
+                .contains("1 件", "<td>2027-04-30</td>").doesNotContain("<td>2027-04-10</td>");
+    }
+
+    @Test
     void 詳細の一覧へ戻るは_直前の検索条件を保つ() throws Exception {
         int 番号 = 下書き(税込の売上("2027-04-10", 1_000));
         var session = new MockHttpSession();

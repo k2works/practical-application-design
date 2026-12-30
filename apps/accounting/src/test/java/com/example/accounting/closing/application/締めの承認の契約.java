@@ -20,6 +20,7 @@ import com.example.accounting.journal.domain.訂正理由;
 import com.example.accounting.journal.domain.訂正要求ID;
 import com.example.accounting.journal.domain.起票日の誤り;
 import com.example.accounting.master.domain.貸借区分;
+import com.example.accounting.period.domain.差し戻しの理由;
 import com.example.accounting.shared.会計期間ID;
 import com.example.accounting.shared.業務ルール違反;
 import com.example.accounting.shared.操作者;
@@ -31,6 +32,11 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
 
@@ -97,6 +103,49 @@ interface 締めの承認の契約 {
         assertThat(残高(1)).isEqualTo(承認の時);
     }
 
+    @Test
+    default void 差し戻しと取り下げは_記帳可に戻し_履歴に残す() {
+        var 四月 = 期間(1);
+        申請().申請する(四月, 経理);
+        承認().差し戻す(四月, 申請の番号(), new 差し戻しの理由("残高の確認"), 経理);
+        申請().申請する(四月, 経理);
+        申請().取り下げる(四月, 経理);
+
+        assertThat(jdbcTemplate().queryForList(
+                "SELECT CAST(\"締め操作\" AS VARCHAR) FROM \"会計期間履歴データ\" ORDER BY \"ID\"", String.class))
+                .containsExactly("申請", "差し戻し", "申請", "取り下げ");
+        assertThat(jdbcTemplate().queryForObject("""
+                SELECT CAST("会計期間状態" AS VARCHAR) FROM "会計期間マスタ" WHERE "決算期" = 2027 AND "月度" = 1""",
+                String.class)).isEqualTo("記帳可");
+    }
+
+    @Test
+    default void 同時に承認しても_1件だけ() throws InterruptedException {
+        記帳する(仕訳の例.税込の売上("2027-04-10", 1_000));
+        申請().申請する(期間(1), 経理);
+        int 番号 = 申請の番号();
+        締めの承認 承認器 = 承認();
+
+        try (ExecutorService 実行 = Executors.newFixedThreadPool(4)) {
+            List<Callable<Boolean>> 要求 = Stream.generate(() -> (Callable<Boolean>) () -> {
+                承認器.承認する(期間(1), 番号, 経理);
+                return true;
+            }).limit(4).toList();
+            assertThat(実行.invokeAll(要求)).filteredOn(一つ -> 一つ.state() == Future.State.SUCCESS).hasSize(1);
+        }
+
+        assertThat(残高(1)).containsExactly("11410/0/0/1100", "21510/0/0/100", "41110/0/0/1000");
+    }
+
+    private static 会計期間ID 期間(int 月度) {
+        return new 会計期間ID(new 決算期(2027), new 月度(月度));
+    }
+
+    private int 申請の番号() {
+        return Objects.requireNonNull(jdbcTemplate().queryForObject(
+                "SELECT MAX(\"ID\") FROM \"会計期間履歴データ\"", Integer.class));
+    }
+
     private static 訂正の指示 訂正の指示を作る(仕訳ID 元, String 日付) {
         return new 訂正の指示(元, new 訂正の日付(LocalDate.parse(日付)), new 訂正理由("金額の誤り"),
                 new 訂正要求ID(UUID.randomUUID().toString()), Optional.empty());
@@ -114,11 +163,8 @@ interface 締めの承認の契約 {
     }
 
     private void 締める(int 月度) {
-        var 対象 = new 会計期間ID(new 決算期(2027), new 月度(月度));
-        申請().申請する(対象, 経理);
-        int 申請の番号 = Objects.requireNonNull(jdbcTemplate().queryForObject(
-                "SELECT MAX(\"ID\") FROM \"会計期間履歴データ\"", Integer.class));
-        承認().承認する(対象, 申請の番号, new 操作者("keiri"));
+        申請().申請する(期間(月度), 経理);
+        承認().承認する(期間(月度), 申請の番号(), 経理);
     }
 
     /** 科目/決算仕訳フラグ/月初残高/月末残高。 */
