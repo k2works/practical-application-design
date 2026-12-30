@@ -14,6 +14,11 @@ public record 仕訳の分類(仕訳区分 区分, boolean 決算仕訳, boolean
         return new 仕訳の分類(仕訳区分.通常, false, false);
     }
 
+    /** 利用者が入力した下書きの分類。 */
+    public static 仕訳の分類 入力した仕訳(仕訳の内容 内容) {
+        return 内容.決算整理() ? new 仕訳の分類(仕訳区分.決算整理, true, false) : 通常の仕訳();
+    }
+
     public boolean 期首残高である() {
         return 区分 == 仕訳区分.期首残高;
     }

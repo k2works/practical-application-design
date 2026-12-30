@@ -14,12 +14,20 @@
     <p th:if="${accounts.isEmpty()}">仕訳に使える勘定科目がありません。先に<a th:href="@{/accounts}">科目を登録</a>してください。</p>
     <noscript><p class="error">この画面を使うには、ブラウザの JavaScript を有効にしてください。</p></noscript>
 
-    <form id="entry" autocomplete="off" novalidate th:attr="data-id=${source.id},data-version=${source.version}">
+    <form id="entry" autocomplete="off" novalidate th:attr="data-id=${source.id},data-version=${source.version},data-adjustment-date=${adjustmentDate}">
       <fieldset id="inputs">
         <div class="field">
           <label for="entryDate">起票日</label>
           <input id="entryDate" type="date" required th:value="${source.entryDate}" aria-describedby="entryDate-status">
           <p id="entryDate-status" role="status"></p>
+        </div>
+        <div class="field">
+          <label for="category">区分</label>
+          <select id="category" aria-describedby="category-help">
+            <option value="通常">通常</option>
+            <option value="決算整理" th:selected="${source.adjustment}">決算整理</option>
+          </select>
+          <p id="category-help">決算整理は、月末の整理に使います。<a th:href="@{/journals(category='決算整理')}">前の決算整理を探して複製する</a></p>
         </div>
         <div class="field">
           <label for="description">摘要</label>

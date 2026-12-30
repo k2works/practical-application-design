@@ -1,5 +1,7 @@
 package com.example.accounting.journal.application;
 
+import java.time.LocalDate;
+import java.util.Optional;
 import com.example.accounting.journal.domain.仕訳の内容;
 import com.example.accounting.journal.domain.起票日;
 import com.example.accounting.period.domain.会計期間リポジトリ;
@@ -40,4 +42,9 @@ public class 仕訳内容の受け入れ {
     public 会計期間ID 記帳する期間(起票日 日付) {
         return 日付.属する期間(期間の記録.日付を含む期間(日付.値()));
     }
+    /** 決算整理の入力を始めるときの起票日。対象の期間の末日になる（US-16）。 */
+    public Optional<LocalDate> 決算整理の日付() {
+        return 期間の記録.すべての期間().整理の対象().map(期間 -> 期間.範囲().終了日());
+    }
+
 }

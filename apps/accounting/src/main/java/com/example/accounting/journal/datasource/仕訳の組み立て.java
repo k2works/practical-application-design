@@ -1,5 +1,6 @@
 package com.example.accounting.journal.datasource;
 
+import com.example.accounting.journal.domain.仕訳区分;
 import com.example.accounting.journal.domain.仕訳の内容;
 import com.example.accounting.journal.domain.仕訳明細;
 import com.example.accounting.journal.domain.仕訳明細の集まり;
@@ -26,7 +27,8 @@ final class 仕訳の組み立て {
         List<仕訳明細> 明細 = 貸借明細.stream()
                 .collect(Collectors.groupingBy(貸借明細の行::line, TreeMap::new, Collectors.toList()))
                 .values().stream().map(仕訳の組み立て::明細にする).toList();
-        return new 仕訳の内容(new 起票日(行.entryDate()), new 摘要(行.description()), new 仕訳明細の集まり(明細));
+        return new 仕訳の内容(new 起票日(行.entryDate()), new 摘要(行.description()), new 仕訳明細の集まり(明細),
+                行.分類().区分() == 仕訳区分.決算整理);
     }
 
     private static 仕訳明細 明細にする(List<貸借明細の行> 同じ行) {

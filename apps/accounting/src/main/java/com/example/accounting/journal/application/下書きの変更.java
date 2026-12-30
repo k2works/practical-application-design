@@ -5,6 +5,7 @@ import com.example.accounting.journal.domain.下書き仕訳;
 import com.example.accounting.journal.domain.仕訳ID;
 import com.example.accounting.journal.domain.仕訳の不在;
 import com.example.accounting.journal.domain.仕訳の内容;
+import com.example.accounting.journal.domain.仕訳の分類;
 import com.example.accounting.journal.domain.仕訳の確定済み;
 import com.example.accounting.journal.domain.確定仕訳;
 import com.example.accounting.journal.domain.確定仕訳リポジトリ;
@@ -51,8 +52,13 @@ public class 下書きの変更 {
     @Transactional(readOnly = true)
     public 仕訳の内容 複製元(仕訳ID 番号) {
         return 下書きの記録.確定前の下書き(番号).map(下書き仕訳::内容)
-                .or(() -> 確定の記録先.確定した仕訳(番号).map(確定仕訳::内容))
+                .or(() -> 確定の記録先.確定した仕訳(番号).map(下書きの変更::複製する内容))
                 .orElseThrow(仕訳の不在::new);
+    }
+
+    /** 決算整理の仕訳の黒伝は、区分が訂正でも、決算整理として複製する。 */
+    private static 仕訳の内容 複製する内容(確定仕訳 仕訳) {
+        return 仕訳.分類().決算仕訳() ? 仕訳.内容().決算整理にする() : 仕訳.内容();
     }
 
     /** 同じ内容の送り直しは、版が古くても、変えずに今の下書きを返す。 */
@@ -65,7 +71,7 @@ public class 下書きの変更 {
         }
         版を確かめる(番号, 版);
         会計期間ID 期間 = 受け入れ.受け入れる(内容);
-        下書き仕訳 後 = new 下書き仕訳(番号, 期間, 内容, 前.入力者(), 前.分類());
+        下書き仕訳 後 = new 下書き仕訳(番号, 期間, 内容, 前.入力者(), 仕訳の分類.入力した仕訳(内容));
         下書きの記録.書き換える(後, 操作者);
         残す(番号, 監査操作.変更, 操作者, 変更の前後.変えた(前.内容().記録の内容(), 内容.記録の内容()));
         return new 版のある下書き(後, 今の版(番号));

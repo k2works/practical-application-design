@@ -31,6 +31,7 @@
   <update id="見出しを変える">
     UPDATE "仕訳"
     SET "起票日" = #{row.entryDate}, "決算期" = #{row.year}, "月度" = #{row.month}, "摘要" = #{row.description},
+        "仕訳区分" = CAST(#{row.category} AS "仕訳区分"), "決算仕訳フラグ" = #{row.closing},
         "バージョン" = "バージョン" + 1, "更新日時" = CURRENT_TIMESTAMP, "更新者" = #{row.operator}
     WHERE "ID" = #{id} AND "仕訳状態" = '下書き'
   </update>
@@ -62,8 +63,8 @@
     INSERT INTO "仕訳" (
       "起票日", "入力日", "決算期", "月度", "仕訳区分", "仕訳状態", "摘要", "決算仕訳フラグ",
       "保存要求ID", "入力者ID", "作成者", "更新者")
-    SELECT #{entryDate}, #{inputDate}, #{year}, #{month}, CAST('通常' AS "仕訳区分"), CAST('下書き' AS "仕訳状態"),
-           #{description}, 0, #{requestId}, u."利用者ID", #{operator}, #{operator}
+    SELECT #{entryDate}, #{inputDate}, #{year}, #{month}, CAST(#{category} AS "仕訳区分"), CAST('下書き' AS "仕訳状態"),
+           #{description}, #{closing}, #{requestId}, u."利用者ID", #{operator}, #{operator}
     FROM "利用者マスタ" u
     WHERE u."ログインID" = #{operator}
   </insert>

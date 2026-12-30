@@ -133,12 +133,21 @@ class 仕訳APITest {
     }
 
     @Test
+    void 区分が決算整理の仕訳も保存できる() throws Exception {
+        送る(仕訳(新しい要求(), "2027-04-30", 借方の行).replace("通常", "決算整理"))
+                .andExpect(status().isCreated());
+
+        assertThat(jdbcTemplate.queryForObject("SELECT CAST(\"仕訳区分\" AS VARCHAR) FROM \"仕訳\"", String.class))
+                .isEqualTo("決算整理");
+    }
+
+    @Test
     void 摘要と明細と区分の誤りは422にする() throws Exception {
         String 正しい = 仕訳(新しい要求(), "2027-04-10", 借方の行);
 
         誤りになる(正しい.replace("見本の売上", " "), "摘要を入力してください。");
         誤りになる(仕訳(新しい要求(), "2027-04-10"), "明細を 1 行以上入力してください。");
-        誤りになる(正しい.replace("通常", "年次"), "仕訳の区分は「通常」だけを選べます。");
+        誤りになる(正しい.replace("通常", "年次"), "仕訳の区分は「通常」か「決算整理」を選んでください。");
         誤りになる("{}", "保存要求 ID は、半角の英数字とハイフンの 36 文字以内にしてください。");
     }
 

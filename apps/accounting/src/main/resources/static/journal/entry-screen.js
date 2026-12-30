@@ -11,6 +11,7 @@ import { confirmDraft, deleteDraft, saveDraft, updateDraft } from './journal-api
 const byId = (id) => document.getElementById(id);
 const inputs = byId('inputs');
 const entryDate = byId('entryDate');
+const category = byId('category');
 const result = byId('result');
 const buttons = Object.fromEntries(
   ['save', 'save-confirm', 'confirm', 'retry', 'next'].map((id) => [id, byId(id)]));
@@ -31,13 +32,13 @@ const readDraft = () => ({
   requestId,
   version: Number(version ?? 0),
   entryDate: entryDate.value,
-  type: '通常',
+  type: category.value,
   description: byId('description').value,
   lines: [...lines.rows].map(readLine).map((line) => ({ ...line, amount: amountToSend(line.amount) })),
 });
 
 /** 画面を開いたときの入力。変えていなければ、離れるときに確かめない。 */
-const snapshot = () => JSON.stringify([entryDate.value, byId('description').value.trim(),
+const snapshot = () => JSON.stringify([entryDate.value, category.value, byId('description').value.trim(),
   [...lines.rows].map(readLine).filter((line) => !isBlank(line))]);
 let initialInput = '';
 
@@ -231,6 +232,20 @@ const save = async (wantsConfirm) => {
     showRejected(answer.problem);
   }
 };
+
+/** 「yyyy-mm-dd」の日付の月の末日。 */
+const endOfMonth = (date) => {
+  const [year, month] = date.split('-').map(Number);
+  return `${date.slice(0, 8)}${new Date(year, month, 0).getDate()}`;
+};
+
+// 決算整理は月末の整理なので、起票日を末日にする。起票日がなければ、締めていない最初の月の末日にする。
+category.addEventListener('change', () => {
+  if (category.value === '決算整理') {
+    entryDate.value = entryDate.value ? endOfMonth(entryDate.value) : byId('entry').dataset.adjustmentDate;
+    checkEntryDate();
+  }
+});
 
 // Enter を押しただけで保存しないようにする。
 byId('entry').addEventListener('submit', (event) => event.preventDefault());

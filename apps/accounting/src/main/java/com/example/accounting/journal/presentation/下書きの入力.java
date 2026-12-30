@@ -24,7 +24,8 @@ import java.util.stream.Stream;
 public record 下書きの入力(
         String requestId, String entryDate, String type, String description, List<明細の入力> lines, Integer version) {
 
-    private static final String 選べる区分 = "通常";
+    private static final String 通常 = "通常";
+    private static final String 決算整理 = "決算整理";
     private static final Pattern 日付の形式 = Pattern.compile("\\d{4}-\\d{2}-\\d{2}");
 
     public 下書きの入力 {
@@ -43,13 +44,14 @@ public record 下書きの入力(
         if (lines.size() > 明細の行数の上限) {
             throw new 業務ルール違反("明細は %d 行以内にしてください。".formatted(明細の行数の上限));
         }
-        if (!選べる区分.equals(type)) {
-            throw new 業務ルール違反("仕訳の区分は「通常」だけを選べます。");
+        if (!通常.equals(type) && !決算整理.equals(type)) {
+            throw new 業務ルール違反("仕訳の区分は「通常」か「決算整理」を選んでください。");
         }
         if (lines.isEmpty()) {
             throw new 業務ルール違反("明細を 1 行以上入力してください。");
         }
-        return new 仕訳の内容(起票日を読む(entryDate), new 摘要(description), new 仕訳明細の集まり(明細にする()));
+        return new 仕訳の内容(
+                起票日を読む(entryDate), new 摘要(description), new 仕訳明細の集まり(明細にする()), 決算整理.equals(type));
     }
 
     static 起票日 起票日を読む(String entryDate) {

@@ -85,6 +85,19 @@ class 仕訳入力E2eTest {
         記録の初期化.戻す(jdbcTemplate);
     }
 
+    @Test
+    void 区分を決算整理にすると_起票日が月の末日になる() {
+        new 仕訳入力の操作(port, PASSWORD).開いて(Playwright::chromium, new ViewportSize(1280, 800), page -> {
+            page.getByLabel("区分").selectOption("決算整理");
+            assertThat(page.getByLabel("起票日")).hasValue("2027-04-30");
+
+            page.getByLabel("起票日").fill("2027-05-10");
+            page.getByLabel("区分").selectOption("通常");
+            page.getByLabel("区分").selectOption("決算整理");
+            assertThat(page.getByLabel("起票日")).hasValue("2027-05-31");
+        });
+    }
+
     @ParameterizedTest
     @MethodSource("端末")
     void 入力のたびに差額が変わり_一致した下書きを保存できる(

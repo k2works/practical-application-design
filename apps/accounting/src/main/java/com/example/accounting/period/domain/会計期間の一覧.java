@@ -24,6 +24,11 @@ public record 会計期間の一覧(List<会計期間> 値) {
         return 値.stream().filter(一つ -> 一つ.範囲().終了日().equals(終了日)).findFirst();
     }
 
+    /** 決算整理を記帳する期間。締めは順に行うので、締めていない最初の期間になる。 */
+    public Optional<会計期間> 整理の対象() {
+        return 値.stream().filter(会計期間::記帳できる).findFirst();
+    }
+
     /** 日付までに始まった最後の期間。どれも始まっていなければ、最初の期間。 */
     public Optional<会計期間> 近い期間(LocalDate 日付) {
         return 値.stream().filter(一つ -> !一つ.範囲().開始日().isAfter(日付)).reduce((前, 後) -> 後)

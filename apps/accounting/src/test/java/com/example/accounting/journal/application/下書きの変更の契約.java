@@ -195,4 +195,18 @@ interface 下書きの変更の契約 {
     private static 確定要求ID 新しい要求() {
         return new 確定要求ID(UUID.randomUUID().toString());
     }
+
+    @Test
+    default void 下書きの区分は_直すと変わる() {
+        仕訳ID 番号 = 保存().保存する(new 保存要求ID(UUID.randomUUID().toString()), 税込の売上("2027-04-30", 1_000), 経理)
+                .下書き().番号();
+
+        変更().直す(番号, 1, 税込の売上("2027-04-30", 1_000).決算整理にする(), 経理);
+
+        assertThat(jdbcTemplate().queryForObject("""
+                SELECT CONCAT_WS('/', "仕訳区分", "決算仕訳フラグ") FROM "仕訳\"""", String.class))
+                .isEqualTo("決算整理/1");
+        assertThat(変更().複製元(番号).決算整理()).isTrue();
+    }
+
 }

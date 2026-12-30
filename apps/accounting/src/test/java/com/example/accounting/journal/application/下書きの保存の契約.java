@@ -1,5 +1,6 @@
 package com.example.accounting.journal.application;
 
+import static com.example.accounting.testsupport.仕訳の例.税込の売上;
 import static com.example.accounting.testsupport.仕訳の例.内訳;
 import static com.example.accounting.testsupport.仕訳の例.内訳付き;
 import static com.example.accounting.testsupport.仕訳の例.内訳のマスタを用意する;
@@ -203,4 +204,21 @@ interface 下書きの保存の契約 {
         return 仕訳("2027-04-10",
                 行(1, 貸借区分.借方, "11410", 110_000, "99"), 行(2, 貸借区分.貸方, "41110", 100_000, "10"));
     }
+
+    @Test
+    default void 決算整理の下書きは_区分と決算仕訳の印を残し_区分が違う再送は断る() {
+        保存要求ID 要求 = 新しい要求();
+        仕訳の内容 内容 = 税込の売上("2027-04-30", 1_000).決算整理にする();
+
+        assertThat(保存().保存する(要求, 内容, 経理).下書き().内容()).isEqualTo(内容);
+
+        assertThat(jdbcTemplate().queryForObject("""
+                SELECT CONCAT_WS('/', "仕訳区分", "決算仕訳フラグ") FROM "仕訳\"""", String.class))
+                .isEqualTo("決算整理/1");
+        assertThat(保存().保存する(要求, 内容, 経理).新しく保存した()).isFalse();
+        var 保存器 = 保存();
+        var 通常の内容 = 税込の売上("2027-04-30", 1_000);
+        assertThatThrownBy(() -> 保存器.保存する(要求, 通常の内容, 経理)).isInstanceOf(保存要求の内容違い.class);
+    }
+
 }
