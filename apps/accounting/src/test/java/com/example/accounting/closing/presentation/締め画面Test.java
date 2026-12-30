@@ -231,6 +231,29 @@ class 締め画面Test {
                 containsString("href=\"/journals/" + 元.番号().値() + "\""))));
     }
 
+    @Test
+    void 締めの申請は社長に_差し戻しは経理担当者に_ヘッダーの印で知らせる() throws Exception {
+        開く("/closing", "社長").andExpect(content().string(containsString("通知 0")));
+        送る(四月 + "/request");
+
+        開く("/trial-balance", "社長").andExpect(content().string(allOf(
+                containsString("通知 1"), containsString("2027年4月の締めの申請が届いています"),
+                containsString("href=\"" + 四月 + "\""))));
+        開く(四月).andExpect(content().string(containsString("通知 0")));
+        開く("/closing", "税理士").andExpect(status().isForbidden());
+        開く("/trial-balance", "税理士").andExpect(content().string(not(containsString("通知 "))));
+
+        差し戻す("売掛金の残高を確かめてください");
+
+        開く("/journals").andExpect(content().string(allOf(
+                containsString("通知 1"),
+                containsString("2027年4月の締めが差し戻されました：売掛金の残高を確かめてください"))));
+        開く("/closing", "社長").andExpect(content().string(containsString("通知 0")));
+
+        送る(四月 + "/request");
+        開く(四月).andExpect(content().string(containsString("通知 0")));
+    }
+
     private 確定仕訳 確定する(仕訳の内容 内容) {
         var 下書き = 保存.保存する(new 保存要求ID(新しい要求()), 内容, 経理).下書き();
         return 確定.確定する(下書き.番号(), 1, new 確定要求ID(新しい要求()), 経理);

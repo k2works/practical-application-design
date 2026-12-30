@@ -42,6 +42,16 @@
     LIMIT 1
   </select>
 
+  <select id="差し戻されたままの期間" resultType="com.example.accounting.period.datasource.会計期間の行">
+    SELECT p."決算期", p."月度", p."開始日", p."終了日", CAST(p."会計期間状態" AS VARCHAR) AS "会計期間状態"
+    FROM "会計期間マスタ" p
+    WHERE CAST(p."会計期間状態" AS VARCHAR) = '記帳可'
+      AND (SELECT CAST(h."締め操作" AS VARCHAR) FROM "会計期間履歴データ" h
+           WHERE h."決算期" = p."決算期" AND h."月度" = p."月度"
+           ORDER BY h."ID" DESC LIMIT 1) = '差し戻し'
+    ORDER BY p."決算期", p."月度"
+  </select>
+
   <update id="状態を変える">
     UPDATE "会計期間マスタ"
     SET "会計期間状態" = CAST(#{row.会計期間状態} AS "会計期間状態"), "バージョン" = "バージョン" + 1,

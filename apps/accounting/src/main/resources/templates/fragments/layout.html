@@ -9,6 +9,7 @@
       header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; }
       header nav, header div { display: flex; align-items: center; gap: 1rem; }
       nav a { display: inline-block; padding: 0.75rem 0; }
+      .notices summary { padding: 0.75rem 0; cursor: pointer; }
       input, select, button { box-sizing: border-box; min-height: 3rem; font-size: 1.125rem; }
       table { border-collapse: collapse; }
       th, td { border-bottom: 1px solid #ccc; padding: 0.5rem 0.75rem; text-align: left; }
@@ -31,6 +32,15 @@
       <a th:each="screen : ${menu}" th:href="@{${screen.住所()}}" th:text="${screen.表示名()}"></a>
     </nav>
     <div>
+      <details th:if="${notices != null}" class="notices">
+        <summary th:text="|通知 ${notices.size()}|"></summary>
+        <p th:if="${notices.isEmpty()}">対応が必要な締めはありません。</p>
+        <ul th:unless="${notices.isEmpty()}">
+          <li th:each="notice : ${notices}">
+            <a th:href="@{/closing/{y}/{m}(y=${notice.決算期()},m=${notice.月度()})}" th:text="${notice.文()}"></a>
+          </li>
+        </ul>
+      </details>
       <span th:text="|${loginId}（${role}）|"></span>
       <a th:href="@{/password/change}">パスワードの変更</a>
       <form th:action="@{/logout}" method="post">

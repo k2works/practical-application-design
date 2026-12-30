@@ -56,6 +56,11 @@ public class 会計期間データソース implements 会計期間リポジト�
     }
 
     @Override
+    public 会計期間の一覧 差し戻されたままの期間() {
+        return new 会計期間の一覧(mapper.差し戻されたままの期間().stream().map(会計期間データソース::期間にする).toList());
+    }
+
+    @Override
     public void 締めを残す(会計期間 期間, 締めの操作 操作) {
         会計期間の行 行 = 行にする(期間);
         mapper.状態を変える(行, 操作.ログインID());
