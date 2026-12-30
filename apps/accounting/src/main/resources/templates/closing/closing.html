@@ -70,7 +70,11 @@
           <a th:href="@{/financial-statements(to=${detail.終了日()})}">貸借対照表を開く</a>
         </div>
         <div th:attr="data-src=@{/financial-statements(to=${detail.終了日()},view='損益計算書')}">
-          <a th:href="@{/financial-statements(to=${detail.終了日()},view='損益計算書')}">損益計算書を開く</a>
+          <a th:href="@{/financial-statements(to=${detail.終了日()},view='損益計算書')}">当月の損益計算書を開く</a>
+        </div>
+        <p>期首からの累計の損益計算書（当期の利益は、貸借対照表と同じになります）。</p>
+        <div th:attr="data-src=@{/financial-statements(to=${detail.終了日()},view='損益計算書',span='累計')}">
+          <a th:href="@{/financial-statements(to=${detail.終了日()},view='損益計算書',span='累計')}">累計の損益計算書を開く</a>
         </div>
 
         <th:block th:if="${#sets.contains(can, '締めの承認')}">
@@ -78,10 +82,12 @@
           <form method="post"
                 th:action="@{/closing/{y}/{m}/approve(y=${detail.期間().決算期()},m=${detail.期間().月度()})}"
                 data-confirm="承認すると、この月は締め済になり、元に戻せません。承認しますか。">
+            <input type="hidden" name="request" th:value="${detail.最後の操作の番号()}">
             <button type="submit">承認する</button>
           </form>
           <form method="post" class="field"
                 th:action="@{/closing/{y}/{m}/reject(y=${detail.期間().決算期()},m=${detail.期間().月度()})}">
+            <input type="hidden" name="request" th:value="${detail.最後の操作の番号()}">
             <label for="reason">差し戻しの理由（差し戻すときは必須）</label>
             <input id="reason" name="reason" type="text" maxlength="200" size="40">
             <button type="submit">差し戻す</button>

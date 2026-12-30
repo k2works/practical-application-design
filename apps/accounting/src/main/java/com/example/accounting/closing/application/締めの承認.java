@@ -8,6 +8,7 @@ import com.example.accounting.period.domain.差し戻しの理由;
 import com.example.accounting.period.domain.締め操作;
 import com.example.accounting.shared.会計期間ID;
 import com.example.accounting.shared.操作者;
+import com.example.accounting.shared.更新の競合;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,14 +33,24 @@ public class 締めの承認 {
         this.記録 = 記録;
     }
 
-    public void 承認する(会計期間ID 番号, 操作者 操作者) {
+    /** 見た申請は、社長が画面で確かめた申請の履歴の番号。その後に申請し直されていたら断る。 */
+    public void 承認する(会計期間ID 番号, int 見た申請, 操作者 操作者) {
         会計期間 対象 = 記録.押さえる(番号);
         会計期間 締めた期間 = 対象.締めを承認する(締めの照会.条件(対象, 期間の記録.すべての期間(), 下書きの記録));
+        申請し直されていないことを確かめる(番号, 見た申請);
         残高.確定する(番号, 操作者);
         記録.残す(締めた期間, 締め操作.承認, Optional.empty(), 操作者);
     }
 
-    public void 差し戻す(会計期間ID 番号, 差し戻しの理由 理由, 操作者 操作者) {
-        記録.残す(記録.押さえる(番号).締めを差し戻す(), 締め操作.差し戻し, Optional.of(理由), 操作者);
+    public void 差し戻す(会計期間ID 番号, int 見た申請, 差し戻しの理由 理由, 操作者 操作者) {
+        会計期間 戻した期間 = 記録.押さえる(番号).締めを差し戻す();
+        申請し直されていないことを確かめる(番号, 見た申請);
+        記録.残す(戻した期間, 締め操作.差し戻し, Optional.of(理由), 操作者);
+    }
+
+    private void 申請し直されていないことを確かめる(会計期間ID 番号, int 見た申請) {
+        if (期間の記録.最後の締めの操作の番号(番号) != 見た申請) {
+            throw new 更新の競合("画面を開いた後に、締めが申請し直されています。内容を確かめてから、もう一度操作してください。");
+        }
     }
 }

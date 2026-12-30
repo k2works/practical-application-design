@@ -28,6 +28,7 @@ import com.example.accounting.shared.決算期;
 import com.example.accounting.testsupport.仕訳の例;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -115,7 +116,9 @@ interface 締めの承認の契約 {
     private void 締める(int 月度) {
         var 対象 = new 会計期間ID(new 決算期(2027), new 月度(月度));
         申請().申請する(対象, 経理);
-        承認().承認する(対象, new 操作者("keiri"));
+        int 申請の番号 = Objects.requireNonNull(jdbcTemplate().queryForObject(
+                "SELECT MAX(\"ID\") FROM \"会計期間履歴データ\"", Integer.class));
+        承認().承認する(対象, 申請の番号, new 操作者("keiri"));
     }
 
     /** 科目/決算仕訳フラグ/月初残高/月末残高。 */

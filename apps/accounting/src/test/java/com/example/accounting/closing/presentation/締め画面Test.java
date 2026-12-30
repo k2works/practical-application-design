@@ -32,6 +32,7 @@ import com.example.accounting.testsupport.役割の見本;
 import com.example.accounting.testsupport.画面の呼び出し;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
@@ -165,8 +166,9 @@ class 締め画面Test {
         開く(四月, "社長").andExpect(content().string(allOf(
                 containsString("承認する"), containsString("差し戻す"),
                 containsString("data-src=\"/financial-statements?to=2027-04-30\""),
-                containsString("view=%E6%90%8D%E7%9B%8A%E8%A8%88%E7%AE%97%E6%9B%B8"))));
-        送る(四月 + "/approve", "社長").andExpect(redirectedUrl(四月));
+                containsString("view=%E6%90%8D%E7%9B%8A%E8%A8%88%E7%AE%97%E6%9B%B8"),
+                containsString("span=%E7%B4%AF%E8%A8%88"))));
+        承認する(申請の番号()).andExpect(redirectedUrl(四月));
 
         assertThat(状態(1)).isEqualTo("締め済");
         assertThat(履歴()).containsExactly("申請", "承認");
@@ -174,7 +176,25 @@ class 締め画面Test {
         開く(四月, "社長").andExpect(content().string(allOf(
                 containsString("締め済"), not(containsString("承認する")), not(containsString("差し戻す")))));
         送る(四月 + "/withdraw").andExpect(status().isUnprocessableContent());
-        送る(四月 + "/approve", "社長").andExpect(status().isUnprocessableContent());
+        承認する(申請の番号()).andExpect(status().isUnprocessableContent());
+    }
+
+    @Test
+    void 画面を開いた後に申請し直されていたら_古い画面からは承認も差し戻しもできない() throws Exception {
+        送る(四月 + "/request");
+        int 社長が見た申請 = 申請の番号();
+        開く(四月, "社長").andExpect(content().string(containsString("name=\"request\" value=\"" + 社長が見た申請 + "\"")));
+        送る(四月 + "/withdraw");
+        送る(四月 + "/request");
+
+        承認する(社長が見た申請).andExpect(status().isUnprocessableContent())
+                .andExpect(content().string(containsString("申請し直されています")));
+        画面の呼び出し.用意する(context).perform(post(四月 + "/reject").param("reason", "確かめてください")
+                        .param("request", "" + 社長が見た申請).with(user("社長")).with(csrf()))
+                .andExpect(status().isUnprocessableContent());
+
+        assertThat(状態(1)).isEqualTo("締め申請中");
+        承認する(申請の番号()).andExpect(redirectedUrl(四月));
     }
 
     @Test
@@ -211,7 +231,7 @@ class 締め画面Test {
         jdbcTemplate.update("UPDATE \"会計期間マスタ\" SET \"会計期間状態\" = CAST('締め申請中' AS \"会計期間状態\")"
                 + " WHERE \"月度\" = 1");
 
-        送る(四月 + "/approve", "社長").andExpect(status().isUnprocessableContent())
+        承認する(申請の番号()).andExpect(status().isUnprocessableContent())
                 .andExpect(content().string(containsString("未確定の仕訳が 1 件あります")));
 
         assertThat(状態(1)).isEqualTo("締め申請中");
@@ -267,13 +287,19 @@ class 締め画面Test {
         return 画面の呼び出し.用意する(context).perform(get(path).with(user(利用者)));
     }
 
-    private ResultActions 送る(String path, String 利用者) throws Exception {
-        return 画面の呼び出し.用意する(context).perform(post(path).with(user(利用者)).with(csrf()));
+    private ResultActions 承認する(int 見た申請) throws Exception {
+        return 画面の呼び出し.用意する(context).perform(
+                post(四月 + "/approve").param("request", "" + 見た申請).with(user("社長")).with(csrf()));
+    }
+
+    private int 申請の番号() {
+        return Objects.requireNonNull(jdbcTemplate.queryForObject(
+                "SELECT COALESCE(MAX(\"ID\"), 0) FROM \"会計期間履歴データ\"", Integer.class));
     }
 
     private ResultActions 差し戻す(String 理由) throws Exception {
         return 画面の呼び出し.用意する(context).perform(
-                post(四月 + "/reject").param("reason", 理由).with(user("社長")).with(csrf()));
+                post(四月 + "/reject").param("reason", 理由).param("request", "" + 申請の番号()).with(user("社長")).with(csrf()));
     }
 
     private void 下書きを作る(String 日付) {

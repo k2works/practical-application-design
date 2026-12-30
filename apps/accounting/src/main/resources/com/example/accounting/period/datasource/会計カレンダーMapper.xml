@@ -42,6 +42,10 @@
     LIMIT 1
   </select>
 
+  <select id="最後の締めの操作の番号" resultType="int">
+    SELECT COALESCE(MAX("ID"), 0) FROM "会計期間履歴データ" WHERE "決算期" = #{fy} AND "月度" = #{month}
+  </select>
+
   <select id="差し戻されたままの期間" resultType="com.example.accounting.period.datasource.会計期間の行">
     SELECT p."決算期", p."月度", p."開始日", p."終了日", CAST(p."会計期間状態" AS VARCHAR) AS "会計期間状態"
     FROM "会計期間マスタ" p

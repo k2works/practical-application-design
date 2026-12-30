@@ -9,6 +9,7 @@ import static com.example.accounting.testsupport.仕訳の例.行;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.example.accounting.testsupport.締めの割り込み;
 import com.example.accounting.journal.domain.仕訳ID;
 import com.example.accounting.journal.domain.仕訳の内容;
 import com.example.accounting.journal.domain.仕訳訂正;
@@ -145,6 +146,18 @@ interface 仕訳の訂正の契約 {
 
         assertThat(訂正の件数()).isZero();
         assertThat(jdbcTemplate().queryForObject("SELECT COUNT(*) FROM \"仕訳\"", Integer.class)).isOne();
+    }
+
+    @Test
+    default void 締めの申請中に届いた訂正は_申請の後に回して断る() {
+        仕訳ID 元 = 確定した仕訳を作る(税込の売上("2027-05-10", 1_000));
+        仕訳の訂正 訂正器 = 訂正();
+        訂正の指示 依頼 = 指示(元, "2027-06-01", 新しい訂正要求());
+
+        締めの割り込み.申請の後に回って断られる(jdbcTemplate(), 3,
+                () -> 訂正器.訂正する(依頼, 経理), 業務ルール違反.class);
+
+        assertThat(訂正の件数()).isZero();
     }
 
     @Test

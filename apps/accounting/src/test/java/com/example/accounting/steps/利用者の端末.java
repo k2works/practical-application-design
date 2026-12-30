@@ -52,6 +52,10 @@ final class 利用者の端末 implements AutoCloseable {
         return page.getByRole(AriaRole.MAIN).innerText();
     }
 
+    void 画面の大きさを変える(int 幅, int 高さ) {
+        page.setViewportSize(幅, 高さ);
+    }
+
     /** 後から読み込む部分が出るまで待つ。 */
     void 現れるまで待つ(String... 文字) {
         for (String 一つ : 文字) {

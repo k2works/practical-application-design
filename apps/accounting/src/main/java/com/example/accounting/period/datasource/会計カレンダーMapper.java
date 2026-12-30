@@ -26,6 +26,8 @@ public interface 会計カレンダーMapper {
 
     Optional<締めの操作の行> 最後の締めの操作(@Param("fy") int 決算期, @Param("month") int 月度);
 
+    int 最後の締めの操作の番号(@Param("fy") int 決算期, @Param("month") int 月度);
+
     List<会計期間の行> 差し戻されたままの期間();
 
     void 状態を変える(@Param("row") 会計期間の行 行, @Param("operator") String 操作者);

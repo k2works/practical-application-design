@@ -56,6 +56,11 @@ public class 会計期間データソース implements 会計期間リポジト�
     }
 
     @Override
+    public int 最後の締めの操作の番号(会計期間ID 番号) {
+        return mapper.最後の締めの操作の番号(番号.決算期().値(), 番号.月度().値());
+    }
+
+    @Override
     public 会計期間の一覧 差し戻されたままの期間() {
         return new 会計期間の一覧(mapper.差し戻されたままの期間().stream().map(会計期間データソース::期間にする).toList());
     }

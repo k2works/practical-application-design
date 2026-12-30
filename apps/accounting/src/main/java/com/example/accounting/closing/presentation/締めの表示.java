@@ -6,7 +6,7 @@ import java.util.List;
 
 /** 選んだ期間の、締めの条件、訂正と決算整理、できる操作。 */
 public record 締めの表示(期間の欄 期間, String 開始日, String 終了日, int 未確定の件数, String 前の期間,
-                    List<String> 理由, String 最後の操作, boolean 申請できる, boolean 申請中,
+                    List<String> 理由, String 最後の操作, int 最後の操作の番号, boolean 申請できる, boolean 申請中,
                     List<要確認の欄> 要確認) {
 
     private static final DateTimeFormatter 日時 = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
@@ -26,7 +26,7 @@ public record 締めの表示(期間の欄 期間, String 開始日, String 終�
         return new 締めの表示(期間の欄.対象から作る(詳細.対象()), 対象.範囲().開始日().toString(),
                 対象.範囲().終了日().toString(), 条件.未確定の件数(),
                 条件.前の期間の状態().map(Enum::name).orElse("前の期間なし"),
-                対象.記帳できる() ? 条件.満たさない理由().toList() : List.of(), 操作,
+                対象.記帳できる() ? 条件.満たさない理由().toList() : List.of(), 操作, 詳細.最後の操作の番号(),
                 対象.締めを申請できる(条件), 対象.締めの申請中である(),
                 詳細.要確認().stream().map(要確認の欄::仕訳から作る).toList());
     }

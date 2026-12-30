@@ -44,6 +44,7 @@ import io.cucumber.java.ja.もし;
 import io.cucumber.java.ja.前提;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -137,7 +138,9 @@ public class 締めと財務諸表Steps {
     public void 社長が確かめて承認する() {
         社長でログインする();
         端末.開く("/closing/2027/1");
-        端末.現れるまで待つ("貸借対照表", "損益計算書", "1,100");
+        端末.画面の大きさを変える(1024, 768);
+        // 読み込み前のリンクの文字ではなく、財務諸表の画面から読み込んだ表の文字を待つ。
+        端末.現れるまで待つ("資産の合計と、負債・純資産の合計は一致しています", "当期純利益", "暫定（締め前）");
         端末.確認して押す("承認する");
         assertThat(端末.本文()).contains("締めを承認しました", "締め済");
     }
@@ -158,7 +161,8 @@ public class 締めと財務諸表Steps {
         準備.用意する();
         確定する(仕訳の例.税込の売上("2027-04-10", 1_000));
         申請.申請する(四月, 経理);
-        承認.承認する(四月, 経理);
+        承認.承認する(四月, Objects.requireNonNull(jdbcTemplate.queryForObject(
+                "SELECT MAX(\"ID\") FROM \"会計期間履歴データ\"", Integer.class)), 経理);
         社長でログインする();
         承認の時の貸借対照表 = 財務諸表を読む("/financial-statements?to=2027-04-30");
         承認の時の損益計算書 = 財務諸表を読む("/financial-statements?to=2027-04-30&view=損益計算書");

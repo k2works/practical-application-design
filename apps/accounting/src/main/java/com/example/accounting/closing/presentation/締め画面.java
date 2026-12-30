@@ -15,6 +15,7 @@ import java.util.Optional;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -69,20 +70,22 @@ public class 締め画面 {
     }
 
     @必要な操作(操作.締めの承認)
-    @PostMapping("/closing/{fiscalYear}/{month}/approve")
-    ModelAndView 承認する(@PathVariable("fiscalYear") int 年, @PathVariable("month") int 月, Principal principal,
+    @PostMapping("/closing/{fiscalYear:\\d{4}}/{month:\\d{1,2}}/approve")
+    ModelAndView 承認する(@PathVariable Map<String, String> 住所,
+            @RequestParam(name = "request", defaultValue = "0") int 見た申請, Principal principal,
             RedirectAttributes redirect) {
-        return 操作する(new 期間の指定(年, 月), new 締めの依頼(承認::承認する, "締めを承認しました。"),
-                principal, redirect);
+        締めの依頼 依頼 = new 締めの依頼(
+                (番号, 操作者) -> 承認.承認する(番号, 見た申請, 操作者), "締めを承認しました。");
+        return 操作する(期間の指定.住所から作る(住所), 依頼, principal, redirect);
     }
 
     @必要な操作(操作.締めの承認)
     @PostMapping("/closing/{fiscalYear:\\d{4}}/{month:\\d{1,2}}/reject")
-    ModelAndView 差し戻す(@PathVariable Map<String, String> 住所,
-            @RequestParam(name = "reason", defaultValue = "") String 理由, Principal principal,
-            RedirectAttributes redirect) {
+    ModelAndView 差し戻す(@PathVariable Map<String, String> 住所, @ModelAttribute 差し戻しの入力 入力,
+            Principal principal, RedirectAttributes redirect) {
         締めの依頼 依頼 = new 締めの依頼(
-                (番号, 操作者) -> 承認.差し戻す(番号, new 差し戻しの理由(理由), 操作者), "締めを差し戻しました。");
+                (番号, 操作者) -> 承認.差し戻す(番号, 入力.request(), new 差し戻しの理由(入力.reason()), 操作者),
+                "締めを差し戻しました。");
         return 操作する(期間の指定.住所から作る(住所), 依頼, principal, redirect);
     }
 
