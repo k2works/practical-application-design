@@ -1,6 +1,8 @@
 # Docs Update Log
 
 ## 2026-12-30
+* **Creation**: [IT5 のレビュー](/review/accounting_it5_review_20261230.md)、[ふりかえり](/development/retrospective-5.md)、[完了報告書](/development/iteration_report-5.md)を追加した（claude-code）
+* **Update**: 設計文書の古い記述（訂正の記帳先、決算月の決算整理、通知、ロック、繰越）を実装に合わせた（claude-code）
 * **Update**: [Bolt 34-2](/development/bolt_34-2_plan.md)。IT4 から持ち越した画面の直し 3 件（claude-code）
 * **Update**: [Bolt 34-1](/development/bolt_34-1_plan.md)。財務諸表の印刷用の表示（US-19・US-20）（claude-code）
 * **Update**: [Bolt 33-2](/development/bolt_33-2_plan.md)。締めた月への記帳を断ることの通しの確認（claude-code）
