@@ -73,6 +73,9 @@ class EC出荷画面Test {
     @Autowired
     private com.example.salesmanagement.ecorder.application.EC注文のキャンセル キャンセル;
 
+    @Autowired
+    private com.example.salesmanagement.ecorder.application.配送依頼の出力 配送依頼;
+
     @MockitoBean
     private 在庫の引当の窓口 窓口;
 
@@ -219,6 +222,50 @@ class EC出荷画面Test {
     private static String 取り消された指示の表(String 本文) {
         int 始め = 本文.indexOf("id=\"cancelled\"");
         return 始め < 0 ? "" : 本文.substring(始め, 本文.indexOf("</table>", 始め));
+    }
+
+    @Test
+    void 取り消された出荷指示の行に_未出力と品目が出る() throws Exception {
+        在庫は足りる();
+        EC注文番号 番号 = 結んだ注文();
+        引当.引き当てる(番号);
+        引当.出荷を指示する(番号);
+        キャンセル.取り消す(番号);
+
+        String 行 = 取り消された指示の行(番号);
+
+        assertThat(行).contains("未出力").contains(" × 1").doesNotContain("出力済み")
+                .doesNotContain("出荷 太郎").doesNotContain("東京都千代田区");
+    }
+
+    @Test
+    void 配送依頼を出力したあとに取り消された指示は_出力済みと出る() throws Exception {
+        在庫は足りる();
+        EC注文番号 番号 = 結んだ注文();
+        引当.引き当てる(番号);
+        引当.出荷を指示する(番号);
+        配送依頼.出力する();
+        キャンセル.取り消す(番号);
+
+        String 行 = 取り消された指示の行(番号);
+
+        assertThat(行).contains("出力済み").contains(" × 1").doesNotContain("未出力");
+    }
+
+    @Test
+    void 取り消された出荷指示の欄に_仮の決まりが書かれる() throws Exception {
+        String 本文 = mockMvc.perform(get("/ec-shipments")).andReturn().getResponse().getContentAsString();
+
+        assertThat(本文).contains("（仮）").contains("配送業者");
+    }
+
+    /** 取り消された指示の表の、指定の注文の行だけ。 */
+    private String 取り消された指示の行(EC注文番号 番号) throws Exception {
+        String 表 = 取り消された指示の表(mockMvc.perform(get("/ec-shipments")).andReturn().getResponse().getContentAsString());
+        int 位置 = 表.indexOf(番号.値());
+        assertThat(位置).as("取り消された指示の表に、%s がある", 番号.値()).isGreaterThanOrEqualTo(0);
+        int 始め = 表.lastIndexOf("<tr", 位置);
+        return 表.substring(始め, 表.indexOf("</tr>", 位置));
     }
 
     @Test

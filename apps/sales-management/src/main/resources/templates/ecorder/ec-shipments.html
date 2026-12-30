@@ -75,13 +75,16 @@
     </table>
     <h2>取り消された出荷指示（梱包を止める）</h2>
     <p>出荷を指示したあとに、EC 側のキャンセルで取り消された注文です（新しい順に、直近 <span th:text="${T(com.example.salesmanagement.ecorder.application.人が対応する注文の照会).取り消された出荷指示の件数}"></span> 件）。梱包を始めていたら止め、荷物を棚に戻してください。</p>
+    <p id="cancelled-note">（仮）梱包現場への知らせ方は、現場に確認中です。いまは、「配送依頼」が「出力済み」の注文は、配送依頼のデータを配送業者へ渡しているので、配送業者へ取り消しを連絡してください。「未出力」の注文は、梱包を止めて荷物を棚に戻すだけで足ります。</p>
     <p th:if="${cancelled.isEmpty()}">取り消された出荷指示はありません</p>
     <table id="cancelled" th:unless="${cancelled.isEmpty()}">
-      <thead><tr><th>EC 注文番号</th><th>取り消された日時</th></tr></thead>
+      <thead><tr><th>EC 注文番号</th><th>取り消された日時</th><th>配送依頼</th><th>品目</th></tr></thead>
       <tbody>
         <tr th:each="c : ${cancelled}">
           <td th:text="${c.注文().値()}"></td>
           <td th:text="${#temporals.format(c.取り消した日時(), 'yyyy-MM-dd HH:mm')}"></td>
+          <td th:text="${c.出力済み() ? '出力済み' : '未出力'}"></td>
+          <td th:text="${c.品目()}"></td>
         </tr>
       </tbody>
     </table>

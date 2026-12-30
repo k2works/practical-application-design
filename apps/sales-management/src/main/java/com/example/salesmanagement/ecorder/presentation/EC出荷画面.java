@@ -49,7 +49,7 @@ public class EC出荷画面 {
     public String 開く(Model model) {
         model.addAttribute("lists", 照会.一覧());
         model.addAttribute("manual", 人が対応.一覧());
-        model.addAttribute("cancelled", 人が対応.取り消された出荷指示().並び());
+        model.addAttribute("cancelled", 人が対応.取り消された出荷指示());
         return "ecorder/ec-shipments";
     }
 

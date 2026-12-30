@@ -599,6 +599,11 @@ class マニュアルのキャプチャ {
             var 取消 = 見本の注文("EC-MANUAL-9");
             見本を取り込む(取消, "見本 六郎", "09000003333", com.example.salesmanagement.ecorder.domain.EC注文の状態.出荷指示済);
             EC注文一覧.状態を記録する(取消, com.example.salesmanagement.ecorder.domain.EC注文の状態.キャンセル);
+            // 取り消された出荷指示の表に、「未出力」と「出力済み」の両方が写るように、配送依頼を出力したあとに取り消された 1 件も仕込む
+            var 出力後の取消 = 見本の注文("EC-MANUAL-10");
+            見本を取り込む(出力後の取消, "見本 七郎", "09000002222", com.example.salesmanagement.ecorder.domain.EC注文の状態.出荷指示済);
+            配送依頼の出力一覧.記録する(List.of(出力後の取消));
+            EC注文一覧.状態を記録する(出力後の取消, com.example.salesmanagement.ecorder.domain.EC注文の状態.キャンセル);
         } finally {
             SecurityContextHolder.clearContext();
         }

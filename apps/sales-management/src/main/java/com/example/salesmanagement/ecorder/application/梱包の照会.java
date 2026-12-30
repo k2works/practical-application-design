@@ -6,11 +6,14 @@ import com.example.salesmanagement.ecorder.domain.EC商品対応リポジトリ;
 import com.example.salesmanagement.ecorder.domain.EC注文;
 import com.example.salesmanagement.ecorder.domain.EC注文の状態;
 import com.example.salesmanagement.ecorder.domain.EC注文リポジトリ;
+import com.example.salesmanagement.ecorder.domain.EC注文番号;
 import com.example.salesmanagement.ecorder.domain.配送方法;
 import com.example.salesmanagement.shared.商品名の照会;
 import com.example.salesmanagement.shared.業務ルール違反;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -45,6 +48,23 @@ public class 梱包の照会 {
         List<梱包の品> 品 = 行.行()
                 .map(一行 -> new 梱包の品(商品名.名称(一行.商品()).orElse(一行.商品().値()), 一行.数量())).toList();
         return new 梱包の注文(注文.番号(), 注文.内容().注文日時(), 配送方法(行), 品);
+    }
+
+    /** 注文ごとの品目を、対応表を 1 回だけ読んで求める。状態を問わない（取り消された出荷指示にも出す）。 */
+    @Transactional(readOnly = true)
+    public Map<EC注文番号, String> 品目(List<EC注文> 注文) {
+        EC商品対応の一覧 対応 = 対応表.現在の対応();
+        return 注文.stream().collect(Collectors.toMap(EC注文::番号, 一件 -> 品目(一件, 対応)));
+    }
+
+    /** 注文の品目（「商品名 × 数量」を「／」でつなぐ）。状態を問わない。求められないときは、その旨。 */
+    private String 品目(EC注文 注文, EC商品対応の一覧 対応) {
+        try {
+            return new 梱包の注文(注文.番号(), 注文.内容().注文日時(), null, 注文.品の行(対応).行()
+                    .map(一行 -> new 梱包の品(商品名.名称(一行.商品()).orElse(一行.商品().値()), 一行.数量())).toList()).品目();
+        } catch (業務ルール違反 _) {
+            return "品目を求められません（商品の対応を確認してください）";
+        }
     }
 
     /** 出荷指示済の注文を、対応表を 1 回だけ読んで、梱包にする（配送依頼の出力が使う）。 */

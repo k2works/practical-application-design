@@ -3,8 +3,8 @@ type: Plan
 title: "IT30 Bolt 計画 - EC 出荷の画面の穴と、IT29 の持ち越し"
 description: "IT30（IT29 の持ち越し：G14 の本番での実行、G10 冷蔵・冷凍の混在、デモ環境の HTTP での稼働確認。ふりかえりの候補：取り消された出荷指示の行、対応済みの確認、確認画面の届け先・品目、再出力の注文ごとの選択、訂正の検索、出力の記録の POST 化、競合・件数のテストの強化、仮の表示、設計書の原則）の Bolt 計画。表・認可の変更は無い。本番の操作は承認ゲート。"
 tags: [plan, iteration, it30, ecorder]
-status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-30T06:36:16Z }
+status: stable
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-30T09:59:37Z }
 sources:
   - id: iteration-plan-29
     resource: /development/iteration_plan-29.md
@@ -15,6 +15,8 @@ sources:
   - id: it29-review
     resource: /review/sales-management_it29_review_20261229.md
     title: "IT29 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-30T09:59:48Z }
 ---
 
 # IT30 Bolt 計画 - EC 出荷の画面の穴と、IT29 の持ち越し
@@ -172,7 +174,7 @@ S26 : EC 配送（/ec-deliveries）\n確認画面に届け先・品目、注文�
 
 ### 1. 画面の穴（Bolt 119-1〜119-4）
 
-- [ ] 取り消された出荷指示の行に、配送依頼の出力済み・未出力と品目が出る
+- [x] 取り消された出荷指示の行に、配送依頼の出力済み・未出力と品目が出る（Bolt 119-1）
 - [ ] 「対応済みにする」に確認が出て、行に配送番号・届け先の要約がある
 - [ ] 確認画面に届け先の氏名と品目が出る。再出力を注文ごとに選べる
 - [ ] 配送番号の訂正を、20 件より前も検索できる
@@ -238,6 +240,7 @@ S26 : EC 配送（/ec-deliveries）\n確認画面に届け先・品目、注文�
 | 日付 | 内容 |
 | :--- | :--- |
 | 2026-12-30 | 新規作成（draft）。k2works が「持ち越し 3 件 ＋ ふりかえりの候補から選ぶ」と答えたのを受けて、候補を選んだ案として作った（合計 30 時間）。範囲の承認は未了 |
+| 2026-12-30 | k2works が「IT30承認」と入力し、範囲（30 時間）を承認。Bolt 119-1 に着手 |
 
 ## 関連文書
 
