@@ -2,6 +2,7 @@ package com.example.accounting.journal.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -26,4 +27,13 @@ class 仕訳の分類Test {
     void 期首残高かは区分で決まる(仕訳区分 区分, boolean 期首残高) {
         assertThat(new 仕訳の分類(区分, false, false).期首残高である()).isEqualTo(期首残高);
     }
+    @Test
+    void 決算整理を選んで入力した仕訳は_決算の仕訳になる() {
+        var 内容 = 仕訳の見本.仕訳(仕訳の見本.借方の行(1, 100), 仕訳の見本.貸方の行(2, 100));
+
+        assertThat(仕訳の分類.入力した仕訳(内容.決算整理にする()))
+                .isEqualTo(new 仕訳の分類(仕訳区分.決算整理, true, false));
+        assertThat(仕訳の分類.入力した仕訳(内容)).isEqualTo(仕訳の分類.通常の仕訳());
+    }
+
 }
