@@ -1,6 +1,7 @@
 package com.example.productionmanagement.demand.presentation;
 
 import com.example.productionmanagement.demand.application.需要計画の作成;
+import com.example.productionmanagement.demand.domain.確定の依頼;
 import com.example.productionmanagement.master.domain.製品コード;
 import com.example.productionmanagement.master.domain.製品一覧;
 import com.example.productionmanagement.shared.業務ルール違反;
@@ -44,7 +45,8 @@ public class 需要計画画面 {
     ModelAndView 確定する(@PathVariable String product, @PathVariable String month, 確定の入力 入力,
             RedirectAttributes 次の画面) {
         try {
-            作成.確定する(new 製品コード(product), 月を読む(month), 数を読む(入力.quantity()), 入力.version());
+            作成.確定する(new 確定の依頼(new 製品コード(product), 月を読む(month), 数を読む(入力.quantity()), 入力.version(),
+                    入力.forecast()));
         } catch (登録済み 違反) {
             return 断る(違反, HttpStatus.CONFLICT);
         } catch (業務ルール違反 違反) {

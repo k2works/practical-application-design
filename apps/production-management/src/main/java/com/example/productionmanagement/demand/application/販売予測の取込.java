@@ -10,6 +10,7 @@ import com.example.productionmanagement.master.domain.顧客コード;
 import com.example.productionmanagement.master.domain.顧客リポジトリ;
 import com.example.productionmanagement.master.domain.顧客一覧;
 import com.example.productionmanagement.shared.業務ルール違反;
+import com.example.productionmanagement.shared.登録済み;
 import com.example.productionmanagement.shared.確定要求ID;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -47,8 +48,8 @@ public class 販売予測の取込 {
                 .orElseThrow(() -> new 業務ルール違反("顧客を選んでください"));
         予測の検証 検証 = 予測の検証.確かめる(ファイル, new 予測の検証.照合先(
                 マスタ.対応().顧客の対応(顧客), マスタ.製品().すべての製品(), LocalDate.now(clock)));
-        if (検証.取り込める()) {
-            保管庫.予測を登録する(new 予測の版(顧客, ファイル.名前(), 検証.明細(), 要求));
+        if (検証.取り込める() && !保管庫.予測を登録する(new 予測の版(顧客, ファイル.名前(), 検証.明細(), 要求))) {
+            throw new 登録済み("この画面からは、すでに取り込んでいます。画面を開き直してから、もう一度取り込んでください");
         }
         return 検証;
     }

@@ -67,12 +67,14 @@ class 販売予測と需要計画Test {
         取り込む("X-" + 目印 + ",2039-03,100").andExpect(redirectedUrl("/demand/forecasts"));
         assertThat(画面("/demand/plans")).contains("製品 " + 目印, "100 個");
 
-        確定する("90", 0).andExpect(redirectedUrl("/demand/plans"));
-        確定する("80", 0).andExpect(status().isConflict());
+        確定する("90", 0, 100).andExpect(redirectedUrl("/demand/plans"));
+        確定する("80", 0, 100).andExpect(status().isConflict());
         assertThat(画面("/demand/plans")).contains("2039-03-07 23 個");
 
         取り込む("X-" + 目印 + ",2039-03,120").andExpect(redirectedUrl("/demand/forecasts"));
         assertThat(画面("/demand/plans")).contains("120 個", "確定の後で予測が改訂されました");
+        // 改訂の前に開いた画面からの確定は、見ていない予測を見たことにしないで断る。
+        確定する("100", 1, 100).andExpect(status().isConflict());
     }
 
     @Tag("US-40-AC1")
@@ -123,7 +125,7 @@ class 販売予測と需要計画Test {
                 INSERT INTO "作業指示明細データ" ("作業指示番号", "工順", "工程コード", "予定日", "作成者", "更新者")
                 VALUES (?, 1, 'PRESS', DATE '2039-03-08', 'test', 'test')""", "WO-" + 目印);
         取り込む("X-" + 目印 + ",2039-03,300").andExpect(redirectedUrl("/demand/forecasts"));
-        確定する("300", 0).andExpect(redirectedUrl("/demand/plans"));
+        確定する("300", 0, 300).andExpect(redirectedUrl("/demand/plans"));
 
         String 画面 = 画面("/demand/capacity");
 
@@ -139,16 +141,37 @@ class 販売予測と需要計画Test {
                 .findFirst().orElse("");
     }
 
+    @Tag("US-40-AC1")
+    @Test
+    void 同じ製品の顧客側コードは月ごとに足し_同じ画面の2度目の送信は断る() throws Exception {
+        jdbcTemplate.update("""
+                INSERT INTO "顧客別製品コード" ("取引先コード", "顧客側製品コード", "品目コード", "作成者", "更新者")
+                VALUES (?, ?, ?, 'test', 'test')""", 顧客, "Y-" + 目印, 目印);
+        String 要求 = UUID.randomUUID().toString();
+
+        取り込む("X-" + 目印 + ",2039-03,100\nY-" + 目印 + ",2039-03,50", 要求)
+                .andExpect(redirectedUrl("/demand/forecasts"));
+        取り込む("X-" + 目印 + ",2039-03,999", 要求).andExpect(status().isConflict());
+
+        assertThat(jdbcTemplate.queryForList(
+                "SELECT \"数量\" FROM \"販売予測明細データ\" WHERE \"品目コード\" = ?", Integer.class, 目印))
+                .containsExactly(150);
+    }
+
     private ResultActions 取り込む(String 明細) throws Exception {
+        return 取り込む(明細, UUID.randomUUID().toString());
+    }
+
+    private ResultActions 取り込む(String 明細, String 要求) throws Exception {
         byte[] 内容 = ("顧客側製品コード,対象月,数量\n" + 明細).getBytes(StandardCharsets.UTF_8);
         return mvc.perform(multipart("/demand/forecasts")
                 .file(new MockMultipartFile("file", "forecast.csv", "text/csv", 内容))
-                .param("customer", 顧客).param("requestId", UUID.randomUUID().toString()).with(csrf()));
+                .param("customer", 顧客).param("requestId", 要求).with(csrf()));
     }
 
-    private ResultActions 確定する(String 数量, int 版) throws Exception {
+    private ResultActions 確定する(String 数量, int 版, int 予測数) throws Exception {
         return mvc.perform(post("/demand/plans/" + 目印 + "/2039-03-01").with(csrf()).param("quantity", 数量)
-                .param("version", String.valueOf(版)));
+                .param("version", String.valueOf(版)).param("forecast", String.valueOf(予測数)));
     }
 
     private String 画面(String 場所) throws Exception {

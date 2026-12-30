@@ -3,12 +3,13 @@
 <mapper namespace="com.example.productionmanagement.demand.datasource.能力Mapper">
 
   <select id="標準" resultType="com.example.productionmanagement.demand.datasource.標準の行">
-    SELECT k."品目コード" AS "製品コード", i."品名" AS "製品名", k."工順",
+    SELECT i."品目コード" AS "製品コード", i."品名" AS "製品名", k."工程コード",
            (SELECT MIN(e."設備コード") FROM "工程表設備" e
             WHERE e."品目コード" = k."品目コード" AND e."工順" = k."工順") AS "設備コード",
            CAST(k."基準加工数" AS INTEGER) AS "加工数", CAST(k."段取時間" AS INTEGER) AS "段取分"
-    FROM "工程表" k JOIN "品目マスタ" i ON i."品目コード" = k."品目コード"
-    ORDER BY k."品目コード", k."工順"
+    FROM "品目マスタ" i LEFT JOIN "工程表" k ON k."品目コード" = i."品目コード"
+    WHERE i."品目区分" = '製品'
+    ORDER BY i."品目コード", k."工順"
   </select>
 
   <!-- 残りの数え方は、資材所要と同じ。まだ指示していない計画のロットも含める。過ぎた週と予定日のない分は今週に入れる。 -->
@@ -18,7 +19,7 @@
       FROM "現行工程実績" WHERE "実績区分" = '完了' AND NOT "手直し"
       GROUP BY "作業指示番号", "工順"
     ), "残り" AS (
-      SELECT w."品目コード", d."工順", d."設備コード", d."予定日",
+      SELECT w."品目コード", d."工程コード", d."設備コード", d."予定日",
              CASE
                WHEN c."完了数" IS NOT NULL AND NOT d."残数続行" THEN 0
                WHEN p."完了数" IS NOT NULL AND NOT pd."残数続行" THEN p."完了数" - COALESCE(c."完了数", 0)
@@ -31,20 +32,29 @@
       LEFT JOIN "完了" p ON p."作業指示番号" = pd."作業指示番号" AND p."工順" = pd."工順"
       WHERE w."ステータス" IN ('計画', '指示済', '仕掛')
     )
-    SELECT "品目コード" AS "製品コード", "工順", "設備コード",
+    SELECT "品目コード" AS "製品コード", "工程コード", "設備コード",
            GREATEST(CAST(date_trunc('week', "予定日") AS DATE), CAST(#{今週} AS DATE)) AS "週", "数"
     FROM "残り" WHERE "数" > 0
   </select>
 
+  <!--
+    今月より後に予定したロットの数。予定日がなければ作った日で数える。工程のない移行在庫のロットは数えない。
+    販売予測を出していない顧客の受注に対応する分は、需要計画の需要を埋めないので除く。
+  -->
   <select id="ロット済" resultType="com.example.productionmanagement.demand.datasource.ロット済の行">
-    SELECT "品目コード" AS "製品コード", CAST(date_trunc('month', "日付") AS DATE) AS "月",
-           CAST(SUM("作業指示数") AS INTEGER) AS "数量"
-    FROM (
-      SELECT w."品目コード", w."作業指示数",
-             COALESCE((SELECT MIN(d."予定日") FROM "作業指示明細データ" d WHERE d."作業指示番号" = w."作業指示番号"),
-                      w."作業指示日") AS "日付"
-      FROM "作業指示データ" w WHERE w."ステータス" != '取消'
-    ) l
-    GROUP BY 1, 2
+    SELECT w."品目コード" AS "製品コード",
+           CAST(SUM(GREATEST(w."作業指示数" - COALESCE((
+             SELECT SUM(t."対応数量")
+             FROM "作業指示受注対応データ" t JOIN "受注明細データ" m ON m."ID" = t."受注明細ID"
+             WHERE t."作業指示番号" = w."作業指示番号" AND NOT EXISTS (
+               SELECT 1 FROM "販売予測データ" h JOIN "販売予測明細データ" f ON f."販売予測ID" = h."ID"
+               WHERE h."取引先コード" = m."取引先コード" AND f."品目コード" = w."品目コード")
+           ), 0), 0)) AS INTEGER) AS "数量"
+    FROM "作業指示データ" w
+    WHERE w."ステータス" != '取消'
+      AND EXISTS (SELECT 1 FROM "作業指示明細データ" d WHERE d."作業指示番号" = w."作業指示番号")
+      AND COALESCE((SELECT MIN(d."予定日") FROM "作業指示明細データ" d WHERE d."作業指示番号" = w."作業指示番号"),
+                   w."作業指示日") &gt;= #{今月}
+    GROUP BY w."品目コード"
   </select>
 </mapper>

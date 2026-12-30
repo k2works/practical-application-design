@@ -5,6 +5,7 @@ import com.example.productionmanagement.demand.domain.予測の検証;
 import com.example.productionmanagement.demand.domain.予測ファイル;
 import com.example.productionmanagement.master.domain.顧客コード;
 import com.example.productionmanagement.shared.業務ルール違反;
+import com.example.productionmanagement.shared.登録済み;
 import com.example.productionmanagement.shared.確定要求ID;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -48,6 +49,10 @@ public class 販売予測画面 {
             }
             次の画面.addFlashAttribute("message", "販売予測を取り込みました（" + 検証.明細().値().size() + " 行）。");
             return new ModelAndView("redirect:/demand/forecasts");
+        } catch (登録済み 違反) {
+            ModelAndView 画面 = 断る(違反.getMessage());
+            画面.setStatus(HttpStatus.CONFLICT);
+            return 画面;
         } catch (業務ルール違反 違反) {
             return 断る(違反.getMessage());
         }

@@ -9,9 +9,11 @@ import java.time.YearMonth;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Set;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import org.jmolecules.ddd.annotation.ValueObject;
 
 /** 販売予測ファイルの全行を確かめた結果。誤りが 1 行でもあれば、取り込まない。 */
@@ -31,15 +33,24 @@ public record 予測の検証(予測の明細一覧 明細, 予測の誤り一�
         for (予測の行 行 : ファイル.行().値()) {
             try {
                 予測の明細 一つ = 読み替える(行, 先);
-                if (!出た組.add(一つ.製品().値() + " " + 一つ.月())) {
-                    throw new 業務ルール違反("同じ製品と対象月の行があります");
+                if (!出た組.add(行.コード() + " " + 一つ.月())) {
+                    throw new 業務ルール違反("同じ顧客側製品コードと対象月の行があります");
                 }
                 明細.add(一つ);
             } catch (業務ルール違反 違反) {
                 誤り.add(new 予測の誤り(行.行番号(), 違反.getMessage()));
             }
         }
-        return new 予測の検証(new 予測の明細一覧(明細), new 予測の誤り一覧(誤り));
+        return new 予測の検証(new 予測の明細一覧(合算する(明細)), new 予測の誤り一覧(誤り));
+    }
+
+    /** 同じ製品に対応する顧客側製品コードが複数あれば、月ごとに足す。 */
+    private static List<予測の明細> 合算する(List<予測の明細> 明細) {
+        return 明細.stream()
+                .collect(Collectors.toMap(一つ -> List.of(一つ.製品(), 一つ.月()), 一つ -> 一つ,
+                        (先の行, 後の行) -> new 予測の明細(先の行.製品(), 先の行.月(), 先の行.数量() + 後の行.数量()),
+                        LinkedHashMap::new))
+                .values().stream().toList();
     }
 
     public boolean 取り込める() {

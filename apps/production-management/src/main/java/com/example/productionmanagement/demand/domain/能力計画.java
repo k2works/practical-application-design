@@ -26,13 +26,13 @@ public record 能力計画(List<設備の負荷> 値) {
 
     /**
      * 仕事の日数（数 ÷ 1 日の加工数）に、段取の時間を足して、設備と週でまとめる。
-     * 段取は、仕事 1 件につき 1 回と数える。1 日の加工数が決まっていない工程は、足さない。
+     * 段取は、仕事 1 件につき 1 回と数える。足せない工程は、数えない。
      */
     public static 能力計画 組み立てる(仕事一覧 仕事, 工程の標準一覧 標準) {
         Map<升, BigDecimal> 合計 = new LinkedHashMap<>();
         for (仕事 一つ : 仕事.値()) {
-            標準.探す(一つ.製品(), 一つ.工順())
-                    .filter(工程 -> 工程.加工数() != null)
+            標準.探す(一つ)
+                    .filter(工程 -> !標準.足せない(一つ))
                     .ifPresent(工程 -> 足す(合計, 一つ, 工程));
         }
         return new 能力計画(合計.entrySet().stream()
@@ -44,9 +44,6 @@ public record 能力計画(List<設備の負荷> 値) {
 
     private static void 足す(Map<升, BigDecimal> 合計, 仕事 一つ, 工程の標準 工程) {
         設備コード 設備 = 一つ.割当設備() == null ? 工程.設備() : 一つ.割当設備();
-        if (設備 == null) {
-            return;
-        }
         BigDecimal 段取 = 工程.段取分() == null ? BigDecimal.ZERO
                 : BigDecimal.valueOf(工程.段取分()).divide(一日の分, 桁, RoundingMode.HALF_UP);
         BigDecimal 日数 = 一つ.数().divide(BigDecimal.valueOf(工程.加工数()), 桁, RoundingMode.HALF_UP).add(段取);

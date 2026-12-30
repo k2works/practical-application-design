@@ -13,5 +13,5 @@ public interface 能力Mapper {
 
     List<残りの行> ロットの残り(@Param("今週") LocalDate 今週);
 
-    List<ロット済の行> ロット済();
+    List<ロット済の行> ロット済(@Param("今月") LocalDate 今月);
 }
