@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <database name="prodmgmt" schema="public" type="PostgreSQL - 18.7 (Debian 18.7-1.pgdg13+5)">
    <sequences>
+      <sequence increment="1" name="OJT実績データ_ID_seq" startValue="1"/>
+      <sequence increment="1" name="OJT計画データ_OJT番号_seq" startValue="1"/>
       <sequence increment="1" name="不良データ_ID_seq" startValue="1"/>
       <sequence increment="1" name="作業指示データ_ID_seq" startValue="1"/>
       <sequence increment="1" name="作業指示受注対応データ_ID_seq" startValue="1"/>
@@ -55,6 +57,68 @@
          <index name="flyway_schema_history_s_idx" unique="false">
             <column ascending="true" name="success"/>
          </index>
+      </table>
+      <table name="OJT実績データ" numRows="0" remarks="OJT の実績 [no-delete]" schema="public" type="TABLE">
+         <column autoUpdated="true" defaultValue="nextval('&quot;OJT実績データ_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="OJT番号" nullable="false" remarks="計画" size="10" type="int4" typeCode="4">
+            <parent column="OJT番号" foreignKey="FK_OJT実績_計画" implied="false" onDeleteCascade="false" schema="public" table="OJT計画データ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="実施日" nullable="false" remarks="実施した日" size="13" type="date" typeCode="91"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="内容" nullable="false" remarks="したこと" size="500" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="案件番号" nullable="true" remarks="結び付けた金型製作の案件" size="20" type="varchar" typeCode="12">
+            <parent column="案件番号" foreignKey="FK_OJT実績_案件工程" implied="false" onDeleteCascade="false" schema="public" table="案件工程データ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="工程" nullable="true" remarks="結び付けた案件の工程" size="10" type="varchar" typeCode="12">
+            <parent column="工程" foreignKey="FK_OJT実績_案件工程" implied="false" onDeleteCascade="false" schema="public" table="案件工程データ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="false" digits="0" id="6" name="取消" nullable="false" remarks="取り消した実績" size="1" type="bool" typeCode="-7"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="確定要求ID" nullable="false" remarks="同じ登録の送り直しを見分ける番号" size="2147483647" type="uuid" typeCode="1111"/>
+         <column autoUpdated="false" defaultValue="(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo'::text)" digits="6" id="8" name="作成日時" nullable="false" remarks="作成日時（日本時間）" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="9" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo'::text)" digits="6" id="10" name="更新日時" nullable="false" remarks="最終更新日時（日本時間）" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="11" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <primaryKey column="ID" sequenceNumberInPK="1"/>
+         <index name="OJT実績データ_pkey" unique="true">
+            <column ascending="true" name="ID"/>
+         </index>
+         <index name="IDX_OJT実績_OJT番号" unique="false">
+            <column ascending="true" name="OJT番号"/>
+         </index>
+         <index name="UK_OJT実績_確定要求ID" unique="true">
+            <column ascending="true" name="確定要求ID"/>
+         </index>
+      </table>
+      <table name="OJT計画データ" numRows="0" remarks="OJT の計画 [no-delete]" schema="public" type="TABLE">
+         <column autoUpdated="true" defaultValue="nextval('&quot;OJT計画データ_OJT番号_seq&quot;'::regclass)" digits="0" id="0" name="OJT番号" nullable="false" remarks="連番" size="10" type="serial" typeCode="4">
+            <child column="OJT番号" foreignKey="FK_OJT実績_計画" implied="false" onDeleteCascade="false" schema="public" table="OJT実績データ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="担当者コード" nullable="false" remarks="習う人" size="20" type="varchar" typeCode="12">
+            <parent column="担当者コード" foreignKey="FK_OJT計画_担当者" implied="false" onDeleteCascade="false" schema="public" table="担当者マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="指導者コード" nullable="false" remarks="教える人" size="20" type="varchar" typeCode="12">
+            <parent column="担当者コード" foreignKey="FK_OJT計画_指導者" implied="false" onDeleteCascade="false" schema="public" table="担当者マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="技能ID" nullable="false" remarks="技能" size="10" type="int4" typeCode="4">
+            <parent column="技能ID" foreignKey="FK_OJT計画_技能" implied="false" onDeleteCascade="false" schema="public" table="技能マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="目標レベル" nullable="false" remarks="目指すレベル" size="10" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="開始日" nullable="false" remarks="開始日" size="13" type="date" typeCode="91"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="終了日" nullable="false" remarks="終了日" size="13" type="date" typeCode="91"/>
+         <column autoUpdated="false" defaultValue="false" digits="0" id="7" name="取消" nullable="false" remarks="取り消した計画" size="1" type="bool" typeCode="-7"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="8" name="確定要求ID" nullable="false" remarks="同じ登録の送り直しを見分ける番号" size="2147483647" type="uuid" typeCode="1111"/>
+         <column autoUpdated="false" defaultValue="(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo'::text)" digits="6" id="9" name="作成日時" nullable="false" remarks="作成日時（日本時間）" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="10" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo'::text)" digits="6" id="11" name="更新日時" nullable="false" remarks="最終更新日時（日本時間）" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="12" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <primaryKey column="OJT番号" sequenceNumberInPK="1"/>
+         <index name="OJT計画データ_pkey" unique="true">
+            <column ascending="true" name="OJT番号"/>
+         </index>
+         <index name="UK_OJT計画_確定要求ID" unique="true">
+            <column ascending="true" name="確定要求ID"/>
+         </index>
+         <checkConstraint constraint="(&quot;終了日&quot; &gt;= &quot;開始日&quot;)" name="CK_OJT計画_期間"/>
+         <checkConstraint constraint="((&quot;目標レベル&quot;)::text = ANY ((ARRAY['未経験'::character varying, '指導付き'::character varying, '単独'::character varying, '指導可'::character varying])::text[]))" name="CK_OJT計画_目標"/>
       </table>
       <table name="不良データ" remarks="検査の不良内容の記録 [append-only]" schema="public" type="TABLE">
          <column autoUpdated="true" defaultValue="nextval('&quot;不良データ_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4"/>
@@ -954,6 +1018,7 @@
       </table>
       <table name="技能マスタ" remarks="承継したい技能 [append-only]" schema="public" type="TABLE">
          <column autoUpdated="true" defaultValue="nextval('&quot;技能マスタ_技能ID_seq&quot;'::regclass)" digits="0" id="0" name="技能ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4">
+            <child column="技能ID" foreignKey="FK_OJT計画_技能" implied="false" onDeleteCascade="false" schema="public" table="OJT計画データ"/>
             <child column="技能ID" foreignKey="FK_作業標準_技能" implied="false" onDeleteCascade="false" schema="public" table="作業標準データ"/>
             <child column="技能ID" foreignKey="FK_技能マップ_技能" implied="false" onDeleteCascade="false" schema="public" table="技能マップデータ"/>
          </column>
@@ -992,6 +1057,8 @@
       </table>
       <table name="担当者マスタ" remarks="実績の担当者 [no-delete]" schema="public" type="TABLE">
          <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="担当者コード" nullable="false" remarks="WK- と 3 桁の連番" size="20" type="varchar" typeCode="12">
+            <child column="担当者コード" foreignKey="FK_OJT計画_担当者" implied="false" onDeleteCascade="false" schema="public" table="OJT計画データ"/>
+            <child column="指導者コード" foreignKey="FK_OJT計画_指導者" implied="false" onDeleteCascade="false" schema="public" table="OJT計画データ"/>
             <child column="担当者コード" foreignKey="FK_利用者_担当者" implied="false" onDeleteCascade="false" schema="public" table="利用者マスタ"/>
             <child column="担当者コード" foreignKey="FK_工程実績_担当者" implied="false" onDeleteCascade="false" schema="public" table="工程実績データ"/>
             <child column="検査担当者コード" foreignKey="FK_工程検査_担当者" implied="false" onDeleteCascade="false" schema="public" table="工程検査データ"/>
@@ -1061,9 +1128,12 @@
       </table>
       <table name="案件工程データ" remarks="案件の工程ごとの予定と実績 [no-delete]" schema="public" type="TABLE">
          <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="案件番号" nullable="false" remarks="案件" size="20" type="varchar" typeCode="12">
+            <child column="案件番号" foreignKey="FK_OJT実績_案件工程" implied="false" onDeleteCascade="false" schema="public" table="OJT実績データ"/>
             <parent column="案件番号" foreignKey="FK_案件工程_案件" implied="false" onDeleteCascade="false" schema="public" table="金型製作案件データ"/>
          </column>
-         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="工程" nullable="false" remarks="設計、部品加工、組立、仕上、試作" size="10" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="工程" nullable="false" remarks="設計、部品加工、組立、仕上、試作" size="10" type="varchar" typeCode="12">
+            <child column="工程" foreignKey="FK_OJT実績_案件工程" implied="false" onDeleteCascade="false" schema="public" table="OJT実績データ"/>
+         </column>
          <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="予定日" nullable="true" remarks="終える予定の日" size="13" type="date" typeCode="91"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="担当者コード" nullable="true" remarks="担当する人" size="20" type="varchar" typeCode="12">
             <parent column="担当者コード" foreignKey="FK_案件工程_担当者" implied="false" onDeleteCascade="false" schema="public" table="担当者マスタ"/>
