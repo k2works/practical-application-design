@@ -68,7 +68,8 @@ class 期首残高画面Test {
         assertThat(画面("/opening-balance"))
                 .contains("期首残高は登録済みです", "href=\"/journals/" + 番号 + "\"")
                 .doesNotContain("期首残高を確定する");
-        assertThat(画面("/journals/" + 番号)).doesNotContain("/correction\"", "/copy\"");
+        assertThat(画面("/journals/" + 番号)).doesNotContain("/correction\"", "/copy\"")
+                .contains("<a href=\"/opening-balance\">期首残高の画面を開く</a>");
         画面の呼び出し.用意する(context).perform(get("/journals/" + 番号 + "/copy").with(user("keiri")))
                 .andExpect(status().isConflict());
     }

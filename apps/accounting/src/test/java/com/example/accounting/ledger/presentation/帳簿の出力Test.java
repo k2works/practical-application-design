@@ -89,9 +89,9 @@ class 帳簿の出力Test {
     @Test
     void 総勘定元帳を_開始残高と明細と合計にして出し_科目と絞り込みを監査に残す() throws Exception {
         assertThat(本文(呼ぶ(四月の元帳, "keiri")))
-                .startsWith("\uFEFF日付,仕訳番号,摘要,相手科目,借方,貸方,残高\r\n,,開始残高,,,,0\r\n2027-04-10,J-2027-000001,")
-                .contains(",諸口,110000,0,110000\r\n")
-                .endsWith("\r\n,,合計,,110000,0,110000\r\n");
+                .startsWith("\uFEFF日付,仕訳番号,摘要,訂正,相手科目,借方,貸方,残高\r\n,,開始残高,,,,,0\r\n2027-04-10,J-2027-000001,")
+                .contains(",,諸口,110000,0,110000\r\n")
+                .endsWith("\r\n,,合計,,,110000,0,110000\r\n");
 
         呼ぶ(四月の元帳 + "&partner=C-001&product=P-001", "keiri");
         assertThat(監査の読み取り.すべて(jdbcTemplate)).contains(

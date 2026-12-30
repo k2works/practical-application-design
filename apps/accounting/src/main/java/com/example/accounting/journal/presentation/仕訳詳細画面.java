@@ -9,12 +9,14 @@ import com.example.accounting.journal.domain.仕訳の不在;
 import com.example.accounting.shared.操作;
 import com.example.accounting.shared.必要な操作;
 import java.security.Principal;
+import java.util.Objects;
 import java.time.format.DateTimeFormatter;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.SessionAttribute;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /**
@@ -38,7 +40,9 @@ public class 仕訳詳細画面 {
 
     @必要な操作(操作.仕訳の照会)
     @GetMapping("/journals/{id}")
-    String 表示する(@PathVariable("id") int id, Principal principal, Model model) {
+    String 表示する(@PathVariable("id") int id, Principal principal, Model model,
+            @SessionAttribute(name = 仕訳一覧画面.戻り先の欄, required = false) String 戻り先) {
+        model.addAttribute("backQuery", Objects.toString(戻り先, ""));
         仕訳の詳細 詳細 = 照会.見る(new 仕訳ID(id));
         model.addAttribute("id", id);
         model.addAttribute("draft", 詳細.確定().isEmpty());

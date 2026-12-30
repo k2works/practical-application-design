@@ -6,6 +6,11 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 
 import com.example.accounting.journal.application.下書きの保存;
 import com.example.accounting.journal.application.仕訳の確定;
+import com.example.accounting.journal.application.仕訳の訂正;
+import com.example.accounting.journal.application.訂正の指示;
+import com.example.accounting.journal.domain.訂正の日付;
+import com.example.accounting.journal.domain.訂正理由;
+import com.example.accounting.journal.domain.訂正要求ID;
 import com.example.accounting.journal.domain.仕訳ID;
 import com.example.accounting.journal.domain.保存要求ID;
 import com.example.accounting.journal.domain.確定要求ID;
@@ -15,6 +20,8 @@ import com.example.accounting.testsupport.仕訳の準備;
 import com.example.accounting.testsupport.役割の見本;
 import com.example.accounting.testsupport.画面の呼び出し;
 import com.example.accounting.testsupport.記録の初期化;
+import java.time.LocalDate;
+import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -51,6 +58,9 @@ class 総勘定元帳画面Test {
     @Autowired
     private 仕訳の確定 確定;
 
+    @Autowired
+    private 仕訳の訂正 訂正;
+
     private int 番号;
 
     @BeforeEach
@@ -77,6 +87,14 @@ class 総勘定元帳画面Test {
     void 明細と相手科目と残高を出し_仕訳の詳細へたどれる() throws Exception {
         assertThat(画面(四月の売掛金, "keiri")).contains(
                 "開始残高", "2027-04-10", "J-2027-000001", "諸口", "110,000", "href=\"/journals/" + 番号 + "\"");
+    }
+
+    @Test
+    void 訂正した仕訳は_訂正済と赤伝が分かる() throws Exception {
+        訂正.訂正する(new 訂正の指示(new 仕訳ID(番号), new 訂正の日付(LocalDate.parse("2027-04-20")),
+                new 訂正理由("金額の入力誤り"), new 訂正要求ID(UUID.randomUUID().toString()), Optional.empty()), 経理);
+
+        assertThat(画面(四月の売掛金, "keiri")).contains("<td>訂正済</td>", "<td>赤伝</td>");
     }
 
     @Test

@@ -31,6 +31,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.web.context.WebApplicationContext;
@@ -85,6 +86,17 @@ class 仕訳一覧画面Test {
         assertThat(画面(get("/journals"))).containsOnlyOnce("<td>決算整理</td>").contains("<td>通常</td>");
         assertThat(画面(get("/journals/{id}", 整理))).contains("区分 決算整理");
         assertThat(画面(送る("/journals/confirm-check").param("id", "" + 整理))).contains("区分 決算整理");
+    }
+
+    @Test
+    void 詳細の一覧へ戻るは_直前の検索条件を保つ() throws Exception {
+        int 番号 = 下書き(税込の売上("2027-04-10", 1_000));
+        var session = new MockHttpSession();
+        画面(get("/journals").param("status", "下書き").session(session));
+
+        assertThat(画面(get("/journals/{id}", 番号).session(session)))
+                .contains("href=\"/journals?status=%E4%B8%8B%E6%9B%B8%E3%81%8D&amp;page=1\"");
+        assertThat(画面(get("/journals/{id}", 番号))).contains("<a href=\"/journals\">一覧へ戻る</a>");
     }
 
     @Test

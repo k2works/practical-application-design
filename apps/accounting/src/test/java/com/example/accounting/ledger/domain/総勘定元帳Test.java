@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.example.accounting.journal.domain.仕訳ID;
 import com.example.accounting.journal.domain.仕訳番号;
+import com.example.accounting.journal.domain.訂正の印;
 import com.example.accounting.master.domain.勘定科目;
 import com.example.accounting.master.domain.勘定科目名;
 import com.example.accounting.master.domain.取引要素区分;
@@ -60,6 +61,6 @@ class 総勘定元帳Test {
 
     private static 元帳の動き 動き(int 番号, long 借方, long 貸方) {
         return new 元帳の動き(new 仕訳ID(番号), LocalDate.of(2027, 4, 番号), new 仕訳番号("J-2027-00000" + 番号),
-                "見本", Optional.empty(), 金額.円(借方), 金額.円(貸方));
+                "見本", new 訂正の印(false, false, false), Optional.empty(), 金額.円(借方), 金額.円(貸方));
     }
 }

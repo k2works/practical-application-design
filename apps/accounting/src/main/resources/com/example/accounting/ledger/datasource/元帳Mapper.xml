@@ -35,7 +35,10 @@
            (SELECT COUNT(DISTINCT o."勘定科目コード") FROM "仕訳貸借明細" o
             WHERE o."仕訳ID" = d."仕訳ID" AND o."仕訳行貸借区分" &lt;&gt; d."仕訳行貸借区分") AS "counterCount",
            CASE WHEN CAST(d."仕訳行貸借区分" AS VARCHAR) = '借方' THEN d."仕訳金額" ELSE 0 END AS "debit",
-           CASE WHEN CAST(d."仕訳行貸借区分" AS VARCHAR) = '貸方' THEN d."仕訳金額" ELSE 0 END AS "credit"
+           CASE WHEN CAST(d."仕訳行貸借区分" AS VARCHAR) = '貸方' THEN d."仕訳金額" ELSE 0 END AS "credit",
+           j."赤伝フラグ" = 1 AS "red",
+           EXISTS (SELECT 1 FROM "仕訳訂正データ" b WHERE b."黒伝仕訳ID" = j."ID") AS "black",
+           EXISTS (SELECT 1 FROM "仕訳訂正データ" o WHERE o."元仕訳ID" = j."ID") AS "corrected"
     FROM "仕訳貸借明細" d
     JOIN "仕訳" j ON j."ID" = d."仕訳ID"
     WHERE CAST(j."仕訳状態" AS VARCHAR) = '確定'

@@ -18,8 +18,8 @@ import com.example.accounting.shared.必要な操作;
 import com.example.accounting.shared.操作;
 import com.example.accounting.shared.操作者;
 import com.example.accounting.shared.業務ルール違反;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import java.security.Principal;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -41,6 +41,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 @Controller
 public class 仕訳一覧画面 {
 
+    static final String 戻り先の欄 = "journalListQuery";
+
     private static final String 利用者の欄 = "loginId";
 
     private static final String 誤りの欄 = "error";
@@ -61,7 +63,7 @@ public class 仕訳一覧画面 {
 
     @必要な操作(操作.仕訳の照会)
     @GetMapping("/journals")
-    String 表示する(@RequestParam Map<String, String> 指定, Principal principal, Model model,
+    String 表示する(@RequestParam Map<String, String> 指定, HttpServletRequest request, Model model,
             HttpServletResponse response) {
         一覧の絞り込み 絞り込み = new 一覧の絞り込み(指定);
         一覧の条件 条件 = 絞り込み.条件(照会.今日());
@@ -72,14 +74,24 @@ public class 仕訳一覧画面 {
         });
         int 件数 = 読めた ? 照会.件数を見る(条件) : 0;
         int ページ = Math.min(絞り込み.ページ(), ページ数(件数));
-        model.addAttribute("filter", 絞り込み);
-        model.addAttribute("csv", 絞り込み.問い合わせ(1));
+        戻り先を覚える(request, 指定.isEmpty() ? "" : 絞り込み.問い合わせ(ページ));
+        条件を足す(model, 絞り込み);
         選択肢を足す(model);
         ページを足す(model, 絞り込み, 件数, ページ);
         model.addAttribute("rows", Stream.of(条件).filter(_ -> 読めた)
                 .flatMap(一つ -> 照会.一覧を見る(一つ, (ページ - 1) * 一ページの件数, 一ページの件数).値().stream()).map(一覧の行の表示::仕訳から作る).toList());
-        model.addAttribute(利用者の欄, principal.getName());
+        model.addAttribute(利用者の欄, request.getUserPrincipal().getName());
         return "journal/list";
+    }
+
+    private static void 条件を足す(Model model, 一覧の絞り込み 絞り込み) {
+        model.addAttribute("filter", 絞り込み);
+        model.addAttribute("csv", 絞り込み.問い合わせ(1));
+    }
+
+    /** 詳細から一覧へ戻るときに、同じ検索条件を開けるようにする。 */
+    private static void 戻り先を覚える(HttpServletRequest request, String 問い合わせ) {
+        request.getSession().setAttribute(戻り先の欄, 問い合わせ);
     }
 
     private static int ページ数(int 件数) {
@@ -115,11 +127,11 @@ public class 仕訳一覧画面 {
     @必要な操作(操作.仕訳の記帳)
     @PostMapping("/journals/confirm-check")
     String 確定を確かめる(
-            @RequestParam(name = "id", required = false) List<Integer> ids, Principal principal, Model model,
+            @RequestParam(name = "id", required = false) List<Integer> ids, HttpServletRequest request, Model model,
             HttpServletResponse response) {
         if (ids == null) {
             model.addAttribute(誤りの欄, "確定する下書きを選んでください。");
-            return 表示する(Map.of(), principal, model, response);
+            return 表示する(Map.of(), request, model, response);
         }
         List<一覧の行の表示> 対象 = 下書きの行().stream().filter(行 -> ids.contains(行.id())).toList();
         List<確認の下書き> 読んだ下書き = 確認.組み立てる(対象);
@@ -127,26 +139,26 @@ public class 仕訳一覧画面 {
         model.addAttribute("unbalanced", 読んだ下書き.stream().filter(確認の下書き::unbalanced).count());
         model.addAttribute("gone", ids.size() - 対象.size());
         model.addAttribute("requestIds", 対象.stream().map(行 -> UUID.randomUUID().toString()).toList());
-        model.addAttribute(利用者の欄, principal.getName());
+        model.addAttribute(利用者の欄, request.getUserPrincipal().getName());
         return "journal/confirm-check";
     }
 
     /** 同じ確認の画面から送り直しても、要求 ID が同じなので、二重に確定しない。 */
     @必要な操作(操作.仕訳の記帳)
     @PostMapping("/journals/confirm")
-    String まとめて確定する(一括確定の入力 入力, Principal principal, Model model,
+    String まとめて確定する(一括確定の入力 入力, HttpServletRequest request, Model model,
             HttpServletResponse response) {
         List<確定の指示> 指示;
         try {
             指示 = 入力.指示();
         } catch (業務ルール違反 e) {
             model.addAttribute(誤りの欄, e.getMessage());
-            return 表示する(Map.of(), principal, model, response);
+            return 表示する(Map.of(), request, model, response);
         }
-        一括確定の結果 結果 = 確定.まとめて確定する(指示, new 操作者(principal.getName()));
+        一括確定の結果 結果 = 確定.まとめて確定する(指示, new 操作者(request.getUserPrincipal().getName()));
         model.addAttribute("confirmed", 結果.確定した().stream().map(仕訳 -> 仕訳.通し番号().値()).toList());
         model.addAttribute("failures", 失敗の表示.結果から作る(結果, 下書きの行()));
-        model.addAttribute(利用者の欄, principal.getName());
+        model.addAttribute(利用者の欄, request.getUserPrincipal().getName());
         return "journal/confirm-result";
     }
 
