@@ -1,8 +1,19 @@
 package com.example.accounting.steps;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.example.accounting.closing.application.締めの承認;
+import com.example.accounting.closing.application.締めの申請;
 import com.example.accounting.journal.application.下書きの保存;
+import com.example.accounting.journal.application.仕訳の訂正;
+import com.example.accounting.journal.application.訂正の指示;
+import com.example.accounting.journal.domain.仕訳の内容;
+import com.example.accounting.journal.domain.確定仕訳;
+import com.example.accounting.journal.domain.訂正の日付;
+import com.example.accounting.journal.domain.訂正理由;
+import com.example.accounting.journal.domain.訂正要求ID;
+import com.example.accounting.journal.domain.起票日の誤り;
 import com.example.accounting.journal.application.仕訳の確定;
 import com.example.accounting.journal.application.期首残高の指示;
 import com.example.accounting.journal.application.期首残高の登録;
@@ -16,7 +27,11 @@ import com.example.accounting.master.domain.科目の分類;
 import com.example.accounting.master.domain.表示順;
 import com.example.accounting.master.domain.費用区分;
 import com.example.accounting.period.application.会計年度の作成;
+import com.example.accounting.shared.会計期間ID;
 import com.example.accounting.shared.勘定科目コード;
+import com.example.accounting.shared.月度;
+import com.example.accounting.shared.業務ルール違反;
+import com.example.accounting.shared.決算期;
 import com.example.accounting.shared.操作者;
 import com.example.accounting.testsupport.与件の令和4年度;
 import com.example.accounting.testsupport.仕訳の例;
@@ -39,6 +54,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 public class 締めと財務諸表Steps {
 
     private static final 操作者 経理 = new 操作者("keiri");
+    private static final 会計期間ID 四月 = new 会計期間ID(new 決算期(2027), new 月度(1));
 
     @LocalServerPort
     private int port;
@@ -64,7 +80,19 @@ public class 締めと財務諸表Steps {
     @Autowired
     private 仕訳の準備 準備;
 
+    @Autowired
+    private 締めの申請 申請;
+
+    @Autowired
+    private 締めの承認 承認;
+
+    @Autowired
+    private 仕訳の訂正 訂正;
+
     private 利用者の端末 端末;
+    private 確定仕訳 決算整理の仕訳;
+    private String 承認の時の貸借対照表;
+    private String 承認の時の損益計算書;
     private String 貸借対照表;
     private String 損益計算書;
 
@@ -96,6 +124,78 @@ public class 締めと財務諸表Steps {
         assertThat(端末.本文()).contains("締めは申請できません", "1 件").doesNotContain("締めを申請する");
         端末.リンクを開く("未確定の仕訳の一覧");
         assertThat(端末.本文()).contains("下書き", "1,100");
+    }
+
+    @前提("4 月の決算整理仕訳を確定し、締めを申請している")
+    public void 四月の締めを申請している() {
+        準備.用意する();
+        決算整理の仕訳 = 確定する(仕訳の例.税込の売上("2027-04-30", 1_000).決算整理にする());
+        申請.申請する(四月, 経理);
+    }
+
+    @もし("社長が貸借対照表と損益計算書を確かめて承認する")
+    public void 社長が確かめて承認する() {
+        社長でログインする();
+        端末.開く("/closing/2027/1");
+        端末.現れるまで待つ("貸借対照表", "損益計算書", "1,100");
+        端末.確認して押す("承認する");
+        assertThat(端末.本文()).contains("締めを承認しました", "締め済");
+    }
+
+    @ならば("4 月は締め済になり、4 月の日付の仕訳は確定も訂正もできない")
+    public void 四月には記帳できない() {
+        保存要求ID 要求 = new 保存要求ID(新しい要求());
+        仕訳の内容 内容 = 仕訳の例.税込の売上("2027-04-10", 100);
+        assertThatThrownBy(() -> 保存.保存する(要求, 内容, 経理)).isInstanceOf(起票日の誤り.class);
+
+        訂正の指示 指示 = new 訂正の指示(決算整理の仕訳.番号(), new 訂正の日付(LocalDate.of(2027, 4, 30)),
+                new 訂正理由("金額の誤り"), new 訂正要求ID(新しい要求()), Optional.empty());
+        assertThatThrownBy(() -> 訂正.訂正する(指示, 経理)).isInstanceOf(業務ルール違反.class);
+    }
+
+    @前提("社長が 4 月の締めを承認している")
+    public void 四月を締めている() {
+        準備.用意する();
+        確定する(仕訳の例.税込の売上("2027-04-10", 1_000));
+        申請.申請する(四月, 経理);
+        承認.承認する(四月, 経理);
+        社長でログインする();
+        承認の時の貸借対照表 = 財務諸表を読む("/financial-statements?to=2027-04-30");
+        承認の時の損益計算書 = 財務諸表を読む("/financial-statements?to=2027-04-30&view=損益計算書");
+    }
+
+    @もし("5 月の仕訳を確定する")
+    public void 五月の仕訳を確定する() {
+        確定する(仕訳の例.税込の売上("2027-05-10", 5_000));
+    }
+
+    @ならば("4 月の貸借対照表と損益計算書は承認の時と同じである")
+    public void 四月の数字は変わらない() {
+        assertThat(財務諸表を読む("/financial-statements?to=2027-04-30")).isEqualTo(承認の時の貸借対照表)
+                .contains("1,100");
+        assertThat(財務諸表を読む("/financial-statements?to=2027-04-30&view=損益計算書"))
+                .isEqualTo(承認の時の損益計算書).contains("1,000");
+    }
+
+    private 確定仕訳 確定する(仕訳の内容 内容) {
+        var 下書き = 保存.保存する(new 保存要求ID(新しい要求()), 内容, 経理).下書き();
+        return 確定.確定する(下書き.番号(), 1, new 確定要求ID(新しい要求()), 経理);
+    }
+
+    private String 財務諸表を読む(String path) {
+        端末.開く(path);
+        return 端末.本文();
+    }
+
+    /** 社長は、管理部門の責任者が画面で登録して、仮のパスワードを決め直す。 */
+    private void 社長でログインする() {
+        String 仮のパスワード;
+        try (利用者の端末 責任者 = new 利用者の端末(port)) {
+            assertThat(責任者.ログインしてみる("sekinin", CucumberSpringConfiguration.責任者のパスワード)).isTrue();
+            仮のパスワード = 責任者.利用者を登録する("shacho", "見本の社長", "社長");
+        }
+        assertThat(端末.ログインしてみる("shacho", 仮のパスワード)).isTrue();
+        端末.パスワードを決める(UUID.randomUUID().toString());
     }
 
     @前提("令和 3 年度末の残高を期首残高にして、令和 4 年度の仕訳を確定している")

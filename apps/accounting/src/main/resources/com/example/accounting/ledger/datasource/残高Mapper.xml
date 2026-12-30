@@ -79,4 +79,41 @@
               n."借方金額", n."貸方金額", #{operator}, #{operator})
   </update>
 
+  <insert id="前の月の行を足す">
+    INSERT INTO "月次勘定科目残高"
+      ("決算期", "月度", "勘定科目コード", "取引先コード", "製品コード", "決算仕訳フラグ", "作成者", "更新者")
+    SELECT p."決算期", CAST(#{month} AS SMALLINT), p."勘定科目コード", p."取引先コード", p."製品コード", 0,
+           CAST(#{operator} AS VARCHAR(50)), CAST(#{operator} AS VARCHAR(50))
+    FROM "月次勘定科目残高" p
+    WHERE p."決算期" = #{year} AND p."月度" = #{month} - 1
+      AND NOT EXISTS (
+        SELECT 1 FROM "月次勘定科目残高" c
+        WHERE c."決算期" = p."決算期" AND c."月度" = #{month} AND c."勘定科目コード" = p."勘定科目コード"
+          AND c."取引先コード" = p."取引先コード" AND c."製品コード" = p."製品コード" AND c."決算仕訳フラグ" = 0)
+    GROUP BY p."決算期", p."勘定科目コード", p."取引先コード", p."製品コード"
+  </insert>
+
+  <!-- 繰り越す残高は決算仕訳フラグ 0 の行に載せる。年度の最初の月は、期首残高の月初残高を残す。 -->
+  <update id="月初を確定する">
+    UPDATE "月次勘定科目残高" b
+    SET "月初残高" = CASE WHEN b."決算仕訳フラグ" = 0 THEN COALESCE(
+          (SELECT SUM(p."月末残高") FROM "月次勘定科目残高" p
+           WHERE p."決算期" = b."決算期" AND p."月度" = b."月度" - 1 AND p."勘定科目コード" = b."勘定科目コード"
+             AND p."取引先コード" = b."取引先コード" AND p."製品コード" = b."製品コード"),
+          b."月初残高", 0) ELSE 0 END,
+        "バージョン" = b."バージョン" + 1, "更新日時" = CURRENT_TIMESTAMP, "更新者" = #{operator}
+    WHERE b."決算期" = #{year} AND b."月度" = #{month}
+  </update>
+
+  <!-- 月末残高は、科目の通常の側を正にする。 -->
+  <update id="月末を確定する">
+    UPDATE "月次勘定科目残高" b
+    SET "月末残高" = b."月初残高" + CASE
+          WHEN (SELECT CAST(m."貸借区分" AS VARCHAR) FROM "勘定科目マスタ" m
+                WHERE m."勘定科目コード" = b."勘定科目コード") = '借方'
+          THEN b."借方金額" - b."貸方金額"
+          ELSE b."貸方金額" - b."借方金額" END
+    WHERE b."決算期" = #{year} AND b."月度" = #{month}
+  </update>
+
 </mapper>

@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-30
+* **Update**: [Bolt 33-1](/development/bolt_33-1_plan.md)。締めの承認・差し戻し、訂正・決算整理の一覧、月次残高の確定（US-18）（claude-code）
 * **Update**: [Bolt 32-1](/development/bolt_32-1_plan.md)。締めの申請・取り下げと、会計期間の履歴の表（US-17）（claude-code）
 * **Update**: [Bolt 31-4](/development/bolt_31-4_plan.md)。与件の令和 4 年度の財務諸表を受け入れシナリオで再現した（claude-code）
 * **Update**: [Bolt 31-3](/development/bolt_31-3_plan.md)。損益計算書と、月次・累計の切り替え（US-20）（claude-code）

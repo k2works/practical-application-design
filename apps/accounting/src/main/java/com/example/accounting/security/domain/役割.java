@@ -1,6 +1,7 @@
 package com.example.accounting.security.domain;
 
 import com.example.accounting.shared.操作;
+import java.util.EnumSet;
 import java.util.Set;
 import java.util.stream.Stream;
 import org.jmolecules.ddd.annotation.ValueObject;
@@ -13,9 +14,9 @@ import org.jmolecules.ddd.annotation.ValueObject;
 public enum 役割 {
     経理担当者("経理担当者", Set.of(操作.仕訳の記帳, 操作.仕訳の照会, 操作.試算表の照会, 操作.勘定科目の照会, 操作.勘定科目の保守,
             操作.製品と取引先の照会, 操作.製品と取引先の保守, 操作.締めの照会, 操作.締めの申請)),
-    管理部門の責任者("管理部門の責任者", Set.of(操作.values())),
+    管理部門の責任者("管理部門の責任者", EnumSet.complementOf(EnumSet.of(操作.締めの承認))),
     社長("社長", Set.of(操作.仕訳の照会, 操作.試算表の照会, 操作.勘定科目の照会, 操作.製品と取引先の照会, 操作.会計期間の照会,
-            操作.締めの照会)),
+            操作.締めの照会, 操作.締めの承認)),
     税理士("税理士", Set.of(操作.仕訳の照会, 操作.試算表の照会)),
     /** Phase 1 では、使える操作がない。販売担当者も同じ。 */
     企画開発担当者("企画・開発担当者", Set.of()),

@@ -4,6 +4,7 @@ import com.example.accounting.period.domain.会計期間;
 import com.example.accounting.period.domain.会計期間の一覧;
 import com.example.accounting.period.domain.会計期間リポジトリ;
 import com.example.accounting.period.domain.会計期間状態;
+import com.example.accounting.period.domain.差し戻しの理由;
 import com.example.accounting.period.domain.締めの操作;
 import com.example.accounting.period.domain.締め操作;
 import com.example.accounting.period.domain.期間;
@@ -50,14 +51,16 @@ public class 会計期間データソース implements 会計期間リポジト�
     @Override
     public Optional<締めの操作> 最後の締めの操作(会計期間ID 番号) {
         return mapper.最後の締めの操作(番号.決算期().値(), 番号.月度().値())
-                .map(行 -> new 締めの操作(締め操作.valueOf(行.締め操作()), 行.ログインID(), 行.操作日時()));
+                .map(行 -> new 締めの操作(締め操作.valueOf(行.締め操作()), 行.ログインID(), 行.操作日時(),
+                        Optional.ofNullable(行.理由()).map(差し戻しの理由::new)));
     }
 
     @Override
     public void 締めを残す(会計期間 期間, 締めの操作 操作) {
         会計期間の行 行 = 行にする(期間);
         mapper.状態を変える(行, 操作.ログインID());
-        mapper.締めの操作を足す(行, new 締めの操作の行(操作.操作().name(), 操作.ログインID(), 操作.操作日時()));
+        mapper.締めの操作を足す(行, new 締めの操作の行(操作.操作().name(), 操作.ログインID(), 操作.操作日時(),
+                操作.理由().map(差し戻しの理由::値).orElse(null)));
     }
 
     @Override

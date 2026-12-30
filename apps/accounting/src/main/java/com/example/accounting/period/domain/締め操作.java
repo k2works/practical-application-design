@@ -9,5 +9,7 @@ import org.jmolecules.ddd.annotation.ValueObject;
 @ValueObject
 public enum 締め操作 {
     申請,
-    取り下げ
+    取り下げ,
+    承認,
+    差し戻し
 }

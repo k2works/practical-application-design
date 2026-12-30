@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.accounting.journal.datasource.要確認Mapper">
+
+  <!-- 訂正は赤伝の起票日で月を決め、直された元の仕訳を示す。金額は借方の合計。 -->
+  <select id="要確認の仕訳" resultType="com.example.accounting.journal.datasource.要確認の行">
+    SELECT t."kind", t."journalId", t."journalNumber", t."entryDate",
+           (SELECT SUM(d."仕訳金額") FROM "仕訳貸借明細" d
+            WHERE d."仕訳ID" = t."journalId" AND CAST(d."仕訳行貸借区分" AS VARCHAR) = '借方') AS "amount",
+           t."note"
+    FROM (
+      SELECT '訂正' AS "kind", o."ID" AS "journalId", o."仕訳番号" AS "journalNumber", o."起票日" AS "entryDate",
+             c."訂正理由" AS "note"
+      FROM "仕訳訂正データ" c
+      JOIN "仕訳" o ON o."ID" = c."元仕訳ID"
+      JOIN "仕訳" r ON r."ID" = c."赤伝仕訳ID"
+      WHERE r."起票日" BETWEEN #{from} AND #{to}
+      UNION ALL
+      SELECT '決算整理', j."ID", j."仕訳番号", j."起票日", j."摘要"
+      FROM "仕訳" j
+      WHERE CAST(j."仕訳区分" AS VARCHAR) = '決算整理' AND CAST(j."仕訳状態" AS VARCHAR) = '確定'
+        AND j."起票日" BETWEEN #{from} AND #{to}
+    ) t
+    ORDER BY t."kind", t."journalNumber"
+  </select>
+
+</mapper>

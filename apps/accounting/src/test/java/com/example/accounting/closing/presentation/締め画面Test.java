@@ -14,14 +14,25 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.example.accounting.journal.application.下書きの保存;
+import com.example.accounting.journal.application.仕訳の確定;
+import com.example.accounting.journal.application.仕訳の訂正;
+import com.example.accounting.journal.application.訂正の指示;
+import com.example.accounting.journal.domain.仕訳の内容;
 import com.example.accounting.journal.domain.保存要求ID;
+import com.example.accounting.journal.domain.確定仕訳;
+import com.example.accounting.journal.domain.確定要求ID;
+import com.example.accounting.journal.domain.訂正の日付;
+import com.example.accounting.journal.domain.訂正理由;
+import com.example.accounting.journal.domain.訂正要求ID;
 import com.example.accounting.journal.domain.起票日の誤り;
 import com.example.accounting.shared.操作者;
 import com.example.accounting.testsupport.仕訳の例;
 import com.example.accounting.testsupport.仕訳の準備;
+import com.example.accounting.testsupport.役割の見本;
 import com.example.accounting.testsupport.画面の呼び出し;
-import com.example.accounting.testsupport.記録の初期化;
+import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -58,14 +69,21 @@ class 締め画面Test {
     @Autowired
     private 下書きの保存 保存;
 
+    @Autowired
+    private 仕訳の確定 確定;
+
+    @Autowired
+    private 仕訳の訂正 訂正;
+
     @BeforeEach
     void 用意する() {
         準備.用意する();
+        役割の見本.足す(jdbcTemplate);
     }
 
     @AfterEach
     void 記録を戻す() {
-        記録の初期化.戻す(jdbcTemplate);
+        役割の見本.消す(jdbcTemplate);
     }
 
     @Test
@@ -138,6 +156,101 @@ class 締め画面Test {
     void ない期間は_理由を示す() throws Exception {
         開く("/closing/2040/1").andExpect(status().isUnprocessableContent())
                 .andExpect(content().string(containsString("その会計期間はありません")));
+    }
+
+    @Test
+    void 社長が承認すると締め済になり_戻せない() throws Exception {
+        送る(四月 + "/request");
+
+        開く(四月, "社長").andExpect(content().string(allOf(
+                containsString("承認する"), containsString("差し戻す"),
+                containsString("data-src=\"/financial-statements?to=2027-04-30\""),
+                containsString("view=%E6%90%8D%E7%9B%8A%E8%A8%88%E7%AE%97%E6%9B%B8"))));
+        送る(四月 + "/approve", "社長").andExpect(redirectedUrl(四月));
+
+        assertThat(状態(1)).isEqualTo("締め済");
+        assertThat(履歴()).containsExactly("申請", "承認");
+        assertThat(監査の操作()).contains("締め承認");
+        開く(四月, "社長").andExpect(content().string(allOf(
+                containsString("締め済"), not(containsString("承認する")), not(containsString("差し戻す")))));
+        送る(四月 + "/withdraw").andExpect(status().isUnprocessableContent());
+        送る(四月 + "/approve", "社長").andExpect(status().isUnprocessableContent());
+    }
+
+    @Test
+    void 承認の操作は_申請中の月の社長にだけ出す() throws Exception {
+        開く(四月, "社長").andExpect(content().string(allOf(
+                not(containsString("承認する")), not(containsString(申請のボタン)))));
+        送る(四月 + "/request");
+
+        開く(四月).andExpect(content().string(allOf(
+                not(containsString("承認する")), not(containsString("差し戻す")))));
+    }
+
+    @Test
+    void 差し戻しは理由が要り_理由は経理担当者にも見える() throws Exception {
+        送る(四月 + "/request");
+
+        差し戻す("  ").andExpect(status().isUnprocessableContent())
+                .andExpect(content().string(containsString("差し戻しの理由を入力してください")));
+        差し戻す("あ".repeat(201)).andExpect(status().isUnprocessableContent());
+        assertThat(状態(1)).isEqualTo("締め申請中");
+
+        差し戻す("売掛金の残高を確かめてください").andExpect(redirectedUrl(四月));
+
+        assertThat(状態(1)).isEqualTo("記帳可");
+        assertThat(履歴()).containsExactly("申請", "差し戻し");
+        assertThat(監査の操作()).contains("締め差し戻し");
+        開く(四月).andExpect(content().string(allOf(
+                containsString("売掛金の残高を確かめてください"), containsString(申請のボタン))));
+    }
+
+    @Test
+    void 承認のときにも_未確定の仕訳がないことを確かめ直す() throws Exception {
+        下書きを作る("2027-04-10");
+        jdbcTemplate.update("UPDATE \"会計期間マスタ\" SET \"会計期間状態\" = CAST('締め申請中' AS \"会計期間状態\")"
+                + " WHERE \"月度\" = 1");
+
+        送る(四月 + "/approve", "社長").andExpect(status().isUnprocessableContent())
+                .andExpect(content().string(containsString("未確定の仕訳が 1 件あります")));
+
+        assertThat(状態(1)).isEqualTo("締め申請中");
+    }
+
+    @Test
+    void その月に記帳した訂正と決算整理を_一覧で示す() throws Exception {
+        var 元 = 確定する(仕訳の例.税込の売上("2027-04-10", 100_000));
+        確定する(仕訳の例.税込の売上("2027-04-30", 7_000).決算整理にする());
+        訂正.訂正する(new 訂正の指示(元.番号(), new 訂正の日付(LocalDate.parse("2027-05-12")),
+                new 訂正理由("金額の入力誤り"), new 訂正要求ID(新しい要求()), Optional.empty()), 経理);
+
+        開く(四月).andExpect(content().string(allOf(
+                containsString("決算整理"), containsString("7,700"), not(containsString("金額の入力誤り")))));
+        開く(五月).andExpect(content().string(allOf(
+                containsString("金額の入力誤り"), containsString("110,000"), containsString("2027-04-10"),
+                containsString("href=\"/journals/" + 元.番号().値() + "\""))));
+    }
+
+    private 確定仕訳 確定する(仕訳の内容 内容) {
+        var 下書き = 保存.保存する(new 保存要求ID(新しい要求()), 内容, 経理).下書き();
+        return 確定.確定する(下書き.番号(), 1, new 確定要求ID(新しい要求()), 経理);
+    }
+
+    private static String 新しい要求() {
+        return UUID.randomUUID().toString();
+    }
+
+    private ResultActions 開く(String path, String 利用者) throws Exception {
+        return 画面の呼び出し.用意する(context).perform(get(path).with(user(利用者)));
+    }
+
+    private ResultActions 送る(String path, String 利用者) throws Exception {
+        return 画面の呼び出し.用意する(context).perform(post(path).with(user(利用者)).with(csrf()));
+    }
+
+    private ResultActions 差し戻す(String 理由) throws Exception {
+        return 画面の呼び出し.用意する(context).perform(
+                post(四月 + "/reject").param("reason", 理由).with(user("社長")).with(csrf()));
     }
 
     private void 下書きを作る(String 日付) {

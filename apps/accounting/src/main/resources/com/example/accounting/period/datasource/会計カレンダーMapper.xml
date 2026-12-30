@@ -34,7 +34,7 @@
   </select>
 
   <select id="最後の締めの操作" resultType="com.example.accounting.period.datasource.締めの操作の行">
-    SELECT CAST(h."締め操作" AS VARCHAR) AS "締め操作", u."ログインID", h."操作日時"
+    SELECT CAST(h."締め操作" AS VARCHAR) AS "締め操作", u."ログインID", h."操作日時", h."理由"
     FROM "会計期間履歴データ" h
     JOIN "利用者マスタ" u ON u."利用者ID" = h."利用者ID"
     WHERE h."決算期" = #{fy} AND h."月度" = #{month}
@@ -50,9 +50,9 @@
   </update>
 
   <insert id="締めの操作を足す">
-    INSERT INTO "会計期間履歴データ" ("決算期", "月度", "締め操作", "利用者ID", "操作日時", "作成者")
+    INSERT INTO "会計期間履歴データ" ("決算期", "月度", "締め操作", "利用者ID", "操作日時", "理由", "作成者")
     SELECT #{row.決算期}, #{row.月度}, CAST(#{closing.締め操作} AS "締め操作"), u."利用者ID",
-           #{closing.操作日時}, #{closing.ログインID}
+           #{closing.操作日時}, #{closing.理由,jdbcType=VARCHAR}, #{closing.ログインID}
     FROM "利用者マスタ" u
     WHERE u."ログインID" = #{closing.ログインID}
   </insert>

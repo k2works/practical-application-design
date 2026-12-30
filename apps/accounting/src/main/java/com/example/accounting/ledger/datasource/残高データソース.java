@@ -4,6 +4,7 @@ import com.example.accounting.ledger.domain.残高の増減;
 import com.example.accounting.ledger.domain.残高リポジトリ;
 import com.example.accounting.ledger.domain.照会する期間;
 import com.example.accounting.ledger.domain.科目の増減の一覧;
+import com.example.accounting.shared.会計期間ID;
 import com.example.accounting.shared.操作者;
 import com.example.accounting.shared.業務ルール違反;
 import com.example.accounting.shared.決算期;
@@ -47,6 +48,15 @@ public class 残高データソース implements 残高リポジトリ {
     @Override
     public void 月初残高に足す(残高の増減 増減, 操作者 操作者) {
         足す(増減, 行 -> mapper.月初に足す(行, 操作者.ログインID()));
+    }
+
+    @Override
+    public void 残高を確定する(会計期間ID 期間, 操作者 操作者) {
+        int 年度 = 期間.決算期().値();
+        int 月度 = 期間.月度().値();
+        mapper.前の月の行を足す(年度, 月度, 操作者.ログインID());
+        mapper.月初を確定する(年度, 月度, 操作者.ログインID());
+        mapper.月末を確定する(年度, 月度);
     }
 
     private static void 足す(残高の増減 増減, Consumer<増減の行> 書き込み) {

@@ -41,10 +41,52 @@
               data-confirm="締めを申請すると、この月の仕訳を追加・確定できなくなります。申請しますか。">
           <button type="submit">締めを申請する</button>
         </form>
-        <form th:if="${detail.取り下げられる()}" method="post"
+        <form th:if="${detail.申請中()}" method="post"
               th:action="@{/closing/{y}/{m}/withdraw(y=${detail.期間().決算期()},m=${detail.期間().月度()})}">
           <button type="submit">申請を取り下げる</button>
         </form>
+      </th:block>
+
+      <h3>この月に記帳した訂正・決算整理</h3>
+      <p th:if="${detail.要確認().isEmpty()}">ありません。</p>
+      <table th:unless="${detail.要確認().isEmpty()}">
+        <thead>
+          <tr><th>区分</th><th>仕訳番号</th><th>起票日</th><th class="number">金額（円）</th><th>理由・摘要</th></tr>
+        </thead>
+        <tbody>
+          <tr th:each="item : ${detail.要確認()}">
+            <td th:text="${item.区分()}"></td>
+            <td><a th:href="@{/journals/{id}(id=${item.番号()})}" th:text="${item.仕訳番号()}"></a></td>
+            <td th:text="${item.起票日()}"></td>
+            <td class="number" th:text="${item.金額()}"></td>
+            <td th:text="${item.説明()}"></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <th:block th:if="${detail.申請中()}">
+        <h3>この月の財務諸表</h3>
+        <div th:attr="data-src=@{/financial-statements(to=${detail.終了日()})}">
+          <a th:href="@{/financial-statements(to=${detail.終了日()})}">貸借対照表を開く</a>
+        </div>
+        <div th:attr="data-src=@{/financial-statements(to=${detail.終了日()},view='損益計算書')}">
+          <a th:href="@{/financial-statements(to=${detail.終了日()},view='損益計算書')}">損益計算書を開く</a>
+        </div>
+
+        <th:block th:if="${#sets.contains(can, '締めの承認')}">
+          <h3>承認と差し戻し</h3>
+          <form method="post"
+                th:action="@{/closing/{y}/{m}/approve(y=${detail.期間().決算期()},m=${detail.期間().月度()})}"
+                data-confirm="承認すると、この月は締め済になり、元に戻せません。承認しますか。">
+            <button type="submit">承認する</button>
+          </form>
+          <form method="post" class="field"
+                th:action="@{/closing/{y}/{m}/reject(y=${detail.期間().決算期()},m=${detail.期間().月度()})}">
+            <label for="reason">差し戻しの理由（差し戻すときは必須）</label>
+            <input id="reason" name="reason" type="text" maxlength="200" size="40">
+            <button type="submit">差し戻す</button>
+          </form>
+        </th:block>
       </th:block>
     </th:block>
 

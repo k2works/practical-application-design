@@ -3,6 +3,7 @@ package com.example.accounting.steps;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.microsoft.playwright.Browser;
+import com.microsoft.playwright.Dialog;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
@@ -49,6 +50,19 @@ final class 利用者の端末 implements AutoCloseable {
 
     String 本文() {
         return page.getByRole(AriaRole.MAIN).innerText();
+    }
+
+    /** 後から読み込む部分が出るまで待つ。 */
+    void 現れるまで待つ(String... 文字) {
+        for (String 一つ : 文字) {
+            page.getByRole(AriaRole.MAIN).getByText(一つ).first().waitFor();
+        }
+    }
+
+    /** 確認のダイアログで「OK」を選んで押す。 */
+    void 確認して押す(String 名前) {
+        page.onceDialog(Dialog::accept);
+        ボタン(名前).click();
     }
 
     void リンクを開く(String 名前) {

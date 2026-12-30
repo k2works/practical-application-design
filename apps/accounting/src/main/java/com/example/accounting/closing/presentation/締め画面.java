@@ -1,32 +1,38 @@
 package com.example.accounting.closing.presentation;
 
+import com.example.accounting.closing.application.締めの承認;
 import com.example.accounting.closing.application.締めの照会;
 import com.example.accounting.closing.application.締めの申請;
+import com.example.accounting.period.domain.差し戻しの理由;
 import com.example.accounting.shared.会計期間ID;
 import com.example.accounting.shared.必要な操作;
 import com.example.accounting.shared.操作;
 import com.example.accounting.shared.操作者;
 import com.example.accounting.shared.業務ルール違反;
 import java.security.Principal;
+import java.util.Map;
 import java.util.Optional;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-/** 月次締めの画面（S-07、US-17）。 */
+/** 月次締めの画面（S-07、US-17・US-18）。 */
 @Controller
 public class 締め画面 {
 
     private final 締めの照会 照会;
     private final 締めの申請 申請;
+    private final 締めの承認 承認;
 
-    public 締め画面(締めの照会 照会, 締めの申請 申請) {
+    public 締め画面(締めの照会 照会, 締めの申請 申請, 締めの承認 承認) {
         this.照会 = 照会;
         this.申請 = 申請;
+        this.承認 = 承認;
     }
 
     @必要な操作(操作.締めの照会)
@@ -50,23 +56,43 @@ public class 締め画面 {
     @PostMapping("/closing/{fiscalYear}/{month}/request")
     ModelAndView 申請する(@PathVariable("fiscalYear") int 年, @PathVariable("month") int 月, Principal principal,
             RedirectAttributes redirect) {
-        return 操作する(new 期間の指定(年, 月), 締めの依頼.申請, principal, redirect);
+        return 操作する(new 期間の指定(年, 月), new 締めの依頼(申請::申請する, "締めを申請しました。"),
+                principal, redirect);
     }
 
     @必要な操作(操作.締めの申請)
     @PostMapping("/closing/{fiscalYear}/{month}/withdraw")
     ModelAndView 取り下げる(@PathVariable("fiscalYear") int 年, @PathVariable("month") int 月, Principal principal,
             RedirectAttributes redirect) {
-        return 操作する(new 期間の指定(年, 月), 締めの依頼.取り下げ, principal, redirect);
+        return 操作する(new 期間の指定(年, 月), new 締めの依頼(申請::取り下げる, "締めの申請を取り下げました。"),
+                principal, redirect);
+    }
+
+    @必要な操作(操作.締めの承認)
+    @PostMapping("/closing/{fiscalYear}/{month}/approve")
+    ModelAndView 承認する(@PathVariable("fiscalYear") int 年, @PathVariable("month") int 月, Principal principal,
+            RedirectAttributes redirect) {
+        return 操作する(new 期間の指定(年, 月), new 締めの依頼(承認::承認する, "締めを承認しました。"),
+                principal, redirect);
+    }
+
+    @必要な操作(操作.締めの承認)
+    @PostMapping("/closing/{fiscalYear:\\d{4}}/{month:\\d{1,2}}/reject")
+    ModelAndView 差し戻す(@PathVariable Map<String, String> 住所,
+            @RequestParam(name = "reason", defaultValue = "") String 理由, Principal principal,
+            RedirectAttributes redirect) {
+        締めの依頼 依頼 = new 締めの依頼(
+                (番号, 操作者) -> 承認.差し戻す(番号, new 差し戻しの理由(理由), 操作者), "締めを差し戻しました。");
+        return 操作する(期間の指定.住所から作る(住所), 依頼, principal, redirect);
     }
 
     private ModelAndView 操作する(期間の指定 指定, 締めの依頼 依頼, Principal principal, RedirectAttributes redirect) {
         try {
-            依頼.実行する(申請, 指定.番号(), new 操作者(principal.getName()));
+            依頼.実行().実行する(指定.番号(), new 操作者(principal.getName()));
         } catch (業務ルール違反 e) {
             return 断る(指定.番号があれば(), e.getMessage(), principal);
         }
-        redirect.addFlashAttribute("message", 依頼.結果の知らせ());
+        redirect.addFlashAttribute("message", 依頼.知らせ());
         return new ModelAndView("redirect:/closing/%d/%d".formatted(指定.fiscalYear(), 指定.month()));
     }
 
