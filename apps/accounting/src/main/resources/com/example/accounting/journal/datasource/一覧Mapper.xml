@@ -3,7 +3,7 @@
 <mapper namespace="com.example.accounting.journal.datasource.一覧Mapper">
 
   <!-- 一覧と件数が同じ条件になるように、まとめて書く。合計は仕訳の全部の明細の分を出す。 -->
-  <sql id="検索">
+  <sql id="列">
     SELECT j."ID" AS "id", j."仕訳番号" AS "journalNumber", j."起票日" AS "entryDate", j."摘要" AS "description",
            CAST(j."仕訳区分" AS VARCHAR) AS "category",
            COALESCE(SUM(CASE WHEN CAST(m."仕訳行貸借区分" AS VARCHAR) = '借方' THEN m."仕訳金額" END), 0) AS "debit",
@@ -11,8 +11,9 @@
            j."赤伝フラグ" = 1 AS "red",
            EXISTS (SELECT 1 FROM "仕訳訂正データ" b WHERE b."黒伝仕訳ID" = j."ID") AS "black",
            EXISTS (SELECT 1 FROM "仕訳訂正データ" o WHERE o."元仕訳ID" = j."ID") AS "corrected"
-    FROM "仕訳" j
-    LEFT JOIN "仕訳貸借明細" m ON m."仕訳ID" = j."ID"
+  </sql>
+
+  <sql id="条件">
     <where>
       <if test="filter.from != null or filter.to != null">
         AND ((1 = 1
@@ -35,7 +36,18 @@
         AND EXISTS (SELECT 1 FROM "仕訳貸借明細" p WHERE p."仕訳ID" = j."ID" AND p."製品コード" = #{filter.productCode})
       </if>
     </where>
+  </sql>
+
+  <sql id="まとめ">
     GROUP BY j."ID", j."仕訳番号", j."起票日", j."摘要", j."仕訳区分", j."赤伝フラグ"
+  </sql>
+
+  <sql id="検索">
+    <include refid="列"/>
+    FROM "仕訳" j
+    LEFT JOIN "仕訳貸借明細" m ON m."仕訳ID" = j."ID"
+    <include refid="条件"/>
+    <include refid="まとめ"/>
     <trim prefix="HAVING" prefixOverrides="AND">
       <if test="filter.min != null">
         AND COALESCE(SUM(CASE WHEN CAST(m."仕訳行貸借区分" AS VARCHAR) = '借方' THEN m."仕訳金額" END), 0) &gt;= #{filter.min}
@@ -46,14 +58,42 @@
     </trim>
   </sql>
 
+  <!--
+    金額で絞らないときは、仕訳だけで出すページを決めてから、その分の明細を合計する。
+    全部の仕訳の明細を合計すると、5 年分のデータで 1 秒を超える（NFR-P-05）。
+  -->
   <select id="一覧" resultType="com.example.accounting.journal.datasource.一覧の行">
-    <include refid="検索"/>
-    ORDER BY j."起票日", j."ID"
-    <if test="limit != null">LIMIT #{limit} OFFSET #{offset}</if>
+    <choose>
+      <when test="filter.min == null and filter.max == null">
+        <include refid="列"/>
+        FROM (
+          SELECT j.* FROM "仕訳" j
+          <include refid="条件"/>
+          ORDER BY j."起票日", j."ID"
+          <if test="limit != null">LIMIT #{limit} OFFSET #{offset}</if>
+        ) j
+        LEFT JOIN "仕訳貸借明細" m ON m."仕訳ID" = j."ID"
+        <include refid="まとめ"/>
+        ORDER BY j."起票日", j."ID"
+      </when>
+      <otherwise>
+        <include refid="検索"/>
+        ORDER BY j."起票日", j."ID"
+        <if test="limit != null">LIMIT #{limit} OFFSET #{offset}</if>
+      </otherwise>
+    </choose>
   </select>
 
   <select id="件数" resultType="int">
-    SELECT COUNT(*) FROM (<include refid="検索"/>) found
+    <choose>
+      <when test="filter.min == null and filter.max == null">
+        SELECT COUNT(*) FROM "仕訳" j
+        <include refid="条件"/>
+      </when>
+      <otherwise>
+        SELECT COUNT(*) FROM (<include refid="検索"/>) found
+      </otherwise>
+    </choose>
   </select>
 
   <select id="明細" resultType="com.example.accounting.journal.datasource.出力の行">

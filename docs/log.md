@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-30
+* **Update**: [Bolt 37-3](/development/bolt_37-3_plan.md)。性能とセキュリティの基準の確認、仕訳一覧の検索の改善（claude-code）
 * **Update**: [Bolt 36-4](/development/bolt_36-4_plan.md)。締めと一覧の薄いテストを足す（claude-code）
 * **Update**: [Bolt 36-3](/development/bolt_36-3_plan.md)。元帳と CSV の訂正の列、検索条件の保持（claude-code）
 * **Update**: [Bolt 36-2](/development/bolt_36-2_plan.md)。次の操作の案内、財務諸表の初期の月、締めの履歴、訂正後の金額（claude-code）

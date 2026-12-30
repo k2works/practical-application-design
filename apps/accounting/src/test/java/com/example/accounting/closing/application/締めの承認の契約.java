@@ -72,6 +72,13 @@ interface 締めの承認の契約 {
         締める(2);
 
         assertThat(残高(2)).containsExactly("11410/0/1650/1650", "21510/0/150/150", "41110/0/1500/1500");
+        // 照会は借方・貸方の累計から残高を導く。締めで確定した月末残高が、それと一致することを確かめる。
+        assertThat(jdbcTemplate().queryForObject("""
+                SELECT COUNT(*) FROM (SELECT "勘定科目コード" AS c, SUM("月末残高") AS v FROM "月次勘定科目残高"
+                    WHERE "決算期" = 2027 AND "月度" = 2 GROUP BY "勘定科目コード") s
+                JOIN (SELECT "勘定科目コード" AS c, SUM("借方金額" - "貸方金額") AS v FROM "月次勘定科目残高"
+                    WHERE "決算期" = 2027 AND "月度" <= 2 GROUP BY "勘定科目コード") m ON m.c = s.c
+                WHERE s.v = CASE WHEN s.c = '11410' THEN m.v ELSE -m.v END""", Integer.class)).isEqualTo(3);
     }
 
     @Test

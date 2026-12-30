@@ -299,7 +299,7 @@ TDD の三原則（失敗するテストを書く前にコードを書かない�
 | 制約違反 → 409／422 への変換 | 例外の種類・SQLSTATE が PostgreSQL のもの | 異なる | 一意制約・外部キー・CHECK の各違反が、利用者に返る 409／422 に変換されることを両方で確かめる |
 | `DECIMAL` の桁あふれ | エラーで拒否 | 挙動が異なりうる | 桁上限の金額を PostgreSQL で確かめる（第 6.3 節） |
 
-PostgreSQL 固有のテストには `postgres` のタグを付け、`./gradlew postgresTest`（仮）で実行します。Docker が必要です。それ以外のテスト（受入・E2E を含む）は、H2 を使い Docker なしで実行します。
+PostgreSQL 固有のテストには `postgres` のタグを付け、`./gradlew postgresTest`（仮）で実行します。Docker が必要です。性能の基準を 5 年分のデータで測るテストには `performance` のタグを付け、`./gradlew performanceTest` で実行します（[結果](/development/bolt_37-3_plan.md)）。それ以外のテスト（受入・E2E を含む）は、H2 を使い Docker なしで実行します。
 
 **H2 だけで通る死角を埋める**（H18、ADR-009）：
 

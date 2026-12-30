@@ -83,7 +83,7 @@ tasks.withType<Test>().configureEach {
 // 受け入れシナリオは画面を Chromium で操作する。手元では最初に 1 回 installBrowsers を実行する。
 // 未完成の受け入れシナリオには @wip を付け、junit-platform.properties で check と CI から除く。
 tasks.test {
-    useJUnitPlatform { excludeTags("postgres", "e2e", "wip") }
+    useJUnitPlatform { excludeTags("postgres", "e2e", "performance", "wip") }
 }
 
 // 先に書いた性質テストは @Tag("wip") で check から除き、実装する Bolt で外す。
@@ -118,6 +118,18 @@ val postgresTest = tasks.register<Test>("postgresTest") {
     // 起動した構成ごとに接続のプールが残るので、DB の接続の上限を超えないように小さくする。
     systemProperty("spring.datasource.hikari.maximum-pool-size", "4")
     shouldRunAfter(tasks.test)
+}
+
+// 5 年分のデータを作って応答時間を測る。時間がかかるので check には入れない。
+tasks.register<Test>("performanceTest") {
+    group = "verification"
+    description = "PostgreSQL に 5 年分のデータを作り、性能の基準を確かめる（Docker が必要）"
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    useJUnitPlatform {
+        includeTags("performance")
+        excludeEngines("junit-platform-suite")
+    }
 }
 
 val e2eTest = tasks.register<Test>("e2eTest") {
