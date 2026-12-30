@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>技能マップ - C 社 生産管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <header>
+    <a th:href="@{/}">ホーム</a>
+    <form th:action="@{/logout}" method="post">
+      <button type="submit">ログアウト</button>
+    </form>
+  </header>
+  <main>
+    <h1>技能マップ</h1>
+    <p th:if="${error}" role="alert" th:text="${error}"></p>
+    <p th:if="${#lists.isEmpty(map.技能.値)}">技能は、まだありません。</p>
+    <table th:unless="${#lists.isEmpty(map.技能.値)}" aria-label="技能マップ">
+      <thead>
+        <tr><th scope="col">技能</th><th scope="col">単独以上の人数</th><th scope="col">担当者とレベル</th></tr>
+      </thead>
+      <tbody>
+        <tr th:each="one : ${map.技能.値}">
+          <td><a th:href="@{/skills/{id}(id=${one.番号.値})}" th:text="${one.名称}"></a></td>
+          <td th:text="${map.単独以上の人数(one.番号)}"></td>
+          <td>
+            <span th:each="m, state : ${map.習熟(one.番号).値}"
+                  th:text="|${names.get(m.担当) ?: m.担当.値}（${m.レベル}）${state.last ? '' : '、'}|"></span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <th:block th:if="${permission.can('技能の記録')}">
+      <h2>レベルを記録する</h2>
+      <form class="narrow" method="post" th:action="@{/skills/levels}">
+        <label for="skill">技能</label>
+        <select id="skill" name="skill" required>
+          <option value="">選んでください</option>
+          <option th:each="one : ${map.技能.値}" th:value="${one.番号.値}" th:text="${one.名称}"></option>
+        </select>
+        <label for="worker">担当者</label>
+        <select id="worker" name="worker" required>
+          <option value="">選んでください</option>
+          <option th:each="one : ${workers}" th:value="${one.コード.値}" th:text="${one.氏名}"></option>
+        </select>
+        <label for="level">レベル</label>
+        <select id="level" name="level" required>
+          <option value="">選んでください</option>
+          <option th:each="one : ${levels}" th:value="${one.name()}" th:text="${one.name()}"></option>
+        </select>
+        <button type="submit">レベルを記録する</button>
+      </form>
+      <h2>技能を登録する</h2>
+      <form class="narrow" method="post" th:action="@{/skills}">
+        <label for="name">技能名</label>
+        <input id="name" name="name" maxlength="50" required>
+        <button type="submit">技能を登録する</button>
+      </form>
+    </th:block>
+  </main>
+</body>
+</html>

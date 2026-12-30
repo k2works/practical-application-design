@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.productionmanagement.skill.datasource.技能Mapper">
+
+  <select id="技能" resultType="com.example.productionmanagement.skill.datasource.技能の行">
+    SELECT "技能ID", "技能名" FROM "技能マスタ" ORDER BY "技能ID"
+  </select>
+
+  <select id="習熟" resultType="com.example.productionmanagement.skill.datasource.習熟の行">
+    SELECT "技能ID", "担当者コード", "レベル" FROM "技能マップデータ" ORDER BY "技能ID", "担当者コード"
+  </select>
+
+  <insert id="技能を足す">
+    INSERT INTO "技能マスタ" ("技能名", "作成者", "更新者") VALUES (#{名称}, #{操作者}, #{操作者})
+    ON CONFLICT ("技能名") DO NOTHING
+  </insert>
+
+  <insert id="習熟を書く">
+    INSERT INTO "技能マップデータ" ("技能ID", "担当者コード", "レベル", "作成者", "更新者")
+    VALUES (#{記録.技能}, #{記録.担当}, #{記録.レベル}, #{操作者}, #{操作者})
+    ON CONFLICT ("技能ID", "担当者コード") DO UPDATE
+    SET "レベル" = EXCLUDED."レベル", "更新日時" = CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo',
+        "更新者" = EXCLUDED."更新者"
+  </insert>
+
+  <resultMap id="作業標準の形" type="com.example.productionmanagement.skill.domain.作業標準">
+    <constructor>
+      <arg resultMap="番号の形" javaType="com.example.productionmanagement.skill.domain.技能番号"/>
+      <arg column="版" javaType="_int"/>
+      <arg column="本文" javaType="string"/>
+    </constructor>
+  </resultMap>
+
+  <resultMap id="番号の形" type="com.example.productionmanagement.skill.domain.技能番号">
+    <constructor>
+      <arg column="技能ID" javaType="_int"/>
+    </constructor>
+  </resultMap>
+
+  <select id="作業標準" resultMap="作業標準の形">
+    SELECT "技能ID", "版", "本文" FROM "作業標準データ" WHERE "技能ID" = #{技能} ORDER BY "版" DESC
+  </select>
+
+  <insert id="作業標準を足す">
+    INSERT INTO "作業標準データ" ("技能ID", "版", "本文", "作成者", "更新者")
+    VALUES (#{標準.技能.値}, #{標準.版}, #{標準.本文}, #{操作者}, #{操作者})
+    ON CONFLICT ("技能ID", "版") DO NOTHING
+  </insert>
+</mapper>

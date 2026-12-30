@@ -29,7 +29,8 @@ final class ArchitectureRules {
 
     private static final List<String> CONTEXTS =
             List.of("master", "sales", "planning", "production", "quality",
-                    "inventory", "shipping", "metrics", "identity", "material", "demand", "diemaking", "export");
+                    "inventory", "shipping", "metrics", "identity", "material", "demand", "diemaking", "export",
+            "skill");
 
     private static final List<String> LAYERS =
             List.of("domain", "application", "presentation", "datasource");
@@ -114,6 +115,7 @@ final class ArchitectureRules {
             Map.entry("demand", List.of("master", "sales")),
             Map.entry("diemaking", List.of("master")),
             Map.entry("export", List.of()),
+            Map.entry("skill", List.of("master")),
             Map.entry("planning", List.of("sales", "inventory", "master")),
             Map.entry("production", List.of("planning", "master")),
             Map.entry("quality", List.of("production", "planning", "inventory", "sales", "master")),
