@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <database name="prodmgmt" schema="public" type="PostgreSQL - 18.7 (Debian 18.7-1.pgdg13+5)">
    <sequences>
+      <sequence increment="1" name="不良データ_ID_seq" startValue="1"/>
       <sequence increment="1" name="作業指示データ_ID_seq" startValue="1"/>
       <sequence increment="1" name="作業指示受注対応データ_ID_seq" startValue="1"/>
       <sequence increment="1" name="作業指示明細データ_ID_seq" startValue="1"/>
@@ -52,6 +53,35 @@
          <index name="flyway_schema_history_s_idx" unique="false">
             <column ascending="true" name="success"/>
          </index>
+      </table>
+      <table name="不良データ" remarks="検査の不良内容の記録 [append-only]" schema="public" type="TABLE">
+         <column autoUpdated="true" defaultValue="nextval('&quot;不良データ_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="工程検査番号" nullable="false" remarks="不合格があった検査" size="20" type="varchar" typeCode="12">
+            <parent column="工程検査番号" foreignKey="FK_不良_工程検査" implied="false" onDeleteCascade="false" schema="public" table="工程検査データ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="工程コード" nullable="false" remarks="原因の工程" size="20" type="varchar" typeCode="12">
+            <parent column="工程コード" foreignKey="FK_不良_工程" implied="false" onDeleteCascade="false" schema="public" table="工程マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="原因区分" nullable="false" remarks="原因の区分" size="10" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="内容" nullable="false" remarks="不良の内容" size="200" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="数量" nullable="false" remarks="不良の数" size="10" type="int4" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="確定要求ID" nullable="false" remarks="同じ登録の送り直しを見分ける番号" size="2147483647" type="uuid" typeCode="1111"/>
+         <column autoUpdated="false" defaultValue="(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo'::text)" digits="6" id="7" name="作成日時" nullable="false" remarks="作成日時（日本時間）" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="8" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo'::text)" digits="6" id="9" name="更新日時" nullable="false" remarks="最終更新日時（日本時間）" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="10" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <primaryKey column="ID" sequenceNumberInPK="1"/>
+         <index name="不良データ_pkey" unique="true">
+            <column ascending="true" name="ID"/>
+         </index>
+         <index name="IDX_不良_工程検査番号" unique="false">
+            <column ascending="true" name="工程検査番号"/>
+         </index>
+         <index name="UK_不良_確定要求ID" unique="true">
+            <column ascending="true" name="確定要求ID"/>
+         </index>
+         <checkConstraint constraint="((&quot;原因区分&quot;)::text = ANY ((ARRAY['材料'::character varying, '段取と金型'::character varying, '加工'::character varying, '組付'::character varying, '仕上'::character varying, 'その他'::character varying])::text[]))" name="CK_不良_原因区分"/>
+         <checkConstraint constraint="(&quot;数量&quot; &gt; 0)" name="CK_不良_数量"/>
       </table>
       <table name="作業指示データ" remarks="生産ロット [no-delete]" schema="public" type="TABLE">
          <column autoUpdated="true" defaultValue="nextval('&quot;作業指示データ_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4"/>
@@ -702,6 +732,7 @@
       </table>
       <table name="工程マスタ" remarks="工程 [no-delete]" schema="public" type="TABLE">
          <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="工程コード" nullable="false" remarks="工程の識別子" size="20" type="varchar" typeCode="12">
+            <child column="工程コード" foreignKey="FK_不良_工程" implied="false" onDeleteCascade="false" schema="public" table="不良データ"/>
             <child column="工程コード" foreignKey="FK_作業指示明細_工程" implied="false" onDeleteCascade="false" schema="public" table="作業指示明細データ"/>
             <child column="工程コード" foreignKey="FK_工程検査_工程" implied="false" onDeleteCascade="false" schema="public" table="工程検査データ"/>
             <child column="工程コード" foreignKey="FK_工程表_工程" implied="false" onDeleteCascade="false" schema="public" table="工程表"/>
@@ -787,6 +818,7 @@
       <table name="工程検査データ" remarks="仕上が済んだロットの検査の記録 [append-only]" schema="public" type="TABLE">
          <column autoUpdated="true" defaultValue="nextval('&quot;工程検査データ_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="工程検査番号" nullable="false" remarks="IN- と年月と 4 桁の連番" size="20" type="varchar" typeCode="12">
+            <child column="工程検査番号" foreignKey="FK_不良_工程検査" implied="false" onDeleteCascade="false" schema="public" table="不良データ"/>
             <child column="工程検査番号" foreignKey="FK_在庫受払_工程検査" implied="false" onDeleteCascade="false" schema="public" table="在庫受払データ"/>
             <child column="工程検査番号" foreignKey="FK_検査処置_工程検査" implied="false" onDeleteCascade="false" schema="public" table="検査処置データ"/>
          </column>
