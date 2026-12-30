@@ -64,6 +64,9 @@ class EC配送画面Test {
     @Autowired
     private 顧客の登録 顧客登録;
 
+    @Autowired
+    private com.example.salesmanagement.ecorder.application.EC注文のキャンセル キャンセル;
+
     @MockitoBean
     private 在庫の引当の窓口 窓口;
 
@@ -183,6 +186,23 @@ class EC配送画面Test {
         assertThat(後).contains("<form action=\"/ec-deliveries/requests.csv\" method=\"post\"")
                 .contains("name=\"all\" value=\"true\"")
                 .doesNotContain("href=\"/ec-deliveries/requests.csv");
+    }
+
+    @Test
+    void 出荷指示のあとで取り消された注文があると_配送の画面の上に_件数とS25への案内が出る() throws Exception {
+        EC注文番号 番号 = 出荷指示済の注文();
+        CSVを出す("/ec-deliveries/requests.csv");
+        org.springframework.security.core.context.SecurityContextHolder.getContext().setAuthentication(
+                org.springframework.security.authentication.UsernamePasswordAuthenticationToken.authenticated(
+                        "senmu", "n/a", List.of()));
+        キャンセル.取り消す(番号);
+
+        String 本文 = mockMvc.perform(get("/ec-deliveries")).andReturn().getResponse().getContentAsString();
+
+        // 共有の DB には、ほかのテストの取り消しも出るので、件数そのものでなく、文の形と案内先を見る
+        String 案内 = 段落(本文, "cancelled-note");
+        assertThat(案内).contains("取り消された出荷指示が").contains("件あります").contains("出力済み")
+                .contains("href=\"/ec-shipments\"").doesNotContain(番号.値()).doesNotContain("配送 太郎");
     }
 
     @Test

@@ -1,6 +1,7 @@
 package com.example.salesmanagement.ecorder.presentation;
 
 import com.example.salesmanagement.ecorder.application.EC出荷の記録;
+import com.example.salesmanagement.ecorder.application.取り消された出荷指示の照会;
 import com.example.salesmanagement.ecorder.application.配送番号の訂正;
 import com.example.salesmanagement.ecorder.application.配送依頼の出力;
 import com.example.salesmanagement.ecorder.application.梱包の照会;
@@ -37,12 +38,17 @@ public class EC配送画面 {
     private final 配送依頼の出力 出力;
     private final EC出荷の記録 記録;
     private final 配送番号の訂正 訂正;
+    private final 取り消された出荷指示の照会 取り消された指示;
 
-    public EC配送画面(梱包の照会 梱包, 配送依頼の出力 出力, EC出荷の記録 記録, 配送番号の訂正 訂正) {
+    // 画面が使う処理（照会 2・出力 1・記録 1・訂正 1）を、コンストラクタで受けるだけ。値の引数ではないので、数の上限は当てない
+    @SuppressWarnings("PMD.ExcessiveParameterList")
+    public EC配送画面(梱包の照会 梱包, 配送依頼の出力 出力, EC出荷の記録 記録, 配送番号の訂正 訂正,
+            取り消された出荷指示の照会 取り消された指示) {
         this.梱包 = 梱包;
         this.出力 = 出力;
         this.記録 = 記録;
         this.訂正 = 訂正;
+        this.取り消された指示 = 取り消された指示;
     }
 
     /** 出荷を記録する前の、配送番号の見比べ（まだ記録していない）。フラッシュ属性で次の表示に渡すので、直列化できる形にする。 */
@@ -55,6 +61,7 @@ public class EC配送画面 {
         model.addAttribute("exported", 出力.出力済みの注文());
         model.addAttribute("shipped", 訂正.出荷済の配送番号(検索語).並び());
         model.addAttribute("query", 検索語.strip());
+        model.addAttribute("cancelled", 取り消された指示.取り消された出荷指示());
         return "ecorder/ec-deliveries";
     }
 
