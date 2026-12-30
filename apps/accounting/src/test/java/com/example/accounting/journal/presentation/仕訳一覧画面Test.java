@@ -78,6 +78,16 @@ class 仕訳一覧画面Test {
     }
 
     @Test
+    void 決算整理は_一覧と詳細とまとめて確定の確認で区分が分かる() throws Exception {
+        下書き(税込の売上("2027-04-10", 1_000));
+        int 整理 = 下書き(税込の売上("2027-04-30", 2_000).決算整理にする());
+
+        assertThat(画面(get("/journals"))).containsOnlyOnce("<td>決算整理</td>").contains("<td>通常</td>");
+        assertThat(画面(get("/journals/{id}", 整理))).contains("区分 決算整理");
+        assertThat(画面(送る("/journals/confirm-check").param("id", "" + 整理))).contains("区分 決算整理");
+    }
+
+    @Test
     void 五十件ずつ出し_条件を保ったまま次のページへ進める() throws Exception {
         for (int 回 = 0; 回 < 51; 回++) {
             下書き(税込の売上("2027-04-10", 1_000));

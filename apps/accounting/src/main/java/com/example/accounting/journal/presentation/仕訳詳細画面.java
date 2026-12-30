@@ -43,15 +43,25 @@ public class 仕訳詳細画面 {
         model.addAttribute("id", id);
         model.addAttribute("draft", 詳細.確定().isEmpty());
         model.addAttribute("journalNumber", 詳細.確定().map(仕訳 -> 仕訳.通し番号().値()).orElse(""));
-        model.addAttribute("entryDate", 詳細.内容().日付().値().toString());
-        model.addAttribute("description", 詳細.内容().摘要().値());
-        model.addAttribute("lines", 組み立て.明細(詳細.内容()));
+        内容を載せる(詳細, model);
         model.addAttribute("inputBy", 詳細.入力者().ログインID());
         model.addAttribute("confirmedBy", 詳細.確定().map(仕訳 -> 仕訳.確定().確定者().ログインID()).orElse(""));
         model.addAttribute("confirmedAt", 詳細.確定().map(仕訳 -> 日時の形.format(仕訳.確定().日時())).orElse(""));
         model.addAttribute("loginId", principal.getName());
         経緯を載せる(詳細, model);
         return "journal/detail";
+    }
+
+    private void 内容を載せる(仕訳の詳細 詳細, Model model) {
+        model.addAttribute("entryDate", 詳細.内容().日付().値().toString());
+        model.addAttribute("description", 詳細.内容().摘要().値());
+        model.addAttribute("category", 区分の名前(詳細));
+        model.addAttribute("lines", 組み立て.明細(詳細.内容()));
+    }
+
+    private static String 区分の名前(仕訳の詳細 詳細) {
+        return 詳細.確定().map(仕訳 -> 仕訳.分類().区分().name())
+                .orElseGet(() -> 詳細.内容().決算整理() ? "決算整理" : "通常");
     }
 
     private void 経緯を載せる(仕訳の詳細 詳細, Model model) {

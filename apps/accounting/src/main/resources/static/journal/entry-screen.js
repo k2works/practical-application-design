@@ -252,7 +252,9 @@ byId('entry').addEventListener('submit', (event) => event.preventDefault());
 buttons.save.addEventListener('click', () => save(false));
 buttons['save-confirm'].addEventListener('click', () => save(true));
 buttons.retry.addEventListener('click', () => resend());
-buttons.next.addEventListener('click', () => location.assign('/journals/new'));
+// 決算整理は続けて入力することが多いので、区分を引き継ぐ。
+buttons.next.addEventListener('click', () => location.assign(category.value === '決算整理'
+  ? `/journals/new?category=${encodeURIComponent('決算整理')}` : '/journals/new'));
 
 byId('delete')?.addEventListener('click', () => askToDelete(true));
 byId('delete-cancel')?.addEventListener('click', () => askToDelete(false));

@@ -5,6 +5,7 @@ import com.example.accounting.journal.domain.一覧の仕訳;
 import com.example.accounting.journal.domain.一覧の明細一覧;
 import com.example.accounting.journal.domain.一覧の条件;
 import com.example.accounting.journal.domain.仕訳ID;
+import com.example.accounting.journal.domain.仕訳区分;
 import com.example.accounting.journal.domain.仕訳一覧;
 import com.example.accounting.journal.domain.仕訳一覧の参照;
 import java.util.Optional;
@@ -49,7 +50,7 @@ public class 一覧データソース implements 仕訳一覧の参照 {
 
     private static 一覧の仕訳 仕訳にする(一覧の行 行) {
         return new 一覧の仕訳(new 仕訳ID(行.id()), Optional.ofNullable(行.journalNumber()), 行.entryDate(),
-                行.description(), 行.debit(), 行.credit(),
+                行.description(), 仕訳区分.valueOf(行.category()), 行.debit(), 行.credit(),
                 new 訂正の印(行.red(), 行.black(), 行.corrected()));
     }
 }

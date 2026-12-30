@@ -11,8 +11,8 @@ import org.jmolecules.ddd.annotation.ValueObject;
  */
 @ValueObject
 public record 一覧の仕訳(
-        仕訳ID 番号, Optional<String> 仕訳番号, LocalDate 起票日, String 摘要, BigDecimal 借方合計, BigDecimal 貸方合計,
-        訂正の印 印) {
+        仕訳ID 番号, Optional<String> 仕訳番号, LocalDate 起票日, String 摘要, 仕訳区分 区分, BigDecimal 借方合計,
+        BigDecimal 貸方合計, 訂正の印 印) {
 
     public boolean 下書きである() {
         return 仕訳番号.isEmpty();

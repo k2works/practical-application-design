@@ -5,6 +5,7 @@
   <!-- 一覧と件数が同じ条件になるように、まとめて書く。合計は仕訳の全部の明細の分を出す。 -->
   <sql id="検索">
     SELECT j."ID" AS "id", j."仕訳番号" AS "journalNumber", j."起票日" AS "entryDate", j."摘要" AS "description",
+           CAST(j."仕訳区分" AS VARCHAR) AS "category",
            COALESCE(SUM(CASE WHEN CAST(m."仕訳行貸借区分" AS VARCHAR) = '借方' THEN m."仕訳金額" END), 0) AS "debit",
            COALESCE(SUM(CASE WHEN CAST(m."仕訳行貸借区分" AS VARCHAR) = '貸方' THEN m."仕訳金額" END), 0) AS "credit",
            j."赤伝フラグ" = 1 AS "red",
@@ -34,7 +35,7 @@
         AND EXISTS (SELECT 1 FROM "仕訳貸借明細" p WHERE p."仕訳ID" = j."ID" AND p."製品コード" = #{filter.productCode})
       </if>
     </where>
-    GROUP BY j."ID", j."仕訳番号", j."起票日", j."摘要", j."赤伝フラグ"
+    GROUP BY j."ID", j."仕訳番号", j."起票日", j."摘要", j."仕訳区分", j."赤伝フラグ"
     <trim prefix="HAVING" prefixOverrides="AND">
       <if test="filter.min != null">
         AND COALESCE(SUM(CASE WHEN CAST(m."仕訳行貸借区分" AS VARCHAR) = '借方' THEN m."仕訳金額" END), 0) &gt;= #{filter.min}
@@ -56,7 +57,7 @@
   </select>
 
   <select id="明細" resultType="com.example.accounting.journal.datasource.出力の行">
-    SELECT f."journalNumber", f."entryDate", f."description",
+    SELECT f."journalNumber", f."entryDate", f."description", f."category",
            CAST(d."仕訳行貸借区分" AS VARCHAR) AS "side", d."勘定科目コード" AS "accountCode", d."仕訳金額" AS "amount",
            d."課税取引コード" AS "taxCode", d."取引先コード" AS "partnerCode", d."製品コード" AS "productCode"
     FROM (<include refid="検索"/>) f

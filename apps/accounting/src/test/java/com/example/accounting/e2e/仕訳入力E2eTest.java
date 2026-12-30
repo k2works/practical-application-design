@@ -101,6 +101,22 @@ class 仕訳入力E2eTest {
         });
     }
 
+    @Test
+    void 決算整理を保存して次の仕訳へ進むと_区分が決算整理のまま始まる() {
+        PCで開いて(page -> {
+            // 画面の準備ができると、明細の行が出る。
+            assertThat(page.getByLabel("1 行目の税区分")).isVisible();
+            page.getByLabel("区分", new Page.GetByLabelOptions().setExact(true)).selectOption("決算整理");
+            page.getByLabel("摘要").fill("減価償却");
+            行を入れる(page, 1, "借方", "11410", "100", "99");
+            ボタン(page, 保存).click();
+            ボタン(page, "次の仕訳を入力する").click();
+
+            assertThat(page.getByLabel("区分", new Page.GetByLabelOptions().setExact(true))).hasValue("決算整理");
+            assertThat(page.getByLabel("起票日")).hasValue("2027-04-30");
+        });
+    }
+
     @ParameterizedTest
     @MethodSource("端末")
     void 入力のたびに差額が変わり_一致した下書きを保存できる(
