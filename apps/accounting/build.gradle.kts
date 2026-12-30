@@ -83,7 +83,7 @@ tasks.withType<Test>().configureEach {
 // 受け入れシナリオは画面を Chromium で操作する。手元では最初に 1 回 installBrowsers を実行する。
 // 未完成の受け入れシナリオには @wip を付け、junit-platform.properties で check と CI から除く。
 tasks.test {
-    useJUnitPlatform { excludeTags("postgres", "e2e", "performance", "wip") }
+    useJUnitPlatform { excludeTags("postgres", "e2e", "performance", "manual", "wip") }
 }
 
 // 先に書いた性質テストは @Tag("wip") で check から除き、実装する Bolt で外す。
@@ -130,6 +130,20 @@ tasks.register<Test>("performanceTest") {
         includeTags("performance")
         excludeEngines("junit-platform-suite")
     }
+}
+
+// ユーザーマニュアルの画面を撮り直す。UI を変えたら実行する。
+tasks.register<Test>("manualScreenshots") {
+    group = "documentation"
+    description = "ユーザーマニュアルの画面を docs/manual/assets に撮る"
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    useJUnitPlatform {
+        includeTags("manual")
+        excludeEngines("junit-platform-suite")
+    }
+    systemProperty("manual.assets", rootDir.resolve("../../docs/manual/assets").path)
+    outputs.upToDateWhen { false }
 }
 
 val e2eTest = tasks.register<Test>("e2eTest") {

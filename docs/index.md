@@ -12,6 +12,7 @@ okf_version: "0.2"
 - [要件](./requirements/index.md) - RDRA 2.0 ベースで要件を定義します。
 - [設計](./design/index.md) - アーキテクチャ、モデル、品質方針を整理します。
 - [開発](./development/index.md) - リリース計画とイテレーション管理の入口です。
+- [ユーザーマニュアル](./manual/index.md) - 会計システムを使う人向けの手引きです。
 - [運用](./operation/index.md) - 環境構築、デプロイ、運用関連の入口です。
 - [記事](./article/index.md) - 学習用の記事シリーズの入口です。
 
