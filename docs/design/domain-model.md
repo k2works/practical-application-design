@@ -4,7 +4,7 @@ title: "ドメインモデル設計 - C 社 生産管理システム"
 description: "C 社 生産管理システムの Phase 1（マスタ・受注・生産計画・工程実績・検査・製品在庫・出荷・指標・利用者）のドメインモデル。ユビキタス言語、コトを軸にした集約、値オブジェクト、区分オブジェクト、状態遷移、Rule と Policy、リポジトリのインターフェースを、オブジェクト指向開発ガイドに沿って定める。"
 tags: [design, domain-model, object-oriented]
 status: draft
-generated: { by: claude-code/2.1.352, at: 2026-12-30T06:51:38Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-30T10:22:51Z }
 sources:
   - id: requirements
     resource: /requirements/requirements_definition.md
@@ -1091,6 +1091,8 @@ IT6 で `demand` を実装しました。需要計画は製品と月ごとの数
 IT7 で `diemaking` を実装しました。集約は金型案件で、状態の遷移と工程の順は集約が守ります。`skill` と `export` はまだありません。
 
 IT8 で `export` と、`quality` の不良の記録を実装しました。`export` はほかの業務のまとまりを参照せず、データを読むだけです。
+
+IT9 で `skill`（技能マップ、作業標準、OJT）を実装しました。`skill` は `master` の担当者を使います。技能者は担当者マスタと別に作りません。
 | 3 | `diemaking`（金型製作案件、案件工程、仕様・設計変更）、`skill`（技能者、技能マップ、OJT 記録）、`quality` の拡張（品質記録、不良内容）、`export`（会計連携の CSV） | 板金加工製品にロット工程（板金加工）を生成する。製品区分・工程区分に値を足すだけで、生産ロットの構造は変えない。検査は不良内容を持つ品質記録に拡張する。担当者を技能者と結ぶ。役割に設計課・金型製作課を足す |
 
 ### 13.1 資材（IT5 で実装）
