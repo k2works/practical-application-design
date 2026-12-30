@@ -4,7 +4,7 @@ title: "IT29 Bolt 計画 - EC 出荷の運用の穴をふさぐ"
 description: "IT29（IT28 の持ち越し：人が対応する注文の対応済み G9、配送依頼 CSV の二重出力 G11、出荷指示済のキャンセルの知らせ G12、配送番号の取り違えと訂正 G13、状態履歴の件数を数える運用タスク G14、レビュー「中」）の Bolt 計画と実績。G10（冷蔵・冷凍の混在）は H22 の回答待ちで落とした。表・認可の変更は承認ゲートで、IT29 の最後にまとめて承認を求める。"
 tags: [plan, iteration, it29, ecorder]
 status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-30T04:50:22Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-30T06:36:48Z }
 sources:
   - id: iteration-plan-28
     resource: /development/iteration_plan-28.md
@@ -255,7 +255,7 @@ S26 : EC 配送（/ec-deliveries）\nCSV の出力の記録と再出力（G11）
 - [x] 各 Bolt の計画文書が、着手前に書かれている
 - [x] テストを先に書き、赤を確かめてから実装した（TDD）
 - [x] `clean check postgresTest e2eTest` が通る。静的解析がきれい。Sonar の Quality Gate が OK（Sonar は修正後の再スキャンで Quality Gate が OK、新しい違反 0）
-- [ ] CI が緑。依存の設定を変えた場合は、空の Gradle キャッシュで `check` を流した（T130）（**push 後に確認。依存は変えていない**）
+- [x] CI が緑。依存の設定を変えた場合は、空の Gradle キャッシュで `check` を流した（T130）（push 後に確認：Sales Management CI は abd2a8d5a8 で success。依存は変えていない）
 - [x] 画面を変えた箇所は、マニュアル（21 章、付録 B）とキャプチャを実装に合わせた
 - [x] 競合に関わる Bolt は、鍵を外して赤になることを確かめ、結果を計画に残した（T126）
 - [x] 重要度「高」のレビュー指摘が 0（対応できないものは理由つきで書く）（[レビュー](../review/sales-management_it29_review_20261229.md)に、対応と IT30 への持ち越しの理由を書いた）

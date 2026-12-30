@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-30
+* **Update**: [iteration_plan-29](/development/iteration_plan-29.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [release_plan_phase2](/development/release_plan_phase2.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [iteration_plan-30](/development/iteration_plan-30.md) を更新（claude-code/claude-sonnet-5-5）
 * **Verification**: [retrospective-29](/development/retrospective-29.md) を human:k2works が検証
