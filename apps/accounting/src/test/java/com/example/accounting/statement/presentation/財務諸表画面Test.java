@@ -76,6 +76,15 @@ class 財務諸表画面Test {
     }
 
     @Test
+    void 月を指定しなければ_締めていない最初の月を示す() throws Exception {
+        準備.用意する();
+        jdbcTemplate.update("UPDATE \"会計期間マスタ\" SET \"会計期間状態\" = CAST('締め済' AS \"会計期間状態\") "
+                + "WHERE \"決算期\" = 2027 AND \"月度\" = 1");
+
+        開く("/financial-statements").andExpect(content().string(containsString("2027 年 5 月 31 日現在")));
+    }
+
+    @Test
     void 科目から_期首からの総勘定元帳を開ける() throws Exception {
         準備.用意する();
         確定する("2027-05-10", 23_000);

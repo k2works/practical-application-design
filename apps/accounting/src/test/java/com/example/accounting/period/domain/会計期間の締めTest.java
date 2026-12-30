@@ -34,7 +34,8 @@ class 会計期間の締めTest {
     void 繰越が要る年度の期間は_条件がそろっても申請できない() {
         締めの条件 条件 = new 締めの条件(0, Optional.of(会計期間状態.締め済), true);
 
-        assertThat(条件.満たさない理由()).containsExactly("翌年度への繰越がまだないため、この年度の締めは申請できません。");
+        assertThat(条件.満たさない理由()).containsExactly(
+                "翌年度への繰越がまだないため、この年度の締めは申請できません。繰越ができるようになるまでお待ちください。");
     }
 
     @Test
@@ -49,11 +50,13 @@ class 会計期間の締めTest {
     void 満たさない理由は_すべて挙げる() {
         締めの条件 条件 = new 締めの条件(2, Optional.of(会計期間状態.記帳可), false);
 
-        assertThat(条件.満たさない理由()).containsExactly("未確定の仕訳が 2 件あります。", "前の期間が締め済ではありません。");
+        assertThat(条件.満たさない理由()).containsExactly(
+                "未確定の仕訳が 2 件あります。確定するか削除してください。", "前の期間が締め済ではありません。先に前の月を締めてください。");
         Supplier<会計期間> 申請 = 申請する(期間(2, 会計期間状態.記帳可), 条件);
         assertThatThrownBy(申請::get)
                 .isInstanceOf(業務ルール違反.class)
-                .hasMessage("未確定の仕訳が 2 件あります。前の期間が締め済ではありません。");
+                .hasMessage("未確定の仕訳が 2 件あります。確定するか削除してください。"
+                        + "前の期間が締め済ではありません。先に前の月を締めてください。");
     }
 
     @ParameterizedTest
@@ -96,7 +99,7 @@ class 会計期間の締めTest {
         Supplier<会計期間> 承認 = () -> 申請中.締めを承認する(条件);
 
         assertThatThrownBy(承認::get)
-                .isInstanceOf(業務ルール違反.class).hasMessage("未確定の仕訳が 1 件あります。");
+                .isInstanceOf(業務ルール違反.class).hasMessage("未確定の仕訳が 1 件あります。確定するか削除してください。");
     }
 
     @ParameterizedTest

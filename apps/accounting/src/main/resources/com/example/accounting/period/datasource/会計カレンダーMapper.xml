@@ -42,6 +42,14 @@
     LIMIT 1
   </select>
 
+  <select id="締めの操作の履歴" resultType="com.example.accounting.period.datasource.締めの操作の行">
+    SELECT CAST(h."締め操作" AS VARCHAR) AS "締め操作", u."ログインID", h."操作日時", h."理由"
+    FROM "会計期間履歴データ" h
+    JOIN "利用者マスタ" u ON u."利用者ID" = h."利用者ID"
+    WHERE h."決算期" = #{fy} AND h."月度" = #{month}
+    ORDER BY h."ID"
+  </select>
+
   <select id="最後の締めの操作の番号" resultType="int">
     SELECT COALESCE(MAX("ID"), 0) FROM "会計期間履歴データ" WHERE "決算期" = #{fy} AND "月度" = #{month}
   </select>

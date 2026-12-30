@@ -38,6 +38,13 @@ public class 期首からの残高の照会 {
         return 期間の記録.すべての期間().近い期間(今日).map(月 -> 月.範囲().終了日());
     }
 
+    /** 締めていない最初の月の末日。すべて締めていれば、今日に近い月の末日。 */
+    @Transactional(readOnly = true)
+    public Optional<LocalDate> 締めていない最初の月の末日(LocalDate 今日) {
+        var 一覧 = 期間の記録.すべての期間();
+        return 一覧.整理の対象().or(() -> 一覧.近い期間(今日)).map(月 -> 月.範囲().終了日());
+    }
+
     /** 会計年度の最初の月から、指定した末日の月までの増減。年度の月初残高を含む。 */
     @Transactional(readOnly = true)
     public 期首からの残高 照会する(LocalDate 末日) {

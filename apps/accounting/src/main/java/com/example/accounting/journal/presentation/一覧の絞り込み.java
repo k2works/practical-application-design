@@ -77,7 +77,7 @@ public record 一覧の絞り込み(Map<String, String> 指定) {
     /** 読めない欄があるときに、利用者に示す文。 */
     Optional<String> 読めない条件の文() {
         return Optional.of(読めない欄()).filter(欄 -> !欄.isEmpty())
-                .map(欄 -> "次の検索条件を読めません：%s。".formatted(String.join("、", 欄)));
+                .map(欄 -> "次の検索条件を読めません：%s。その欄を直して、もう一度検索してください。".formatted(String.join("、", 欄)));
     }
 
     private Stream<String> 読めなければ(String 欄, String 見出し, Optional<?> 読んだ) {

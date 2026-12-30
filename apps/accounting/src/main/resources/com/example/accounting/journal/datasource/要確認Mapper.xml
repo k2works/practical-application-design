@@ -7,16 +7,19 @@
     SELECT t."kind", t."journalId", t."journalNumber", t."entryDate",
            (SELECT SUM(d."仕訳金額") FROM "仕訳貸借明細" d
             WHERE d."仕訳ID" = t."journalId" AND CAST(d."仕訳行貸借区分" AS VARCHAR) = '借方') AS "amount",
+           CASE WHEN t."kind" = '訂正' THEN COALESCE((SELECT SUM(b."仕訳金額") FROM "仕訳貸借明細" b
+            WHERE b."仕訳ID" = t."replacementId" AND CAST(b."仕訳行貸借区分" AS VARCHAR) = '借方'), 0)
+           END AS "correctedAmount",
            t."note"
     FROM (
       SELECT '訂正' AS "kind", o."ID" AS "journalId", o."仕訳番号" AS "journalNumber", o."起票日" AS "entryDate",
-             c."訂正理由" AS "note"
+             c."訂正理由" AS "note", c."黒伝仕訳ID" AS "replacementId"
       FROM "仕訳訂正データ" c
       JOIN "仕訳" o ON o."ID" = c."元仕訳ID"
       JOIN "仕訳" r ON r."ID" = c."赤伝仕訳ID"
       WHERE r."起票日" BETWEEN #{from} AND #{to}
       UNION ALL
-      SELECT '決算整理', j."ID", j."仕訳番号", j."起票日", j."摘要"
+      SELECT '決算整理', j."ID", j."仕訳番号", j."起票日", j."摘要", CAST(NULL AS INTEGER)
       FROM "仕訳" j
       WHERE CAST(j."仕訳区分" AS VARCHAR) = '決算整理' AND CAST(j."仕訳状態" AS VARCHAR) = '確定'
         AND j."起票日" BETWEEN #{from} AND #{to}

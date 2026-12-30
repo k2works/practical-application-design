@@ -237,6 +237,16 @@ class 締め画面Test {
     }
 
     @Test
+    void 差し戻しの理由は_申請し直した後も履歴に残る() throws Exception {
+        送る(四月 + "/request");
+        差し戻す("売掛金の残高を確かめてください");
+        送る(四月 + "/request");
+
+        開く(四月).andExpect(content().string(allOf(
+                containsString("締めの履歴"), containsString("理由：売掛金の残高を確かめてください"))));
+    }
+
+    @Test
     void 承認のときにも_未確定の仕訳がないことを確かめ直す() throws Exception {
         下書きを作る("2027-04-10");
         jdbcTemplate.update("UPDATE \"会計期間マスタ\" SET \"会計期間状態\" = CAST('締め申請中' AS \"会計期間状態\")"
@@ -259,7 +269,8 @@ class 締め画面Test {
                 containsString("決算整理"), containsString("7,700"), not(containsString("金額の入力誤り")))));
         開く(五月).andExpect(content().string(allOf(
                 containsString("金額の入力誤り"), containsString("110,000"), containsString("2027-04-10"),
-                containsString("href=\"/journals/" + 元.番号().値() + "\""))));
+                containsString("href=\"/journals/" + 元.番号().値() + "\""),
+                containsString("訂正後（円）"), containsString("<td class=\"number\">0</td>"))));
     }
 
     @Test

@@ -32,7 +32,7 @@ public class 財務諸表の照会 {
 
     @Transactional(readOnly = true)
     public Optional<LocalDate> 初めに示す末日(LocalDate 今日) {
-        return 残高の照会.初めに示す末日(今日);
+        return 残高の照会.締めていない最初の月の末日(今日);
     }
 
     /** 指定した末日の月の損益計算書。累計は、期首からの分。 */

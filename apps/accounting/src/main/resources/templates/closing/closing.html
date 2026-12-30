@@ -16,6 +16,13 @@
       <p>期間の状態　<strong th:text="${detail.期間().状態()}"></strong>
         <span th:unless="${#strings.isEmpty(detail.最後の操作())}" th:text="|（${detail.最後の操作()}）|"></span></p>
 
+      <details th:unless="${detail.履歴().isEmpty()}">
+        <summary>締めの履歴</summary>
+        <ul>
+          <li th:each="entry : ${detail.履歴()}" th:text="${entry}"></li>
+        </ul>
+      </details>
+
       <h3>条件の確認</h3>
       <table>
         <thead><tr><th>条件</th><th>状態</th></tr></thead>
@@ -51,7 +58,7 @@
       <p th:if="${detail.要確認().isEmpty()}">ありません。</p>
       <table th:unless="${detail.要確認().isEmpty()}">
         <thead>
-          <tr><th>区分</th><th>仕訳番号</th><th>起票日</th><th class="number">金額（円）</th><th>理由・摘要</th></tr>
+          <tr><th>区分</th><th>仕訳番号</th><th>起票日</th><th class="number">金額（円）</th><th class="number">訂正後（円）</th><th>理由・摘要</th></tr>
         </thead>
         <tbody>
           <tr th:each="item : ${detail.要確認()}">
@@ -59,6 +66,7 @@
             <td><a th:href="@{/journals/{id}(id=${item.番号()})}" th:text="${item.仕訳番号()}"></a></td>
             <td th:text="${item.起票日()}"></td>
             <td class="number" th:text="${item.金額()}"></td>
+            <td class="number" th:text="${item.訂正後の金額()}"></td>
             <td th:text="${item.説明()}"></td>
           </tr>
         </tbody>

@@ -193,7 +193,7 @@ class 仕訳一覧画面Test {
                 .perform(get("/journals?from=2027-13-01&min=abc&status=未定").with(user("keiri")))
                 .andExpect(status().isUnprocessableContent()).andReturn().getResponse().getContentAsString();
 
-        assertThat(画面).contains("次の検索条件を読めません：起票日（始まり）、状態、金額（下限）。", "該当する仕訳はありません")
+        assertThat(画面).contains("次の検索条件を読めません：起票日（始まり）、状態、金額（下限）。その欄を直して、もう一度検索してください。", "該当する仕訳はありません")
                 .doesNotContain("1,100");
     }
 

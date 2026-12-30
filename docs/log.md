@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-30
+* **Update**: [Bolt 36-2](/development/bolt_36-2_plan.md)。次の操作の案内、財務諸表の初期の月、締めの履歴、訂正後の金額（claude-code）
 * **Update**: [Bolt 36-1](/development/bolt_36-1_plan.md)。決算整理の区分を一覧などに出し、続けて入力するときに引き継ぐ（claude-code）
 * **Update**: [Bolt 35-4](/development/bolt_35-4_plan.md)・[35-5](/development/bolt_35-5_plan.md)。締めた後の期首残高の訂正と、締めの承認の通知（claude-code）
 * **Update**: [Bolt 35-1](/development/bolt_35-1_plan.md)〜[35-3](/development/bolt_35-3_plan.md)。IT6 の計画を開発者が承認し、翌年度の締めを断る、財務諸表の印刷を監査に残す（claude-code）
