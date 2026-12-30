@@ -59,6 +59,7 @@
 * [IT8 Bolt 計画](iteration_plan-8.md) - 製作期間の集計、不良の記録、CSV 出力
 * [IT8 ふりかえり](retrospective-8.md) - 製作期間の集計、不良の記録、CSV 出力
 * [IT8 完了報告書](iteration_report-8.md) - 製作期間の集計、不良の記録、CSV 出力
+* [IT9 Bolt 計画](iteration_plan-9.md) - 技能マップ、作業標準、OJT の記録
 * [IT5 完了報告書](iteration_report-5.md) - 資材の達成の状況、品質、残ること
 * [ふりかえり - IT5](retrospective-5.md) - KPT と次に変えること
 
