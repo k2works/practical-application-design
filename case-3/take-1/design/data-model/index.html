@@ -3805,6 +3805,76 @@
   
   
     <li class="md-nav__item">
+      <a href="../../development/retrospective-5/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    IT5 ふりかえり
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/iteration_report-5/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    IT5 完了報告書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../development/iteration_plan-5/" class="md-nav__link">
         
   
@@ -4582,6 +4652,41 @@
     
   
     会計アプリ IT3 のコードレビュー
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../review/accounting_it5_review_20261230/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    会計アプリ IT5 のコードレビュー
   
 
     
@@ -8758,6 +8863,7 @@
 <p><strong>決算仕訳フラグが主キーのときの月初残高</strong>：繰り越す残高は <code>決算仕訳フラグ = 0</code> の行の <code>月初残高</code> に載せ、<code>決算仕訳フラグ = 1</code> の行の <code>月初残高</code> は 0（その月の決算整理仕訳の増減だけを持つ）にする。決算整理前の残高は flag 0 の行、決算整理後の残高は両方の合算で得る。次の期間の月初残高（flag 0）は、前の期間の両方の月末残高の合算にする。</p>
 <p>この方式では、前月の締め前に翌月の記帳が進んでも、翌月の借方・貸方の累計は加算だけで正しく、月初・月末は問い合わせのたびに前月の最新の累計から導かれるので、繰越の更新漏れがありません。稼働後に 4〜5 月分を後から入力する運用（H19）でも、4・5 月の行に加算するだけで 6 月以降の導出に反映されます。</p>
 <h4 id="552">5.5.2 締め済のスナップショットと年度またぎ<a class="headerlink" href="#552" title="Permanent link">&para;</a></h4>
+<p><strong>IT5 の実装</strong>：翌年度への繰越は、まだ作っていません。翌年度の最初の月の月初残高は、期首残高がなければ 0 です。最初の決算（2028 年 3 月）の前に、年次決算と一緒に作ります（<a href="../../development/iteration_plan-5/">IT5 の計画</a>の決めること 2）。</p>
 <p>期間を「締め済」にする承認と<strong>同じトランザクション</strong>で、その期間の全キーについて次を確定します。</p>
 <ol>
 <li>会計期間の行をロックする。</li>
@@ -9826,7 +9932,7 @@
 </tr>
 <tr>
 <td style="text-align: left;">US-11 確定した仕訳を訂正する</td>
-<td style="text-align: left;">仕訳（赤伝・黒伝）、仕訳訂正データ（赤伝は訂正しない、黒伝は訂正できる。記帳先は記帳可の最も古い期間）、月次勘定科目残高</td>
+<td style="text-align: left;">仕訳（赤伝・黒伝）、仕訳訂正データ（赤伝は訂正しない、黒伝は訂正できる。記帳先は訂正の日付が属する記帳可の期間）、月次勘定科目残高</td>
 </tr>
 <tr>
 <td style="text-align: left;">US-12 仕訳を検索・照会する</td>

@@ -3805,6 +3805,76 @@
   
   
     <li class="md-nav__item">
+      <a href="../../development/retrospective-5/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    IT5 ふりかえり
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/iteration_report-5/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    IT5 完了報告書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../development/iteration_plan-5/" class="md-nav__link">
         
   
@@ -4582,6 +4652,41 @@
     
   
     会計アプリ IT3 のコードレビュー
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../review/accounting_it5_review_20261230/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    会計アプリ IT5 のコードレビュー
   
 
     
@@ -9065,7 +9170,7 @@
 <tr>
 <td style="text-align: left;">下書きの起票日が記帳可の期間である</td>
 <td style="text-align: left;">下書き仕訳</td>
-<td style="text-align: left;">下書きの登録・起票日の変更のときも、起票日の期間が記帳可であること（締め申請中・締め済の期間は不可。決算月の決算整理仕訳の例外は 8.4）。締めの申請との競合は、アプリケーション層が期間の行を共有ロックで読んで防ぐ（アーキテクチャ 8.3。H4）</td>
+<td style="text-align: left;">下書きの登録・起票日の変更のときも、起票日の期間が記帳可であること（締め申請中・締め済の期間は不可。決算月の決算整理仕訳の例外は 8.4）。締めの申請との競合は、アプリケーション層が期間の行を更新ロックで読んで防ぐ（アーキテクチャ 8.3。H4）</td>
 <td style="text-align: left;">US-10</td>
 </tr>
 <tr>
@@ -9121,7 +9226,7 @@
 <tr>
 <td style="text-align: left;">訂正の起票日が正しい</td>
 <td style="text-align: left;">赤伝・黒伝</td>
-<td style="text-align: left;"><strong>記帳可の最も古い期間</strong>の日付（締め申請中・締め済の期間は不可）。元の仕訳の期間が締め申請中でも訂正できる（記帳先は別の期間）。既定は「当日。当日が記帳可の期間の外なら、記帳先期間の初日」で、記帳可の範囲で利用者が変えられる。記帳可の期間が 1 つもなければ訂正を拒否する。年度をまたぐときは翌年度の最初の記帳可の期間で、仕訳番号は新年度で採番する。<strong>期間の行をロックした後に記帳先を決める</strong>（アーキテクチャ 8.2。H6）</td>
+<td style="text-align: left;">訂正の日付が属する記帳可の期間（既定は元の起票日。元の月が記帳可でなければ、次の記帳可の期間の初日）の日付。元の起票日より前は受け付けない。元の仕訳の期間が締め申請中でも訂正できる。記帳可の期間が 1 つもなければ訂正を拒否する。年度をまたぐときは翌年度で仕訳番号を採番する。<strong>期間の行をロックした後に記帳先を確かめる</strong>（H6）</td>
 <td style="text-align: left;">US-11、訂正条件</td>
 </tr>
 <tr>
@@ -9526,7 +9631,7 @@
 </tr>
 <tr>
 <td style="text-align: left;">会計期間リポジトリ</td>
-<td style="text-align: left;">期間を作る、<strong>起票日で探す（確定・訂正・締めのために行を更新ロックして取得する。下書きの登録は共有ロックで取得する。ロックの順序は期間の昇順 → 採番 → 残高。M4）</strong>、前の期間を探す、記帳できる最も古い期間を探す、状態を進める（楽観ロック）、締めの履歴を追記する</td>
+<td style="text-align: left;">期間を作る、<strong>起票日で探す（確定・訂正・締めのために行を更新ロックして取得する。下書きの登録も更新ロックで取得する（H2 が共有ロックを持たないため）。ロックの順序は期間の昇順 → 採番 → 残高。M4）</strong>、前の期間を探す、記帳できる最も古い期間を探す、状態を進める（楽観ロック）、締めの履歴を追記する</td>
 </tr>
 <tr>
 <td style="text-align: left;">月次勘定科目残高リポジトリ</td>
@@ -10129,7 +10234,7 @@
 <tr>
 <td style="text-align: left;">19</td>
 <td style="text-align: left;">締めと下書きの競合（H4）</td>
-<td style="text-align: left;">下書きの登録・起票日の変更で期間の状態を検査し、期間の行を共有ロックで読む。承認のときに未確定の件数を数え直す</td>
+<td style="text-align: left;">下書きの登録・起票日の変更で期間の状態を検査し、期間の行を更新ロックで読む。承認のときに未確定の件数を数え直す</td>
 </tr>
 </tbody>
 </table>
