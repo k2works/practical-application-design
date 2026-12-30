@@ -3868,6 +3868,111 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/bolt_29-2_plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bolt 29-2 ステップ計画
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/bolt_29-3_plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bolt 29-3 ステップ計画
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/bolt_30-1_plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bolt 30-1 ステップ計画
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -7681,10 +7786,10 @@
 <p>締め申請中の期間には、新しい仕訳を確定できません（記帳可能期間条件で「記帳可」の期間に限るため）。差し戻されたら、記帳可に戻ります。</p>
 <p><strong>締めと下書きの競合の防止（H4）</strong>：締めの申請・承認の途中で、同じ期間に下書きが作られて「下書きを抱えたまま締め済」になることを、次の手順で防ぐ。</p>
 <ol>
-<li><strong>下書きの登録・起票日の変更</strong>：期間が「記帳可」であることを検査し、期間の行を<strong>共有ロック</strong>で読む。締め申請中・締め済の期間を起票日とする下書きは作れない（画面も同じ。期間の状態は応答で返す）。</li>
+<li><strong>下書きの登録・起票日の変更</strong>：期間が「記帳可」であることを検査し、期間の行を<strong>ロックして</strong>読む（H2 が共有ロックを持たないため、実装はどちらの DB も <code>FOR UPDATE</code>）。締め申請中・締め済の期間を起票日とする下書きは作れない（画面も同じ。期間の状態は応答で返す）。</li>
 <li><strong>締めの申請</strong>：期間の行を更新ロックで読み、未確定の仕訳の件数を数える。0 件でなければ拒否する。</li>
 <li><strong>承認</strong>：もう一度、期間の行を更新ロックで読み、未確定の仕訳の件数を<strong>数え直す</strong>。申請から承認までの間に下書きが入っていれば、承認を拒否する（422。差し戻して下書きを整理する）。</li>
-<li>共有ロックと更新ロックは競合するため、1 と 2・3 は同時に進まず、先に取ったほうが先に終わる。同時実行は <a href="../test_strategy/">テスト戦略</a> の C-7（申請と下書き登録の同時実行）で確かめる。</li>
+<li>下書きの保存と締めは同じ行のロックを取り合うため、1 と 2・3 は同時に進まず、先に取ったほうが先に終わる。同時実行は <a href="../test_strategy/">テスト戦略</a> の C-7（申請と下書き登録の同時実行）で確かめる。</li>
 </ol>
 <p>決算月の「締め済」の後に記帳できる決算整理の仕訳も、同じ期間の行のロックの下で記帳する（8.2）。</p>
 <h3 id="84-uc-10">8.4 売上・給与の仕訳データを取り込む（UC-10）<a class="headerlink" href="#84-uc-10" title="Permanent link">&para;</a></h3>
@@ -7778,7 +7883,7 @@
 </tr>
 <tr>
 <td style="text-align: left;">排他</td>
-<td style="text-align: left;">確定・訂正・締めは、会計期間の行を更新ロックで読んでから状態を確かめる（8.1、8.3）。下書きの登録は期間の行を共有ロックで読む（8.3）。ロックの方式は H2（開発・受入・E2E）と PostgreSQL の両方で動く <code>FOR UPDATE</code>（共有ロックは同等の方式）に揃える。取る順序は「期間の昇順 → 仕訳番号の採番 → 月次残高の行」。一括確定は 1 件ずつのトランザクション（8.1。M4）</td>
+<td style="text-align: left;">確定・訂正・締めは、会計期間の行を更新ロックで読んでから状態を確かめる（8.1、8.3）。下書きの登録も同じく <code>FOR UPDATE</code> で読む（8.3）。H2（開発・受入・E2E）と PostgreSQL の両方で同じ方式にする。取る順序は「仕訳の行（下書きの確定・修正・訂正のとき） → 会計期間の行（複数なら昇順） → 仕訳番号の採番 → 月次残高の行」。締めは仕訳の行をロックしないので、この順で待ち合いにならない。一括確定は 1 件ずつのトランザクション（8.1。M4）</td>
 </tr>
 <tr>
 <td style="text-align: left;">採番</td>
