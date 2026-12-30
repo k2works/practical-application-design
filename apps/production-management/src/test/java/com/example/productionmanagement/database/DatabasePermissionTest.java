@@ -49,6 +49,8 @@ class DatabasePermissionTest {
             Map.entry("技能マスタ", "[append-only]"),
             Map.entry("技能マップデータ", "[no-delete]"),
             Map.entry("作業標準データ", "[append-only]"),
+            Map.entry("OJT計画データ", "[no-delete]"),
+            Map.entry("OJT実績データ", "[no-delete]"),
             Map.entry("販売予測データ", "[append-only]"),
             Map.entry("販売予測明細データ", "[append-only]"),
             Map.entry("需要計画データ", "[no-delete]"),

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.productionmanagement.skill.datasource.OJTMapper">
+
+  <select id="計画" resultType="com.example.productionmanagement.skill.datasource.計画の行">
+    SELECT "OJT番号", "担当者コード", "指導者コード", "技能ID", "目標レベル", "開始日", "終了日"
+    FROM "OJT計画データ" WHERE NOT "取消" ORDER BY "開始日", "OJT番号"
+  </select>
+
+  <insert id="計画を足す">
+    INSERT INTO "OJT計画データ" ("担当者コード", "指導者コード", "技能ID", "目標レベル", "開始日", "終了日",
+                              "確定要求ID", "作成者", "更新者")
+    VALUES (#{行.担当}, #{行.指導者}, #{行.技能}, #{行.レベル}, #{行.開始}, #{行.終了},
+            CAST(#{要求} AS UUID), #{操作者}, #{操作者})
+    ON CONFLICT ("確定要求ID") DO NOTHING
+  </insert>
+
+  <update id="計画を取り消す">
+    UPDATE "OJT計画データ"
+    SET "取消" = TRUE, "更新日時" = CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo', "更新者" = #{操作者}
+    WHERE "OJT番号" = #{番号} AND NOT "取消"
+  </update>
+
+  <select id="実績" resultType="com.example.productionmanagement.skill.datasource.実績の行">
+    SELECT "ID", "実施日", "内容", COALESCE("案件番号" || '/' || "工程", '')
+    FROM "OJT実績データ" WHERE "OJT番号" = #{番号} AND NOT "取消" ORDER BY "実施日", "ID"
+  </select>
+
+  <select id="受け持ち工程" resultType="string">
+    SELECT "案件番号" || '/' || "工程" FROM "案件工程データ" WHERE "担当者コード" = #{担当}
+    ORDER BY "案件番号", "工程"
+  </select>
+
+  <insert id="実績を足す">
+    INSERT INTO "OJT実績データ" ("OJT番号", "実施日", "内容", "案件番号", "工程", "確定要求ID", "作成者", "更新者")
+    VALUES (#{実績.計画.値}, #{実績.実施.実施日}, #{実績.実施.内容},
+            NULLIF(split_part(#{実績.工程.値}, '/', 1), ''), NULLIF(split_part(#{実績.工程.値}, '/', 2), ''),
+            CAST(#{要求} AS UUID), #{操作者}, #{操作者})
+    ON CONFLICT ("確定要求ID") DO NOTHING
+  </insert>
+
+  <update id="実績を取り消す">
+    UPDATE "OJT実績データ"
+    SET "取消" = TRUE, "更新日時" = CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo', "更新者" = #{操作者}
+    WHERE "ID" = #{番号} AND "OJT番号" = #{計画} AND NOT "取消"
+  </update>
+</mapper>
