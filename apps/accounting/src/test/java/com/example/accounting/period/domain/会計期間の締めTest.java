@@ -74,6 +74,43 @@ class 会計期間の締めTest {
     }
 
     @Test
+    void 締め申請中の期間は_承認で締め済に_差し戻しで記帳可になる() {
+        会計期間 申請中 = 期間(1, 会計期間状態.締め申請中);
+
+        assertThat(申請中.締めを承認する(そろった条件).状態()).isEqualTo(会計期間状態.締め済);
+        assertThat(申請中.締めを差し戻す().状態()).isEqualTo(会計期間状態.記帳可);
+    }
+
+    @Test
+    void 条件を満たさなければ_承認できない() {
+        会計期間 申請中 = 期間(1, 会計期間状態.締め申請中);
+        締めの条件 条件 = new 締めの条件(1, Optional.empty());
+
+        Supplier<会計期間> 承認 = () -> 申請中.締めを承認する(条件);
+
+        assertThatThrownBy(承認::get)
+                .isInstanceOf(業務ルール違反.class).hasMessage("未確定の仕訳が 1 件あります。");
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = 会計期間状態.class, names = "締め申請中", mode = EnumSource.Mode.EXCLUDE)
+    void 締め申請中でない期間は_承認も差し戻しもできない(会計期間状態 状態) {
+        会計期間 対象 = 期間(1, 状態);
+        Supplier<会計期間> 承認 = () -> 対象.締めを承認する(そろった条件);
+
+        assertThatThrownBy(承認::get).isInstanceOf(業務ルール違反.class);
+        assertThatThrownBy(対象::締めを差し戻す).isInstanceOf(業務ルール違反.class);
+    }
+
+    @Test
+    void 差し戻しの理由は_前後の空白を除いて200字まで() {
+        assertThat(new 差し戻しの理由(" " + "あ".repeat(200) + " ").値()).hasSize(200);
+        String 長い理由 = "あ".repeat(201);
+        assertThatThrownBy(() -> new 差し戻しの理由(長い理由)).isInstanceOf(業務ルール違反.class);
+        assertThatThrownBy(() -> new 差し戻しの理由("  ")).isInstanceOf(業務ルール違反.class);
+    }
+
+    @Test
     void 前の期間は_開始日が直前の期間() {
         会計期間の一覧 一覧 = new 会計期間の一覧(List.of(
                 期間(1, 会計期間状態.締め済), 期間(2, 会計期間状態.締め申請中), 期間(3, 会計期間状態.記帳可)));
