@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-30
+* **Update**: [Bolt 31-4](/development/bolt_31-4_plan.md)。与件の令和 4 年度の財務諸表を受け入れシナリオで再現した（claude-code）
 * **Update**: [Bolt 31-3](/development/bolt_31-3_plan.md)。損益計算書と、月次・累計の切り替え（US-20）（claude-code）
 * **Update**: [Bolt 31-2](/development/bolt_31-2_plan.md)。貸借対照表の画面（US-19）（claude-code）
 * **Update**: [Bolt 31-1](/development/bolt_31-1_plan.md)。流動と固定の見出しを移行で足した。[データモデル](/design/data-model.md) 4.1.2 に追記した（claude-code）

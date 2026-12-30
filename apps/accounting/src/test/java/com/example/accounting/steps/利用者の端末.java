@@ -47,6 +47,10 @@ final class 利用者の端末 implements AutoCloseable {
         return page.url().replace(baseUrl, "");
     }
 
+    String 本文() {
+        return page.getByRole(AriaRole.MAIN).innerText();
+    }
+
     String 見出し() {
         return page.getByRole(AriaRole.HEADING).first().innerText().strip();
     }
