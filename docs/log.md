@@ -1,5 +1,9 @@
 # Docs Update Log
 
+## 2026-12-30
+
+- **Creation**: [IT6 Bolt 計画](/development/iteration_plan-6.md) を作成し、[ユーザーストーリー](/requirements/user_story.md) の US-40〜42 の受入条件を詳細化した（claude-code/2.1.352）
+
 ## 2026-12-29
 
 - **Creation**: IT5 を締め、[完了報告書](/development/iteration_report-5.md)、[ふりかえり](/development/retrospective-5.md)、[コードレビュー](/review/development_review_20261229.md) を作成した（claude-code/2.1.352）

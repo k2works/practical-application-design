@@ -25,6 +25,7 @@
 | IT3 | [Bolt 計画](iteration_plan-3.md) | [ふりかえり](retrospective-3.md) | [完了報告書](iteration_report-3.md) | 完了 |
 | IT4 | [Bolt 計画](iteration_plan-4.md)、[Bolt 30](bolt_30_plan.md) | [ふりかえり](retrospective-4.md) | [完了報告書](iteration_report-4.md) | AWS を使わない範囲は完了 |
 | IT5 | [Bolt 計画](iteration_plan-5.md) | [ふりかえり](retrospective-5.md) | [完了報告書](iteration_report-5.md) | 完了（人の確認はまだ） |
+| IT6 | [Bolt 計画](iteration_plan-6.md) | — | — | 進行中 |
 * [IT3 Bolt 計画 - 出荷から進捗まで](iteration_plan-3.md) - IT3 の Bolt の順とデモ項目を定める
 * [Bolt 15 ステップ計画](bolt_15_plan.md) - 製品在庫の絞り込みと在庫一覧表
 * [Bolt 16 ステップ計画](bolt_16_plan.md) - 出荷のまとめ、取消、納品書
@@ -47,6 +48,7 @@
 * [IT4 完了報告書](iteration_report-4.md) - 導入の準備の達成の状況、品質、残ること
 * [ふりかえり - IT4](retrospective-4.md) - KPT と次に変えること
 * [IT5 Bolt 計画](iteration_plan-5.md) - 資材
+* [IT6 Bolt 計画](iteration_plan-6.md) - 需要計画
 * [IT5 完了報告書](iteration_report-5.md) - 資材の達成の状況、品質、残ること
 * [ふりかえり - IT5](retrospective-5.md) - KPT と次に変えること
 
