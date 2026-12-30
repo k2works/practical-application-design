@@ -15,6 +15,7 @@ import com.example.accounting.journal.domain.明細の誤り;
 import com.example.accounting.journal.domain.起票日の誤り;
 import com.example.accounting.master.domain.貸借区分;
 import com.example.accounting.shared.操作者;
+import com.example.accounting.testsupport.締めの割り込み;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
@@ -176,6 +177,18 @@ interface 下書きの保存の契約 {
         }
         assertThat(件数("仕訳")).isEqualTo(1);
         assertThat(件数("仕訳貸借明細")).isEqualTo(2);
+    }
+
+    @Test
+    default void 締めの申請中に届いた保存は_申請の後に回して断る() {
+        var 保存器 = 保存();
+        var 要求 = 新しい要求();
+        var 内容 = 不一致の仕訳();
+
+        締めの割り込み.申請の後に回って断られる(jdbcTemplate(), 1,
+                () -> 保存器.保存する(要求, 内容, 経理), 起票日の誤り.class);
+
+        assertThat(件数("仕訳")).isZero();
     }
 
     private Integer 件数(String 表) {

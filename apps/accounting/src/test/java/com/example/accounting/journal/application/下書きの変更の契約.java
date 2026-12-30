@@ -15,6 +15,7 @@ import com.example.accounting.journal.domain.起票日の誤り;
 import com.example.accounting.shared.操作者;
 import com.example.accounting.shared.更新の競合;
 import com.example.accounting.testsupport.監査の読み取り;
+import com.example.accounting.testsupport.締めの割り込み;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -82,6 +83,18 @@ interface 下書きの変更の契約 {
 
         assertThatThrownBy(() -> 直す先.直す(番号, 1, 期間のない内容, 経理))
                 .isInstanceOf(起票日の誤り.class);
+
+        assertThat(変更().読む(番号).版()).isEqualTo(1);
+    }
+
+    @Test
+    default void 締めの申請中の月へ起票日を移すと_申請の後に回して断る() {
+        仕訳ID 番号 = 下書き(税込の売上("2027-04-10", 1_000));
+        下書きの変更 直す先 = 変更();
+        仕訳の内容 五月の内容 = 税込の売上("2027-05-20", 1_000);
+
+        締めの割り込み.申請の後に回って断られる(jdbcTemplate(), 2,
+                () -> 直す先.直す(番号, 1, 五月の内容, 経理), 起票日の誤り.class);
 
         assertThat(変更().読む(番号).版()).isEqualTo(1);
     }

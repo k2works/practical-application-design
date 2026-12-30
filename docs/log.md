@@ -1,5 +1,8 @@
 # Docs Update Log
 
+## 2026-12-30
+* **Update**: [Bolt 29-2](/development/bolt_29-2_plan.md)。下書きの保存中に会計期間の行をロックする。設計のロックの方式と順序を改めた（claude-code）
+
 ## 2026-12-29
 * **Update**: IT5 の Bolt 計画を開発者が承認した。[Bolt 29-1](/development/bolt_29-1_plan.md) で失敗するテストを足した（claude-code）
 * **Creation**: [IT5 の Bolt 計画案](/development/iteration_plan-5.md)を追加した。GitHub Project の同期は行っていない（claude-code）
