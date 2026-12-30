@@ -1,61 +1,55 @@
 package com.example.salesmanagement.ecorder.application;
 
-import com.example.salesmanagement.ecorder.domain.EC注文;
+import com.example.salesmanagement.ecorder.domain.EC出荷リポジトリ;
 import com.example.salesmanagement.ecorder.domain.EC注文リポジトリ;
 import com.example.salesmanagement.ecorder.domain.EC注文番号;
 import com.example.salesmanagement.ecorder.domain.出荷後キャンセルリポジトリ;
-import com.example.salesmanagement.ecorder.domain.取り消された出荷指示;
-import com.example.salesmanagement.ecorder.domain.配送依頼出力リポジトリ;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 出荷後に EC 側のキャンセルが来た注文の一覧（G6）。自動では戻さず、人が対応する。
+ * どの荷物か分かるよう、配送番号と届け先の氏名を添える（電話・住所は出さない）。
  * あわせて、出荷指示のあとに取り消された注文（G12。梱包を止める知らせ）も返す。どちらも「キャンセルの知らせ」を画面に出す照会。
  */
 @Service
 public class 人が対応する注文の照会 {
 
+    /** 画面に出す、取り消された出荷指示の件数。古いものは出ないが、状態の履歴には残る。 */
+    public static final int 取り消された出荷指示の件数 = 取り消された出荷指示の照会.件数;
+
     private final 出荷後キャンセルリポジトリ キャンセル一覧;
     private final EC注文リポジトリ 注文一覧;
-    private final 配送依頼出力リポジトリ 出力一覧;
-    private final 梱包の照会 梱包;
+    private final EC出荷リポジトリ 出荷一覧;
+    private final 取り消された出荷指示の照会 取り消された指示;
 
-    public 人が対応する注文の照会(出荷後キャンセルリポジトリ キャンセル一覧, EC注文リポジトリ 注文一覧, 配送依頼出力リポジトリ 出力一覧,
-            梱包の照会 梱包) {
+    public 人が対応する注文の照会(出荷後キャンセルリポジトリ キャンセル一覧, EC注文リポジトリ 注文一覧, EC出荷リポジトリ 出荷一覧,
+            取り消された出荷指示の照会 取り消された指示) {
         this.キャンセル一覧 = キャンセル一覧;
         this.注文一覧 = 注文一覧;
-        this.出力一覧 = 出力一覧;
-        this.梱包 = 梱包;
+        this.出荷一覧 = 出荷一覧;
+        this.取り消された指示 = 取り消された指示;
     }
 
-    /** 画面に出す、取り消された出荷指示の件数。古いものは出ないが、状態の履歴には残る。 */
-    public static final int 取り消された出荷指示の件数 = 20;
-
-    /**
-     * 出荷指示のあとに取り消された注文を、新しい順に、件数まで。状態の履歴から導く（表は足さない）。
-     * 配送依頼に出力済みか（配送業者へ依頼が出ているか）と、梱包していた品目を添える。個人情報は出さない。
-     */
-    @Transactional(readOnly = true)
+    /** 出荷指示のあとに取り消された注文（配送依頼の出力済みか、品目つき）。 */
     public List<取り消された出荷指示の表示> 取り消された出荷指示() {
-        List<取り消された出荷指示> 取消 = 注文一覧.取り消された出荷指示(取り消された出荷指示の件数).並び();
-        Set<EC注文番号> 出力済み = Set.copyOf(出力一覧.出力済み(取消.stream().map(取り消された出荷指示::注文).toList()).並び());
-        List<EC注文> 注文 = 取消.stream().flatMap(一件 -> 注文一覧.探す(一件.注文()).stream()).toList();
-        Map<EC注文番号, String> 品目 = 梱包.品目(注文);
-        return 取消.stream()
-                .map(一件 -> new 取り消された出荷指示の表示(一件.注文(), 一件.取り消した日時(), 出力済み.contains(一件.注文()),
-                        品目.getOrDefault(一件.注文(), "")))
-                .toList();
+        return 取り消された指示.取り消された出荷指示();
     }
 
     @Transactional(readOnly = true)
     public 人が対応する注文の一覧 一覧() {
         return new 人が対応する注文の一覧(キャンセル一覧.すべて().並び().stream()
                 .flatMap(記録 -> 注文一覧.探す(記録.注文()).stream()
-                        .map(注文 -> new 人が対応する注文(記録.注文(), 注文.内容().注文日時(), 記録.受信日時())))
+                        .map(注文 -> new 人が対応する注文(記録.注文(), 注文.内容().注文日時(), 記録.受信日時(), 注文.内容().顧客().氏名(),
+                                出荷一覧.探す(記録.注文()).map(出荷 -> 出荷.配送番号().値()).orElse(""))))
                 .toList());
+    }
+
+    /** 対応済みにする前の確認に出す、人が対応する注文 1 件。人が対応する注文でなければ、空。 */
+    @Transactional(readOnly = true)
+    public Optional<人が対応する注文> 確認の対象(EC注文番号 番号) {
+        return 一覧().並び().stream().filter(一件 -> 一件.番号().equals(番号)).findFirst();
     }
 }

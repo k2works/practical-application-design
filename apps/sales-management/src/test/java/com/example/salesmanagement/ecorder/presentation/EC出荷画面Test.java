@@ -76,6 +76,9 @@ class EC出荷画面Test {
     @Autowired
     private com.example.salesmanagement.ecorder.application.配送依頼の出力 配送依頼;
 
+    /** 直近に「人が対応する注文」を作ったときの配送番号。 */
+    private String 直近の配送番号;
+
     @MockitoBean
     private 在庫の引当の窓口 窓口;
 
@@ -107,8 +110,8 @@ class EC出荷画面Test {
         EC注文番号 番号 = 結んだ注文();
         引当.引き当てる(番号);
         引当.出荷を指示する(番号);
-        String 配送 = "TRK-" + UUID.randomUUID().toString().substring(0, 8);
-        出荷.出荷する(番号, new com.example.salesmanagement.ecorder.domain.配送番号(配送));
+        直近の配送番号 = "TRK-" + UUID.randomUUID().toString().substring(0, 8);
+        出荷.出荷する(番号, new com.example.salesmanagement.ecorder.domain.配送番号(直近の配送番号));
         キャンセル.取り消す(番号);
         return 番号;
     }
@@ -192,13 +195,37 @@ class EC出荷画面Test {
         String 前 = mockMvc.perform(get("/ec-shipments")).andReturn().getResponse().getContentAsString();
         assertThat(前).contains("action=\"/ec-shipments/" + 番号.値() + "/handled\"");
 
-        mockMvc.perform(post("/ec-shipments/" + 番号.値() + "/handled").with(csrf()))
+        mockMvc.perform(post("/ec-shipments/" + 番号.値() + "/handled").param("confirmed", "true").with(csrf()))
                 .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/ec-shipments"))
                 .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash()
                         .attributeExists("message"));
 
         String 後 = mockMvc.perform(get("/ec-shipments")).andReturn().getResponse().getContentAsString();
         assertThat(後).doesNotContain("/ec-shipments/" + 番号.値() + "/handled");
+    }
+
+    @Test
+    void 人が対応する注文の行に_配送番号と届け先の氏名が出て_電話と住所は出ない() throws Exception {
+        EC注文番号 番号 = 人が対応する注文();
+
+        String 本文 = mockMvc.perform(get("/ec-shipments")).andReturn().getResponse().getContentAsString();
+        String 表 = 本文.substring(本文.indexOf("id=\"manual\""));
+        String 行 = 表.substring(表.lastIndexOf("<tr", 表.indexOf(番号.値())), 表.indexOf("</tr>", 表.indexOf(番号.値())));
+
+        assertThat(行).contains(直近の配送番号).contains("出荷 太郎").doesNotContain("東京都千代田区");
+    }
+
+    @Test
+    void 確認なしで対応済みにしようとすると_確認の画面が出て_記録はされない() throws Exception {
+        EC注文番号 番号 = 人が対応する注文();
+
+        String 画面 = mockMvc.perform(post("/ec-shipments/" + 番号.値() + "/handled").with(csrf()))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+
+        assertThat(画面).contains(番号.値()).contains(直近の配送番号).contains("出荷 太郎").contains("name=\"confirmed\"")
+                .doesNotContain("東京都千代田区");
+        String 一覧 = mockMvc.perform(get("/ec-shipments")).andReturn().getResponse().getContentAsString();
+        assertThat(一覧).contains("/ec-shipments/" + 番号.値() + "/handled");
     }
 
     @Test

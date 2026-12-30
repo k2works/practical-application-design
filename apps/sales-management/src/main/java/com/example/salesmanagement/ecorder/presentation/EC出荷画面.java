@@ -81,8 +81,17 @@ public class EC出荷画面 {
         return 戻り先;
     }
 
+    /**
+     * 対応済みにする。記録は追記のみで取り消せないので、押し間違いを防ぐため、まず確認の画面を返す（G15）。
+     * 確認の画面から {@code confirmed=true} を付けて同じ経路へ送られたときだけ記録する（認可の経路は増やさない）。
+     */
     @PostMapping("/{number}/handled")
-    public String 対応済みにする(@PathVariable("number") String 番号, RedirectAttributes 次の表示) {
+    public String 対応済みにする(@PathVariable("number") String 番号,
+            @RequestParam(name = "confirmed", defaultValue = "false") boolean 確認済み, Model model,
+            RedirectAttributes 次の表示) {
+        if (!確認済み) {
+            return 確認の画面(番号, model, 次の表示);
+        }
         try {
             対応.対応済みにする(new EC注文番号(番号));
             次の表示.addFlashAttribute("message", "対応済みにしました（" + 番号 + "）");
@@ -90,5 +99,15 @@ public class EC出荷画面 {
             次の表示.addFlashAttribute(誤り, 違反.getMessage());
         }
         return 戻り先;
+    }
+
+    private String 確認の画面(String 番号, Model model, RedirectAttributes 次の表示) {
+        var 対象 = 人が対応.確認の対象(new EC注文番号(番号));
+        if (対象.isEmpty()) {
+            次の表示.addFlashAttribute(誤り, "人が対応する注文ではありません（" + 番号 + "）");
+            return 戻り先;
+        }
+        model.addAttribute("target", 対象.get());
+        return "ecorder/ec-handled-confirm";
     }
 }

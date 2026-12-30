@@ -551,9 +551,14 @@ class マニュアルのキャプチャ {
         配送の見本を仕込む();
         撮る("senmu", page -> {
             撮影(page, "/ec-shipments", "21-ec-shipments.png");
+            // 「対応済みにする（確認へ）」を押して、確認の画面まで写す（記録はしない）
+            page.locator("#manual tr", new Page.LocatorOptions().setHasText("EC-MANUAL-5"))
+                    .getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("対応済みにする（確認へ）")).click();
+            page.locator("#handled-target").waitFor();
+            撮る(page, "21-ec-handled-confirm.png");
             配送の画面を撮る(page);
         });
-        撮れている("21-ec-shipments.png", "22-ec-deliveries.png");
+        撮れている("21-ec-shipments.png", "21-ec-handled-confirm.png", "22-ec-deliveries.png");
     }
 
     /** 出荷後に EC 側のキャンセルが来た注文を 1 件（人が対応する注文の欄に写る）。氏名・連絡先はダミー。 */
@@ -566,6 +571,10 @@ class マニュアルのキャプチャ {
                 EC注文一覧.取り込む(new com.example.salesmanagement.ecorder.domain.EC注文(番号,
                         EC注文の見本("SKU-見本-統合", "見本 次郎", "09000009999"),
                         com.example.salesmanagement.ecorder.domain.EC注文の状態.出荷済));
+                EC出荷一覧.記録する(new com.example.salesmanagement.ecorder.domain.EC出荷(番号,
+                        com.example.salesmanagement.ecorder.domain.配送方法.常温便,
+                        new com.example.salesmanagement.ecorder.domain.配送番号("TRK-見本-0005"),
+                        LocalDateTime.parse("2030-04-01T15:00:00")));
                 出荷後キャンセル一覧.記録する(new com.example.salesmanagement.ecorder.domain.出荷後キャンセル(番号,
                         LocalDateTime.parse("2030-04-02T09:30:00")));
             }

@@ -162,7 +162,9 @@ class EC出荷E2eTest {
             assertThat(page.locator("#manual")).containsText(番号.値());
 
             page.locator("#manual tr", new Page.LocatorOptions().setHasText(番号.値()))
-                    .getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("対応済みにする")).click();
+                    .getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("対応済みにする（確認へ）")).click();
+            assertThat(page.locator("#handled-target")).containsText(番号.値());
+            page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("対応済みにする")).click();
 
             assertThat(page.getByRole(AriaRole.STATUS)).containsText("対応済みにしました");
             assertThat(page.locator("#manual tr", new Page.LocatorOptions().setHasText(番号.値()))).hasCount(0);

@@ -92,15 +92,17 @@
     <p>出荷した注文に、EC 側からキャンセルが来ました。自動では取り消しません。配送業者への連絡や返品・返金など、人が対応してください。</p>
     <p th:if="${manual.空か()}">人が対応する注文はありません</p>
     <table id="manual" th:unless="${manual.空か()}">
-      <thead><tr><th>EC 注文番号</th><th>注文日時</th><th>キャンセルを受けた日時</th><th>操作</th></tr></thead>
+      <thead><tr><th>EC 注文番号</th><th>注文日時</th><th>届け先の氏名</th><th>配送番号</th><th>キャンセルを受けた日時</th><th>操作</th></tr></thead>
       <tbody>
         <tr th:each="o : ${manual.並び()}">
           <td th:text="${o.番号().値()}"></td>
           <td th:text="${#temporals.format(o.注文日時(), 'yyyy-MM-dd HH:mm')}"></td>
+          <td th:text="${o.届け先氏名()}"></td>
+          <td th:text="${o.配送番号()}"></td>
           <td th:text="${#temporals.format(o.受信日時(), 'yyyy-MM-dd HH:mm')}"></td>
           <td>
             <form th:action="@{/ec-shipments/{n}/handled(n=${o.番号().値()})}" method="post">
-              <button type="submit">対応済みにする</button>
+              <button type="submit">対応済みにする（確認へ）</button>
             </form>
           </td>
         </tr>
