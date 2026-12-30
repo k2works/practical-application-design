@@ -108,6 +108,30 @@
         </tbody>
       </table>
     </div>
+    <h2 id="die-period">金型製作期間</h2>
+    <p>受領日から品質確認日までの日数です。期間の終わりまでの 12 か月に、試作を承認した案件を数えます。</p>
+    <p th:if="${dies.値.isEmpty()}">この 12 か月に、試作を承認した案件はありません。</p>
+    <th:block th:unless="${dies.値.isEmpty()}">
+      <p th:text="|${dies.値.size()} 件、平均 ${dies.平均().get()} 日、最長 ${dies.最長().get()} 日|"></p>
+      <table aria-label="製作期間の分布">
+        <thead><tr><th scope="col">日数</th><th scope="col">件数</th></tr></thead>
+        <tbody>
+          <tr th:each="band : ${dies.分布()}"><td th:text="${band.名前}"></td><td th:text="${band.件数}"></td></tr>
+        </tbody>
+      </table>
+      <table aria-label="案件ごとの製作期間">
+        <thead>
+          <tr><th scope="col">案件番号</th><th scope="col">製品</th><th scope="col">受領日</th>
+              <th scope="col">品質確認日</th><th scope="col">日数</th></tr>
+        </thead>
+        <tbody>
+          <tr th:each="one : ${dies.値}">
+            <td th:text="${one.案件番号}"></td><td th:text="${one.製品名}"></td><td th:text="${one.受領日}"></td>
+            <td th:text="${one.品質確認日}"></td><td th:text="|${one.日数()} 日|"></td>
+          </tr>
+        </tbody>
+      </table>
+    </th:block>
   </main>
 </body>
 </html>

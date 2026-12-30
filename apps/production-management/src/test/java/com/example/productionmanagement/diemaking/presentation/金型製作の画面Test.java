@@ -106,6 +106,17 @@ class 金型製作の画面Test {
         送る(場所, 版, "date", "2020-01-20", "worker", "WK-" + 目印).andExpect(status().is3xxRedirection());
     }
 
+    @Tag("US-50-AC1")
+    @Test
+    void 試作を承認した案件の製作期間が_指標の画面に出る() throws Exception {
+        仕様を確定して遅れを確かめる();
+        設計から仕上まで終える();
+        送る("/trial", 8, "approved", "true", "date", "2020-01-26", "content", "寸法を確認")
+                .andExpect(status().is3xxRedirection());
+
+        assertThat(画面("/indicators?unit=month&date=2020-01-31")).contains("金型製作期間", "新製品 " + 目印, "20 日");
+    }
+
     @Tag("US-46-AC2")
     @Test
     void 希望納期が受領日より前なら_受け付けない() throws Exception {
