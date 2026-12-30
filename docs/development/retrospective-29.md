@@ -3,8 +3,8 @@ type: Report
 title: "IT29 ふりかえり"
 description: "IT29（EC 出荷の運用の穴：G9・G11・G12・G13・G14、レビュー「中」の返済、Bolt 113-1〜118-1）の Keep・Problem・Try と、次への引き継ぎ。"
 tags: [retrospective, it29]
-status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-29T07:43:37Z }
+status: stable
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-30T03:50:43Z }
 sources:
   - id: iteration-plan-29
     resource: /development/iteration_plan-29.md
@@ -12,6 +12,9 @@ sources:
   - id: it29-review
     resource: /review/sales-management_it29_review_20261229.md
     title: "IT29 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-30T03:50:32Z }
+  - { by: human:k2works, at: 2026-12-30T03:51:21Z }
 ---
 
 # IT29 ふりかえり
@@ -49,4 +52,4 @@ sources:
 
 - IT30 の候補：レビューの高 2 件（取り消された出荷指示の行に、配送依頼の出力済みと品目。「対応済みにする」の確認）、確認画面に届け先の氏名と品目、再出力の注文ごとの選択、訂正の検索、G10（H22 の回答で、推奨は案 B）、鍵の試験の強化（最終の状態、鍵を取る順序）、履歴の件数の試験、`配送依頼の出力Test`、GET で出力の記録を足す動きの見直し（POST）、読み取り専用のロール、受信の `consent` の厳密化（G8）、EC への出荷通知（H19）。
 - 現場の確認：H22（混在が実際にあるか）、H24（出荷指示済のキャンセルの知らせ方）、H25（配送依頼 CSV の出力の回数と再出力の場面）、H26（配送番号を入れる人と控えの突き合わせ）、H19〜H21。
-- 承認待ち（IT29 の最後にまとめて求める）：新しい表 3 つ（EC出荷後キャンセル対応データ、EC配送依頼出力データ、EC配送番号訂正データ）、認可の追加 3 本（`/ec-shipments/*/handled`、`/ec-deliveries/*/confirm`、`/ec-deliveries/*/correct`。いずれも既存の操作「EC出荷」）、`verify`、push、GitHub 同期、Heroku への配備、運用タスク（G14）の本番での実行（本番の接続経路は、まだ無い）。
+- 承認ゲートの項目は、2026-12-30 に承認された（表 3 つ、認可 3 本、verify、push、GitHub 同期、Heroku 配備）。残るのは、運用タスク（G14）の本番での実行（本番の接続経路が無い）。

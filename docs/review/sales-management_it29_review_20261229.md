@@ -3,12 +3,14 @@ type: Report
 title: "IT29 コードレビュー - EC 出荷の運用の穴をふさぐ"
 description: "IT29（Bolt 113-1〜118-1）の 5 視点のレビューの統合結果と、指摘への対応の方針（直したもの・許容・次イテレーションへの持ち越し）。"
 tags: [review, it29, ecorder]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-29T07:43:37Z }
 sources:
   - id: iteration-plan-29
     resource: /development/iteration_plan-29.md
     title: "IT29 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-30T03:50:32Z }
 ---
 
 # IT29 コードレビュー（2026-12-29）
