@@ -2,6 +2,8 @@ package com.example.accounting.closing.application;
 
 import com.example.accounting.journal.application.下書きの保存;
 import com.example.accounting.journal.application.仕訳の確定;
+import com.example.accounting.journal.application.仕訳の訂正;
+import com.example.accounting.journal.application.期首残高の登録;
 
 import com.example.accounting.database.AccountingDatabase;
 import com.example.accounting.testsupport.仕訳の準備;
@@ -38,6 +40,12 @@ class 締めの承認PostgresTest implements 締めの承認の契約 {
     private 仕訳の確定 確定の窓口;
 
     @Autowired
+    private 仕訳の訂正 訂正の窓口;
+
+    @Autowired
+    private 期首残高の登録 期首の窓口;
+
+    @Autowired
     private 仕訳の準備 準備;
 
     @BeforeEach
@@ -70,6 +78,16 @@ class 締めの承認PostgresTest implements 締めの承認の契約 {
     @Override
     public 仕訳の確定 確定() {
         return 確定の窓口;
+    }
+
+    @Override
+    public 仕訳の訂正 訂正() {
+        return 訂正の窓口;
+    }
+
+    @Override
+    public 期首残高の登録 期首残高() {
+        return 期首の窓口;
     }
 
     @Override

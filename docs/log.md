@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-30
+* **Update**: [Bolt 33-2](/development/bolt_33-2_plan.md)。締めた月への記帳を断ることの通しの確認（claude-code）
 * **Update**: [Bolt 32-2](/development/bolt_32-2_plan.md)。締めの通知の印（US-17・US-18）（claude-code）
 * **Update**: [Bolt 33-1](/development/bolt_33-1_plan.md)。締めの承認・差し戻し、訂正・決算整理の一覧、月次残高の確定（US-18）（claude-code）
 * **Update**: [Bolt 32-1](/development/bolt_32-1_plan.md)。締めの申請・取り下げと、会計期間の履歴の表（US-17）（claude-code）
