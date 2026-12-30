@@ -10,6 +10,7 @@ import com.example.accounting.journal.domain.仕訳訂正リポジトリ;
 import com.example.accounting.journal.domain.確定仕訳;
 import com.example.accounting.journal.domain.確定仕訳リポジトリ;
 import com.example.accounting.journal.domain.訂正要求の重複;
+import com.example.accounting.period.domain.会計期間リポジトリ;
 import com.example.accounting.shared.業務ルール違反;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
@@ -27,8 +28,11 @@ public class 訂正の対象 {
     private final 下書きリポジトリ 下書きの記録;
     private final 確定仕訳リポジトリ 確定の記録先;
     private final 仕訳訂正リポジトリ 訂正の記録先;
+    private final 会計期間リポジトリ 期間の記録;
 
-    public 訂正の対象(下書きリポジトリ 下書きの記録, 確定仕訳リポジトリ 確定の記録先, 仕訳訂正リポジトリ 訂正の記録先) {
+    public 訂正の対象(下書きリポジトリ 下書きの記録, 確定仕訳リポジトリ 確定の記録先, 仕訳訂正リポジトリ 訂正の記録先,
+            会計期間リポジトリ 期間の記録) {
+        this.期間の記録 = 期間の記録;
         this.下書きの記録 = 下書きの記録;
         this.確定の記録先 = 確定の記録先;
         this.訂正の記録先 = 訂正の記録先;
@@ -68,7 +72,8 @@ public class 訂正の対象 {
 
     public 確定仕訳 訂正できる仕訳(仕訳ID 元) {
         確定仕訳 仕訳 = 確定の記録先.確定した仕訳(元).orElseThrow(() -> 確定していない(元));
-        仕訳.分類().訂正を断る理由(訂正の記録先.元で探す(元).isPresent()).ifPresent(理由 -> {
+        仕訳.分類().訂正を断る理由(訂正の記録先.元で探す(元).isPresent(),
+                期間の記録.すべての期間().締め終えた(仕訳.期間())).ifPresent(理由 -> {
             throw new 業務ルール違反(理由);
         });
         return 仕訳;

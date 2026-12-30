@@ -1,6 +1,7 @@
 package com.example.accounting.closing.application;
 
 import com.example.accounting.period.domain.会計期間;
+import com.example.accounting.period.domain.会計期間の一覧;
 import com.example.accounting.period.domain.会計期間リポジトリ;
 import java.util.List;
 import java.util.stream.Stream;
@@ -29,6 +30,15 @@ public class 締めの通知の照会 {
     /** 申請する役割に知らせる、差し戻されたままの期間。 */
     public List<締めの通知> 差し戻し() {
         return 通知にする(期間の記録.差し戻されたままの期間().値().stream());
+    }
+
+    /** 申請する役割に知らせる、直近の締めの承認。次の期間の締めに手を付けたら、知らせない。 */
+    public List<締めの通知> 承認() {
+        会計期間の一覧 一覧 = 期間の記録.すべての期間();
+        return 通知にする(一覧.直近の締めた期間()
+                .filter(期間 -> 一覧.次の期間(期間)
+                        .flatMap(次 -> 期間の記録.最後の締めの操作(次.番号())).isEmpty())
+                .stream());
     }
 
     private List<締めの通知> 通知にする(Stream<会計期間> 期間) {

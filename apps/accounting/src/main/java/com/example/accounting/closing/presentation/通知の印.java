@@ -43,7 +43,7 @@ public class 通知の印 implements HandlerInterceptor {
             Stream<締めの通知> 承認待ち = Stream.of(承認する).filter(Boolean::booleanValue)
                     .flatMap(_ -> 照会.承認待ち().stream());
             Stream<締めの通知> 差し戻し = Stream.of(申請する).filter(Boolean::booleanValue)
-                    .flatMap(_ -> 照会.差し戻し().stream());
+                    .flatMap(_ -> Stream.concat(照会.差し戻し().stream(), 照会.承認().stream()));
             表示.addObject("notices", Stream.concat(承認待ち, 差し戻し).map(通知の欄::通知から作る).toList());
         }
     }

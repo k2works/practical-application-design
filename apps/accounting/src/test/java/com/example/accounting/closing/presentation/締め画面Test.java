@@ -285,6 +285,20 @@ class 締め画面Test {
         開く(四月).andExpect(content().string(containsString("通知 0")));
     }
 
+    @Test
+    void 締めの承認は_次の月の締めを申請するまで経理担当者に知らせる() throws Exception {
+        送る(四月 + "/request");
+        承認する(申請の番号()).andExpect(redirectedUrl(四月));
+
+        開く("/journals").andExpect(content().string(allOf(
+                containsString("通知 1"), containsString("2027年4月の締めが承認されました"),
+                containsString("href=\"" + 四月 + "\""))));
+        開く("/closing", "社長").andExpect(content().string(containsString("通知 0")));
+
+        送る(五月 + "/request");
+        開く("/journals").andExpect(content().string(containsString("通知 0")));
+    }
+
     private 確定仕訳 確定する(仕訳の内容 内容) {
         var 下書き = 保存.保存する(new 保存要求ID(新しい要求()), 内容, 経理).下書き();
         return 確定.確定する(下書き.番号(), 1, new 確定要求ID(新しい要求()), 経理);

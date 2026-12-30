@@ -16,10 +16,15 @@ class 仕訳の分類Test {
             "訂正,false,false,",
             "通常,true,false,この仕訳は訂正済みです。",
             "訂正,false,true,赤伝は訂正できません。",
-            "期首残高,false,false,期首残高の仕訳は訂正できません。",
-            "期首残高,true,true,期首残高の仕訳は訂正できません。"})
+            "期首残高,false,false,期首残高の仕訳は訂正できません。最初の月を締めるまでは、期首残高の画面で登録し直してください。",
+            "期首残高,true,true,期首残高の仕訳は訂正できません。最初の月を締めるまでは、期首残高の画面で登録し直してください。"})
     void 期首残高と赤伝と訂正済は訂正を断る(仕訳区分 区分, boolean 訂正済, boolean 赤伝, String 理由) {
-        assertThat(new 仕訳の分類(区分, false, 赤伝).訂正を断る理由(訂正済).orElse(null)).isEqualTo(理由);
+        assertThat(new 仕訳の分類(区分, false, 赤伝).訂正を断る理由(訂正済, false).orElse(null)).isEqualTo(理由);
+    }
+
+    @Test
+    void 期首残高は_期間を締めた後は訂正できる() {
+        assertThat(new 仕訳の分類(仕訳区分.期首残高, false, false).訂正を断る理由(false, true)).isEmpty();
     }
 
     @ParameterizedTest
