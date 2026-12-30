@@ -17,5 +17,8 @@ public interface EC出荷Mapper {
 
     List<EC注文別の出荷の行> 直近の出荷(@Param("件数") int 件数);
 
+    /** パターンは、呼び出し側で {@code % _ \} をエスケープ済み（エスケープ文字は {@code \}）。 */
+    List<EC注文別の出荷の行> 検索する(@Param("パターン") String パターン, @Param("件数") int 件数);
+
     void 訂正を追記する(@Param("行") EC配送番号訂正の追記 行);
 }

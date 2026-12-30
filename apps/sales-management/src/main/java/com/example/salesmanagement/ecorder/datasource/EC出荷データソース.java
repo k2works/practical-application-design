@@ -43,6 +43,14 @@ public class EC出荷データソース implements EC出荷リポジトリ {
     }
 
     @Override
+    public EC出荷の一覧 検索する(String 検索語, int 件数) {
+        String パターン = "%" + 検索語.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
+        return new EC出荷の一覧(mapper.検索する(パターン, 件数).stream()
+                .map(行 -> new EC出荷(new EC注文番号(行.番号()), 配送方法.valueOf(行.配送方法()), new 配送番号(行.配送番号()), 行.出荷日時()))
+                .toList());
+    }
+
+    @Override
     public void 配送番号を訂正する(EC注文番号 注文, 配送番号 元, 配送番号 後, java.time.LocalDateTime 訂正日時) {
         mapper.訂正を追記する(new EC配送番号訂正の追記(注文.値(), 元.値(), 後.値(), 訂正日時, 操作者.ログインID()));
     }

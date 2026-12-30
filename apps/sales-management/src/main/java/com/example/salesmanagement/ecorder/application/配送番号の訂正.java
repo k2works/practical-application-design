@@ -45,6 +45,13 @@ public class 配送番号の訂正 {
         return 出荷一覧.直近の出荷(出荷済の件数);
     }
 
+    /** 注文番号か配送番号の一部で検索する（直近の件数より前の出荷も探せる）。空なら、直近の出荷。読み取りだけで、検索語は残さない。 */
+    @Transactional(readOnly = true)
+    public EC出荷の一覧 出荷済の配送番号(String 検索語) {
+        String 語 = 検索語 == null ? "" : 検索語.strip();
+        return 語.isEmpty() ? 出荷一覧.直近の出荷(出荷済の件数) : 出荷一覧.検索する(語, 出荷済の件数);
+    }
+
     @Transactional
     public void 訂正する(EC注文番号 番号, 配送番号 訂正後) {
         注文一覧.押さえる(番号);

@@ -228,6 +228,26 @@ class PostgresEcShipmentTest {
     }
 
     @Test
+    void 検索は_直近の件数より前の出荷も探せ_特殊文字を文字として扱う() {
+        在庫は足りる();
+        EC注文番号 古い = 出荷指示済の注文();
+        配送番号 古い配送 = new 配送番号("TRK-OLD_" + UUID.randomUUID().toString().substring(0, 8));
+        取引で実行(() -> 出荷.出荷する(古い, 古い配送));
+        for (int i = 0; i < 3; i++) {
+            EC注文番号 新しい = 出荷指示済の注文();
+            取引で実行(() -> 出荷.出荷する(新しい, 配送番号()));
+        }
+
+        var 直近 = 取引で(() -> 出荷一覧.直近の出荷(3));
+        assertThat(直近.stream().map(出荷 -> 出荷.注文())).doesNotContain(古い);
+        assertThat(取引で(() -> 出荷一覧.検索する(古い配送.値(), 3)).stream().map(出荷 -> 出荷.注文())).containsExactly(古い);
+        // 「_」は 1 文字のワイルドカードではなく、文字そのもの（「TRK-OLD_」の「_」だけに合う）
+        assertThat(取引で(() -> 出荷一覧.検索する("TRK-OLD_", 50)).stream().map(出荷 -> 出荷.注文())).contains(古い);
+        assertThat(取引で(() -> 出荷一覧.検索する("TRK-OLDx", 50)).stream().map(出荷 -> 出荷.注文())).doesNotContain(古い);
+        assertThat(取引で(() -> 出荷一覧.検索する("%", 50)).stream().count()).isZero();
+    }
+
+    @Test
     void 出荷済の注文にキャンセルが来ても_状態を変えず_引当も戻さない() {
         在庫は足りる();
         EC注文番号 番号 = 出荷指示済の注文();

@@ -50,10 +50,11 @@ public class EC配送画面 {
     }
 
     @GetMapping
-    public String 開く(Model model) {
+    public String 開く(@RequestParam(name = "q", defaultValue = "") String 検索語, Model model) {
         model.addAttribute("packing", 梱包.梱包());
         model.addAttribute("exported", 出力.出力済みの注文());
-        model.addAttribute("shipped", 訂正.出荷済の配送番号().並び());
+        model.addAttribute("shipped", 訂正.出荷済の配送番号(検索語).並び());
+        model.addAttribute("query", 検索語.strip());
         return "ecorder/ec-deliveries";
     }
 

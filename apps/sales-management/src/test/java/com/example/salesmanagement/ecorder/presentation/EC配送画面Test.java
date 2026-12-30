@@ -263,6 +263,51 @@ class EC配送画面Test {
                         flash().attributeExists("error"));
     }
 
+    @Test
+    void 配送番号の一部で検索すると_該当の出荷が出る() throws Exception {
+        EC注文番号 番号 = 出荷指示済の注文();
+        String 配送 = "TRK-Q" + UUID.randomUUID().toString().substring(0, 8);
+        mockMvc.perform(post("/ec-deliveries/" + 番号.値() + "/ship").with(csrf()).param("trackingNumber", 配送));
+
+        String 本文 = mockMvc.perform(get("/ec-deliveries").param("q", 配送.substring(2))).andReturn().getResponse()
+                .getContentAsString();
+
+        assertThat(出荷済の表(本文)).contains(番号.値()).contains(配送);
+    }
+
+    @Test
+    void 注文番号の一部でも検索できる() throws Exception {
+        EC注文番号 番号 = 出荷指示済の注文();
+        mockMvc.perform(post("/ec-deliveries/" + 番号.値() + "/ship").with(csrf()).param("trackingNumber", "TRK-ORD"));
+
+        String 本文 = mockMvc.perform(get("/ec-deliveries").param("q", " " + 番号.値().substring(3) + " ")).andReturn()
+                .getResponse().getContentAsString();
+
+        assertThat(出荷済の表(本文)).contains(番号.値());
+    }
+
+    @Test
+    void 該当する出荷が無いと_案内が出る() throws Exception {
+        String 本文 = mockMvc.perform(get("/ec-deliveries").param("q", "ZZ-" + UUID.randomUUID())).andReturn()
+                .getResponse().getContentAsString();
+
+        assertThat(本文).contains("該当する出荷はありません").doesNotContain("id=\"shipped\"");
+    }
+
+    @Test
+    void 検索語の_パーセントは_文字として扱い_全件にならない() throws Exception {
+        String 本文 = mockMvc.perform(get("/ec-deliveries").param("q", "%")).andReturn().getResponse()
+                .getContentAsString();
+
+        assertThat(本文).contains("該当する出荷はありません");
+    }
+
+    private static String 出荷済の表(String 本文) {
+        int 始め = 本文.indexOf("id=\"shipped\"");
+        assertThat(始め).as("出荷済の配送番号の表が出る").isGreaterThanOrEqualTo(0);
+        return 本文.substring(始め, 本文.indexOf("</table>", 始め));
+    }
+
     /** 「出荷済の配送番号」の表の中の、注文 1 件の行（共有の DB には、ほかのテストの注文も出る）。 */
     private String 出荷済の行(EC注文番号 番号) throws Exception {
         String 本文 = mockMvc.perform(get("/ec-deliveries")).andReturn().getResponse().getContentAsString();

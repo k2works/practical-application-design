@@ -56,7 +56,14 @@
     </th:block>
     <h2>出荷済の配送番号</h2>
     <p>出荷を記録した注文の配送番号です（新しい順に、直近 <span th:text="${T(com.example.salesmanagement.ecorder.application.配送番号の訂正).出荷済の件数}"></span> 件）。取り違えて記録したときは、正しい番号に訂正してください。訂正しても、元の番号は記録に残ります。</p>
-    <p th:if="${shipped.isEmpty()}">出荷を記録した注文はありません</p>
+    <form th:action="@{/ec-deliveries}" method="get" id="shipped-search">
+      <label>注文番号か配送番号の一部 <input type="search" name="q" maxlength="60" th:value="${query}"></label>
+      <button type="submit">検索する</button>
+      <a th:unless="${#strings.isEmpty(query)}" th:href="@{/ec-deliveries}">直近に戻す</a>
+    </form>
+    <p th:unless="${#strings.isEmpty(query)}">「<span th:text="${query}"></span>」の検索結果です（新しい順に、最大 20 件。多いときは、語を長くして絞り込んでください）。</p>
+    <p th:if="${shipped.isEmpty() and #strings.isEmpty(query)}">出荷を記録した注文はありません</p>
+    <p th:if="${shipped.isEmpty() and !#strings.isEmpty(query)}">該当する出荷はありません</p>
     <table id="shipped" th:unless="${shipped.isEmpty()}">
       <thead><tr><th>EC 注文番号</th><th>配送方法</th><th>配送番号</th><th>出荷日時</th><th>訂正</th></tr></thead>
       <tbody>
