@@ -17,6 +17,7 @@ import com.example.salesmanagement.ecorder.application.EC注文のキャンセ�
 import com.example.salesmanagement.ecorder.application.EC注文の引当;
 import com.example.salesmanagement.ecorder.domain.EC商品コード;
 import com.example.salesmanagement.ecorder.domain.EC商品対応リポジトリ;
+import com.example.salesmanagement.ecorder.domain.EC出荷;
 import com.example.salesmanagement.ecorder.domain.EC引当リポジトリ;
 import com.example.salesmanagement.ecorder.domain.EC注文;
 import com.example.salesmanagement.ecorder.domain.EC出荷リポジトリ;
@@ -238,13 +239,20 @@ class PostgresEcShipmentTest {
             取引で実行(() -> 出荷.出荷する(新しい, 配送番号()));
         }
 
-        var 直近 = 取引で(() -> 出荷一覧.直近の出荷(3));
-        assertThat(直近.stream().map(出荷 -> 出荷.注文())).doesNotContain(古い);
-        assertThat(取引で(() -> 出荷一覧.検索する(古い配送.値(), 3)).stream().map(出荷 -> 出荷.注文())).containsExactly(古い);
-        // 「_」は 1 文字のワイルドカードではなく、文字そのもの（「TRK-OLD_」の「_」だけに合う）
-        assertThat(取引で(() -> 出荷一覧.検索する("TRK-OLD_", 50)).stream().map(出荷 -> 出荷.注文())).contains(古い);
-        assertThat(取引で(() -> 出荷一覧.検索する("TRK-OLDx", 50)).stream().map(出荷 -> 出荷.注文())).doesNotContain(古い);
-        assertThat(取引で(() -> 出荷一覧.検索する("%", 50)).stream().count()).isZero();
+        assertThat(直近の出荷の注文(3)).hasSize(3).doesNotContain(古い);
+        assertThat(検索の結果の注文(古い配送.値(), 3)).containsExactly(古い);
+        assertThat(検索の結果の注文("TRK-OLD_", 50)).contains(古い);
+        // 「_」は 1 文字のワイルドカードではなく、文字そのもの（「TRK-O_D_」は、「TRK-OLD_」に合わない）
+        assertThat(検索の結果の注文("TRK-O_D_", 50)).isEmpty();
+        assertThat(検索の結果の注文("%", 50)).isEmpty();
+    }
+
+    private List<EC注文番号> 直近の出荷の注文(int 件数) {
+        return 取引で(() -> 出荷一覧.直近の出荷(件数)).stream().map(EC出荷::注文).toList();
+    }
+
+    private List<EC注文番号> 検索の結果の注文(String 検索語, int 件数) {
+        return 取引で(() -> 出荷一覧.検索する(検索語, 件数)).stream().map(EC出荷::注文).toList();
     }
 
     @Test
