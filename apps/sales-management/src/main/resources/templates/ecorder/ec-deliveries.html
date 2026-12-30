@@ -30,9 +30,17 @@
     </section>
     <p th:if="${packing.空か()}">出荷指示済の注文はありません</p>
     <th:block th:unless="${packing.空か()}">
-      <p><a id="download" th:href="@{/ec-deliveries/requests.csv}">配送依頼のデータ（CSV）をダウンロード</a>（まだ出していない注文だけ）</p>
-      <p th:unless="${exported.isEmpty()}">配送業者への二重の依頼を防ぐため、「出力済」の注文は、ダウンロードには入りません。
-        出し直す必要があるときだけ、<a id="download-all" th:href="@{/ec-deliveries/requests.csv(all=true)}">すべての配送依頼（再出力）</a>を使ってください。</p>
+      <form th:action="@{/ec-deliveries/requests.csv}" method="post">
+        <button type="submit" id="download">配送依頼のデータ（CSV）をダウンロード</button>（まだ出していない注文だけ）
+      </form>
+      <th:block th:unless="${exported.isEmpty()}">
+        <p>配送業者への二重の依頼を防ぐため、「出力済」の注文は、ダウンロードには入りません。
+          出し直す必要があるときだけ、下の「すべての配送依頼（再出力）」を使ってください。</p>
+        <form th:action="@{/ec-deliveries/requests.csv}" method="post">
+          <input type="hidden" name="all" value="true">
+          <button type="submit" id="download-all">すべての配送依頼（再出力）</button>
+        </form>
+      </th:block>
       <table id="deliveries">
         <thead><tr><th>EC 注文番号</th><th>配送依頼</th><th>配送方法</th><th>品目</th><th>配送番号</th></tr></thead>
         <tbody>
@@ -40,7 +48,11 @@
             <td th:text="${o.番号().値()}"></td>
             <td>
               <span th:text="${exported.contains(o.番号().値())} ? '出力済' : '未出力'"></span>
-              <a th:if="${exported.contains(o.番号().値())}" th:href="@{/ec-deliveries/requests.csv(all=true,order=${o.番号().値()})}">この注文だけ再出力</a>
+              <form th:if="${exported.contains(o.番号().値())}" th:action="@{/ec-deliveries/requests.csv}" method="post">
+                <input type="hidden" name="all" value="true">
+                <input type="hidden" name="order" th:value="${o.番号().値()}">
+                <button type="submit">この注文だけ再出力</button>
+              </form>
             </td>
             <td th:text="${o.配送方法の名前()}"></td>
             <td th:text="${o.品目()}"></td>

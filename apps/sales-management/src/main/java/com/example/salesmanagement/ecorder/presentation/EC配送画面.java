@@ -85,8 +85,11 @@ public class EC配送画面 {
         return 戻り先;
     }
 
-    /** 既定は、まだ出していない注文だけ。`all=true`（再出力）を明示したときだけ、出した注文も入れる。`order` を付けると、その注文だけ。 */
-    @GetMapping("/requests.csv")
+    /**
+     * 既定は、まだ出していない注文だけ。`all=true`（再出力）を明示したときだけ、出した注文も入れる。`order` を付けると、その注文だけ。
+     * 出力の記録（追記のみ・取り消せない）が増える操作なので、POST（CSRF の保護つき）にする。GET では記録が増えない。
+     */
+    @PostMapping("/requests.csv")
     public ResponseEntity<byte[]> 配送依頼のCSVを出す(@RequestParam(name = "all", defaultValue = "false") boolean 再出力,
             @RequestParam(name = "order", required = false) List<String> 指定) {
         Set<EC注文番号> 注文 = 指定 == null ? Set.of() : 指定.stream().map(EC注文番号::new).collect(Collectors.toUnmodifiableSet());

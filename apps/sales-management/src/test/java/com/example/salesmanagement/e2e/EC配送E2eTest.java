@@ -107,7 +107,7 @@ class EC配送E2eTest {
             page.getByRole(AriaRole.NAVIGATION).getByRole(AriaRole.LINK,
                     new Locator.GetByRoleOptions().setName("EC 配送").setExact(true)).click();
             assertThat(page.locator("#deliveries")).containsText(番号.値());
-            assertThat(page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("配送依頼のデータ（CSV）をダウンロード")))
+            assertThat(page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("配送依頼のデータ（CSV）をダウンロード")))
                     .isVisible();
             page.getByLabel(番号.値() + "の配送番号").fill("TRK-E2E-0001");
             page.locator("#deliveries tr", new Page.LocatorOptions().setHasText(番号.値()))

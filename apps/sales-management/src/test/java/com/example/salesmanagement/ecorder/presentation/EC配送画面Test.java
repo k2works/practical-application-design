@@ -103,7 +103,7 @@ class EC配送画面Test {
     void 配送依頼のCSVに_届け先と品目が入り_式として読まれる文字は無害になる() throws Exception {
         EC注文番号 番号 = 出荷指示済の注文();
 
-        var 応答 = mockMvc.perform(get("/ec-deliveries/requests.csv")).andExpect(status().isOk())
+        var 応答 = mockMvc.perform(post("/ec-deliveries/requests.csv").with(csrf())).andExpect(status().isOk())
                 .andReturn().getResponse();
         String csv = 応答.getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
 
@@ -112,8 +112,28 @@ class EC配送画面Test {
                 .contains(番号.値()).contains("配送 太郎").contains("東京都千代田区1-1");
     }
 
+    @Test
+    void GETでは_CSVは出ず_出力の記録も増えない() throws Exception {
+        EC注文番号 番号 = 出荷指示済の注文();
+
+        mockMvc.perform(get("/ec-deliveries/requests.csv")).andExpect(status().is4xxClientError());
+        mockMvc.perform(get("/ec-deliveries/requests.csv?all=true")).andExpect(status().is4xxClientError());
+
+        // 記録が増えていなければ、あとで POST したときに、この注文がまだ「出していない」注文として入る
+        assertThat(CSVを出す("/ec-deliveries/requests.csv")).contains(番号.値());
+    }
+
+    @Test
+    void CSRFのトークンが無いPOSTは_CSVを出さず_記録も増えない() throws Exception {
+        EC注文番号 番号 = 出荷指示済の注文();
+
+        mockMvc.perform(post("/ec-deliveries/requests.csv")).andExpect(status().isForbidden());
+
+        assertThat(CSVを出す("/ec-deliveries/requests.csv")).contains(番号.値());
+    }
+
     private String CSVを出す(String 経路) throws Exception {
-        return mockMvc.perform(get(経路)).andExpect(status().isOk())
+        return mockMvc.perform(post(経路).with(csrf())).andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
     }
 
@@ -143,7 +163,9 @@ class EC配送画面Test {
 
         String 後 = mockMvc.perform(get("/ec-deliveries")).andReturn().getResponse().getContentAsString();
         assertThat(注文の行(後, 番号)).contains("出力済");
-        assertThat(後).contains("/ec-deliveries/requests.csv?all=true");
+        assertThat(後).contains("<form action=\"/ec-deliveries/requests.csv\" method=\"post\"")
+                .contains("name=\"all\" value=\"true\"")
+                .doesNotContain("href=\"/ec-deliveries/requests.csv");
     }
 
     @Test
@@ -165,12 +187,12 @@ class EC配送画面Test {
     void 出力済の行に_注文ごとの再出力の案内が出る() throws Exception {
         EC注文番号 番号 = 出荷指示済の注文();
         String 前 = mockMvc.perform(get("/ec-deliveries")).andReturn().getResponse().getContentAsString();
-        assertThat(注文の行(前, 番号)).doesNotContain("order=");
+        assertThat(注文の行(前, 番号)).doesNotContain("name=\"order\"");
 
         CSVを出す("/ec-deliveries/requests.csv");
 
         String 後 = mockMvc.perform(get("/ec-deliveries")).andReturn().getResponse().getContentAsString();
-        assertThat(注文の行(後, 番号)).contains("order=" + 番号.値()).contains("この注文だけ再出力");
+        assertThat(注文の行(後, 番号)).contains("name=\"order\" value=\"" + 番号.値() + "\"").contains("この注文だけ再出力");
     }
 
     @Test

@@ -110,7 +110,7 @@ class 認可Test {
             new 要求("POST", "/ec-shipments/EC-1/instruct", "EC出荷"),
             new 要求("POST", "/ec-shipments/EC-1/handled", "EC出荷"),
             new 要求("GET", "/ec-deliveries", "EC出荷"),
-            new 要求("GET", "/ec-deliveries/requests.csv", "EC出荷"),
+            new 要求("POST", "/ec-deliveries/requests.csv", "EC出荷"),
             new 要求("POST", "/ec-deliveries/EC-1/ship", "EC出荷"),
             new 要求("POST", "/ec-deliveries/EC-1/confirm", "EC出荷"),
             new 要求("POST", "/ec-deliveries/EC-1/correct", "EC出荷"),
