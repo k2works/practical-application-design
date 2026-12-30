@@ -2,6 +2,7 @@ package com.example.productionmanagement.diemaking.domain;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Stream;
 import org.jmolecules.ddd.annotation.ValueObject;
 
@@ -32,10 +33,20 @@ public record 工程の日程一覧(List<工程の日程> 値) {
                 .toList());
     }
 
-    /** 作り直すので、実績を消す。予定と担当は残す。 */
-    工程の日程一覧 実績を消す() {
+    /** その工程より前で、最後に終わった工程の実績日。 */
+    Optional<LocalDate> 直前の実績日(案件の工程 工程) {
+        return 値.stream().filter(日程 -> 日程.工程().compareTo(工程) < 0 && 日程.終わった())
+                .map(工程の日程::実績日).max(LocalDate::compareTo);
+    }
+
+    boolean 後の工程が終わっていない(案件の工程 工程) {
+        return 値.stream().filter(日程 -> 日程.工程().compareTo(工程) > 0).noneMatch(工程の日程::終わった);
+    }
+
+    /** 作り直すので、予定日と実績を消して立て直す。担当は残す。 */
+    工程の日程一覧 作り直す() {
         return new 工程の日程一覧(値.stream()
-                .map(日程 -> new 工程の日程(日程.工程(), 日程.予定日(), 日程.担当(), null))
+                .map(日程 -> new 工程の日程(日程.工程(), null, 日程.担当(), null))
                 .toList());
     }
 

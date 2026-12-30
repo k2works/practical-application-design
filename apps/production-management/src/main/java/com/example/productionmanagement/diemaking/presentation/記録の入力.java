@@ -18,7 +18,7 @@ record 記録の入力(String date, String content, String source, String proces
                 new 変更の影響(変更の発生元.選ぶ(source), 案件の工程.選ぶ(process), 画面の値.追加日数(days)));
     }
 
-    案件の記録 試作確認() {
-        return new 案件の記録(記録の区分.試作確認, 画面の値.日付("確認日", date), content, 変更の影響.なし);
+    案件の記録 試作確認(boolean 承認) {
+        return new 案件の記録(承認 ? 記録の区分.試作承認 : 記録の区分.試作不承認, 画面の値.日付("確認日", date), content, 変更の影響.なし);
     }
 }

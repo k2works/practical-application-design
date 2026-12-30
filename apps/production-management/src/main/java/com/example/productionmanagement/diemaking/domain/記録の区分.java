@@ -7,5 +7,6 @@ import org.jmolecules.ddd.annotation.ValueObject;
 public enum 記録の区分 {
     仕様確定,
     設計変更,
-    試作確認
+    試作承認,
+    試作不承認
 }

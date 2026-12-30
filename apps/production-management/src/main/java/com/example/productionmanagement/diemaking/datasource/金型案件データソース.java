@@ -89,6 +89,11 @@ public class 金型案件データソース implements 金型案件リポジト�
         mapper.金型を足す(金型, 操作者.ログインID());
     }
 
+    @Override
+    public boolean 金型を使う(製品コード 製品, 金型コード 金型) {
+        return mapper.金型を使う工程の数(製品.値(), 金型.値()) > 0;
+    }
+
     private List<金型案件> 読む(String 番号) {
         Map<String, List<日程の行>> 日程 = mapper.日程(番号).stream().collect(Collectors.groupingBy(日程の行::案件番号));
         return mapper.案件(番号).stream().map(行 -> 案件にする(行, 日程.getOrDefault(行.案件番号(), List.of()))).toList();

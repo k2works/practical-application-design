@@ -66,31 +66,44 @@ class 金型製作の画面Test {
     @Tag("US-49-AC2")
     @Test
     void 受付から量産移行まで進め_工程の遅れと記録と製作期間が見える() throws Exception {
-        assertThat(画面("/die-cases")).contains("新製品 " + 目印, 案件);
-        送る("/specification-start", 1).andExpect(status().is3xxRedirection());
-        送る("/specification", 2, "date", "2020-01-08", "content", "板厚 " + 目印).andExpect(status().is3xxRedirection());
-        送る("/plans/設計", 3, "date", "2020-01-10", "worker", "WK-" + 目印).andExpect(status().is3xxRedirection());
-        assertThat(画面("/die-cases")).contains("遅れ（2020-01-10）");
-        // 古い版の画面からの操作は断る。
-        送る("/results/設計", 3, "date", "2020-01-14", "worker", "WK-" + 目印).andExpect(status().isConflict());
-
-        int 版 = 4;
-        for (String 工程 : new String[] {"設計", "部品加工", "組立", "仕上"}) {
-            送る("/results/" + 工程, 版, "date", "2020-01-20", "worker", "WK-" + 目印)
-                    .andExpect(status().is3xxRedirection());
-            版++;
-        }
+        仕様を確定して遅れを確かめる();
+        設計から仕上まで終える();
         送る("/changes", 8, "date", "2020-01-21", "content", "取っ手を追加 " + 目印, "source", "発注元",
                 "process", "仕上", "days", "3").andExpect(status().is3xxRedirection());
         送る("/trial", 9, "approved", "true", "date", "2020-01-26", "content", "寸法を確認")
                 .andExpect(status().is3xxRedirection());
         送る("/die", 10, "name", "型 " + 目印, "storage", "棚 A").andExpect(status().is3xxRedirection());
+        送る("/production", 11, "product", 目印).andExpect(status().isUnprocessableContent());
+        jdbcTemplate.update("""
+                UPDATE "工程表" SET "金型コード" = (SELECT "金型コード" FROM "金型マスタ" WHERE "金型名" = ?)
+                WHERE "品目コード" = ? AND "工程コード" = 'PRESS'""", "型 " + 目印, 目印);
         送る("/production", 11, "product", 目印).andExpect(status().is3xxRedirection());
 
         assertThat(画面("/die-cases/" + 案件)).contains("完了", "板厚 " + 目印, "取っ手を追加 " + 目印, "DIE-");
         assertThat(画面("/die-cases")).contains("20 日");
         assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM \"金型マスタ\" WHERE \"金型名\" = ?",
                 Integer.class, "型 " + 目印)).isOne();
+    }
+
+    private void 仕様を確定して遅れを確かめる() throws Exception {
+        assertThat(画面("/die-cases")).contains("新製品 " + 目印, 案件);
+        送る("/specification-start", 1).andExpect(status().is3xxRedirection());
+        送る("/specification", 2, "date", "2020-01-08", "content", "板厚 " + 目印).andExpect(status().is3xxRedirection());
+        送る("/plans/設計", 3, "date", "2020-01-10", "worker", "WK-" + 目印).andExpect(status().is3xxRedirection());
+        assertThat(画面("/die-cases")).contains("遅れ（2020-01-10）");
+        // 古い版の画面からの操作は断る。
+        送る("/design-result", 3, "date", "2020-01-14", "worker", "WK-" + 目印).andExpect(status().isConflict());
+    }
+
+    private void 設計から仕上まで終える() throws Exception {
+        実績("/design-result", 4);
+        実績("/results/部品加工", 5);
+        実績("/results/組立", 6);
+        実績("/results/仕上", 7);
+    }
+
+    private void 実績(String 場所, int 版) throws Exception {
+        送る(場所, 版, "date", "2020-01-20", "worker", "WK-" + 目印).andExpect(status().is3xxRedirection());
     }
 
     @Tag("US-46-AC2")

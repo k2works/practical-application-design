@@ -26,5 +26,7 @@ public interface 金型案件Mapper {
 
     void 記録を足す(@Param("番号") String 番号, @Param("記録") 記録の行 記録, @Param("操作者") String 操作者);
 
+    int 金型を使う工程の数(@Param("製品") String 製品, @Param("金型") String 金型);
+
     void 金型を足す(@Param("金型") 新しい金型 金型, @Param("操作者") String 操作者);
 }

@@ -90,14 +90,14 @@ CREATE TABLE "案件記録データ" (
     "更新日時" TIMESTAMP DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo') NOT NULL,
     "更新者" VARCHAR(50) NOT NULL,
     CONSTRAINT "FK_案件記録_案件" FOREIGN KEY ("案件番号") REFERENCES "金型製作案件データ" ("案件番号"),
-    CONSTRAINT "CK_案件記録_区分" CHECK ("区分" IN ('仕様確定', '設計変更', '試作確認')),
+    CONSTRAINT "CK_案件記録_区分" CHECK ("区分" IN ('仕様確定', '設計変更', '試作承認', '試作不承認')),
     CONSTRAINT "CK_案件記録_追加日数" CHECK ("追加日数" BETWEEN 0 AND 999)
 );
 CREATE INDEX "IDX_案件記録_案件番号" ON "案件記録データ" ("案件番号");
 COMMENT ON TABLE "案件記録データ" IS '仕様の確定、設計変更、試作確認の記録 [append-only]';
 COMMENT ON COLUMN "案件記録データ"."ID" IS '連番';
 COMMENT ON COLUMN "案件記録データ"."案件番号" IS '案件';
-COMMENT ON COLUMN "案件記録データ"."区分" IS '仕様確定、設計変更、試作確認';
+COMMENT ON COLUMN "案件記録データ"."区分" IS '仕様確定、設計変更、試作承認、試作不承認';
 COMMENT ON COLUMN "案件記録データ"."日付" IS '確定した日、変更した日、確認した日';
 COMMENT ON COLUMN "案件記録データ"."内容" IS '決まったこと、変えたこと、指摘';
 COMMENT ON COLUMN "案件記録データ"."発生元" IS '設計変更の発生元';

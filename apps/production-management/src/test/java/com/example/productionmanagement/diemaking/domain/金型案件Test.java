@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 class 金型案件Test {
 
     private static final LocalDate 受領日 = LocalDate.of(2039, 4, 1);
+    private static final LocalDate 今日 = 受領日.plusDays(40);
     private static final 担当者コード 担当 = new 担当者コード("WK-1");
 
     private final 金型案件 受付 = 金型案件.受け付ける(new 案件番号("DC-203904-0001"), new 案件の内容(
@@ -24,7 +25,7 @@ class 金型案件Test {
     @Tag("US-47-AC1")
     @Test
     void 設計の実績で製作中になり_仕上の実績で試作確認中になる() {
-        金型案件 設計済 = 設計中().実績を記録する(案件の工程.設計, 受領日.plusDays(3), 担当);
+        金型案件 設計済 = 設計中().実績を記録する(案件の工程.設計, 受領日.plusDays(3), 担当, 今日);
         assertThat(設計済.状態()).isEqualTo(案件の状態.製作中);
         assertThat(試作確認中().状態()).isEqualTo(案件の状態.試作確認中);
     }
@@ -33,10 +34,10 @@ class 金型案件Test {
     @Test
     void 前の工程が終わっていない実績と_受領日より前の実績は断る() {
         assertThatThrownBy(() -> Objects.requireNonNull(
-                設計中().実績を記録する(案件の工程.組立, 受領日.plusDays(3), 担当)))
+                設計中().実績を記録する(案件の工程.組立, 受領日.plusDays(3), 担当, 今日)))
                 .isInstanceOf(業務ルール違反.class).hasMessageContaining("前の工程");
         assertThatThrownBy(() -> Objects.requireNonNull(
-                設計中().実績を記録する(案件の工程.設計, 受領日.minusDays(1), 担当)))
+                設計中().実績を記録する(案件の工程.設計, 受領日.minusDays(1), 担当, 今日)))
                 .isInstanceOf(業務ルール違反.class);
     }
 
@@ -51,8 +52,8 @@ class 金型案件Test {
 
     @Tag("US-49-AC1")
     @Test
-    void 不承認なら設計からやり直し_予定と担当は残る() {
-        金型案件 やり直し = 試作確認中().試作を確認する(false, 受領日.plusDays(30));
+    void 不承認なら設計からやり直し_予定日は立て直し_担当は残る() {
+        金型案件 やり直し = 試作確認中().試作を確認する(false, 受領日.plusDays(30), 今日);
 
         assertThat(やり直し.状態()).isEqualTo(案件の状態.設計中);
         assertThat(やり直し.日程().値()).noneMatch(工程の日程::終わった);
@@ -62,7 +63,7 @@ class 金型案件Test {
     @Tag("US-49-AC2")
     @Test
     void 承認の後に金型を登録して量産へ移ると完了し_製作期間が分かる() {
-        金型案件 承認 = 試作確認中().試作を確認する(true, 受領日.plusDays(30));
+        金型案件 承認 = 試作確認中().試作を確認する(true, 受領日.plusDays(30), 今日);
         assertThatThrownBy(() -> Objects.requireNonNull(
                 承認.量産へ移行する(new 製品コード("PROD-1")))).isInstanceOf(業務ルール違反.class);
 
@@ -72,15 +73,30 @@ class 金型案件Test {
         assertThat(完了.製作期間()).isEqualTo(30L);
     }
 
+    @Test
+    void 未来の日と_前の工程より前の日の実績は断り_直前の実績は取り消せる() {
+        金型案件 設計済 = 設計中().実績を記録する(案件の工程.設計, 受領日.plusDays(10), 担当, 今日);
+
+        assertThatThrownBy(() -> Objects.requireNonNull(
+                設計済.実績を記録する(案件の工程.部品加工, 今日.plusDays(1), 担当, 今日)))
+                .isInstanceOf(業務ルール違反.class).hasMessageContaining("今日より後");
+        assertThatThrownBy(() -> Objects.requireNonNull(
+                設計済.実績を記録する(案件の工程.部品加工, 受領日.plusDays(9), 担当, 今日)))
+                .isInstanceOf(業務ルール違反.class);
+        assertThat(設計済.実績を取り消す(案件の工程.設計).状態()).isEqualTo(案件の状態.設計中);
+        assertThatThrownBy(() -> Objects.requireNonNull(試作確認中().実績を取り消す(案件の工程.組立)))
+                .isInstanceOf(業務ルール違反.class).hasMessageContaining("後の工程");
+    }
+
     private 金型案件 設計中() {
         return 受付.仕様確認を始める().仕様を確定する();
     }
 
     private 金型案件 試作確認中() {
         return 設計中()
-                .実績を記録する(案件の工程.設計, 受領日.plusDays(3), 担当)
-                .実績を記録する(案件の工程.部品加工, 受領日.plusDays(10), 担当)
-                .実績を記録する(案件の工程.組立, 受領日.plusDays(15), 担当)
-                .実績を記録する(案件の工程.仕上, 受領日.plusDays(20), 担当);
+                .実績を記録する(案件の工程.設計, 受領日.plusDays(3), 担当, 今日)
+                .実績を記録する(案件の工程.部品加工, 受領日.plusDays(10), 担当, 今日)
+                .実績を記録する(案件の工程.組立, 受領日.plusDays(15), 担当, 今日)
+                .実績を記録する(案件の工程.仕上, 受領日.plusDays(20), 担当, 今日);
     }
 }
