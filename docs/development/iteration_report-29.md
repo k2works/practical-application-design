@@ -4,7 +4,7 @@ title: "IT29 完了報告書"
 description: "IT29（EC 出荷の運用の穴：G9 対応済み、G11 CSV の二重出力、G12 取り消された出荷指示、G13 配送番号の訂正、G14 運用タスク、レビュー「中」の返済、Bolt 113-1〜118-1）の実績と品質。"
 tags: [report, iteration, it29]
 status: stable
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-30T03:50:43Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-30T04:01:10Z }
 sources:
   - id: iteration-plan-29
     resource: /development/iteration_plan-29.md
@@ -18,6 +18,7 @@ sources:
 verified:
   - { by: human:k2works, at: 2026-12-30T03:50:32Z }
   - { by: human:k2works, at: 2026-12-30T03:51:21Z }
+  - { by: human:k2works, at: 2026-12-30T04:01:10Z }
 ---
 
 # IT29 完了報告書
@@ -66,7 +67,10 @@ G10（冷蔵・冷凍の混在）は、現場の確認 H22 の回答が無く、
 
 ## 配備と同期
 
-（push、CI、GitHub 同期、Heroku 配備の結果を、実施後にここへ書く）
+- push：2026-12-30、`91db228f84..abd2a8d5a8`（IT29 の 17 コミット）。
+- CI：Sales Management CI と Deploy MkDocs はいずれも緑（依存の設定は変えていないので、空の Gradle キャッシュでの `check` は流していない）。
+- GitHub：新しいストーリーが無いので、クローズする Issue は無し。マイルストーン IT29 を作ってクローズした。
+- Heroku のデモ環境：手順書のタスク `deploy:demo` で配備した（リリース v42、コミット `abd2a8d5a8`）。起動ログで、マイグレーション 70 本（最後は `20270715090200`）の適用と、アプリの起動（5.2 秒）を確認した。**HTTP での稼働の確認はできていない。** Heroku のルーターが H82（今月の Eco dyno 時間の枠を使い切った）で 503 を返す。枠は月ごとに戻る。課金や設定の変更はしていないので、枠の扱い（待つ、有料にする）は人が決める。
 
 ## 課題と残作業
 
