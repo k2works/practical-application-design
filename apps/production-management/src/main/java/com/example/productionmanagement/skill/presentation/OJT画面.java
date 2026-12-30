@@ -45,7 +45,7 @@ public class OJT画面 {
         try {
             ojt.計画を作る(入力.計画());
         } catch (業務ルール違反 違反) {
-            return 断る(表示する(), 違反);
+            return 断る(表示する().addObject("input", 入力), 違反);
         }
         return new ModelAndView(一覧へ);
     }
@@ -64,7 +64,11 @@ public class OJT画面 {
 
     @PostMapping("/ojt/{id}/cancel")
     ModelAndView 計画を取り消す(@PathVariable int id) {
-        ojt.計画を取り消す(new OJT番号(id));
+        try {
+            ojt.計画を取り消す(new OJT番号(id));
+        } catch (業務ルール違反 違反) {
+            return 断る(計画を表示する(id), 違反);
+        }
         return new ModelAndView(一覧へ);
     }
 
@@ -73,7 +77,10 @@ public class OJT画面 {
         try {
             ojt.実績を記録する(入力.実績(id));
         } catch (業務ルール違反 違反) {
-            return 断る(計画を表示する(id), 違反);
+            ModelAndView 画面 = ojt.計画().探す(new OJT番号(id)).isPresent()
+                    ? 計画を表示する(id).addObject("input", 入力)
+                    : 表示する();
+            return 断る(画面, 違反);
         }
         return new ModelAndView("redirect:/ojt/" + id);
     }

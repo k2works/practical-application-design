@@ -71,6 +71,31 @@ class 技能の画面Test {
                 .doesNotContain("古い画面から");
     }
 
+    @Test
+    void 止めた担当者は人数に数えず_改行は一文字と数え_断った後の押し直しは通さない() throws Exception {
+        レベル("単独");
+        標準("0", "版一 " + 目印).andExpect(status().is3xxRedirection());
+        標準("1", "あ\r\n".repeat(900) + 目印).andExpect(status().is3xxRedirection());
+        assertThat(標準("1", "古い下書き").andExpect(status().isUnprocessableContent())
+                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8))
+                .contains("name=\"version\" value=\"1\"");
+
+        jdbcTemplate.update("""
+                UPDATE "担当者マスタ" SET "適用停止日" = DATE '2000-01-01' WHERE "担当者コード" = ?""", "WK-" + 目印);
+        assertThat(画面("/skills")).containsPattern(人数の行(0));
+    }
+
+    @Test
+    void ない技能や担当者や欠けた項目は断る() throws Exception {
+        mvc.perform(post("/skills/999999/standard").with(csrf()).param("version", "0").param("text", "x"))
+                .andExpect(status().isUnprocessableContent());
+        mvc.perform(post("/skills/levels").with(csrf()).param("skill", "999999").param("worker", "WK-" + 目印)
+                .param("level", "単独")).andExpect(status().isUnprocessableContent());
+        mvc.perform(post("/skills/levels").with(csrf()).param("skill", String.valueOf(技能()))
+                .param("worker", "ZZZ").param("level", "単独")).andExpect(status().isUnprocessableContent());
+        mvc.perform(post("/skills/levels").with(csrf())).andExpect(status().isUnprocessableContent());
+    }
+
     private String 人数の行(int 人数) {
         return "組立 " + 目印 + "</a></td>\\s*<td>" + 人数 + "</td>";
     }

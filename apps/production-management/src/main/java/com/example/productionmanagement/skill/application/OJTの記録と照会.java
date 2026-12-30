@@ -21,10 +21,12 @@ public class OJTの記録と照会 {
 
     private final OJTリポジトリ 保管庫;
     private final Clock 時計;
+    private final 技能の記録と照会 技能の照会;
 
-    public OJTの記録と照会(OJTリポジトリ 保管庫, Clock 時計) {
+    public OJTの記録と照会(OJTリポジトリ 保管庫, Clock 時計, 技能の記録と照会 技能の照会) {
         this.保管庫 = 保管庫;
         this.時計 = 時計;
+        this.技能の照会 = 技能の照会;
     }
 
     @Transactional(readOnly = true)
@@ -44,11 +46,17 @@ public class OJTの記録と照会 {
 
     @Transactional
     public void 計画を作る(新しいOJT計画 計画) {
+        技能の照会.技能を確かめる(計画.目標().技能());
+        技能の照会.担当者を確かめる(計画.組().担当());
+        技能の照会.担当者を確かめる(計画.組().指導者());
         保管庫.作る(計画);
     }
 
     @Transactional
     public void 計画を取り消す(OJT番号 番号) {
+        if (!保管庫.実績(番号).値().isEmpty()) {
+            throw new 業務ルール違反("実績がある計画は、取り消せません。先に実績を取り消してください");
+        }
         保管庫.計画を取り消す(番号);
     }
 

@@ -1,5 +1,6 @@
 package com.example.productionmanagement.skill.presentation;
 
+import java.util.Objects;
 import com.example.productionmanagement.master.domain.担当者コード;
 import com.example.productionmanagement.shared.業務ルール違反;
 import com.example.productionmanagement.skill.domain.技能レベル;
@@ -8,6 +9,11 @@ import com.example.productionmanagement.skill.domain.習熟;
 
 /** レベルを記録する入力。 */
 record 習熟の入力(String skill, String worker, String level) {
+
+    習熟の入力 {
+        skill = Objects.toString(skill, "");
+        worker = Objects.toString(worker, "");
+    }
 
     習熟 記録() {
         if (!skill.matches("\\d{1,9}")) {

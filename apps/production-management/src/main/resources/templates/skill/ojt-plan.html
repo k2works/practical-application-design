@@ -43,13 +43,13 @@
       <form class="narrow" method="post" th:action="@{/ojt/{id}/records(id=${plan.番号.値})}">
         <input type="hidden" name="request" th:value="${token}">
         <label for="date">実施日</label>
-        <input id="date" name="date" type="date" required>
+        <input id="date" name="date" type="date" th:value="${input?.date}" required>
         <label for="text">内容</label>
-        <textarea id="text" name="text" rows="3" maxlength="500" required></textarea>
+        <textarea id="text" name="text" rows="3" maxlength="500" required th:text="${input?.text}"></textarea>
         <label for="step">受け持つ案件の工程（任意）</label>
         <select id="step" name="step">
           <option value="">結び付けない</option>
-          <option th:each="one : ${steps}" th:value="${one.値}" th:text="${one.値}"></option>
+          <option th:each="one : ${steps}" th:value="${one.値}" th:text="${one.値}" th:selected="${one.値 == input?.step}"></option>
         </select>
         <button type="submit">実績を記録する</button>
       </form>

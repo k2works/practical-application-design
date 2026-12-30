@@ -1,5 +1,6 @@
 package com.example.productionmanagement.skill.application;
 
+import com.example.productionmanagement.master.domain.担当者コード;
 import com.example.productionmanagement.master.domain.担当者リポジトリ;
 import com.example.productionmanagement.master.domain.担当者一覧;
 import com.example.productionmanagement.shared.入力の文字列;
@@ -34,7 +35,7 @@ public class 技能の記録と照会 {
 
     @Transactional(readOnly = true)
     public 技能マップ 技能マップ() {
-        return 保管庫.技能マップ();
+        return 保管庫.技能マップ().在籍者に絞る(担当者());
     }
 
     @Transactional(readOnly = true)
@@ -57,14 +58,29 @@ public class 技能の記録と照会 {
 
     @Transactional
     public void レベルを記録する(習熟 記録) {
+        技能を確かめる(記録.技能());
+        担当者を確かめる(記録.担当());
         保管庫.記録する(記録);
     }
 
     /** 開いた画面の版の次を足す。ほかの人が先に直していたら断る。 */
     @Transactional
     public void 作業標準を直す(作業標準 次の版) {
+        技能を確かめる(次の版.技能());
         if (次の版.版() != 保管庫.作業標準(次の版.技能()).最新の版() + 1 || !保管庫.足す(次の版)) {
             throw new 業務ルール違反("ほかの人が先に直しました。画面を開き直してください");
+        }
+    }
+
+    public void 担当者を確かめる(担当者コード コード) {
+        if (担当者().値().stream().noneMatch(担当者 -> 担当者.コード().equals(コード))) {
+            throw new 業務ルール違反("担当者を選び直してください");
+        }
+    }
+
+    public void 技能を確かめる(技能番号 番号) {
+        if (保管庫.技能マップ().技能().探す(番号).isEmpty()) {
+            throw new 業務ルール違反("技能を選び直してください");
         }
     }
 }

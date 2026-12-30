@@ -11,7 +11,7 @@ public record 実施の内容(LocalDate 実施日, String 内容) {
     private static final int 最大の文字数 = 500;
 
     public 実施の内容 {
-        内容 = 内容 == null ? "" : 内容.strip();
+        内容 = 内容 == null ? "" : 内容.replace("\r\n", "\n").strip();
         if (内容.isEmpty() || 内容.length() > 最大の文字数) {
             throw new 業務ルール違反("内容は、1〜500 文字で入力してください");
         }

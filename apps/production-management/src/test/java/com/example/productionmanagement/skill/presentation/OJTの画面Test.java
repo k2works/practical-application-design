@@ -92,6 +92,22 @@ class OJTの画面Test {
         assertThat(画面("/ojt/" + 計画())).doesNotContain("面の当たりを見た " + 目印);
     }
 
+    @Test
+    void 実績がある計画は取り消さず_断っても入力は残り_ないものは断る() throws Exception {
+        実績("2026-03-02", "一回目 " + 目印, "").andExpect(status().is3xxRedirection());
+        mvc.perform(post("/ojt/" + 計画() + "/cancel").with(csrf())).andExpect(status().isUnprocessableContent());
+
+        assertThat(実績("2039-01-01", "書きかけ " + 目印, "").andExpect(status().isUnprocessableContent())
+                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8))
+                .contains("書きかけ " + 目印, "2039-01-01");
+        assertThat(計画を作る("T-none", "2026-12-31").andExpect(status().isUnprocessableContent())
+                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8))
+                .contains("value=\"2026-01-05\"");
+        mvc.perform(post("/ojt").with(csrf())).andExpect(status().isUnprocessableContent());
+        mvc.perform(post("/ojt/999999/records").with(csrf()).param("request", UUID.randomUUID().toString()))
+                .andExpect(status().isUnprocessableContent());
+    }
+
     private int 計画() {
         return Objects.requireNonNull(jdbcTemplate.queryForObject("""
                 SELECT "OJT番号" FROM "OJT計画データ" WHERE "担当者コード" = ?""", Integer.class, 若手));

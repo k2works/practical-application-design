@@ -79,7 +79,11 @@ public class 技能画面 {
         try {
             照会.作業標準を直す(new 作業標準(new 技能番号(id), version + 1, text));
         } catch (業務ルール違反 違反) {
-            return 断る(作業標準を表示する(id).addObject("draft", text), 違反);
+            // 版は進めずに返す。もう一度押しても、先の人の変更を消さない。
+            ModelAndView 画面 = 照会.技能マップ().技能().探す(new 技能番号(id)).isPresent()
+                    ? 作業標準を表示する(id).addObject("draft", text).addObject("latest", version)
+                    : 表示する();
+            return 断る(画面, 違反);
         }
         return new ModelAndView("redirect:/skills/" + id);
     }
