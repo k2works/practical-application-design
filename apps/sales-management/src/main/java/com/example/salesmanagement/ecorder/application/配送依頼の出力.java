@@ -42,19 +42,25 @@ public class 配送依頼の出力 {
     /** まだ出力していない出荷指示済の注文だけを出す。 */
     @Transactional
     public 配送依頼の一覧 出力する() {
-        return 出して記録する(false);
+        return 出して記録する(false, Set.of());
     }
 
     /** 再出力（すでに出した注文も入れる）を明示したときは、出荷指示済のすべてを出す。 */
     @Transactional
     public 配送依頼の一覧 出力する(boolean 再出力) {
-        return 出して記録する(再出力);
+        return 出して記録する(再出力, Set.of());
     }
 
-    private 配送依頼の一覧 出して記録する(boolean 再出力) {
+    /** 再出力を、指定した注文だけにする（出した注文のうち 1 件だけ出し直すとき、ほかの注文を二重に依頼しない）。空なら、すべて。 */
+    @Transactional
+    public 配送依頼の一覧 出力する(boolean 再出力, Set<EC注文番号> 指定) {
+        return 出して記録する(再出力, 指定);
+    }
+
+    private 配送依頼の一覧 出して記録する(boolean 再出力, Set<EC注文番号> 指定) {
         // 同時に出しても、同じ注文を二重に出さないよう、出力を直列にしてから、出力済みを読む
         注文一覧.配送依頼の出力を押さえる();
-        List<EC注文番号> 対象 = 出荷指示済の番号();
+        List<EC注文番号> 対象 = 出荷指示済の番号().stream().filter(番号 -> 指定.isEmpty() || 指定.contains(番号)).toList();
         Set<EC注文番号> 出力済み = Set.copyOf(出力一覧.出力済み(対象).並び());
         List<EC注文番号> 出す = 対象.stream().filter(番号 -> 再出力 || !出力済み.contains(番号)).toList();
 

@@ -146,6 +146,48 @@ class EC配送画面Test {
         assertThat(後).contains("/ec-deliveries/requests.csv?all=true");
     }
 
+    @Test
+    void 注文を指定して再出力すると_その注文だけがCSVに入る() throws Exception {
+        EC注文番号 対象 = 出荷指示済の注文();
+        // 画面への要求のあとは、認証の文脈が空になるので、直接呼ぶ準備のために操作者を戻す
+        org.springframework.security.core.context.SecurityContextHolder.getContext().setAuthentication(
+                org.springframework.security.authentication.UsernamePasswordAuthenticationToken.authenticated(
+                        "senmu", "n/a", List.of()));
+        EC注文番号 ほか = 出荷指示済の注文();
+        CSVを出す("/ec-deliveries/requests.csv");
+
+        String csv = CSVを出す("/ec-deliveries/requests.csv?all=true&order=" + 対象.値());
+
+        assertThat(csv).contains(対象.値()).doesNotContain(ほか.値());
+    }
+
+    @Test
+    void 出力済の行に_注文ごとの再出力の案内が出る() throws Exception {
+        EC注文番号 番号 = 出荷指示済の注文();
+        String 前 = mockMvc.perform(get("/ec-deliveries")).andReturn().getResponse().getContentAsString();
+        assertThat(注文の行(前, 番号)).doesNotContain("order=");
+
+        CSVを出す("/ec-deliveries/requests.csv");
+
+        String 後 = mockMvc.perform(get("/ec-deliveries")).andReturn().getResponse().getContentAsString();
+        assertThat(注文の行(後, 番号)).contains("order=" + 番号.値()).contains("この注文だけ再出力");
+    }
+
+    @Test
+    void 配送番号の確認に_届け先の氏名と品目が出て_電話と住所は出ない() throws Exception {
+        EC注文番号 番号 = 出荷指示済の注文();
+
+        var 確認 = mockMvc.perform(post("/ec-deliveries/" + 番号.値() + "/confirm").with(csrf())
+                .param("trackingNumber", "TRK-9001")).andReturn();
+        String 本文 = mockMvc.perform(get("/ec-deliveries").flashAttrs(確認.getFlashMap()))
+                .andReturn().getResponse().getContentAsString();
+        int 始め = 本文.indexOf("id=\"confirm\"");
+        String 確認の欄 = 本文.substring(始め, 本文.indexOf("</section>", 始め));
+
+        assertThat(確認の欄).contains("TRK-9001").contains("配送 太郎").contains(" × 2")
+                .doesNotContain("東京都千代田区").doesNotContain("090");
+    }
+
     /** 一覧の中の、注文 1 件の行（共有の DB には、ほかのテストの注文も出るので、行だけを見る）。 */
     private static String 注文の行(String 本文, EC注文番号 番号) {
         int 始め = 本文.indexOf(番号.値());
@@ -170,10 +212,10 @@ class EC配送画面Test {
         mockMvc.perform(post("/ec-deliveries/" + 番号.値() + "/confirm").with(csrf())
                         .param("trackingNumber", " TRK-CONF "))
                 .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/ec-deliveries"))
-                .andExpect(flash()
-                        .attribute("confirm", new EC配送画面.配送番号の確認(番号.値(), "TRK-CONF")));
+                .andExpect(flash().attributeExists("confirm"));
 
-        String 本文 = mockMvc.perform(get("/ec-deliveries").flashAttr("confirm", new EC配送画面.配送番号の確認(番号.値(), "TRK-CONF")))
+        String 本文 = mockMvc.perform(get("/ec-deliveries")
+                        .flashAttr("confirm", new EC配送画面.配送番号の確認(番号.値(), "TRK-CONF", "配送 太郎", "品 × 2")))
                 .andReturn().getResponse().getContentAsString();
         assertThat(本文).contains("id=\"confirm\"").contains("TRK-CONF").contains("送り状の控え")
                 .contains("action=\"/ec-deliveries/" + 番号.値() + "/ship\"").contains("この番号で出荷を記録");

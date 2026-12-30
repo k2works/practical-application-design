@@ -8,6 +8,9 @@ import com.example.salesmanagement.ecorder.domain.EC注文番号;
 import com.example.salesmanagement.ecorder.domain.配送番号;
 import com.example.salesmanagement.shared.業務ルール違反;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
@@ -43,7 +46,7 @@ public class EC配送画面 {
     }
 
     /** 出荷を記録する前の、配送番号の見比べ（まだ記録していない）。フラッシュ属性で次の表示に渡すので、直列化できる形にする。 */
-    public record 配送番号の確認(String 注文番号, String 配送番号) implements java.io.Serializable {
+    public record 配送番号の確認(String 注文番号, String 配送番号, String 届け先氏名, String 品目) implements java.io.Serializable {
     }
 
     @GetMapping
@@ -60,8 +63,8 @@ public class EC配送画面 {
             @RequestParam(name = "trackingNumber", defaultValue = "") String 配送番号の入力, RedirectAttributes 次の表示) {
         try {
             配送番号 入力 = new 配送番号(配送番号の入力);
-            new EC注文番号(番号);
-            次の表示.addFlashAttribute("confirm", new 配送番号の確認(番号, 入力.値()));
+            var 内容 = 梱包.確認の内容(new EC注文番号(番号));
+            次の表示.addFlashAttribute("confirm", new 配送番号の確認(番号, 入力.値(), 内容.届け先氏名(), 内容.品目()));
         } catch (業務ルール違反 違反) {
             次の表示.addFlashAttribute(誤り, 違反.getMessage());
         }
@@ -81,10 +84,12 @@ public class EC配送画面 {
         return 戻り先;
     }
 
-    /** 既定は、まだ出していない注文だけ。`all=true`（再出力）を明示したときだけ、出した注文も入れる。 */
+    /** 既定は、まだ出していない注文だけ。`all=true`（再出力）を明示したときだけ、出した注文も入れる。`order` を付けると、その注文だけ。 */
     @GetMapping("/requests.csv")
-    public ResponseEntity<byte[]> 配送依頼のCSVを出す(@RequestParam(name = "all", defaultValue = "false") boolean 再出力) {
-        String csv = 配送依頼のCSV.作る(出力.出力する(再出力));
+    public ResponseEntity<byte[]> 配送依頼のCSVを出す(@RequestParam(name = "all", defaultValue = "false") boolean 再出力,
+            @RequestParam(name = "order", required = false) List<String> 指定) {
+        Set<EC注文番号> 注文 = 指定 == null ? Set.of() : 指定.stream().map(EC注文番号::new).collect(Collectors.toUnmodifiableSet());
+        String csv = 配送依頼のCSV.作る(出力.出力する(再出力, 注文));
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_TYPE, "text/csv;charset=UTF-8")
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"delivery_requests.csv\"")

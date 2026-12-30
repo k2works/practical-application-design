@@ -22,6 +22,7 @@
       <h2>配送番号の確認</h2>
       <p>注文 <strong th:text="${confirm.注文番号()}"></strong> の配送番号は <strong id="confirm-number" th:text="${confirm.配送番号()}"></strong> です。
         送り状の控えの番号と見比べて、合っていれば「この番号で出荷を記録」を押してください。まだ記録していません。</p>
+      <p>届け先の氏名：<strong id="confirm-name" th:text="${confirm.届け先氏名()}"></strong>　品目：<span id="confirm-items" th:text="${confirm.品目()}"></span>（送り状の控えの宛名・中身とも照らしてください）</p>
       <form th:action="@{/ec-deliveries/{n}/ship(n=${confirm.注文番号()})}" method="post">
         <input type="hidden" name="trackingNumber" th:value="${confirm.配送番号()}">
         <button type="submit">この番号で出荷を記録</button>
@@ -37,7 +38,10 @@
         <tbody>
           <tr th:each="o : ${packing.並び()}">
             <td th:text="${o.番号().値()}"></td>
-            <td th:text="${exported.contains(o.番号().値())} ? '出力済' : '未出力'"></td>
+            <td>
+              <span th:text="${exported.contains(o.番号().値())} ? '出力済' : '未出力'"></span>
+              <a th:if="${exported.contains(o.番号().値())}" th:href="@{/ec-deliveries/requests.csv(all=true,order=${o.番号().値()})}">この注文だけ再出力</a>
+            </td>
             <td th:text="${o.配送方法の名前()}"></td>
             <td th:text="${o.品目()}"></td>
             <td>
