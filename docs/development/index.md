@@ -28,6 +28,7 @@
 | IT6 | [Bolt 計画](iteration_plan-6.md) | [ふりかえり](retrospective-6.md) | [完了報告](iteration_report-6.md) | 完了 |
 | IT7 | [Bolt 計画](iteration_plan-7.md) | [ふりかえり](retrospective-7.md) | [完了報告](iteration_report-7.md) | 完了 |
 | IT8 | [Bolt 計画](iteration_plan-8.md) | [ふりかえり](retrospective-8.md) | [完了報告](iteration_report-8.md) | 完了 |
+| IT9 | [Bolt 計画](iteration_plan-9.md) | [ふりかえり](retrospective-9.md) | [完了報告](iteration_report-9.md) | 完了 |
 * [IT3 Bolt 計画 - 出荷から進捗まで](iteration_plan-3.md) - IT3 の Bolt の順とデモ項目を定める
 * [Bolt 15 ステップ計画](bolt_15_plan.md) - 製品在庫の絞り込みと在庫一覧表
 * [Bolt 16 ステップ計画](bolt_16_plan.md) - 出荷のまとめ、取消、納品書
@@ -60,6 +61,8 @@
 * [IT8 ふりかえり](retrospective-8.md) - 製作期間の集計、不良の記録、CSV 出力
 * [IT8 完了報告書](iteration_report-8.md) - 製作期間の集計、不良の記録、CSV 出力
 * [IT9 Bolt 計画](iteration_plan-9.md) - 技能マップ、作業標準、OJT の記録
+* [IT9 ふりかえり](retrospective-9.md) - 技能マップ、作業標準、OJT の記録
+* [IT9 完了報告書](iteration_report-9.md) - 技能マップ、作業標準、OJT の記録
 * [IT5 完了報告書](iteration_report-5.md) - 資材の達成の状況、品質、残ること
 * [ふりかえり - IT5](retrospective-5.md) - KPT と次に変えること
 

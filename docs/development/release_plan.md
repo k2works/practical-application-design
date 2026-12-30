@@ -14,7 +14,7 @@ sources:
   - id: test-strategy
     resource: /design/test_strategy.md
     title: "テスト戦略"
-generated: { by: claude-code/2.1.352, at: 2026-12-30T07:10:53Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-30T10:43:27Z }
 ---
 
 # リリース計画 - C 社 生産管理システム Phase 1（MVP）
@@ -265,7 +265,7 @@ F --> G
 | :--- | :--- | :--- | :--- |
 | IT7 | 金型製作（案件、日程と実績、設計変更、量産移行） | US-46、47、48、49 | 完了（[報告](iteration_report-7.md)）。受入条件の確認はまだ |
 | IT8 | 製作期間の集計、不良の記録、原価データの出力 | US-50、53、54 | 完了（[報告](iteration_report-8.md)）。受入条件の確認はまだ |
-| 未定 | 技能と勤務の記録 | US-51、52 | 未着手 |
+| IT9 | 技能マップ、作業標準、OJT | US-51、52 | 完了（[報告](iteration_report-9.md)）。受入条件の確認はまだ |
 
 ## 10. 進捗の測り方
 
