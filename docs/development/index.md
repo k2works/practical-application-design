@@ -55,6 +55,7 @@
 * [IT7 Bolt 計画](iteration_plan-7.md) - 金型製作
 * [IT7 ふりかえり](retrospective-7.md) - 金型製作
 * [IT7 完了報告書](iteration_report-7.md) - 金型製作
+* [IT8 Bolt 計画](iteration_plan-8.md) - 製作期間の集計、不良の記録、CSV 出力
 * [IT5 完了報告書](iteration_report-5.md) - 資材の達成の状況、品質、残ること
 * [ふりかえり - IT5](retrospective-5.md) - KPT と次に変えること
 

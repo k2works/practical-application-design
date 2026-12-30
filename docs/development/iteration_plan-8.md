@@ -11,6 +11,7 @@ sources:
   - id: user-story
     resource: /requirements/user_story.md
     title: "ユーザーストーリー"
+generated: { by: claude-code/2.1.352, at: 2026-12-30T06:51:38Z }
 ---
 
 # IT8 Bolt 計画 - 製作期間の集計、不良の記録、CSV 出力
