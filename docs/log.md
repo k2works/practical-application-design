@@ -2,6 +2,7 @@
 
 ## 2026-12-30
 
+- **Creation**: IT8 の[完了報告書](/development/iteration_report-8.md)、[ふりかえり](/development/retrospective-8.md)、[開発レビュー](/review/development_review_20261230_it8.md) を作成した（claude-code/2.1.352）
 - **Creation**: [IT8 Bolt 計画](/development/iteration_plan-8.md) と[品質と出力のマニュアル](/manual/12-品質と出力.md) を作成し、US-50、53、54 の受入条件を詳細化した（claude-code/2.1.352）
 - **Creation**: [IT7 完了報告書](/development/iteration_report-7.md)、[IT7 ふりかえり](/development/retrospective-7.md)、[開発レビュー](/review/development_review_20261230_it7.md) を作成した（claude-code/2.1.352）
 - **Creation**: [IT7 Bolt 計画](/development/iteration_plan-7.md) と[金型製作のマニュアル](/manual/11-金型製作.md) を作成し、[ユーザーストーリー](/requirements/user_story.md) の US-46〜49 の受入条件を詳細化した（claude-code/2.1.352）
