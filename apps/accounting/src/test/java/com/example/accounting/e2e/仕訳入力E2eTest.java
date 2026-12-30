@@ -88,12 +88,15 @@ class 仕訳入力E2eTest {
     @Test
     void 区分を決算整理にすると_起票日が月の末日になる() {
         new 仕訳入力の操作(port, PASSWORD).開いて(Playwright::chromium, new ViewportSize(1280, 800), page -> {
-            page.getByLabel("区分").selectOption("決算整理");
+            // 画面の準備ができると、明細の行が出る。
+            assertThat(page.getByLabel("1 行目の税区分")).isVisible();
+            var 区分 = page.getByLabel("区分", new Page.GetByLabelOptions().setExact(true));
+            区分.selectOption("決算整理");
             assertThat(page.getByLabel("起票日")).hasValue("2027-04-30");
 
             page.getByLabel("起票日").fill("2027-05-10");
-            page.getByLabel("区分").selectOption("通常");
-            page.getByLabel("区分").selectOption("決算整理");
+            区分.selectOption("通常");
+            区分.selectOption("決算整理");
             assertThat(page.getByLabel("起票日")).hasValue("2027-05-31");
         });
     }
