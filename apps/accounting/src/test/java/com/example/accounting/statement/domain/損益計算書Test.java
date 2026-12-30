@@ -53,6 +53,7 @@ class 損益計算書Test {
         var 表 = 損益計算書.作る(科目, new 科目の増減の一覧(List.of(増減("61110", 5, 0))));
 
         assertThat(表.当期純利益()).isEqualTo(金額.円(-5));
+        assertThat(表.行()).filteredOn(財務諸表の行::科目の行).extracting(財務諸表の行::名称).containsExactly("給料手当");
     }
 
     private static String 一行にする(財務諸表の行 行) {

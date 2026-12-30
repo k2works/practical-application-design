@@ -47,6 +47,14 @@ class 照会する期間Test {
     }
 
     @Test
+    void 期首からは_同じ年度の最初の月から指定した月まで() {
+        照会する期間 期間 = 照会する期間.期首から(二年度, LocalDate.of(2028, 5, 31));
+
+        assertThat(期間.範囲().開始日()).isEqualTo(LocalDate.of(2028, 4, 1));
+        assertThat(期間.範囲().終了日()).isEqualTo(LocalDate.of(2028, 5, 31));
+    }
+
+    @Test
     void 会計期間がなければ_初めに示す期間もない() {
         assertThat(照会する期間.初めに示す(new 会計期間の一覧(List.of()), LocalDate.of(2027, 4, 1))).isEmpty();
     }
