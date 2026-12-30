@@ -2,7 +2,6 @@ package com.example.accounting.statement.domain;
 
 import com.example.accounting.ledger.domain.科目の増減の一覧;
 import com.example.accounting.master.domain.中分類;
-import com.example.accounting.master.domain.勘定科目;
 import com.example.accounting.master.domain.勘定科目の一覧;
 import com.example.accounting.master.domain.取引要素区分;
 import com.example.accounting.shared.金額;
@@ -57,28 +56,16 @@ public record 貸借対照表(貸借対照表の部 資産の部, 貸借対照�
                 .toList();
         List<財務諸表の行> 行 = new ArrayList<>();
         Stream.of(中分類.values()).filter(分類 -> 分類.取引要素() == 要素).forEach(分類 -> {
-            List<残高のある科目> 中 = 対象.stream().filter(一つ -> 一つ.属する(分類)).toList();
+            List<残高のある科目> 中 = 対象.stream().filter(一つ -> 属する(一つ, 分類)).toList();
             行.add(財務諸表の行.小計(分類.name(), 金額.合計(中.stream().map(残高のある科目::金額))));
             中.forEach(一つ -> 行.add(一つ.行にする()));
         });
-        対象.stream().filter(一つ -> 中分類.コードから求める(一つ.科目().コード()).isEmpty())
+        対象.stream().filter(一つ -> 中分類.コードから求める(一つ.コード()).isEmpty())
                 .forEach(一つ -> 行.add(一つ.行にする()));
         return new 貸借対照表の部(行);
     }
 
-    /** 科目と、通常の側を正にした残高。 */
-    private record 残高のある科目(勘定科目 科目, 金額 金額) {
-
-        static 残高のある科目 作る(勘定科目 科目, 科目の増減の一覧 増減) {
-            return new 残高のある科目(科目, 増減.科目で探す(科目.コード()).差し引き(科目.分類().要素().貸借区分()));
-        }
-
-        boolean 属する(中分類 分類) {
-            return 中分類.コードから求める(科目.コード()).filter(分類::equals).isPresent();
-        }
-
-        財務諸表の行 行にする() {
-            return new 財務諸表の行(科目.名称().値(), 金額, true, Optional.of(科目.コード()));
-        }
+    private static boolean 属する(残高のある科目 対象, 中分類 分類) {
+        return 中分類.コードから求める(対象.コード()).filter(分類::equals).isPresent();
     }
 }

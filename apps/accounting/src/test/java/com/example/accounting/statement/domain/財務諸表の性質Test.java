@@ -17,7 +17,6 @@ import com.example.accounting.testsupport.性質;
 import java.util.List;
 import java.util.Optional;
 import java.util.random.RandomGenerator;
-import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 /** IT5 の完了条件の性質（US-19、US-20）。 */
@@ -38,8 +37,6 @@ class 財務諸表の性質Test {
         });
     }
 
-    /** 損益計算書を作る Bolt 31-3 で wip を外す。 */
-    @Tag("wip")
     @Test
     void 貸借対照表の当期の利益は_損益計算書の当期純利益と一致する() {
         性質.いつも成り立つ(乱数 -> {

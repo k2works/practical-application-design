@@ -17,6 +17,20 @@
 
     <form class="period" th:unless="${months.isEmpty()}" th:action="@{/financial-statements}" method="get">
       <div class="field">
+        <label for="view">表示</label>
+        <select id="view" name="view">
+          <option th:selected="${view == '貸借対照表'}">貸借対照表</option>
+          <option th:selected="${view == '損益計算書'}">損益計算書</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="span">集計（損益計算書）</label>
+        <select id="span" name="span">
+          <option th:selected="${span == '月次'}">月次</option>
+          <option th:selected="${span == '累計'}">累計</option>
+        </select>
+      </div>
+      <div class="field">
         <label for="to">月</label>
         <select id="to" name="to" th:attr="aria-invalid=${error != null}" aria-describedby="period-error">
           <option th:each="month : ${months}" th:value="${month.endDate()}" th:text="${month.label()}"
@@ -26,6 +40,27 @@
       <div class="field"><button type="submit">表示</button></div>
     </form>
     <p id="period-error" class="error" role="alert" th:if="${error}" th:text="${error}"></p>
+
+    <th:block th:if="${income}">
+      <h2>損益計算書</h2>
+      <p th:text="${income.range()}"></p>
+      <p th:if="${income.provisional()}">暫定（締め前）</p>
+      <table>
+        <thead>
+          <tr><th scope="col">項目</th><th scope="col" class="number">金額（円）</th></tr>
+        </thead>
+        <tbody>
+          <tr th:each="row : ${income.rows()}" th:classappend="${row.account()} ? 'account' : 'total'">
+            <th scope="row">
+              <a th:if="${row.code()}" th:href="@{/ledger(account=${row.code()},from=${income.from()},to=${to})}"
+                 th:text="${row.name()}"></a>
+              <th:block th:unless="${row.code()}" th:text="${row.name()}"></th:block>
+            </th>
+            <td class="number" th:text="${row.amount()}"></td>
+          </tr>
+        </tbody>
+      </table>
+    </th:block>
 
     <th:block th:if="${statement}">
       <h2>貸借対照表</h2>

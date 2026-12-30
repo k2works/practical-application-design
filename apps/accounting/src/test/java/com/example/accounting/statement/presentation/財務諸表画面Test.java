@@ -82,6 +82,24 @@ class 財務諸表画面Test {
     }
 
     @Test
+    void 損益計算書は_当月と累計を切り替えられる() throws Exception {
+        準備.用意する();
+        確定する("2027-04-10", 100_000);
+        確定する("2027-05-10", 23_000);
+
+        開く("/financial-statements?to=2027-05-31&view=損益計算書").andExpect(status().isOk())
+                .andExpect(content().string(allOf(
+                        containsString("2027 年 5 月 1 日から 2027 年 5 月 31 日まで"), containsString("暫定（締め前）"),
+                        containsString("売上総利益"), containsString("当期純利益"), containsString("23,000"),
+                        not(containsString("123,000")),
+                        containsString("from=2027-05-01&amp;to=2027-05-31"))));
+        開く("/financial-statements?to=2027-05-31&view=損益計算書&span=累計")
+                .andExpect(content().string(allOf(
+                        containsString("2027 年 4 月 1 日から 2027 年 5 月 31 日まで"), containsString("123,000"),
+                        containsString("from=2027-04-01&amp;to=2027-05-31"))));
+    }
+
+    @Test
     void 締めた月は_暫定と示さない() throws Exception {
         準備.用意する();
         jdbcTemplate.update("UPDATE \"会計期間マスタ\" SET \"会計期間状態\" = CAST('締め済' AS \"会計期間状態\") "

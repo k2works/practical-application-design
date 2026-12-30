@@ -4,6 +4,7 @@ import com.example.accounting.shared.必要な操作;
 import com.example.accounting.shared.操作;
 import com.example.accounting.shared.業務ルール違反;
 import com.example.accounting.statement.application.財務諸表の照会;
+import com.example.accounting.statement.application.集計の範囲;
 import java.security.Principal;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -23,6 +24,8 @@ import org.springframework.web.servlet.ModelAndView;
 @Controller
 public class 財務諸表画面 {
 
+    private static final String 損益計算書の指定 = "損益計算書";
+
     private final 財務諸表の照会 照会;
     private final Clock clock;
 
@@ -34,14 +37,21 @@ public class 財務諸表画面 {
     /** 月を指定しなければ、今日に近い月を示す。 */
     @必要な操作(操作.試算表の照会)
     @GetMapping("/financial-statements")
-    ModelAndView 表示する(@RequestParam(name = "to", defaultValue = "") String 末日, Principal principal) {
+    ModelAndView 表示する(@RequestParam(name = "to", defaultValue = "") String 末日,
+            @RequestParam(name = "view", defaultValue = "貸借対照表") String 表,
+            @RequestParam(name = "span", defaultValue = "月次") String 範囲, Principal principal) {
         List<月の欄> 月 = 照会.選べる月の末日().stream().map(月の欄::末日から作る).toList();
         ModelAndView 画面 = new ModelAndView("statement/financial-statements")
                 .addObject("loginId", principal.getName())
                 .addObject("months", 月)
-                .addObject("to", 末日);
+                .addObject("to", 末日)
+                .addObject("view", 表)
+                .addObject("span", 範囲);
         try {
-            決める(末日).ifPresent(日付 -> 結果を足す(画面, 日付));
+            決める(末日).ifPresent(日付 -> {
+                画面.addObject("to", 日付.toString());
+                結果を足す(画面, 日付, 表, 範囲);
+            });
         } catch (業務ルール違反 e) {
             画面.addObject("error", e.getMessage()).setStatus(HttpStatus.UNPROCESSABLE_CONTENT);
         }
@@ -59,8 +69,13 @@ public class 財務諸表画面 {
         }
     }
 
-    private void 結果を足す(ModelAndView 画面, LocalDate 末日) {
-        画面.addObject("statement", 貸借対照表の表示.結果から作る(照会.貸借対照表を作る(末日), 末日))
-                .addObject("to", 末日.toString());
+    /** 表と範囲の指定が一覧にないときは、貸借対照表と月次にする。 */
+    private void 結果を足す(ModelAndView 画面, LocalDate 末日, String 表, String 範囲) {
+        if (損益計算書の指定.equals(表)) {
+            集計の範囲 集計 = 集計の範囲.累計.name().equals(範囲) ? 集計の範囲.累計 : 集計の範囲.月次;
+            画面.addObject("income", 損益計算書の表示.結果から作る(照会.損益計算書を作る(末日, 集計), 末日));
+            return;
+        }
+        画面.addObject("statement", 貸借対照表の表示.結果から作る(照会.貸借対照表を作る(末日), 末日));
     }
 }
