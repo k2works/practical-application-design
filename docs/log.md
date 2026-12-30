@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-30
+* **Update**: [Bolt 34-1](/development/bolt_34-1_plan.md)。財務諸表の印刷用の表示（US-19・US-20）（claude-code）
 * **Update**: [Bolt 33-2](/development/bolt_33-2_plan.md)。締めた月への記帳を断ることの通しの確認（claude-code）
 * **Update**: [Bolt 32-2](/development/bolt_32-2_plan.md)。締めの通知の印（US-17・US-18）（claude-code）
 * **Update**: [Bolt 33-1](/development/bolt_33-1_plan.md)。締めの承認・差し戻し、訂正・決算整理の一覧、月次残高の確定（US-18）（claude-code）

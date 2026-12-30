@@ -13,6 +13,7 @@
   <header th:replace="~{fragments/layout :: header(${loginId})}"></header>
   <main>
     <h1>財務諸表</h1>
+    <p class="print-only">D 社　単位：円</p>
     <p th:if="${months.isEmpty()}">会計年度がありません。先に<a th:href="@{/fiscal-periods}">会計年度を作成</a>してください。</p>
 
     <form class="period" th:unless="${months.isEmpty()}" th:action="@{/financial-statements}" method="get">
@@ -40,6 +41,9 @@
       <div class="field"><button type="submit">表示</button></div>
     </form>
     <p id="period-error" class="error" role="alert" th:if="${error}" th:text="${error}"></p>
+    <p class="no-print" th:if="${income != null or statement != null}">
+      <button type="button" data-print>印刷する（PDF で保存）</button>
+    </p>
 
     <div data-statement th:if="${income}">
       <h2>損益計算書</h2>
@@ -97,5 +101,6 @@
       <p th:text="${statement.balanced()} ? '資産の合計と、負債・純資産の合計は一致しています' : '一致していません'"></p>
     </div>
   </main>
+  <script th:src="@{/statement/print.js}"></script>
 </body>
 </html>

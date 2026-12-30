@@ -111,6 +111,17 @@ class 財務諸表画面Test {
     }
 
     @Test
+    void 印刷用に_会社名と単位と印刷のボタンを持つ() throws Exception {
+        準備.用意する();
+
+        画面の呼び出し.用意する(context).perform(get("/financial-statements").with(user("keiri")))
+                .andExpect(content().string(allOf(
+                        containsString("class=\"print-only\">D 社　単位：円</p>"),
+                        containsString("印刷する（PDF で保存）"),
+                        containsString("/statement/print.js"))));
+    }
+
+    @Test
     void マイナスは_三角で示す() throws Exception {
         準備.用意する();
         確定.確定する(下書き(仕訳の例.仕訳("2027-04-11", 仕訳の例.行(1, com.example.accounting.master.domain.貸借区分.借方,
