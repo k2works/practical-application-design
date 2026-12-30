@@ -17,7 +17,10 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** 梱包一覧（出荷指示済の注文）を、自社の商品名・数量・配送方法つきで求める（US-39）。顧客の個人情報は返さない。 */
+/**
+ * 梱包一覧（出荷指示済の注文）を、自社の商品名・数量・配送方法つきで求める（US-39）。梱包一覧は、顧客の個人情報を返さない。
+ * 配送番号の確認（{@link #確認の内容}）だけは、送り状の宛名と見比べるために、届け先の氏名を返す（電話番号・住所は返さない）。
+ */
 @Service
 public class 梱包の照会 {
 

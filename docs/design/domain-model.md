@@ -4,7 +4,7 @@ title: "ドメインモデル設計 - B 社 販売管理システム"
 description: "B 社 販売管理システムの Phase 1（商品・顧客・店頭販売・提案と案内・売上・利用者と監査）のドメインモデル。ユビキタス言語、コトを軸にした集約、値オブジェクト、区分オブジェクト、Rule と Policy、リポジトリのインターフェースを、オブジェクト指向開発ガイドに沿って定める。"
 tags: [design, domain-model, object-oriented]
 status: stable
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-30T11:12:15Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-30T11:49:38Z }
 sources:
   - id: requirements
     resource: /requirements/requirements_definition.md
@@ -171,7 +171,7 @@ package "コト" #lightyellow {
   権限設定   役割操作権限   役割と操作の対応の集まり   変更は監査記録に残す   UC-30 / US-24  
   監査記録   監査記録（追記だけの値）   ログイン ID、監査操作、結果、対象、日時、備考   追記のみ。書き換え・削除しない   UC-31 / US-25、26  
 
-なお、表の上の「追記のみ」は、集約が守る不変条件です。データベースで更新・削除を許さない原則と権限、例外の条件は、[データモデル 7.5](data-model.md#75-追記のみの表と権限) だけに書きます（ここでは繰り返しません）。
+なお、上の表の「追記のみ」は、集約が守る不変条件です。データベースで更新・削除を許さない原則と権限、例外の条件は、[データモデル 7.5](data-model.md#75-追記のみの表と権限) だけに書きます（ここでは繰り返しません）。
 
 ### 5.2 集約の境界の判断
 

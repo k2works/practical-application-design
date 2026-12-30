@@ -1,6 +1,7 @@
 package com.example.salesmanagement.ecorder.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.example.salesmanagement.shared.商品コード;
@@ -72,6 +73,36 @@ class 配送方法の表Test {
 
         assertThatThrownBy(() -> 表.決める(冷凍, 温度帯))
                 .isInstanceOf(業務ルール違反.class).hasMessageContaining("配送方法が決まっていません");
+    }
+
+    @Test
+    void 引当の段では_冷蔵と冷凍が混ざるときだけ断り_順序や三つ目の常温は関係しない() {
+        配送方法の表 表 = 配送方法の表.仮の表();
+
+        assertThatThrownBy(() -> 表.混在を断る(行(肉, 氷), 温度帯)).isInstanceOf(業務ルール違反.class)
+                .hasMessageContaining("冷蔵と冷凍が混ざる");
+        assertThatThrownBy(() -> 表.混在を断る(行(氷, 缶, 肉), 温度帯)).isInstanceOf(業務ルール違反.class);
+    }
+
+    @Test
+    void 引当の段では_常温が混ざっても_同じ温度帯だけでも断らない() {
+        配送方法の表 表 = 配送方法の表.仮の表();
+
+        assertThatCode(() -> 表.混在を断る(行(缶, 肉), 温度帯)).doesNotThrowAnyException();
+        assertThatCode(() -> 表.混在を断る(行(缶, 氷), 温度帯)).doesNotThrowAnyException();
+        assertThatCode(() -> 表.混在を断る(行(肉, 肉), 温度帯)).doesNotThrowAnyException();
+    }
+
+    @Test
+    void 引当の段では_温度帯が分からない商品や表に無い温度帯は断らず_出荷の段に任せる() {
+        配送方法の表 仮 = 配送方法の表.仮の表();
+        配送方法の表 冷凍が無い表 = new 配送方法の表(Map.of("常温", 配送方法.常温便, "冷蔵", 配送方法.冷蔵便));
+
+        assertThatCode(() -> 仮.混在を断る(行(肉, new 商品コード("P-NONE")), 温度帯)).doesNotThrowAnyException();
+        assertThatCode(() -> 冷凍が無い表.混在を断る(行(肉, 氷), 温度帯)).doesNotThrowAnyException();
+        // 出荷の段では、表に無い温度帯として断られる
+        assertThatThrownBy(() -> 冷凍が無い表.決める(行(肉, 氷), 温度帯)).isInstanceOf(業務ルール違反.class)
+                .hasMessageContaining("配送方法が決まっていません");
     }
 
     @Test

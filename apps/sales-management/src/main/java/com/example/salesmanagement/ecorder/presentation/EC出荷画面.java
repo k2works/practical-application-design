@@ -102,12 +102,16 @@ public class EC出荷画面 {
     }
 
     private String 確認の画面(String 番号, Model model, RedirectAttributes 次の表示) {
-        var 対象 = 人が対応.確認の対象(new EC注文番号(番号));
-        if (対象.isEmpty()) {
+        try {
+            var 対象 = 人が対応.確認の対象(new EC注文番号(番号));
+            if (対象.isPresent()) {
+                model.addAttribute("target", 対象.get());
+                return "ecorder/ec-handled-confirm";
+            }
             次の表示.addFlashAttribute(誤り, "人が対応する注文ではありません（" + 番号 + "）");
-            return 戻り先;
+        } catch (業務ルール違反 違反) {
+            次の表示.addFlashAttribute(誤り, 違反.getMessage());
         }
-        model.addAttribute("target", 対象.get());
-        return "ecorder/ec-handled-confirm";
+        return 戻り先;
     }
 }

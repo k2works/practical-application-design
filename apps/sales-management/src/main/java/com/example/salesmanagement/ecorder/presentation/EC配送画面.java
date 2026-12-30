@@ -99,7 +99,13 @@ public class EC配送画面 {
     @PostMapping("/requests.csv")
     public ResponseEntity<byte[]> 配送依頼のCSVを出す(@RequestParam(name = "all", defaultValue = "false") boolean 再出力,
             @RequestParam(name = "order", required = false) List<String> 指定) {
-        Set<EC注文番号> 注文 = 指定 == null ? Set.of() : 指定.stream().map(EC注文番号::new).collect(Collectors.toUnmodifiableSet());
+        Set<EC注文番号> 注文;
+        try {
+            注文 = 指定 == null ? Set.of() : 指定.stream().map(EC注文番号::new).collect(Collectors.toUnmodifiableSet());
+        } catch (業務ルール違反 違反) {
+            return ResponseEntity.badRequest().header(HttpHeaders.CONTENT_TYPE, "text/plain;charset=UTF-8")
+                    .body(違反.getMessage().getBytes(StandardCharsets.UTF_8));
+        }
         String csv = 配送依頼のCSV.作る(出力.出力する(再出力, 注文));
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_TYPE, "text/csv;charset=UTF-8")

@@ -172,7 +172,7 @@ class EC配送E2eTest {
 
             Objects.requireNonNull(page.navigate("http://localhost:" + port + "/ec-deliveries"));
             assertThat(page.locator("#deliveries tr", new Page.LocatorOptions().setHasText(番号.値())))
-                    .containsText("出力済");
+                    .containsText("出力済み");
             assertThat(page.locator("#download-all")).isVisible();
         }
     }

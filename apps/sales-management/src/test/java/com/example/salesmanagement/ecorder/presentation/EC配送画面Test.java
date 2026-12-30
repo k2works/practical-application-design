@@ -67,6 +67,12 @@ class EC配送画面Test {
     @Autowired
     private com.example.salesmanagement.ecorder.application.EC注文のキャンセル キャンセル;
 
+    /** 直接呼ぶ準備で戻した操作者を、後続のテストに残さない。 */
+    @org.junit.jupiter.api.AfterEach
+    void 操作者を消す() {
+        org.springframework.security.core.context.SecurityContextHolder.clearContext();
+    }
+
     @MockitoBean
     private 在庫の引当の窓口 窓口;
 
@@ -177,12 +183,12 @@ class EC配送画面Test {
     void 出した注文は_一覧で出力済と分かり_再出力の案内が出る() throws Exception {
         EC注文番号 番号 = 出荷指示済の注文();
         String 前 = mockMvc.perform(get("/ec-deliveries")).andReturn().getResponse().getContentAsString();
-        assertThat(注文の行(前, 番号)).contains("未出力").doesNotContain("出力済");
+        assertThat(注文の行(前, 番号)).contains("未出力").doesNotContain("出力済み");
 
         CSVを出す("/ec-deliveries/requests.csv");
 
         String 後 = mockMvc.perform(get("/ec-deliveries")).andReturn().getResponse().getContentAsString();
-        assertThat(注文の行(後, 番号)).contains("出力済");
+        assertThat(注文の行(後, 番号)).contains("出力済み");
         assertThat(後).contains("<form action=\"/ec-deliveries/requests.csv\" method=\"post\"")
                 .contains("name=\"all\" value=\"true\"")
                 .doesNotContain("href=\"/ec-deliveries/requests.csv");
@@ -203,6 +209,19 @@ class EC配送画面Test {
         String 案内 = 段落(本文, "cancelled-note");
         assertThat(案内).contains("取り消された出荷指示が").contains("件あります").contains("出力済み")
                 .contains("href=\"/ec-shipments\"").doesNotContain(番号.値()).doesNotContain("配送 太郎");
+    }
+
+    @Test
+    void 注文の指定が不正なときは_500にせず_誤りとして断り_出力の記録も増えない() throws Exception {
+        EC注文番号 番号 = 出荷指示済の注文();
+
+        String 誤り = mockMvc.perform(post("/ec-deliveries/requests.csv").with(csrf()).param("order", "x".repeat(65)))
+                .andExpect(status().isBadRequest())
+                .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+
+        assertThat(誤り).isNotBlank().doesNotContain("EC-");
+        // 記録が増えていなければ、そのあとの通常の出力に、まだ出していない注文が入る
+        assertThat(CSVを出す("/ec-deliveries/requests.csv")).contains(番号.値());
     }
 
     @Test
@@ -355,10 +374,14 @@ class EC配送画面Test {
 
     @Test
     void 検索語の_パーセントは_文字として扱い_全件にならない() throws Exception {
+        // 出荷が 1 件も無い状態でも緑にならないよう、先に出荷を 1 件記録する
+        EC注文番号 番号 = 出荷指示済の注文();
+        mockMvc.perform(post("/ec-deliveries/" + 番号.値() + "/ship").with(csrf()).param("trackingNumber", "TRK-PCT-1"))
+                .andExpect(status().is3xxRedirection());
         String 本文 = mockMvc.perform(get("/ec-deliveries").param("q", "%")).andReturn().getResponse()
                 .getContentAsString();
 
-        assertThat(本文).contains("該当する出荷はありません");
+        assertThat(本文).contains("該当する出荷はありません").doesNotContain(番号.値());
     }
 
     private static String 出荷済の表(String 本文) {

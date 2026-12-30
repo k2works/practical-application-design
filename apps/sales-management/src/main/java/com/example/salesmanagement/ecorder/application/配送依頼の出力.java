@@ -45,12 +45,6 @@ public class 配送依頼の出力 {
         return 出して記録する(false, Set.of());
     }
 
-    /** 再出力（すでに出した注文も入れる）を明示したときは、出荷指示済のすべてを出す。 */
-    @Transactional
-    public 配送依頼の一覧 出力する(boolean 再出力) {
-        return 出して記録する(再出力, Set.of());
-    }
-
     /** 再出力を、指定した注文だけにする（出した注文のうち 1 件だけ出し直すとき、ほかの注文を二重に依頼しない）。空なら、すべて。 */
     @Transactional
     public 配送依頼の一覧 出力する(boolean 再出力, Set<EC注文番号> 指定) {

@@ -155,8 +155,11 @@ class 配送依頼の出力Test {
         String 出力の備考 = 備考.getAllValues().stream().filter(文 -> 文.startsWith("配送依頼のデータを")).findFirst().orElseThrow();
         assertThat(出力の備考).isEqualTo("配送依頼のデータを出力した（2 件）")
                 .doesNotContain(氏名).doesNotContain(甲.値()).doesNotContain(乙.値()).doesNotContain("090");
-        assertThat(対象.getAllValues()).extracting(記録の対象::toString)
-                .noneMatch(文 -> 文.contains(甲.値()) && 文.contains("配送依頼"));
+        // 出力の監査の対象は、注文番号を指さず、固定の値「配送依頼」だけ（引数の対象と備考は、同じ順に取れる）
+        int 出力の番号 = 備考.getAllValues().indexOf(出力の備考);
+        記録の対象 出力の対象 = 対象.getAllValues().get(出力の番号);
+        assertThat(出力の対象.レコードID()).isEqualTo("配送依頼");
+        assertThat(出力の対象.toString()).doesNotContain(甲.値()).doesNotContain(乙.値());
     }
 
     @Test

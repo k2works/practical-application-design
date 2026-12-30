@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.example.salesmanagement.customer.application.顧客の登録;
@@ -216,6 +217,13 @@ class EC出荷画面Test {
     }
 
     @Test
+    void 注文番号が不正なときは_確認の画面でも_500にせず_誤りの表示に戻る() throws Exception {
+        mockMvc.perform(post("/ec-shipments/" + "x".repeat(65) + "/handled").with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(flash().attributeExists("error"));
+    }
+
+    @Test
     void 確認なしで対応済みにしようとすると_確認の画面が出て_記録はされない() throws Exception {
         EC注文番号 番号 = 人が対応する注文();
 
@@ -223,6 +231,7 @@ class EC出荷画面Test {
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
 
         assertThat(画面).contains(番号.値()).contains(直近の配送番号).contains("出荷 太郎").contains("name=\"confirmed\"")
+                .contains("まだ記録していません")
                 .doesNotContain("東京都千代田区");
         String 一覧 = mockMvc.perform(get("/ec-shipments")).andReturn().getResponse().getContentAsString();
         assertThat(一覧).contains("/ec-shipments/" + 番号.値() + "/handled");

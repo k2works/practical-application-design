@@ -274,7 +274,7 @@ class PostgresEcOrderLockTest {
 
         assertThat(結果).as("キャンセル後の状態を読んで断られる").isInstanceOf(業務ルール違反.class);
         assertThat(状態(番号)).isEqualTo(EC注文の状態.キャンセル);
-        verify(窓口, never()).出庫する("AL-" + Integer.toHexString(番号.値().hashCode()));
+        verify(窓口, never()).出庫する(anyString());
     }
 
     @Test
