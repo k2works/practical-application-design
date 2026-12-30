@@ -4,6 +4,7 @@ import com.example.accounting.journal.domain.下書きリポジトリ;
 import com.example.accounting.journal.domain.下書き仕訳;
 import com.example.accounting.journal.domain.仕訳ID;
 import com.example.accounting.journal.domain.仕訳の内容;
+import com.example.accounting.journal.domain.仕訳の分類;
 import com.example.accounting.journal.domain.仕訳明細;
 import com.example.accounting.journal.domain.保存要求ID;
 import com.example.accounting.journal.domain.保存要求の重複;
@@ -51,7 +52,7 @@ public class 下書きデータソース implements 下書きリポジトリ {
         }
         int 番号 = mapper.要求で探す(下書き.要求().値()).orElseThrow().id();
         明細を残す(番号, 下書き.内容(), 操作者);
-        return new 下書き仕訳(new 仕訳ID(番号), 下書き.期間(), 下書き.内容(), 操作者);
+        return new 下書き仕訳(new 仕訳ID(番号), 下書き.期間(), 下書き.内容(), 操作者, 仕訳の分類.通常の仕訳());
     }
 
     @Override
@@ -87,6 +88,6 @@ public class 下書きデータソース implements 下書きリポジトリ {
 
     private 下書き仕訳 下書きにする(仕訳の行 行) {
         return new 下書き仕訳(new 仕訳ID(行.id()), 行.期間(),
-                仕訳の組み立て.内容にする(行, mapper.貸借明細(行.id())), new 操作者(行.inputBy()));
+                仕訳の組み立て.内容にする(行, mapper.貸借明細(行.id())), new 操作者(行.inputBy()), 行.分類());
     }
 }

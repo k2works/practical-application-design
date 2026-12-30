@@ -1,0 +1,31 @@
+package com.example.accounting.journal.domain;
+
+import java.util.Optional;
+import org.jmolecules.ddd.annotation.ValueObject;
+
+/**
+ * 仕訳の分類。
+ * 仕訳区分と、決算の仕訳か、赤伝かの区別。決算の仕訳かと赤伝かは、区分だけでは決まらない（訂正は元の仕訳を引き継ぐ）。
+ */
+@ValueObject
+public record 仕訳の分類(仕訳区分 区分, boolean 決算仕訳, boolean 赤伝) {
+
+    public static 仕訳の分類 通常の仕訳() {
+        return new 仕訳の分類(仕訳区分.通常, false, false);
+    }
+
+    public boolean 期首残高である() {
+        return 区分 == 仕訳区分.期首残高;
+    }
+
+    /** 確定した仕訳を訂正できないときは、その理由。期首残高、赤伝、訂正済の仕訳は訂正できない。 */
+    public Optional<String> 訂正を断る理由(boolean 訂正済) {
+        if (期首残高である()) {
+            return Optional.of("期首残高の仕訳は訂正できません。");
+        }
+        if (赤伝) {
+            return Optional.of("赤伝は訂正できません。");
+        }
+        return 訂正済 ? Optional.of("この仕訳は訂正済みです。") : Optional.empty();
+    }
+}

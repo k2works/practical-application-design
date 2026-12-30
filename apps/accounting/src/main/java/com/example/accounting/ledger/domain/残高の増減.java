@@ -20,10 +20,10 @@ import org.jmolecules.ddd.annotation.ValueObject;
  * 確定した仕訳が、月次の残高に足す額。残高は、いつでも仕訳から求め直せる。
  */
 @ValueObject
-public record 残高の増減(会計期間ID 期間, 内訳の増減の一覧 内訳ごと) {
+public record 残高の増減(会計期間ID 期間, boolean 決算仕訳, 内訳の増減の一覧 内訳ごと) {
 
     public static 残高の増減 仕訳から求める(確定仕訳 仕訳) {
-        return new 残高の増減(仕訳.期間(), new 内訳の増減の一覧(仕訳.内容().明細().値().stream()
+        return new 残高の増減(仕訳.期間(), 仕訳.分類().決算仕訳(), new 内訳の増減の一覧(仕訳.内容().明細().値().stream()
                 .flatMap(仕訳明細::貸借明細)
                 .collect(Collectors.groupingBy(残高の行の組::明細の組, () -> new TreeMap<>(残高の行の組.順),
                         Collectors.toList()))

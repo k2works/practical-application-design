@@ -45,11 +45,6 @@ public class 仕訳訂正データソース implements 仕訳訂正リポジト�
     }
 
     @Override
-    public boolean 赤伝である(仕訳ID 番号) {
-        return mapper.赤伝の件数(番号.値()) > 0;
-    }
-
-    @Override
     public 仕訳ID 赤伝の下書きを残す(新しい赤伝 赤伝, 操作者 操作者) {
         // 保存の要求は画面からは来ないので、足した行を見分ける値をここで付ける。
         String 要求 = UUID.randomUUID().toString();

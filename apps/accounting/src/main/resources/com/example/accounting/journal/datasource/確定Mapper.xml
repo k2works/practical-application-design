@@ -8,7 +8,8 @@
 
   <select id="確定した仕訳" resultType="com.example.accounting.journal.datasource.仕訳の行">
     SELECT j."ID" AS "id", j."起票日" AS "entryDate", j."決算期" AS "year", j."月度" AS "month",
-           j."摘要" AS "description", u."ログインID" AS "inputBy"
+           j."摘要" AS "description", u."ログインID" AS "inputBy",
+           CAST(j."仕訳区分" AS VARCHAR) AS "category", j."決算仕訳フラグ" AS "closing", j."赤伝フラグ" AS "reversal"
     FROM "仕訳" j
     JOIN "利用者マスタ" u ON u."利用者ID" = j."入力者ID"
     WHERE j."ID" = #{id} AND j."仕訳状態" = '確定'

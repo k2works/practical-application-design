@@ -5,6 +5,7 @@ import static com.example.accounting.testsupport.仕訳の例.内訳付き;
 import static com.example.accounting.testsupport.仕訳の例.行;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.example.accounting.journal.domain.仕訳の分類;
 import com.example.accounting.journal.domain.仕訳ID;
 import com.example.accounting.journal.domain.仕訳の内容;
 import com.example.accounting.journal.domain.仕訳番号;
@@ -59,6 +60,6 @@ class 残高の増減Test {
 
     private static 確定仕訳 確定した(仕訳の内容 内容) {
         return new 確定仕訳(new 仕訳ID(1), new 仕訳番号("J-2027-000001"), 四月, 内容, new 確定の記録(
-                new 確定要求ID("request-1"), new 操作者("keiri"), LocalDateTime.of(2027, 4, 10, 9, 0)));
+                new 確定要求ID("request-1"), new 操作者("keiri"), LocalDateTime.of(2027, 4, 10, 9, 0)), 仕訳の分類.通常の仕訳());
     }
 }

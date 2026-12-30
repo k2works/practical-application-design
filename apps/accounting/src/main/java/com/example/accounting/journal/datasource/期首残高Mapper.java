@@ -13,7 +13,5 @@ public interface 期首残高Mapper {
 
     Integer 要求で探す(@Param("requestId") String 要求);
 
-    int 件数(@Param("id") int 仕訳ID);
-
     void 期首残高にする(@Param("id") int 仕訳ID);
 }

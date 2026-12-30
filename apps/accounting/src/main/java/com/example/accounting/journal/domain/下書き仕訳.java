@@ -10,7 +10,7 @@ import org.jmolecules.ddd.annotation.Identity;
  * 保存した、確定前の仕訳。残高には入らない。
  */
 @AggregateRoot
-public record 下書き仕訳(@Identity 仕訳ID 番号, 会計期間ID 期間, 仕訳の内容 内容, 操作者 入力者) {
+public record 下書き仕訳(@Identity 仕訳ID 番号, 会計期間ID 期間, 仕訳の内容 内容, 操作者 入力者, 仕訳の分類 分類) {
 
     private static final 仕訳確定ポリシー ポリシー = new 仕訳確定ポリシー();
 
@@ -29,7 +29,7 @@ public record 下書き仕訳(@Identity 仕訳ID 番号, 会計期間ID 期間, 
         if (!判定.確定できる()) {
             throw new 確定できない仕訳(判定);
         }
-        return new 確定仕訳(番号, 通し番号, 期間, 内容, 確定);
+        return new 確定仕訳(番号, 通し番号, 期間, 内容, 確定, 分類);
     }
 
     /** 再送された要求が、この下書きを保存した要求と同じか。 */

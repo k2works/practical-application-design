@@ -171,6 +171,22 @@ interface 仕訳の訂正の契約 {
     }
 
     @Test
+    default void 決算整理の仕訳の訂正は_赤伝も黒伝も決算整理の残高を直す() {
+        仕訳ID 元 = 保存().保存する(new 保存要求ID(UUID.randomUUID().toString()), 税込の売上("2027-04-30", 1_000), 経理)
+                .下書き().番号();
+        jdbcTemplate().update("UPDATE \"仕訳\" SET \"仕訳区分\" = CAST('決算整理' AS \"仕訳区分\"), "
+                + "\"決算仕訳フラグ\" = 1 WHERE \"ID\" = ?", 元.値());
+        確定().確定する(元, 1, new 確定要求ID(UUID.randomUUID().toString()), 経理);
+
+        訂正().訂正する(指示(元, 税込の売上("2027-06-01", 3_000)), 経理);
+
+        assertThat(jdbcTemplate().queryForList("""
+                SELECT CONCAT_WS('/', "月度", "決算仕訳フラグ", "借方金額", "貸方金額") FROM "月次勘定科目残高"
+                WHERE "勘定科目コード" = '11410' ORDER BY "月度", "決算仕訳フラグ\"""", String.class))
+                .containsExactly("1/1/1100/0", "3/1/3300/1100");
+    }
+
+    @Test
     default void 黒伝が確定できなければ_赤伝も残らず_番号も使わない() {
         仕訳ID 元 = 確定した仕訳を作る(税込の売上("2027-05-10", 1_000));
         仕訳の訂正 訂正器 = 訂正();

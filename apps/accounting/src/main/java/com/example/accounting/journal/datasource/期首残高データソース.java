@@ -29,11 +29,6 @@ public class 期首残高データソース implements 期首残高リポジト�
     }
 
     @Override
-    public boolean 期首残高である(仕訳ID 番号) {
-        return mapper.件数(番号.値()) > 0;
-    }
-
-    @Override
     public void 期首残高の下書きにする(仕訳ID 番号) {
         mapper.期首残高にする(番号.値());
     }

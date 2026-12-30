@@ -298,6 +298,22 @@ interface 仕訳の確定の契約 {
                 + "' AS \"会計期間状態\") WHERE \"月度\" = 1");
     }
 
+    @Test
+    default void 決算整理の仕訳は_通常の仕訳と別の残高の行に入る() {
+        仕訳ID 通常 = 下書き(税込の売上("2027-04-10", 1_000));
+        仕訳ID 整理 = 下書き(税込の売上("2027-04-30", 2_000));
+        jdbcTemplate().update("UPDATE \"仕訳\" SET \"仕訳区分\" = CAST('決算整理' AS \"仕訳区分\"), "
+                + "\"決算仕訳フラグ\" = 1 WHERE \"ID\" = ?", 整理.値());
+
+        確定().確定する(通常, 1, 新しい要求(), 経理);
+        確定().確定する(整理, 1, 新しい要求(), 経理);
+
+        assertThat(jdbcTemplate().queryForList("""
+                SELECT CONCAT_WS('/', "決算仕訳フラグ", "借方金額") FROM "月次勘定科目残高"
+                WHERE "勘定科目コード" = '11410' ORDER BY "決算仕訳フラグ\"""", String.class))
+                .containsExactly("0/1100", "1/2200");
+    }
+
     private void 何も確定していない() {
         assertThat(件数("仕訳", "\"仕訳状態\" = '確定'")).isZero();
         assertThat(件数("採番履歴データ", "1 = 1")).isZero();

@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-30
+* **Update**: [Bolt 29-3](/development/bolt_29-3_plan.md)。決算仕訳フラグを残高に届けた（IT4 のレビュー H13）（claude-code）
 * **Update**: [Bolt 29-2](/development/bolt_29-2_plan.md)。下書きの保存中に会計期間の行をロックする。設計のロックの方式と順序を改めた（claude-code）
 
 ## 2026-12-29

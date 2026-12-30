@@ -65,16 +65,17 @@
                   CAST(#{row.partnerCode} AS VARCHAR(10)) AS "取引先コード",
                   CAST(#{row.productCode} AS VARCHAR(10)) AS "製品コード",
                   CAST(#{row.debit} AS DECIMAL(15,0)) AS "借方金額",
-                  CAST(#{row.credit} AS DECIMAL(15,0)) AS "貸方金額") n
+                  CAST(#{row.credit} AS DECIMAL(15,0)) AS "貸方金額",
+                  CAST(#{row.closing} AS SMALLINT) AS "決算仕訳フラグ") n
     ON (b."決算期" = n."決算期" AND b."月度" = n."月度" AND b."勘定科目コード" = n."勘定科目コード"
-        AND b."取引先コード" = n."取引先コード" AND b."製品コード" = n."製品コード" AND b."決算仕訳フラグ" = 0)
+        AND b."取引先コード" = n."取引先コード" AND b."製品コード" = n."製品コード" AND b."決算仕訳フラグ" = n."決算仕訳フラグ")
     WHEN MATCHED THEN
       UPDATE SET "借方金額" = b."借方金額" + n."借方金額", "貸方金額" = b."貸方金額" + n."貸方金額",
                  "バージョン" = b."バージョン" + 1, "更新日時" = CURRENT_TIMESTAMP, "更新者" = #{operator}
     WHEN NOT MATCHED THEN
       INSERT ("決算期", "月度", "勘定科目コード", "取引先コード", "製品コード", "決算仕訳フラグ",
               "借方金額", "貸方金額", "作成者", "更新者")
-      VALUES (n."決算期", n."月度", n."勘定科目コード", n."取引先コード", n."製品コード", 0,
+      VALUES (n."決算期", n."月度", n."勘定科目コード", n."取引先コード", n."製品コード", n."決算仕訳フラグ",
               n."借方金額", n."貸方金額", #{operator}, #{operator})
   </update>
 
