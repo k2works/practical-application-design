@@ -25,6 +25,7 @@ public class 不良画面 {
         return new ModelAndView("quality/defects")
                 .addObject("waiting", 照会.記録を待つ検査())
                 .addObject("trends", 照会.傾向())
+                .addObject("processes", 照会.工程の選択肢().値())
                 .addObject("causes", 原因区分.values())
                 .addObject("token", UUID.randomUUID().toString());
     }

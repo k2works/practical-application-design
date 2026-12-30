@@ -8,9 +8,9 @@ import org.jmolecules.ddd.annotation.ValueObject;
 /** 出力できるデータ。 */
 @ValueObject
 public enum 出力の種類 {
-    results("工程実績", "発生日,ロット,製品コード,製品名,工程,加工数,段取時間（分）,担当者"),
+    results("工程実績", "発生日,ロット,製品コード,製品名,工程,加工数,手直し,段取時間（分）,担当者"),
     products("製品在庫", "製品コード,製品名,期間末の在庫数"),
-    materials("資材の受払", "日付,区分,資材コード,資材名,増減数");
+    materials("資材の受払", "日付,区分,資材コード,資材名,増減数,単位");
 
     private final String 表示名;
     private final String 列;

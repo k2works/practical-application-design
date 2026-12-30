@@ -5,6 +5,7 @@
   <select id="results" resultType="java.util.LinkedHashMap">
     SELECT CAST(CAST(r."発生日時" AS DATE) AS TEXT) AS c1, r."作業指示番号" AS c2, s."品目コード" AS c3,
            p."品名" AS c4, w."工程名" AS c5, CAST(CAST(r."加工数" AS INTEGER) AS TEXT) AS c6,
+           CASE WHEN r."手直し" THEN '手直し' ELSE '' END AS c6b,
            COALESCE(CAST(r."段取時間" AS TEXT), '') AS c7, t."担当者名" AS c8
     FROM "現行工程実績" r
     JOIN "作業指示データ" s ON s."作業指示番号" = r."作業指示番号"
@@ -21,19 +22,27 @@
     FROM "在庫受払データ" u
     JOIN "在庫情報" z ON z."ID" = u."在庫ID"
     JOIN "品目マスタ" p ON p."品目コード" = z."品目コード"
-    WHERE z."場所コード" &lt;&gt; 'WH-MATERIAL' AND CAST(u."受払日時" AS DATE) &lt;= #{終了}
+    <!-- 入力した日ではなく、出荷日と検査日で区切る。 -->
+    LEFT JOIN "出荷明細データ" m ON m."ID" = u."出荷明細ID"
+    LEFT JOIN "出荷データ" h ON h."出荷番号" = m."出荷番号"
+    LEFT JOIN "工程検査データ" k ON k."工程検査番号" = u."工程検査番号"
+    WHERE z."場所コード" &lt;&gt; 'WH-MATERIAL' AND COALESCE(h."出荷日", k."検査日", CAST(u."受払日時" AS DATE)) &lt;= #{終了}
     GROUP BY p."品目コード", p."品名"
     HAVING SUM(u."在庫増減数") &lt;&gt; 0
     ORDER BY p."品目コード"
   </select>
 
   <select id="materials" resultType="java.util.LinkedHashMap">
-    SELECT CAST(CAST(u."受払日時" AS DATE) AS TEXT) AS c1, CAST(u."受払区分" AS TEXT) AS c2,
-           p."品目コード" AS c3, p."品名" AS c4, CAST(u."在庫増減数" AS TEXT) AS c5
+    <!-- 払出は、入力した日ではなく作業した日で区切る。 -->
+    SELECT CAST(CAST(COALESCE(r."発生日時", u."受払日時") AS DATE) AS TEXT) AS c1, CAST(u."受払区分" AS TEXT) AS c2,
+           p."品目コード" AS c3, p."品名" AS c4, CAST(u."在庫増減数" AS TEXT) AS c5, t."単位記号" AS c6
     FROM "在庫受払データ" u
     JOIN "在庫情報" z ON z."ID" = u."在庫ID"
     JOIN "品目マスタ" p ON p."品目コード" = z."品目コード"
-    WHERE z."場所コード" = 'WH-MATERIAL' AND CAST(u."受払日時" AS DATE) BETWEEN #{開始} AND #{終了}
-    ORDER BY u."受払日時", u."ID"
+    JOIN "単位マスタ" t ON t."単位コード" = p."単位コード"
+    LEFT JOIN "工程実績データ" r ON r."ID" = u."工程実績ID"
+    WHERE z."場所コード" = 'WH-MATERIAL'
+      AND CAST(COALESCE(r."発生日時", u."受払日時") AS DATE) BETWEEN #{開始} AND #{終了}
+    ORDER BY COALESCE(r."発生日時", u."受払日時"), u."ID"
   </select>
 </mapper>

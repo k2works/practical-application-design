@@ -72,7 +72,7 @@ class 不良の記録Test {
 
         assertThat(mvc.perform(get("/defects")).andExpect(status().isOk()).andReturn().getResponse()
                 .getContentAsString(StandardCharsets.UTF_8)).contains("製品 " + 目印, "加工", "傷 " + 目印)
-                .containsPattern("<td>製品 " + 目印 + "</td>\\s*<td>プレス加工</td>\\s*<td>加工</td>\\s*<td>3</td>");
+                .containsPattern("<td>製品 " + 目印 + "（" + 目印 + "）</td>\\s*<td>プレス加工</td>\\s*<td>加工</td>\\s*<td>3</td>");
     }
 
     private ResultActions 記録(String 数) throws Exception {

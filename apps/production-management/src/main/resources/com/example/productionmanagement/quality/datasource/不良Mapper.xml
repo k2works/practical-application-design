@@ -2,14 +2,14 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.example.productionmanagement.quality.datasource.不良Mapper">
   <select id="検査" resultType="com.example.productionmanagement.quality.domain.不良の残り">
-    SELECT k."工程検査番号", p."品名", CAST(k."不合格数" AS INTEGER) AS "不合格数",
+    SELECT k."工程検査番号", p."品名" || '（' || p."品目コード" || '）', CAST(k."不合格数" AS INTEGER) AS "不合格数",
            CAST(COALESCE(SUM(f."数量"), 0) AS INTEGER) AS "記録済"
     FROM "工程検査データ" k
     JOIN "品目マスタ" p ON p."品目コード" = k."品目コード"
     LEFT JOIN "不良データ" f ON f."工程検査番号" = k."工程検査番号"
     WHERE k."不合格数" &gt; 0
     <if test="番号 != null">AND k."工程検査番号" = #{番号}</if>
-    GROUP BY k."工程検査番号", p."品名", k."不合格数"
+    GROUP BY k."工程検査番号", p."品目コード", p."品名", k."不合格数"
     <if test="番号 == null">HAVING COALESCE(SUM(f."数量"), 0) &lt; k."不合格数"</if>
     ORDER BY k."工程検査番号"
   </select>
@@ -30,14 +30,14 @@
   </insert>
 
   <select id="傾向" resultType="com.example.productionmanagement.quality.datasource.不良の傾向の行">
-    SELECT p."品名" AS "製品名", w."工程名", f."原因区分" AS "区分", CAST(SUM(f."数量") AS INTEGER) AS "数量",
+    SELECT p."品名" || '（' || p."品目コード" || '）' AS "製品名", w."工程名", f."原因区分" AS "区分", CAST(SUM(f."数量") AS INTEGER) AS "数量",
            STRING_AGG(f."内容", '、' ORDER BY f."ID") AS "内容"
     FROM "不良データ" f
     JOIN "工程検査データ" k ON k."工程検査番号" = f."工程検査番号"
     JOIN "品目マスタ" p ON p."品目コード" = k."品目コード"
     JOIN "工程マスタ" w ON w."工程コード" = f."工程コード"
     WHERE k."検査日" &gt;= #{から}
-    GROUP BY p."品名", w."工程名", f."原因区分"
-    ORDER BY SUM(f."数量") DESC, p."品名", w."工程名", f."原因区分"
+    GROUP BY p."品目コード", p."品名", w."工程名", f."原因区分"
+    ORDER BY SUM(f."数量") DESC, p."品目コード", w."工程名", f."原因区分"
   </select>
 </mapper>

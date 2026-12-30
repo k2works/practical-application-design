@@ -1,5 +1,7 @@
 package com.example.productionmanagement.quality.application;
 
+import com.example.productionmanagement.master.domain.工程リポジトリ;
+import com.example.productionmanagement.master.domain.工程一覧;
 import com.example.productionmanagement.quality.domain.不良;
 import com.example.productionmanagement.quality.domain.不良の傾向一覧;
 import com.example.productionmanagement.quality.domain.不良の残り一覧;
@@ -17,10 +19,18 @@ public class 不良の記録と照会 {
 
     private final 不良リポジトリ 保管庫;
     private final Clock 時計;
+    private final 工程リポジトリ 工程;
 
-    public 不良の記録と照会(不良リポジトリ 保管庫, Clock 時計) {
+    public 不良の記録と照会(不良リポジトリ 保管庫, Clock 時計, 工程リポジトリ 工程) {
         this.保管庫 = 保管庫;
         this.時計 = 時計;
+        this.工程 = 工程;
+    }
+
+    /** 原因の工程の選択肢。 */
+    @Transactional(readOnly = true)
+    public 工程一覧 工程の選択肢() {
+        return 工程.すべての工程();
     }
 
     @Transactional(readOnly = true)
