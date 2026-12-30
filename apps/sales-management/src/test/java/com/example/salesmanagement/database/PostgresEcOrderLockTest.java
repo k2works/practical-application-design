@@ -5,6 +5,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.example.salesmanagement.customer.application.顧客の登録;
@@ -175,7 +178,7 @@ class PostgresEcOrderLockTest {
 
     // 待ちが終わらないときも、shutdownNow で残さず止める（finally）。try-with-resources だと、終わりを待ってしまう
     @SuppressWarnings("PMD.CloseResource")
-    private void 鍵を持たれている間は待つ(Runnable 鍵を取る, Runnable 操作) throws Exception {
+    private Throwable 鍵を持たれている間は待つ(Runnable 鍵を取る, Runnable 操作) throws Exception {
         var 認証 = SecurityContextHolder.getContext().getAuthentication();
         CountDownLatch 押さえた = new CountDownLatch(1);
         CountDownLatch 放す = new CountDownLatch(1);
@@ -195,7 +198,7 @@ class PostgresEcOrderLockTest {
 
             放す.countDown();
             鍵の持ち主.get(10, TimeUnit.SECONDS);
-            終わるのを待つ(待たされる側);
+            return 終わるのを待つ(待たされる側);
         } finally {
             放す.countDown();
             実行者.shutdownNow();
@@ -219,12 +222,59 @@ class PostgresEcOrderLockTest {
         }
     }
 
-    private static void 終わるのを待つ(Future<?> 待たされる側) throws Exception {
+    /** 待たされた側の結果。成功なら null、業務上の断りならその例外（それ以外の失敗は、ここで赤にする）。 */
+    private static Throwable 終わるのを待つ(Future<?> 待たされる側) throws Exception {
         try {
             待たされる側.get(10, TimeUnit.SECONDS);
+            return null;
         } catch (ExecutionException 失敗) {
             assertThat(失敗.getCause()).as("鍵が放されたあとの断りは、業務上のもの").isInstanceOf(業務ルール違反.class);
+            return 失敗.getCause();
         }
+    }
+
+    /** 鍵を持つ取引が、鍵を持ったまま注文をキャンセルにする。 */
+    private Runnable 鍵を持ってキャンセルにする(EC注文番号 番号) {
+        var 認証 = SecurityContextHolder.getContext().getAuthentication();
+        return () -> {
+            // 別のスレッドで動くので、操作者の認証を渡す（状態の記録は、操作者を残す）
+            SecurityContextHolder.getContext().setAuthentication(認証);
+            try {
+                注文.押さえる(番号);
+                注文.状態を記録する(番号, EC注文の状態.キャンセル);
+            } finally {
+                SecurityContextHolder.clearContext();
+            }
+        };
+    }
+
+    private EC注文の状態 状態(EC注文番号 番号) {
+        return 取引で(() -> 注文.探す(番号).orElseThrow().状態());
+    }
+
+    @Test
+    void 引当は_待っている間にキャンセルされたら_状態を読み直して断られ_キャンセルのまま() throws Exception {
+        在庫は足りる();
+        EC注文番号 番号 = 結んだ注文();
+
+        Throwable 結果 = 鍵を持たれている間は待つ(鍵を持ってキャンセルにする(番号), () -> 引当.引き当てる(番号));
+
+        assertThat(結果).as("キャンセル後の状態を読んで断られる").isInstanceOf(業務ルール違反.class);
+        assertThat(状態(番号)).isEqualTo(EC注文の状態.キャンセル);
+        verify(窓口, never()).引き当てる(any(商品コード.class), anyInt(), eq(番号.値()));
+    }
+
+    @Test
+    void 出荷の記録は_待っている間にキャンセルされたら_状態を読み直して断られ_出庫もしない() throws Exception {
+        在庫は足りる();
+        EC注文番号 番号 = 出荷指示済の注文();
+
+        Throwable 結果 = 鍵を持たれている間は待つ(鍵を持ってキャンセルにする(番号),
+                () -> 出荷.出荷する(番号, new 配送番号("TRK-" + Integer.toHexString(UUID.randomUUID().hashCode()))));
+
+        assertThat(結果).as("キャンセル後の状態を読んで断られる").isInstanceOf(業務ルール違反.class);
+        assertThat(状態(番号)).isEqualTo(EC注文の状態.キャンセル);
+        verify(窓口, never()).出庫する("AL-" + Integer.toHexString(番号.値().hashCode()));
     }
 
     @Test
