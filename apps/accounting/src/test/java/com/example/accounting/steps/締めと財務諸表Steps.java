@@ -20,6 +20,7 @@ import com.example.accounting.shared.勘定科目コード;
 import com.example.accounting.shared.操作者;
 import com.example.accounting.testsupport.与件の令和4年度;
 import com.example.accounting.testsupport.仕訳の例;
+import com.example.accounting.testsupport.仕訳の準備;
 import com.example.accounting.testsupport.記録の初期化;
 import io.cucumber.java.After;
 import io.cucumber.java.Before;
@@ -60,6 +61,9 @@ public class 締めと財務諸表Steps {
     @Autowired
     private 仕訳の確定 確定;
 
+    @Autowired
+    private 仕訳の準備 準備;
+
     private 利用者の端末 端末;
     private String 貸借対照表;
     private String 損益計算書;
@@ -73,6 +77,25 @@ public class 締めと財務諸表Steps {
     @After("@demo-IT5")
     public void 端末を片付ける() {
         端末.close();
+    }
+
+    @前提("4 月に下書きの仕訳が 1 件ある")
+    public void 四月に下書きがある() {
+        準備.用意する();
+        保存.保存する(new 保存要求ID(新しい要求()), 仕訳の例.税込の売上("2027-04-10", 1_000), 経理);
+    }
+
+    @もし("経理担当者が 4 月の締めを申請する")
+    public void 四月の締めを申請する() {
+        assertThat(端末.ログインしてみる("keiri", CucumberSpringConfiguration.PASSWORD)).isTrue();
+        assertThat(端末.開く("/closing/2027/1")).isEqualTo("/closing/2027/1");
+    }
+
+    @ならば("申請できず、未確定の仕訳の一覧が表示される")
+    public void 申請できず一覧が表示される() {
+        assertThat(端末.本文()).contains("締めは申請できません", "1 件").doesNotContain("締めを申請する");
+        端末.リンクを開く("未確定の仕訳の一覧");
+        assertThat(端末.本文()).contains("下書き", "1,100");
     }
 
     @前提("令和 3 年度末の残高を期首残高にして、令和 4 年度の仕訳を確定している")

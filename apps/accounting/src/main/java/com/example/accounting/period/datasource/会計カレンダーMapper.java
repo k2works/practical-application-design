@@ -22,5 +22,13 @@ public interface 会計カレンダーMapper {
 
     void 年度を足す(@Param("row") 会計年度の行 行, @Param("operator") String 操作者);
 
+    Optional<会計期間の行> 番号の期間を押さえる(@Param("fy") int 決算期, @Param("month") int 月度);
+
+    Optional<締めの操作の行> 最後の締めの操作(@Param("fy") int 決算期, @Param("month") int 月度);
+
+    void 状態を変える(@Param("row") 会計期間の行 行, @Param("operator") String 操作者);
+
+    void 締めの操作を足す(@Param("row") 会計期間の行 行, @Param("closing") 締めの操作の行 操作);
+
     void 期間を足す(@Param("rows") List<会計期間の行> 行, @Param("operator") String 操作者);
 }

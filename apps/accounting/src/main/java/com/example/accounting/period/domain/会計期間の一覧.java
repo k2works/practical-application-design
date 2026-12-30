@@ -1,7 +1,9 @@
 package com.example.accounting.period.domain;
 
+import com.example.accounting.shared.会計期間ID;
 import com.example.accounting.shared.決算期;
 import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import org.jmolecules.ddd.annotation.ValueObject;
@@ -15,6 +17,16 @@ public record 会計期間の一覧(List<会計期間> 値) {
 
     public 会計期間の一覧 {
         値 = List.copyOf(値);
+    }
+
+    public Optional<会計期間> 番号の期間(会計期間ID 番号) {
+        return 値.stream().filter(一つ -> 一つ.番号().equals(番号)).findFirst();
+    }
+
+    /** 開始日の順に並んだ一覧の、直前の期間。最初の期間には無い。 */
+    public Optional<会計期間> 前の期間(会計期間 対象) {
+        return 値.stream().filter(一つ -> 一つ.範囲().開始日().isBefore(対象.範囲().開始日()))
+                .max(Comparator.comparing(一つ -> 一つ.範囲().開始日()));
     }
 
     public Optional<会計期間> 始まる期間(LocalDate 開始日) {

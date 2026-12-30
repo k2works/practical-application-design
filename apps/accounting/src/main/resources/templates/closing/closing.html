@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{fragments/layout :: head}"></th:block>
+  <title>月次締め - D 社 会計システム</title>
+</head>
+<body>
+  <header th:replace="~{fragments/layout :: header(${loginId})}"></header>
+  <main>
+    <h1>月次締め</h1>
+    <p th:if="${message}" role="status" th:text="${message}"></p>
+    <p th:if="${error}" class="error" role="alert" th:text="${error}"></p>
+
+    <th:block th:if="${detail}">
+      <h2 th:text="|${detail.期間().年度()} 第 ${detail.期間().月度()} 月度（${detail.開始日()}〜${detail.終了日()}）|"></h2>
+      <p>期間の状態　<strong th:text="${detail.期間().状態()}"></strong>
+        <span th:unless="${#strings.isEmpty(detail.最後の操作())}" th:text="|（${detail.最後の操作()}）|"></span></p>
+
+      <h3>条件の確認</h3>
+      <table>
+        <thead><tr><th>条件</th><th>状態</th></tr></thead>
+        <tbody>
+          <tr><td>未確定の仕訳</td><td th:text="|${detail.未確定の件数()} 件|"></td></tr>
+          <tr><td>前の期間</td><td th:text="${detail.前の期間()}"></td></tr>
+        </tbody>
+      </table>
+
+      <th:block th:unless="${detail.理由().isEmpty()}">
+        <p>締めは申請できません。</p>
+        <ul>
+          <li th:each="reason : ${detail.理由()}" th:text="${reason}"></li>
+        </ul>
+      </th:block>
+      <p th:if="${detail.未確定の件数() > 0}">
+        <a th:href="@{/journals(from=${detail.開始日()},to=${detail.終了日()},status='下書き')}">未確定の仕訳の一覧</a>
+      </p>
+
+      <th:block th:if="${#sets.contains(can, '締めの申請')}">
+        <form th:if="${detail.申請できる()}" method="post"
+              th:action="@{/closing/{y}/{m}/request(y=${detail.期間().決算期()},m=${detail.期間().月度()})}"
+              data-confirm="締めを申請すると、この月の仕訳を追加・確定できなくなります。申請しますか。">
+          <button type="submit">締めを申請する</button>
+        </form>
+        <form th:if="${detail.取り下げられる()}" method="post"
+              th:action="@{/closing/{y}/{m}/withdraw(y=${detail.期間().決算期()},m=${detail.期間().月度()})}">
+          <button type="submit">申請を取り下げる</button>
+        </form>
+      </th:block>
+    </th:block>
+
+    <h2>期間の一覧</h2>
+    <p th:if="${periods.isEmpty()}">会計年度は、まだありません。</p>
+    <table th:unless="${periods.isEmpty()}">
+      <thead>
+        <tr><th>年度</th><th class="number">月度</th><th>状態</th></tr>
+      </thead>
+      <tbody>
+        <tr th:each="period : ${periods}">
+          <td th:text="${period.年度()}"></td>
+          <td class="number">
+            <a th:href="@{/closing/{y}/{m}(y=${period.決算期()},m=${period.月度()})}" th:text="${period.月度()}"></a>
+          </td>
+          <td th:text="${period.状態()}"></td>
+        </tr>
+      </tbody>
+    </table>
+  </main>
+  <script th:src="@{/closing/closing-screen.js}" type="module"></script>
+</body>
+</html>

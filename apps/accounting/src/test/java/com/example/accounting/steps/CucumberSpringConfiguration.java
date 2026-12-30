@@ -2,6 +2,7 @@ package com.example.accounting.steps;
 
 import com.example.accounting.testsupport.進められる時計;
 import io.cucumber.spring.CucumberContextConfiguration;
+import com.example.accounting.testsupport.仕訳の準備;
 import java.time.Clock;
 import java.time.ZoneId;
 import java.util.UUID;
@@ -9,6 +10,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -18,6 +20,7 @@ import org.springframework.test.context.DynamicPropertySource;
 @CucumberContextConfiguration
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("dev")
+@Import(仕訳の準備.class)
 public class CucumberSpringConfiguration {
 
     /** 経理担当者の初期パスワード。実行のたびに作る。 */

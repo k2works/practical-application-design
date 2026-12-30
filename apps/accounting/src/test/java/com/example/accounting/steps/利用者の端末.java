@@ -51,6 +51,10 @@ final class 利用者の端末 implements AutoCloseable {
         return page.getByRole(AriaRole.MAIN).innerText();
     }
 
+    void リンクを開く(String 名前) {
+        page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName(名前)).click();
+    }
+
     String 見出し() {
         return page.getByRole(AriaRole.HEADING).first().innerText().strip();
     }

@@ -26,6 +26,37 @@
     FOR UPDATE
   </select>
 
+  <select id="番号の期間を押さえる" resultType="com.example.accounting.period.datasource.会計期間の行">
+    SELECT "決算期", "月度", "開始日", "終了日", CAST("会計期間状態" AS VARCHAR) AS "会計期間状態"
+    FROM "会計期間マスタ"
+    WHERE "決算期" = #{fy} AND "月度" = #{month}
+    FOR UPDATE
+  </select>
+
+  <select id="最後の締めの操作" resultType="com.example.accounting.period.datasource.締めの操作の行">
+    SELECT CAST(h."締め操作" AS VARCHAR) AS "締め操作", u."ログインID", h."操作日時"
+    FROM "会計期間履歴データ" h
+    JOIN "利用者マスタ" u ON u."利用者ID" = h."利用者ID"
+    WHERE h."決算期" = #{fy} AND h."月度" = #{month}
+    ORDER BY h."ID" DESC
+    LIMIT 1
+  </select>
+
+  <update id="状態を変える">
+    UPDATE "会計期間マスタ"
+    SET "会計期間状態" = CAST(#{row.会計期間状態} AS "会計期間状態"), "バージョン" = "バージョン" + 1,
+        "更新日時" = CURRENT_TIMESTAMP, "更新者" = #{operator}
+    WHERE "決算期" = #{row.決算期} AND "月度" = #{row.月度}
+  </update>
+
+  <insert id="締めの操作を足す">
+    INSERT INTO "会計期間履歴データ" ("決算期", "月度", "締め操作", "利用者ID", "操作日時", "作成者")
+    SELECT #{row.決算期}, #{row.月度}, CAST(#{closing.締め操作} AS "締め操作"), u."利用者ID",
+           #{closing.操作日時}, #{closing.ログインID}
+    FROM "利用者マスタ" u
+    WHERE u."ログインID" = #{closing.ログインID}
+  </insert>
+
   <insert id="年度を足す">
     INSERT INTO "会計年度マスタ" ("決算期", "開始日", "終了日", "会計年度状態", "作成者", "更新者")
     VALUES (
