@@ -14,7 +14,7 @@ sources:
   - id: test-strategy
     resource: /design/test_strategy.md
     title: "テスト戦略"
-generated: { by: claude-code/2.1.352, at: 2026-12-30T05:07:02Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-30T05:27:48Z }
 ---
 
 # リリース計画 - C 社 生産管理システム Phase 1（MVP）
@@ -263,7 +263,7 @@ F --> G
 
 | イテレーション | 内容 | ストーリー | 状態 |
 | :--- | :--- | :--- | :--- |
-| IT7 | 金型製作（案件、日程と実績、設計変更、量産移行） | US-46、47、48、49 | 実装中（[Bolt 計画](iteration_plan-7.md)） |
+| IT7 | 金型製作（案件、日程と実績、設計変更、量産移行） | US-46、47、48、49 | 完了（[報告](iteration_report-7.md)）。受入条件の確認はまだ |
 | 未定 | 金型製作期間の集計、技能・品質、会計と給与への連携 | US-50 以降 | 未着手 |
 
 ## 10. 進捗の測り方
