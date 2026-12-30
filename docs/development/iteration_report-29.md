@@ -4,7 +4,7 @@ title: "IT29 完了報告書"
 description: "IT29（EC 出荷の運用の穴：G9 対応済み、G11 CSV の二重出力、G12 取り消された出荷指示、G13 配送番号の訂正、G14 運用タスク、レビュー「中」の返済、Bolt 113-1〜118-1）の実績と品質。"
 tags: [report, iteration, it29]
 status: stable
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-30T04:01:10Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-30T04:50:22Z }
 sources:
   - id: iteration-plan-29
     resource: /development/iteration_plan-29.md
@@ -19,6 +19,7 @@ verified:
   - { by: human:k2works, at: 2026-12-30T03:50:32Z }
   - { by: human:k2works, at: 2026-12-30T03:51:21Z }
   - { by: human:k2works, at: 2026-12-30T04:01:10Z }
+  - { by: human:k2works, at: 2026-12-30T04:50:23Z }
 ---
 
 # IT29 完了報告書
@@ -74,7 +75,7 @@ G10（冷蔵・冷凍の混在）は、現場の確認 H22 の回答が無く、
 
 ## 課題と残作業
 
-- 運用タスク（G14）の本番での実行：本番の接続経路がまだ無く、承認も得ていない。
+- IT30 へ回す（2026-12-30 に k2works が「IT30に回す」と指示）：(1) 運用タスク（G14）の本番での実行（本番の接続経路がまだ無く、承認も得ていない）、(2) G10 冷蔵・冷凍の混在（H22 の回答待ち。推奨は案 B）、(3) デモ環境の HTTP での稼働確認（H82 で 503。枠が戻ってから確認する）。
 - 現場の確認：H22（混在が実際にあるか）、H24〜H26（運用の決まり。仮の決まりで進めた）、H19〜H21。
 - IT30 への持ち越し：[ふりかえり](retrospective-29.md)の「次への引き継ぎ」を参照。
 - 静的解析を IT の最後まで流さなかったため、まとめて指摘が出た。T131 で、Bolt ごとに流す。
