@@ -27,6 +27,7 @@ import com.example.accounting.testsupport.仕訳の準備;
 import com.example.accounting.testsupport.記録の初期化;
 import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserContext;
+import com.microsoft.playwright.BrowserType;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
@@ -115,7 +116,7 @@ class 画面の撮影Test {
     @Test
     void 画面を撮る() {
         確定仕訳 売上 = 記帳を用意する();
-        try (Playwright playwright = Playwright.create(); Browser browser = playwright.chromium().launch()) {
+        try (Playwright playwright = Playwright.create(); Browser browser = ブラウザを起動する(playwright)) {
             ログインの前を撮る(browser);
             利用者で開く(browser, 責任者の利用者, this::管理の画面を撮る);
             利用者で開く(browser, 経理の利用者, page -> 仕訳の画面を撮る(page, 売上));
@@ -124,6 +125,11 @@ class 画面の撮影Test {
         }
         // 最後の画面まで撮れたことを確かめる。途中の画面の失敗は、そこで例外になる。
         assertThat(Path.of(System.getProperty("manual.assets"), "08-closing-approve.png")).isNotEmptyFile();
+    }
+
+    /** 日付の入力欄の表示順は、ブラウザの言語で決まる。 */
+    private static Browser ブラウザを起動する(Playwright playwright) {
+        return playwright.chromium().launch(new BrowserType.LaunchOptions().setArgs(List.of("--lang=ja-JP")));
     }
 
     private 確定仕訳 記帳を用意する() {
