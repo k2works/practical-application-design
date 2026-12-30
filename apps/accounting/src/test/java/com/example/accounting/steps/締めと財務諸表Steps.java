@@ -97,13 +97,13 @@ public class 締めと財務諸表Steps {
     private String 貸借対照表;
     private String 損益計算書;
 
-    @Before("@demo-IT5")
+    @Before("@demo-IT5 or @demo-IT6")
     public void 記録を戻して端末を用意する() {
         記録の初期化.戻す(jdbcTemplate);
         端末 = new 利用者の端末(port);
     }
 
-    @After("@demo-IT5")
+    @After("@demo-IT5 or @demo-IT6")
     public void 端末を片付ける() {
         端末.close();
     }
@@ -154,6 +154,26 @@ public class 締めと財務諸表Steps {
         訂正の指示 指示 = new 訂正の指示(決算整理の仕訳.番号(), new 訂正の日付(LocalDate.of(2027, 4, 30)),
                 new 訂正理由("金額の誤り"), new 訂正要求ID(新しい要求()), Optional.empty());
         assertThatThrownBy(() -> 訂正.訂正する(指示, 経理)).isInstanceOf(業務ルール違反.class);
+    }
+
+    @前提("4 月の仕訳を確定して締めを申請している")
+    public void 四月分を申請している() {
+        準備.用意する();
+        確定する(仕訳の例.税込の売上("2027-04-10", 1_000));
+        申請.申請する(四月, 経理);
+    }
+
+    @もし("社長が 4 月の貸借対照表を印刷する")
+    public void 貸借対照表を印刷する() {
+        端末.開く("/financial-statements?to=2027-04-30");
+        端末.記録を待って押す("印刷する（PDF で保存）", "/financial-statements/print");
+    }
+
+    @ならば("監査ログに締めの申請、承認、印刷が残る")
+    public void 監査ログに残る() {
+        assertThat(jdbcTemplate.queryForList(
+                "SELECT CAST(\"操作\" AS VARCHAR) || ' ' || \"対象テーブル\" FROM \"監査ログデータ\"", String.class))
+                .contains("締め申請 会計期間", "締め承認 会計期間", "出力 貸借対照表");
     }
 
     @前提("社長が 4 月の締めを承認している")

@@ -2,8 +2,10 @@ package com.example.accounting.statement.presentation;
 
 import com.example.accounting.shared.必要な操作;
 import com.example.accounting.shared.操作;
+import com.example.accounting.shared.操作者;
 import com.example.accounting.shared.業務ルール違反;
 import com.example.accounting.statement.application.財務諸表の照会;
+import com.example.accounting.statement.application.財務諸表の出力;
 import com.example.accounting.statement.application.集計の範囲;
 import java.security.Principal;
 import java.time.Clock;
@@ -12,8 +14,11 @@ import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 
@@ -27,11 +32,25 @@ public class 財務諸表画面 {
     private static final String 損益計算書の指定 = "損益計算書";
 
     private final 財務諸表の照会 照会;
+    private final 財務諸表の出力 出力;
     private final Clock clock;
 
-    public 財務諸表画面(財務諸表の照会 照会, Clock clock) {
+    public 財務諸表画面(財務諸表の照会 照会, 財務諸表の出力 出力, Clock clock) {
         this.照会 = 照会;
+        this.出力 = 出力;
         this.clock = clock;
+    }
+
+    /** 印刷の前に監査ログに残す。残せたときだけ、画面が印刷を開く。 */
+    @必要な操作(操作.試算表の照会)
+    @PostMapping("/financial-statements/print")
+    ResponseEntity<Void> 印刷を残す(@ModelAttribute 印刷の指定 指定, Principal principal) {
+        try {
+            出力.印刷を残す(指定.帳票(), 指定.指定(), new 操作者(principal.getName()));
+        } catch (業務ルール違反 _) {
+            return ResponseEntity.unprocessableContent().build();
+        }
+        return ResponseEntity.noContent().build();
     }
 
     /** 月を指定しなければ、今日に近い月を示す。 */

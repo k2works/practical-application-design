@@ -125,6 +125,17 @@ class 締め画面Test {
     }
 
     @Test
+    void 繰越がまだないので_翌年度の月は申請できない() throws Exception {
+        jdbcTemplate.update("UPDATE \"会計期間マスタ\" SET \"会計期間状態\" = CAST('締め済' AS \"会計期間状態\") "
+                + "WHERE \"決算期\" = 2027");
+        String 翌年度の四月 = "/closing/2028/1";
+
+        開く(翌年度の四月).andExpect(content().string(not(containsString(申請のボタン))));
+        送る(翌年度の四月 + "/request").andExpect(status().isUnprocessableContent())
+                .andExpect(content().string(containsString("翌年度への繰越がまだないため")));
+    }
+
+    @Test
     void 前の期間が締め済でなければ_申請できない() throws Exception {
         開く(五月).andExpect(content().string(not(containsString(申請のボタン))));
         送る(五月 + "/request").andExpect(status().isUnprocessableContent())

@@ -19,20 +19,27 @@ import org.junit.jupiter.params.provider.EnumSource;
 /** 締めの条件と、期間の状態の遷移（US-17）。 */
 class 会計期間の締めTest {
 
-    private static final 締めの条件 そろった条件 = new 締めの条件(0, Optional.of(会計期間状態.締め済));
+    private static final 締めの条件 そろった条件 = new 締めの条件(0, Optional.of(会計期間状態.締め済), false);
 
     @ParameterizedTest
     @CsvSource({ "記帳可, false", "締め申請中, false", "締め済, true", "年次確定, true" })
     void 前の期間が締め終えていれば申請できる(会計期間状態 前, boolean 申請できる) {
-        締めの条件 条件 = new 締めの条件(0, Optional.of(前));
+        締めの条件 条件 = new 締めの条件(0, Optional.of(前), false);
 
         assertThat(期間(1, 会計期間状態.記帳可).締めを申請できる(条件)).isEqualTo(申請できる);
         assertThat(条件.満たす()).isEqualTo(申請できる);
     }
 
     @Test
+    void 繰越が要る年度の期間は_条件がそろっても申請できない() {
+        締めの条件 条件 = new 締めの条件(0, Optional.of(会計期間状態.締め済), true);
+
+        assertThat(条件.満たさない理由()).containsExactly("翌年度への繰越がまだないため、この年度の締めは申請できません。");
+    }
+
+    @Test
     void 最初の期間は_前の期間がなくても申請できる() {
-        会計期間 申請中 = 期間(1, 会計期間状態.記帳可).締めを申請する(new 締めの条件(0, Optional.empty()));
+        会計期間 申請中 = 期間(1, 会計期間状態.記帳可).締めを申請する(new 締めの条件(0, Optional.empty(), false));
 
         assertThat(申請中.状態()).isEqualTo(会計期間状態.締め申請中);
         assertThat(申請中.記帳できる()).isFalse();
@@ -40,7 +47,7 @@ class 会計期間の締めTest {
 
     @Test
     void 満たさない理由は_すべて挙げる() {
-        締めの条件 条件 = new 締めの条件(2, Optional.of(会計期間状態.記帳可));
+        締めの条件 条件 = new 締めの条件(2, Optional.of(会計期間状態.記帳可), false);
 
         assertThat(条件.満たさない理由()).containsExactly("未確定の仕訳が 2 件あります。", "前の期間が締め済ではありません。");
         Supplier<会計期間> 申請 = 申請する(期間(2, 会計期間状態.記帳可), 条件);
@@ -84,7 +91,7 @@ class 会計期間の締めTest {
     @Test
     void 条件を満たさなければ_承認できない() {
         会計期間 申請中 = 期間(1, 会計期間状態.締め申請中);
-        締めの条件 条件 = new 締めの条件(1, Optional.empty());
+        締めの条件 条件 = new 締めの条件(1, Optional.empty(), false);
 
         Supplier<会計期間> 承認 = () -> 申請中.締めを承認する(条件);
 

@@ -8,10 +8,11 @@ import org.jmolecules.ddd.annotation.ValueObject;
 
 /**
  * 締めの条件。
- * 締めを申請する前に満たすこと。残っている下書きの件数と、前の期間の状態。
+ * 締めを申請する前に満たすこと。残っている下書きの件数、前の期間の状態、前の年度からの繰越の要否。
+ * 繰越はまだ作っていないので、前の年度がある年度は締められない（IT6 の決めること 1）。
  */
 @ValueObject
-public record 締めの条件(int 未確定の件数, Optional<会計期間状態> 前の期間の状態) {
+public record 締めの条件(int 未確定の件数, Optional<会計期間状態> 前の期間の状態, boolean 繰越が要る) {
 
     public boolean 満たす() {
         return 満たさない理由().findAny().isEmpty();
@@ -24,6 +25,9 @@ public record 締めの条件(int 未確定の件数, Optional<会計期間状�
         }
         if (前の期間の状態.filter(状態 -> !状態.締め終えた()).isPresent()) {
             理由.add("前の期間が締め済ではありません。");
+        }
+        if (繰越が要る) {
+            理由.add("翌年度への繰越がまだないため、この年度の締めは申請できません。");
         }
         return 理由.stream();
     }

@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-30
+* **Update**: [Bolt 35-1](/development/bolt_35-1_plan.md)〜[35-3](/development/bolt_35-3_plan.md)。IT6 の計画を開発者が承認し、翌年度の締めを断る、財務諸表の印刷を監査に残す（claude-code）
 * **Creation**: [IT6 の Bolt 計画案](/development/iteration_plan-6.md)を追加した。開発者の承認前。GitHub Project の同期は行っていない（claude-code）
 * **Creation**: [IT5 のレビュー](/review/accounting_it5_review_20261230.md)、[ふりかえり](/development/retrospective-5.md)、[完了報告書](/development/iteration_report-5.md)を追加した（claude-code）
 * **Update**: 設計文書の古い記述（訂正の記帳先、決算月の決算整理、通知、ロック、繰越）を実装に合わせた（claude-code）

@@ -23,6 +23,11 @@ public record 会計期間の一覧(List<会計期間> 値) {
         return 値.stream().filter(一つ -> 一つ.番号().equals(番号)).findFirst();
     }
 
+    /** 対象より前の年度の期間があるか。あれば、対象の年度には繰越が要る。 */
+    public boolean 前の年度がある(会計期間 対象) {
+        return 値.stream().anyMatch(期間 -> 期間.番号().決算期().値() < 対象.番号().決算期().値());
+    }
+
     /** 開始日の順に並んだ一覧の、直前の期間。最初の期間には無い。 */
     public Optional<会計期間> 前の期間(会計期間 対象) {
         return 値.stream().filter(一つ -> 一つ.範囲().開始日().isBefore(対象.範囲().開始日()))

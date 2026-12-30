@@ -1,5 +1,8 @@
 package com.example.accounting.statement.presentation;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.allOf;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
@@ -119,6 +122,20 @@ class 財務諸表画面Test {
                         containsString("class=\"print-only\">D 社　単位：円</p>"),
                         containsString("印刷する（PDF で保存）"),
                         containsString("/statement/print.js"))));
+    }
+
+    @Test
+    void 印刷すると_何を印刷したかを監査ログに残す() throws Exception {
+        準備.用意する();
+
+        画面の呼び出し.用意する(context).perform(post("/financial-statements/print")
+                        .param("to", "2027-04-30").param("view", "損益計算書").param("span", "累計")
+                        .with(user("keiri")).with(csrf()))
+                .andExpect(status().isNoContent());
+
+        assertThat(jdbcTemplate.queryForList("SELECT \"対象テーブル\" || ' ' || \"対象キー\" FROM \"監査ログデータ\" "
+                + "WHERE CAST(\"操作\" AS VARCHAR) = '出力'", String.class))
+                .containsExactly("損益計算書 2027-04-30 累計");
     }
 
     @Test

@@ -52,6 +52,13 @@ final class 利用者の端末 implements AutoCloseable {
         return page.getByRole(AriaRole.MAIN).innerText();
     }
 
+    /** ボタンを押して、画面が裏で送った記録の応答を待つ。 */
+    void 記録を待って押す(String ボタン, String 送り先) {
+        page.waitForResponse(応答 -> 応答.url().endsWith(送り先),
+                new Page.WaitForResponseOptions().setTimeout(5_000),
+                () -> page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName(ボタン)).click());
+    }
+
     void 画面の大きさを変える(int 幅, int 高さ) {
         page.setViewportSize(幅, 高さ);
     }
