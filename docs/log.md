@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-30
+* **Update**: [Bolt 34-2](/development/bolt_34-2_plan.md)。IT4 から持ち越した画面の直し 3 件（claude-code）
 * **Update**: [Bolt 34-1](/development/bolt_34-1_plan.md)。財務諸表の印刷用の表示（US-19・US-20）（claude-code）
 * **Update**: [Bolt 33-2](/development/bolt_33-2_plan.md)。締めた月への記帳を断ることの通しの確認（claude-code）
 * **Update**: [Bolt 32-2](/development/bolt_32-2_plan.md)。締めの通知の印（US-17・US-18）（claude-code）

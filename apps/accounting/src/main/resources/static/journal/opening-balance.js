@@ -14,7 +14,8 @@ let changed = false;
 
 const inputs = (selector, root = form) => [...root?.querySelectorAll(selector) ?? []];
 
-const toLine = (accountCode) => (field) => ({ side: field.dataset.side, accountCode, amount: field.value });
+// field は、誤りのある行を示すためのもので、サーバーには送らない。
+const toLine = (accountCode) => (field) => ({ side: field.dataset.side, accountCode, amount: field.value, field });
 
 const filled = (field) => field.value.trim();
 
@@ -24,7 +25,11 @@ const partnerAccount = (group) => {
   const total = inputs('input[data-total-account]', group).filter(filled).map(toLine(accountCode));
   const side = total[0]?.side ?? '借方';
   const lines = inputs('tr.detail', group)
-    .map((row) => ({ partnerCode: row.querySelector('select').value, amount: row.querySelector('input').value }))
+    .map((row) => ({
+      partnerCode: row.querySelector('select').value,
+      amount: row.querySelector('input').value,
+      field: row.querySelector('input'),
+    }))
     .filter((detail) => detail.partnerCode || detail.amount.trim())
     .map((detail) => ({ side, accountCode, ...detail }));
   return { group, total, lines };
@@ -65,6 +70,14 @@ const showError = (texts) => {
   result.replaceChildren(message);
 };
 
+const markError = (field) => {
+  inputs('[aria-invalid]').forEach((marked) => marked.removeAttribute('aria-invalid'));
+  if (field) {
+    field.setAttribute('aria-invalid', 'true');
+    field.focus();
+  }
+};
+
 const showRegistered = ({ id, journalNumber }) => {
   const message = document.createElement('p');
   message.textContent = `期首残高を確定しました。仕訳番号 ${journalNumber}。`;
@@ -88,7 +101,8 @@ const register = async () => {
   button.disabled = true;
   result.replaceChildren();
   const { totals: accountTotals, lines } = entered();
-  const toSend = (line) => ({ ...line, amount: amountToSend(line.amount) });
+  const toSend = ({ field, ...line }) => ({ ...line, amount: amountToSend(line.amount) });
+  markError(null);
   const answer = await registerOpeningBalance(
     { requestId, replaces, totals: accountTotals.map(toSend), lines: lines.map(toSend) });
   if (answer.kind === 'done') {
@@ -106,6 +120,7 @@ const register = async () => {
     showError(['ログインの期限が切れました。別のタブでログインしてから、もう一度確定を押してください。']);
   } else {
     showError([...new Set([answer.problem.detail, ...(answer.problem.reasons ?? [])])]);
+    markError(lines[answer.problem.line - 1]?.field);
   }
 };
 

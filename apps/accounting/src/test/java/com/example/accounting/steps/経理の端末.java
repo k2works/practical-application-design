@@ -174,13 +174,19 @@ final class 経理の端末 implements AutoCloseable {
     }
 
     /** 期首残高の画面で、借方と貸方の金額を入れて、確定を押す。 */
-    void 期首残高を確定しようとする(String 借方の科目, int 借方, String 貸方の科目, int 貸方) {
+    void 期首残高を確定しようとする(String 借方の科目, String 借方, String 貸方の科目, String 貸方) {
         画面を開く("/opening-balance");
-        page.getByLabel(借方の科目 + " の借方").fill(String.valueOf(借方));
-        page.getByLabel(貸方の科目 + " の貸方").fill(String.valueOf(貸方));
+        page.getByLabel(借方の科目 + " の借方").fill(借方);
+        page.getByLabel(貸方の科目 + " の貸方").fill(貸方);
         page.onceDialog(Dialog::accept);
         ボタン("期首残高を確定する").click();
         page.getByRole(AriaRole.ALERT).waitFor();
+    }
+
+    /** 誤りがあると示された入力欄の名前。 */
+    List<String> 誤りの欄() {
+        return page.locator("[aria-invalid=true]").all().stream()
+                .map(欄 -> 欄.getAttribute("aria-label")).toList();
     }
 
     /** 取引先別の科目は、科目の残高を入れ、行を足して取引先ごとの金額を入れる。 */

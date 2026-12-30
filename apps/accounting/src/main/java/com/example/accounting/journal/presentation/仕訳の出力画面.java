@@ -13,6 +13,7 @@ import com.example.accounting.shared.操作者;
 import java.nio.charset.StandardCharsets;
 import java.security.Principal;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Stream;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
@@ -43,6 +44,12 @@ public class 仕訳の出力画面 {
     @GetMapping("/journals.csv")
     ResponseEntity<byte[]> 検索結果(@RequestParam Map<String, String> 指定, Principal principal) {
         一覧の絞り込み 絞り込み = new 一覧の絞り込み(指定);
+        Optional<String> 読めない条件 = 絞り込み.読めない条件の文();
+        if (読めない条件.isPresent()) {
+            return ResponseEntity.unprocessableContent()
+                    .contentType(new MediaType("text", "plain", StandardCharsets.UTF_8))
+                    .body(読めない条件.get().getBytes(StandardCharsets.UTF_8));
+        }
         確認の名称 名称 = 組み立て.名称();
         CSV文書 文書 = CSV文書.始め()
                 .行(Stream.of("仕訳番号", "起票日", "摘要", "状態", "貸借", "勘定科目", "金額", "税区分", "取引先", "製品")

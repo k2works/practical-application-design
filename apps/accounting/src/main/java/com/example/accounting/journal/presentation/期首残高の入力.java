@@ -1,5 +1,7 @@
 package com.example.accounting.journal.presentation;
 
+import com.example.accounting.shared.業務ルール違反;
+import com.example.accounting.journal.domain.明細の誤り;
 import com.example.accounting.journal.application.期首残高の指示;
 import com.example.accounting.journal.domain.仕訳ID;
 import com.example.accounting.journal.domain.仕訳明細の集まり;
@@ -38,9 +40,18 @@ public record 期首残高の入力(String requestId, Integer replaces, List<明
 
     private List<科目の残高> 科目の残高にする() {
         return IntStream.range(0, totals.size()).mapToObj(順 -> {
-            仕訳貸借明細 一件 = 対象外にする(totals.get(順)).明細にする(new 行番号(順 + 1)).貸借明細().findFirst().orElseThrow();
+            仕訳貸借明細 一件 = 残高の明細(順);
             return new 科目の残高(一件.科目(), 一件.側(), 一件.金額().値());
         }).toList();
+    }
+
+    /** 科目の残高の欄の誤りは、内訳の行の番号と混ざらないように、行番号を持たない誤りにする。 */
+    private 仕訳貸借明細 残高の明細(int 順) {
+        try {
+            return 対象外にする(totals.get(順)).明細にする(new 行番号(順 + 1)).貸借明細().findFirst().orElseThrow();
+        } catch (明細の誤り e) {
+            throw new 業務ルール違反("科目の残高の欄：" + e.getMessage(), e);
+        }
     }
 
     private static 明細の入力 対象外にする(明細の入力 行) {

@@ -18,6 +18,7 @@ import com.example.accounting.shared.必要な操作;
 import com.example.accounting.shared.操作;
 import com.example.accounting.shared.操作者;
 import com.example.accounting.shared.業務ルール違反;
+import jakarta.servlet.http.HttpServletResponse;
 import java.security.Principal;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -27,6 +28,7 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -40,6 +42,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 public class 仕訳一覧画面 {
 
     private static final String 利用者の欄 = "loginId";
+
+    private static final String 誤りの欄 = "error";
 
     private static final int 一ページの件数 = 50;
 
@@ -57,17 +61,23 @@ public class 仕訳一覧画面 {
 
     @必要な操作(操作.仕訳の照会)
     @GetMapping("/journals")
-    String 表示する(@RequestParam Map<String, String> 指定, Principal principal, Model model) {
+    String 表示する(@RequestParam Map<String, String> 指定, Principal principal, Model model,
+            HttpServletResponse response) {
         一覧の絞り込み 絞り込み = new 一覧の絞り込み(指定);
         一覧の条件 条件 = 絞り込み.条件(照会.今日());
-        int 件数 = 照会.件数を見る(条件);
+        boolean 読めた = 絞り込み.読めない欄().isEmpty();
+        絞り込み.読めない条件の文().ifPresent(文 -> {
+            model.addAttribute(誤りの欄, 文);
+            response.setStatus(HttpStatus.UNPROCESSABLE_CONTENT.value());
+        });
+        int 件数 = 読めた ? 照会.件数を見る(条件) : 0;
         int ページ = Math.min(絞り込み.ページ(), ページ数(件数));
         model.addAttribute("filter", 絞り込み);
         model.addAttribute("csv", 絞り込み.問い合わせ(1));
         選択肢を足す(model);
         ページを足す(model, 絞り込み, 件数, ページ);
-        model.addAttribute("rows", 照会.一覧を見る(条件, (ページ - 1) * 一ページの件数, 一ページの件数)
-                .値().stream().map(一覧の行の表示::仕訳から作る).toList());
+        model.addAttribute("rows", Stream.of(条件).filter(_ -> 読めた)
+                .flatMap(一つ -> 照会.一覧を見る(一つ, (ページ - 1) * 一ページの件数, 一ページの件数).値().stream()).map(一覧の行の表示::仕訳から作る).toList());
         model.addAttribute(利用者の欄, principal.getName());
         return "journal/list";
     }
@@ -105,14 +115,16 @@ public class 仕訳一覧画面 {
     @必要な操作(操作.仕訳の記帳)
     @PostMapping("/journals/confirm-check")
     String 確定を確かめる(
-            @RequestParam(name = "id", required = false) List<Integer> ids, Principal principal, Model model) {
+            @RequestParam(name = "id", required = false) List<Integer> ids, Principal principal, Model model,
+            HttpServletResponse response) {
         if (ids == null) {
-            model.addAttribute("error", "確定する下書きを選んでください。");
-            return 表示する(Map.of(), principal, model);
+            model.addAttribute(誤りの欄, "確定する下書きを選んでください。");
+            return 表示する(Map.of(), principal, model, response);
         }
         List<一覧の行の表示> 対象 = 下書きの行().stream().filter(行 -> ids.contains(行.id())).toList();
-        model.addAttribute("targets", 確認.組み立てる(対象));
-        model.addAttribute("unbalanced", 対象.stream().filter(一覧の行の表示::unbalanced).count());
+        List<確認の下書き> 読んだ下書き = 確認.組み立てる(対象);
+        model.addAttribute("targets", 読んだ下書き);
+        model.addAttribute("unbalanced", 読んだ下書き.stream().filter(確認の下書き::unbalanced).count());
         model.addAttribute("gone", ids.size() - 対象.size());
         model.addAttribute("requestIds", 対象.stream().map(行 -> UUID.randomUUID().toString()).toList());
         model.addAttribute(利用者の欄, principal.getName());
@@ -122,13 +134,14 @@ public class 仕訳一覧画面 {
     /** 同じ確認の画面から送り直しても、要求 ID が同じなので、二重に確定しない。 */
     @必要な操作(操作.仕訳の記帳)
     @PostMapping("/journals/confirm")
-    String まとめて確定する(一括確定の入力 入力, Principal principal, Model model) {
+    String まとめて確定する(一括確定の入力 入力, Principal principal, Model model,
+            HttpServletResponse response) {
         List<確定の指示> 指示;
         try {
             指示 = 入力.指示();
         } catch (業務ルール違反 e) {
-            model.addAttribute("error", e.getMessage());
-            return 表示する(Map.of(), principal, model);
+            model.addAttribute(誤りの欄, e.getMessage());
+            return 表示する(Map.of(), principal, model, response);
         }
         一括確定の結果 結果 = 確定.まとめて確定する(指示, new 操作者(principal.getName()));
         model.addAttribute("confirmed", 結果.確定した().stream().map(仕訳 -> 仕訳.通し番号().値()).toList());

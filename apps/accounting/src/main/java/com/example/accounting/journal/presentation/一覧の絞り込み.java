@@ -20,6 +20,7 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.DateTimeParseException;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -33,9 +34,14 @@ import java.util.stream.Stream;
  */
 public record 一覧の絞り込み(Map<String, String> 指定) {
 
+    private static final String 状態の欄 = "status";
+    private static final String 区分の欄 = "category";
+    private static final String 科目の欄 = "account";
+    private static final String 取引先の欄 = "partner";
+    private static final String 製品の欄 = "product";
     private static final String ページの欄 = "page";
     private static final Set<String> 知っている欄 = Set.of(
-            "from", "to", "status", "category", "description", "account", "partner", "product", "min", "max",
+            "from", "to", 状態の欄, 区分の欄, "description", 科目の欄, 取引先の欄, 製品の欄, "min", "max",
             ページの欄);
 
     public 一覧の絞り込み {
@@ -51,6 +57,31 @@ public record 一覧の絞り込み(Map<String, String> 指定) {
     /** 何も指定せずに開いたときは、当月の仕訳とすべての下書きを出す。 */
     boolean 初めの表示() {
         return 指定.keySet().stream().allMatch(ページの欄::equals);
+    }
+
+    /** 指定されたのに読めない欄の見出し。黙って外すと、条件より広い結果を出してしまう。 */
+    List<String> 読めない欄() {
+        return Stream.of(
+                読めなければ("from", "起票日（始まり）", 読む("from", LocalDate::parse)),
+                読めなければ("to", "起票日（終わり）", 読む("to", LocalDate::parse)),
+                読めなければ(状態の欄, "状態", 列挙(仕訳の状態.values(), 状態の欄)),
+                読めなければ(区分の欄, "区分", 列挙(仕訳区分.values(), 区分の欄)),
+                読めなければ(科目の欄, "勘定科目", 読む(科目の欄, 勘定科目コード::new)),
+                読めなければ(取引先の欄, "取引先", 読む(取引先の欄, 取引先コード::new)),
+                読めなければ(製品の欄, "製品", 読む(製品の欄, 製品コード::new)),
+                読めなければ("min", "金額（下限）", 読む("min", 一覧の絞り込み::金額を読む)),
+                読めなければ("max", "金額（上限）", 読む("max", 一覧の絞り込み::金額を読む)))
+                .flatMap(Function.identity()).toList();
+    }
+
+    /** 読めない欄があるときに、利用者に示す文。 */
+    Optional<String> 読めない条件の文() {
+        return Optional.of(読めない欄()).filter(欄 -> !欄.isEmpty())
+                .map(欄 -> "次の検索条件を読めません：%s。".formatted(String.join("、", 欄)));
+    }
+
+    private Stream<String> 読めなければ(String 欄, String 見出し, Optional<?> 読んだ) {
+        return Stream.of(見出し).filter(_ -> !値(欄).isEmpty() && 読んだ.isEmpty());
     }
 
     int ページ() {
@@ -79,9 +110,9 @@ public record 一覧の絞り込み(Map<String, String> 指定) {
 
     一覧の条件 条件(LocalDate 今日) {
         return new 一覧の条件(期間(今日),
-                new 仕訳の条件(列挙(仕訳の状態.values(), "status"), 列挙(仕訳区分.values(), "category"), 値("description")),
-                new 明細の条件(読む("account", 勘定科目コード::new),
-                        new 内訳(読む("partner", 取引先コード::new), 読む("product", 製品コード::new))),
+                new 仕訳の条件(列挙(仕訳の状態.values(), 状態の欄), 列挙(仕訳区分.values(), 区分の欄), 値("description")),
+                new 明細の条件(読む(科目の欄, 勘定科目コード::new),
+                        new 内訳(読む(取引先の欄, 取引先コード::new), 読む(製品の欄, 製品コード::new))),
                 new 金額の範囲(読む("min", 一覧の絞り込み::金額を読む), 読む("max", 一覧の絞り込み::金額を読む)));
     }
 

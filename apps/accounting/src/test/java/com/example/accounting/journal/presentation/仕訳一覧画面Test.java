@@ -22,6 +22,7 @@ import com.example.accounting.testsupport.画面の呼び出し;
 import com.example.accounting.testsupport.監査の読み取り;
 import com.example.accounting.testsupport.記録の初期化;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -172,6 +173,33 @@ class 仕訳一覧画面Test {
     private String 画面(MockHttpServletRequestBuilder 要求) throws Exception {
         return 画面の呼び出し.用意する(context).perform(要求.with(user("keiri")))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+    }
+
+    @Test
+    void 読めない検索条件は_黙って外さず_欄を示して何も出さない() throws Exception {
+        下書き(税込の売上("2027-04-10", 1_000));
+
+        String 画面 = 画面の呼び出し.用意する(context)
+                .perform(get("/journals?from=2027-13-01&min=abc&status=未定").with(user("keiri")))
+                .andExpect(status().isUnprocessableContent()).andReturn().getResponse().getContentAsString();
+
+        assertThat(画面).contains("次の検索条件を読めません：起票日（始まり）、状態、金額（下限）。", "該当する仕訳はありません")
+                .doesNotContain("1,100");
+    }
+
+    @Test
+    void 読めない検索条件では_CSVを出さない() throws Exception {
+        int 監査の件数 = 監査の件数を数える();
+
+        画面の呼び出し.用意する(context).perform(get("/journals.csv?account=%27&to=abc").with(user("keiri")))
+                .andExpect(status().isUnprocessableContent());
+
+        assertThat(監査の件数を数える()).isEqualTo(監査の件数);
+    }
+
+    private int 監査の件数を数える() {
+        return Objects.requireNonNull(
+                jdbcTemplate.queryForObject("SELECT COUNT(*) FROM \"監査ログデータ\"", Integer.class));
     }
 
     private int 下書き(仕訳の内容 内容) {
