@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>需要計画 - C 社 生産管理システム</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <header>
+    <a th:href="@{/}">ホーム</a>
+    <form th:action="@{/logout}" method="post">
+      <button type="submit">ログアウト</button>
+    </form>
+  </header>
+  <main>
+    <h1>需要計画</h1>
+    <p th:if="${message}" role="status" th:text="${message}"></p>
+    <p th:if="${error}" role="alert" th:text="${error}"></p>
+    <ul th:replace="~{fragments/overs :: list}"></ul>
+    <p th:if="${#lists.isEmpty(demands)}">販売予測は、まだ取り込まれていません。</p>
+    <table th:unless="${#lists.isEmpty(demands)}" aria-label="製品別・月別の需要">
+      <thead>
+        <tr><th scope="col">製品</th><th scope="col">月</th><th scope="col">販売予測</th>
+            <th scope="col">需要計画</th><th scope="col">週の内訳（月曜）</th></tr>
+      </thead>
+      <tbody>
+        <tr th:each="row : ${demands}">
+          <td th:text="${row.productName}"></td>
+          <td th:text="${row.month.label}"></td>
+          <td th:text="|${row.forecast} 個|"></td>
+          <td>
+            <span th:if="${row.state.confirmed}">確定済</span>
+            <span th:if="${row.state.revised}" role="alert">確定の後で予測が改訂されました</span>
+            <form method="post" th:action="@{/demand/plans/{p}/{m}(p=${row.month.code},m=${row.month.first})}">
+              <input type="hidden" name="version" th:value="${row.state.version}">
+              <input name="quantity" inputmode="numeric" required th:value="${row.quantity}"
+                     th:attr="aria-label=|${row.productName} ${row.month.label} の需要計画の数量|">
+              <button type="submit" th:attr="aria-label=|${row.productName} ${row.month.label} を確定する|">確定</button>
+            </form>
+          </td>
+          <td>
+            <span th:if="${row.state.confirmed}" th:each="week : ${row.weeks}"
+                  th:text="|${week.週} ${week.数量} 個 |"></span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </main>
+</body>
+</html>

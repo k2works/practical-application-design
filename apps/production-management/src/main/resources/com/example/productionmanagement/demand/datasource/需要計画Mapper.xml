@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.productionmanagement.demand.datasource.需要計画Mapper">
+
+  <insert id="版を登録する">
+    INSERT INTO "販売予測データ" ("取引先コード", "ファイル名", "確定要求ID", "作成者", "更新者")
+    VALUES (#{版.顧客.値}, #{版.ファイル名}, CAST(#{版.要求.値} AS UUID), #{操作者}, #{操作者})
+    ON CONFLICT ("確定要求ID") DO NOTHING
+  </insert>
+
+  <insert id="明細を登録する">
+    INSERT INTO "販売予測明細データ" ("販売予測ID", "品目コード", "対象月", "数量", "作成者", "更新者")
+    SELECT "ID", #{明細.製品.値}, #{明細.月}, #{明細.数量}, #{操作者}, #{操作者}
+    FROM "販売予測データ" WHERE "確定要求ID" = CAST(#{版.要求.値} AS UUID)
+  </insert>
+
+  <!-- 予測の数は、顧客と製品と月ごとの、いちばん新しい版の合計。 -->
+  <sql id="最新の予測">
+    SELECT DISTINCT ON (h."取引先コード", d."品目コード", d."対象月")
+           h."取引先コード", d."品目コード", d."対象月", d."数量"
+    FROM "販売予測明細データ" d JOIN "販売予測データ" h ON h."ID" = d."販売予測ID"
+    WHERE d."対象月" &gt;= #{今月}
+    ORDER BY h."取引先コード", d."品目コード", d."対象月", h."ID" DESC
+  </sql>
+
+  <select id="需要" resultType="com.example.productionmanagement.demand.datasource.需要の行">
+    SELECT f."品目コード" AS "製品コード", f."対象月" AS "月", CAST(SUM(f."数量") AS INTEGER) AS "予測数",
+           p."数量", p."根拠予測数", COALESCE(p."バージョン", 0) AS "版"
+    FROM (<include refid="最新の予測"/>) f
+    LEFT JOIN "需要計画データ" p ON p."品目コード" = f."品目コード" AND p."対象月" = f."対象月"
+    GROUP BY f."品目コード", f."対象月", p."数量", p."根拠予測数", p."バージョン"
+    ORDER BY f."品目コード", f."対象月"
+  </select>
+
+  <insert id="確定を足す">
+    INSERT INTO "需要計画データ" ("品目コード", "対象月", "数量", "根拠予測数", "作成者", "更新者")
+    VALUES (#{需要.製品.値}, #{需要.月}, #{数量}, #{需要.予測数}, #{操作者}, #{操作者})
+    ON CONFLICT ("品目コード", "対象月") DO NOTHING
+  </insert>
+
+  <update id="確定を直す">
+    UPDATE "需要計画データ"
+    SET "数量" = #{数量}, "根拠予測数" = #{需要.予測数}, "バージョン" = "バージョン" + 1,
+        "更新日時" = CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo', "更新者" = #{操作者}
+    WHERE "品目コード" = #{需要.製品.値} AND "対象月" = #{需要.月} AND "バージョン" = #{需要.確定.版}
+  </update>
+
+  <!-- 発注日がその月の週次発注（取消を除く）の累計が、予測を超えた製品。 -->
+  <select id="発注超過" resultType="com.example.productionmanagement.demand.domain.発注超過">
+    SELECT c."取引先名" AS "顧客名", i."品名" AS "製品名", f."対象月" AS "月",
+           CAST(f."数量" AS INTEGER) AS "予測数", CAST(SUM(m."受注数量") AS INTEGER) AS "発注累計"
+    FROM (<include refid="最新の予測"/>) f
+    JOIN "受注データ" o ON o."取引先コード" = f."取引先コード" AND o."発注方式" = '週次発注'
+      AND o."発注日" &gt;= f."対象月" AND o."発注日" &lt; f."対象月" + INTERVAL '1 month'
+    JOIN "受注明細データ" m ON m."受注番号" = o."受注番号" AND m."品目コード" = f."品目コード" AND m."ステータス" != '取消'
+    JOIN "取引先マスタ" c ON c."取引先コード" = f."取引先コード"
+    JOIN "品目マスタ" i ON i."品目コード" = f."品目コード"
+    GROUP BY c."取引先コード", c."取引先名", i."品目コード", i."品名", f."対象月", f."数量"
+    HAVING SUM(m."受注数量") &gt; f."数量"
+    ORDER BY f."対象月", i."品目コード"
+  </select>
+</mapper>

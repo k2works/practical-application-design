@@ -81,7 +81,8 @@ class 資材の所要と発注Test {
         LocalDate 今週 = LocalDate.now().with(DayOfWeek.MONDAY);
         assertThat(画面("/materials/requirements")).contains(今週.toString(), 不足の発注()).doesNotContain("2020-01-06");
 
-        発注する("25", "", UUID.randomUUID());
+        // 納期を空にすると仕入先の納期の日数で決まり、週の後半に実行すると来週の入荷になるので、今日を指定する。
+        発注する("25", LocalDate.now().toString(), UUID.randomUUID());
 
         assertThat(画面("/materials/requirements")).doesNotContain(不足の発注());
     }
