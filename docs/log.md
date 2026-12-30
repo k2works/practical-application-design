@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-30
+* **Update**: [Bolt 31-2](/development/bolt_31-2_plan.md)。貸借対照表の画面（US-19）（claude-code）
 * **Update**: [Bolt 31-1](/development/bolt_31-1_plan.md)。流動と固定の見出しを移行で足した。[データモデル](/design/data-model.md) 4.1.2 に追記した（claude-code）
 * **Update**: [Bolt 30-1](/development/bolt_30-1_plan.md)。決算整理仕訳の入力（US-16）。[UI 設計](/design/ui_design.md) 6.1.2 に仕訳一覧の入口を足した（claude-code）
 * **Update**: [Bolt 29-3](/development/bolt_29-3_plan.md)。決算仕訳フラグを残高に届けた（IT4 のレビュー H13）（claude-code）

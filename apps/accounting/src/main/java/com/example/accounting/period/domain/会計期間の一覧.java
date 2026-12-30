@@ -1,5 +1,6 @@
 package com.example.accounting.period.domain;
 
+import com.example.accounting.shared.決算期;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -22,6 +23,10 @@ public record 会計期間の一覧(List<会計期間> 値) {
 
     public Optional<会計期間> 終わる期間(LocalDate 終了日) {
         return 値.stream().filter(一つ -> 一つ.範囲().終了日().equals(終了日)).findFirst();
+    }
+
+    public Optional<会計期間> 年度の最初の期間(決算期 年度) {
+        return 値.stream().filter(一つ -> 一つ.番号().決算期().equals(年度)).findFirst();
     }
 
     /** 決算整理を記帳する期間。締めは順に行うので、締めていない最初の期間になる。 */

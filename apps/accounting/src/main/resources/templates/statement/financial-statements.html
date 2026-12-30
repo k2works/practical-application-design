@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{fragments/layout :: head}"></th:block>
+  <title>財務諸表 - D 社 会計システム</title>
+  <style>
+    .period { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem; }
+    .account th { padding-left: 2rem; font-weight: normal; }
+    .total th, .total td { border-top: 2px solid #333; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <header th:replace="~{fragments/layout :: header(${loginId})}"></header>
+  <main>
+    <h1>財務諸表</h1>
+    <p th:if="${months.isEmpty()}">会計年度がありません。先に<a th:href="@{/fiscal-periods}">会計年度を作成</a>してください。</p>
+
+    <form class="period" th:unless="${months.isEmpty()}" th:action="@{/financial-statements}" method="get">
+      <div class="field">
+        <label for="to">月</label>
+        <select id="to" name="to" th:attr="aria-invalid=${error != null}" aria-describedby="period-error">
+          <option th:each="month : ${months}" th:value="${month.endDate()}" th:text="${month.label()}"
+                  th:selected="${month.endDate().toString() == to}"></option>
+        </select>
+      </div>
+      <div class="field"><button type="submit">表示</button></div>
+    </form>
+    <p id="period-error" class="error" role="alert" th:if="${error}" th:text="${error}"></p>
+
+    <th:block th:if="${statement}">
+      <h2>貸借対照表</h2>
+      <p th:text="${statement.asOf()}"></p>
+      <p th:if="${statement.provisional()}">暫定（締め前）</p>
+      <p class="error" role="alert" th:unless="${statement.balanced()}">
+        資産の合計と、負債・純資産の合計が一致していません。残高の記録が壊れているおそれがあります。システムの管理者に連絡してください。</p>
+      <table>
+        <thead>
+          <tr><th scope="col">項目</th><th scope="col" class="number">金額（円）</th></tr>
+        </thead>
+        <tbody th:each="part : ${statement.parts()}">
+          <tr><th colspan="2" scope="rowgroup" th:text="|${part.name()}の部|"></th></tr>
+          <tr th:each="row : ${part.rows()}" th:classappend="${row.account()} ? 'account'">
+            <th scope="row">
+              <a th:if="${row.code()}" th:href="@{/ledger(account=${row.code()},from=${statement.from()},to=${to})}"
+                 th:text="${row.name()}"></a>
+              <th:block th:unless="${row.code()}" th:text="${row.name()}"></th:block>
+            </th>
+            <td class="number" th:text="${row.amount()}"></td>
+          </tr>
+          <tr class="total">
+            <th scope="row" th:text="|${part.name()}の合計|"></th>
+            <td class="number" th:text="${part.total()}"></td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr class="total">
+            <th scope="row">負債・純資産の合計</th>
+            <td class="number" th:text="${statement.liabilitiesAndEquity()}"></td>
+          </tr>
+        </tfoot>
+      </table>
+      <p th:text="${statement.balanced()} ? '資産の合計と、負債・純資産の合計は一致しています' : '一致していません'"></p>
+    </th:block>
+  </main>
+</body>
+</html>

@@ -96,6 +96,7 @@ class 役割による制限Test {
         "GET,  /trial-balance,            keiri sekinin 社長 税理士",
         "GET,  /ledger,                   keiri sekinin 社長 税理士",
         "GET,  /ledger.csv,               keiri sekinin 社長 税理士",
+        "GET,  /financial-statements,     keiri sekinin 社長 税理士",
         "GET,  /trial-balance.csv,        keiri sekinin 社長 税理士",
         "GET,  /accounts,                 keiri sekinin 社長",
         "POST, /accounts,                 keiri sekinin",

@@ -9,6 +9,7 @@ import com.example.accounting.master.domain.勘定科目の一覧;
 import com.example.accounting.master.domain.勘定科目名;
 import com.example.accounting.master.domain.取引要素区分;
 import com.example.accounting.master.domain.科目の分類;
+import com.example.accounting.master.domain.費用区分;
 import com.example.accounting.master.domain.表示順;
 import com.example.accounting.shared.勘定科目コード;
 import com.example.accounting.shared.金額;
@@ -19,8 +20,7 @@ import java.util.random.RandomGenerator;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** IT5 の完了条件の性質（US-19、US-20）。実装する Bolt 31-2・31-3 で wip を外す。 */
-@Tag("wip")
+/** IT5 の完了条件の性質（US-19、US-20）。 */
 class 財務諸表の性質Test {
 
     private static final 勘定科目の一覧 科目 = new 勘定科目の一覧(List.of(
@@ -38,6 +38,8 @@ class 財務諸表の性質Test {
         });
     }
 
+    /** 損益計算書を作る Bolt 31-3 で wip を外す。 */
+    @Tag("wip")
     @Test
     void 貸借対照表の当期の利益は_損益計算書の当期純利益と一致する() {
         性質.いつも成り立つ(乱数 -> {
@@ -63,6 +65,7 @@ class 財務諸表の性質Test {
 
     private static 勘定科目 科目を作る(String コード, String 名称, 取引要素区分 区分) {
         return 勘定科目.新しく作る(new 勘定科目コード(コード), new 勘定科目名(名称),
-                new 科目の分類(区分, Optional.empty()), new 表示順(Integer.parseInt(コード)));
+                new 科目の分類(区分,
+                Optional.of(費用区分.固定費).filter(固定 -> 区分 == 取引要素区分.費用)), new 表示順(Integer.parseInt(コード)));
     }
 }

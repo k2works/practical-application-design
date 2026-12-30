@@ -379,7 +379,7 @@ class 仕訳入力E2eTest {
             page.navigate("http://localhost:" + port + "/accounts");
             assertThat(page.getByRole(AriaRole.HEADING)).hasText("この操作を行う権限がありません");
             assertThat(page.getByRole(AriaRole.NAVIGATION).getByRole(AriaRole.LINK))
-                    .hasText(new String[] {"仕訳一覧", "試算表", "総勘定元帳"});
+                    .hasText(new String[] {"仕訳一覧", "試算表", "総勘定元帳", "財務諸表"});
         });
         assertThat(件数("仕訳")).isZero();
     }

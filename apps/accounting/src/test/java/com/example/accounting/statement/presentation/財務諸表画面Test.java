@@ -1,0 +1,126 @@
+package com.example.accounting.statement.presentation;
+
+import static org.hamcrest.Matchers.allOf;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.example.accounting.journal.application.下書きの保存;
+import com.example.accounting.journal.application.仕訳の確定;
+import com.example.accounting.journal.domain.保存要求ID;
+import com.example.accounting.journal.domain.確定要求ID;
+import com.example.accounting.shared.操作者;
+import com.example.accounting.testsupport.仕訳の例;
+import com.example.accounting.testsupport.仕訳の準備;
+import com.example.accounting.testsupport.画面の呼び出し;
+import com.example.accounting.testsupport.記録の初期化;
+import java.util.UUID;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.web.context.WebApplicationContext;
+
+/** 財務諸表の画面（S-08、US-19）。 */
+@SpringBootTest
+@ActiveProfiles("dev")
+@Import(仕訳の準備.class)
+class 財務諸表画面Test {
+
+    private static final 操作者 経理 = new 操作者("keiri");
+
+    @Autowired
+    private WebApplicationContext context;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
+    @Autowired
+    private 仕訳の準備 準備;
+
+    @Autowired
+    private 下書きの保存 保存;
+
+    @Autowired
+    private 仕訳の確定 確定;
+
+    @AfterEach
+    void 記録を戻す() {
+        記録の初期化.戻す(jdbcTemplate);
+    }
+
+    @Test
+    void 選んだ月の末日までの貸借対照表を_締め前の数字として示す() throws Exception {
+        準備.用意する();
+        確定する("2027-04-10", 100_000);
+        確定する("2027-05-10", 23_000);
+
+        開く("/financial-statements?to=2027-05-31").andExpect(status().isOk())
+                .andExpect(content().string(allOf(
+                        containsString("2027 年 5 月 31 日現在"), containsString("暫定（締め前）"),
+                        containsString("流動資産"), containsString("135,300"), containsString("当期の利益"),
+                        containsString("123,000"), containsString("一致しています"),
+                        containsString(">財務諸表</a>"))));
+        開く("/financial-statements?to=2027-04-30")
+                .andExpect(content().string(allOf(containsString("110,000"), not(containsString("135,300")))));
+    }
+
+    @Test
+    void 科目から_期首からの総勘定元帳を開ける() throws Exception {
+        準備.用意する();
+        確定する("2027-05-10", 23_000);
+
+        開く("/financial-statements?to=2027-05-31").andExpect(content().string(containsString(
+                "<a href=\"/ledger?account=11410&amp;from=2027-04-01&amp;to=2027-05-31\">売掛金</a>")));
+    }
+
+    @Test
+    void 締めた月は_暫定と示さない() throws Exception {
+        準備.用意する();
+        jdbcTemplate.update("UPDATE \"会計期間マスタ\" SET \"会計期間状態\" = CAST('締め済' AS \"会計期間状態\") "
+                + "WHERE \"月度\" = 1");
+
+        開く("/financial-statements?to=2027-04-30").andExpect(status().isOk())
+                .andExpect(content().string(allOf(
+                        containsString("2027 年 4 月 30 日現在"), not(containsString("暫定（締め前）")))));
+    }
+
+    @Test
+    void マイナスは_三角で示す() throws Exception {
+        準備.用意する();
+        確定.確定する(下書き(仕訳の例.仕訳("2027-04-11", 仕訳の例.行(1, com.example.accounting.master.domain.貸借区分.借方,
+                "41110", 500, "10"), 仕訳の例.行(2, com.example.accounting.master.domain.貸借区分.貸方, "11410", 500, "99"))),
+                1, new 確定要求ID(UUID.randomUUID().toString()), 経理);
+
+        開く("/financial-statements?to=2027-04-30").andExpect(content().string(containsString("△500")));
+    }
+
+    @Test
+    void 一覧にない月は_理由を示して断り_会計年度がなければ案内する() throws Exception {
+        開く("/financial-statements").andExpect(status().isOk())
+                .andExpect(content().string(containsString("会計年度がありません。")));
+
+        準備.用意する();
+        開く("/financial-statements?to=2027-04-15").andExpect(status().isUnprocessableContent())
+                .andExpect(content().string(containsString("期間は、一覧の月から選んでください。")));
+    }
+
+    private void 確定する(String 日付, long 税抜) {
+        確定.確定する(下書き(仕訳の例.税込の売上(日付, 税抜)), 1, new 確定要求ID(UUID.randomUUID().toString()), 経理);
+    }
+
+    private com.example.accounting.journal.domain.仕訳ID 下書き(com.example.accounting.journal.domain.仕訳の内容 内容) {
+        return 保存.保存する(new 保存要求ID(UUID.randomUUID().toString()), 内容, 経理).下書き().番号();
+    }
+
+    private ResultActions 開く(String 住所) throws Exception {
+        return 画面の呼び出し.用意する(context).perform(get(住所).with(user("keiri")));
+    }
+}
