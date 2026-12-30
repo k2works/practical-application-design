@@ -4,7 +4,7 @@ title: "IT30 Bolt 計画 - EC 出荷の画面の穴と、IT29 の持ち越し"
 description: "IT30（IT29 の持ち越し：G14 の本番での実行、G10 冷蔵・冷凍の混在、デモ環境の HTTP での稼働確認。ふりかえりの候補：取り消された出荷指示の行、対応済みの確認、確認画面の届け先・品目、再出力の注文ごとの選択、訂正の検索、出力の記録の POST 化、競合・件数のテストの強化、仮の表示、設計書の原則）の Bolt 計画。表・認可の変更は無い。本番の操作は承認ゲート。"
 tags: [plan, iteration, it30, ecorder]
 status: stable
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-30T11:39:04Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-30T12:18:31Z }
 sources:
   - id: iteration-plan-29
     resource: /development/iteration_plan-29.md
@@ -218,7 +218,7 @@ S26 : EC 配送（/ec-deliveries）\n確認画面に届け先・品目、注文�
 - [ ] CI が緑
 - [x] 画面を変えた箇所は、マニュアル（21 章、付録 B）とキャプチャを実装に合わせた。キャプチャは、項目表の全項目が写る見本で撮った（T134）
 - [x] 競合に関わる Bolt は、鍵を外して赤になることを確かめ、結果を計画に残した（T126。Bolt 122-1）
-- [ ] 重要度「高」のレビュー指摘が 0（対応できないものは理由つきで書く）
+- [x] 重要度「高」のレビュー指摘が 0（対応できないものは理由つきで書く）。高 3 件のうち 1 件は直し（Bolt 125-1）、2 件は表の追加・H22/H24 の回答が要るため、理由つきで IT31 に回した（`docs/review/sales-management_it30_review_20261230.md`）
 - [ ] 承認ゲートの項目（本番の操作、verify、push、GitHub、配備）を、IT30 の最後にまとめて承認した
 - [x] 落とした Bolt は、理由つきで書いた（Bolt 124-2 を IT31 へ。理由は bolt_124-1_plan.md）
 

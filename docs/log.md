@@ -1,6 +1,9 @@
 # Docs Update Log
 
 ## 2026-12-30
+* **Update**: [retrospective-30](/development/retrospective-30.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [iteration_report-30](/development/iteration_report-30.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [iteration_plan-30](/development/iteration_plan-30.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [sales-management_it30_review_20261230](/review/sales-management_it30_review_20261230.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [21-EC出荷](/manual/21-EC出荷.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [bolt_125-2_plan](/development/bolt_125-2_plan.md) を更新（claude-code/claude-sonnet-5-5）
