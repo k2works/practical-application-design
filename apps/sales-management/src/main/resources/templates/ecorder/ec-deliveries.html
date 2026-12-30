@@ -18,6 +18,7 @@
     <p th:if="${message}" class="message" role="status" th:text="${message}"></p>
     <p>出荷を指示した注文の配送依頼です。配送依頼のデータ（CSV）を配送業者に渡し、配送番号が決まったら入力して「確認する」を押し、送り状の控えの番号と見比べてから「この番号で出荷を記録」を押します（在庫が出庫され、売上が計上されます）。</p>
     <p>配送依頼のデータの列と形は、配送業者が決まるまでの仮のものです。届け先の個人情報を含むので、取り扱いに気をつけてください。</p>
+    <p id="tracking-note">（仮）配送番号を入れる人と、送り状の控えとの突き合わせの進め方は、現場に確認中です。</p>
     <section th:if="${confirm}" id="confirm">
       <h2>配送番号の確認</h2>
       <p>注文 <strong th:text="${confirm.注文番号()}"></strong> の配送番号は <strong id="confirm-number" th:text="${confirm.配送番号()}"></strong> です。
@@ -36,6 +37,7 @@
       <th:block th:unless="${exported.isEmpty()}">
         <p>配送業者への二重の依頼を防ぐため、「出力済」の注文は、ダウンロードには入りません。
           出し直す必要があるときだけ、下の「すべての配送依頼（再出力）」を使ってください。</p>
+        <p id="reprint-note">（仮）再出力が要る場面と、出力の回数の決まりは、現場に確認中です。</p>
         <form th:action="@{/ec-deliveries/requests.csv}" method="post">
           <input type="hidden" name="all" value="true">
           <button type="submit" id="download-all">すべての配送依頼（再出力）</button>

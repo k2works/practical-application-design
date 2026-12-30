@@ -113,6 +113,23 @@ class EC配送画面Test {
     }
 
     @Test
+    void 配送の画面に_再出力と配送番号の突き合わせが_仮の決まりとして書かれる() throws Exception {
+        出荷指示済の注文();
+        CSVを出す("/ec-deliveries/requests.csv");
+
+        String 本文 = mockMvc.perform(get("/ec-deliveries")).andReturn().getResponse().getContentAsString();
+
+        assertThat(段落(本文, "reprint-note")).contains("（仮）").contains("再出力").contains("現場に確認中");
+        assertThat(段落(本文, "tracking-note")).contains("（仮）").contains("配送番号").contains("現場に確認中");
+    }
+
+    private static String 段落(String 本文, String id) {
+        int 始め = 本文.indexOf("id=\"" + id + "\"");
+        assertThat(始め).as(id + " の段落が出る").isGreaterThanOrEqualTo(0);
+        return 本文.substring(始め, 本文.indexOf("</p>", 始め));
+    }
+
+    @Test
     void GETでは_CSVは出ず_出力の記録も増えない() throws Exception {
         EC注文番号 番号 = 出荷指示済の注文();
 

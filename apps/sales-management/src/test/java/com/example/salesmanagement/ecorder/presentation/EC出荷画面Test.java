@@ -286,6 +286,16 @@ class EC出荷画面Test {
         assertThat(本文).contains("（仮）").contains("配送業者");
     }
 
+    @Test
+    void 引当の欄に_冷蔵と冷凍が混ざる注文の扱いが_仮の決まりとして書かれる() throws Exception {
+        String 本文 = mockMvc.perform(get("/ec-shipments")).andReturn().getResponse().getContentAsString();
+
+        int 始め = 本文.indexOf("id=\"mixed-note\"");
+        assertThat(始め).as("混在の案内の段落が出る").isGreaterThanOrEqualTo(0);
+        String 段落 = 本文.substring(始め, 本文.indexOf("</p>", 始め));
+        assertThat(段落).contains("（仮）").contains("冷蔵と冷凍").contains("混ざる").contains("人が分けて").contains("現場に確認中");
+    }
+
     /** 取り消された指示の表の、指定の注文の行だけ。 */
     private String 取り消された指示の行(EC注文番号 番号) throws Exception {
         String 表 = 取り消された指示の表(mockMvc.perform(get("/ec-shipments")).andReturn().getResponse().getContentAsString());
