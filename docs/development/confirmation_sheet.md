@@ -3,22 +3,19 @@ type: Plan
 title: "受入条件と仮定の確認表"
 description: "US-40〜54 の受入条件と実装の仮定を、人が番号で確認するための一覧。"
 tags: [development, review]
-status: draft
+status: stable
 sources:
   - id: stories
     resource: /requirements/user_story.md
     title: "ユーザーストーリー"
-generated: { by: claude-code/2.1.352, at: 2026-12-31T03:03:28Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-31T04:25:07Z }
+verified:
+  - { by: human:k2works, at: 2026-12-31T04:25:09Z }
 ---
 
 # 受入条件と仮定の確認表
 
-US-40〜54 の受入条件と、実装で置いた仮定は AI の案で、人の確認がまだです。この表で確認してください。
-
-## 答え方
-
-- 直したい項目の番号だけを送ってください（例:「A3 は追跡する」「US-47-2 は違う」）。
-- すべてそのままでよければ「全部OK」です。
+US-40〜54 の受入条件と、実装で置いた仮定は AI の案でした。2026-12-31 に利用者が確認し、A と B はすべてそのまま承認しました。C は、まだ受け取っていません。
 
 ## A. 仮定
 

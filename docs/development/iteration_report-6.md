@@ -8,7 +8,7 @@ sources:
   - id: plan
     resource: /development/iteration_plan-6.md
     title: "IT6 Bolt 計画"
-generated: { by: claude-code/2.1.352, at: 2026-12-30T04:42:15Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-31T04:25:07Z }
 ---
 
 # IT6 完了報告書
@@ -34,7 +34,7 @@ generated: { by: claude-code/2.1.352, at: 2026-12-30T04:42:15Z }
 
 ## 残る確認
 
-- 受入条件は AI の案で、人の確認はまだです。
+受入条件と仮定は、2026-12-31 に利用者が[確認表](confirmation_sheet.md)で確認しました（すべてそのまま）。
+
 - 予測ファイルの形式は仮定です。X 社の見本で確かめる必要があります。
-- [IT6 Bolt 計画](iteration_plan-6.md) の仮定（警告の数え方、能力は週 5 日・1 日 8 時間、設備の割り当て方）の確認。
 - 資材の所要は、来週入る発注があっても今週の不足は残ります。画面の「発注する」で二重に発注しないかを現場で確かめる必要があります。

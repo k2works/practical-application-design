@@ -24,7 +24,7 @@
 | IT2 | [Bolt 計画](iteration_plan-2.md)、[Bolt 7](bolt_7_plan.md)、[Bolt 8-1](bolt_8-1_plan.md)、[Bolt 8-2](bolt_8-2_plan.md)、[Bolt 11](bolt_11_plan.md)、[Bolt 9](bolt_9_plan.md)、[Bolt 10-1](bolt_10-1_plan.md)、[Bolt 12](bolt_12_plan.md)、[Bolt 13](bolt_13_plan.md)、[Bolt 10-2-1](bolt_10-2-1_plan.md)、[Bolt 10-2-2](bolt_10-2-2_plan.md)、[Bolt 10-2-3](bolt_10-2-3_plan.md)、[Bolt 10-2-4](bolt_10-2-4_plan.md)、[Bolt 14-1](bolt_14-1_plan.md)、[Bolt 14-2](bolt_14-2_plan.md)、[Bolt 23](bolt_23_plan.md)、[Bolt 22](bolt_22_plan.md) | [IT1〜IT3 で実施](retrospective-3.md) | — | 完了 |
 | IT3 | [Bolt 計画](iteration_plan-3.md) | [ふりかえり](retrospective-3.md) | [完了報告書](iteration_report-3.md) | 完了 |
 | IT4 | [Bolt 計画](iteration_plan-4.md)、[Bolt 30](bolt_30_plan.md) | [ふりかえり](retrospective-4.md) | [完了報告書](iteration_report-4.md) | AWS を使わない範囲は完了 |
-| IT5 | [Bolt 計画](iteration_plan-5.md) | [ふりかえり](retrospective-5.md) | [完了報告書](iteration_report-5.md) | 完了（人の確認はまだ） |
+| IT5 | [Bolt 計画](iteration_plan-5.md) | [ふりかえり](retrospective-5.md) | [完了報告書](iteration_report-5.md) | 完了 |
 | IT6 | [Bolt 計画](iteration_plan-6.md) | [ふりかえり](retrospective-6.md) | [完了報告](iteration_report-6.md) | 完了 |
 | IT7 | [Bolt 計画](iteration_plan-7.md) | [ふりかえり](retrospective-7.md) | [完了報告](iteration_report-7.md) | 完了 |
 | IT8 | [Bolt 計画](iteration_plan-8.md) | [ふりかえり](retrospective-8.md) | [完了報告](iteration_report-8.md) | 完了 |
@@ -63,7 +63,7 @@
 * [IT9 Bolt 計画](iteration_plan-9.md) - 技能マップ、作業標準、OJT の記録
 * [IT9 ふりかえり](retrospective-9.md) - 技能マップ、作業標準、OJT の記録
 * [IT9 完了報告書](iteration_report-9.md) - 技能マップ、作業標準、OJT の記録
-* [受入条件と仮定の確認表](confirmation_sheet.md) - US-40〜54 の確認待ちの一覧
+* [受入条件と仮定の確認表](confirmation_sheet.md) - US-40〜54 の受入条件と仮定（2026-12-31 に確認済）
 * [IT5 完了報告書](iteration_report-5.md) - 資材の達成の状況、品質、残ること
 * [ふりかえり - IT5](retrospective-5.md) - KPT と次に変えること
 

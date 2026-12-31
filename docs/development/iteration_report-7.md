@@ -8,7 +8,7 @@ sources:
   - id: plan
     resource: /development/iteration_plan-7.md
     title: "IT7 Bolt 計画"
-generated: { by: claude-code/2.1.352, at: 2026-12-30T05:27:48Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-31T04:25:07Z }
 ---
 
 # IT7 完了報告書
@@ -34,8 +34,8 @@ generated: { by: claude-code/2.1.352, at: 2026-12-30T05:27:48Z }
 
 ## 残る確認
 
-- 受入条件は AI の案で、人の確認はまだです。
-- [IT7 Bolt 計画](iteration_plan-7.md) の仮定（デザイン図は控えだけ、不承認は設計からやり直し、量産への移行の条件）の確認。
+受入条件と仮定は、2026-12-31 に利用者が[確認表](confirmation_sheet.md)で確認しました（すべてそのまま）。
+
 - 量産前の製品を生産の計画から外す区別はありません。
 - 設計課と金型製作課の利用者を、管理者が登録する必要があります。
 - 金型製作期間の集計（US-50）は次の単位です。

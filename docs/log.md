@@ -2,6 +2,7 @@
 
 ## 2026-12-31
 
+- **Update**: US-40〜54 の受入条件と仮定を利用者が確認した。[確認表](/development/confirmation_sheet.md)、[ユーザーストーリー](/requirements/user_story.md)、完了報告書に反映した（claude-code/2.1.352）
 - **Creation**: [受入条件と仮定の確認表](/development/confirmation_sheet.md) を作成した（claude-code/2.1.352）
 - **Update**: [ユーザーマニュアル](/manual/index.md)の資材、需要計画、金型製作、品質と出力、技能と OJT の章に画面の画像を足した（claude-code/2.1.352）
 

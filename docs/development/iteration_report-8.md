@@ -8,7 +8,7 @@ sources:
   - id: plan
     resource: /development/iteration_plan-8.md
     title: "IT8 Bolt 計画"
-generated: { by: claude-code/2.1.352, at: 2026-12-30T07:10:53Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-31T04:25:07Z }
 ---
 
 # IT8 完了報告書
@@ -34,6 +34,7 @@ generated: { by: claude-code/2.1.352, at: 2026-12-30T07:10:53Z }
 
 ## 残る確認
 
-- 受入条件は AI の案で、人の確認はまだです。
+受入条件と仮定は、2026-12-31 に利用者が[確認表](confirmation_sheet.md)で確認しました（すべてそのまま）。
+
 - CSV の列は仮の形です。会計パッケージの取り込み形式が分かれば合わせます。
 - 手直しの工数を原価でどう扱うかの確認。

@@ -8,7 +8,7 @@ sources:
   - id: plan
     resource: /development/iteration_plan-9.md
     title: "IT9 Bolt 計画"
-generated: { by: claude-code/2.1.352, at: 2026-12-30T10:43:27Z }
+generated: { by: claude-code/2.1.352, at: 2026-12-31T04:25:07Z }
 ---
 
 # IT9 完了報告書
@@ -33,5 +33,5 @@ generated: { by: claude-code/2.1.352, at: 2026-12-30T10:43:27Z }
 
 ## 残る確認
 
-- 受入条件は AI の案で、人の確認はまだです。
-- [IT9 Bolt 計画](iteration_plan-9.md) の仮定（記録するのは金型製作課、作業標準は文章だけ、レベルは自動で上げない）の確認。
+受入条件と仮定は、2026-12-31 に利用者が[確認表](confirmation_sheet.md)で確認しました（すべてそのまま）。
+
