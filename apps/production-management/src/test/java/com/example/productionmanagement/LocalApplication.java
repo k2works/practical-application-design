@@ -14,8 +14,8 @@ public final class LocalApplication {
         System.setProperty("server.servlet.session.cookie.secure", "false");
         System.setProperty("prodmgmt.login.prefill", "true");
         System.setProperty("spring.config.import", "classpath:demo-users.yaml");
-        ProductionDatabase.migrate("classpath:db/seed/demo");
-        ProductionDatabase.properties().forEach(System::setProperty);
+        // テスト用の DB は版の順が崩れるので、デモのデータは別の DB に入れる。
+        ProductionDatabase.デモの設定("local_demo").forEach(System::setProperty);
         new SpringApplicationBuilder(ProductionManagementApplication.class).run(args);
     }
 }

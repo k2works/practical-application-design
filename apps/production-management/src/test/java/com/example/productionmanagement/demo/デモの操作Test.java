@@ -2,6 +2,7 @@ package com.example.productionmanagement.demo;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
@@ -74,7 +75,8 @@ class デモの操作Test {
     @Tag("US-13-AC1")
     @ParameterizedTest
     @ValueSource(strings = {
-        "sales", "planner", "factory", "inspector", "president", "press-terminal", "inspection-terminal"})
+        "sales", "planner", "factory", "inspector", "president", "press-terminal", "inspection-terminal",
+        "material", "design", "diemaking"})
     void ログインの画面に載せた利用者は_同じパスワードで入れて_変えられない(String ログインID) throws Exception {
         mvc.perform(get("/login")).andExpect(content().string(containsString("<code>" + ログインID + "</code>")));
         mvc.perform(formLogin().user(ログインID).password(ProductionDatabase.ADMIN_PASSWORD))
@@ -148,6 +150,17 @@ class デモの操作Test {
 
         mvc.perform(get("/masters/customers").with(user("sales").roles("営業")))
                 .andExpect(content().string(containsString("CUS-004")));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+        "/materials", "/materials/structures", "/materials/requirements", "/materials/orders", "/materials/stocks",
+        "/demand/forecasts", "/demand/plans", "/demand/capacity", "/die-cases", "/defects", "/exports", "/skills", "/ojt"})
+    void 追加した業務の画面は_デモのデータを表示する(String 場所) throws Exception {
+        mvc.perform(get(場所).with(user("admin").roles(
+                        "資材課", "生産管理課", "設計課", "金型製作課", "品質管理課", "社長", "営業", "製造課")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(not(containsString("まだありません"))));
     }
 
     private static List<Long> 不足数(受注残の照会 照会) {

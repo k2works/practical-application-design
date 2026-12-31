@@ -40,6 +40,26 @@ class マニュアルの画面Test {
             撮る(page, "/orders/opening", "08-opening-orders");
             ログインする(page, "inspector");
             撮る(page, "/inspections", "04-inspections");
+            撮る(page, "/defects", "12-defects");
+            ログインする(page, "material");
+            撮る(page, "/materials", "09-materials");
+            撮る(page, "/materials/requirements", "09-requirements");
+            撮る(page, "/materials/orders", "09-orders");
+            撮る(page, "/materials/stocks", "09-stocks");
+            ログインする(page, "planner");
+            撮る(page, "/demand/forecasts", "10-forecasts");
+            撮る(page, "/demand/plans", "10-plans");
+            撮る(page, "/demand/capacity", "10-capacity");
+            ログインする(page, "design");
+            撮る(page, "/die-cases", "11-die-cases");
+            page.locator("tr", new Page.LocatorOptions().setHasText("ケトル")).getByRole(AriaRole.LINK).click();
+            assertThat(page.getByRole(AriaRole.MAIN)).containsText("工程の日程と実績");
+            撮る(page, "11-die-case");
+            ログインする(page, "president");
+            撮る(page, "/exports", "12-exports");
+            ログインする(page, "diemaking");
+            撮る(page, "/skills", "13-skills");
+            撮る(page, "/ojt", "13-ojt");
         }
     }
 
