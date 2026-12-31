@@ -195,7 +195,9 @@ US-13（CSV 取込）を先頭に置くのは、稼働時に 4〜5 月分を後�
 - [x] IT4 訂正・期首残高・元帳（2026-12-29。[完了報告書](iteration_report-4.md)、[ふりかえり](retrospective-4.md)）
 - [x] IT5 月次の締めと財務諸表（2026-12-30。[完了報告書](iteration_report-5.md)、[ふりかえり](retrospective-5.md)）
 - [ ] ステージング・本番の構築
-- [ ] IT6 受け入れ・移行、MVP リリース
+- [x] IT6 受け入れと移行の準備（2026-12-31。[完了報告書](iteration_report-6.md)、[ふりかえり](retrospective-6.md)）
+- [ ] 受け入れと移行の実施、MVP リリース
+- [ ] [IT7](iteration_plan-7.md) Should のストーリーと導入前の穴
 
 ## 進捗状況
 
@@ -206,4 +208,5 @@ US-13（CSV 取込）を先頭に置くのは、稼働時に 4〜5 月分を後�
 | IT3 | 27 | 27 | 完了（2026-12-27）。[完了報告書](iteration_report-3.md)。レビューの高い指摘 2 件を IT4 に保留 |
 | IT4 | 25 | 25 | 完了（2026-12-29）。[完了報告書](iteration_report-4.md)。訂正の日付と US-06 の受入条件はクローズ後に決定して反映 |
 | IT5 | 23 | 23 | 完了（2026-12-30）。[完了報告書](iteration_report-5.md)。翌年度の締めなど 4 件は開発者の判断待ち |
-| IT6 | — | — | [進行中](iteration_plan-6.md) |
+| IT6 | — | — | 完了（2026-12-31）。[完了報告書](iteration_report-6.md)。AWS への適用と復旧訓練は残り |
+| IT7 | 19 | — | [計画案](iteration_plan-7.md)（承認前） |

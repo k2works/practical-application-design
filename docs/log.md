@@ -1,6 +1,8 @@
 # Docs Update Log
 
 ## 2026-12-31
+* **Creation**: [IT7 の Bolt 計画案](/development/iteration_plan-7.md)。開発者の承認前（claude-code）
+* **Creation**: IT6 の[レビュー](/review/accounting_it6_review_20261231.md)、[ふりかえり](/development/retrospective-6.md)、[完了報告書](/development/iteration_report-6.md)（claude-code）
 * **Creation**: [AWS 環境セットアップ手順書](/operation/aws_environment_setup.md)、[バックアップと復旧訓練の手順書](/operation/backup_restore_runbook.md)、[期首残高の移行の手順](/operation/opening_balance_migration.md)、[Bolt 37-1](/development/bolt_37-1_plan.md)・[37-2](/development/bolt_37-2_plan.md)・[38-1](/development/bolt_38-1_plan.md)。配備はしていない（claude-code）
 * **Update**: [課題台帳](/design/open_issues.md) の OI-006、008〜010 を開発者の決定にした（claude-code）
 
