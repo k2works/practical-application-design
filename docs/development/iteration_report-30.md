@@ -4,7 +4,7 @@ title: "IT30 完了報告書"
 description: "IT30（画面の穴の返済・G10 案 B・配送依頼 CSV の POST 化・試験の強化・「仮」の表示、Bolt 119-1〜125-2）の達成状況、品質指標、レビュー結果、課題と残作業。"
 tags: [report, it30]
 status: draft
-generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-30T12:18:31Z }
+generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-31T00:22:50Z }
 sources:
   - id: iteration-plan-30
     resource: /development/iteration_plan-30.md
@@ -83,12 +83,15 @@ IT の途中（Bolt 121-1 のあと、T132）で一度流し、10 件を直し�
 
 ## 配備と同期
 
-- push・GitHub 同期・Heroku への配備は、承認ゲートの項目なので、この IT の最後にまとめて承認を求める。承認と結果は、承認のあとにここへ書く。
-- デモ環境の HTTP の稼働確認は、Heroku の枠が戻るまで行えない（IT31）。
+- push：2026-12-31 にユーザーの承認（「push して IT30 クローズ」）を得て、`case-1/take-1` へ push した（IT30 の 15 コミット）。CI（Sales Management CI、Deploy MkDocs）は成功
+- GitHub：マイルストーン IT30 を作り、CI の成功を確認してクローズした（新しいストーリーは無いので、Issue は無し）
+- 認可の 1 行（`/ec-deliveries/requests.csv` の POST）は、push に含まれて承認された
+- Heroku への配備：承認の対象外のため、していない。デモ環境の HTTP の稼働確認は、Heroku の枠が戻るまで行えない（IT31）
+- 新しい文書の `verify`：承認の対象外のため、していない（draft のまま）
 
 ## 課題と残作業
 
-- 承認待ち：認可の 1 行（`/ec-deliveries/requests.csv` の POST）、push、GitHub 同期、配備、新しい文書の `verify`、G14 の本番実行
+- 承認待ち：配備、新しい文書の `verify`、G14 の本番実行（push・GitHub 同期・認可の 1 行は 2026-12-31 に承認済み）
 - IT31 へ：取り消し連絡の記録（表）、混在の印と専用の一覧、氏名・配送方法の表示（H24）、再出力の確認（H25）、整理（依存の切り出し、N+1、品目の組み立て）、ロット・期限・保管場所の表示、デモ環境の稼働確認。詳細は[ふりかえり](retrospective-30.md)の「次への引き継ぎ」
 - 現場の確認：H22、H24〜H26、H19〜H21（画面とマニュアルに「（仮）」と出ている）
 - IT29 は、G14 の本番実行と、デモ環境の稼働確認が済むまで、未完了のまま
