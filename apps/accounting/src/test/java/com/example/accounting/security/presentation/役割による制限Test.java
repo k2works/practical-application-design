@@ -132,6 +132,8 @@ class 役割による制限Test {
         "POST, /partners/99999/activate, keiri sekinin",
         "GET,  /fiscal-periods,           sekinin 社長",
         "POST, /fiscal-periods,           sekinin",
+        "GET,  /financial-statements.csv, keiri sekinin 社長 税理士",
+        "GET,  /account-balances.csv,     keiri sekinin 社長 税理士",
         "GET,  /audit-logs,               sekinin 社長",
         "GET,  /audit-logs/99999,         sekinin 社長",
         "GET,  /audit-logs.csv,           sekinin",

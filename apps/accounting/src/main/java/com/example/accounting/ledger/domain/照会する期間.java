@@ -17,6 +17,14 @@ import org.jmolecules.ddd.annotation.ValueObject;
 @ValueObject
 public record 照会する期間(決算期 年度, 月度 最初, 月度 最後, 期間 範囲) {
 
+    public LocalDate 開始日() {
+        return 範囲.開始日();
+    }
+
+    public LocalDate 終了日() {
+        return 範囲.終了日();
+    }
+
     /** 月の初日と末日で選ぶ。 */
     public static 照会する期間 選ぶ(会計期間の一覧 一覧, LocalDate 開始日, LocalDate 終了日) {
         return つなぐ(

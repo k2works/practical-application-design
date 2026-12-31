@@ -8,6 +8,7 @@
     .account th { padding-left: 2rem; font-weight: normal; }
     .targets { display: flex; gap: 1rem; border: 0; margin: 0; padding: 0; }
     .targets label { display: inline-flex; align-items: center; gap: .25rem; min-height: 44px; margin: 0; }
+    .confirm { display: inline-flex; align-items: center; gap: .25rem; min-height: 44px; }
     .total th, .total td { border-top: 2px solid #333; font-weight: bold; }
   </style>
 </head>
@@ -57,6 +58,19 @@
               th:data-csrf-header="${_csrf.headerName}" th:data-csrf="${_csrf.token}">印刷する（PDF で保存）</button>
       <span class="error" role="alert" data-print-error></span>
     </p>
+
+    <form class="period no-print" th:if="${income != null or statement != null}"
+          th:action="@{/financial-statements.csv}" method="get">
+      <input type="hidden" name="to" th:value="${to}">
+      <input type="hidden" name="view" th:value="${view}">
+      <input type="hidden" name="span" th:value="${span}">
+      <label class="confirm" th:if="${(income != null and income.provisional()) or (statement != null and statement.provisional())}">
+        <input type="checkbox" name="confirmed" value="true" required>
+        未確定の数字であることを確認しました
+      </label>
+      <button type="submit">この表を CSV 出力</button>
+      <button type="submit" th:formaction="@{/account-balances.csv}">科目別の残高を CSV 出力</button>
+    </form>
 
     <div data-statement th:if="${income}">
       <h2>損益計算書</h2>
