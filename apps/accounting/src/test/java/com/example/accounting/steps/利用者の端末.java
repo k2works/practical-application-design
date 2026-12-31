@@ -11,6 +11,7 @@ import com.microsoft.playwright.options.AriaRole;
 import com.microsoft.playwright.options.RequestOptions;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 /**
  * 役割の違う利用者 1 人の PC。ログインの成否や拒否も、結果として返す。
@@ -109,6 +110,17 @@ final class 利用者の端末 implements AutoCloseable {
         開く("/users");
         一覧の行(ログインID).getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("無効にする")).click();
         ボタン("無効にする").click();
+    }
+
+    /** 社長は、管理部門の責任者が画面で登録して、仮のパスワードを決め直す。 */
+    void 社長としてログインする(int port) {
+        String 仮のパスワード;
+        try (利用者の端末 責任者 = new 利用者の端末(port)) {
+            assertThat(責任者.ログインしてみる("sekinin", CucumberSpringConfiguration.責任者のパスワード)).isTrue();
+            仮のパスワード = 責任者.利用者を登録する("shacho", "見本の社長", "社長");
+        }
+        assertThat(ログインしてみる("shacho", 仮のパスワード)).isTrue();
+        パスワードを決める(UUID.randomUUID().toString());
     }
 
     void パスワードを決める(String 新しいパスワード) {

@@ -3,7 +3,7 @@ type: Plan
 title: "IT7 Bolt 計画 - Should のストーリーと導入前の穴"
 description: "IT7（2027-05-31〜06-11）の Bolt の分割、決めること、完了条件の案。"
 tags: [plan, iteration, bolt]
-status: draft
+status: stable
 generated: { by: process:claude-code, at: 2026-12-30T09:00:00Z }
 sources:
   - id: release-plan
@@ -19,7 +19,7 @@ sources:
 
 # IT7 Bolt 計画 - Should のストーリーと導入前の穴
 
-**この計画は案です。承認の前には実装しません。**
+2026-12-31 に開発者が承認しました。決めること 1〜5 は、すべて案 A です。承認の欄が「事前」の 41-1、42-1、44 は、Bolt 計画を出して承認を得てから実装します。
 
 ## ゴール
 
@@ -31,7 +31,7 @@ sources:
 | 対象 | IT6 のレビューの残り、US-13、21、22、27（19 SP）。余力があれば US-07（5 SP） |
 | ゲート | 認可、監査、スキーマ、金額、確定に触れる Bolt は、前に承認 |
 
-## デモ項目（案）
+## デモ項目
 
 ```gherkin
 # language: ja
@@ -70,6 +70,8 @@ sources:
 US-07 は、余力があれば最後に足します。
 
 ## 決めること
+
+2026-12-31 に、すべて案 A に決まりました。
 
 | # | 内容 | 案 A（おすすめ） | 案 B | 台帳 |
 | :--- | :--- | :--- | :--- | :--- |

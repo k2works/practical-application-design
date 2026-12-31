@@ -136,6 +136,29 @@ final class 経理の端末 implements AutoCloseable {
         return page.getByLabel("仕訳番号").innerText().strip();
     }
 
+    /** 区分を「決算整理」にして確定する。 */
+    String 決算整理を確定する(仕訳の入力 仕訳) {
+        仕訳を入力する(仕訳);
+        page.getByLabel("区分", 完全に一致()).selectOption("決算整理");
+        ボタン("保存して確定").click();
+        return page.getByLabel("仕訳番号").innerText().strip();
+    }
+
+    /** 期首残高の画面で、借方と貸方に同じ金額を入れて確定する。 */
+    void 期首残高を確定する(String 借方の科目, int 金額, String 貸方の科目) {
+        画面を開く("/opening-balance");
+        page.getByLabel(借方の科目 + " の借方").fill(String.valueOf(金額));
+        page.getByLabel(貸方の科目 + " の貸方").fill(String.valueOf(金額));
+        期首残高を送る("期首残高を確定する");
+    }
+
+    void 締めを申請する(int 決算期, int 月度) {
+        画面を開く("/closing/" + 決算期 + "/" + 月度);
+        page.onceDialog(Dialog::accept);
+        ボタン("締めを申請する").click();
+        ボタン("申請を取り下げる").waitFor();
+    }
+
     String 差額() {
         return page.getByLabel("差額").innerText().strip();
     }

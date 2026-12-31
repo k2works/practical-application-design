@@ -136,7 +136,7 @@ public class 締めと財務諸表Steps {
 
     @もし("社長が貸借対照表と損益計算書を確かめて承認する")
     public void 社長が確かめて承認する() {
-        社長でログインする();
+        端末.社長としてログインする(port);
         端末.開く("/closing/2027/1");
         端末.画面の大きさを変える(1024, 768);
         // 読み込み前のリンクの文字ではなく、財務諸表の画面から読み込んだ表の文字を待つ。
@@ -183,7 +183,7 @@ public class 締めと財務諸表Steps {
         申請.申請する(四月, 経理);
         承認.承認する(四月, Objects.requireNonNull(jdbcTemplate.queryForObject(
                 "SELECT MAX(\"ID\") FROM \"会計期間履歴データ\"", Integer.class)), 経理);
-        社長でログインする();
+        端末.社長としてログインする(port);
         承認の時の貸借対照表 = 財務諸表を読む("/financial-statements?to=2027-04-30");
         承認の時の損益計算書 = 財務諸表を読む("/financial-statements?to=2027-04-30&view=損益計算書");
     }
@@ -209,17 +209,6 @@ public class 締めと財務諸表Steps {
     private String 財務諸表を読む(String path) {
         端末.開く(path);
         return 端末.本文();
-    }
-
-    /** 社長は、管理部門の責任者が画面で登録して、仮のパスワードを決め直す。 */
-    private void 社長でログインする() {
-        String 仮のパスワード;
-        try (利用者の端末 責任者 = new 利用者の端末(port)) {
-            assertThat(責任者.ログインしてみる("sekinin", CucumberSpringConfiguration.責任者のパスワード)).isTrue();
-            仮のパスワード = 責任者.利用者を登録する("shacho", "見本の社長", "社長");
-        }
-        assertThat(端末.ログインしてみる("shacho", 仮のパスワード)).isTrue();
-        端末.パスワードを決める(UUID.randomUUID().toString());
     }
 
     @前提("令和 3 年度末の残高を期首残高にして、令和 4 年度の仕訳を確定している")
