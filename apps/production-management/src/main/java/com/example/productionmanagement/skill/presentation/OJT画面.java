@@ -25,6 +25,7 @@ import org.springframework.web.servlet.ModelAndView;
 @Controller
 public class OJT画面 {
 
+    private static final String 知らせ = "message";
     private static final String 一覧へ = "redirect:/ojt";
 
     private final OJTの記録と照会 ojt;
@@ -48,7 +49,7 @@ public class OJT画面 {
         } catch (業務ルール違反 違反) {
             return 断る(表示する().addObject("input", 入力), 違反);
         }
-        次の画面.addFlashAttribute("message", "OJT の計画を作りました。");
+        次の画面.addFlashAttribute(知らせ, "OJT の計画を作りました。");
         return new ModelAndView(一覧へ);
     }
 
@@ -71,7 +72,7 @@ public class OJT画面 {
         } catch (業務ルール違反 違反) {
             return 断る(計画を表示する(id), 違反);
         }
-        次の画面.addFlashAttribute("message", "OJT の計画を取り消しました。");
+        次の画面.addFlashAttribute(知らせ, "OJT の計画を取り消しました。");
         return new ModelAndView(一覧へ);
     }
 
@@ -85,7 +86,7 @@ public class OJT画面 {
                     : 表示する();
             return 断る(画面, 違反);
         }
-        次の画面.addFlashAttribute("message", "実績を記録しました。");
+        次の画面.addFlashAttribute(知らせ, "実績を記録しました。");
         return new ModelAndView("redirect:/ojt/" + id);
     }
 
@@ -93,7 +94,7 @@ public class OJT画面 {
     ModelAndView 実績を取り消す(@PathVariable int id, @PathVariable("record") int recordNumber,
             RedirectAttributes 次の画面) {
         ojt.実績を取り消す(new OJT番号(id), recordNumber);
-        次の画面.addFlashAttribute("message", "実績を取り消しました。");
+        次の画面.addFlashAttribute(知らせ, "実績を取り消しました。");
         return new ModelAndView("redirect:/ojt/" + id);
     }
 

@@ -24,6 +24,7 @@ import org.springframework.web.servlet.ModelAndView;
 @Controller
 public class 技能画面 {
 
+    private static final String 知らせ = "message";
     private static final String 一覧へ = "redirect:/skills";
 
     private final 技能の記録と照会 照会;
@@ -50,7 +51,7 @@ public class 技能画面 {
         } catch (業務ルール違反 違反) {
             return 断る(表示する(), 違反);
         }
-        次の画面.addFlashAttribute("message", "技能「" + name.strip() + "」を登録しました。");
+        次の画面.addFlashAttribute(知らせ, "技能「" + name.strip() + "」を登録しました。");
         return new ModelAndView(一覧へ);
     }
 
@@ -61,7 +62,7 @@ public class 技能画面 {
         } catch (業務ルール違反 違反) {
             return 断る(表示する(), 違反);
         }
-        次の画面.addFlashAttribute("message", "レベルを記録しました。");
+        次の画面.addFlashAttribute(知らせ, "レベルを記録しました。");
         return new ModelAndView(一覧へ);
     }
 
@@ -88,7 +89,8 @@ public class 技能画面 {
                     : 表示する();
             return 断る(画面, 違反);
         }
-        次の画面.addFlashAttribute("message", "作業標準を版 " + (version + 1) + " として登録しました。");
+        次の画面.addFlashAttribute(知らせ,
+                "作業標準を版 " + (version + 1) + " として登録しました。");
         return new ModelAndView("redirect:/skills/" + id);
     }
 
