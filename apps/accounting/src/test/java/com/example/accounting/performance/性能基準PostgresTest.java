@@ -100,6 +100,12 @@ class 性能基準PostgresTest {
                 画面("NFR-P-05 仕訳一覧（取引先、全期間）", 1_000, get("/journals?partner=C-001")),
                 画面("NFR-P-05 仕訳一覧（状態、全期間）", 1_000, get("/journals?status=確定")),
                 画面("NFR-P-05 仕訳一覧（摘要、全期間）", 1_000, get("/journals?description=取引 1000")),
+                画面("NFR-P-05 仕訳一覧（製品、全期間）", 1_000, get("/journals?product=P-001")),
+                画面("NFR-P-05 仕訳一覧（金額、全期間）", 1_000, get("/journals?min=19000")),
+                画面("NFR-P-05 仕訳一覧（金額、全期間の後ろのページ）", 1_000, get("/journals?min=19000&page=100")),
+                画面("NFR-P-05 仕訳一覧（金額、1 か月）", 1_000, get("/journals?min=19000&from=2031-01-01&to=2031-01-31")),
+                画面("NFR-P-06 総勘定元帳（製品、1 年）", 2_000,
+                        get("/ledger?account=11410&product=P-001&from=2030-04-01&to=2031-03-31")),
                 画面("NFR-P-06 総勘定元帳（1 か月）", 2_000, get("/ledger?account=11410&from=2031-03-01&to=2031-03-31")),
                 画面("NFR-P-06 総勘定元帳（1 年）", 2_000, get("/ledger?account=11410&from=2030-04-01&to=2031-03-31")),
                 画面("NFR-P-07 試算表（月次）", 2_000, get("/trial-balance?from=2031-03-01&to=2031-03-31")),
@@ -161,11 +167,12 @@ class 性能基準PostgresTest {
                 """);
         所有者.execute("""
                 INSERT INTO "仕訳貸借明細" ("仕訳ID", "仕訳行番号", "仕訳行貸借区分", "勘定科目コード", "取引先コード",
-                    "仕訳金額", "課税取引コード", "消費税率", "作成者", "更新者")
+                    "製品コード", "仕訳金額", "課税取引コード", "消費税率", "作成者", "更新者")
                 SELECT j."ID", n, s.side::"仕訳行貸借区分",
                        CASE WHEN s.side = '借方' THEN CASE WHEN n = 1 THEN '11410' ELSE '62100' END
                             ELSE CASE WHEN n = 1 THEN '41110' ELSE '21510' END END,
                        CASE WHEN s.side = '借方' AND n = 1 AND j."ID" % 3 = 0 THEN 'C-001' END,
+                       CASE WHEN n = 1 AND j."ID" % 5 = 0 THEN 'P-001' END,
                        1000 + j."ID" % 9000, '99', 0, 'keiri', 'keiri'
                 FROM "仕訳" j CROSS JOIN generate_series(1, 2) n CROSS JOIN (VALUES ('借方'), ('貸方')) s(side)
                 """);
@@ -173,13 +180,14 @@ class 性能基準PostgresTest {
 
     private static void 残高を入れる(JdbcTemplate 所有者) {
         所有者.execute("""
-                INSERT INTO "月次勘定科目残高" ("決算期", "月度", "勘定科目コード", "取引先コード", "決算仕訳フラグ",
+                INSERT INTO "月次勘定科目残高" ("決算期", "月度", "勘定科目コード", "取引先コード", "製品コード", "決算仕訳フラグ",
                     "借方金額", "貸方金額", "作成者", "更新者")
-                SELECT j."決算期", j."月度", d."勘定科目コード", COALESCE(d."取引先コード", ''), 0,
+                SELECT j."決算期", j."月度", d."勘定科目コード", COALESCE(d."取引先コード", ''), COALESCE(d."製品コード", ''), 0,
                        SUM(CASE WHEN d."仕訳行貸借区分" = '借方' THEN d."仕訳金額" ELSE 0 END),
                        SUM(CASE WHEN d."仕訳行貸借区分" = '貸方' THEN d."仕訳金額" ELSE 0 END), 'keiri', 'keiri'
                 FROM "仕訳貸借明細" d JOIN "仕訳" j ON j."ID" = d."仕訳ID"
-                GROUP BY j."決算期", j."月度", d."勘定科目コード", COALESCE(d."取引先コード", '')
+                GROUP BY j."決算期", j."月度", d."勘定科目コード", COALESCE(d."取引先コード", ''),
+                    COALESCE(d."製品コード", '')
                 """);
     }
 
