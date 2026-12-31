@@ -57,6 +57,21 @@ BEGIN
         RAISE EXCEPTION '月初残高と期首残高の仕訳が一致しない行が % 件あります', found;
     END IF;
 
+    -- 仕訳番号は年度ごとに 1 から欠番なく、採番の記録と一致する。ずれると、復元の後に番号が重なる。
+    SELECT count(*) INTO found FROM (
+        SELECT "決算期"::text AS year, count(*) AS entries, max(split_part("仕訳番号", '-', 3)::integer) AS last
+        FROM "仕訳"
+        WHERE "仕訳状態" = '確定'
+        GROUP BY "決算期"
+    ) numbered
+    FULL JOIN (
+        SELECT "採番キー"::text AS year, "最終番号" AS counted FROM "採番履歴データ" WHERE "採番コード" = 'JOURNAL'
+    ) counter USING (year)
+    WHERE numbered.entries IS DISTINCT FROM counter.counted OR numbered.last IS DISTINCT FROM counter.counted;
+    IF found > 0 THEN
+        RAISE EXCEPTION '仕訳番号と採番が一致しない年度が % 件あります', found;
+    END IF;
+
     -- アプリケーション用の利用者は、監査ログを書き換えられない。
     IF has_table_privilege('accounting_app', 'public."監査ログデータ"', 'UPDATE')
         OR has_table_privilege('accounting_app', 'public."監査ログデータ"', 'DELETE') THEN

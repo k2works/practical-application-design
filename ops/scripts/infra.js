@@ -73,6 +73,9 @@ async function rehearse() {
     console.log('起動の確認: UP（アプリケーション用の利用者で接続）');
 
     compose('cp', path.join('ops', 'sql', 'verify_restore.sql'), 'postgres:/tmp/verify.sql');
+    // 空の DB では確かめにならないので、確定した仕訳を入れてから確認する。
+    compose('cp', path.join('ops', 'sql', 'rehearsal_data.sql'), 'postgres:/tmp/data.sql');
+    psql('accounting', '-f', '/tmp/data.sql');
     psql('accounting', '-f', '/tmp/verify.sql');
     sh('pg_dump -U master -Fc -f /tmp/accounting.dump accounting && createdb -U master restored'
       + ' && pg_restore -U master -d restored --exit-on-error /tmp/accounting.dump');

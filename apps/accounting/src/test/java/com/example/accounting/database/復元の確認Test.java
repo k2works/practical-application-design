@@ -83,6 +83,24 @@ class 復元の確認Test {
     }
 
     @Test
+    void 仕訳番号に欠番があれば_失敗する() throws SQLException {
+        確定した仕訳を作る("通常", "10000");
+        残高を作る(100);
+        実行する("UPDATE \"採番履歴データ\" SET \"最終番号\" = 2 WHERE \"採番キー\" = '2099'");
+
+        assertThatThrownBy(this::確認する).hasMessageContaining("仕訳番号と採番が一致しない");
+    }
+
+    @Test
+    void 採番の記録が無ければ_失敗する() throws SQLException {
+        確定した仕訳を作る("通常", "10000");
+        残高を作る(100);
+        実行する("DELETE FROM \"採番履歴データ\" WHERE \"採番キー\" = '2099'");
+
+        assertThatThrownBy(this::確認する).hasMessageContaining("仕訳番号と採番が一致しない");
+    }
+
+    @Test
     void アプリケーションが監査ログを書き換えられれば_失敗する() throws SQLException {
         実行する("GRANT UPDATE ON \"監査ログデータ\" TO " + AccountingDatabase.APP_USER);
 
@@ -106,6 +124,9 @@ class 復元の確認Test {
         実行する("""
                 UPDATE "仕訳" SET "仕訳状態" = '確定', "仕訳番号" = 'J-2099-000001',
                     "確定者ID" = "入力者ID", "確定日時" = CURRENT_TIMESTAMP WHERE "ID" = -1""");
+        実行する("""
+                INSERT INTO "採番履歴データ" ("採番コード", "採番キー", "最終番号", "作成者", "更新者")
+                VALUES ('JOURNAL', '2099', 1, 'test', 'test')""");
     }
 
     private void 残高を作る(int 借方) throws SQLException {
