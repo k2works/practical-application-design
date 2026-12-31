@@ -46,7 +46,11 @@ public class 財務諸表画面 {
     @PostMapping("/financial-statements/print")
     ResponseEntity<Void> 印刷を残す(@ModelAttribute 印刷の指定 指定, Principal principal) {
         try {
-            出力.印刷を残す(指定.帳票(), 指定.指定(), new 操作者(principal.getName()));
+            String 残す指定 = 指定.指定();
+            if (照会.選べる月の末日().stream().noneMatch(末日 -> 末日.toString().equals(指定.to()))) {
+                return ResponseEntity.unprocessableContent().build();
+            }
+            出力.印刷を残す(指定.帳票(), 残す指定, new 操作者(principal.getName()));
         } catch (業務ルール違反 _) {
             return ResponseEntity.unprocessableContent().build();
         }

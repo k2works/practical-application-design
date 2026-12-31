@@ -105,6 +105,8 @@ class 役割による制限Test {
         "POST, /closing/2027/1/approve,   社長",
         "POST, /closing/2027/1/reject,    社長",
         "GET,  /trial-balance.csv,        keiri sekinin 社長 税理士",
+        "POST, /trial-balance/print,      keiri sekinin 社長 税理士",
+        "POST, /ledger/print,             keiri sekinin 社長 税理士",
         "GET,  /accounts,                 keiri sekinin 社長",
         "POST, /accounts,                 keiri sekinin",
         "GET,  /accounts/99999,           keiri sekinin",

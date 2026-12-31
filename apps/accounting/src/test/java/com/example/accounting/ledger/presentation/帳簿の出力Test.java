@@ -1,7 +1,10 @@
 package com.example.accounting.ledger.presentation;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
 import com.example.accounting.journal.application.下書きの保存;
@@ -29,6 +32,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.web.context.WebApplicationContext;
 
 /** 試算表と総勘定元帳の CSV 出力（US-14、US-15、NFR-S-23）。 */
@@ -97,6 +101,39 @@ class 帳簿の出力Test {
         assertThat(監査の読み取り.すべて(jdbcTemplate)).contains(
                 "keiri/出力/成功/総勘定元帳/11410 2027-04-01～2027-04-30",
                 "keiri/出力/成功/総勘定元帳/11410 2027-04-01～2027-04-30 取引先=C-001 製品=P-001");
+    }
+
+    @Test
+    void 印刷の前に_試算表と元帳の指定を監査に残す() throws Exception {
+        印刷を送る("/trial-balance/print?from=2027-04-01&to=2027-04-30").andExpect(status().isNoContent());
+        印刷を送る("/ledger/print?account=11410&from=2027-04-01&to=2027-04-30&partner=&product=")
+                .andExpect(status().isNoContent());
+
+        assertThat(監査の読み取り.すべて(jdbcTemplate)).contains(
+                "keiri/出力/成功/合計残高試算表/2027-04-01～2027-04-30",
+                "keiri/出力/成功/総勘定元帳/11410 2027-04-01～2027-04-30");
+    }
+
+    @Test
+    void 指定が誤っている印刷は_記録しない() throws Exception {
+        印刷を送る("/trial-balance/print?from=2027-04-02&to=2027-04-30").andExpect(status().isUnprocessableContent());
+        印刷を送る("/ledger/print?from=2027-04-01&to=2027-04-30").andExpect(status().isUnprocessableContent());
+
+        assertThat(監査の読み取り.すべて(jdbcTemplate)).noneMatch(行 -> 行.contains("/出力/"));
+    }
+
+    @Test
+    void 画面の印刷は_記録を残してから開く() throws Exception {
+        assertThat(本文(呼ぶ("/trial-balance?from=2027-04-01&to=2027-04-30", "keiri")))
+                .contains("data-url=\"/trial-balance/print\"", "/statement/print.js")
+                .doesNotContain("window.print()");
+        assertThat(本文(呼ぶ("/ledger?account=11410&from=2027-04-01&to=2027-04-30", "keiri")))
+                .contains("data-url=\"/ledger/print\"", "data-account=\"11410\"", "/statement/print.js")
+                .doesNotContain("window.print()");
+    }
+
+    private ResultActions 印刷を送る(String 住所) throws Exception {
+        return 画面の呼び出し.用意する(context).perform(post(住所).with(user("keiri")).with(csrf()));
     }
 
     @ParameterizedTest

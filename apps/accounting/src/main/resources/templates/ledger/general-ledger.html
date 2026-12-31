@@ -60,7 +60,11 @@
     <th:block th:if="${ledger}">
       <p class="print-only"
          th:text="|勘定科目 ${form.account()} ${accounts.get(form.account())}　期間 ${from} ～ ${to}|"></p>
-      <p class="no-print"><button type="button" onclick="window.print()">印刷（PDF で保存）</button>
+      <p class="no-print"><button type="button" data-print th:data-url="@{/ledger/print}"
+          th:data-account="${form.account()}" th:data-from="${from}" th:data-to="${to}"
+          th:data-partner="${form.partner()}" th:data-product="${form.product()}"
+          th:data-csrf-header="${_csrf.headerName}" th:data-csrf="${_csrf.token}">印刷（PDF で保存）</button>
+        <span class="error" role="alert" data-print-error></span>
         <a th:href="@{/ledger.csv(account=${form.account()},from=${from},to=${to},partner=${form.partner()},product=${form.product()})}">CSV 出力</a></p>
       <table>
         <thead>
@@ -100,5 +104,6 @@
       <p>確定した仕訳だけを出します。残高は、科目の通常の側にあるときに正の数で表します。開始残高は、同じ会計年度の記帳だけから求めます。</p>
     </th:block>
   </main>
+  <script th:src="@{/statement/print.js}" type="module"></script>
 </body>
 </html>

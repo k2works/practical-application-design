@@ -3,13 +3,14 @@
 document.querySelectorAll('[data-print]').forEach((button) => {
   const error = button.parentElement.querySelector('[data-print-error]');
   button.addEventListener('click', async () => {
-    const { url, to, view, span, csrfHeader, csrf } = button.dataset;
+    // 残りの data 属性が、印刷する帳票の指定になる。
+    const { print, url, csrfHeader, csrf, ...params } = button.dataset;
     error.textContent = '';
     try {
       const response = await fetch(url, {
         method: 'POST',
         headers: { [csrfHeader]: csrf },
-        body: new URLSearchParams({ to, view, span }),
+        body: new URLSearchParams(params),
       });
       if (response.status !== 204) {
         throw new Error(response.statusText);

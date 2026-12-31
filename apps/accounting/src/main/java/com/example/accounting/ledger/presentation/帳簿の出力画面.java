@@ -23,10 +23,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 /**
- * 試算表と総勘定元帳の CSV 出力。
+ * 試算表と総勘定元帳の CSV 出力と、印刷の記録。
  */
 @Controller
 public class 帳簿の出力画面 {
@@ -59,6 +60,22 @@ public class 帳簿の出力画面 {
         総勘定元帳 元帳 = 出力.総勘定元帳(期間, 条件(入力), new 操作者(principal.getName()));
         return ファイル("総勘定元帳_" + 入力.account() + "_" + 名前の期間(期間),
                 帳簿のCSV.総勘定元帳(元帳, 総勘定元帳画面.名称の表(総勘定元帳画面.計上科目(選択肢))));
+    }
+
+    /** 印刷の前に監査ログに残す。残せたときだけ、画面が印刷を開く。 */
+    @必要な操作(操作.試算表の照会)
+    @PostMapping("/trial-balance/print")
+    ResponseEntity<Void> 試算表の印刷を残す(@RequestParam(name = "from", defaultValue = "") String 開始日,
+            @RequestParam(name = "to", defaultValue = "") String 終了日, Principal principal) {
+        出力.合計残高試算表(決める(開始日, 終了日), new 操作者(principal.getName()));
+        return ResponseEntity.noContent().build();
+    }
+
+    @必要な操作(操作.試算表の照会)
+    @PostMapping("/ledger/print")
+    ResponseEntity<Void> 元帳の印刷を残す(元帳の入力 入力, Principal principal) {
+        出力.総勘定元帳(決める(入力.from(), 入力.to()), 条件(入力), new 操作者(principal.getName()));
+        return ResponseEntity.noContent().build();
     }
 
     @ExceptionHandler(業務ルール違反.class)

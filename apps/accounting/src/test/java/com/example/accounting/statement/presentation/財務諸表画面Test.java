@@ -144,6 +144,18 @@ class 財務諸表画面Test {
     }
 
     @Test
+    void 会計期間にない月の印刷は_記録しない() throws Exception {
+        準備.用意する();
+
+        画面の呼び出し.用意する(context).perform(post("/financial-statements/print")
+                        .param("to", "1999-04-15").with(user("keiri")).with(csrf()))
+                .andExpect(status().isUnprocessableContent());
+
+        assertThat(jdbcTemplate.queryForList("SELECT 1 FROM \"監査ログデータ\" WHERE CAST(\"操作\" AS VARCHAR) = '出力'"))
+                .isEmpty();
+    }
+
+    @Test
     void 印刷すると_何を印刷したかを監査ログに残す() throws Exception {
         準備.用意する();
 
