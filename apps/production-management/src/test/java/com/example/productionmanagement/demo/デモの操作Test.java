@@ -155,7 +155,8 @@ class デモの操作Test {
     @ParameterizedTest
     @ValueSource(strings = {
         "/materials", "/materials/structures", "/materials/requirements", "/materials/orders", "/materials/stocks",
-        "/demand/forecasts", "/demand/plans", "/demand/capacity", "/die-cases", "/defects", "/exports", "/skills", "/ojt"})
+        "/demand/forecasts", "/demand/plans", "/demand/capacity", "/die-cases", "/defects", "/exports",
+        "/skills", "/ojt"})
     void 追加した業務の画面は_デモのデータを表示する(String 場所) throws Exception {
         mvc.perform(get(場所).with(user("admin").roles(
                         "資材課", "生産管理課", "設計課", "金型製作課", "品質管理課", "社長", "営業", "製造課")))

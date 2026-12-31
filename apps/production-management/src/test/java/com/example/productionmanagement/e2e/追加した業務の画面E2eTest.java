@@ -128,7 +128,7 @@ class 追加した業務の画面E2eTest {
     }
 
     @Test
-    void 技能を登録して_作業標準と_OJT_を記録する() {
+    void 技能を登録して_レベルと作業標準を記録する() {
         操作する(page -> {
             開く(page, "/skills");
             page.fill("#name", "E2E の研磨");
@@ -143,16 +143,21 @@ class 追加した業務の画面E2eTest {
             page.fill("#text", "1. 面を確かめる。\n2. 番手の順に磨く。");
             ボタンを押す(page, "作業標準を登録する");
             本文にある(page, "番手の順に磨く");
+        });
+    }
 
+    @Test
+    void OJT_の計画を作って_実績を記録する() {
+        操作する(page -> {
             開く(page, "/ojt");
             page.selectOption("#worker", "WK-005");
-            page.selectOption("#skill", new SelectOption().setLabel("E2E の研磨"));
+            page.selectOption("#skill", new SelectOption().setLabel("金型の組立"));
             page.selectOption("#level", "単独");
             page.fill("#from", 今日.toString());
             page.fill("#to", 今日.plusDays(30).toString());
             page.selectOption("#trainer", "WK-006");
             ボタンを押す(page, "計画を作る");
-            page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("E2E の研磨")).click();
+            page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("金型の組立")).click();
             page.fill("#date", 今日.toString());
             page.fill("#text", "指導者と一緒に磨いた");
             ボタンを押す(page, "実績を記録する");
@@ -190,7 +195,8 @@ class 追加した業務の画面E2eTest {
 
     private static void 成功した(Page page) {
         page.waitForLoadState();
-        Assertions.assertThat(page.getByRole(AriaRole.STATUS).count()).as("%s %s", page.url(), page.locator("main").innerText()).isPositive();
+        Assertions.assertThat(page.getByRole(AriaRole.STATUS).count()).as("%s %s", page.url(),
+                page.locator("main").innerText()).isPositive();
 
     }
 }
