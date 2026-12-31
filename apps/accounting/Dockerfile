@@ -25,6 +25,15 @@ ENV EXTRA_CLASSPATH=""
 EXPOSE 8080
 CMD ["sh", "-c", "exec java -Dserver.port=${PORT:-8080} -cp \"/app/app.jar${EXTRA_CLASSPATH}\" com.example.accounting.AccountingApplication"]
 
+# 本番とステージングのスキーマ変更は、アプリケーションと分けた一度きりのタスクで行う（インフラ設計 IA10）。
+# 接続先は FLYWAY_URL、FLYWAY_USER（所有者）、FLYWAY_PASSWORD で渡す。
+FROM flyway/flyway:12.11.0 AS migration
+COPY src/main/resources/db /flyway/db
+ENTRYPOINT ["flyway", \
+    "-locations=filesystem:/flyway/db/migration,filesystem:/flyway/db/vendor/postgresql,filesystem:/flyway/db/callback/postgresql", \
+    "-placeholders.appUser=accounting_app"]
+CMD ["migrate"]
+
 FROM runtime AS demo
 COPY --from=build /workspace/build/demo-lib/ /app/demo-lib/
 ENV EXTRA_CLASSPATH=":/app/demo-lib/*"

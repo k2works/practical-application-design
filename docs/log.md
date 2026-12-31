@@ -1,5 +1,9 @@
 # Docs Update Log
 
+## 2026-12-31
+* **Creation**: [AWS 環境セットアップ手順書](/operation/aws_environment_setup.md)、[バックアップと復旧訓練の手順書](/operation/backup_restore_runbook.md)、[期首残高の移行の手順](/operation/opening_balance_migration.md)、[Bolt 37-1](/development/bolt_37-1_plan.md)・[37-2](/development/bolt_37-2_plan.md)・[38-1](/development/bolt_38-1_plan.md)。配備はしていない（claude-code）
+* **Update**: [課題台帳](/design/open_issues.md) の OI-006、008〜010 を開発者の決定にした（claude-code）
+
 ## 2026-12-30
 * **Creation**: [ユーザーマニュアル](/manual/index.md) と [Bolt 39-1](/development/bolt_39-1_plan.md)。画面は manualScreenshots で撮る（claude-code）
 * **Update**: [Bolt 37-3](/development/bolt_37-3_plan.md)。性能とセキュリティの基準の確認、仕訳一覧の検索の改善（claude-code）

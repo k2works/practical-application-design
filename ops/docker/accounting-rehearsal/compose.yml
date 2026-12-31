@@ -1,0 +1,62 @@
+# 本番の手順（DB の利用者の作成 → 移行用タスク → アプリケーション起動）を、手元で稽古する使い捨ての環境。
+# `npx gulp infra:rehearse` から使う。パスワードは実行のたびに作る。
+name: accounting-rehearsal
+
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: accounting
+      POSTGRES_USER: master
+      POSTGRES_PASSWORD: ${MASTER_PASSWORD:?}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U master -d accounting"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  init:
+    image: postgres:18
+    environment:
+      PGHOST: postgres
+      PGDATABASE: accounting
+      PGUSER: master
+      PGPASSWORD: ${MASTER_PASSWORD:?}
+      OWNER_PASSWORD: ${OWNER_PASSWORD:?}
+      APP_PASSWORD: ${APP_PASSWORD:?}
+    volumes:
+      - ../../sql:/sql:ro
+    command:
+      - sh
+      - -c
+      - psql -v ON_ERROR_STOP=1 -v owner_password="$$OWNER_PASSWORD" -v app_password="$$APP_PASSWORD" -f /sql/init_db_users.sql
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  migrate:
+    build:
+      context: ../../../apps/accounting
+      target: migration
+    environment:
+      FLYWAY_URL: jdbc:postgresql://postgres:5432/accounting
+      FLYWAY_USER: accounting_owner
+      FLYWAY_PASSWORD: ${OWNER_PASSWORD:?}
+    depends_on:
+      init:
+        condition: service_completed_successfully
+
+  app:
+    build:
+      context: ../../../apps/accounting
+      target: runtime
+    environment:
+      ACCOUNTING_DB_URL: jdbc:postgresql://postgres:5432/accounting
+      ACCOUNTING_DB_PASSWORD: ${APP_PASSWORD:?}
+      ACCOUNTING_INITIAL_PASSWORDS_KEIRI: ${INITIAL_PASSWORD:?}
+      SERVER_FORWARD_HEADERS_STRATEGY: native
+    ports:
+      - "127.0.0.1:18080:8080"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
