@@ -14,6 +14,7 @@ import java.util.stream.Stream;
 enum メニュー {
     仕訳入力("仕訳入力", "/journals/new", 操作.仕訳の記帳),
     仕訳一覧("仕訳一覧", "/journals", 操作.仕訳の照会),
+    取込("仕訳データ取込", "/imports", 操作.仕訳の記帳),
     試算表("試算表", "/trial-balance", 操作.試算表の照会),
     総勘定元帳("総勘定元帳", "/ledger", 操作.試算表の照会),
     財務諸表("財務諸表", "/financial-statements", 操作.試算表の照会),

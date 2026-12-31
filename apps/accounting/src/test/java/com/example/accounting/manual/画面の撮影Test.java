@@ -30,6 +30,8 @@ import com.microsoft.playwright.BrowserContext;
 import com.microsoft.playwright.BrowserType;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
+import com.microsoft.playwright.options.FilePayload;
+import java.nio.charset.StandardCharsets;
 import com.microsoft.playwright.Playwright;
 import com.microsoft.playwright.options.AriaRole;
 import java.nio.file.Path;
@@ -205,6 +207,15 @@ class 画面の撮影Test {
         ボタン(page, "行を追加").click();
         行を入れる(page, 3, "貸方", "21510", "10000", "99");
         撮る(page, "05-journal-entry");
+        page.navigate("/imports");
+        page.getByLabel("CSV ファイル").setInputFiles(new FilePayload("sales.csv", "text/csv", """
+                伝票番号,起票日,貸借,勘定科目コード,金額,税区分コード,取引先コード,製品コード,摘要
+                S-1,2027-05-12,借方,11410,110000,99,C-001,,5 月の売上
+                S-1,2027-05-12,貸方,41110,100000,10,,P-001,
+                S-1,2027-05-12,貸方,21510,10000,99,,,
+                """.getBytes(StandardCharsets.UTF_8)));
+        ボタン(page, "内容を確かめる").click();
+        撮る(page, "05-import-check");
     }
 
     /** 値は、貸借、科目、金額、税区分の順。 */

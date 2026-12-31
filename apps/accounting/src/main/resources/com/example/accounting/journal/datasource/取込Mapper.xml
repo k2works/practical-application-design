@@ -46,4 +46,49 @@
     WHERE "ID" = #{id} AND "仕訳状態" = '下書き'
   </update>
 
+  <sql id="記録">
+    SELECT i."取込番号" AS "number", CAST(i."取込種別" AS VARCHAR) AS "kind", i."ファイル名" AS "fileName",
+           i."取込日時" AS "at", i."取込件数" AS "count", i."合計金額" AS "total", CAST(i."取込状態" AS VARCHAR) AS "status",
+           u."ログインID" AS "operator",
+           (SELECT COUNT(*) FROM "仕訳" j WHERE j."取込ID" = i."ID" AND j."仕訳状態" = '確定') AS "posted"
+    FROM "取込データ" i
+    JOIN "利用者マスタ" u ON u."利用者ID" = i."取込者ID"
+  </sql>
+
+  <select id="一覧" resultType="com.example.accounting.journal.datasource.取込の記録の行">
+    <include refid="記録"/>
+    ORDER BY i."ID" DESC
+  </select>
+
+  <select id="一件" resultType="com.example.accounting.journal.datasource.取込の記録の行">
+    <include refid="記録"/>
+    WHERE i."取込番号" = #{number}
+  </select>
+
+  <select id="取込を押さえる" resultType="java.lang.Integer">
+    SELECT "ID" FROM "取込データ" WHERE "取込番号" = #{number} FOR UPDATE
+  </select>
+
+  <!-- 確定と同時に進まないように、取り込みの仕訳を先に押さえてから、確定した件数を数える。 -->
+  <select id="仕訳を押さえる" resultType="java.lang.Integer">
+    SELECT "ID" FROM "仕訳" WHERE "取込ID" = (SELECT "ID" FROM "取込データ" WHERE "取込番号" = #{number}) FOR UPDATE
+  </select>
+
+  <!-- 貸借明細は、明細と一緒に消える。 -->
+  <delete id="下書きの明細を消す">
+    DELETE FROM "仕訳明細"
+    WHERE "仕訳ID" IN (SELECT "ID" FROM "仕訳" WHERE "仕訳状態" = '下書き' AND "取込ID" = (SELECT "ID" FROM "取込データ" WHERE "取込番号" = #{number}))
+  </delete>
+
+  <delete id="下書きを消す">
+    DELETE FROM "仕訳" WHERE "仕訳状態" = '下書き' AND "取込ID" = (SELECT "ID" FROM "取込データ" WHERE "取込番号" = #{number})
+  </delete>
+
+  <update id="取消にする">
+    UPDATE "取込データ"
+    SET "取込状態" = CAST('取消' AS "取込状態"), "二重取込防止キー" = NULL, "取消日時" = #{at},
+        "バージョン" = "バージョン" + 1, "更新日時" = CURRENT_TIMESTAMP, "更新者" = #{operator}
+    WHERE "取込番号" = #{number}
+  </update>
+
 </mapper>

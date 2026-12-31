@@ -23,6 +23,9 @@ class 仕訳の取込PostgresTest implements 仕訳の取込の契約 {
     private 仕訳の取込 取込の窓口;
 
     @Autowired
+    private 取込の管理 管理の窓口;
+
+    @Autowired
     private 下書きの変更 変更の窓口;
 
     @Autowired
@@ -54,6 +57,11 @@ class 仕訳の取込PostgresTest implements 仕訳の取込の契約 {
     @Override
     public 仕訳の取込 取込() {
         return 取込の窓口;
+    }
+
+    @Override
+    public 取込の管理 管理() {
+        return 管理の窓口;
     }
 
     @Override

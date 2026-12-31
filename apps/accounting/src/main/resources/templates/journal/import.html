@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{fragments/layout :: head}"></th:block>
+  <title>仕訳データ取込 - D 社 会計システム</title>
+</head>
+<body>
+  <header th:replace="~{fragments/layout :: header(${loginId})}"></header>
+  <main>
+    <h1>仕訳データ取込</h1>
+    <p role="status" th:if="${message}" th:text="${message}"></p>
+    <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
+
+    <p><a th:href="@{/imports/template.csv}">ひな形の CSV</a></p>
+    <form th:action="@{/imports/check}" method="post" enctype="multipart/form-data">
+      <div class="field"><label for="kind">データの種類</label>
+        <select id="kind" name="kind">
+          <option th:each="one : ${kinds}" th:value="${one.name()}" th:text="${one.name()}"
+                  th:selected="${one == kind}"></option>
+        </select></div>
+      <div class="field"><label for="file">CSV ファイル（UTF-8 か Shift_JIS、5,000 行まで）</label>
+        <input type="file" id="file" name="file" accept=".csv,text/csv" required></div>
+      <div class="field"><button type="submit">内容を確かめる</button></div>
+    </form>
+
+    <th:block th:if="${result != null}">
+      <h2 th:text="|${fileName} の確認の結果|"></h2>
+      <th:block th:if="${result.取り込める()}">
+        <p>作成する下書きの仕訳: <strong th:text="|${result.伝票().件数()} 件|"></strong>、
+          合計金額: <strong th:text="|${#numbers.formatDecimal(result.伝票().合計金額().値(), 1, 'COMMA', 0, 'POINT')} 円|"></strong></p>
+        <form th:action="@{/imports}" method="post">
+          <button type="submit">この内容で取り込む</button>
+        </form>
+      </th:block>
+      <th:block th:unless="${result.取り込める()}">
+        <p class="error" role="alert">誤りがあるので、1 件も取り込みません。ファイルを直して、確かめ直してください。</p>
+        <table>
+          <thead><tr><th scope="col">行</th><th scope="col">理由</th></tr></thead>
+          <tbody>
+            <tr th:each="one : ${result.誤り().値()}">
+              <td class="number" th:text="${one.行() == 0 ? '—' : one.行()}"></td>
+              <td th:text="${one.理由()}"></td>
+            </tr>
+          </tbody>
+        </table>
+      </th:block>
+    </th:block>
+
+    <h2>取り込みの一覧</h2>
+    <p th:if="${records.isEmpty()}">まだ取り込んでいません。</p>
+    <table th:unless="${records.isEmpty()}">
+      <thead>
+        <tr><th scope="col">取込番号</th><th scope="col">取込日時</th><th scope="col">種類</th><th scope="col">ファイル名</th>
+          <th scope="col">件数</th><th scope="col">合計金額</th><th scope="col">確定した件数</th><th scope="col">取込者</th>
+          <th scope="col">状態</th><th scope="col">操作</th></tr>
+      </thead>
+      <tbody>
+        <tr th:each="row : ${records}">
+          <td th:text="${row.番号().値()}"></td>
+          <td th:text="${#temporals.format(row.日時(), 'yyyy-MM-dd HH:mm')}"></td>
+          <td th:text="${row.種別().name()}"></td>
+          <td th:text="${row.ファイル名()}"></td>
+          <td class="number" th:text="${row.件数()}"></td>
+          <td class="number" th:text="${#numbers.formatDecimal(row.合計金額().値(), 1, 'COMMA', 0, 'POINT')}"></td>
+          <td class="number" th:text="${row.確定した件数()}"></td>
+          <td th:text="${row.取込者()}"></td>
+          <td th:text="${row.状態().name()}"></td>
+          <td>
+            <a th:if="${row.取り消せる()}" th:href="@{/imports/{number}/cancel(number=${row.番号().値()})}"
+               th:attr="aria-label=|${row.番号().値()} を取り消す|">取り消す</a>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </main>
+</body>
+</html>

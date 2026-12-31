@@ -1,10 +1,15 @@
 package com.example.accounting.journal.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.example.accounting.journal.domain.仕訳ID;
 import com.example.accounting.journal.domain.取込の誤り;
 import com.example.accounting.journal.domain.取込種別;
+import com.example.accounting.journal.domain.取込状態;
+import com.example.accounting.journal.domain.取込番号;
+import com.example.accounting.journal.domain.確定要求ID;
+import com.example.accounting.shared.業務ルール違反;
 import com.example.accounting.shared.操作者;
 import com.example.accounting.testsupport.仕訳の例;
 import com.example.accounting.testsupport.監査の読み取り;
@@ -21,6 +26,8 @@ interface 仕訳の取込の契約 {
     操作者 経理 = new 操作者("keiri");
 
     仕訳の取込 取込();
+
+    取込の管理 管理();
 
     下書きの変更 変更();
 
@@ -133,12 +140,11 @@ interface 仕訳の取込の契約 {
     default void 取り込んだ下書きは_直しても取込の区分のままで_確定できる() {
         内訳のマスタ();
         取込().取り込む(取込種別.売上, "売上.csv", バイト(二伝票), 経理);
-        仕訳ID 番号 = new 仕訳ID(Objects.requireNonNull(jdbcTemplate().queryForObject(
-                "SELECT \"ID\" FROM \"仕訳\" WHERE \"外部伝票番号\" = 'S-2'", Integer.class)));
+        仕訳ID 番号 = 伝票の仕訳("S-2");
         var 前 = 変更().読む(番号);
 
         var 後 = 変更().直す(番号, 前.版(), 直した内容(), 経理);
-        確定().確定する(番号, 後.版(), new com.example.accounting.journal.domain.確定要求ID("import-1"), 経理);
+        確定().確定する(番号, 後.版(), new 確定要求ID("import-1"), 経理);
 
         assertThat(jdbcTemplate().queryForObject(
                 "SELECT CAST(\"仕訳区分\" AS VARCHAR) FROM \"仕訳\" WHERE \"ID\" = ?", String.class, 番号.値()))
@@ -150,6 +156,61 @@ interface 仕訳の取込の契約 {
                 仕訳の例.内訳付き(仕訳の例.行(1, com.example.accounting.master.domain.貸借区分.借方, "11410", 22_000, "99"),
                         仕訳の例.内訳("C-002", "")),
                 仕訳の例.行(2, com.example.accounting.master.domain.貸借区分.貸方, "41110", 22_000, "10"));
+    }
+
+    @Test
+    default void 取り込みの一覧は_新しい順に件数と状態を示す() {
+        内訳のマスタ();
+        String 番号 = 取り込む二伝票();
+
+        assertThat(管理().一覧().値()).singleElement().satisfies(記録 -> {
+            assertThat(記録.番号().値()).isEqualTo(番号);
+            assertThat(記録.ファイル名()).isEqualTo("売上.csv");
+            assertThat(記録.件数()).isEqualTo(2);
+            assertThat(記録.合計金額().値()).isEqualByComparingTo("132000");
+            assertThat(記録.取込者()).isEqualTo("keiri");
+            assertThat(記録.取り消せる()).isTrue();
+        });
+    }
+
+    @Test
+    default void 取り消すと_下書きが消え_同じファイルを取り込み直せる() {
+        内訳のマスタ();
+        String 番号 = 取り込む二伝票();
+
+        管理().取り消す(new 取込番号(番号), 経理);
+
+        assertThat(件数("仕訳")).isZero();
+        assertThat(件数("仕訳貸借明細")).isZero();
+        assertThat(管理().一覧().値()).singleElement()
+                .satisfies(記録 -> assertThat(記録.状態()).isEqualTo(取込状態.取消));
+        assertThat(監査の読み取り.すべて(jdbcTemplate())).contains("keiri/取込取消/成功/取込データ/" + 番号);
+        assertThatThrownBy(() -> 管理().取り消す(new 取込番号(番号), 経理))
+                .isInstanceOf(業務ルール違反.class).hasMessage("この取り込みは、取り消し済みです。");
+        assertThat(取り込む二伝票()).isNotEqualTo(番号);
+    }
+
+    @Test
+    default void 確定した仕訳があれば_取り消せない() {
+        内訳のマスタ();
+        String 番号 = 取り込む二伝票();
+        仕訳ID 仕訳 = 伝票の仕訳("S-1");
+        確定().確定する(仕訳, 変更().読む(仕訳).版(), new 確定要求ID("import-2"), 経理);
+
+        assertThatThrownBy(() -> 管理().取り消す(new 取込番号(番号), 経理))
+                .isInstanceOf(業務ルール違反.class).hasMessage("確定した仕訳があるので、取り消せません。");
+        assertThat(件数("仕訳")).isEqualTo(2);
+        assertThat(管理().一覧().値()).singleElement()
+                .satisfies(記録 -> assertThat(記録.取り消せる()).isFalse());
+    }
+
+    private String 取り込む二伝票() {
+        return 取込().取り込む(取込種別.売上, "売上.csv", バイト(二伝票), 経理).番号().orElseThrow().値();
+    }
+
+    private 仕訳ID 伝票の仕訳(String 伝票番号) {
+        return new 仕訳ID(Objects.requireNonNull(jdbcTemplate().queryForObject(
+                "SELECT \"ID\" FROM \"仕訳\" WHERE \"外部伝票番号\" = ?", Integer.class, 伝票番号)));
     }
 
     private void 最初の月を締める() {

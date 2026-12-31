@@ -1,6 +1,8 @@
 package com.example.accounting.journal.datasource;
 
 import com.example.accounting.journal.domain.仕訳ID;
+import com.example.accounting.journal.domain.取込の記録;
+import com.example.accounting.journal.domain.取込の記録一覧;
 import com.example.accounting.journal.domain.取込の重複;
 import com.example.accounting.journal.domain.取込リポジトリ;
 import com.example.accounting.journal.domain.取込番号;
@@ -49,6 +51,27 @@ public class 取込データソース implements 取込リポジトリ {
     @Override
     public void 下書きを結ぶ(仕訳ID 番号, 取込番号 取込, String 伝票番号) {
         mapper.下書きを結ぶ(番号.値(), 取込.値(), 伝票番号);
+    }
+
+    @Override
+    public 取込の記録一覧 一覧() {
+        return new 取込の記録一覧(mapper.一覧().stream().map(取込の記録の行::記録にする).toList());
+    }
+
+    @Override
+    public Optional<取込の記録> 取込を押さえる(取込番号 番号) {
+        if (mapper.取込を押さえる(番号.値()) == null) {
+            return Optional.empty();
+        }
+        mapper.仕訳を押さえる(番号.値());
+        return Optional.of(mapper.一件(番号.値()).記録にする());
+    }
+
+    @Override
+    public void 取り消しを残す(取込番号 番号, 操作者 操作者) {
+        mapper.下書きの明細を消す(番号.値());
+        mapper.下書きを消す(番号.値());
+        mapper.取消にする(番号.値(), LocalDateTime.now(clock).truncatedTo(ChronoUnit.MICROS), 操作者.ログインID());
     }
 
     private String 次の番号(String 年月, 操作者 操作者) {
