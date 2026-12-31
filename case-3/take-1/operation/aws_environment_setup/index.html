@@ -9109,8 +9109,11 @@
 <li>秘密の値を登録します。名前は <code>d-accounting-{env}/db-owner-password</code>、<code>db-app-password</code>、<code>initial-password-keiri</code>、<code>initial-password-sekinin</code> です。値は画面か、履歴に残らない方法で入れ、ファイルに書きません。</li>
 <li>
 <p>イメージを作って置きます。タグは <code>git rev-parse HEAD</code> の値です。</p>
-<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>build<span class="w"> </span>--platform<span class="w"> </span>linux/amd64<span class="w"> </span>--target<span class="w"> </span>runtime<span class="w">   </span>-t<span class="w"> </span>&lt;repository_urls.app&gt;:&lt;SHA&gt;<span class="w"> </span>apps/accounting
+<div class="highlight"><pre><span></span><code>aws<span class="w"> </span>ecr<span class="w"> </span>get-login-password<span class="w"> </span>--region<span class="w"> </span>ap-northeast-1<span class="w"> </span><span class="p">|</span><span class="w"> </span>docker<span class="w"> </span>login<span class="w"> </span>--username<span class="w"> </span>AWS<span class="w"> </span>--password-stdin<span class="w"> </span>&lt;アカウント&gt;.dkr.ecr.ap-northeast-1.amazonaws.com
+docker<span class="w"> </span>build<span class="w"> </span>--platform<span class="w"> </span>linux/amd64<span class="w"> </span>--target<span class="w"> </span>runtime<span class="w">   </span>-t<span class="w"> </span>&lt;repository_urls.app&gt;:&lt;SHA&gt;<span class="w"> </span>apps/accounting
 docker<span class="w"> </span>build<span class="w"> </span>--platform<span class="w"> </span>linux/amd64<span class="w"> </span>--target<span class="w"> </span>migration<span class="w"> </span>-t<span class="w"> </span>&lt;repository_urls.migration&gt;:&lt;SHA&gt;<span class="w"> </span>apps/accounting
+docker<span class="w"> </span>push<span class="w"> </span>&lt;repository_urls.app&gt;:&lt;SHA&gt;
+docker<span class="w"> </span>push<span class="w"> </span>&lt;repository_urls.migration&gt;:&lt;SHA&gt;
 </code></pre></div>
 </li>
 <li>
@@ -9154,6 +9157,14 @@ docker<span class="w"> </span>build<span class="w"> </span>--platform<span class
 <tr>
 <td style="text-align: left;">操作の記録（CloudTrail）の保存</td>
 <td style="text-align: left;">インフラ設計 11</td>
+</tr>
+<tr>
+<td style="text-align: left;">RDS の空き容量・接続数・CPU、バックアップの失敗、p95 の応答時間、証明書の期限のアラーム</td>
+<td style="text-align: left;">インフラ設計 11</td>
+</tr>
+<tr>
+<td style="text-align: left;">調査や部分復旧のために DB に入る経路（ECS Exec）</td>
+<td style="text-align: left;">インフラ設計 6.4・12</td>
 </tr>
 <tr>
 <td style="text-align: left;">GitHub Actions からの自動デプロイと本番の承認</td>

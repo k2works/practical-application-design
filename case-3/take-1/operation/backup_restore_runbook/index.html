@@ -9072,10 +9072,10 @@
 <span class="w">  </span>--target-db-instance-identifier<span class="w"> </span>d-accounting-<span class="o">{</span>env<span class="o">}</span>-restored<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--restore-time<span class="w"> </span>&lt;UTC<span class="w"> </span>の日時&gt;<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--db-subnet-group-name<span class="w"> </span>d-accounting-<span class="o">{</span>env<span class="o">}</span><span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--vpc-security-group-ids<span class="w"> </span>&lt;database_sg&gt;<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--vpc-security-group-ids<span class="w"> </span>&lt;database_security_group_id<span class="w"> </span>の出力&gt;<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--no-publicly-accessible
 </code></pre></div>
-<p>大阪の複製から戻すときは、AWS Backup の保管庫 <code>d-accounting-{env}-replica</code> の復旧ポイントから復元します。</p>
+<p>大阪の複製（保管庫 <code>d-accounting-{env}-replica</code>）からの復元は、手順も役割もまだありません。東京の広域障害は対象外です（インフラ設計 8.5）。</p>
 <h2 id="3-db">3. 復元した DB の確認<a class="headerlink" href="#3-db" title="Permanent link">&para;</a></h2>
 <p><code>verify</code> タスクを、接続先を復元した DB にして実行します。</p>
 <div class="highlight"><pre><span></span><code>aws<span class="w"> </span>ecs<span class="w"> </span>run-task<span class="w"> </span>--cluster<span class="w"> </span>d-accounting-<span class="o">{</span>env<span class="o">}</span><span class="w"> </span>--task-definition<span class="w"> </span>d-accounting-<span class="o">{</span>env<span class="o">}</span>-verify<span class="w"> </span><span class="se">\</span>
@@ -9083,19 +9083,21 @@
 <span class="w">  </span>--network-configuration<span class="w"> </span><span class="s2">"awsvpcConfiguration={subnets=[&lt;subnet1&gt;,&lt;subnet2&gt;],securityGroups=[&lt;app_sg&gt;],assignPublicIp=ENABLED}"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--overrides<span class="w"> </span><span class="s1">'{"containerOverrides":[{"name":"verify","environment":[{"name":"PGHOST","value":"&lt;復元した DB の接続先&gt;"}]}]}'</span>
 </code></pre></div>
-<p><code>ops/sql/verify_restore.sql</code> が確かめるのは次の 3 つです。1 つでも違えば、タスクは失敗します。</p>
+<p><code>ops/sql/verify_restore.sql</code> が確かめるのは次の 4 つです。1 つでも違えば、タスクは失敗します。</p>
 <ul>
 <li>確定した仕訳の貸借が一致する</li>
 <li>月次残高の借方と貸方が、仕訳の明細の合計と一致する（期首残高の仕訳を除く）</li>
+<li>年度の最初の月の月初残高が、期首残高の仕訳の合計と一致する</li>
 <li>アプリケーション用の利用者が、監査ログに追記だけできる</li>
 </ul>
 <p>次は SQL で確かめていないので、人が確かめます: 全期間の試算表の貸借一致（画面）、仕訳番号の欠番と重複、会計期間の状態が最後の操作と一致すること（締めの承認が失われていれば、社長に再承認を依頼する）、監査ログの欠けた区間。</p>
 <h2 id="4">4. 全面復旧の切り替え<a class="headerlink" href="#4" title="Permanent link">&para;</a></h2>
 <ol>
-<li>サービスの希望数を 0 にして、書き込みを止めます。</li>
+<li><code>terraform apply -var desired_count=0</code> で、書き込みを止めます。切り替えの前に、第 3 章の確認を復元した DB で済ませます。</li>
 <li>元の DB の名前を <code>-old</code> に変え、復元した DB の名前を <code>d-accounting-{env}</code> にします（<code>aws rds modify-db-instance --new-db-instance-identifier ... --apply-immediately</code>）。接続先の名前が元と同じになります。</li>
-<li>Terraform の状態を差し替えます: <code>terraform state rm module.database.aws_db_instance.this</code> の後、<code>terraform import module.database.aws_db_instance.this d-accounting-{env}</code>。<code>terraform plan</code> の差分を確かめて適用します。</li>
-<li>希望数を 1 に戻し、第 3 章の確認と、画面の表示を確かめます。</li>
+<li>時点復旧した DB には、マスターの秘密がありません。<code>aws rds modify-db-instance --db-instance-identifier d-accounting-{env} --manage-master-user-password --apply-immediately</code> で作り直します。</li>
+<li>Terraform の状態を差し替えます: <code>terraform state rm module.database.aws_db_instance.this</code> の後、<code>terraform import module.database.aws_db_instance.this d-accounting-{env}</code>。<code>terraform plan -var desired_count=0</code> の差分（秘密の ARN に伴う <code>init</code> タスクの変更を含む）を確かめて適用します。</li>
+<li>第 3 章の確認を通したら、<code>terraform apply</code> で希望数を 1 に戻し、画面の表示を確かめます。</li>
 </ol>
 <p>元の DB は、原因の調査が終わるまで消しません。</p>
 <h2 id="5">5. 復旧訓練<a class="headerlink" href="#5" title="Permanent link">&para;</a></h2>
