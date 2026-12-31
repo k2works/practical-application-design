@@ -1,6 +1,7 @@
 package com.example.accounting.period.domain;
 
 import com.example.accounting.shared.会計期間ID;
+import com.example.accounting.shared.月度;
 import com.example.accounting.shared.業務ルール違反;
 import java.util.stream.Collectors;
 import org.jmolecules.ddd.annotation.AggregateRoot;
@@ -19,6 +20,11 @@ public record 会計期間(@Identity 会計期間ID 番号, 期間 範囲, 会�
 
     public boolean 締めを申請できる(締めの条件 条件) {
         return 記帳できる() && 条件.満たす();
+    }
+
+    /** 会計年度の最後の月。 */
+    public boolean 決算月である() {
+        return 番号.月度().値() == 月度.一年の月数;
     }
 
     public boolean 締めを取り下げられる() {

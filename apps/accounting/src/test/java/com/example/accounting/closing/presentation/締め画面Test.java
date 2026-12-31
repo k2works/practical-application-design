@@ -35,6 +35,7 @@ import com.example.accounting.testsupport.仕訳の準備;
 import com.example.accounting.testsupport.役割の見本;
 import com.example.accounting.testsupport.画面の呼び出し;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -339,6 +340,27 @@ class 締め画面Test {
 
         送る(五月 + "/request");
         開く("/journals").andExpect(content().string(containsString("通知 0")));
+    }
+
+    /** 翌年度の月は繰越ができるまで締められないので、決算月の通知は日数で消す（IT7 の決めること 5）。 */
+    @Test
+    void 決算月の締めの承認は_30日たつと知らせない() throws Exception {
+        jdbcTemplate.update("UPDATE \"会計期間マスタ\" SET \"会計期間状態\" = CAST('締め済' AS \"会計期間状態\") "
+                + "WHERE \"決算期\" = 2027 AND \"月度\" < 12");
+        String 決算月 = "/closing/2027/12";
+        送る(決算月 + "/request").andExpect(redirectedUrl(決算月));
+        画面の呼び出し.用意する(context).perform(post(決算月 + "/approve").param("request", "" + 申請の番号())
+                .with(user("社長")).with(csrf())).andExpect(redirectedUrl(決算月));
+
+        承認の日時を前にする(29);
+        開く("/journals").andExpect(content().string(containsString("通知 1")));
+        承認の日時を前にする(31);
+        開く("/journals").andExpect(content().string(containsString("通知 0")));
+    }
+
+    private void 承認の日時を前にする(int 日数) {
+        jdbcTemplate.update("UPDATE \"会計期間履歴データ\" SET \"操作日時\" = ? WHERE CAST(\"締め操作\" AS VARCHAR) = '承認'",
+                LocalDateTime.now().minusDays(日数));
     }
 
     private 確定仕訳 確定する(仕訳の内容 内容) {
