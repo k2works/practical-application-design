@@ -44,7 +44,7 @@ resource "aws_db_instance" "this" {
   final_snapshot_identifier  = "${var.name}-final"
 }
 
-# 復元した DB への切り替えは、この名前の付け替えで行う（インフラ設計 8.6）。
+# アプリケーションは DB をこの名前で参照する。復旧では DB の識別子を付け替える（インフラ設計 8.6）。
 resource "aws_route53_zone" "internal" {
   name = "${var.name}.internal"
   vpc {

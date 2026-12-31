@@ -53,7 +53,7 @@ public class 財務諸表画面 {
         return ResponseEntity.noContent().build();
     }
 
-    /** 月を指定しなければ、今日に近い月を示す。 */
+    /** 月を指定しなければ、締めていない最初の月を示す。 */
     @必要な操作(操作.試算表の照会)
     @GetMapping("/financial-statements")
     ModelAndView 表示する(@RequestParam(name = "to", defaultValue = "") String 末日,

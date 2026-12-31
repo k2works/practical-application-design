@@ -6,9 +6,9 @@ terraform {
   }
   # bucket は global で作ったものを、init のときに -backend-config で渡す。
   backend "s3" {
-    key          = "production/terraform.tfstate"
-    region       = "ap-northeast-1"
-    use_lockfile = true
+    key            = "production/terraform.tfstate"
+    region         = "ap-northeast-1"
+    dynamodb_table = "d-accounting-tfstate-lock"
   }
 }
 
@@ -27,6 +27,11 @@ provider "aws" {
 variable "certificate_arn" { type = string }
 variable "image_tag" { type = string }
 variable "alarm_email" { type = string }
+# 復旧の間は 0 にして適用し、確認が終わるまで書き込みを止める。
+variable "desired_count" {
+  type    = number
+  default = 1
+}
 
 locals {
   name = "d-accounting-production"
@@ -50,6 +55,7 @@ module "database" {
 }
 
 module "app" {
+  desired_count         = var.desired_count
   source                = "../../modules/app"
   name                  = local.name
   vpc_id                = module.network.vpc_id
@@ -102,3 +108,4 @@ output "publish_role_arn" { value = module.ci.role_arn }
 output "cluster_name" { value = module.app.cluster_name }
 output "public_subnet_ids" { value = module.network.public_subnet_ids }
 output "app_security_group_id" { value = module.network.app_security_group_id }
+output "database_security_group_id" { value = module.network.database_security_group_id }

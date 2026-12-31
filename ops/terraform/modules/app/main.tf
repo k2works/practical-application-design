@@ -11,6 +11,7 @@ variable "image_tag" { type = string }
 variable "cpu" { type = number }
 variable "memory" { type = number }
 variable "alarm_email" { type = string }
+variable "desired_count" { type = number }
 
 data "aws_region" "current" {}
 
@@ -225,7 +226,7 @@ resource "aws_ecs_service" "this" {
   name                              = var.name
   cluster                           = aws_ecs_cluster.this.id
   task_definition                   = aws_ecs_task_definition.this["app"].arn
-  desired_count                     = 1
+  desired_count                     = var.desired_count
   launch_type                       = "FARGATE"
   health_check_grace_period_seconds = 120
 

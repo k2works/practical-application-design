@@ -67,6 +67,11 @@ public record 会計期間の一覧(List<会計期間> 値) {
         return 値.stream().filter(会計期間::記帳できる).findFirst();
     }
 
+    /** 締め申請中の月も、締めが終わるまでは締めていない。 */
+    public Optional<会計期間> 締めていない最初の期間() {
+        return 値.stream().filter(一つ -> !一つ.状態().締め終えた()).findFirst();
+    }
+
     /** 日付までに始まった最後の期間。どれも始まっていなければ、最初の期間。 */
     public Optional<会計期間> 近い期間(LocalDate 日付) {
         return 値.stream().filter(一つ -> !一つ.範囲().開始日().isAfter(日付)).reduce((前, 後) -> 後)

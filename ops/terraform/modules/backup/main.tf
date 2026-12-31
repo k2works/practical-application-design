@@ -33,10 +33,11 @@ resource "aws_backup_vault_lock_configuration" "replica" {
 
 locals {
   # 年次は、決算月（3 月）の締めと決算整理の後に取るため、6 月 1 日にする。
+  # RDS の自動バックアップ（17 時台 UTC）と保守（土曜 18:30〜19:30 UTC）の後、サービス開始（22 時 UTC）の前に取る。
   rules = {
-    daily   = { schedule = "cron(0 18 * * ? *)", days = 35 }
-    monthly = { schedule = "cron(0 19 10 * ? *)", days = 365 }
-    yearly  = { schedule = "cron(0 20 1 6 ? *)", days = 2557 }
+    daily   = { schedule = "cron(30 20 * * ? *)", days = 35 }
+    monthly = { schedule = "cron(0 21 10 * ? *)", days = 365 }
+    yearly  = { schedule = "cron(30 21 1 6 ? *)", days = 2557 }
   }
 }
 

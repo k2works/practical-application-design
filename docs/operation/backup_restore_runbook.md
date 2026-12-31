@@ -37,11 +37,11 @@ aws rds restore-db-instance-to-point-in-time \
   --target-db-instance-identifier d-accounting-{env}-restored \
   --restore-time <UTC の日時> \
   --db-subnet-group-name d-accounting-{env} \
-  --vpc-security-group-ids <database_sg> \
+  --vpc-security-group-ids <database_security_group_id の出力> \
   --no-publicly-accessible
 ```
 
-大阪の複製から戻すときは、AWS Backup の保管庫 `d-accounting-{env}-replica` の復旧ポイントから復元します。
+大阪の複製（保管庫 `d-accounting-{env}-replica`）からの復元は、手順も役割もまだありません。東京の広域障害は対象外です（インフラ設計 8.5）。
 
 ## 3. 復元した DB の確認
 
@@ -54,20 +54,22 @@ aws ecs run-task --cluster d-accounting-{env} --task-definition d-accounting-{en
   --overrides '{"containerOverrides":[{"name":"verify","environment":[{"name":"PGHOST","value":"<復元した DB の接続先>"}]}]}'
 ```
 
-`ops/sql/verify_restore.sql` が確かめるのは次の 3 つです。1 つでも違えば、タスクは失敗します。
+`ops/sql/verify_restore.sql` が確かめるのは次の 4 つです。1 つでも違えば、タスクは失敗します。
 
 - 確定した仕訳の貸借が一致する
 - 月次残高の借方と貸方が、仕訳の明細の合計と一致する（期首残高の仕訳を除く）
+- 年度の最初の月の月初残高が、期首残高の仕訳の合計と一致する
 - アプリケーション用の利用者が、監査ログに追記だけできる
 
 次は SQL で確かめていないので、人が確かめます: 全期間の試算表の貸借一致（画面）、仕訳番号の欠番と重複、会計期間の状態が最後の操作と一致すること（締めの承認が失われていれば、社長に再承認を依頼する）、監査ログの欠けた区間。
 
 ## 4. 全面復旧の切り替え
 
-1. サービスの希望数を 0 にして、書き込みを止めます。
+1. `terraform apply -var desired_count=0` で、書き込みを止めます。切り替えの前に、第 3 章の確認を復元した DB で済ませます。
 2. 元の DB の名前を `-old` に変え、復元した DB の名前を `d-accounting-{env}` にします（`aws rds modify-db-instance --new-db-instance-identifier ... --apply-immediately`）。接続先の名前が元と同じになります。
-3. Terraform の状態を差し替えます: `terraform state rm module.database.aws_db_instance.this` の後、`terraform import module.database.aws_db_instance.this d-accounting-{env}`。`terraform plan` の差分を確かめて適用します。
-4. 希望数を 1 に戻し、第 3 章の確認と、画面の表示を確かめます。
+3. 時点復旧した DB には、マスターの秘密がありません。`aws rds modify-db-instance --db-instance-identifier d-accounting-{env} --manage-master-user-password --apply-immediately` で作り直します。
+4. Terraform の状態を差し替えます: `terraform state rm module.database.aws_db_instance.this` の後、`terraform import module.database.aws_db_instance.this d-accounting-{env}`。`terraform plan -var desired_count=0` の差分（秘密の ARN に伴う `init` タスクの変更を含む）を確かめて適用します。
+5. 第 3 章の確認を通したら、`terraform apply` で希望数を 1 に戻し、画面の表示を確かめます。
 
 元の DB は、原因の調査が終わるまで消しません。
 

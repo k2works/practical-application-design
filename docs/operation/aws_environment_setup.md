@@ -43,8 +43,11 @@ sources:
 6. イメージを作って置きます。タグは `git rev-parse HEAD` の値です。
 
     ```bash
+    aws ecr get-login-password --region ap-northeast-1 | docker login --username AWS --password-stdin <アカウント>.dkr.ecr.ap-northeast-1.amazonaws.com
     docker build --platform linux/amd64 --target runtime   -t <repository_urls.app>:<SHA> apps/accounting
     docker build --platform linux/amd64 --target migration -t <repository_urls.migration>:<SHA> apps/accounting
+    docker push <repository_urls.app>:<SHA>
+    docker push <repository_urls.migration>:<SHA>
     ```
 
 7. `terraform plan` を読み、差分を確かめてから `terraform apply`。この時点では DB の利用者がないので、アプリケーションは起動に失敗して再試行します。
@@ -79,6 +82,8 @@ aws ecs run-task --cluster d-accounting-{env} --task-definition d-accounting-{en
 | 外部からの死活監視、ログ（ログイン失敗、403、監査の失敗）からのアラーム、RPO の監視 | インフラ設計 11 |
 | WAF、接続元の制限 | インフラ設計 6.3 |
 | 操作の記録（CloudTrail）の保存 | インフラ設計 11 |
+| RDS の空き容量・接続数・CPU、バックアップの失敗、p95 の応答時間、証明書の期限のアラーム | インフラ設計 11 |
+| 調査や部分復旧のために DB に入る経路（ECS Exec） | インフラ設計 6.4・12 |
 | GitHub Actions からの自動デプロイと本番の承認 | インフラ設計 10。今あるのは、イメージを置くための役割だけです |
 | 保管庫のロックの厳格なモード（管理者でも解除できない） | インフラ設計 8.3。解除できなくなるので、本番を作る前に判断します。今は解除できるモードです |
 

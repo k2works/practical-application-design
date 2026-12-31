@@ -34,11 +34,16 @@ function secret() {
 
 async function waitFor(url, seconds) {
   for (let i = 0; i < seconds; i += 1) {
+    // 起動の途中は応答が返らないことがある。タイマーを持っておかないと、Node が先に終わる。
+    const abort = new AbortController();
+    const timer = setTimeout(() => abort.abort(), 2000);
     try {
-      const response = await fetch(url);
-      if (response.ok) return response.json();
+      const response = await fetch(url, { signal: abort.signal });
+      if (response.ok) return await response.json();
     } catch {
       // 起動を待つ
+    } finally {
+      clearTimeout(timer);
     }
     await new Promise((resolve) => setTimeout(resolve, 1000));
   }
@@ -73,6 +78,10 @@ async function rehearse() {
       + ' && pg_restore -U master -d restored --exit-on-error /tmp/accounting.dump');
     psql('restored', '-f', '/tmp/verify.sql');
     console.log('稽古が終わりました: 利用者の作成、移行、起動、整合の確認、復元');
+  } catch (error) {
+    // 片付けの前に、失敗した理由を残す。
+    compose('logs', '--tail', '40');
+    throw error;
   } finally {
     compose('down', '-v');
   }

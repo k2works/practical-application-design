@@ -84,6 +84,16 @@ class 財務諸表画面Test {
         開く("/financial-statements").andExpect(content().string(containsString("2027 年 5 月 31 日現在")));
     }
 
+    /** 社長が承認の前に開くと、承認する月が出る。 */
+    @Test
+    void 締め申請中の月は締めていないので_月を指定しなければ示す() throws Exception {
+        準備.用意する();
+        jdbcTemplate.update("UPDATE \"会計期間マスタ\" SET \"会計期間状態\" = CAST('締め申請中' AS \"会計期間状態\") "
+                + "WHERE \"決算期\" = 2027 AND \"月度\" = 1");
+
+        開く("/financial-statements").andExpect(content().string(containsString("2027 年 4 月 30 日現在")));
+    }
+
     @Test
     void 科目から_期首からの総勘定元帳を開ける() throws Exception {
         準備.用意する();
