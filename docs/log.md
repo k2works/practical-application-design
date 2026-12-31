@@ -1,5 +1,9 @@
 # Docs Update Log
 
+## 2026-12-31
+
+- **Update**: [ユーザーマニュアル](/manual/index.md)の資材、需要計画、金型製作、品質と出力、技能と OJT の章に画面の画像を足した（claude-code/2.1.352）
+
 ## 2026-12-30
 
 - **Creation**: IT9 の[完了報告書](/development/iteration_report-9.md)、[ふりかえり](/development/retrospective-9.md)、[開発レビュー](/review/development_review_20261230_it9.md) を作成した（claude-code/2.1.352）

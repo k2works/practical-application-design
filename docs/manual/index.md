@@ -22,11 +22,8 @@
 | [困ったとき](付録B-トラブルシューティング.md) | メッセージと対処 | 全員 |
 
 ## 画面の画像
-## 画面の画像
 
-資材と需要計画の章の画像は、まだありません。これらの機能を置いたデモ環境ができてから撮ります。
-
-画像は、架空のデータを持つデモ環境を撮ったものです。手で差し替えず、次のタスクで撮り直します（`apps/production-management` で実行します）。
+画像は、架空のデータを持つデモ構成を撮ったものです。手で差し替えず、次のタスクで撮り直します（`apps/production-management` で実行します）。公開しているデモ環境が古いときは、`./gradlew bootTestRun --args='--server.port=18080'` で手元に起動し、`-PmanualUrl=http://localhost:18080` を付けます。
 
 ```bash
 ./gradlew manualScreenshots
