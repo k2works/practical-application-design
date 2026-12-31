@@ -63,6 +63,7 @@
 * [IT9 Bolt 計画](iteration_plan-9.md) - 技能マップ、作業標準、OJT の記録
 * [IT9 ふりかえり](retrospective-9.md) - 技能マップ、作業標準、OJT の記録
 * [IT9 完了報告書](iteration_report-9.md) - 技能マップ、作業標準、OJT の記録
+* [受入条件と仮定の確認表](confirmation_sheet.md) - US-40〜54 の確認待ちの一覧
 * [IT5 完了報告書](iteration_report-5.md) - 資材の達成の状況、品質、残ること
 * [ふりかえり - IT5](retrospective-5.md) - KPT と次に変えること
 
