@@ -3,7 +3,7 @@ type: Report
 title: "IT30 ふりかえり"
 description: "IT30（画面の穴の返済・G10 案 B・CSV の POST 化・試験の強化・「仮」の表示、Bolt 119-1〜125-2）の Keep・Problem・Try と、次への引き継ぎ。"
 tags: [retrospective, it30]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-30T12:18:31Z }
 sources:
   - id: iteration-plan-30
@@ -12,6 +12,8 @@ sources:
   - id: it30-review
     resource: /review/sales-management_it30_review_20261230.md
     title: "IT30 コードレビュー"
+verified:
+  - { by: human:k2works, at: 2026-12-31T02:18:46Z }
 ---
 
 # IT30 ふりかえり

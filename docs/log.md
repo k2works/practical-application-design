@@ -3,6 +3,12 @@
 ## 2026-12-31
 * **Update**: [iteration_report-30](/development/iteration_report-30.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [iteration_plan-30](/development/iteration_plan-30.md) を更新（claude-code/claude-sonnet-5-5）
+* **Verification**: [iteration_report-30](/development/iteration_report-30.md) を human:k2works が検証
+* **Verification**: [retrospective-30](/development/retrospective-30.md) を human:k2works が検証
+* **Verification**: [sales-management_it30_review_20261230](/review/sales-management_it30_review_20261230.md) を human:k2works が検証
+* **Verification**: [iteration_plan-30](/development/iteration_plan-30.md) を human:k2works が検証
+* **Update**: [iteration_report-30](/development/iteration_report-30.md) を更新（claude-code/claude-sonnet-5-5）
+* **Update**: [iteration_plan-30](/development/iteration_plan-30.md) を更新（claude-code/claude-sonnet-5-5）
 * **Update**: [iteration_report-30](/development/iteration_report-30.md) を更新（claude-code/claude-sonnet-5-5）
 
 ## 2026-12-30

@@ -3,12 +3,14 @@ type: Report
 title: "IT30 コードレビュー - 画面の穴の返済と混在注文・CSV の POST 化"
 description: "IT30（Bolt 119-1〜123-2）の 5 視点のレビューの統合結果と、指摘への対応の方針（直すもの・許容・次イテレーションへの持ち越し）。"
 tags: [review, it30, ecorder]
-status: draft
+status: stable
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-30T11:49:38Z }
 sources:
   - id: iteration-plan-30
     resource: /development/iteration_plan-30.md
     title: "IT30 計画"
+verified:
+  - { by: human:k2works, at: 2026-12-31T02:18:46Z }
 ---
 
 # IT30 コードレビュー（2026-12-30）
