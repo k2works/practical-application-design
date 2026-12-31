@@ -59,12 +59,16 @@ class 取込ファイルTest {
 
     @Test
     void 読めない文字コードは断る() {
-        assertThatThrownBy(() -> 読む(new byte[] {(byte) 0x80, (byte) 0xff, (byte) 0xfe}))
+        byte[] 内容 = {(byte) 0x80, (byte) 0xff, (byte) 0xfe};
+
+        assertThatThrownBy(() -> 読む(内容))
                 .isInstanceOf(業務ルール違反.class).hasMessage("文字コードは、UTF-8 か Shift_JIS にしてください。");
     }
 
     private static void 断る(String 本文, String 理由) {
-        assertThatThrownBy(() -> 読む(本文.getBytes(StandardCharsets.UTF_8)))
+        byte[] 内容 = 本文.getBytes(StandardCharsets.UTF_8);
+
+        assertThatThrownBy(() -> 読む(内容))
                 .isInstanceOf(業務ルール違反.class).hasMessage(理由);
     }
 

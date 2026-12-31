@@ -185,7 +185,9 @@ interface 仕訳の取込の契約 {
         assertThat(管理().一覧().値()).singleElement()
                 .satisfies(記録 -> assertThat(記録.状態()).isEqualTo(取込状態.取消));
         assertThat(監査の読み取り.すべて(jdbcTemplate())).contains("keiri/取込取消/成功/取込データ/" + 番号);
-        assertThatThrownBy(() -> 管理().取り消す(new 取込番号(番号), 経理))
+        取込番号 取り消した番号 = new 取込番号(番号);
+        取込の管理 管理の窓口 = 管理();
+        assertThatThrownBy(() -> 管理の窓口.取り消す(取り消した番号, 経理))
                 .isInstanceOf(業務ルール違反.class).hasMessage("この取り込みは、取り消し済みです。");
         assertThat(取り込む二伝票()).isNotEqualTo(番号);
     }
@@ -197,7 +199,9 @@ interface 仕訳の取込の契約 {
         仕訳ID 仕訳 = 伝票の仕訳("S-1");
         確定().確定する(仕訳, 変更().読む(仕訳).版(), new 確定要求ID("import-2"), 経理);
 
-        assertThatThrownBy(() -> 管理().取り消す(new 取込番号(番号), 経理))
+        取込番号 確定のある番号 = new 取込番号(番号);
+        取込の管理 管理の窓口 = 管理();
+        assertThatThrownBy(() -> 管理の窓口.取り消す(確定のある番号, 経理))
                 .isInstanceOf(業務ルール違反.class).hasMessage("確定した仕訳があるので、取り消せません。");
         assertThat(件数("仕訳")).isEqualTo(2);
         assertThat(管理().一覧().値()).singleElement()

@@ -97,11 +97,10 @@ public class 取込画面 {
         session.removeAttribute(確認中);
         try {
             取込の結果 結果 = 取込.取り込む(対象.種別(), 対象.ファイル名(), 対象.内容(), new 操作者(principal.getName()));
-            if (結果.番号().isEmpty()) {
+            if (!結果.検証().取り込める()) {
                 return 画面().addObject("result", 結果.検証()).addObject("fileName", 対象.ファイル名());
             }
-            次の画面.addFlashAttribute("message", "取り込みました（%s、下書き %d 件）。仕訳一覧で確かめて、確定してください。"
-                    .formatted(結果.番号().get().値(), 結果.検証().伝票().件数()));
+            次の画面.addFlashAttribute("message", 取り込んだ知らせ(結果));
             return new ModelAndView("redirect:/imports");
         } catch (業務ルール違反 e) {
             return 断る(e.getMessage());
@@ -134,6 +133,11 @@ public class 取込画面 {
     @ExceptionHandler(MultipartException.class)
     ModelAndView ファイルがない() {
         return 断る("CSV ファイルを選んでください。");
+    }
+
+    private static String 取り込んだ知らせ(取込の結果 結果) {
+        String 番号 = 結果.番号().map(取込番号::値).orElseThrow();
+        return "取り込みました（%s、下書き %d 件）。仕訳一覧で確かめて、確定してください。".formatted(番号, 結果.検証().伝票().件数());
     }
 
     private ModelAndView 画面() {
