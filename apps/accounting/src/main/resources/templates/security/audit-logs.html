@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{fragments/layout :: head}"></th:block>
+  <title>監査ログ - D 社 会計システム</title>
+  <style>
+    .search { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem; }
+  </style>
+</head>
+<body>
+  <header th:replace="~{fragments/layout :: header(${loginId})}"></header>
+  <main>
+    <h1>監査ログ</h1>
+    <form class="search" th:action="@{/audit-logs}" method="get">
+      <div class="field"><label for="from">期間（開始）</label>
+        <input type="date" id="from" name="from" th:value="${criteria.from()}"></div>
+      <div class="field"><label for="to">期間（終了）</label>
+        <input type="date" id="to" name="to" th:value="${criteria.to()}"></div>
+      <div class="field"><label for="user">利用者 ID</label>
+        <input type="text" id="user" name="user" maxlength="50" th:value="${criteria.user()}"></div>
+      <div class="field"><label for="operation">操作</label>
+        <select id="operation" name="operation">
+          <option value="">すべて</option>
+          <option th:each="one : ${operations}" th:value="${one.name()}" th:text="${one.name()}"
+                  th:selected="${one.name() == criteria.operation()}"></option>
+        </select></div>
+      <div class="field"><label for="target">対象（表の名前か番号）</label>
+        <input type="text" id="target" name="target" maxlength="100" th:value="${criteria.target()}"></div>
+      <div class="field"><button type="submit">検索</button></div>
+    </form>
+    <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
+    <th:block th:if="${records != null}">
+      <p>
+        <span th:text="|${total} 件|"></span>
+        <a th:if="${can.contains('監査ログの出力')}"
+           th:href="@{/audit-logs.csv(from=${criteria.from()},to=${criteria.to()},user=${criteria.user()},operation=${criteria.operation()},target=${criteria.target()})}">CSV 出力</a>
+      </p>
+      <table>
+        <thead>
+          <tr><th scope="col">操作日時</th><th scope="col">利用者 ID</th><th scope="col">操作</th><th scope="col">結果</th>
+            <th scope="col">対象</th><th scope="col">対象の番号</th><th scope="col">備考</th></tr>
+        </thead>
+        <tbody>
+          <tr th:each="row : ${records}">
+            <td><a th:href="@{/audit-logs/{id}(id=${row.番号()})}"
+                   th:text="${#temporals.format(row.操作日時(), 'yyyy-MM-dd HH:mm:ss')}"></a></td>
+            <td th:text="${row.ログインID()}"></td>
+            <td th:text="${row.操作()}"></td>
+            <td th:text="${row.結果()}"></td>
+            <td th:text="${row.対象()}"></td>
+            <td th:text="${row.対象の番号()}"></td>
+            <td th:text="${row.備考()}"></td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        <a th:if="${page > 1}"
+           th:href="@{/audit-logs(from=${criteria.from()},to=${criteria.to()},user=${criteria.user()},operation=${criteria.operation()},target=${criteria.target()},page=${page - 1})}">前のページ</a>
+        <a th:if="${hasNext}"
+           th:href="@{/audit-logs(from=${criteria.from()},to=${criteria.to()},user=${criteria.user()},operation=${criteria.operation()},target=${criteria.target()},page=${page + 1})}">次のページ</a>
+      </p>
+    </th:block>
+  </main>
+</body>
+</html>

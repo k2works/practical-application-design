@@ -183,6 +183,7 @@ class 画面の撮影Test {
 
     private void 管理の画面を撮る(Page page) {
         撮る(page, "/users", "02-users");
+        撮る(page, "/audit-logs", "02-audit-logs");
         撮る(page, "/password/change", "02-password-change");
         撮る(page, "/accounts", "03-accounts");
         撮る(page, "/partners", "03-partners");

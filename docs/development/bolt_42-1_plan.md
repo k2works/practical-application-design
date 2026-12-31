@@ -1,7 +1,7 @@
 ---
 type: Plan
 title: "Bolt 42-1 ステップ計画 - 財務諸表と残高の CSV 出力"
-description: "財務諸表と科目別の残高を CSV で出力する（US-22）。承認待ち。"
+description: "財務諸表と科目別の残高を CSV で出力する（US-22）。2026-12-31 に承認済み。"
 tags: [plan, bolt]
 status: draft
 generated: { by: process:claude-code, at: 2026-12-30T09:00:00Z }
@@ -16,7 +16,7 @@ sources:
 
 # Bolt 42-1 ステップ計画 - 財務諸表と残高の CSV 出力（US-22）
 
-**承認待ち**です。監査に触れます。
+開発者が 2026-12-31 に案 A で承認しました。
 
 ## 決めること
 

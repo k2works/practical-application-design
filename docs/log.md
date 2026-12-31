@@ -1,6 +1,8 @@
 # Docs Update Log
 
 ## 2026-12-31
+* **Update**: [Bolt 41-1](/development/bolt_41-1_plan.md)。監査ログの照会と CSV 出力を実装し、US-27 に社長（照会のみ）を足した（claude-code）
+* **Update**: 開発者が [監査ログの照会](/development/bolt_41-1_plan.md)、[CSV 出力](/development/bolt_42-1_plan.md)、[CSV 取込](/development/bolt_44-1_plan.md)の Bolt 計画を案 A で承認した（claude-code）
 * **Update**: 開発者が [IT7 の Bolt 計画](/development/iteration_plan-7.md)と決めること 1〜5 の案 A を承認した（claude-code）
 * **Creation**: [IT7 の Bolt 計画案](/development/iteration_plan-7.md)。開発者の承認前（claude-code）
 * **Creation**: IT6 の[レビュー](/review/accounting_it6_review_20261231.md)、[ふりかえり](/development/retrospective-6.md)、[完了報告書](/development/iteration_report-6.md)（claude-code）

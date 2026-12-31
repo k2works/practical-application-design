@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.accounting.security.datasource.監査ログ照会Mapper">
+
+  <sql id="列">
+    SELECT a."ID" AS "id", a."操作日時" AS "at", a."ログインID" AS "loginId", CAST(a."操作" AS VARCHAR) AS "operation",
+           CAST(a."結果" AS VARCHAR) AS "result", a."対象テーブル" AS "table", a."対象キー" AS "key", a."備考" AS "note",
+           CAST(c."操作前データ" AS VARCHAR) AS "before", CAST(c."操作後データ" AS VARCHAR) AS "after"
+    FROM "監査ログデータ" a
+    LEFT JOIN "変更ログ" c ON c."ログID" = a."変更ログID"
+  </sql>
+
+  <sql id="条件">
+    <where>
+      <if test="filter.from != null">AND a."操作日時" &gt;= #{filter.from}</if>
+      <if test="filter.before != null">AND a."操作日時" &lt; #{filter.before}</if>
+      <if test="filter.loginId != null">AND a."ログインID" = #{filter.loginId}</if>
+      <if test="filter.operation != null">AND CAST(a."操作" AS VARCHAR) = #{filter.operation}</if>
+      <if test="filter.table != null">AND (a."対象テーブル" = #{filter.table} OR a."対象キー" LIKE #{filter.keyPattern} ESCAPE '!')</if>
+    </where>
+  </sql>
+
+  <select id="一覧" resultType="com.example.accounting.security.datasource.監査の一件の行">
+    <include refid="列"/>
+    <include refid="条件"/>
+    ORDER BY a."操作日時" DESC, a."ID" DESC
+    <if test="limit != null">LIMIT #{limit} OFFSET #{offset}</if>
+  </select>
+
+  <select id="件数" resultType="int">
+    SELECT COUNT(*) FROM "監査ログデータ" a
+    <include refid="条件"/>
+  </select>
+
+  <select id="一件" resultType="com.example.accounting.security.datasource.監査の一件の行">
+    <include refid="列"/>
+    WHERE a."ID" = #{id}
+  </select>
+
+</mapper>

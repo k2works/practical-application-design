@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{fragments/layout :: head}"></th:block>
+  <title>監査ログの記録 - D 社 会計システム</title>
+</head>
+<body>
+  <header th:replace="~{fragments/layout :: header(${loginId})}"></header>
+  <main>
+    <h1>監査ログの記録</h1>
+    <p><a th:href="@{/audit-logs}">監査ログの一覧へ</a></p>
+    <table>
+      <tbody>
+        <tr><th scope="row">操作日時</th><td th:text="${#temporals.format(record.操作日時(), 'yyyy-MM-dd HH:mm:ss')}"></td></tr>
+        <tr><th scope="row">利用者 ID</th><td th:text="${record.ログインID()}"></td></tr>
+        <tr><th scope="row">操作</th><td th:text="${record.操作()}"></td></tr>
+        <tr><th scope="row">結果</th><td th:text="${record.結果()}"></td></tr>
+        <tr><th scope="row">対象</th><td th:text="${record.対象()}"></td></tr>
+        <tr><th scope="row">対象の番号</th><td th:text="${record.対象の番号()}"></td></tr>
+        <tr><th scope="row">備考</th><td th:text="${record.備考()}"></td></tr>
+      </tbody>
+    </table>
+    <h2>変更の前後</h2>
+    <p th:if="${record.変更の項目().値().isEmpty()}">この操作は、記録の内容を変えていません。</p>
+    <table th:unless="${record.変更の項目().値().isEmpty()}">
+      <thead><tr><th scope="col">項目</th><th scope="col">変更前</th><th scope="col">変更後</th></tr></thead>
+      <tbody>
+        <tr th:each="name : ${record.変更の項目().値()}">
+          <th scope="row" th:text="${name}"></th>
+          <td th:text="${record.変更前の値(name)}"></td>
+          <td th:text="${record.変更後の値(name)}"></td>
+        </tr>
+      </tbody>
+    </table>
+  </main>
+</body>
+</html>

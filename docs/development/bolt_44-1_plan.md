@@ -1,7 +1,7 @@
 ---
 type: Plan
 title: "Bolt 44-1・44-2 ステップ計画 - 売上と給与の CSV 取込"
-description: "CSV を検証して下書きの仕訳を作り、取り消せるようにする（US-13）。承認待ち。"
+description: "CSV を検証して下書きの仕訳を作り、取り消せるようにする（US-13）。2026-12-31 に承認済み。"
 tags: [plan, bolt, database]
 status: draft
 generated: { by: process:claude-code, at: 2026-12-30T09:00:00Z }
@@ -16,7 +16,7 @@ sources:
 
 # Bolt 44-1・44-2 ステップ計画 - 売上と給与の CSV 取込（US-13）
 
-**承認待ち**です。DB のスキーマに触れます。
+開発者が 2026-12-31 に案 A で承認しました。
 
 ## 決めること
 

@@ -23,7 +23,8 @@ enum メニュー {
     取引先("取引先", "/partners", 操作.製品と取引先の照会),
     会計期間("会計期間", "/fiscal-periods", 操作.会計期間の照会),
     期首残高("期首残高", "/opening-balance", 操作.仕訳の記帳),
-    利用者と権限("利用者・権限", "/users", 操作.利用者の管理);
+    利用者と権限("利用者・権限", "/users", 操作.利用者の管理),
+    監査ログ("監査ログ", "/audit-logs", 操作.監査ログの照会);
 
     private final String 画面の名前;
     private final String パス;
