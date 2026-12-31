@@ -1,0 +1,62 @@
+package com.example.accounting.journal.application;
+
+import com.example.accounting.testsupport.仕訳の準備;
+import com.example.accounting.testsupport.記録の初期化;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.ActiveProfiles;
+
+@SpringBootTest
+@ActiveProfiles("dev")
+@Import(仕訳の準備.class)
+class 仕訳の取込H2Test implements 仕訳の取込の契約 {
+
+    @Autowired
+    private 仕訳の取込 取込の窓口;
+
+    @Autowired
+    private 下書きの変更 変更の窓口;
+
+    @Autowired
+    private 仕訳の確定 確定の窓口;
+
+    @Autowired
+    private JdbcTemplate jdbc;
+
+    @Autowired
+    private 仕訳の準備 準備;
+
+    @BeforeEach
+    void 用意する() {
+        準備.用意する();
+    }
+
+    @AfterEach
+    void 記録を戻す() {
+        記録の初期化.戻す(jdbc);
+    }
+
+    @Override
+    public 仕訳の取込 取込() {
+        return 取込の窓口;
+    }
+
+    @Override
+    public 下書きの変更 変更() {
+        return 変更の窓口;
+    }
+
+    @Override
+    public 仕訳の確定 確定() {
+        return 確定の窓口;
+    }
+
+    @Override
+    public JdbcTemplate jdbcTemplate() {
+        return jdbc;
+    }
+}

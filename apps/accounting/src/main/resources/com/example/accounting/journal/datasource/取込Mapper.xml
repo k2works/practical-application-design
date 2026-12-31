@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.accounting.journal.datasource.取込Mapper">
+
+  <select id="取込済の番号" resultType="java.lang.String">
+    SELECT "取込番号" FROM "取込データ" WHERE "二重取込防止キー" = #{hash}
+  </select>
+
+  <!-- 月の最初の番号では採番履歴の行がまだ無いので、採番の定義の行を押さえる。 -->
+  <select id="取込の採番を押さえる" resultType="com.example.accounting.journal.datasource.採番の形">
+    SELECT "プレフィックス" AS "prefix", "桁数" AS "digits"
+    FROM "採番マスタ"
+    WHERE "採番コード" = 'IMPORT'
+    FOR UPDATE
+  </select>
+
+  <update id="番号を進める">
+    MERGE INTO "採番履歴データ" h
+    USING (SELECT CAST(#{key} AS VARCHAR(10)) AS "採番キー") n
+    ON (h."採番コード" = 'IMPORT' AND h."採番キー" = n."採番キー")
+    WHEN MATCHED THEN
+      UPDATE SET "最終番号" = h."最終番号" + 1, "更新日時" = CURRENT_TIMESTAMP, "更新者" = #{operator}
+    WHEN NOT MATCHED THEN
+      INSERT ("採番コード", "採番キー", "最終番号", "作成者", "更新者")
+      VALUES ('IMPORT', n."採番キー", 1, #{operator}, #{operator})
+  </update>
+
+  <select id="最終番号" resultType="int">
+    SELECT "最終番号" FROM "採番履歴データ" WHERE "採番コード" = 'IMPORT' AND "採番キー" = #{key}
+  </select>
+
+  <insert id="取込を足す">
+    INSERT INTO "取込データ" (
+      "取込番号", "取込種別", "ファイル名", "ファイルハッシュ", "二重取込防止キー", "取込日時", "取込件数", "合計金額",
+      "取込状態", "取込者ID", "作成者", "更新者")
+    SELECT #{number}, CAST(#{kind} AS "取込種別"), #{fileName}, #{hash}, #{hash}, #{at}, #{count}, #{total},
+           CAST('取込済' AS "取込状態"), u."利用者ID", #{operator}, #{operator}
+    FROM "利用者マスタ" u
+    WHERE u."ログインID" = #{operator}
+  </insert>
+
+  <update id="下書きを結ぶ">
+    UPDATE "仕訳"
+    SET "仕訳区分" = CAST('取込' AS "仕訳区分"), "外部伝票番号" = #{voucher},
+        "取込ID" = (SELECT "ID" FROM "取込データ" WHERE "取込番号" = #{number})
+    WHERE "ID" = #{id} AND "仕訳状態" = '下書き'
+  </update>
+
+</mapper>

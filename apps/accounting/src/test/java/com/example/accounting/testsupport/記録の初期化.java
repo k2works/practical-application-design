@@ -17,6 +17,7 @@ public final class 記録の初期化 {
             "DELETE FROM \"月次勘定科目残高\"",
             "DELETE FROM \"仕訳訂正データ\"",
             "DELETE FROM \"仕訳\"",
+            "DELETE FROM \"取込データ\"",
             "DELETE FROM \"製品マスタ\"",
             "DELETE FROM \"製品系列マスタ\"",
             "DELETE FROM \"取引先マスタ\"",

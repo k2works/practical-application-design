@@ -5,7 +5,6 @@ import com.example.accounting.journal.domain.下書き仕訳;
 import com.example.accounting.journal.domain.仕訳ID;
 import com.example.accounting.journal.domain.仕訳の不在;
 import com.example.accounting.journal.domain.仕訳の内容;
-import com.example.accounting.journal.domain.仕訳の分類;
 import com.example.accounting.journal.domain.仕訳の確定済み;
 import com.example.accounting.journal.domain.確定仕訳;
 import com.example.accounting.journal.domain.確定仕訳リポジトリ;
@@ -71,7 +70,7 @@ public class 下書きの変更 {
         }
         版を確かめる(番号, 版);
         会計期間ID 期間 = 受け入れ.受け入れる(内容);
-        下書き仕訳 後 = new 下書き仕訳(番号, 期間, 内容, 前.入力者(), 仕訳の分類.入力した仕訳(内容));
+        下書き仕訳 後 = new 下書き仕訳(番号, 期間, 内容, 前.入力者(), 前.分類().直した後(内容));
         下書きの記録.書き換える(後, 操作者);
         残す(番号, 監査操作.変更, 操作者, 変更の前後.変えた(前.内容().記録の内容(), 内容.記録の内容()));
         return new 版のある下書き(後, 今の版(番号));

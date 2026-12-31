@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-31
+* **Update**: [Bolt 44-1](/development/bolt_44-1_plan.md)。CSV の検証と「取込」の下書きの作成、取り込みの記録の表を実装した。画面は Bolt 44-2（claude-code）
 * **Update**: [Bolt 42-1](/development/bolt_42-1_plan.md)。財務諸表と科目別の残高の CSV 出力を実装した（claude-code）
 * **Update**: [Bolt 41-1](/development/bolt_41-1_plan.md)。監査ログの照会と CSV 出力を実装し、US-27 に社長（照会のみ）を足した（claude-code）
 * **Update**: 開発者が [監査ログの照会](/development/bolt_41-1_plan.md)、[CSV 出力](/development/bolt_42-1_plan.md)、[CSV 取込](/development/bolt_44-1_plan.md)の Bolt 計画を案 A で承認した（claude-code）

@@ -5,6 +5,7 @@ import com.example.accounting.master.domain.勘定科目の一覧;
 import com.example.accounting.master.domain.取引先の一覧;
 import com.example.accounting.master.domain.製品の一覧;
 import com.example.accounting.master.domain.税区分の一覧;
+import java.util.Optional;
 import org.jmolecules.ddd.annotation.Service;
 
 /**
@@ -27,6 +28,16 @@ public final class 明細の科目の確認 {
 
     public void 確かめる(仕訳の内容 内容) {
         内容.明細().値().forEach(行 -> 行.貸借明細().forEach(明細 -> 確かめる(行.番号(), 明細)));
+    }
+
+    /** 1 件の明細が使えない理由。使えれば空。行の番号は、呼び出し元が添える。 */
+    public Optional<String> 誤りを調べる(仕訳貸借明細 明細) {
+        try {
+            確かめる(new 行番号(1), 明細);
+            return Optional.empty();
+        } catch (明細の誤り e) {
+            return Optional.of(e.理由());
+        }
     }
 
     private void 確かめる(行番号 番号, 仕訳貸借明細 明細) {

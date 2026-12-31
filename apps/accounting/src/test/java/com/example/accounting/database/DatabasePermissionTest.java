@@ -72,6 +72,7 @@ class DatabasePermissionTest {
                 Map.entry("仕訳訂正データ", APPEND_ONLY),
                 Map.entry("会計期間履歴データ", APPEND_ONLY),
                 Map.entry("利用者マスタ", NO_DELETE),
+                Map.entry("取込データ", NO_DELETE),
                 Map.entry("課税取引マスタ", NO_DELETE),
                 Map.entry("勘定科目マスタ", NO_DELETE),
                 Map.entry("勘定科目構成マスタ", NO_DELETE),
