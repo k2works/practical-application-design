@@ -32,18 +32,20 @@ public class 案件の試作の画面 {
     @PostMapping("/trial")
     ModelAndView 試作を確認する(@PathVariable String number,
             @RequestParam int version, @RequestParam boolean approved, 記録の入力 入力) {
-        return 実行.実行する(number, () -> 確認する(指定(number, version), approved, 入力));
+        return 実行.実行する(number, "試作の確認を記録しました。", () -> 確認する(指定(number, version), approved, 入力));
     }
 
     @PostMapping("/die")
     ModelAndView 金型を登録する(@PathVariable String number,
             @RequestParam int version, @RequestParam String name, @RequestParam String storage) {
-        return 実行.実行する(number, () -> 進行.金型を登録する(指定(number, version), name, storage));
+        return 実行.実行する(number, "金型を台帳に登録しました。",
+                () -> 進行.金型を登録する(指定(number, version), name, storage));
     }
 
     @PostMapping("/production")
     ModelAndView 量産へ移行する(@PathVariable String number, @RequestParam int version, @RequestParam String product) {
-        return 実行.実行する(number, () -> 進行.量産へ移行する(指定(number, version), new 製品コード(product)));
+        return 実行.実行する(number, "量産へ移行しました。",
+                () -> 進行.量産へ移行する(指定(number, version), new 製品コード(product)));
     }
 
     private void 確認する(案件の指定 指定, boolean 承認, 記録の入力 入力) {

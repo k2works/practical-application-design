@@ -1,5 +1,6 @@
 package com.example.productionmanagement.skill.presentation;
 
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import com.example.productionmanagement.master.domain.担当者;
 import com.example.productionmanagement.master.domain.担当者一覧;
 import com.example.productionmanagement.shared.業務ルール違反;
@@ -41,12 +42,13 @@ public class OJT画面 {
     }
 
     @PostMapping("/ojt")
-    ModelAndView 計画を作る(OJT計画の入力 入力) {
+    ModelAndView 計画を作る(OJT計画の入力 入力, RedirectAttributes 次の画面) {
         try {
             ojt.計画を作る(入力.計画());
         } catch (業務ルール違反 違反) {
             return 断る(表示する().addObject("input", 入力), 違反);
         }
+        次の画面.addFlashAttribute("message", "OJT の計画を作りました。");
         return new ModelAndView(一覧へ);
     }
 
@@ -63,17 +65,18 @@ public class OJT画面 {
     }
 
     @PostMapping("/ojt/{id}/cancel")
-    ModelAndView 計画を取り消す(@PathVariable int id) {
+    ModelAndView 計画を取り消す(@PathVariable int id, RedirectAttributes 次の画面) {
         try {
             ojt.計画を取り消す(new OJT番号(id));
         } catch (業務ルール違反 違反) {
             return 断る(計画を表示する(id), 違反);
         }
+        次の画面.addFlashAttribute("message", "OJT の計画を取り消しました。");
         return new ModelAndView(一覧へ);
     }
 
     @PostMapping("/ojt/{id}/records")
-    ModelAndView 実績を記録する(@PathVariable int id, OJT実績の入力 入力) {
+    ModelAndView 実績を記録する(@PathVariable int id, OJT実績の入力 入力, RedirectAttributes 次の画面) {
         try {
             ojt.実績を記録する(入力.実績(id));
         } catch (業務ルール違反 違反) {
@@ -82,12 +85,15 @@ public class OJT画面 {
                     : 表示する();
             return 断る(画面, 違反);
         }
+        次の画面.addFlashAttribute("message", "実績を記録しました。");
         return new ModelAndView("redirect:/ojt/" + id);
     }
 
     @PostMapping("/ojt/{id}/records/{record}/cancel")
-    ModelAndView 実績を取り消す(@PathVariable int id, @PathVariable("record") int recordNumber) {
+    ModelAndView 実績を取り消す(@PathVariable int id, @PathVariable("record") int recordNumber,
+            RedirectAttributes 次の画面) {
         ojt.実績を取り消す(new OJT番号(id), recordNumber);
+        次の画面.addFlashAttribute("message", "実績を取り消しました。");
         return new ModelAndView("redirect:/ojt/" + id);
     }
 

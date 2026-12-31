@@ -1,5 +1,8 @@
 package com.example.productionmanagement.diemaking.presentation;
 
+import org.springframework.web.servlet.support.RequestContextUtils;
+import org.springframework.web.context.request.ServletRequestAttributes;
+import org.springframework.web.context.request.RequestContextHolder;
 import com.example.productionmanagement.diemaking.domain.案件番号;
 import com.example.productionmanagement.shared.業務ルール違反;
 import com.example.productionmanagement.shared.登録済み;
@@ -17,7 +20,7 @@ class 案件の操作の実行 {
         this.内容 = 内容;
     }
 
-    ModelAndView 実行する(String 番号, Runnable 操作) {
+    ModelAndView 実行する(String 番号, String 知らせ, Runnable 操作) {
         try {
             操作.run();
         } catch (登録済み 違反) {
@@ -25,6 +28,9 @@ class 案件の操作の実行 {
         } catch (業務ルール違反 違反) {
             return 断る(番号, 違反, HttpStatus.UNPROCESSABLE_CONTENT);
         }
+        // 引数の多い画面の操作に RedirectAttributes を足さないように、ここで次の画面へ渡す。
+        var 今の要求 = (ServletRequestAttributes) RequestContextHolder.currentRequestAttributes();
+        RequestContextUtils.getOutputFlashMap(今の要求.getRequest()).put("message", 知らせ);
         return new ModelAndView("redirect:/die-cases/" + 番号);
     }
 

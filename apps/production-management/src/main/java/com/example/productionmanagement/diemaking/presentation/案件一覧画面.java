@@ -1,5 +1,6 @@
 package com.example.productionmanagement.diemaking.presentation;
 
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import com.example.productionmanagement.diemaking.domain.案件番号;
 import com.example.productionmanagement.diemaking.application.案件の受付;
 import com.example.productionmanagement.diemaking.application.案件の照会;
@@ -49,9 +50,11 @@ public class 案件一覧画面 {
     }
 
     @PostMapping
-    ModelAndView 受け付ける(受付の入力 入力) {
+    ModelAndView 受け付ける(受付の入力 入力, RedirectAttributes 次の画面) {
         try {
-            return new ModelAndView("redirect:/die-cases/" + 受付.受け付ける(入力.内容()).値());
+            String 番号 = 受付.受け付ける(入力.内容()).値();
+            次の画面.addFlashAttribute("message", "案件 " + 番号 + " を受け付けました。");
+            return new ModelAndView("redirect:/die-cases/" + 番号);
         } catch (業務ルール違反 違反) {
             ModelAndView 画面 = 表示する().addObject("error", 違反.getMessage());
             画面.setStatus(HttpStatus.UNPROCESSABLE_CONTENT);

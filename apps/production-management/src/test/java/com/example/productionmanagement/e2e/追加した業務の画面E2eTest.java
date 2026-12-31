@@ -96,6 +96,7 @@ class 追加した業務の画面E2eTest {
             page.fill("#received", 今日.toString());
             page.fill("#due", 今日.plusDays(60).toString());
             ボタンを押す(page, "受け付ける");
+            成功した(page);
             本文にある(page, "E2E の小鍋");
 
             開く(page, "/die-cases");
@@ -104,6 +105,7 @@ class 追加した業務の画面E2eTest {
             page.fill("#specDate", 今日.toString());
             page.fill("#specContent", "板厚 0.8mm で確定");
             ボタンを押す(page, "仕様を確定する");
+            成功した(page);
             本文にある(page, "板厚 0.8mm で確定");
         });
     }
@@ -117,6 +119,7 @@ class 追加した業務の画面E2eTest {
             page.locator("input[id^=description-]").first().fill("穴の位置がずれた");
             page.locator("input[id^=quantity-]").first().fill("2");
             page.locator("button", new Page.LocatorOptions().setHasText("不良を記録する")).first().click();
+            成功した(page);
             本文にある(page, "穴の位置がずれた");
 
             開く(page, "/exports");
@@ -133,15 +136,18 @@ class 追加した業務の画面E2eTest {
             開く(page, "/skills");
             page.fill("#name", "E2E の研磨");
             ボタンを押す(page, "技能を登録する");
+            成功した(page);
             本文にある(page, "E2E の研磨");
             page.selectOption("#skill", new SelectOption().setLabel("E2E の研磨"));
             page.selectOption("#worker", "WK-005");
             page.selectOption("#level", "指導付き");
             ボタンを押す(page, "レベルを記録する");
+            成功した(page);
             本文にある(page, "（架空）金型担当 E（指導付き）");
             page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("E2E の研磨")).click();
             page.fill("#text", "1. 面を確かめる。\n2. 番手の順に磨く。");
             ボタンを押す(page, "作業標準を登録する");
+            成功した(page);
             本文にある(page, "番手の順に磨く");
         });
     }
@@ -157,10 +163,12 @@ class 追加した業務の画面E2eTest {
             page.fill("#to", 今日.plusDays(30).toString());
             page.selectOption("#trainer", "WK-006");
             ボタンを押す(page, "計画を作る");
+            成功した(page);
             page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("金型の組立")).click();
             page.fill("#date", 今日.toString());
             page.fill("#text", "指導者と一緒に磨いた");
             ボタンを押す(page, "実績を記録する");
+            成功した(page);
             本文にある(page, "指導者と一緒に磨いた");
         });
     }
@@ -188,7 +196,6 @@ class 追加した業務の画面E2eTest {
         page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName(名前).setExact(true)).click();
     }
 
-    /** 完了の知らせを出さない画面は、登録した内容が出ることで確かめる。 */
     private static void 本文にある(Page page, String 内容) {
         assertThat(page.getByRole(AriaRole.MAIN)).containsText(内容);
     }

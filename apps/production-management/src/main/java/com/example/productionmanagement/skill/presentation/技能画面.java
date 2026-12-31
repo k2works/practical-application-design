@@ -1,5 +1,6 @@
 package com.example.productionmanagement.skill.presentation;
 
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import com.example.productionmanagement.master.domain.担当者;
 import com.example.productionmanagement.master.domain.担当者一覧;
 import com.example.productionmanagement.shared.業務ルール違反;
@@ -43,22 +44,24 @@ public class 技能画面 {
     }
 
     @PostMapping("/skills")
-    ModelAndView 技能を登録する(@RequestParam String name) {
+    ModelAndView 技能を登録する(@RequestParam String name, RedirectAttributes 次の画面) {
         try {
             照会.技能を登録する(name);
         } catch (業務ルール違反 違反) {
             return 断る(表示する(), 違反);
         }
+        次の画面.addFlashAttribute("message", "技能「" + name.strip() + "」を登録しました。");
         return new ModelAndView(一覧へ);
     }
 
     @PostMapping("/skills/levels")
-    ModelAndView レベルを記録する(習熟の入力 入力) {
+    ModelAndView レベルを記録する(習熟の入力 入力, RedirectAttributes 次の画面) {
         try {
             照会.レベルを記録する(入力.記録());
         } catch (業務ルール違反 違反) {
             return 断る(表示する(), 違反);
         }
+        次の画面.addFlashAttribute("message", "レベルを記録しました。");
         return new ModelAndView(一覧へ);
     }
 
@@ -75,7 +78,7 @@ public class 技能画面 {
     }
 
     @PostMapping("/skills/{id}/standard")
-    ModelAndView 作業標準を直す(@PathVariable int id, @RequestParam int version, @RequestParam String text) {
+    ModelAndView 作業標準を直す(@PathVariable int id, @RequestParam int version, @RequestParam String text, RedirectAttributes 次の画面) {
         try {
             照会.作業標準を直す(new 作業標準(new 技能番号(id), version + 1, text));
         } catch (業務ルール違反 違反) {
@@ -85,6 +88,7 @@ public class 技能画面 {
                     : 表示する();
             return 断る(画面, 違反);
         }
+        次の画面.addFlashAttribute("message", "作業標準を版 " + (version + 1) + " として登録しました。");
         return new ModelAndView("redirect:/skills/" + id);
     }
 

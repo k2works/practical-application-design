@@ -1,5 +1,6 @@
 package com.example.productionmanagement.quality.presentation;
 
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import com.example.productionmanagement.quality.application.不良の記録と照会;
 import com.example.productionmanagement.quality.domain.原因区分;
 import com.example.productionmanagement.shared.業務ルール違反;
@@ -31,7 +32,7 @@ public class 不良画面 {
     }
 
     @PostMapping("/defects")
-    ModelAndView 記録する(不良の入力 入力) {
+    ModelAndView 記録する(不良の入力 入力, RedirectAttributes 次の画面) {
         try {
             照会.記録する(入力.記録());
         } catch (業務ルール違反 違反) {
@@ -39,6 +40,7 @@ public class 不良画面 {
             画面.setStatus(HttpStatus.UNPROCESSABLE_CONTENT);
             return 画面;
         }
+        次の画面.addFlashAttribute("message", "不良を記録しました。");
         return new ModelAndView("redirect:/defects");
     }
 }

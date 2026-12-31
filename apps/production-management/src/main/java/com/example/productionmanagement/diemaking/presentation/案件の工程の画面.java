@@ -31,7 +31,8 @@ public class 案件の工程の画面 {
     @PostMapping("/plans/{process}")
     ModelAndView 予定を立てる(@PathVariable String number, @RequestParam int version, @PathVariable String process,
             工程の入力 入力) {
-        return 実行.実行する(number, () -> 進行.進める(指定(number, version), 案件 -> 入力.予定(案件, process)));
+        return 実行.実行する(number, process + "の予定を登録しました。",
+                () -> 進行.進める(指定(number, version), 案件 -> 入力.予定(案件, process)));
     }
 
     @PostMapping("/design-result")
@@ -42,7 +43,7 @@ public class 案件の工程の画面 {
     @PostMapping("/results/{process}")
     ModelAndView 実績を記録する(@PathVariable String number, @RequestParam int version, @PathVariable String process,
             工程の入力 入力) {
-        return 実行.実行する(number, () -> {
+        return 実行.実行する(number, process + "の実績を記録しました。", () -> {
             LocalDate 今日 = LocalDate.now(clock);
             進行.進める(指定(number, version), 案件 -> 入力.実績(案件, 案件の工程.選ぶ(process), 今日));
         });
@@ -50,19 +51,20 @@ public class 案件の工程の画面 {
 
     @PostMapping("/design-result/cancel")
     ModelAndView 設計の実績を取り消す(@PathVariable String number, @RequestParam int version) {
-        return 実行.実行する(number,
+        return 実行.実行する(number, "設計の実績を取り消しました。",
                 () -> 進行.進める(指定(number, version), 案件 -> 案件.実績を取り消す(案件の工程.設計)));
     }
 
     @PostMapping("/results/{process}/cancel")
     ModelAndView 実績を取り消す(@PathVariable String number, @RequestParam int version, @PathVariable String process) {
-        return 実行.実行する(number,
+        return 実行.実行する(number, process + "の実績を取り消しました。",
                 () -> 進行.進める(指定(number, version), 案件 -> 案件.実績を取り消す(案件の工程.選ぶ(process))));
     }
 
     private ModelAndView 実績(案件の指定 指定, 案件の工程 工程, 工程の入力 入力) {
         LocalDate 今日 = LocalDate.now(clock);
-        return 実行.実行する(指定.番号().値(), () -> 進行.進める(指定, 案件 -> 入力.実績(案件, 工程, 今日)));
+        return 実行.実行する(指定.番号().値(), 工程.name() + "の実績を記録しました。",
+                () -> 進行.進める(指定, 案件 -> 入力.実績(案件, 工程, 今日)));
     }
 
     private static 案件の指定 指定(String number, int version) {

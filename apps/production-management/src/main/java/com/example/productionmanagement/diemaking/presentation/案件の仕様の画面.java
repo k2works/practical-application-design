@@ -26,22 +26,26 @@ public class 案件の仕様の画面 {
 
     @PostMapping("/specification-start")
     ModelAndView 仕様確認を始める(@PathVariable String number, @RequestParam int version) {
-        return 実行.実行する(number, () -> 進行.進める(指定(number, version), 金型案件::仕様確認を始める));
+        return 実行.実行する(number, "仕様確認を始めました。",
+                () -> 進行.進める(指定(number, version), 金型案件::仕様確認を始める));
     }
 
     @PostMapping("/specification")
     ModelAndView 仕様を確定する(@PathVariable String number, @RequestParam int version, 記録の入力 入力) {
-        return 実行.実行する(number, () -> 進行.進めて記録する(指定(number, version), 金型案件::仕様を確定する, 入力.仕様確定()));
+        return 実行.実行する(number, "仕様を確定しました。",
+                () -> 進行.進めて記録する(指定(number, version), 金型案件::仕様を確定する, 入力.仕様確定()));
     }
 
     @PostMapping("/cancel")
     ModelAndView 中止する(@PathVariable String number, @RequestParam int version) {
-        return 実行.実行する(number, () -> 進行.進める(指定(number, version), 金型案件::中止する));
+        return 実行.実行する(number, "案件を中止しました。",
+                () -> 進行.進める(指定(number, version), 金型案件::中止する));
     }
 
     @PostMapping("/changes")
     ModelAndView 変更を記録する(@PathVariable String number, @RequestParam int version, 記録の入力 入力) {
-        return 実行.実行する(number, () -> 進行.変更を記録する(指定(number, version), 入力.設計変更()));
+        return 実行.実行する(number, "設計変更を記録しました。",
+                () -> 進行.変更を記録する(指定(number, version), 入力.設計変更()));
     }
 
     private static 案件の指定 指定(String number, int version) {
