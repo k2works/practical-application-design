@@ -79,7 +79,8 @@ public class 技能画面 {
     }
 
     @PostMapping("/skills/{id}/standard")
-    ModelAndView 作業標準を直す(@PathVariable int id, @RequestParam int version, @RequestParam String text, RedirectAttributes 次の画面) {
+    ModelAndView 作業標準を直す(@PathVariable int id, @RequestParam int version, @RequestParam String text,
+            RedirectAttributes 次の画面) {
         try {
             照会.作業標準を直す(new 作業標準(new 技能番号(id), version + 1, text));
         } catch (業務ルール違反 違反) {
