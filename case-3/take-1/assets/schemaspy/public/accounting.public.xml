@@ -5,6 +5,7 @@
       <sequence increment="1" name="仕訳訂正データ_ID_seq" startValue="1"/>
       <sequence increment="1" name="会計期間履歴データ_ID_seq" startValue="1"/>
       <sequence increment="1" name="利用者マスタ_利用者ID_seq" startValue="1"/>
+      <sequence increment="1" name="取込データ_ID_seq" startValue="1"/>
       <sequence increment="1" name="変更ログ_ログID_seq" startValue="1"/>
       <sequence increment="1" name="監査ログデータ_ID_seq" startValue="1"/>
    </sequences>
@@ -64,6 +65,10 @@
          <column autoUpdated="false" defaultValue="null" digits="0" id="19" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
          <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="20" name="更新日時" nullable="false" remarks="最終更新日時" size="29" type="timestamp" typeCode="93"/>
          <column autoUpdated="false" defaultValue="null" digits="0" id="21" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="22" name="取込ID" nullable="true" remarks="取り込みで作った下書きの、取り込みの記録" size="10" type="int4" typeCode="4">
+            <parent column="ID" foreignKey="仕訳_取込ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="取込データ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="23" name="外部伝票番号" nullable="true" remarks="取込ファイルの伝票番号" size="30" type="varchar" typeCode="12"/>
          <primaryKey column="ID" sequenceNumberInPK="1"/>
          <index name="仕訳_pkey" unique="true">
             <column ascending="true" name="ID"/>
@@ -81,6 +86,10 @@
          </index>
          <index name="仕訳_保存要求ID_key" unique="true">
             <column ascending="true" name="保存要求ID"/>
+         </index>
+         <index name="仕訳_取込の伝票" unique="true">
+            <column ascending="true" name="取込ID"/>
+            <column ascending="true" name="外部伝票番号"/>
          </index>
          <index name="仕訳_確定要求ID_key" unique="true">
             <column ascending="true" name="確定要求ID"/>
@@ -274,6 +283,7 @@
             <child column="確定者ID" foreignKey="仕訳_確定者ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="仕訳"/>
             <child column="訂正者ID" foreignKey="仕訳訂正データ_訂正者ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="仕訳訂正データ"/>
             <child column="利用者ID" foreignKey="会計期間履歴データ_利用者ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="会計期間履歴データ"/>
+            <child column="取込者ID" foreignKey="取込データ_取込者ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="取込データ"/>
             <child column="利用者ID" foreignKey="監査ログデータ_利用者ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="監査ログデータ"/>
          </column>
          <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="ログインID" nullable="false" remarks="ログインに使う ID" size="50" type="varchar" typeCode="12"/>
@@ -373,6 +383,40 @@
             <column ascending="true" name="取引先コード"/>
          </index>
          <checkConstraint constraint="((char_length((&quot;適格請求書発行事業者登録番号&quot;)::text) = 14) AND ((&quot;適格請求書発行事業者登録番号&quot;)::text ~~ 'T%'::text) AND (char_length(translate((&quot;適格請求書発行事業者登録番号&quot;)::text, '0123456789'::text, ''::text)) = 1))" name="取引先マスタ_適格請求書発行事業者登録_check"/>
+      </table>
+      <table name="取込データ" remarks="CSV からの仕訳の取り込みの記録 [no-delete]" schema="public" type="TABLE">
+         <column autoUpdated="true" defaultValue="nextval('&quot;取込データ_ID_seq&quot;'::regclass)" digits="0" id="0" name="ID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4">
+            <child column="取込ID" foreignKey="仕訳_取込ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="仕訳"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="取込番号" nullable="false" remarks="「IM-年月-連番」" size="15" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="取込種別" nullable="false" remarks="売上、給与" size="2147483647" type="取込種別" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="ファイル名" nullable="false" remarks="取り込んだファイルの名前" size="200" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="ファイルハッシュ" nullable="false" remarks="内容の SHA-256" size="64" type="bpchar" typeCode="1"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="二重取込防止キー" nullable="true" remarks="取込済はハッシュと同じ値。取消は NULL" size="64" type="bpchar" typeCode="1"/>
+         <column autoUpdated="false" defaultValue="null" digits="6" id="6" name="取込日時" nullable="false" remarks="取り込んだ日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="取込件数" nullable="false" remarks="作った下書きの仕訳の件数" size="10" type="int4" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="8" name="合計金額" nullable="false" remarks="作った下書きの借方の合計" size="15" type="numeric" typeCode="2"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="9" name="取込状態" nullable="false" remarks="取込済、取消" size="2147483647" type="取込状態" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="10" name="取込者ID" nullable="false" remarks="取り込んだ利用者" size="10" type="int4" typeCode="4">
+            <parent column="利用者ID" foreignKey="取込データ_取込者ID_fkey" implied="false" onDeleteCascade="false" schema="public" table="利用者マスタ"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="6" id="11" name="取消日時" nullable="true" remarks="取り消した日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="1" digits="0" id="12" name="バージョン" nullable="false" remarks="楽観ロックの版" size="10" type="int4" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="13" name="作成日時" nullable="false" remarks="作成日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="14" name="作成者" nullable="false" remarks="作成した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="CURRENT_TIMESTAMP" digits="6" id="15" name="更新日時" nullable="false" remarks="最終更新日時" size="29" type="timestamp" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="16" name="更新者" nullable="false" remarks="最終更新した利用者のログイン ID" size="50" type="varchar" typeCode="12"/>
+         <primaryKey column="ID" sequenceNumberInPK="1"/>
+         <index name="取込データ_pkey" unique="true">
+            <column ascending="true" name="ID"/>
+         </index>
+         <index name="取込データ_二重取込防止キー_key" unique="true">
+            <column ascending="true" name="二重取込防止キー"/>
+         </index>
+         <index name="取込データ_取込番号_key" unique="true">
+            <column ascending="true" name="取込番号"/>
+         </index>
+         <checkConstraint constraint="(((&quot;取込状態&quot; = '取込済'::&quot;取込状態&quot;) AND (&quot;二重取込防止キー&quot; IS NOT NULL) AND (&quot;取消日時&quot; IS NULL)) OR ((&quot;取込状態&quot; = '取消'::&quot;取込状態&quot;) AND (&quot;二重取込防止キー&quot; IS NULL) AND (&quot;取消日時&quot; IS NOT NULL)))" name="取込データ_check"/>
       </table>
       <table name="変更ログ" remarks="マスタの変更前後の値の記録 [append-only]" schema="public" type="TABLE">
          <column autoUpdated="true" defaultValue="nextval('&quot;変更ログ_ログID_seq&quot;'::regclass)" digits="0" id="0" name="ログID" nullable="false" remarks="連番" size="10" type="serial" typeCode="4">
