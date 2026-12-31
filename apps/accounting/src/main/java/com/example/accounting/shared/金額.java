@@ -1,6 +1,7 @@
 package com.example.accounting.shared;
 
 import java.math.BigDecimal;
+import java.util.Optional;
 import java.math.RoundingMode;
 import java.util.stream.Stream;
 import org.jmolecules.ddd.annotation.ValueObject;
@@ -34,6 +35,14 @@ public record 金額(BigDecimal 値) {
 
     public 金額 引く(金額 相手) {
         return new 金額(値.subtract(相手.値));
+    }
+
+    /** 対象の額からの増減率（百分率、小数点以下 2 桁）。対象の絶対値に対する率で、対象がゼロなら出さない。 */
+    public Optional<BigDecimal> 増減率(金額 対象) {
+        if (対象.ゼロである()) {
+            return Optional.empty();
+        }
+        return Optional.of(引く(対象).値.movePointRight(2).divide(対象.値.abs(), 2, RoundingMode.HALF_UP));
     }
 
     public 金額 符号を反転する() {

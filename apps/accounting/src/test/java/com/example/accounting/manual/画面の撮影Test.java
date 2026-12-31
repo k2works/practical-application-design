@@ -219,6 +219,7 @@ class 画面の撮影Test {
         撮る(page, "/trial-balance?from=2027-04-01&to=2027-04-30", "07-trial-balance");
         撮る(page, "/financial-statements?to=2027-04-30", "09-balance-sheet");
         撮る(page, "/financial-statements?to=2027-04-30&view=損益計算書", "09-income-statement");
+        撮る(page, "/financial-statements?to=2027-05-31&compare=前月", "09-comparison");
     }
 
     private void 締めを撮る(Browser browser) {

@@ -71,6 +71,12 @@ final class 利用者の端末 implements AutoCloseable {
         }
     }
 
+    /** チェックを付けて、「表示」を押す。 */
+    void 選んで表示する(String 名前) {
+        page.getByLabel(名前, new Page.GetByLabelOptions().setExact(true)).check();
+        ボタン("表示").click();
+    }
+
     /** 確認のダイアログで「OK」を選んで押す。 */
     void 確認して押す(String 名前) {
         page.onceDialog(Dialog::accept);

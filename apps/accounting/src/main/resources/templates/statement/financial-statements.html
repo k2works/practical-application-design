@@ -6,6 +6,8 @@
   <style>
     .period { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem; }
     .account th { padding-left: 2rem; font-weight: normal; }
+    .targets { display: flex; gap: 1rem; border: 0; margin: 0; padding: 0; }
+    .targets label { display: inline-flex; align-items: center; gap: .25rem; min-height: 44px; margin: 0; }
     .total th, .total td { border-top: 2px solid #333; font-weight: bold; }
   </style>
 </head>
@@ -31,6 +33,13 @@
           <option th:selected="${span == '累計'}">累計</option>
         </select>
       </div>
+      <fieldset class="field targets">
+        <legend>比較</legend>
+        <label th:each="target : ${targets}">
+          <input type="checkbox" name="compare" th:value="${target.name()}" th:checked="${compare.contains(target.name())}">
+          <th:block th:text="${target.name()}"></th:block>
+        </label>
+      </fieldset>
       <div class="field">
         <label for="to">月</label>
         <select id="to" name="to" th:attr="aria-invalid=${error != null}" aria-describedby="period-error">
@@ -44,6 +53,7 @@
     <p class="no-print" th:if="${income != null or statement != null}">
       <button type="button" data-print th:data-url="@{/financial-statements/print}"
               th:data-to="${to}" th:data-view="${view}" th:data-span="${span}"
+              th:data-compare="${#strings.listJoin(compare, ',')}"
               th:data-csrf-header="${_csrf.headerName}" th:data-csrf="${_csrf.token}">印刷する（PDF で保存）</button>
       <span class="error" role="alert" data-print-error></span>
     </p>
@@ -51,10 +61,16 @@
     <div data-statement th:if="${income}">
       <h2>損益計算書</h2>
       <p th:text="${income.range()}"></p>
+      <p th:if="${needsCumulative}">前年度との比較は、集計を累計にしてください。</p>
       <p th:if="${income.provisional()}">暫定（締め前）</p>
       <table>
         <thead>
-          <tr><th scope="col">項目</th><th scope="col" class="number">金額（円）</th></tr>
+          <tr><th scope="col">項目</th><th scope="col" class="number">金額（円）</th>
+            <th:block th:each="column : ${income.compared()}">
+              <th scope="col" class="number" th:text="${column}"></th>
+              <th scope="col" class="number">増減額</th>
+              <th scope="col" class="number">増減率</th>
+            </th:block></tr>
         </thead>
         <tbody>
           <tr th:each="row : ${income.rows()}" th:classappend="${row.account()} ? 'account' : 'total'">
@@ -64,6 +80,11 @@
               <th:block th:unless="${row.code()}" th:text="${row.name()}"></th:block>
             </th>
             <td class="number" th:text="${row.amount()}"></td>
+            <th:block th:each="cell : ${row.comparisons()}">
+              <td class="number" th:text="${cell.amount()}"></td>
+              <td class="number" th:text="${cell.difference()}"></td>
+              <td class="number" th:text="${cell.rate()}"></td>
+            </th:block>
           </tr>
         </tbody>
       </table>
@@ -77,10 +98,15 @@
         資産の合計と、負債・純資産の合計が一致していません。残高の記録が壊れているおそれがあります。システムの管理者に連絡してください。</p>
       <table>
         <thead>
-          <tr><th scope="col">項目</th><th scope="col" class="number">金額（円）</th></tr>
+          <tr><th scope="col">項目</th><th scope="col" class="number">金額（円）</th>
+            <th:block th:each="column : ${statement.compared()}">
+              <th scope="col" class="number" th:text="${column}"></th>
+              <th scope="col" class="number">増減額</th>
+              <th scope="col" class="number">増減率</th>
+            </th:block></tr>
         </thead>
         <tbody th:each="part : ${statement.parts()}">
-          <tr><th colspan="2" scope="rowgroup" th:text="|${part.name()}の部|"></th></tr>
+          <tr><th th:colspan="${2 + 3 * statement.compared().size()}" scope="rowgroup" th:text="|${part.name()}の部|"></th></tr>
           <tr th:each="row : ${part.rows()}" th:classappend="${row.account()} ? 'account'">
             <th scope="row">
               <a th:if="${row.code()}" th:href="@{/ledger(account=${row.code()},from=${statement.from()},to=${to})}"
@@ -88,16 +114,31 @@
               <th:block th:unless="${row.code()}" th:text="${row.name()}"></th:block>
             </th>
             <td class="number" th:text="${row.amount()}"></td>
+            <th:block th:each="cell : ${row.comparisons()}">
+              <td class="number" th:text="${cell.amount()}"></td>
+              <td class="number" th:text="${cell.difference()}"></td>
+              <td class="number" th:text="${cell.rate()}"></td>
+            </th:block>
           </tr>
           <tr class="total">
             <th scope="row" th:text="|${part.name()}の合計|"></th>
-            <td class="number" th:text="${part.total()}"></td>
+            <td class="number" th:text="${part.total().amount()}"></td>
+            <th:block th:each="cell : ${part.total().comparisons()}">
+              <td class="number" th:text="${cell.amount()}"></td>
+              <td class="number" th:text="${cell.difference()}"></td>
+              <td class="number" th:text="${cell.rate()}"></td>
+            </th:block>
           </tr>
         </tbody>
         <tfoot>
           <tr class="total">
             <th scope="row">負債・純資産の合計</th>
-            <td class="number" th:text="${statement.liabilitiesAndEquity()}"></td>
+            <td class="number" th:text="${statement.liabilitiesAndEquity().amount()}"></td>
+            <th:block th:each="cell : ${statement.liabilitiesAndEquity().comparisons()}">
+              <td class="number" th:text="${cell.amount()}"></td>
+              <td class="number" th:text="${cell.difference()}"></td>
+              <td class="number" th:text="${cell.rate()}"></td>
+            </th:block>
           </tr>
         </tfoot>
       </table>

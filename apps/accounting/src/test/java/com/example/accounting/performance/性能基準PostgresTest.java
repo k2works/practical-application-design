@@ -34,6 +34,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -93,7 +94,14 @@ class 性能基準PostgresTest {
     @Test
     void 五年分のデータで_応答の時間が基準に収まる() throws Exception {
         データを作る();
-        List<測定> 結果 = List.of(
+        List<測定> 結果 = Stream.concat(仕訳一覧を測る().stream(), ほかを測る().stream()).toList();
+        書き出す(結果);
+
+        assertThat(結果).allMatch(測定::基準に収まる, "基準の時間に収まる");
+    }
+
+    private List<測定> 仕訳一覧を測る() throws Exception {
+        return List.of(
                 画面("NFR-P-05 仕訳一覧（初期表示）", 1_000, get("/journals")),
                 画面("NFR-P-05 仕訳一覧（1 か月）", 1_000, get("/journals?from=2031-01-01&to=2031-01-31")),
                 画面("NFR-P-05 仕訳一覧（科目、全期間）", 1_000, get("/journals?account=11410")),
@@ -103,7 +111,11 @@ class 性能基準PostgresTest {
                 画面("NFR-P-05 仕訳一覧（製品、全期間）", 1_000, get("/journals?product=P-001")),
                 画面("NFR-P-05 仕訳一覧（金額、全期間）", 1_000, get("/journals?min=19000")),
                 画面("NFR-P-05 仕訳一覧（金額、全期間の後ろのページ）", 1_000, get("/journals?min=19000&page=100")),
-                画面("NFR-P-05 仕訳一覧（金額、1 か月）", 1_000, get("/journals?min=19000&from=2031-01-01&to=2031-01-31")),
+                画面("NFR-P-05 仕訳一覧（金額、1 か月）", 1_000, get("/journals?min=19000&from=2031-01-01&to=2031-01-31")));
+    }
+
+    private List<測定> ほかを測る() throws Exception {
+        return List.of(
                 画面("NFR-P-06 総勘定元帳（製品、1 年）", 2_000,
                         get("/ledger?account=11410&product=P-001&from=2030-04-01&to=2031-03-31")),
                 画面("NFR-P-06 総勘定元帳（1 か月）", 2_000, get("/ledger?account=11410&from=2031-03-01&to=2031-03-31")),
@@ -122,9 +134,6 @@ class 性能基準PostgresTest {
                 画面("NFR-P-04 仕訳の訂正", 1_000, this::訂正する),
                 一回("NFR-P-09 締めの申請", 3_000, () -> 呼ぶ(post("/closing/2027/1/request")
                         .param("withoutOpeningBalance", "true").with(csrf()))));
-        書き出す(結果);
-
-        assertThat(結果).allMatch(測定::基準に収まる, "基準の時間に収まる");
     }
 
     private void データを作る() throws SQLException {

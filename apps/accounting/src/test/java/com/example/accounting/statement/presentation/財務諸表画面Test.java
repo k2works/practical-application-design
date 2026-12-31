@@ -197,6 +197,49 @@ class 財務諸表画面Test {
         return 保存.保存する(new 保存要求ID(UUID.randomUUID().toString()), 内容, 経理).下書き().番号();
     }
 
+    @Test
+    void 前月を選ぶと_前月の金額と増減額と増減率を並べる() throws Exception {
+        準備.用意する();
+        確定する("2027-04-10", 100_000);
+        確定する("2027-05-10", 23_000);
+
+        開く("/financial-statements?to=2027-05-31&compare=前月").andExpect(content().string(allOf(
+                containsString("前月（2027 年 4 月）"), containsString("増減額"), containsString("110,000"),
+                containsString("135,300"), containsString("+25,300"), containsString("+23.00 %"))));
+    }
+
+    /** 0 と区別できるように、空欄にしない。 */
+    @Test
+    void 比較の対象の月がなければ_なしと示す() throws Exception {
+        準備.用意する();
+        確定する("2027-04-10", 100_000);
+
+        開く("/financial-statements?to=2027-04-30&compare=前月&compare=前年同月&compare=前年度")
+                .andExpect(status().isOk())
+                .andExpect(content().string(allOf(containsString("110,000"), containsString(">なし</td>"),
+                        not(containsString("%</td>")))));
+    }
+
+    /** 当月にない科目も、比較の対象にあれば行に示す。 */
+    @Test
+    void 損益計算書は_前月だけにある科目も並べる() throws Exception {
+        準備.用意する();
+        確定する("2027-04-10", 100_000);
+
+        開く("/financial-statements?to=2027-05-31&view=損益計算書&compare=前月").andExpect(content().string(allOf(
+                containsString("前月（2027 年 4 月）"), containsString("100,000"), containsString("△100,000"),
+                containsString("△100.00 %"))));
+    }
+
+    @Test
+    void 月次の損益計算書では_前年度と比べず_累計を案内する() throws Exception {
+        準備.用意する();
+        確定する("2027-04-10", 100_000);
+
+        開く("/financial-statements?to=2027-04-30&view=損益計算書&compare=前年度").andExpect(content().string(allOf(
+                containsString("前年度との比較は、集計を累計にしてください。"), not(containsString("増減額")))));
+    }
+
     private ResultActions 開く(String 住所) throws Exception {
         return 画面の呼び出し.用意する(context).perform(get(住所).with(user("keiri")));
     }

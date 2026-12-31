@@ -4,9 +4,11 @@ import com.example.accounting.ledger.domain.科目の増減の一覧;
 import com.example.accounting.master.domain.勘定科目の一覧;
 import com.example.accounting.master.domain.取引要素区分;
 import com.example.accounting.master.domain.大分類;
+import com.example.accounting.shared.勘定科目コード;
 import com.example.accounting.shared.金額;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import org.jmolecules.ddd.annotation.ValueObject;
 
 /**
@@ -21,9 +23,14 @@ public record 損益計算書(List<財務諸表の行> 行) {
     }
 
     public static 損益計算書 作る(勘定科目の一覧 科目, 科目の増減の一覧 期間中) {
+        return 作る(科目, 期間中, Set.of());
+    }
+
+    /** 比較で行をそろえるために、残高がなくても示す科目を指定して作る。 */
+    public static 損益計算書 作る(勘定科目の一覧 科目, 科目の増減の一覧 期間中, Set<勘定科目コード> 常に示す) {
         List<残高のある科目> 対象 = 科目.値().stream()
                 .map(一つ -> 残高のある科目.作る(一つ, 期間中))
-                .filter(一つ -> !一つ.金額().ゼロである())
+                .filter(一つ -> !一つ.金額().ゼロである() || 常に示す.contains(一つ.コード()))
                 .toList();
         List<財務諸表の行> 行 = new ArrayList<>();
         List<金額> 増える額 = new ArrayList<>();
