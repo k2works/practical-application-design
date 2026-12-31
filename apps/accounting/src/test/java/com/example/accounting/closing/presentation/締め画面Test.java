@@ -1,5 +1,9 @@
 package com.example.accounting.closing.presentation;
 
+import com.example.accounting.master.domain.貸借区分;
+import com.example.accounting.journal.domain.仕訳明細の集まり;
+import com.example.accounting.journal.application.期首残高の登録;
+import com.example.accounting.journal.application.期首残高の指示;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.hamcrest.Matchers.allOf;
@@ -76,6 +80,9 @@ class 締め画面Test {
     @Autowired
     private 仕訳の訂正 訂正;
 
+    @Autowired
+    private 期首残高の登録 期首残高;
+
     @BeforeEach
     void 用意する() {
         準備.用意する();
@@ -101,6 +108,29 @@ class 締め画面Test {
         開く("/closing").andExpect(content().string(containsString("締め申請中")));
         assertThat(履歴()).containsExactly("申請");
         assertThat(監査の操作()).contains("締め申請");
+    }
+
+    @Test
+    void 期首残高がない最初の月は_警告を示し_承知しなければ申請できない() throws Exception {
+        開く(四月).andExpect(content().string(allOf(
+                containsString("期首残高が登録されていません"), containsString("name=\"withoutOpeningBalance\""),
+                containsString(申請のボタン))));
+
+        画面の呼び出し.用意する(context).perform(post(四月 + "/request").with(user("keiri")).with(csrf()))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(content().string(containsString("期首残高が登録されていません")));
+
+        assertThat(状態(1)).isEqualTo("記帳可");
+        assertThat(履歴()).isEmpty();
+    }
+
+    @Test
+    void 期首残高を登録していれば_警告は出ない() throws Exception {
+        期首残高.登録する(new 期首残高の指示(new 保存要求ID(UUID.randomUUID().toString()), new 仕訳明細の集まり(List.of(
+                仕訳の例.行(1, 貸借区分.借方, "11410", 1_000, "99"), 仕訳の例.行(2, 貸借区分.貸方, "21510", 1_000, "99"))),
+                List.of(), Optional.empty()), 経理);
+
+        開く(四月).andExpect(content().string(not(containsString("期首残高が登録されていません"))));
     }
 
     @Test
@@ -270,7 +300,8 @@ class 締め画面Test {
         開く(五月).andExpect(content().string(allOf(
                 containsString("金額の入力誤り"), containsString("110,000"), containsString("2027-04-10"),
                 containsString("href=\"/journals/" + 元.番号().値() + "\""),
-                containsString("訂正後（円）"), containsString("<td class=\"number\">0</td>"))));
+                containsString("訂正後（円）"), containsString("訂正の行の起票日と金額は、元の仕訳のものです"),
+                containsString("<td class=\"number\">0（取り消し）</td>"))));
     }
 
     @Test
@@ -347,7 +378,9 @@ class 締め画面Test {
     }
 
     private ResultActions 送る(String path) throws Exception {
-        return 画面の呼び出し.用意する(context).perform(post(path).with(user("keiri")).with(csrf()));
+        // 期首残高がないことは承知して送る。承知しない場合は、専用のテストで確かめる。
+        return 画面の呼び出し.用意する(context).perform(post(path).param("withoutOpeningBalance", "true")
+                .with(user("keiri")).with(csrf()));
     }
 
     private String 状態(int 月度) {

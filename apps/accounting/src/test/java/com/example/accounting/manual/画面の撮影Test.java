@@ -223,7 +223,7 @@ class 画面の撮影Test {
 
     private void 締めを撮る(Browser browser) {
         利用者で開く(browser, 経理の利用者, page -> 撮る(page, 四月の締め, "08-closing-request"));
-        申請.申請する(new 会計期間ID(new 決算期(2027), new 月度(1)), 経理);
+        申請.申請する(new 会計期間ID(new 決算期(2027), new 月度(1)), true, 経理);
         利用者で開く(browser, 社長の利用者, page -> 撮る(page, 四月の締め, "08-closing-approve"));
     }
 

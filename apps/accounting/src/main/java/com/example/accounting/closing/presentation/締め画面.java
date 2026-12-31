@@ -54,11 +54,12 @@ public class 締め画面 {
     }
 
     @必要な操作(操作.締めの申請)
-    @PostMapping("/closing/{fiscalYear}/{month}/request")
-    ModelAndView 申請する(@PathVariable("fiscalYear") int 年, @PathVariable("month") int 月, Principal principal,
-            RedirectAttributes redirect) {
-        return 操作する(new 期間の指定(年, 月), new 締めの依頼(申請::申請する, "締めを申請しました。"),
-                principal, redirect);
+    @PostMapping("/closing/{fiscalYear:\\d{4}}/{month:\\d{1,2}}/request")
+    ModelAndView 申請する(@PathVariable Map<String, String> 住所, @ModelAttribute 締めの申請の入力 入力,
+            Principal principal, RedirectAttributes redirect) {
+        締めの依頼 依頼 = new 締めの依頼(
+                (番号, 操作者) -> 申請.申請する(番号, 入力.承知した(), 操作者), "締めを申請しました。");
+        return 操作する(期間の指定.住所から作る(住所), 依頼, principal, redirect);
     }
 
     @必要な操作(操作.締めの申請)

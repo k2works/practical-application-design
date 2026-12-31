@@ -51,6 +51,12 @@
         <form th:if="${detail.申請できる()}" method="post"
               th:action="@{/closing/{y}/{m}/request(y=${detail.期間().決算期()},m=${detail.期間().月度()})}"
               data-confirm="締めを申請すると、この月の仕訳を追加・確定できなくなります。申請しますか。">
+          <th:block th:if="${detail.期首残高の承知が要る()}">
+            <p class="error">期首残高が登録されていません。この月を締めると、期首残高は登録できなくなります。
+              <a th:href="@{/opening-balance}">期首残高の画面を開く</a></p>
+            <p><label><input type="checkbox" name="withoutOpeningBalance" value="true" required>
+              期首残高を登録せずに締める</label></p>
+          </th:block>
           <button type="submit">締めを申請する</button>
         </form>
         <form th:if="${detail.申請中()}" method="post"
@@ -61,6 +67,7 @@
 
       <h3>この月に記帳した訂正・決算整理</h3>
       <p th:if="${detail.要確認().isEmpty()}">ありません。</p>
+      <p th:unless="${detail.要確認().isEmpty()}">訂正の行の起票日と金額は、元の仕訳のものです。</p>
       <table th:unless="${detail.要確認().isEmpty()}">
         <thead>
           <tr><th>区分</th><th>仕訳番号</th><th>起票日</th><th class="number">金額（円）</th><th class="number">訂正後（円）</th><th>理由・摘要</th></tr>

@@ -16,7 +16,10 @@
       <a th:href="@{/journals/{id}(id=${registeredId})}" th:text="${registeredNumber}"></a></p>
     <p th:if="${openingDate == null}" class="error">会計年度がありません。先に会計年度を作成してください。</p>
 
-    <p th:if="${openingDate != null && !postable}">最初の会計期間は記帳できないので、期首残高は変えられません。</p>
+    <p th:if="${requested != null}">最初の会計期間は締めを申請中なので、期首残高は変えられません。直すときは、
+      <a th:href="@{/closing/{y}/{m}(y=${requested.決算期().値()},m=${requested.月度().値()})}">月次締めの画面</a>で申請を取り下げてください。</p>
+    <p th:if="${openingDate != null && !postable && requested == null}">最初の会計期間は締めたので、期首残高はこの画面では変えられません。
+      直すときは、<a th:href="@{/journals(category='期首残高')}">期首残高の仕訳</a>を開いて訂正してください。</p>
 
     <th:block th:if="${postable}">
       <p th:text="|最初の会計期間の初日（${openingDate}）の残高を入力します。借方か貸方の、どちらかに入れてください。|"></p>

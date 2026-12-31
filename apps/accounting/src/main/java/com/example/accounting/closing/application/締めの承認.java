@@ -1,6 +1,5 @@
 package com.example.accounting.closing.application;
 
-import com.example.accounting.journal.domain.下書きリポジトリ;
 import com.example.accounting.ledger.application.残高の確定;
 import com.example.accounting.period.domain.会計期間;
 import com.example.accounting.period.domain.会計期間リポジトリ;
@@ -22,13 +21,13 @@ import org.springframework.transaction.annotation.Transactional;
 public class 締めの承認 {
 
     private final 会計期間リポジトリ 期間の記録;
-    private final 下書きリポジトリ 下書きの記録;
+    private final 締めの条件の照会 条件の照会;
     private final 残高の確定 残高;
     private final 締めの記録 記録;
 
-    public 締めの承認(会計期間リポジトリ 期間の記録, 下書きリポジトリ 下書きの記録, 残高の確定 残高, 締めの記録 記録) {
+    public 締めの承認(会計期間リポジトリ 期間の記録, 締めの条件の照会 条件の照会, 残高の確定 残高, 締めの記録 記録) {
         this.期間の記録 = 期間の記録;
-        this.下書きの記録 = 下書きの記録;
+        this.条件の照会 = 条件の照会;
         this.残高 = 残高;
         this.記録 = 記録;
     }
@@ -36,7 +35,7 @@ public class 締めの承認 {
     /** 見た申請は、社長が画面で確かめた申請の履歴の番号。その後に申請し直されていたら断る。 */
     public void 承認する(会計期間ID 番号, int 見た申請, 操作者 操作者) {
         会計期間 対象 = 記録.押さえる(番号);
-        会計期間 締めた期間 = 対象.締めを承認する(締めの照会.条件(対象, 期間の記録.すべての期間(), 下書きの記録));
+        会計期間 締めた期間 = 対象.締めを承認する(条件の照会.条件(対象, 期間の記録.すべての期間()));
         申請し直されていないことを確かめる(番号, 見た申請);
         残高.確定する(番号, 操作者);
         記録.残す(締めた期間, 締め操作.承認, Optional.empty(), 操作者);

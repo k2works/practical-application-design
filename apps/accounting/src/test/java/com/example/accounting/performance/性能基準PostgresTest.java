@@ -114,7 +114,8 @@ class 性能基準PostgresTest {
                 画面("NFR-P-02 下書きの保存", 500, this::下書き),
                 画面("NFR-P-03 仕訳の確定", 1_000, this::確定する),
                 画面("NFR-P-04 仕訳の訂正", 1_000, this::訂正する),
-                一回("NFR-P-09 締めの申請", 3_000, () -> 呼ぶ(post("/closing/2027/1/request").with(csrf()))));
+                一回("NFR-P-09 締めの申請", 3_000, () -> 呼ぶ(post("/closing/2027/1/request")
+                        .param("withoutOpeningBalance", "true").with(csrf()))));
         書き出す(結果);
 
         assertThat(結果).allMatch(測定::基準に収まる, "基準の時間に収まる");

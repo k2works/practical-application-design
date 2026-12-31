@@ -35,6 +35,19 @@ interface 締めの申請の契約 {
     JdbcTemplate jdbcTemplate();
 
     @Test
+    default void 期首残高がない最初の月は_承知しなければ申請できない() {
+        var 対象 = new 会計期間ID(new 決算期(2027), new 月度(1));
+        締めの申請 申請器 = 申請();
+
+        assertThatThrownBy(() -> 申請器.申請する(対象, false, 経理))
+                .isInstanceOf(業務ルール違反.class).hasMessageContaining("期首残高が登録されていません");
+        申請器.申請する(対象, true, 経理);
+
+        assertThat(jdbcTemplate().queryForObject("SELECT COUNT(*) FROM \"会計期間履歴データ\"", Integer.class))
+                .isOne();
+    }
+
+    @Test
     default void 保存の途中に届いた申請は_保存の後に回って未確定を見て断る() {
         var 保存器 = 保存();
         var 申請器 = 申請();
@@ -46,7 +59,7 @@ interface 締めの申請の契約 {
             Future<?> 応答 = 保存中.execute(状態 -> {
                 保存器.保存する(new 保存要求ID(UUID.randomUUID().toString()),
                         仕訳の例.税込の売上("2027-04-10", 1_000), 経理);
-                Future<?> 途中 = 実行.submit(() -> 申請器.申請する(対象, 経理));
+                Future<?> 途中 = 実行.submit(() -> 申請器.申請する(対象, true, 経理));
                 assertThatThrownBy(() -> 途中.get(500, TimeUnit.MILLISECONDS)).isInstanceOf(TimeoutException.class);
                 return 途中;
             });

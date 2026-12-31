@@ -75,6 +75,28 @@ class 期首残高画面Test {
     }
 
     @Test
+    void 最初の月を締めた後は_訂正で直すことと期首残高の仕訳の一覧を案内する() throws Exception {
+        最初の月の状態にする("締め済");
+
+        assertThat(画面("/opening-balance"))
+                .contains("最初の会計期間は締めたので", "href=\"/journals?category=%E6%9C%9F%E9%A6%96%E6%AE%8B%E9%AB%98\"")
+                .doesNotContain("期首残高を確定する");
+    }
+
+    @Test
+    void 締めの申請中は_申請を取り下げる案内を出す() throws Exception {
+        最初の月の状態にする("締め申請中");
+
+        assertThat(画面("/opening-balance")).contains("締めを申請中", "href=\"/closing/2027/1\"")
+                .doesNotContain("期首残高を確定する");
+    }
+
+    private void 最初の月の状態にする(String 状態) {
+        jdbcTemplate.update("UPDATE \"会計期間マスタ\" SET \"会計期間状態\" = CAST(? AS \"会計期間状態\") "
+                + "WHERE \"決算期\" = 2027 AND \"月度\" = 1", 状態);
+    }
+
+    @Test
     void 貸借が一致しなければ_理由を返す() throws Exception {
         登録を送る(1_000, 900).andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.code").value("NOT_CONFIRMABLE"));
